@@ -6,8 +6,8 @@
 // mov eax, dword ptr [eax+0x88]); it is named field_0x88 per _conventions.md §1 (spec gap reported).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { sub_46956c, sub_46af58 } from "./crt.js";
-import { sub_442890, sub_4428b0, sub_4428d0, sub_442a30, sub_442ab2 } from "./free_4427a0.js";
+import { sprintf, fopen } from "./crt.js";
+import { getPlayerNodeNext, setPlayerNodeNext, setPlayerNodePrev, updatePlayerSentOffset, setPlayerNodeState } from "./free_4427a0.js";
 // </imports>
 
 // Pool8C_4a1978 has no vtable; its member functions are methods of this class. zeroInit(obj, 'Pool8C_4a1978') gives an object its prototype.
@@ -36,9 +36,9 @@ export class Pool8C_4a1978 {
       this.field_0x88 = eax;                             // 0x442461: mov [ebx+0x88], eax
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;          // 0x442467: inc dword [0x48d6f8]
       // 0x44246d..0x442484: push [0x48d6f8]; push 0x48d700 ("gam%05ld"); push &[ebp-0x100]; call sprintf
-      sub_46956c(var_100, 0x48d700, G.data_48d6f8);
+      sprintf(var_100, 0x48d700, G.data_48d6f8);
       // 0x442487..0x44249b: push 0x48d6fc ("wb+"); push &[ebp-0x100]; call fopen; mov [ebx+0x64], eax
-      eax = sub_46af58(var_100, 0x48d6fc);
+      eax = fopen(var_100, 0x48d6fc);
       this.field_0x64 = eax;
       if (!eax) {                                       // 0x44249e..0x4424a0: test eax, eax; jne 0x4424ac
         return -1;                                      // 0x4424a2: mov eax, 0xffffffff
@@ -66,7 +66,7 @@ export class Pool8C_4a1978 {
       if (ebx) {                                        // 0x442604..0x442606: test ebx, ebx; je 0x44262d
         if (ebx.getState() !== 0x3) {                  // 0x442608..0x442612: mov ecx, ebx; call sub_442a90; cmp eax, 3; je
           do {
-            ebx = sub_442890(ebx);                      // 0x442614..0x44261b: mov ecx, ebx; call sub_442890; mov ebx, eax
+            ebx = getPlayerNodeNext(ebx);                      // 0x442614..0x44261b: mov ecx, ebx; call sub_442890; mov ebx, eax
             if (!ebx) {                                 // 0x44261d..0x44261f: test ebx, ebx; je 0x44262d
               break;
             }
@@ -82,8 +82,8 @@ export class Pool8C_4a1978 {
     /** Increments the active player count and sets the node back to state 1. */
     reactivatePlayer(node: any): any {
       this.field_0x72 = ((this.field_0x72 + 1) << 16) >> 16; // 0x44263e: inc word [eax+0x72]
-      sub_442ab2(node, 0x1);                              // 0x442642..0x442647: push 1; mov ecx, [ebp+8]; call sub_442ab2
-      return sub_442a30(node, 0x0);                       // 0x44264c..0x442651: push 0; mov ecx, [ebp+8]; call sub_442a30
+      setPlayerNodeState(node, 0x1);                              // 0x442642..0x442647: push 1; mov ecx, [ebp+8]; call sub_442ab2
+      return updatePlayerSentOffset(node, 0x0);                       // 0x44264c..0x442651: push 0; mov ecx, [ebp+8]; call sub_442a30
     }
 
     // Port of sub_442660 — PseudoC-result/sub_442660.c; ghidra fcn.00442660.c; disasm 0x442660
@@ -94,13 +94,13 @@ export class Pool8C_4a1978 {
       // 0x44266b..0x442675: lea ecx, [ebx+0x6c]; mov edx, [ecx]; test edx, edx; mov [ebp-4], ecx; je 0x44269b
       const edx = this.field_0x6c;
       if (edx) {
-        sub_4428b0(edx, node);                           // 0x442677..0x44267a: push esi; mov ecx, edx; call sub_4428b0
-        sub_4428d0(node, this.field_0x6c);                // 0x44267f..0x442686: push [ebx+0x6c]; mov ecx, esi; call sub_4428d0
-        sub_4428b0(node, 0x0);                           // 0x44268b..0x44268f: push 0; mov ecx, esi; call sub_4428b0
+        setPlayerNodeNext(edx, node);                           // 0x442677..0x44267a: push esi; mov ecx, edx; call sub_4428b0
+        setPlayerNodePrev(node, this.field_0x6c);                // 0x44267f..0x442686: push [ebx+0x6c]; mov ecx, esi; call sub_4428d0
+        setPlayerNodeNext(node, 0x0);                           // 0x44268b..0x44268f: push 0; mov ecx, esi; call sub_4428b0
         this.field_0x6c = node;                           // 0x442694..0x442697: mov [ecx], esi (ecx = &this->+0x6c)
       } else {
-        sub_4428d0(node, 0x0);                           // 0x44269b..0x44269f: push 0; mov ecx, esi; call sub_4428d0
-        sub_4428b0(node, 0x0);                           // 0x4426a4..0x4426a8: push 0; mov ecx, esi; call sub_4428b0
+        setPlayerNodePrev(node, 0x0);                           // 0x44269b..0x44269f: push 0; mov ecx, esi; call sub_4428d0
+        setPlayerNodeNext(node, 0x0);                           // 0x4426a4..0x4426a8: push 0; mov ecx, esi; call sub_4428b0
         this.field_0x68 = node;                           // 0x4426ad: mov [ebx+0x68], esi
         this.field_0x6c = node;                           // 0x4426b0: mov [ebx+0x6c], esi
       }

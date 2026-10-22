@@ -13,7 +13,7 @@ export class CMmChunk {
     // sets +0x8 (fccType) = FOURCC(s0, s1, s2, s3) from the low byte of each slot. Returns this.
     /** Constructor that sets fccType to a FOURCC built from four characters. */
     initWithFccType(char0: any, char1: any, char2: any, char3: any): any {
-        sub_447080(this);                          // 0x446f56..0x446f58: mov ecx, ebx; call sub_447080
+        initMmChunk(this);                          // 0x446f56..0x446f58: mov ecx, ebx; call sub_447080
         let eax: any = (char1 & 0xff) << 8;             // 0x446f5d..0x446f62: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
         let ecx: any = (char3 & 0xff) << 24;            // 0x446f65..0x446f6a: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
         const edx = (char2 & 0xff) << 16;          // 0x446f6d..0x446f72: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
@@ -30,7 +30,7 @@ export class CMmChunk {
     // sets +0x0 (ckid) = FOURCC(s0, s1, s2, s3) from the low byte of each slot. Returns this.
     /** Constructor that sets ckid to a FOURCC built from four characters. */
     initWithCkid(char0: any, char1: any, char2: any, char3: any): any {
-        sub_447080(this);                          // 0x446fb6..0x446fb8: mov ecx, ebx; call sub_447080
+        initMmChunk(this);                          // 0x446fb6..0x446fb8: mov ecx, ebx; call sub_447080
         let eax: any = (char1 & 0xff) << 8;             // 0x446fbd..0x446fc2: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
         let ecx: any = (char3 & 0xff) << 24;            // 0x446fc5..0x446fca: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
         const edx = (char2 & 0xff) << 16;          // 0x446fcd..0x446fd2: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
@@ -45,7 +45,8 @@ export class CMmChunk {
 
 // Port of sub_447080 — PseudoC-result/sub_447080.c; ghidra fcn.00447080.c; disasm 0x447080
 // Base ctor, __thiscall (ecx = this), plain ret (0x44708d). No-op: returns this.
-export function sub_447080(arg1: any) {
-    const var_4 = arg1;                       // 0x447084: mov [ebp-0x4], ecx
+/** No-op base constructor of an MMIO chunk; returns it. */
+export function initMmChunk(chunk: any) {
+    const var_4 = chunk;                       // 0x447084: mov [ebp-0x4], ecx
     return var_4;                             // 0x447087: mov eax, [ebp-0x4]
 }

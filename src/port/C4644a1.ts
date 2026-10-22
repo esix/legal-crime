@@ -27,12 +27,12 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, lo16u, localRef, uge, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_469210, sub_469274, sub_46a378, sub_46af0c, sub_46ca33 } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_464460 } from "./free_464460.js";
-import { sub_468006, sub_468120 } from "./free_4670a5.js";
+import { strcpy, strlen, crtOperatorNew, crtOperatorDelete, crtChkstk } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { copyTextLine } from "./free_464460.js";
+import { readEpisodeSection, readEpisodeMapName } from "./free_4670a5.js";
 // </imports>
 
 // C4644a1 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4644a1') gives an object its prototype.
@@ -55,7 +55,7 @@ export class C4644a1 {
     // files 0x491638[i] through sub_468006 (keys SCENARIONAME / STORYTEXT / OBJECTIVETEXT) and sub_468120.
     /** Constructor: builds map list and scroll bar, and loads scenario texts from episode files once. */
     initScenarioScreen(): any {
-      sub_46ca33();                                       // 0x4644a4..0x4644a9: mov eax, 0x1028; call sub_46ca33 (stack probe)
+      crtChkstk();                                       // 0x4644a4..0x4644a9: mov eax, 0x1028; call sub_46ca33 (stack probe)
       this.field_0x14.initMapList();                    // 0x4644b7..0x4644c0: ecx = this+0x14; call sub_448336 (CMapList ctor)
       this.field_0x28.initTextWidget2();                    // 0x4644c5..0x4644ce: ecx = this+0x28; call sub_406996 (CTextWidget2 ctor)
       if (G.data_49169c === 0) {                          // 0x4644d3..0x4644db: cmp word [0x49169c], 0x0; jne 0x464743
@@ -70,13 +70,13 @@ export class C4644a1 {
           buf[0] = 0;                                     // 0x4644f1: mov byte [ebp-0x1024], 0x0
           // 0x4644f8..0x464513: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x49169e ("SCENARIONAME");
           //                     call sub_468006; add esp, 0x10
-          sub_468006(0x49169e, ro_u32(var_14), buf, 0x1000);
+          readEpisodeSection(0x49169e, ro_u32(var_14), buf, 0x1000);
           if (buf[0] !== 0) {                             // 0x464516..0x46451d: cmp byte [ebp-0x1024], 0x0; jne 0x464817
             // 0x464817..0x464823: push buf; call sub_469274 (strlen); add esp, 4; inc eax
             // 0x464827..0x464828: push eax; call sub_46a378 (operator new)
-            const eax_16 = new Uint8Array((sub_469274(buf) + 1) | 0);  // operator new(strlen+1) @0x464828: raw buffer (§12c)
+            const eax_16 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464828: raw buffer (§12c)
             rec.field_0x0 = eax_16;                       // 0x46482d..0x464830: ecx = [ebp-0x18]; mov [ecx-0x48], eax
-            sub_469210(eax_16, buf);                      // 0x464833..0x46483b: push buf; push eax; call sub_469210 (strcpy)
+            strcpy(eax_16, buf);                      // 0x464833..0x46483b: push buf; push eax; call sub_469210 (strcpy)
             // 0x464840..0x464843: add esp, 0xc; jmp 0x46452d
           } else {
             rec.field_0x0 = 0x4916ab;                     // 0x464523..0x464526: eax = [ebp-0x18]; mov dword [eax-0x48], 0x4916ab ("")
@@ -92,7 +92,7 @@ export class C4644a1 {
           } while (ult(esi, 0x38));                       // 0x46454d..0x464554: cmp esi, 0x38; jb 0x46452f (unsigned)
           buf[0] = 0;                                     // 0x464556: mov byte [ebp-0x1024], cl (0)
           // 0x46455c..0x464572: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x4916ac ("STORYTEXT"); call sub_468006
-          sub_468006(0x4916ac, ro_u32(var_14), buf, 0x1000);
+          readEpisodeSection(0x4916ac, ro_u32(var_14), buf, 0x1000);
           let edi: any = 0;                                    // 0x464577: xor edi, edi (offset into buf)
           // 0x464579..0x464588: esi = [ebp-0x18] - 0x44 (= &rec.field_0x4[0]); [ebp-0x20] = esi;
           //                     [ebp-0x10] = esi + 0x38 (= &rec.field_0x4[14], one past the end). Kept as indices.
@@ -100,7 +100,7 @@ export class C4644a1 {
           const var_10 = 14;                              // [ebp-0x10] as an index (0x38 / 4)
           do {
             // 0x46458e..0x46459b: ecx = buf + edi; push ecx; push dword [esi]; call sub_464460; add edi, eax
-            edi = (edi + sub_464460(rec.field_0x4[esi_2], buf.subarray(edi))) | 0;
+            edi = (edi + copyTextLine(rec.field_0x4[esi_2], buf.subarray(edi))) | 0;
             // 0x4645a5..0x4645af: cmp byte [ebp+edi-0x1024], 0xa; jne 0x4645b0; inc edi
             // UNVERIFIED: if edi reaches 0x1000 the original reads past the end of the stack buffer here.
             if (buf[edi] === 0xa) {
@@ -114,7 +114,7 @@ export class C4644a1 {
             // 0x4645c2..0x4645cf: ecx = [ebx+esi+0x4e3a30]; cmp byte [ecx], 0x0; jne 0x4645eb
             if (cbyte(rec.field_0x4[esi >> 2], 0) === 0) {
               // 0x4645d1..0x4645da: ecx = esi + edi; push dword [ecx]; [ebp-0xc] = ecx; call sub_46af0c (operator delete)
-              sub_46af0c(rec.field_0x4[esi >> 2]);
+              crtOperatorDelete(rec.field_0x4[esi >> 2]);
               rec.field_0x4[esi >> 2] = 0;                // 0x4645df..0x4645e2: ecx = [ebp-0xc]; mov dword [ecx], 0x0
             }
             esi = (esi + 4) | 0;                          // 0x4645eb: add esi, 0x4
@@ -129,30 +129,30 @@ export class C4644a1 {
           } while (ult(esi, 0xc));                        // 0x464613..0x464616: cmp esi, 0xc; jb 0x4645f5 (unsigned)
           buf[0] = 0;                                     // 0x464618: mov byte [ebp-0x1024], cl (0)
           // 0x46461e..0x464634: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x4916b6 ("OBJECTIVETEXT"); call sub_468006
-          sub_468006(0x4916b6, ro_u32(var_14), buf, 0x1000);
+          readEpisodeSection(0x4916b6, ro_u32(var_14), buf, 0x1000);
           // 0x464639..0x46464b: push buf; edx = [ebp-0x18]; push dword [edx-0xc] (rec.field_0x3c[0]); call sub_464460;
           //                     mov edi, eax; add esp, 0x18 (pops the sub_468006 and sub_464460 slots)
-          edi = sub_464460(rec.field_0x3c[0], buf);
+          edi = copyTextLine(rec.field_0x3c[0], buf);
           // 0x464650..0x46465a: cmp byte [ebp+edi-0x1024], 0xa; jne 0x46465b; inc edi
           if (buf[edi] === 0xa) {
             edi = (edi + 1) | 0;
           }
           // 0x46465b..0x46466c: ecx = buf + edi; push ecx; push dword [[ebp-0x18]-0x8] (rec.field_0x3c[1]); call sub_464460
-          edi = (edi + sub_464460(rec.field_0x3c[1], buf.subarray(edi))) | 0;   // 0x464671: add edi, eax
+          edi = (edi + copyTextLine(rec.field_0x3c[1], buf.subarray(edi))) | 0;   // 0x464671: add edi, eax
           // 0x464676..0x464680: cmp byte [ebp+edi-0x1024], 0xa; jne 0x464681; inc edi
           if (buf[edi] === 0xa) {
             edi = (edi + 1) | 0;
           }
           // 0x464681..0x46468f: lea ecx, [ebp+edi-0x1024]; push ecx; push dword [[ebp-0x18]-0x4] (rec.field_0x3c[2]);
           //                     call sub_464460 (result unused)
-          sub_464460(rec.field_0x3c[2], buf.subarray(edi));
+          copyTextLine(rec.field_0x3c[2], buf.subarray(edi));
           // 0x464694..0x46469a: [ebp-0x1c] = [ebp-0x18] - 0xc (= &rec.field_0x3c[0])
           esi = 0;                                        // 0x46469d: xor esi, esi
           do {
             // 0x4646a2..0x4646af: ecx = [ebx+esi+0x4e3a68]; cmp byte [ecx], 0x0; jne 0x4646cc
             if (cbyte(rec.field_0x3c[esi >> 2], 0) === 0) {
               // 0x4646b1..0x4646bb: ecx = esi + [ebp-0x1c]; push dword [ecx]; [ebp-0x8] = ecx; call sub_46af0c (operator delete)
-              sub_46af0c(rec.field_0x3c[esi >> 2]);
+              crtOperatorDelete(rec.field_0x3c[esi >> 2]);
               rec.field_0x3c[esi >> 2] = 0;               // 0x4646c0..0x4646c3: ecx = [ebp-0x8]; mov dword [ecx], 0x0
             }
             esi = (esi + 4) | 0;                          // 0x4646cc..0x4646d1: mov ecx, 0x4; add esi, ecx
@@ -160,12 +160,12 @@ export class C4644a1 {
           buf[0] = 0;                                     // 0x4646d8: mov byte [ebp-0x1024], 0x0
           // 0x4646df..0x4646f0: push 0x1000; push buf; push dword [[ebp-0x14]]; call sub_468120
           // (3 slots, cleaned by the add esp, 0x18 @0x46472b; _abi.json sub_468120 params s0..s2)
-          sub_468120(ro_u32(var_14), buf, 0x1000);
+          readEpisodeMapName(ro_u32(var_14), buf, 0x1000);
           // 0x4646f5..0x464704: push buf; call sub_469274 (strlen); add esp, 4; inc eax
           // 0x464705..0x464706: push eax; call sub_46a378 (operator new)
-          const eax_10 = new Uint8Array((sub_469274(buf) + 1) | 0);  // operator new(strlen+1) @0x464706: raw buffer (§12c)
+          const eax_10 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464706: raw buffer (§12c)
           rec.field_0x48 = eax_10;                        // 0x46470b..0x46470e: ecx = [ebp-0x18]; mov [ecx], eax
-          sub_469210(eax_10, buf);                        // 0x464710..0x464718: push buf; push eax; call sub_469210 (strcpy)
+          strcpy(eax_10, buf);                        // 0x464710..0x464718: push buf; push eax; call sub_469210 (strcpy)
           // 0x46471d..0x464722: add dword [ebp-0x18], 0x4c (next record; implicit in rec = table[ebx / 0x4c])
           var_14 = (var_14 + 4) | 0;                      // 0x464725: add dword [ebp-0x14], 0x4
           ebx = (ebx + 0x4c) | 0;                         // 0x464729: add ebx, eax (0x4c)
@@ -239,7 +239,7 @@ export class C4644a1 {
       let eax: any = this.field_0x14.scanMapFiles();               // 0x4648d6..0x4648d9: lea ecx, [ebx+0x14]; call sub_4483d4
       if (eax === 0) {                                    // 0x4648de..0x4648e0: test eax, eax; jne 0x4648fb
         // 0x4648e2..0x4648f1: push 0x1e0; push 0x4916c4 ("Scenarion map list loading failed!"); call sub_437280; add esp, 8
-        sub_437280(0x4916c4, 0x1e0);
+        appendErrorLog(0x4916c4, 0x1e0);
         return 0;                                         // 0x4648f4: xor eax, eax
       }
       this.field_0x28.setSourceSurface(this.field_0x4);          // 0x4648fb..0x464901: push [ebx+0x4]; lea ecx, [ebx+0x28]; call sub_406f74
@@ -295,7 +295,7 @@ export class C4644a1 {
         // 0x4649e3..0x4649f0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x4649f2..0x4649f4: test esi, esi; jne 0x464a0e
           var_14.destructDib();                             // 0x4649f6..0x4649f9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x4649fe..0x464a01: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -308,21 +308,21 @@ export class C4644a1 {
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
         ecx_9.getEntries(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
         const var_8 = CreatePalette(esi);                 // 0x464a2f..0x464a36: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        sub_46af0c(esi);                                  // 0x464a39..0x464a3a: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x464a39..0x464a3a: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x464a3f..0x464a47: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
         DeleteObject(var_8);                              // 0x464a4d..0x464a50: push [ebp-0x8]; call [0x401f5c] DeleteObject
         // 0x464a56: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // 0x464a59..0x464a6a: push 0; push 0; push 0x4916ed ("Pics\ScenDisp.bmp"); push [ebp-0x4]; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).
-      let eax_6: any = sub_407830(var_4, 0x4916ed, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_4, 0x4916ed, 0, 0);
       this.field_0x0 = eax_6;                              // 0x464a6d: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x464a6f..0x464a71: test eax, eax; je 0x464ab4
         // 0x464a73..0x464a84: push 0; push 0; push 0x4916ff ("Pics\ScenDiBu.bmp"); push [ebp-0x4]; call sub_407830; add esp, 0x10
-        eax_6 = sub_407830(var_4, 0x4916ff, 0, 0);
+        eax_6 = ddLoadBitmap(var_4, 0x4916ff, 0, 0);
         this.field_0x4 = eax_6;                            // 0x464a87: mov [ebx+0x4], eax
         if (eax_6 !== 0) {                                // 0x464a8a..0x464a8c: test eax, eax; je 0x464ab4
-          sub_407ce7(eax_6, -1);                          // 0x464a8e..0x464a91: push -0x1; push eax; call sub_407ce7
+          ddSetColorKey(eax_6, -1);                          // 0x464a8e..0x464a91: push -0x1; push eax; call sub_407ce7
           var_14.destructDib();                             // 0x464a96..0x464a99: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x464a9e..0x464aa1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
           // 0x464aa6: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -330,7 +330,7 @@ export class C4644a1 {
         }
       }
       // 0x464ab4..0x464abb: push 0; push 0x491711 ("Couldn't load surface"); call sub_437280
-      sub_437280(0x491711, 0);
+      appendErrorLog(0x491711, 0);
       var_14.destructDib();                                 // 0x464ac0..0x464ac3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x464ac8..0x464acb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x464ad0: add esp, 0x8
@@ -388,7 +388,7 @@ export class C4644a1 {
         if (ebx === 0) break;                             // 0x464bb4..0x464bb6: test ebx, ebx; je 0x464bd3
         // 0x464bb8..0x464bbe: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x464e35
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x464bc4..0x464bc9: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x464bc4..0x464bc9: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x464bcb..0x464bcd: test ebx, ebx; je 0x464e35 (else fall to 0x464bd3)
         }
         // 0x464e35..0x464e41: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x464b98; jmp 0x464bd3
@@ -452,7 +452,7 @@ export class C4644a1 {
       if (eax === 0) {                                    // 0x464d0c..0x464d0e: test eax, eax; jne 0x464ddd
         // 0x464d14..0x464d3c: push 0x2; push 0x68; push 0x2bc; push 0x46; push 0x19a; edx = [this+0x10] * 0x4c;
         //                     push dword [edx+0x4e3a2c] (record name); push [ebp-0x10]; ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_10.get(), G.data_4e3a2c[this.field_0x10].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
+        drawShadowedTextAligned(var_10.get(), G.data_4e3a2c[this.field_0x10].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
         // 0x464d41..0x464d44: esi = this+0x10 (re-read per pass as [esi])
         let ebx_2: any = 0;                                    // 0x464d47: xor ebx, ebx (byte offset into the record's +0x4 array)
         let edi: any = 0x6d;                                   // 0x464d49: mov edi, 0x6d (y)
@@ -462,7 +462,7 @@ export class C4644a1 {
           if (ecx_1 !== 0) {                              // 0x464d5b..0x464d5d: test ecx, ecx; je 0x464d7d
             // 0x464d5f..0x464d78: push 0; push 3; push 0x20d; push edi; push 0xb7; push ecx; push [ebp-0x10];
             //                     ecx = [0x477994]; call sub_41a648
-            sub_41a648(var_10.get(), ecx_1, 0xb7, edi, 0x20d, 3, 0);
+            drawShadowedTextAligned(var_10.get(), ecx_1, 0xb7, edi, 0x20d, 3, 0);
           }
           ebx_2 = (ebx_2 + 4) | 0;                        // 0x464d7d: add ebx, 0x4
           edi = (edi + 0xf) | 0;                          // 0x464d80: add edi, 0xf
@@ -476,7 +476,7 @@ export class C4644a1 {
           if (ecx_2 !== 0) {                              // 0x464da2..0x464da4: test ecx, ecx; je 0x464dc4
             // 0x464da6..0x464dbf: push 0; push 3; push 0x20d; push edi; push 0xb7; push ecx; push [ebp-0x10];
             //                     ecx = [0x477994]; call sub_41a648
-            sub_41a648(var_10.get(), ecx_2, 0xb7, edi, 0x20d, 3, 0);
+            drawShadowedTextAligned(var_10.get(), ecx_2, 0xb7, edi, 0x20d, 3, 0);
           }
           ebx_2 = (ebx_2 + 4) | 0;                        // 0x464dc4: add ebx, 0x4
           edi = (edi + 0xf) | 0;                          // 0x464dc7: add edi, 0xf
@@ -491,7 +491,7 @@ export class C4644a1 {
       }
       // 0x464df0..0x464e1b: push 0; push 2; push 0x20d; push 0x1a5; push 0xb3; eax = [this+0x10] * 0x4c;
       //                     push dword [eax+0x4e3a74] (record +0x48); push [ebp-0x10]; ecx = [0x477994]; call sub_41a648
-      sub_41a648(var_10.get(), G.data_4e3a2c[this.field_0x10].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
+      drawShadowedTextAligned(var_10.get(), G.data_4e3a2c[this.field_0x10].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
       // 0x464e20..0x464e2b: push [ebp-0x10]; push [ebp-0x14]; call [[ebp-0x14]+0x68] (ReleaseDC)
       return var_14.releaseDC(var_10.get());   // 0x464e2e: eax = ReleaseDC result
     }

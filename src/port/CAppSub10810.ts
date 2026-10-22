@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_4691c0, sub_46a378 } from "./crt.js";
+import { strcmp, crtOperatorNew } from "./crt.js";
 // </imports>
 
 // CAppSub10810 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub10810') gives an object its prototype.
@@ -60,14 +60,14 @@ export class CAppSub10810 {
             //                     call sub_4691c0 (strcmp); add esp, 8
             const s1 = item.getEntryName();
             const s0 = ebx.getEntryName();
-            eax = sub_4691c0(s0, s1);
+            eax = strcmp(s0, s1);
             greater = eax > 0;              // 0x45f023..0x45f025: test eax, eax; jle 0x45f04b (signed)
           } else if (ecx === 0x1) {         // 0x45efff..0x45f002: cmp ecx, 1; je 0x45f066
             // 0x45f066..0x45f076: mov ecx, esi; call sub_436d70; push eax; mov ecx, ebx; call sub_436d70; push eax;
             //                     call sub_4691c0 (strcmp); add esp, 8
             const s1 = item.getEntryComment();
             const s0 = ebx.getEntryComment();
-            eax = sub_4691c0(s0, s1);
+            eax = strcmp(s0, s1);
             greater = eax > 0;              // 0x45f07e..0x45f080: test eax, eax; jle 0x45f04b (signed); jmp 0x45f09a
           } else if (ecx === 0x5) {         // 0x45f004..0x45f007: cmp ecx, 5; je 0x45f084
             // 0x45f084..0x45f095: mov ecx, esi; call sub_436d50; push eax; mov ecx, ebx; call sub_436d50;
@@ -167,7 +167,7 @@ export class CAppSub10810 {
         return; // 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
       // 0x45f155..0x45f162: push 0xcc; call operator new; add esp, 4; mov ebx, eax
-      ebx = zeroInit(sub_46a378(0xcc), 'CRefItem_48e48c'); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
+      ebx = zeroInit(crtOperatorNew(0xcc), 'CRefItem_48e48c'); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
       if (ebx !== 0) {                      // 0x45f164..0x45f166: test ebx, ebx; je 0x45f172
         ebx = ebx.initRefItem48e48c(esi);         // 0x45f168..0x45f170: push esi; mov ecx, ebx; call sub_45ec80; mov ebx, eax
       }

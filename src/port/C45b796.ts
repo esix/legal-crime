@@ -12,10 +12,10 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16u, localRef, ult } from "../runtime/mem.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C45b796 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45b796') gives an object its prototype.
@@ -58,7 +58,7 @@ export class C45b796 {
           // 0x45b80e..0x45b817: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x45b85a
           if (esi.isAlive() !== 0) {
             // 0x45b819..0x45b823: push 0x18; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx: any = sub_46a378(0x18);
+            let ebx: any = crtOperatorNew(0x18);
             zeroInit(ebx, 'CRefItem_48e228');             // decision X2: new memory is zero-filled
             if (ebx !== 0) {                              // 0x45b825..0x45b827: test ebx, ebx; je 0x45b839
               // 0x45b829..0x45b837: push dword [this+0x8]; push esi; ecx = ebx; call sub_45b700; mov ebx, eax
@@ -164,19 +164,19 @@ export class C45b796 {
       // 0x45ba11..0x45ba2b: push 0; push 0; push 0x48e1b0 ("Pics\AllyWin.bmp", _globals.md l.1993); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 row sub_45ba00 0x45ba26). All passed (§7a).
-      const eax = sub_407830(G.data_477994.getDirectDraw(), 0x48e1b0, 0, 0);
+      const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e1b0, 0, 0);
       this.field_0x0 = eax;                                // 0x45ba2e: mov [ebx], eax
       if (eax === 0) {                                    // 0x45ba30..0x45ba32: test eax, eax; jne 0x45ba52
         // 0x45ba34..0x45ba3b: push 0; push 0x48e1c1 ("Couldn't load bitmap Pics\AllyWin.bmp", _globals.md l.1994);
         //                     call sub_437280
-        sub_437280(0x48e1c1, 0);
+        appendErrorLog(0x48e1c1, 0);
         var_8.destructDib();                                // 0x45ba40..0x45ba43: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
         // 0x45ba48: add esp, 0x8
         return 0;                                         // 0x45ba4b: xor eax, eax
       }
       // 0x45ba52..0x45ba63: push 0x18d; push 0x15d; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_1 = sub_407d14(this.field_0x0, 0x15d, 0x18d);
-      sub_407ce7(this.field_0x0, eax_1);                   // 0x45ba66..0x45ba69: push eax; push dword [ebx]; call sub_407ce7
+      const eax_1 = getSurfacePixel(this.field_0x0, 0x15d, 0x18d);
+      ddSetColorKey(this.field_0x0, eax_1);                   // 0x45ba66..0x45ba69: push eax; push dword [ebx]; call sub_407ce7
       var_8.destructDib();                                  // 0x45ba6e..0x45ba71: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x45ba76: add esp, 0x8
       return 1;                                           // 0x45ba79: mov eax, 0x1
@@ -212,7 +212,7 @@ export class C45b796 {
         if (ebx === 0) break;                             // 0x45badb..0x45badd: test ebx, ebx; je 0x45bafa
         // 0x45badf..0x45bae5: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45bbe9
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x45baeb..0x45baf0: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x45baeb..0x45baf0: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x45baf2..0x45baf4: test ebx, ebx; je 0x45bbe9 (else fall to 0x45bafa)
         }
         // 0x45bbe9..0x45bbf5: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x45bac1; jmp 0x45bafa
@@ -318,7 +318,7 @@ export class C45b796 {
             //                     ecx = [0x477994]; call sub_41a648 (7 slots, callee cleanup; ecx not read per _abi.json)
             const y_3 = (ebx.getIconY() + 0x1e) | 0;
             const x_3 = (ebx.getIconX() + 0xf) | 0;
-            sub_41a648(var_20.get(), edi, x_3, y_3, 0x96, 0x65, 0);
+            drawShadowedTextAligned(var_20.get(), edi, x_3, y_3, 0x96, 0x65, 0);
           }
           ebx = var_10.navigate(5);                    // 0x45bcad..0x45bcb7: push 0x5; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x45bcb9..0x45bcbb: test ebx, ebx; jne 0x45bc72
@@ -360,7 +360,7 @@ export class C45b796 {
             // 0x45be65..0x45be6f: ecx = ebx; call sub_45c280; cmp eax, [ebp-0x1c]; jge 0x45bea2 (signed)
             if ((ebx.getIconX() | 0) < var_1c) {
               // 0x45be71..0x45be7b: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = sub_46a378(0x28);
+              let esi: any = crtOperatorNew(0x28);
               zeroInit(esi, 'CCommand_Id37');             // decision X2: new memory is zero-filled
               if (esi !== 0) {                            // 0x45be7d..0x45be7f: test esi, esi; je 0x45be9a
                 // 0x45be81..0x45be98: push 0x1; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 1 stays);
@@ -373,7 +373,7 @@ export class C45b796 {
               // 0x45be9c..0x45bea0: test esi, esi; je 0x45bedc; jmp 0x45bed1
             } else {
               // 0x45bea2..0x45beac: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = sub_46a378(0x28);
+              let esi: any = crtOperatorNew(0x28);
               zeroInit(esi, 'CCommand_Id37');             // decision X2: new memory is zero-filled
               if (esi !== 0) {                            // 0x45beae..0x45beb0: test esi, esi; je 0x45becb
                 // 0x45beb2..0x45bec9: push 0x2; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 2 stays);

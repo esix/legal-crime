@@ -4,7 +4,7 @@
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CRefItem_4777f8, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x4777f0
@@ -17,7 +17,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
             setClass(this, CRefItem_4777f8);        // 0x417690: mov dword [ebx], 0x4777f8
             this.destructRefItem();               // 0x417696..0x417698: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x41769d..0x4176a1: test byte [ebp+8], 1; je 0x4176ac
-                sub_46af0c(this);           // 0x4176a3..0x4176a9: push ebx; call sub_46af0c (operator delete)
+                crtOperatorDelete(this);           // 0x4176a3..0x4176a9: push ebx; call sub_46af0c (operator delete)
             }
         return this;                        // 0x4176ac: mov eax, ebx
     }

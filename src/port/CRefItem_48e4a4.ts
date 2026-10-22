@@ -7,9 +7,9 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_41f0b0 } from "./free_41bf1c.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
+import { copyPacketPeerAddress } from "./free_41bf1c.js";
 // </imports>
 
 // vtable 0x48e4a4
@@ -19,7 +19,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     destroy(flags: any): any {
             this.destructRefItem48e4a4();                                // 0x45f57a..0x45f57c: mov ecx, ebx; call sub_45f2f0
             if ((flags & 0x1) !== 0) {                         // 0x45f581..0x45f585: test byte [ebp+0x8], 0x1; je 0x45f590
-                sub_46af0c(this);                            // 0x45f587..0x45f58d: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);                            // 0x45f587..0x45f58d: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x45f590: mov eax, ebx; 0x45f594: ret 0x4
     }
@@ -76,12 +76,12 @@ export class CRefItem_48e4a4 extends CRefItem {
         // Held as bytes because both copies are byte copies of the CBuffer256 Int8Array(16) field (_layouts.json).
         const var_14 = new Int8Array(0x10);
         const edi = G.data_477994.getListCommunication();              // 0x45f35b..0x45f366: mov ecx, [0x477994]; call sub_419160; mov edi, eax
-        let eax: any = sub_408b87();                             // 0x45f368: call sub_408b87
+        let eax: any = readTickCount();                             // 0x45f368: call sub_408b87
         const ecx_1 = (this.field_0x8 + 0x1388) | 0;         // 0x45f36d..0x45f370: mov ecx, [esi+0x8]; add ecx, 0x1388
         if ((eax | 0) <= ecx_1) {                           // 0x45f376..0x45f378: cmp eax, ecx; jle 0x45f3f5 (signed)
             return eax;                                     // 0x45f3f5..0x45f3fb: ret (eax = sub_408b87 result)
         }
-        let ebx: any = sub_46a378(0x11c);                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
+        let ebx: any = crtOperatorNew(0x11c);                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
         if (ebx !== 0) {                                    // 0x45f389..0x45f38b: test ebx, ebx; je 0x45f396
             zeroInit(ebx, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618 = CBuffer256)
             ebx = ebx.initBuffer256();                          // 0x45f38d..0x45f394: mov ecx, ebx; call sub_43e618; mov ebx, eax
@@ -95,7 +95,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         const r_f0 = this.field_0xc.getPayloadBytes();             // 0x45f3a8..0x45f3ad: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call sub_4421f0; 0x45f3b2: push eax (s0)
         ebx.loadRawPayload(r_f0, r_d0);                        // 0x45f3b3..0x45f3b5: mov ecx, ebx; call sub_43f5a5
         // 0x45f3ba..0x45f3c3: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call sub_41f0b0
-        sub_41f0b0(this.field_0xc, var_14);
+        copyPacketPeerAddress(this.field_0xc, var_14);
         ebx.setPeerAddress(var_14);                            // 0x45f3c8..0x45f3ce: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call sub_4191e0
         eax = edi.queueOutgoingMessage(ebx);                         // 0x45f3d3..0x45f3d6: push ebx; mov ecx, edi; call sub_4420a5
         if (eax === 0) {                                    // 0x45f3db..0x45f3dd: test eax, eax; jne 0x45f3ed
@@ -105,7 +105,7 @@ export class CRefItem_48e4a4 extends CRefItem {
             }
             return eax;                                     // 0x45f3eb: jmp 0x45f3f5; 0x45f3fb: ret
         }
-        eax = sub_408b87();                                 // 0x45f3ed: call sub_408b87
+        eax = readTickCount();                                 // 0x45f3ed: call sub_408b87
         this.field_0x8 = eax | 0;                            // 0x45f3f2: mov [esi+0x8], eax
         return eax;                                         // 0x45f3f5..0x45f3fb: ret
     }

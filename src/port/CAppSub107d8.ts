@@ -6,8 +6,8 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { sub_46a378, sub_46b37c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { crtOperatorNew, memset } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // CAppSub107d8 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub107d8') gives an object its prototype.
@@ -24,7 +24,7 @@ export class CAppSub107d8 {
       this.field_0x14 = 0;                   // 0x461196: mov [ebx+0x14], eax
       this.field_0x18 = 0;                   // 0x461199: mov [ebx+0x18], eax
       // 0x46119c..0x4611a3: push 0x10; push eax (0); lea eax, [ebx+0x20]; push eax; call memset; add esp, 0xc
-      sub_46b37c(this.field_0x20, 0, 0x10);
+      memset(this.field_0x20, 0, 0x10);
       return this;                           // 0x4611ab: mov eax, ebx
     }
 
@@ -82,7 +82,7 @@ export class CAppSub107d8 {
         this.field_0x10 = 1;                 // 0x461216: mov dword [eax], 1
       }
       // 0x46121c..0x461226: push 0x14; call operator new; add esp, 4; mov ebx, eax
-      let ebx: any = zeroInit(sub_46a378(0x14), 'CRefItem_48e7f4'); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
+      let ebx: any = zeroInit(crtOperatorNew(0x14), 'CRefItem_48e7f4'); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
       if (ebx !== 0) {                      // 0x461228..0x46122a: test ebx, ebx; je 0x461238
         ebx = ebx.initRefItem48e7f4(packet);        // 0x46122c..0x461236: push dword [ebp+8]; mov ecx, ebx; call sub_461030; mov ebx, eax
       }
@@ -138,7 +138,7 @@ export class CAppSub107d8 {
         if (eax !== 0) {                    // 0x4612ff..0x461301: test eax, eax; je 0x4612be
           if ((var_8.get() & 0xffff) === 0x1) { // 0x461303..0x461308: cmp word [ebp-8], 1; je 0x46133b
             this.field_0x18 = 1;             // 0x46133b: mov dword [edi+0x18], 1
-            eax = sub_408b87();             // 0x461342: call sub_408b87 (GetTickCount)
+            eax = readTickCount();             // 0x461342: call sub_408b87 (GetTickCount)
             this.field_0x1c = eax | 0;       // 0x461347: mov [edi+0x1c], eax
             // 0x46134a: jmp 0x4612be
           } else {
@@ -180,9 +180,9 @@ export class CAppSub107d8 {
       if (this.field_0x18 !== 0) {
         // 0x46141d..0x46142d: call sub_408b87; ecx = [esi+0x14] + 0x7530; cmp eax, ecx; jle 0x46146c (signed)
         // GetTickCount is unsigned; cmp/jle is a signed 32-bit compare, so the result is read as int32
-        if ((sub_408b87() | 0) > ((this.field_0x14 + 0x7530) | 0)) {
+        if ((readTickCount() | 0) > ((this.field_0x14 + 0x7530) | 0)) {
           // 0x46142f..0x46143c: push 0x11c; call operator new; add esp, 4; mov ebx, eax
-          ebx = zeroInit(sub_46a378(0x11c), 'CBuffer256'); // decision X2 (ctor sub_43e618 = CBuffer256)
+          ebx = zeroInit(crtOperatorNew(0x11c), 'CBuffer256'); // decision X2 (ctor sub_43e618 = CBuffer256)
           if (ebx !== 0) {                  // 0x46143e..0x461440: test ebx, ebx; je 0x46144b
             ebx = ebx.initBuffer256();          // 0x461442..0x461449: mov ecx, ebx; call sub_43e618; mov ebx, eax
           }
@@ -190,7 +190,7 @@ export class CAppSub107d8 {
             ebx.buildMsg79(0x1);           // 0x46144f..0x461453: push 1; mov ecx, ebx; call sub_43efd4
             eax = this.enqueuePacket(ebx);     // 0x461458..0x46145b: push ebx; mov ecx, esi; call sub_4611f3
             if (eax === 0) {                // 0x461460..0x461462: test eax, eax; jne 0x46146c
-              this.field_0x14 = sub_408b87() | 0; // 0x461464..0x461469: call sub_408b87; mov [esi+0x14], eax
+              this.field_0x14 = readTickCount() | 0; // 0x461464..0x461469: call sub_408b87; mov [esi+0x14], eax
             }
           }
         }

@@ -20,7 +20,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { unported } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_469274 } from "./crt.js";
+import { strlen } from "./crt.js";
 // </imports>
 
 // Port of sub_40f126 — PseudoC-result/sub_40f126.c; ghidra fcn.0040f126.c; disasm 0x40f126
@@ -29,16 +29,17 @@ import { sub_469274 } from "./crt.js";
 // Draws text with a 2-pixel shadow (colour 0x2101010) and then in the colour picked by s6.
 // Imports (IAT dwords read from the image, hint/name RVAs resolved): [0x401f60] TextOutA, [0x401f64] SetTextColor,
 // [0x401f68] SetTextAlign, [0x401f6c] SetBkMode, [0x401f70] SelectObject, [0x401f74] GetTextExtentPoint32A.
-export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
-    const edi = s0;                                          // 0x40f12f: mov edi, [ebp+0x8]
-    let ebx = s4;                                            // 0x40f132: mov ebx, [ebp+0x18]
+/** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
+export function drawShadowedText(hdc, text, x, y, maxWidth, fontIndex, colorIndex) {
+    const edi = hdc;                                          // 0x40f12f: mov edi, [ebp+0x8]
+    let ebx = maxWidth;                                            // 0x40f132: mov ebx, [ebp+0x18]
     if (edi === 0) {                                         // 0x40f135: test edi,edi; je 0x40f24d
         return; // eax not set: original returns caller's stale eax
     }
     const var_18 = SetTextColor(edi, 0x2101010);             // 0x40f13d..0x40f149: push 0x2101010; push edi; call [0x401f64]
     let var_14;
-    if (s6 >= 0x64) {                                        // 0x40f14c: cmp [ebp+0x20],0x64; jge 0x40f256 (signed)
-        s6 = (s6 + -0x64) | 0;                               // 0x40f256: add dword [ebp+0x20], -0x64
+    if (colorIndex >= 0x64) {                                        // 0x40f14c: cmp [ebp+0x20],0x64; jge 0x40f256 (signed)
+        colorIndex = (colorIndex + -0x64) | 0;                               // 0x40f256: add dword [ebp+0x20], -0x64
         var_14 = SetTextAlign(edi, 6);                       // 0x40f25a..0x40f263: push 6 (TA_CENTER); push edi; call [0x401f68]
         // 0x40f266: jmp 0x40f162
     } else {
@@ -46,10 +47,10 @@ export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
     }
     const var_10 = SetBkMode(edi, 1);                        // 0x40f162..0x40f16b: push 1; push edi; call [0x401f6c]
     // 0x40f16e..0x40f177: push [ebp+0x1c]; mov ecx,[0x477994]; call 0x41ab73 (ret 4)
-    let eax = G.data_477994.getFont(s5);
+    let eax = G.data_477994.getFont(fontIndex);
     const var_c = SelectObject(edi, eax);                    // 0x40f17c..0x40f184: push eax; push edi; call [0x401f70]
     // 0x40f187..0x40f18a: push [ebp+0xc]; call 0x469274 (strlen; arg popped @0x40f198)
-    eax = sub_469274(s1);
+    eax = strlen(text);
     let esi = (eax + 1) | 0;                                 // 0x40f18f: lea esi, [eax+0x1]
     // [ebp-0x8] = SIZE.cx, [ebp-0x4] = SIZE.cy (never initialised in the original; GetTextExtentPoint32A writes both)
     const psizl = zeroInit({}, 'W32_SIZE');
@@ -60,14 +61,14 @@ export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
         do {
             esi = (esi - 1) | 0;                             // 0x40f26b: dec esi
             // 0x40f26c..0x40f275: lea ecx,[ebp-0x8]; push ecx; push esi; push [ebp+0xc]; push edi; call [0x401f74]
-            GetTextExtentPoint32A(edi, s1, esi, psizl);
+            GetTextExtentPoint32A(edi, text, esi, psizl);
             ecx = psizl.field_0x0;                           // 0x40f27b: mov ecx, [ebp-0x8]
             if (ecx <= ebx) break;                           // 0x40f27e: cmp ecx,ebx; jle 0x40f1a8 (signed)
         } while (esi > 1);                                   // 0x40f286: cmp esi,0x1; jg 0x40f26b (signed); 0x40f28b: jmp 0x40f1a8
     }
     // 0x40f1a8..0x40f1bb: push esi; push [ebp+0xc]; push [ebp+0x14]+2; push [ebp+0x10]+2; push edi; call [0x401f60]
-    TextOutA(edi, (s2 + 2) | 0, (s3 + 2) | 0, s1, esi);
-    ebx = s6;                                                // 0x40f1c1: mov ebx, [ebp+0x20]
+    TextOutA(edi, (x + 2) | 0, (y + 2) | 0, text, esi);
+    ebx = colorIndex;                                                // 0x40f1c1: mov ebx, [ebp+0x20]
     // 0x40f1c4: cmp ebx,0x4; ja 0x40f208 (unsigned); 0x40f1c9: jmp dword ptr [4*ebx + 0x476f7c]
     // Jump table 0x476f7c (image dwords): [0x40f1d0, 0x40f1de, 0x40f208, 0x40f1ec, 0x40f1fa].
     switch (ebx) {
@@ -88,7 +89,7 @@ export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
             break;
     }
     // 0x40f214..0x40f21f: push esi; push [ebp+0xc]; push [ebp+0x14]; push [ebp+0x10]; push edi; call [0x401f60]
-    TextOutA(edi, s2, s3, s1, esi);
+    TextOutA(edi, x, y, text, esi);
     SetTextColor(edi, var_18);                               // 0x40f225..0x40f229: push [ebp-0x18]; push edi; call [0x401f64]
     SetTextAlign(edi, var_14);                               // 0x40f22f..0x40f233: push [ebp-0x14]; push edi; call [0x401f68]
     SetBkMode(edi, var_10);                                  // 0x40f239..0x40f23d: push [ebp-0x10]; push edi; call [0x401f6c]
@@ -129,6 +130,7 @@ export const sub_41194a = unported('sub_41194a'); // fragment of sub_410ec3 (jum
 
 // Port of sub_416790 — PseudoC-result/sub_416790.c; ghidra fcn.00416790.c; disasm 0x416790
 // No register or stack inputs (_abi.json params []). Returns the constant 0x3c.
-export function sub_416790() {
+/** Returns the constant time interval 0x3c (60). */
+export function getBaseTimeInterval() {
     return 0x3c;                                             // 0x416793: mov eax, 0x3c; 0x416799: ret
 }

@@ -15,11 +15,11 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { elemPtr, lo16u, localRef, ugt, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_419290 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { readTickCount } from "./free_407e51.js";
+import { restoreAppSurfaces } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C408ea0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C408ea0') gives an object its prototype.
@@ -46,7 +46,7 @@ export class C408ea0 {
         edx = edx + 4;                                    // 0x408eec: add edx, 0x4
       } while (ugt(0x14, edx));                           // 0x408eef..0x408ef1: cmp esi(this+0x3c), edx; ja 0x408eda (unsigned)
       // 0x408ef3: jmp 0x408eca
-      this.field_0x10 = sub_408b87() >>> 0;                // 0x408eca..0x408ecf: call sub_408b87 (GetTickCount); mov [ebx+0x10], eax
+      this.field_0x10 = readTickCount() >>> 0;                // 0x408eca..0x408ecf: call sub_408b87 (GetTickCount); mov [ebx+0x10], eax
       return this;                                         // 0x408ed2: mov eax, ebx
     }
 
@@ -111,7 +111,7 @@ export class C408ea0 {
         // 0x408fd3..0x408fe0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x408fe2..0x408fe4: test esi, esi; jne 0x408ffe
           var_14.destructDib();                             // 0x408fe6..0x408fe9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x408fee..0x408ff1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -124,7 +124,7 @@ export class C408ea0 {
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
         ecx_9.getEntries(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
         const var_8 = CreatePalette(esi);                 // 0x40901f..0x409026: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        sub_46af0c(esi);                                  // 0x409029..0x40902a: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x409029..0x40902a: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x40902f..0x409037: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
         DeleteObject(var_8);                              // 0x40903d..0x409040: push [ebp-0x8]; call [0x401f5c] DeleteObject
         // 0x409046: add esp, 0x4 (pops the sub_46af0c argument)
@@ -132,15 +132,15 @@ export class C408ea0 {
       // 0x409049..0x40905a: push 0; push 0; push 0x476a8c ("Pics\MainMenu.bmp", _globals.md); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).
-      let eax_6: any = sub_407830(var_4, 0x476a8c, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_4, 0x476a8c, 0, 0);
       this.field_0x0 = eax_6;                              // 0x40905d: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x40905f..0x409061: test eax, eax; je 0x4090a4
         // 0x409063..0x409074: push 0; push 0; push 0x476a9e ("Pics\MainMeBu.bmp", _globals.md); push [ebp-0x4];
         //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
-        eax_6 = sub_407830(var_4, 0x476a9e, 0, 0);
+        eax_6 = ddLoadBitmap(var_4, 0x476a9e, 0, 0);
         this.field_0x4 = eax_6;                            // 0x409077: mov [ebx+0x4], eax
         if (eax_6 !== 0) {                                // 0x40907a..0x40907c: test eax, eax; je 0x4090a4
-          sub_407ce7(eax_6, -1);                          // 0x40907e..0x409081: push -0x1; push eax; call sub_407ce7
+          ddSetColorKey(eax_6, -1);                          // 0x40907e..0x409081: push -0x1; push eax; call sub_407ce7
           var_14.destructDib();                             // 0x409086..0x409089: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x40908e..0x409091: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
           // 0x409096: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -148,7 +148,7 @@ export class C408ea0 {
         }
       }
       // 0x4090a4..0x4090ab: push 0; push 0x476ab0 ("Couldn't load surface", _globals.md); call sub_437280
-      sub_437280(0x476ab0, 0);
+      appendErrorLog(0x476ab0, 0);
       var_14.destructDib();                                 // 0x4090b0..0x4090b3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x4090b8..0x4090bb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x4090c0: add esp, 0x8
@@ -188,7 +188,7 @@ export class C408ea0 {
         if (ebx === 0) break;                             // 0x409131..0x409133: test ebx, ebx; je 0x409150
         // 0x409135..0x40913b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x409293
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x409141..0x409146: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x409141..0x409146: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x409148..0x40914a: test ebx, ebx; je 0x409293 (else fall to 0x409150)
         }
         // 0x409293..0x40929f: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x409118; jmp 0x409150
@@ -210,7 +210,7 @@ export class C408ea0 {
           if (ebx === 0) break;                           // 0x4091a1..0x4091a3: test ebx, ebx; je 0x4091c0
           // 0x4091a5..0x4091ab: cmp ebx, 0x887601c2; jne 0x4091b8
           if ((ebx | 0) === (0x887601c2 | 0)) {
-            ebx = sub_419290();                           // 0x4091ad..0x4091b2: call sub_419290; mov ebx, eax
+            ebx = restoreAppSurfaces();                           // 0x4091ad..0x4091b2: call sub_419290; mov ebx, eax
             if (ebx !== 0) break;                         // 0x4091b4..0x4091b6: test ebx, ebx; jne 0x4091c0
           }
           // 0x4091b8..0x4091be: cmp ebx, 0x8876021c; je 0x40917a (else fall to 0x4091c0)
@@ -218,8 +218,8 @@ export class C408ea0 {
         }
       }
       // 0x4091c0..0x4091d0: call sub_408b87; ecx = [esi+0x10] + 0xc8; cmp eax, ecx; jle 0x40926b (signed)
-      if ((sub_408b87() | 0) > ((esi.field_0x10 + 0xc8) | 0)) {
-        esi.field_0x10 = sub_408b87() >>> 0;              // 0x4091d6..0x4091db: call sub_408b87; mov [esi+0x10], eax
+      if ((readTickCount() | 0) > ((esi.field_0x10 + 0xc8) | 0)) {
+        esi.field_0x10 = readTickCount() >>> 0;              // 0x4091d6..0x4091db: call sub_408b87; mov [esi+0x10], eax
         // 0x4091de..0x4091f7: [ebp-0x10] = this+0x28; [ebp-0xc] = this+0x14; [ebp-0x14] = this+0x28;
         //                     [ebp-0x4] = this+0x3c. These local bases stay valid after esi is overwritten below.
         const var_10 = esi.field_0x28;                    // [ebp-0x10] (also [ebp-0x14], the scan base)
@@ -230,7 +230,7 @@ export class C408ea0 {
           if ((var_10[var_8 >> 2] | 0) < 0) {
             var_c[var_8 >> 2] = 0;                        // 0x409207..0x40920a: ecx = [ebp-0xc]; mov [eax+ecx], edx(0)
             // 0x40920d..0x40921a: call sub_408b87; mov ecx, 0x1a; cdq; idiv ecx; mov esi, edx (signed remainder)
-            esi = ((sub_408b87() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0 (edx is an int32)
+            esi = ((readTickCount() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0 (edx is an int32)
             let edi: any = 0;                                  // 0x40921c: xor edi, edi
             let ebx_1: any = 0;                                // 0x40921e: mov ebx, [ebp-0x14] (index into field_0x28)
             do {

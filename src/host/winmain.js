@@ -14,13 +14,13 @@
 // static ctors), CRT clock base, game static constructors in table order, WinMain, CRT exit (sub_46ca50 throws
 // HostExit; only the top level here catches it, _conventions.md §12e).
 // <imports>
-import { sub_46a378, sub_46a388, sub_46ca50 } from '../port/crt.js';
-import { sub_408d50 } from '../port/free_407e51.js';
-import { sub_419251 } from '../port/free_4167a0.js';
-import { sub_41eae8 } from '../port/free_41bf1c.js';
-import { sub_41edf3 } from '../port/free_41edf3.js';
-import { sub_4301d6 } from '../port/free_42ff42.js';
-import { sub_442840, sub_442b26 } from '../port/free_4427a0.js';
+import { crtOperatorNew, clock, crtExit } from '../port/crt.js';
+import { initStringTableAndCountdown } from '../port/free_407e51.js';
+import { destroyGlobalApp } from '../port/free_4167a0.js';
+import { parseCommandLineOption } from '../port/free_41bf1c.js';
+import { constructCDAudioGlobal } from '../port/free_41edf3.js';
+import { initMapObjectTagTable } from '../port/free_42ff42.js';
+import { initGameSessionPool, initPlayerNodePool } from '../port/free_4427a0.js';
 import { initRegistry } from '../port/registry.js';
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
@@ -60,9 +60,9 @@ export function winMainBegin(s0, s1, s2, s3) {
     F.var_100 = eax;                                    // 0x41ebe1: mov [ebp-0x100], eax
     G.data_4e49d0 = s0;                                 // 0x41ebe7..0x41ebea: mov [0x4e49d0], hInstance
     // 0x41ebf0..0x41ebfa: push 0; push 0; push 0x478ef4 "-host"; push [ebp+0x10]; call 0x41eae8
-    if (sub_41eae8(s2, 0x478ef4, eax, eax) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
+    if (parseCommandLineOption(s2, 0x478ef4, eax, eax) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
         // 0x41ed12..0x41ed23: push 0x14; lea eax,[ebp-0xfc]; push eax; push 0x478f00 "-client"; push [ebp+0x10]
-        ebx = sub_41eae8(s2, 0x478f00, F.var_fc, 0x14);
+        ebx = parseCommandLineOption(s2, 0x478f00, F.var_fc, 0x14);
         // 0x41ed2d: cmp ebx, 4; ja 0x41ec14 (unsigned); 0x41ed36: jmp [4*ebx+0x478f1c]
         // table 0x478f1c (image) = [0x41ed3d, 0x41ec14, 0x41ed90, 0x41ed90, 0x41ed90]
         switch (ebx) {
@@ -94,7 +94,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         G.data_4779b0 = 1;                              // 0x41ec0a: mov dword [0x4779b0], 1
     }
     // 0x41ec14..0x41ec23: push 0x13; push 0x4e4dcc; push 0x478efa "-name"; push [ebp+0x10]; call 0x41eae8
-    ebx = sub_41eae8(s2, 0x478efa, G.data_4e4dcc, 0x13);
+    ebx = parseCommandLineOption(s2, 0x478efa, G.data_4e4dcc, 0x13);
     // 0x41ec2d: cmp ebx, 4; ja 0x41ec43 (unsigned); 0x41ec32: jmp [4*ebx+0x478f08]
     // table 0x478f08 (image) = [0x41ec39, 0x41ec43, 0x41edba, 0x41edba, 0x41edba]
     switch (ebx) {
@@ -114,7 +114,7 @@ export function winMainBegin(s0, s1, s2, s3) {
             break;
     }
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
-    ebx = sub_46a378(0x10844);
+    ebx = crtOperatorNew(0x10844);
     if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
         zeroInit(ebx, 'CApp');                          // decision X2: new memory is zero-filled
         ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
@@ -152,7 +152,7 @@ export function winMainPump() {
 
 // 0x41eccd..0x41ecdc: after the loop.
 export function winMainEnd(msg) {
-    sub_419251();                                       // 0x41eccd: call 0x419251
+    destroyGlobalApp();                                       // 0x41eccd: call 0x419251
     return msg.field_0x8;                               // 0x41ecd2: mov eax, [ebp-0x114] (MSG.wParam); ret 0x10
 }
 
@@ -164,7 +164,7 @@ export function winMainEnd(msg) {
 // UNVERIFIED (spec wording): §2.1 step 3 says "G.data_4e469c = 0 with hostTickMs() starting at 0"; hostTickMs()
 // starts at page load and the asset preload runs before this point, so the original instruction is used instead.
 function sub_46a398() {
-    G.data_4e469c = sub_46a388();                       // 0x46a398..0x46a39d
+    G.data_4e469c = clock();                       // 0x46a398..0x46a39d
 }
 
 // ---- scheduler (§3.5) ----
@@ -207,7 +207,7 @@ function runPump() {
             const m = winMainPump();
             if (m === PUMP_DONE) {
                 running = false;
-                sub_46ca50(winMainResult);              // §2.1 step 6: CRT exit (throws HostExit)
+                crtExit(winMainResult);              // §2.1 step 6: CRT exit (throws HostExit)
                 return;
             }
             if (m === WM_TIMER) { more = true; break; }
@@ -257,16 +257,16 @@ export async function boot(canvas) {
         // Step 4: game static constructors in table order (crt-library.md §2.3 step 8). sub_470b60 (FPU init,
         // control word 0x13BF) precedes them in the table; the x87 emulation (src/runtime/x87.js) always runs at
         // PC=64 (§12a), so it has no host counterpart.
-        sub_442b26();
-        sub_442840();
-        sub_4301d6();
-        sub_41edf3();
-        sub_408d50();
+        initPlayerNodePool();
+        initGameSessionPool();
+        initMapObjectTagTable();
+        constructCDAudioGlobal();
+        initStringTableAndCountdown();
         // Step 5: WinMain(GetModuleHandleA(0), 0, lpCmdLine, 10) (0x46c164..0x46c177). Q-UI-4: lpCmdLine = "".
         const lpCmdLine = new Uint8Array(1);
         const b = winMainBegin(H.hInstance, 0, lpCmdLine, 10);
         if (b.done) {
-            sub_46ca50(b.ret);                          // Step 6: 0x46c17c..0x46c17d: push eax; call 0x46ca50
+            crtExit(b.ret);                          // Step 6: 0x46c17c..0x46c17d: push eax; call 0x46ca50
             return;
         }
     } catch (e) {

@@ -4,7 +4,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
-import { sub_4691c0, sub_46a378, sub_46af0c } from "./crt.js";
+import { strcmp, crtOperatorNew, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x475910
@@ -29,7 +29,7 @@ export class CObList {
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: any, item: any): any {
-        let ebx: any = zeroInit(sub_46a378(0xc), 'CRefItem_4777f8');  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
+        let ebx: any = zeroInit(crtOperatorNew(0xc), 'CRefItem_4777f8');  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
         if (ebx) {                          // 0x4169f8..0x4169fa: test ebx, ebx; je 0x416a08
             ebx = ebx.initRefItem4777f8(item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
         }
@@ -82,7 +82,7 @@ export class CObList {
         setClass(this, CObList);        // 0x414c4a: mov dword [ebx], 0x475910
         this.field_0x4.destroyList();     // 0x414c50..0x414c53: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((flags & 0x1) !== 0) {       // 0x414c58..0x414c5c: test byte [ebp+8], 1; je 0x414c67
-            sub_46af0c(this);           // 0x414c5e..0x414c64: push ebx; call sub_46af0c (operator delete); add esp, 4
+            crtOperatorDelete(this);           // 0x414c5e..0x414c64: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
         return this;                        // 0x414c67: mov eax, ebx
     }
@@ -103,7 +103,7 @@ export class CObList {
             if (eax === owner) {
                 const name = ebx.getDisplayName();         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
                 // 0x43afd9..0x43afdd: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
-                if (sub_4691c0(name_, name) === 0) {           // 0x43afe5: test eax, eax; jne 0x43afee
+                if (strcmp(name_, name) === 0) {           // 0x43afe5: test eax, eax; jne 0x43afee
                     edi = 1;                                // 0x43afe9: mov edi, 1
                 }
             }
@@ -134,7 +134,7 @@ export class CObList {
         while (ebx) {                                       // 0x43af6c: test ebx, ebx; jne 0x43af77 (0x43afa1: jne 0x43af77)
             const eax = ebx.getTypeName();              // 0x43af77..0x43af7b: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18]
             // 0x43af7e..0x43af82: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
-            if (sub_4691c0(typeName, eax) === 0) {                // 0x43af8a: test eax, eax; jne 0x43af93
+            if (strcmp(typeName, eax) === 0) {                // 0x43af8a: test eax, eax; jne 0x43af93
                 edi = 1;                                    // 0x43af8e: mov edi, 1
             }
             // 0x43af93..0x43af9b: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]

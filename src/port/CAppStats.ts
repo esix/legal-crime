@@ -4,8 +4,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { idiv32 } from "../runtime/mem.js";
-import { sub_469210 } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { strcpy } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // CAppStats has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppStats') gives an object its prototype.
@@ -97,7 +97,7 @@ export class CAppStats {
         this.field_0x1a4[var_4] = -1;
         // 0x460b91..0x460b99: push ecx (= 0, from 0x460bbc); push 0xf; mov ecx, 0x4a0cc0; call sub_467000
         const eax = G.data_4a0cc0.getString(0xf, 0);
-        sub_469210(this.field_0x0[edi], eax); // 0x460b9e..0x460ba0: push eax; push edi; call strcpy
+        strcpy(this.field_0x0[edi], eax); // 0x460b9e..0x460ba0: push eax; push edi; call strcpy
         edi = (edi + 1) | 0;                // 0x460ba5: add edi, 0x15
         var_4 = (var_4 + 1) | 0;            // 0x460ba8: add dword [ebp-4], 4
         ebx = (ebx + 0x7c) | 0;             // 0x460bac: add ebx, 0x7c
@@ -108,7 +108,7 @@ export class CAppStats {
       this.field_0x1f08 = 0;                 // 0x460b58: mov dword [esi+0x1f08], 0
       this.field_0x1f0c = 1;                 // 0x460b62: mov dword [esi+0x1f0c], 1
       this.field_0x1f10 = 0;                 // 0x460b6c: mov dword [esi+0x1f10], 0
-      const tick = sub_408b87();            // 0x460b76: call sub_408b87 (GetTickCount)
+      const tick = readTickCount();            // 0x460b76: call sub_408b87 (GetTickCount)
       this.field_0x1f14 = tick | 0;          // 0x460b7b: mov [esi+0x1f14], eax
       return tick;                          // 0x460b87: ret (eax = GetTickCount result)
     }
@@ -135,7 +135,7 @@ export class CAppStats {
         this.field_0x1a4[0] = world.getLocalPlayer(); // 0x460c45..0x460c50: call sub_43c184; mov [ecx+0x1a4], eax
         const ebx = world.getLocalPlayer();       // 0x460c56..0x460c5e: call sub_43c184; mov ebx, eax
         const name0 = ebx.getName(); // 0x460c60..0x460c64: mov ecx, ebx; call [vt+0x74]
-        sub_469210(this.field_0x0[0], name0); // 0x460c67..0x460c70: push eax; push [ebp-0x54]; call strcpy; add esp, 8
+        strcpy(this.field_0x0[0], name0); // 0x460c67..0x460c70: push eax; push [ebp-0x54]; call strcpy; add esp, 8
         var_50 = var_4c.seek(0x4, 0x0); // 0x460c73..0x460c7c: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
         // 0x460c7e..0x460c83: test eax, eax; mov [ebp-0x50], eax; je 0x460cce
         if (var_50 !== 0) {
@@ -146,7 +146,7 @@ export class CAppStats {
               this.field_0x1a4[this.field_0x1f04] = var_50; // 0x460c98..0x460c9d: mov [ebx + 4*edx], ecx
               const name = var_50.getName();          // 0x460ca0..0x460ca5: call [vt+0x74]
               // 0x460ca8..0x460cb2: push eax; ecx = [esi]*0x15 + this; push ecx; call strcpy
-              sub_469210(this.field_0x0[this.field_0x1f04], name);
+              strcpy(this.field_0x0[this.field_0x1f04], name);
               this.field_0x1f04 = (this.field_0x1f04 + 1) | 0; // 0x460cb7: inc dword [esi]
               // 0x460cb9: add esp, 8
             }
@@ -156,10 +156,10 @@ export class CAppStats {
       }
       // 0x460cce..0x460ce4: call sub_408b87; edx = [this+0x1f14] + 0x7530; cmp eax, edx; jle 0x460d5e (signed)
       // GetTickCount is unsigned; cmp/jle is a signed 32-bit compare, so the result is read as int32
-      if (!((sub_408b87() | 0) > ((this.field_0x1f14 + 0x7530) | 0))) {
+      if (!((readTickCount() | 0) > ((this.field_0x1f14 + 0x7530) | 0))) {
         return; // eax not set by this function on this path (eax = sub_408b87 result)
       }
-      this.field_0x1f14 = sub_408b87() | 0; // 0x460ce6..0x460cee: call sub_408b87; mov [ecx+0x1f14], eax
+      this.field_0x1f14 = readTickCount() | 0; // 0x460ce6..0x460cee: call sub_408b87; mov [ecx+0x1f14], eax
       if (this.field_0x1f08 > 0x1e) {     // 0x460cf4..0x460cfb: cmp dword [ecx+0x1f08], 0x1e; jle 0x460d26 (signed)
         if (this.field_0x1f04 > 0) {      // 0x460cfd..0x460d05: xor eax, eax; cmp [ecx+0x1f04], eax; jg 0x460d67
           // 0x460d67..0x460d91: [ebp-0x44] = this+0x1f4; [ebp-0x40] = this+0x1554; [ebp-0x3c] = this+0xba4;

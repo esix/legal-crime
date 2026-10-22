@@ -30,17 +30,18 @@ import { G } from "../runtime/globals.js";
 import { cadd, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
 import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
-import { sub_469380, sub_469fd4, sub_46cc10 } from "./crt.js";
-import { sub_433b20 } from "./free_433b20.js";
-import { sub_445558 } from "./free_443ae4.js";
+import { memmove, pow, crtBeginThread } from "./crt.js";
+import { createListenSocket } from "./free_433b20.js";
+import { acceptServerConnection } from "./free_443ae4.js";
 // </imports>
 
 // Port of sub_445613 — PseudoC-result/sub_445613.c; ghidra fcn.00445613.c; disasm 0x445613
 // __fastcall (ecx = server object, called from the thread entry sub_4455f2 @0x445607). Network service loop:
 // accept (sub_445558), receive/send state machines on every connection item, purge failed items, then select()
 // with a 100 ms timeout; repeats while G.data_48d8cc != 0.
-export function sub_445613(arg1) {
-  const var_128 = arg1;                                // 0x44561f: mov [ebp-0x128], ecx
+/** Network service loop: accept, receive/send on connections, purge failed ones, select(). */
+export function runTcpServerLoop(server) {
+  const var_128 = server;                                // 0x44561f: mov [ebp-0x128], ecx
   // [ebp-0x124..ebp-0x21]: fd_set (fd_count + fd_array[64]); [ebp-0x20..ebp-0x19]: timeval {tv_sec, tv_usec}
   const var_124 = new Int32Array(0x41);                // stack fd_set: raw dword buffer (§12c; no W32_FD_SET layout)
   const var_20 = new Int32Array(2);                    // stack timeval (§12c; no W32_TIMEVAL layout)
@@ -59,7 +60,7 @@ export function sub_445613(arg1) {
   const var_4 = var_128.field_0x14;
   const var_10 = var_4;
   do {
-    sub_445558(var_128);                               // 0x445661..0x445667: mov ecx, [ebp-0x128]; call sub_445558
+    acceptServerConnection(var_128);                               // 0x445661..0x445667: mov ecx, [ebp-0x128]; call sub_445558
     // 0x44566c..0x445676: push 4; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
     ebx = var_c.navigate(4);
     if (ebx !== 0) {                                   // 0x445678..0x44567a: test ebx, ebx; jne 0x445748
@@ -84,7 +85,7 @@ export function sub_445613(arg1) {
     if (ebx !== 0) {                                   // 0x4456ad..0x4456af: test ebx, ebx; jne 0x4457a6
       do {
         // 0x4457a6..0x4457af: mov ecx, ebx; call sub_445990; test eax, eax; jne 0x445780
-        if (sub_445990(ebx) !== 0) {
+        if (getConnectionError(ebx) !== 0) {
           esi.removeCurrent();                             // 0x445780..0x445782: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                             // 0x445787..0x445789: test ebx, ebx; je 0x445793
             ebx.vt0(1);                   // 0x44578b..0x445791: push 1; mov ecx, ebx; call [[ebx]]
@@ -121,7 +122,7 @@ export function sub_445613(arg1) {
       // The loop never advances ebx (original behaviour): it re-adds the first item's socket until edi reaches 0x40.
       do {
         if (ult(var_124[0], 0x40)) {                   // 0x4457e7..0x4457ee: cmp dword [ebp-0x124], 0x40; jae 0x44580a
-          const eax = sub_4459b0(ebx);                 // 0x4457f0..0x4457f2: mov ecx, ebx; call sub_4459b0
+          const eax = getConnectionSocket(ebx);                 // 0x4457f0..0x4457f2: mov ecx, ebx; call sub_4459b0
           // 0x4457f7..0x445803: ecx = fd_count; fd_count++; fd_array[ecx] = eax
           const idx = var_124[0];
           var_124[0] = (var_124[0] + 1) | 0;
@@ -147,8 +148,9 @@ export function sub_445613(arg1) {
 // ecx = server object (_abi.json Q10: no direct call site, ecx read before write @0x445877). Starts the network
 // service: WSAStartup(1.1), listening socket from sub_433b20(0x9c5) into +0x0, sets the run flag 0x48d8cc and starts
 // the service thread sub_4455f2 (_beginthread). Returns 0 on success, 1..4 on the failure points.
-export function sub_445820(arg1) {
-  const var_194 = arg1;                                // 0x445829: mov [ebp-0x194], ecx
+/** Starts WinSock, opens the listening socket and the server thread; returns 0 or error 1..4. */
+export function startTcpServer(server) {
+  const var_194 = server;                                // 0x445829: mov [ebp-0x194], ecx
   const var_190 = new Uint8Array(0x190);               // [ebp-0x190..ebp-0x1]: WSADATA (no W32_WSADATA layout; §12c)
   // 0x44582f..0x44583b: lea eax, [ebp-0x190]; push eax; push 0x101; call sub_472c32 (WSAStartup)
   let eax = Ordinal_WSOCK32_115(0x101, var_190);
@@ -161,14 +163,14 @@ export function sub_445820(arg1) {
     Ordinal_WSOCK32_116();                             // 0x4458b3: call sub_472c38 (WSACleanup)
     return 2;                                          // 0x4458b8: mov eax, 0x2
   }
-  eax = sub_433b20(0x9c5);                             // 0x445867..0x44586c: push 0x9c5; call sub_433b20 (add esp, 4 @0x445879)
+  eax = createListenSocket(0x9c5);                             // 0x445867..0x44586c: push 0x9c5; call sub_433b20 (add esp, 4 @0x445879)
   var_194.field_0x0 = eax | 0;                         // 0x445871..0x445877: mov ecx, [ebp-0x194]; mov [ecx], eax
   if ((eax | 0) === -1) {                              // 0x44587c..0x445883: mov edx, 0xffffffff; cmp eax, edx; je 0x4458c1
     return 3;                                          // 0x4458c1: mov eax, 0x3
   }
   G.data_48d8cc = 1;                                   // 0x445885: mov dword [0x48d8cc], 0x1
   // 0x44588f..0x445897: push ecx (this); push 0; push 0x4455f2; call sub_46cc10 (_beginthread); add esp, 0xc
-  eax = sub_46cc10(0x4455f2, 0, var_194);
+  eax = crtBeginThread(0x4455f2, 0, var_194);
   // 0x44589f..0x4458ad: mov ecx, 0xffffffff; cmp eax, ecx; mov eax, 0x4; je 0x4458af; xor eax, eax
   if ((eax | 0) === -1) {
     return 4;
@@ -178,7 +180,8 @@ export function sub_445820(arg1) {
 
 // Port of sub_4458d0 — PseudoC-result/sub_4458d0.c; ghidra fcn.004458d0.c (absent); disasm 0x4458d0
 // Stop request: clears the run flag 0x48d8cc and, if it was set, waits 500 ms. No params.
-export function sub_4458d0() {
+/** Clears the server run flag and waits 500 ms if it was running. */
+export function stopTcpServer() {
   const ecx = G.data_48d8cc;                           // 0x4458d3: mov ecx, [0x48d8cc]
   G.data_48d8cc = 0;                                   // 0x4458d9: mov dword [0x48d8cc], 0x0
   if (ecx !== 0) {                                     // 0x4458e3..0x4458e5: test ecx, ecx; je 0x4458f2
@@ -190,45 +193,51 @@ export function sub_4458d0() {
 // Port of sub_445930 — PseudoC-result/sub_445930.c; ghidra fcn.00445930.c (absent); disasm 0x445930
 // __fastcall (ecx = server object; callers sub_445098 @0x4450d1, sub_4452e0 @0x44531b pass item.field_0x14).
 // Returns this+0x14 = the embedded CList (§12b: a pointer to offset 0 of a nested struct is the object itself).
-export function sub_445930(arg1) {
-  return arg1.field_0x14;                              // 0x445934..0x44593a: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0x14
+/** Returns the server's embedded broadcast packet CList at +0x14. */
+export function getServerBroadcastList(server) {
+  return server.field_0x14;                              // 0x445934..0x44593a: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0x14
 }
 
 // Port of sub_445950 — PseudoC-result/sub_445950.c; ghidra fcn.00445950.c (absent); disasm 0x445950
 // __thiscall (ecx = server object), ret 4. Setter of +0x24; eax = the argument.
-export function sub_445950(arg1, s0) {
-  const eax = s0;                                      // 0x445957: mov eax, [ebp+0x8]
-  arg1.field_0x24 = eax | 0;                           // 0x44595a..0x44595d: mov ecx, [ebp-4]; mov [ecx+0x24], eax
+/** Stores value into the server's start flag at +0x24 and returns it. */
+export function setServerStartFlag(server, value) {
+  const eax = value;                                      // 0x445957: mov eax, [ebp+0x8]
+  server.field_0x24 = eax | 0;                           // 0x44595a..0x44595d: mov ecx, [ebp-4]; mov [ecx+0x24], eax
   return eax;                                          // 0x445963: ret 0x4 (eax = argument)
 }
 
 // Port of sub_445970 — PseudoC-result/sub_445970.c; ghidra fcn.00445970.c (absent); disasm 0x445970
 // __fastcall (ecx = server object). Getter of +0x24.
-export function sub_445970(arg1) {
-  return arg1.field_0x24;                              // 0x445977..0x44597a: mov eax, [ebp-4]; mov eax, [eax+0x24]
+/** Returns the server's start flag at +0x24. */
+export function getServerStartFlag(server) {
+  return server.field_0x24;                              // 0x445977..0x44597a: mov eax, [ebp-4]; mov eax, [eax+0x24]
 }
 
 // Port of sub_445990 — PseudoC-result/sub_445990.c; ghidra fcn.00445990.c (absent); disasm 0x445990
 // __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457a8). Getter of +0x8 (error code).
-export function sub_445990(arg1) {
-  return arg1.field_0x8;                               // 0x445997..0x44599a: mov eax, [ebp-4]; mov eax, [eax+0x8]
+/** Returns a server connection item's error code at +0x8. */
+export function getConnectionError(connection) {
+  return connection.field_0x8;                               // 0x445997..0x44599a: mov eax, [ebp-4]; mov eax, [eax+0x8]
 }
 
 // Port of sub_4459b0 — PseudoC-result/sub_4459b0.c; ghidra fcn.004459b0.c (absent); disasm 0x4459b0
 // __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457f2). Getter of +0xc (SOCKET).
-export function sub_4459b0(arg1) {
-  return arg1.field_0xc;                               // 0x4459b7..0x4459ba: mov eax, [ebp-4]; mov eax, [eax+0xc]
+/** Returns a server connection item's SOCKET at +0xc. */
+export function getConnectionSocket(connection) {
+  return connection.field_0xc;                               // 0x4459b7..0x4459ba: mov eax, [ebp-4]; mov eax, [eax+0xc]
 }
 
 // Port of sub_446d40 — PseudoC-result/sub_446d40.c; ghidra fcn.00446d40.c; disasm 0x446d40
 // stdcall, ret 8 (Audio.md: compressed-MIDS expander; the caller's ecx is not read). s0 = MIDIHDR record
 // (MIDIHDR_block), s1 = source descriptor {+0 src ptr, +8 byte count}. Expands {delta, event[, params]} triples into
 // MIDIEVENT {delta, streamID = 0, event[, params]} at lpData; sets s0.field_0x8 (dwBytesRecorded). Returns 1 / 0.
-export function sub_446d40(s0, s1) {
-  const ecx = s1;                                      // 0x446d49: mov ecx, [ebp+0xc]
+/** Expands compressed MIDS events into MIDIEVENTs in the MIDIHDR buffer; returns 1 or 0. */
+export function expandMidiStreamBlock(midiHeader, source) {
+  const ecx = source;                                      // 0x446d49: mov ecx, [ebp+0xc]
   const src = ecx.field_0x0;                           // 0x446d4c: mov edi, [ecx] (src pointer; byte view)
   let edi = 0;                                         // edi kept as a byte offset into src
-  const edx = s0;                                      // 0x446d4e: mov edx, [ebp+0x8]
+  const edx = midiHeader;                                      // 0x446d4e: mov edx, [ebp+0x8]
   const dst = edx.field_0x0;                           // 0x446d51..0x446d53: mov eax, [edx]; mov [ebp-8], eax (lpData)
   let var_8 = 0;                                       // [ebp-0x8] kept as a byte offset into dst
   let var_4 = edx.field_0x4 >>> 0;                     // 0x446d56..0x446d59: mov edx, [edx+4]; mov [ebp-4], edx
@@ -275,7 +284,7 @@ export function sub_446d40(s0, s1) {
           return 0;                                    // 0x446dfa: xor eax, eax
         }
         // 0x446e05..0x446e0f: push ebx; push edi; push [ebp-8]; call sub_469380 (memmove); add esp, 0xc
-        sub_469380(cadd(dst, var_8), cadd(src, edi), ebx);
+        memmove(cadd(dst, var_8), cadd(src, edi), ebx);
       }
       const step = ((ebx >>> 2) << 2) >>> 0;           // 0x446e12..0x446e17: mov ecx, ebx; shr ecx, 2; shl ecx, 2
       var_8 = var_8 + step;                            // 0x446e1a: add [ebp-8], ecx
@@ -286,7 +295,7 @@ export function sub_446d40(s0, s1) {
   }
   // 0x446d6f..0x446d77: eax = [ebp-8]; ecx = [ebp+8]; sub eax, [ecx]; mov [ecx+8], eax
   // ([ebp-8] - lpData = the byte offset var_8, s0.field_0x0 being the same view read @0x446d51)
-  s0.field_0x8 = var_8 >>> 0;
+  midiHeader.field_0x8 = var_8 >>> 0;
   return 1;                                            // 0x446d7a: mov eax, 0x1; ret 0x8
 }
 
@@ -294,9 +303,10 @@ export function sub_446d40(s0, s1) {
 // cdecl, 4 slots: s0 = world, s1 = visibility buffer, s2 = packed centre cell, s3 = r (word). No direct call site
 // in capone_text.dis. Plain-disc visibility: for every (dx, dy) in [-r, r]^2 clears the buffer byte, then sets it to 1
 // when the cell is valid, its object answers vtable +0x168 nonzero and sqrt(dx^2 + dy^2) < r.
-export function sub_447743(s0, s1, s2, s3) {
-  const esi = s0;                                      // 0x44774c: mov esi, [ebp+0x8]
-  const di = lo16s(s3);                                // 0x44774f: mov di, word [ebp+0x14]
+/** Marks see-through cells within radius of the centre in a (2r+1)^2 visibility buffer. */
+export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
+  const esi = world;                                      // 0x44774c: mov esi, [ebp+0x8]
+  const di = lo16s(radius);                                // 0x44774f: mov di, word [ebp+0x14]
   // 0x447753..0x447757: mov eax, edi; add eax, eax; inc eax (only ax is used, @0x447770 movsx ecx, ax)
   let eax = (2 * di + 1) | 0;
   // 0x447758..0x44775c: mov ecx, edi; neg ecx; mov word [ebp-0x28], cx
@@ -313,15 +323,15 @@ export function sub_447743(s0, s1, s2, s3) {
     if (var_26 <= di) {                                // 0x44777e..0x447781: cmp cx, di; jg 0x447855
       const var_1c = var_28;                           // 0x447787..0x44778b: movsx ecx, word [ebp-0x28]; mov [ebp-0x1c], ecx
       // 0x44778e..0x447795: mov cx, word [ebp-0x28]; add ecx, [ebp+0x10]; mov word [ebp-0x18], cx
-      const var_18 = (var_28 + s2) & 0xffff;
+      const var_18 = (var_28 + packedCenter) & 0xffff;
       do {
         // 0x447799..0x4477a9: movsx ecx, word [ebp-0x26]; add ecx, ebx; imul ecx, [ebp-0x20]; add ecx, [ebp+0xc];
         // add ecx, [ebp-0x1c]; add ecx, ebx
         const var_4 = (Math.imul((var_26 + ebx) | 0, var_20) + var_1c + ebx) | 0;   // [ebp-0x4] = ecx @0x4477c4
-        s1[var_4] = 0;                                 // 0x4477ab: mov byte [ecx], 0x0
+        visBuffer[var_4] = 0;                                 // 0x4477ab: mov byte [ecx], 0x0
         const var_24 = var_18;                         // 0x4477ae..0x4477b2: mov dx, word [ebp-0x18]; mov word [ebp-0x24], dx
         // 0x4477b6..0x4477bd: mov dx, word [ebp-0x26]; add edx, [ebp+0x12]; mov word [ebp-0x22], dx
-        const var_22 = (var_26 + hi16s(s2)) & 0xffff;
+        const var_22 = (var_26 + hi16s(packedCenter)) & 0xffff;
         const pos = pack16(var_24, var_22);            // dword [ebp-0x24]
         // 0x4477c1..0x4477c9: push dword [ebp-0x24]; mov ecx, esi; call sub_43bfb0
         eax = esi.isCellInMapBounds(pos);
@@ -332,10 +342,10 @@ export function sub_447743(s0, s1, s2, s3) {
           if (eax !== 0) {                             // 0x4477ee..0x4477f0: test eax, eax; je 0x447844
             // 0x4477f2..0x447803: push 0x40000000; push 0; fild word [ebp-0x28]; sub esp, 8; fstp qword [esp];
             // call sub_469fd4 (pow); add esp, 0x10 @0x447808
-            const st0_1 = sub_469fd4(toDouble(fromInt32(var_28)), 2.0);
+            const st0_1 = pow(toDouble(fromInt32(var_28)), 2.0);
             // 0x44780b..0x44781f: push 0x40000000; push 0; fild word [ebp-0x26]; fstp qword [esp];
             // fstp tbyte [ebp-0x14] (first result kept); call sub_469fd4
-            const st0_2 = sub_469fd4(toDouble(fromInt32(var_26)), 2.0);
+            const st0_2 = pow(toDouble(fromInt32(var_26)), 2.0);
             // 0x447827..0x44782c: fld tbyte [ebp-0x14]; faddp st(1), st; fsqrt
             const st = sqrt(add(st0_2, st0_1));
             // 0x44782e..0x447839: movsx ecx, di; mov [ebp-0x30], ecx; ficomp dword [ebp-0x30]; fnstsw ax; sahf
@@ -344,7 +354,7 @@ export function sub_447743(s0, s1, s2, s3) {
             eax = sw;
             // 0x44783a: jae 0x447844; 0x44783c: jp 0x447844
             if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
-              s1[var_4] = 1;                           // 0x44783e..0x447841: mov ecx, [ebp-0x4]; mov byte [ecx], 0x1
+              visBuffer[var_4] = 1;                           // 0x44783e..0x447841: mov ecx, [ebp-0x4]; mov byte [ecx], 0x1
             }
           }
         }

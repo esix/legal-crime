@@ -5,7 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48d86c
@@ -53,7 +53,7 @@ export class CGameCommunication {
     destroy(flags: any): any {
         this.destructGameCommunication();                                // 0x44481a..0x44481c: mov ecx, ebx; call sub_444840
         if ((flags & 0x1) !== 0) {                         // 0x444821..0x444825: test byte [ebp+0x8], 0x1; je 0x444830
-          sub_46af0c(this);                              // 0x444827..0x44482d: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+          crtOperatorDelete(this);                              // 0x444827..0x44482d: push ebx; call sub_46af0c (operator delete); add esp, 0x4
         }
       return this;                                       // 0x444830: mov eax, ebx; 0x444834: ret 0x4
     }

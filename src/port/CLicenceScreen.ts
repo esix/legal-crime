@@ -23,11 +23,11 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, lo16u, localRef, setLo16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_4691c0, sub_46950c, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b340, sub_46b8e8 } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_45d060 } from "./free_457d79.js";
+import { strcmp, fprintf, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, atol, crtVecCtor } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { destroyLicenceTextWidgets } from "./free_457d79.js";
 // </imports>
 
 // CLicenceScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CLicenceScreen') gives an object its prototype.
@@ -42,7 +42,7 @@ export class CLicenceScreen {
     initLicenceScreen(): any {
       // 0x45c60b..0x45c61a: push 0 (dtor); push 0x4060a1 (CTextWidget ctor); push 7; push 0x48; lea ecx, [ebx+0x30];
       //                     push ecx; call sub_46b8e8 (__vec_ctor). Cleaned by add esp, 0x14 @0x45c647.
-      sub_46b8e8(this.field_0x30, 0x48, 7, 0x4060a1, 0);
+      crtVecCtor(this.field_0x30, 0x48, 7, 0x4060a1, 0);
       this.field_0x0 = 0;                                  // 0x45c61f: mov dword [ebx], 0x0
       this.field_0x4 = 0;                                  // 0x45c625: mov dword [ebx+0x4], 0x0
       this.field_0x8 = 0;                                  // 0x45c62c: mov dword [ebx+0x8], 0x0
@@ -59,7 +59,7 @@ export class CLicenceScreen {
       const var_30 = new Int8Array(0x14);
       // 0x45c657..0x45c660: push 0x48e24c (""); lea eax, [ebp-0x30]; push eax; call sub_46956c (sprintf);
       //                     its 2 slots are popped by add esp, 0x8 @0x45c8a5
-      sub_46956c(var_30, 0x48e24c);
+      sprintf(var_30, 0x48e24c);
       // Element 0 (+0x30)
       // 0x45c665..0x45c680: push 0x18; push 0x2; push 0xb4; push 0xb6; push 0x194; push 0xb; lea ecx, [ebx+0x30];
       //                     mov [ebp-0x1c], ecx; call sub_4068a6
@@ -153,7 +153,7 @@ export class CLicenceScreen {
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
         // "The 0x408-byte allocations", site 0x45c998). The 4 bytes past palPalEntry[255] have no SDK field and are not
         // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x45c9a2..0x45c9a4: test esi, esi; jne 0x45c9be
           var_14.destructDib();                             // 0x45c9a6..0x45c9a9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x45c9ae..0x45c9b1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -166,19 +166,19 @@ export class CLicenceScreen {
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_4 = CreatePalette(esi);                 // 0x45c9df..0x45c9e6: push esi; call [0x401f50] CreatePalette; mov [ebp-0x4], eax
-        sub_46af0c(esi);                                  // 0x45c9e9..0x45c9ea: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x45c9e9..0x45c9ea: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_4, 0x24a374f);         // 0x45c9ef..0x45c9f7: push 0x24a374f; push [ebp-0x4]; call [0x401f54] (result unused)
         DeleteObject(var_4);                              // 0x45c9fd..0x45ca00: push [ebp-0x4]; call [0x401f5c] DeleteObject
         // 0x45ca06: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // 0x45ca09..0x45ca1a: push 0; push 0; push 0x48e24e ("Pics\Licence.bmp", _globals.md line 1996); push [ebp-0x8];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, passed literally per _abi.json s0..s3)
-      let eax_6: any = sub_407830(var_8, 0x48e24e, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_8, 0x48e24e, 0, 0);
       this.field_0x0 = eax_6;                              // 0x45ca1d: mov [ebx], eax
       if (eax_6 === 0) {                                  // 0x45ca1f..0x45ca21: test eax, eax; je 0x45ca64
         // 0x45ca64..0x45ca6b: push 0; push 0x48e270 ("Couldn't load surface Pics\Licence.bmp", _globals.md line 1998);
         //                     call sub_437280
-        sub_437280(0x48e270, 0);
+        appendErrorLog(0x48e270, 0);
         var_14.destructDib();                               // 0x45ca70..0x45ca73: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
         var_1c.destructDib();                               // 0x45ca78..0x45ca7b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
         // 0x45ca80: add esp, 0x8 (pops the sub_437280 arguments)
@@ -186,18 +186,18 @@ export class CLicenceScreen {
       }
       // 0x45ca23..0x45ca34: push 0; push 0; push 0x48e25f ("Pics\LicencB.bmp", _globals.md line 1997); push [ebp-0x8];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
-      eax_6 = sub_407830(var_8, 0x48e25f, 0, 0);
+      eax_6 = ddLoadBitmap(var_8, 0x48e25f, 0, 0);
       this.field_0x4 = eax_6;                              // 0x45ca37: mov [ebx+0x4], eax
       if (eax_6 === 0) {                                  // 0x45ca3a..0x45ca3c: test eax, eax; je 0x45ca8b
         // 0x45ca8b..0x45ca92: push 0; push 0x48e297 ("Couldn't load surface Pics\LicencB.bmp", _globals.md line 1999);
         //                     call sub_437280
-        sub_437280(0x48e297, 0);
+        appendErrorLog(0x48e297, 0);
         var_14.destructDib();                               // 0x45ca97..0x45ca9a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
         var_1c.destructDib();                               // 0x45ca9f..0x45caa2: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
         // 0x45caa7: add esp, 0x8 (pops the sub_437280 arguments)
         return 0;                                         // 0x45caaa: xor eax, eax
       }
-      sub_407ce7(eax_6, -1);                              // 0x45ca3e..0x45ca41: push -0x1; push eax; call sub_407ce7
+      ddSetColorKey(eax_6, -1);                              // 0x45ca3e..0x45ca41: push -0x1; push eax; call sub_407ce7
       var_14.destructDib();                                 // 0x45ca46..0x45ca49: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x45ca4e..0x45ca51: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x45ca56: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -239,7 +239,7 @@ export class CLicenceScreen {
         if (ebx === 0) break;                             // 0x45cb16..0x45cb18: test ebx, ebx; je 0x45cb35
         // 0x45cb1a..0x45cb20: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45ccfc
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x45cb26..0x45cb2b: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x45cb26..0x45cb2b: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x45cb2d..0x45cb2f: test ebx, ebx; je 0x45ccfc (else fall to 0x45cb35)
         }
         // 0x45ccfc..0x45cd08: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x45caff; jmp 0x45cb35
@@ -255,15 +255,15 @@ export class CLicenceScreen {
         // 0x45cb5d..0x45cb65: ecx = ebx - [ebp-0x10] + [ebp-0x1c] (= ebx, the same widget); mov [ebp-0x4], ecx
         const var_4 = this.field_0x30[i];
         // 0x45cb68..0x45cb6e: call sub_414e00 (ecx = [ebp-0x4] value); push eax; call sub_46b340 (atol)
-        const n = sub_46b340(var_4.getText());
+        const n = atol(var_4.getText());
         // 0x45cb73..0x45cb7b: ecx = esi - [ebp-0xc]; edx = [ebp-0x18]; mov [ecx+edx], eax (= *esi)
         this.field_0x14[i] = n | 0;
         // 0x45cb7e..0x45cb88: push eax; push 0x48e2be ("%ld"); lea ecx, [ebp-0x34]; push ecx; call sub_46956c (sprintf);
         //                     add esp, 0x10 @0x45cb8d (pops the atol argument and the 3 sprintf slots)
-        sub_46956c(var_34, 0x48e2be, n);
+        sprintf(var_34, 0x48e2be, n);
         // 0x45cb90..0x45cb9c: ecx = ebx; call sub_414e00; push eax; lea ecx, [ebp-0x34]; push ecx; call sub_4691c0 (strcmp);
         //                     add esp, 0x8 @0x45cba1
-        const r = sub_4691c0(var_34, this.field_0x30[i].getText());
+        const r = strcmp(var_34, this.field_0x30[i].getText());
         if (r !== 0) {                                    // 0x45cba4..0x45cba6: test eax, eax; je 0x45cbc5
           // 0x45cba8..0x45cbab: cmp dword [esi], 0x0; jne 0x45cbb9
           // 0x45cbad..0x45cbb7: ecx = ebx; call sub_414e00; cmp byte [eax], 0x0; je 0x45cbc5
@@ -348,7 +348,7 @@ export class CLicenceScreen {
         // sub_467000 (ret 8) pops only 0xa and 0; the remaining 0x190, 0x244, 0x30c, 0x67, 2 become slots s2..s6 of sub_41a648.
         const str = G.data_4a0cc0.getString(0xa, 0);    // 0x45ccd3..0x45ccd8: mov ecx, 0x4a0cc0; call sub_467000
         // 0x45ccdd..0x45cce7: push eax; push [ebp-0x20]; ecx = [0x477994] (not read: _abi.json has no ecx); call sub_41a648
-        sub_41a648(var_20.get(), str, 0x190, 0x244, 0x30c, 0x67, 2);
+        drawShadowedTextAligned(var_20.get(), str, 0x190, 0x244, 0x30c, 0x67, 2);
         // sub_41a648 returns none (eax stale); eax is overwritten by ReleaseDC below.
         // 0x45ccec..0x45ccf2: push [ebp-0x20]; push edi; call [[edi]+0x68] (ReleaseDC)
         eax = edi.releaseDC(var_20.get());
@@ -380,7 +380,7 @@ export class CLicenceScreen {
         eax.release();                             // 0x45c900..0x45c903: push eax; mov eax, [eax]; call [eax+0x8] (Release)
         this.field_0x8 = 0;                                // 0x45c906: mov dword [ebx+0x8], 0x0
       }
-      sub_45d060(this.field_0x30);                         // 0x45c90d..0x45c910: lea ecx, [ebx+0x30]; call sub_45d060 (array dtor)
+      destroyLicenceTextWidgets(this.field_0x30);                         // 0x45c90d..0x45c910: lea ecx, [ebx+0x30]; call sub_45d060 (array dtor)
       return; // eax not set: original returns caller's stale eax (sub_45d060 returns none, _abi.json)
     }
 
@@ -445,16 +445,16 @@ export class CLicenceScreen {
           var_14.bltFast(0x66, 0x217, this.field_0x4, var_24, 0x11);
           // 0x45cf50..0x45cf62: push 0x48e2cd ("w"); push 0x48e2c2 ("LCData.bin"); call sub_46af58 (fopen); add esp, 0x8;
           //                     mov ebx, eax
-          const ebx = sub_46af58(0x48e2c2, 0x48e2cd);
+          const ebx = fopen(0x48e2c2, 0x48e2cd);
           if (ebx === 0) {                                // 0x45cf64..0x45cf66: test ebx, ebx; je 0x45ce79
             return 0;                                     // 0x45ce79: xor eax, eax
           }
           // 0x45cf6c..0x45cf87: push [esi+0x2c]; push [esi+0x28]; push [esi+0x24]; push [esi+0x20]; push [esi+0x1c];
           //                     push [esi+0x18]; push [esi+0x14]; push 0x48e2cf ("%ld %ld %ld %ld %ld %ld %ld\n"); push ebx;
           //                     call sub_46950c (fprintf) — 9 slots pushed
-          sub_46950c(ebx, 0x48e2cf, this.field_0x14[0], this.field_0x14[1], this.field_0x14[2], this.field_0x14[3],
+          fprintf(ebx, 0x48e2cf, this.field_0x14[0], this.field_0x14[1], this.field_0x14[2], this.field_0x14[3],
             this.field_0x14[4], this.field_0x14[5], this.field_0x14[6]);
-          sub_46ae64(ebx);                                // 0x45cf8c..0x45cf8d: push ebx; call sub_46ae64 (fclose)
+          fclose(ebx);                                // 0x45cf8c..0x45cf8d: push ebx; call sub_46ae64 (fclose)
           Sleep(0xfa);                                    // 0x45cf92..0x45cf97: push 0xfa; call [0x401f14] Sleep
           // 0x45cf9d: add esp, 0x28 (pops the 9 fprintf and 1 fclose slots)
           return 1;                                       // 0x45cfa0: mov eax, 0x1

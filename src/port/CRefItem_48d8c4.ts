@@ -11,9 +11,9 @@
 // <imports>
 import { rd32, ref, wr32 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_442c32 } from "./free_4427a0.js";
-import { sub_443271 } from "./free_4431c0.js";
+import { crtOperatorDelete } from "./crt.js";
+import { isPacketForPlayer } from "./free_4427a0.js";
+import { parsePlayerInfoMessage } from "./free_4431c0.js";
 // </imports>
 
 // vtable 0x48d8c4
@@ -24,7 +24,7 @@ export class CRefItem_48d8c4 extends CRefItem {
         setClass(this, CRefItem_48d8c4);                         // 0x444d2a: mov dword [ebx], 0x48d8c4
         this.destructRefItem();                                // 0x444d30..0x444d32: mov ecx, ebx; call sub_417710
         if ((flags & 0x1) !== 0) {                         // 0x444d37..0x444d3b: test byte [ebp+8], 1; je 0x444d46
-          sub_46af0c(this);                              // 0x444d3d..0x444d43: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                              // 0x444d3d..0x444d43: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                       // 0x444d46: mov eax, ebx; 0x444d4a: ret 0x4
     }
@@ -39,7 +39,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       wr32(this.field_0x24, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
       // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
       // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
-      sub_443271(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
+      parsePlayerInfoMessage(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
         this.field_0x24, ref(this, 'field_0x60'));
       if (s0 !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
         s0.vt0(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
@@ -73,7 +73,7 @@ export class CRefItem_48d8c4 extends CRefItem {
     updateFromPacket(packet: any): any {
       // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
       // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
-      const eax = sub_442c32(packet, this.field_0x8);
+      const eax = isPacketForPlayer(packet, this.field_0x8);
       if (eax === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
         return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
       }
@@ -81,7 +81,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       wr32(this.field_0x24, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
       // 0x4448e0..0x4448f7: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
       // 0x4448f8..0x4448fa: mov ecx, esi; call sub_443271
-      sub_443271(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
+      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
         this.field_0x24, ref(this, 'field_0x60'));
       if (packet !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
         packet.vt0(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]

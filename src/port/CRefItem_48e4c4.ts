@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469210, sub_46af0c } from "./crt.js";
+import { strcpy, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4c4
@@ -18,7 +18,7 @@ export class CRefItem_48e4c4 extends CRefItem {
             setClass(this, CRefItem_48e4c4);                         // 0x45fcea: mov dword [ebx], 0x48e4c4
             this.destructRefItem();                                // 0x45fcf0..0x45fcf2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {                         // 0x45fcf7..0x45fcfb: test byte [ebp+0x8], 0x1; je 0x45fd06
-                sub_46af0c(this);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x45fd06: mov eax, ebx; 0x45fd0a: ret 0x4
     }
@@ -37,7 +37,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
         // UNVERIFIED (X8): original can overflow field_0x8 (char[0x14]) here; no length check.
         const var_4 = this.field_0x8;
-        sub_469210(var_4, eax);
+        strcpy(var_4, eax);
         // 0x45fa0c..0x45fa1e: push &this+0x59; push [ebp-0x4] (&this+0x8); push &this+0x68; push &this+0x6c;
         // mov ecx, esi; call sub_43f643
         // UNVERIFIED (Network.md open question 8): sub_43f643 copies len-0x1e bytes to +0x59 without a bound; a long

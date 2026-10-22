@@ -10,8 +10,8 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, ugt } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_469138, sub_469150, sub_469170, sub_469274, sub_46af0c } from "./crt.js";
-import { sub_402047 } from "./free_402000.js";
+import { toupper, tolower, strncpy, strlen, crtOperatorDelete } from "./crt.js";
+import { destructHudButtonBase } from "./free_402000.js";
 // </imports>
 
 // CHudButton has no vtable; its member functions are methods of this class. zeroInit(obj, 'CHudButton') gives an object its prototype.
@@ -96,7 +96,7 @@ export class CHudButton {
       // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4) (§12d)
       const psizl = zeroInit({}, 'W32_SIZE');
       const var_8 = this.field_0x10;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
-      let ebx: any = sub_469274(var_8);                                    // 0x402139..0x40213e: strlen(this+0x10)
+      let ebx: any = strlen(var_8);                                    // 0x402139..0x40213e: strlen(this+0x10)
       let ecx: any = 0x122;                                                // 0x402140: mov ecx, 0x122
       psizl.field_0x0 = ecx;                                          // 0x402145: mov [ebp-0x10], ecx
       let edi: any;
@@ -120,10 +120,10 @@ export class CHudButton {
       }
       // 0x40215c
       const var_4 = this.field_0x10;                                // 0x40215c..0x402163: this+0x10 -> [ebp-0x4]
-      eax = sub_469274(var_4);                                        // 0x402166: strlen(this+0x10)
+      eax = strlen(var_4);                                        // 0x402166: strlen(this+0x10)
       if (ugt(eax, ebx)) {                                            // 0x40216e: cmp eax,ebx; jbe 0x4021c9
         // 0x402172..0x40217b: strlen(this + ebx + 0x11) — second line starts after the break char
-        var_14 = sub_469274(this.field_0x10.subarray(ebx + 1));     // 0x402180: mov [ebp-0x14], eax
+        var_14 = strlen(this.field_0x10.subarray(ebx + 1));     // 0x402180: mov [ebp-0x14], eax
         ecx = 0x122;                                                  // 0x402183: mov ecx, 0x122
         psizl.field_0x0 = ecx;                                        // 0x402188: mov [ebp-0x10], ecx
         esi = 1;                                                      // 0x40218b: mov esi, 1
@@ -207,14 +207,14 @@ export class CHudButton {
       this.field_0x4 = (commandCode << 16) >> 16;             // 0x402381..0x402385: mov ax,[ebp+0x8]; mov [ebx+0x4],ax
       if (text !== 0) {                                // 0x402389: cmp dword [ebp+0x10],0; je 0x4023a2
         // 0x40238f..0x402398: strncpy(this+0x10, text, 0x50)
-        sub_469170(this.field_0x10, text, 0x50);
+        strncpy(this.field_0x10, text, 0x50);
       } else {
         this.field_0x10[0] = 0;                        // 0x4023a2: mov byte [ebx+0x10], 0
       }
       const var_4 = hotkey & 0xffff;                     // 0x4023a6: movzx eax, word [ebp+0x14]; 0x4023ab: [ebp-0x4]=eax
-      let eax: any = sub_469150(var_4);                     // 0x4023ae: call 0x469150 (tolower)
+      let eax: any = tolower(var_4);                     // 0x4023ae: call 0x469150 (tolower)
       this.field_0x62 = (eax << 16) >> 16;             // 0x4023b3: mov word [ebx+0x62], ax
-      eax = sub_469138(var_4);                         // 0x4023b7..0x4023bb: call 0x469138 (toupper)
+      eax = toupper(var_4);                         // 0x4023b7..0x4023bb: call 0x469138 (toupper)
       this.field_0x64 = (eax << 16) >> 16;             // 0x4023c0: mov word [ebx+0x64], ax
       return eax;                                      // 0x4023cb: ret 0x10 (eax = toupper result)
     }
@@ -226,9 +226,9 @@ export class CHudButton {
     destroyHudButton(deleteFlags: any): any {
       // 0x414c7a..0x414c7c: mov ecx, ebx; call 0x402047. sub_402047 never reads ecx (0x402047..0x40204b),
       // so _abi.json gives it no params; the ecx value is not passed.
-      sub_402047();
+      destructHudButtonBase();
       if ((deleteFlags & 0x1) !== 0) {                      // 0x414c81: test byte [ebp+0x8],1; je 0x414c90
-        sub_46af0c(this);                             // 0x414c87..0x414c88: operator delete(ebx)
+        crtOperatorDelete(this);                             // 0x414c87..0x414c88: operator delete(ebx)
       }
       return this;                                      // 0x414c90: mov eax, ebx
     }

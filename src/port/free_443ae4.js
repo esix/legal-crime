@@ -18,9 +18,9 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, uge } from "../runtime/mem.js";
 import { GetCurrentThread, Ordinal_WSOCK32_1, Ordinal_WSOCK32_3, SetThreadPriority } from "../runtime/win32.js";
-import { sub_46a378, sub_46b340, sub_46c9dc, sub_46cd58 } from "./crt.js";
-import { sub_433af0 } from "./free_42ff42.js";
-import { sub_445613 } from "./free_445613.js";
+import { crtOperatorNew, atol, atoi, crtEndThread } from "./crt.js";
+import { setSocketNonBlocking } from "./free_42ff42.js";
+import { runTcpServerLoop } from "./free_445613.js";
 // </imports>
 
 // Port of sub_443ae4 — PseudoC-result/sub_443ae4.c; ghidra fcn.00443ae4.c; disasm 0x443ae4
@@ -30,8 +30,9 @@ import { sub_445613 } from "./free_445613.js";
 // Returns 1 on success, 0 on any parse failure.
 // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
 // UNVERIFIED: s2/s3 copies are unbounded (decision X8: original can overflow the caller's buffers).
-export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
-  const var_24 = arg1;                                  // 0x443aed: mov [ebp-0x24], ecx
+/** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
+export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText, outValue0, outValue1) {
+  const var_24 = packet;                                  // 0x443aed: mov [ebp-0x24], ecx
   let esi = 1;                                          // 0x443af0: mov esi, 0x1
   let ebx = 0;                                          // 0x443af5: xor ebx, ebx
   let eax;
@@ -60,8 +61,8 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- s0 = atoi ----
   const var_14 = var_24.field_0x8.subarray(esi);        // 0x443b2b..0x443b34: ecx = this+esi+8; push ecx; mov [ebp-0x14], ecx
-  eax = sub_46c9dc(var_14);                             // 0x443b37: call sub_46c9dc (atoi); add esp, 4 @0x443b43
-  s0.set(eax);                                          // 0x443b3c..0x443b3f: mov ecx, [ebp+0x8]; mov [ecx], eax
+  eax = atoi(var_14);                             // 0x443b37: call sub_46c9dc (atoi); add esp, 4 @0x443b43
+  outNum0.set(eax);                                          // 0x443b3c..0x443b3f: mov ecx, [ebp+0x8]; mov [ecx], eax
   ebx = 0;                                              // 0x443b41: xor ebx, ebx
   if (var_14[0] !== 0) {                                // 0x443b46..0x443b4b: cmp byte [ecx], bl; jne 0x443d13
     eax = esi;                                          // 0x443d13..0x443d18: eax = esi + this + 8
@@ -84,8 +85,8 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- s1 = atoi ----
   const var_10 = var_24.field_0x8.subarray(esi);        // 0x443b68..0x443b71: ecx = this+esi+8; push ecx; mov [ebp-0x10], ecx
-  eax = sub_46c9dc(var_10);                             // 0x443b74: call sub_46c9dc (atoi); add esp, 4 @0x443b80
-  s1.set(eax);                                          // 0x443b79..0x443b7c: mov ecx, [ebp+0xc]; mov [ecx], eax
+  eax = atoi(var_10);                             // 0x443b74: call sub_46c9dc (atoi); add esp, 4 @0x443b80
+  outNum1.set(eax);                                          // 0x443b79..0x443b7c: mov ecx, [ebp+0xc]; mov [ecx], eax
   ebx = 0;                                              // 0x443b7e: xor ebx, ebx
   if (var_10[0] !== 0) {                                // 0x443b83..0x443b88: cmp byte [ecx], bl; jne 0x443d36
     eax = esi;                                          // 0x443d36..0x443d3b: eax = esi + this + 8
@@ -108,7 +109,7 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- n1 = atoi ----
   const var_c = var_24.field_0x8.subarray(esi);         // 0x443ba5..0x443bae: ecx = this+esi+8; push ecx; mov [ebp-0xc], ecx
-  var_20 = sub_46c9dc(var_c);                           // 0x443bb1..0x443bb6: call sub_46c9dc (atoi); mov [ebp-0x20], eax
+  var_20 = atoi(var_c);                           // 0x443bb1..0x443bb6: call sub_46c9dc (atoi); mov [ebp-0x20], eax
   ebx = 0;                                              // 0x443bb9: xor ebx, ebx
   if (var_c[0] !== 0) {                                 // 0x443bbe..0x443bc3: cmp byte [ecx], bl; jne 0x443d59
     eax = esi;                                          // 0x443d59..0x443d5e: eax = esi + this + 8
@@ -137,12 +138,12 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
     do {
       const cl = var_24.field_0x8[edi];                 // 0x443bf7: mov cl, byte [edi]
       const edx = (edi - var_1c) | 0;                   // 0x443bf9..0x443bfb: mov edx, edi; sub edx, [ebp-0x1c]
-      s2[edx] = cl;                                     // 0x443bfe..0x443c01: mov eax, [ebp+0x10]; mov byte [edx+eax], cl
+      outName[edx] = cl;                                     // 0x443bfe..0x443c01: mov eax, [ebp+0x10]; mov byte [edx+eax], cl
       edi = (edi + 1) | 0;                              // 0x443c04: inc edi
       ebx = (ebx + 1) | 0;                              // 0x443c05: inc ebx
     } while (ebx < var_20);                             // 0x443c06..0x443c09: cmp ebx, [ebp-0x20]; jl 0x443bf7
   }
-  s2[ebx] = 0;                                          // 0x443c0b..0x443c0e: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0
+  outName[ebx] = 0;                                          // 0x443c0b..0x443c0e: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0
   esi = (esi + ((var_20 + 1) | 0)) | 0;                 // 0x443c12..0x443c16: ecx = [ebp-0x20] + 1; add esi, ecx
   // A negative n1 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer (§12b).
@@ -151,7 +152,7 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- n2 = atoi ----
   const var_8 = var_24.field_0x8.subarray(esi);         // 0x443c18..0x443c21: ecx = this+esi+8; push ecx; mov [ebp-0x8], ecx
-  var_20 = sub_46c9dc(var_8);                           // 0x443c24..0x443c29: call sub_46c9dc (atoi); mov [ebp-0x20], eax
+  var_20 = atoi(var_8);                           // 0x443c24..0x443c29: call sub_46c9dc (atoi); mov [ebp-0x20], eax
   ebx = 0;                                              // 0x443c2c: xor ebx, ebx
   if (var_8[0] !== 0) {                                 // 0x443c31..0x443c36: cmp byte [ecx], bl; jne 0x443d7c
     eax = esi;                                          // 0x443d7c..0x443d81: eax = esi + this + 8
@@ -180,12 +181,12 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
     do {
       const cl = var_24.field_0x8[edi];                 // 0x443c6a: mov cl, byte [edi]
       const edx = (edi - var_18) | 0;                   // 0x443c6c..0x443c6e: mov edx, edi; sub edx, [ebp-0x18]
-      s3[edx] = cl;                                     // 0x443c71..0x443c74: mov eax, [ebp+0x14]; mov byte [edx+eax], cl
+      outText[edx] = cl;                                     // 0x443c71..0x443c74: mov eax, [ebp+0x14]; mov byte [edx+eax], cl
       edi = (edi + 1) | 0;                              // 0x443c77: inc edi
       ebx = (ebx + 1) | 0;                              // 0x443c78: inc ebx
     } while (ebx < var_20);                             // 0x443c79..0x443c7c: cmp ebx, [ebp-0x20]; jl 0x443c6a
   }
-  s3[ebx] = 0;                                          // 0x443c7e..0x443c81: mov ecx, [ebp+0x14]; mov byte [ecx+ebx], 0
+  outText[ebx] = 0;                                          // 0x443c7e..0x443c81: mov ecx, [ebp+0x14]; mov byte [ecx+ebx], 0
   esi = (esi + ((var_20 + 1) | 0)) | 0;                 // 0x443c85..0x443c89: ecx = [ebp-0x20] + 1; add esi, ecx
   // A negative n2 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer (§12b).
@@ -194,8 +195,8 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- s4 = atol ----
   const var_4 = var_24.field_0x8.subarray(esi);         // 0x443c8b..0x443c94: ecx = this+esi+8; push ecx; mov [ebp-0x4], ecx
-  eax = sub_46b340(var_4);                              // 0x443c97: call sub_46b340 (atol); add esp, 4 @0x443ca3
-  s4.set(eax);                                          // 0x443c9c..0x443c9f: mov ecx, [ebp+0x18]; mov [ecx], eax
+  eax = atol(var_4);                              // 0x443c97: call sub_46b340 (atol); add esp, 4 @0x443ca3
+  outValue0.set(eax);                                          // 0x443c9c..0x443c9f: mov ecx, [ebp+0x18]; mov [ecx], eax
   ebx = 0;                                              // 0x443ca1: xor ebx, ebx
   if (var_4[0] !== 0) {                                 // 0x443ca6..0x443cab: cmp byte [ecx], bl; jne 0x443d9f
     eax = esi;                                          // 0x443d9f..0x443da4: eax = esi + this + 8
@@ -218,8 +219,8 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
   }
   // ---- s5 = atol ----
   // 0x443cc4..0x443ccd: eax = this+esi+8; push eax; call sub_46b340 (atol); add esp, 4 @0x443cd7
-  eax = sub_46b340(var_24.field_0x8.subarray(esi));
-  s5.set(eax);                                          // 0x443cd2..0x443cd5: mov ecx, [ebp+0x1c]; mov [ecx], eax
+  eax = atol(var_24.field_0x8.subarray(esi));
+  outValue1.set(eax);                                          // 0x443cd2..0x443cd5: mov ecx, [ebp+0x1c]; mov [ecx], eax
   return 1;                                             // 0x443cda..0x443ce5: mov eax, 1; ret 0x18
 }
 
@@ -230,8 +231,9 @@ export function sub_443ae4(arg1, s0, s1, s2, s3, s4, s5) {
 // any word's atoi low word equals s0's low word, else 0.
 // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
 // UNVERIFIED: s1/s2 copies are unbounded (decision X8: original can overflow the caller's buffers).
-export function sub_443dc2(arg1, s0, s1, s2) {
-  const edi = arg1;                                     // 0x443dcb: mov edi, ecx
+/** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
+export function parseChatPacket(packet, playerId, outSender, outText) {
+  const edi = packet;                                     // 0x443dcb: mov edi, ecx
   let ebx = 1;                                          // 0x443dcd: mov ebx, 0x1
   let esi = 0;                                          // 0x443dd2: xor esi, esi
   let eax;
@@ -261,7 +263,7 @@ export function sub_443dc2(arg1, s0, s1, s2) {
   }
   // ---- n1 = atol ----
   const var_8 = edi.field_0x8.subarray(ebx);            // 0x443e06..0x443e0e: ecx = edi+ebx+8; push ecx; mov [ebp-0x8], ecx
-  var_1c = sub_46b340(var_8);                           // 0x443e11..0x443e16: call sub_46b340 (atol); mov [ebp-0x1c], eax
+  var_1c = atol(var_8);                           // 0x443e11..0x443e16: call sub_46b340 (atol); mov [ebp-0x1c], eax
   esi = 0;                                              // 0x443e19: xor esi, esi
   if (var_8[0] !== 0) {                                 // 0x443e1e..0x443e24: cmp byte [ecx], 0; jne 0x443f71
     eax = ebx;                                          // 0x443f71..0x443f75: eax = ebx + edi + 8
@@ -290,12 +292,12 @@ export function sub_443dc2(arg1, s0, s1, s2) {
     do {
       const dl = edi.field_0x8[var_18];                 // 0x443e57..0x443e5a: mov ecx, [ebp-0x18]; mov dl, byte [ecx]
       const ecx = (var_18 - var_10) | 0;                // 0x443e5c: sub ecx, [ebp-0x10]
-      s1[ecx] = dl;                                     // 0x443e5f..0x443e62: mov eax, [ebp+0xc]; mov byte [ecx+eax], dl
+      outSender[ecx] = dl;                                     // 0x443e5f..0x443e62: mov eax, [ebp+0xc]; mov byte [ecx+eax], dl
       var_18 = (var_18 + 1) | 0;                        // 0x443e65: inc dword [ebp-0x18]
       esi = (esi + 1) | 0;                              // 0x443e68: inc esi
     } while (esi < var_1c);                             // 0x443e69..0x443e6c: cmp esi, [ebp-0x1c]; jl 0x443e57
   }
-  s1[esi] = 0;                                          // 0x443e6e..0x443e71: mov ecx, [ebp+0xc]; mov byte [ecx+esi], 0
+  outSender[esi] = 0;                                          // 0x443e6e..0x443e71: mov ecx, [ebp+0xc]; mov byte [ecx+esi], 0
   ebx = (ebx + ((var_1c + 1) | 0)) | 0;                 // 0x443e75..0x443e79: ecx = [ebp-0x1c] + 1; add ebx, ecx
   // A negative n1 can move ebx before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer (§12b).
@@ -304,7 +306,7 @@ export function sub_443dc2(arg1, s0, s1, s2) {
   }
   // ---- n2 = atol ----
   const var_4 = edi.field_0x8.subarray(ebx);            // 0x443e7b..0x443e83: ecx = edi+ebx+8; push ecx; mov [ebp-0x4], ecx
-  var_1c = sub_46b340(var_4);                           // 0x443e86..0x443e8b: call sub_46b340 (atol); mov [ebp-0x1c], eax
+  var_1c = atol(var_4);                           // 0x443e86..0x443e8b: call sub_46b340 (atol); mov [ebp-0x1c], eax
   esi = 0;                                              // 0x443e8e: xor esi, esi
   if (var_4[0] !== 0) {                                 // 0x443e93..0x443e99: cmp byte [ecx], 0; jne 0x443f93
     eax = ebx;                                          // 0x443f93..0x443f97: eax = ebx + edi + 8
@@ -333,12 +335,12 @@ export function sub_443dc2(arg1, s0, s1, s2) {
     do {
       const dl = edi.field_0x8[var_14];                 // 0x443ecc..0x443ecf: mov ecx, [ebp-0x14]; mov dl, byte [ecx]
       const ecx = (var_14 - var_c) | 0;                 // 0x443ed1: sub ecx, [ebp-0xc]
-      s2[ecx] = dl;                                     // 0x443ed4..0x443ed7: mov eax, [ebp+0x10]; mov byte [ecx+eax], dl
+      outText[ecx] = dl;                                     // 0x443ed4..0x443ed7: mov eax, [ebp+0x10]; mov byte [ecx+eax], dl
       var_14 = (var_14 + 1) | 0;                        // 0x443eda: inc dword [ebp-0x14]
       esi = (esi + 1) | 0;                              // 0x443edd: inc esi
     } while (esi < var_1c);                             // 0x443ede..0x443ee1: cmp esi, [ebp-0x1c]; jl 0x443ecc
   }
-  s2[esi] = 0;                                          // 0x443ee3..0x443ee6: mov ecx, [ebp+0x10]; mov byte [ecx+esi], 0
+  outText[esi] = 0;                                          // 0x443ee3..0x443ee6: mov ecx, [ebp+0x10]; mov byte [ecx+esi], 0
   ebx = (ebx + ((esi + 1) | 0)) | 0;                    // 0x443eea..0x443eed: lea ecx, [esi+0x1]; add ebx, ecx (esi, not n2)
   if (edi.field_0x8[ebx] === 0) {                       // 0x443eef..0x443ef4: cmp byte [edi+ebx+8], 0; je 0x443f48
     return 0;
@@ -357,8 +359,8 @@ export function sub_443dc2(arg1, s0, s1, s2) {
       return 0;
     }
     // 0x443f17..0x443f1d: push ecx; call sub_46c9dc (atoi); add esp, 4
-    eax = sub_46c9dc(edi.field_0x8.subarray(ebx));
-    if ((eax & 0xffff) === (s0 & 0xffff)) {             // 0x443f20..0x443f24: cmp ax, word [ebp+0x8]; jne 0x443f34
+    eax = atoi(edi.field_0x8.subarray(ebx));
+    if ((eax & 0xffff) === (playerId & 0xffff)) {             // 0x443f20..0x443f24: cmp ax, word [ebp+0x8]; jne 0x443f34
       return 1;                                         // 0x443f26..0x443f31: mov eax, 1; ret 0xc
     }
     const cl = edi.field_0x8[ebx];                      // 0x443f34: mov cl, byte [edi+ebx+8]
@@ -390,8 +392,9 @@ export function sub_443dc2(arg1, s0, s1, s2) {
 // __fastcall (ecx = CObjList444920), plain ret. Removes and deletes every item whose sub_444d50 returns 0
 // (restarting from the first item after each removal), then calls sub_444d70 on every remaining item.
 // Returns the final sub_41f3c2 result (0).
-export function sub_444c75(arg1) {
-  const esi = arg1;                                     // 0x444c7a: mov esi, ecx
+/** Deletes player items not marked present, then clears the present flag on the rest. */
+export function pruneStalePlayerItems(playerList) {
+  const esi = playerList;                                     // 0x444c7a: mov esi, ecx
   let eax = esi.field_0x0.navigate(0x4);             // 0x444c7c..0x444c80: push 4; mov ecx, esi; call sub_41f3c2
   let ebx = eax;                                        // 0x444c85: mov ebx, eax
   for (;;) {
@@ -428,8 +431,9 @@ export function sub_444c75(arg1) {
 // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
 // +0xfc / CNewGameScreen +0x480): 0x41e38e, 0x41e459, 0x41e546, 0x41e57c (sub_41f0e0 / sub_41f160 results).
 // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
-export function sub_444cf0(arg1) {
-  const var_4 = arg1;                                   // 0x444cf5: mov [ebp-0x4], ecx
+/** Unlinks and returns the first item of the player list (not deleted), or 0. */
+export function popFirstPlayerItem(playerList) {
+  const var_4 = playerList;                                   // 0x444cf5: mov [ebp-0x4], ecx
   const ebx = var_4.field_0x0.navigate(0x4);         // 0x444cf8..0x444d02: push 4; mov ecx, [ebp-4]; call sub_41f3c2; mov ebx, eax
   var_4.field_0x0.removeCurrent();                          // 0x444d04..0x444d07: mov ecx, [ebp-4]; call sub_41f670
   return ebx;                                           // 0x444d0c..0x444d12: mov eax, ebx; ret
@@ -437,8 +441,9 @@ export function sub_444cf0(arg1) {
 
 // Port of sub_445470 — PseudoC-result/sub_445470.c; ghidra fcn.00445470.c; disasm 0x445470
 // Ctor of the TCP server object (no direct caller; ecx per _abi.md Q10). __fastcall, plain ret. Returns this.
-export function sub_445470(arg1) {
-  const ebx = arg1;                                     // 0x445474: mov ebx, ecx
+/** TCP server ctor: inits both CLists, socket = -1, flags cleared, next player id = 1. */
+export function initTcpServer(server) {
+  const ebx = server;                                     // 0x445474: mov ebx, ecx
   ebx.field_0x4.initList();                            // 0x445476..0x445479: lea ecx, [ebx+0x4]; call sub_41f2b0 (CList init)
   ebx.field_0x14.initList();                           // 0x44547e..0x445481: lea ecx, [ebx+0x14]; call sub_41f2b0 (CList init)
   ebx.field_0x0 = -1;                                   // 0x445486: mov dword [ebx], 0xffffffff
@@ -452,8 +457,9 @@ export function sub_445470(arg1) {
 // Dtor of the TCP server object (no direct caller; ecx per _abi.md Q10). __fastcall, plain ret.
 // Pops and deletes every item of the CLists at +0x4 and +0x14, closes the socket at +0x0 if not -1,
 // then destroys both CLists.
-export function sub_4454a1(arg1) {
-  const edi = arg1;                                     // 0x4454aa: mov edi, ecx
+/** TCP server dtor: deletes all list items, closes the socket and destroys both CLists. */
+export function destroyTcpServer(server) {
+  const edi = server;                                     // 0x4454aa: mov edi, ecx
   let esi;
   const var_8 = edi.field_0x4;                          // 0x4454ac..0x4454b1: lea ecx, [edi+0x4]; mov [ebp-0x8], ecx
   let ebx = var_8.navigate(0x4);                     // 0x4454ac / 0x4454b4..0x4454b9: push 4; call sub_41f3c2; mov ebx, eax
@@ -492,8 +498,9 @@ export function sub_4454a1(arg1) {
 // __fastcall (ecx = TCP server object), plain ret. Pre-increments the int16 at +0x28 and returns it in ax.
 // UNVERIFIED: only ax is written; eax's upper 16 bits are the upper half of the object pointer in the original
 // (mov ax, [eax+0x28] with eax = this). The 16-bit value is returned here.
-export function sub_445542(arg1) {
-  const var_4 = arg1;                                   // 0x445546: mov [ebp-0x4], ecx
+/** Pre-increments and returns the server's 16-bit player id counter at +0x28. */
+export function nextServerPlayerId(server) {
+  const var_4 = server;                                   // 0x445546: mov [ebp-0x4], ecx
   const eax = var_4;                                    // 0x445549: mov eax, [ebp-0x4]
   eax.field_0x28 = (eax.field_0x28 + 1) & 0xffff;       // 0x44554c: inc word [eax+0x28]
   return eax.field_0x28 & 0xffff;                       // 0x445550..0x445557: mov ax, word [eax+0x28]; ret
@@ -503,8 +510,9 @@ export function sub_445542(arg1) {
 // __fastcall (ecx = TCP server object), plain ret. Accepts one connection on the listening socket at +0x0,
 // makes it non-blocking (sub_433af0), wraps it in a new CRefItem_48d8d0 and appends it to the CList at +0x4.
 // Returns -1 if accept or sub_433af0 fails; otherwise the eax of the last call made.
-export function sub_445558(arg1) {
-  const var_18 = arg1;                                  // 0x445560: mov [ebp-0x18], ecx
+/** Accepts one connection, makes it non-blocking and appends a new connection item. */
+export function acceptServerConnection(server) {
+  const var_18 = server;                                  // 0x445560: mov [ebp-0x18], ecx
   const var_4 = localRef(0x10);                         // 0x445563: mov dword [ebp-0x4], 0x10 (addrlen)
   const var_14 = zeroInit({}, 'SOCKADDR_IN');           // [ebp-0x14..ebp-0x5]: local SOCKADDR_IN (decision X4)
   // 0x44556a..0x445577: push &[ebp-0x4]; push &[ebp-0x14]; push [this+0x0]; call sub_472c14 (thunk → WSOCK32 #1 accept)
@@ -514,12 +522,12 @@ export function sub_445558(arg1) {
   if ((esi | 0) === (eax | 0)) {                        // 0x445583..0x445585: cmp esi, eax; je 0x4455e0
     return eax;                                         // 0x4455e0..0x4455e5: ret
   }
-  eax = sub_433af0(esi);                                // 0x445587..0x44558d: push esi; call sub_433af0; add esp, 4
+  eax = setSocketNonBlocking(esi);                                // 0x445587..0x44558d: push esi; call sub_433af0; add esp, 4
   if ((eax | 0) === -1) {                               // 0x445590..0x445597: mov ecx, -1; cmp eax, ecx; je 0x4455e0
     return eax;                                         // 0x4455e0..0x4455e5: ret
   }
   // 0x445599..0x4455a0: push 0x1c; call sub_46a378 (operator new); add esp, 4
-  eax = sub_46a378(0x1c);
+  eax = crtOperatorNew(0x1c);
   zeroInit(eax, 'CRefItem_48d8d0');                     // decision X2: new memory is zero-filled
   let ebx = eax;                                        // 0x4455a3: mov ebx, eax
   if (ebx !== 0) {                                      // 0x4455a5..0x4455a7: test ebx, ebx; je 0x4455b6
@@ -547,11 +555,12 @@ export function sub_445558(arg1) {
 // Port of sub_4455f2 — PseudoC-result/sub_4455f2.c; ghidra fcn.004455f2.c; disasm 0x4455f2
 // cdecl thread start routine (address pushed at 0x445892): s0 = TCP server object. Raises the thread
 // priority, runs the server loop sub_445613(s0), then ends the thread (sub_46cd58, _endthread). No return.
-export function sub_4455f2(s0) {
+/** Server thread entry: raises priority, runs the server loop, then ends the thread. */
+export function tcpServerThreadMain(server) {
   // 0x4455f5: push 0x2 (nPriority, THREAD_PRIORITY_HIGHEST)
   const eax = GetCurrentThread();                       // 0x4455f7: call [0x401ec0] (GetCurrentThread)
   SetThreadPriority(eax, 0x2);                          // 0x4455fd..0x4455fe: push eax; call [0x401ec4] (SetThreadPriority)
-  sub_445613(s0);                                       // 0x445604..0x445607: mov ecx, [ebp+0x8]; call sub_445613
-  sub_46cd58();                                         // 0x44560c: call sub_46cd58 (_endthread)
+  runTcpServerLoop(server);                                       // 0x445604..0x445607: mov ecx, [ebp+0x8]; call sub_445613
+  crtEndThread();                                         // 0x44560c: call sub_46cd58 (_endthread)
   return; // eax not set: original returns caller's stale eax (no return path: sub_46cd58 does not return)
 }

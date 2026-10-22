@@ -4,9 +4,9 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, urem32 } from "../runtime/mem.js";
 import { CPlayer, setClass } from "./classes.ts";
-import { sub_46a378 } from "./crt.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_416790 } from "./free_40f126.js";
+import { crtOperatorNew } from "./crt.js";
+import { addGameTime } from "./free_402d20.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x488f5c
@@ -43,7 +43,7 @@ export class CLocalPlayer extends CPlayer {
       // UNVERIFIED (Players.md Q7): the dividend is (uint32)this, the heap address of the object.
       // JS objects have no address; 0 is used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
-      const eax_2 = sub_416790();           // 0x438457: call sub_416790 (does not read ecx; returns 0x3c)
+      const eax_2 = getBaseTimeInterval();           // 0x438457: call sub_416790 (does not read ecx; returns 0x3c)
       const ecx = Math.imul(eax_2, 0x1e);   // 0x43845c: imul ecx, eax, 0x1e
       // 0x43845f..0x438462: pop eax (= this); xor edx, edx; div ecx (unsigned)
       const edx = urem32(thisAddr, ecx, 0x438462);
@@ -64,7 +64,7 @@ export class CLocalPlayer extends CPlayer {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
       }
-      let esi: any = sub_46a378(0x28);           // 0x4384a9..0x4384ab: push 0x28; call operator new
+      let esi: any = crtOperatorNew(0x28);           // 0x4384a9..0x4384ab: push 0x28; call operator new
       if (esi) {                            // 0x4384b5..0x4384b7: test esi, esi; je 0x4384ce
         zeroInit(esi, 'CCommand_Id26');     // decision X2 (ctor sub_4287f0 = CCommand_Id26)
         const eax_1 = this.field_0x8.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
@@ -77,7 +77,7 @@ export class CLocalPlayer extends CPlayer {
       const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
       const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const eax_2 = sub_416790();           // 0x4384dc: call sub_416790 (does not read ecx; returns 0x3c)
+      const eax_2 = getBaseTimeInterval();           // 0x4384dc: call sub_416790 (does not read ecx; returns 0x3c)
       const ecx = Math.imul(eax_2, 0x1e);   // 0x4384e1: imul ecx, eax, 0x1e
       // 0x4384e4..0x4384e8: push ecx; lea ecx, [ebp-0xc]; call sub_402cb0
       const eax_3 = var_c.setValue(ecx);
@@ -85,7 +85,7 @@ export class CLocalPlayer extends CPlayer {
       // 0x4384ef..0x4384f8: lea ecx, [ebp-0x10]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150
       const eax_4 = this.field_0x8.copyGameTimeTo(var_10);
       // 0x4384fd..0x438504: push dword [eax]; call sub_402d20 (cdecl); add esp, 8
-      const eax_5 = sub_402d20(eax_4.field_0x0, s1);
+      const eax_5 = addGameTime(eax_4.field_0x0, s1);
       // 0x438507..0x43850b: push eax; lea ecx, [ebp-8]; call sub_402cb0
       const eax_6 = var_8.setValue(eax_5);
       // 0x438510..0x43851a: push dword [eax]; push 0x65; push ebx; ecx = [[ebp-4]] (world); call sub_43af10

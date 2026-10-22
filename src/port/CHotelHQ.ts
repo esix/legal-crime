@@ -19,12 +19,12 @@ import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, u16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
-import { sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_408a70, sub_408a92 } from "./free_407e51.js";
-import { sub_416790 } from "./free_40f126.js";
-import { sub_437760, sub_4383b0 } from "./free_433b20.js";
+import { CStaticObject, setClass, randomBelow } from "./classes.ts";
+import { sprintf, crtFtol, crtOperatorNew } from "./crt.js";
+import { addGameTime } from "./free_402d20.js";
+import { postGameMessage, playGameSound } from "./free_407e51.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
+import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x477644
@@ -70,14 +70,14 @@ export class CHotelHQ extends CStaticObject {
       if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
         this.scanSurroundings();            // 0x415176..0x41517a: ecx = ebx; call [vt+0x5c]
       }
-      const eax_1 = sub_416790();           // 0x41517d: call sub_416790 (no inputs)
+      const eax_1 = getBaseTimeInterval();           // 0x41517d: call sub_416790 (no inputs)
       // 0x415182..0x41518b: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
       const s1 = var_8.setValue(eax_1).field_0x0;
       // 0x41518d..0x415199: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); push dword [eax]
       const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
       // 0x41519b..0x4151a0: call sub_402d20 (cdecl); add esp, 8
-      const eax_3 = sub_402d20(s0, s1);
+      const eax_3 = addGameTime(s0, s1);
       // 0x4151a3..0x4151ac: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
       const s2 = var_4.setValue(eax_3).field_0x0;
       // 0x4151ae..0x4151b4: push 1; push ebx; ecx = [ebx+8]; call sub_43af10
@@ -97,7 +97,7 @@ export class CHotelHQ extends CStaticObject {
         // 0x4151e6..0x4151ef: push 0; push 0x11; ecx = 0x4a0cc0; call sub_467000
         const eax_2 = G.data_4a0cc0.getString(0x11, 0);
         // 0x4151f4..0x4151ff: push eax; push dword [ebx+0x28]; push 1; call sub_408a70; add esp, 0xc
-        sub_408a70(1, this.field_0x28, eax_2);
+        postGameMessage(1, this.field_0x28, eax_2);
       } else {
         // 0x415204..0x415209: ecx = [ebx+0x14] (old owner); call [vt+0x74]. The player's slot pops nothing
         // (add esp, 0x18 at 0x415243 balances 3 + 3 pushes); 0x41520c: push eax stays as sprintf's 3rd arg (_abi.md §8).
@@ -107,9 +107,9 @@ export class CHotelHQ extends CStaticObject {
         // 0x41521b..0x415223: push eax; lea eax,[ebp-0x100]; push eax; call sub_46956c (sprintf)
         // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
         const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
-        sub_46956c(var_100, eax_4, eax_3);
+        sprintf(var_100, eax_4, eax_3);
         // 0x415228..0x415234: lea eax,[ebp-0x100]; push eax; push dword [ebx+0x28]; push 0; call sub_408a70
-        sub_408a70(0, this.field_0x28, var_100);
+        postGameMessage(0, this.field_0x28, var_100);
         this.updateRelation();            // 0x415239..0x41523d: ecx = ebx; call [vt+0xe0]
         // 0x415243: add esp, 0x18
       }
@@ -165,7 +165,7 @@ export class CHotelHQ extends CStaticObject {
       // 0x415301..0x41530f: xor esi, esi; loop push esi; ecx = edi; call sub_437760; inc esi; cmp esi, 6; jb
       // sub_437760 takes only its stack arg (_abi.json params [s0]); ecx = edi is not read.
       for (let esi: any = 0; ult(esi, 6); esi = (esi + 1) | 0) {
-        sub_437760(esi);
+        clearGameHudButton(esi);
       }
       // 0x415311..0x415322: cmp dword [ebx+0x48], 0; jne 0x415328; ecx = [ebx+8]; call sub_43c184;
       // cmp eax, [ebx+0x14]; je 0x4156ad
@@ -176,16 +176,16 @@ export class CHotelHQ extends CStaticObject {
         const esi_4156ad = this.field_0x8.getLocalPlayer();
         if (esi_4156ad.hasFavoursFor(0x17)) {   // test eax, eax; je 0x415731
           // 0x4156c7: fld dword [0x4773a0] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-          const n_4156ad = sub_469efb(fromDouble(ro_f32(0x4773a0)));
+          const n_4156ad = crtFtol(fromDouble(ro_f32(0x4773a0)));
           if (n_4156ad > 1) {   // cmp esi, 1; jle (signed)
             // push esi; push 0x3; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4156f0; add esp, 0xc
-            sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x3), n_4156ad);
+            sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x3), n_4156ad);
           } else {
             // push 0x4; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415710; add esp, 0x8
-            sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x4));
+            sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x4));
           }
           // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x0; push 0x19; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41572c
-          sub_4383b0(0x19, 0x0, 0xdb7, var_200, 0x72);
+          setGameHudButton(0x19, 0x0, 0xdb7, var_200, 0x72);
         }
         // 0x415731..0x415741: push 0x1b; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
         // sub_43c184 pops nothing: the 0x1b pushed at 0x415731 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -194,16 +194,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x41574b..: push 1; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x4157c4 (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(1)) === 0) {
             // 0x41575a: fld dword [0x4773d0] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415731 = sub_469efb(fromDouble(ro_f32(0x4773d0)));
+            const n_415731 = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_415731 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x5; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415783; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x5), n_415731);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x5), n_415731);
             } else {
               // push 0x6; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4157a3; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x6));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x6));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4157bf
-            sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
+            setGameHudButton(0x1a, 0x1, 0xadc, var_200, 0x72);
           }
         }
         // 0x4157c4..0x4157d4: push 0x1e; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -213,16 +213,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x4157de..: push 1; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415858 (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(1)) === 1) {
             // 0x4157ee: fld dword [0x4773f4] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_4157c4 = sub_469efb(fromDouble(ro_f32(0x4773f4)));
+            const n_4157c4 = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_4157c4 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x7; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415817; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x7), n_4157c4);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x7), n_4157c4);
             } else {
               // push 0x8; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415837; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x8));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x8));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415853
-            sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
+            setGameHudButton(0x1a, 0x1, 0xadc, var_200, 0x72);
           }
         }
         // 0x415858..0x415868: push 0x21; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -232,16 +232,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415872..: push 1; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x4158ec (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(1)) === 2) {
             // 0x415882: fld dword [0x477418] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415858 = sub_469efb(fromDouble(ro_f32(0x477418)));
+            const n_415858 = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415858 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x9; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4158ab; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x9), n_415858);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x9), n_415858);
             } else {
               // push 0xa; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4158cb; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xa));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xa));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4158e7
-            sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
+            setGameHudButton(0x1a, 0x1, 0xadc, var_200, 0x72);
           }
         }
         // 0x4158ec..0x4158fc: push 0x1b; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -251,16 +251,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415906..: push 2; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x41597f (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(2)) === 0) {
             // 0x415915: fld dword [0x4773d0] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_4158ec = sub_469efb(fromDouble(ro_f32(0x4773d0)));
+            const n_4158ec = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_4158ec > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xb; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41593e; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
             } else {
               // push 0xc; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41595e; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xc));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xc));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41597a
-            sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
+            setGameHudButton(0x1b, 0x2, 0xae2, var_200, 0x72);
           }
         }
         // 0x41597f..0x41598f: push 0x1e; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -270,16 +270,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415999..: push 2; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415a13 (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(2)) === 1) {
             // 0x4159a9: fld dword [0x4773f4] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_41597f = sub_469efb(fromDouble(ro_f32(0x4773f4)));
+            const n_41597f = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_41597f > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xd; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4159d2; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
             } else {
               // push 0xe; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4159f2; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xe));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xe));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415a0e
-            sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
+            setGameHudButton(0x1b, 0x2, 0xae2, var_200, 0x72);
           }
         }
         // 0x415a13..0x415a23: push 0x21; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -289,16 +289,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415a2d..: push 2; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x415aa7 (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(2)) === 2) {
             // 0x415a3d: fld dword [0x477418] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415a13 = sub_469efb(fromDouble(ro_f32(0x477418)));
+            const n_415a13 = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415a13 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xf; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415a66; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
             } else {
               // push 0x10; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415a86; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x10));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x10));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415aa2
-            sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
+            setGameHudButton(0x1b, 0x2, 0xae2, var_200, 0x72);
           }
         }
         // 0x415aa7..0x415ab7: push 0x1b; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -308,16 +308,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415ac1..: push 3; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x415b3a (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(3)) === 0) {
             // 0x415ad0: fld dword [0x4773d0] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415aa7 = sub_469efb(fromDouble(ro_f32(0x4773d0)));
+            const n_415aa7 = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_415aa7 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x11; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415af9; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
             } else {
               // push 0x12; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415b19; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x12));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x12));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415b35
-            sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
+            setGameHudButton(0x1c, 0x3, 0xae0, var_200, 0x72);
           }
         }
         // 0x415b3a..0x415b4a: push 0x1e; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -327,16 +327,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415b54..: push 3; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415bce (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(3)) === 1) {
             // 0x415b64: fld dword [0x4773f4] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415b3a = sub_469efb(fromDouble(ro_f32(0x4773f4)));
+            const n_415b3a = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_415b3a > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x13; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415b8d; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
             } else {
               // push 0x14; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415bad; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x14));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x14));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415bc9
-            sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
+            setGameHudButton(0x1c, 0x3, 0xae0, var_200, 0x72);
           }
         }
         // 0x415bce..0x415bde: push 0x21; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -346,16 +346,16 @@ export class CHotelHQ extends CStaticObject {
           // 0x415be8..: push 3; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x415c62 (16-bit compare)
           if (u16(this.field_0x8.getCategoryLevel(3)) === 2) {
             // 0x415bf8: fld dword [0x477418] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415bce = sub_469efb(fromDouble(ro_f32(0x477418)));
+            const n_415bce = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415bce > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x15; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415c21; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
             } else {
               // push 0x16; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415c41; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x16));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x16));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415c5d
-            sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
+            setGameHudButton(0x1c, 0x3, 0xae0, var_200, 0x72);
           }
         }
         // 0x415c62..0x415c6d: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x415cc2
@@ -367,10 +367,10 @@ export class CHotelHQ extends CStaticObject {
           if (ult(eax_f4, ecx_f8)) {        // 0x415c87..0x415c89: cmp eax, ecx; jae 0x415cc2 (unsigned)
             // 0x415c8b..0x415ca1: push 0x17; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax;
             // lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
-            sub_46956c(var_100, G.data_4a0cc0.getString(0x11, 0x17));
+            sprintf(var_100, G.data_4a0cc0.getString(0x11, 0x17));
             // 0x415ca6..0x415cba: push 0x72; lea ecx,[ebp-0x100]; push ecx; push 0xad6; push 5; push 1;
             // ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0; 0x415cbf: add esp, 8
-            sub_4383b0(1, 5, 0xad6, var_100, 0x72);
+            setGameHudButton(1, 5, 0xad6, var_100, 0x72);
           }
         }
         // 0x415cc2..0x415cc7: ecx = [ebx+0x14] (owner); call [vt+0x8c]; 0x415ccd: cmp eax, ebx; je 0x415688
@@ -392,7 +392,7 @@ export class CHotelHQ extends CStaticObject {
             // The 0x70 pushed at 0x415cfe survives sub_467000 and is sub_4383b0's 5th arg (_abi.md §8).
             const eax_s = G.data_4a0cc0.getString(0x11, 0x18);
             // 0x415d0e..0x415d1a: push eax; push 0xd45; push 4; push 0xc; ecx = edi (not read); call sub_4383b0
-            sub_4383b0(0xc, 4, 0xd45, eax_s, 0x70);
+            setGameHudButton(0xc, 4, 0xd45, eax_s, 0x70);
           }
           // 0x415d1f: jmp 0x415688
         }
@@ -408,16 +408,16 @@ export class CHotelHQ extends CStaticObject {
             // 0x41535d..: ecx = [ebx+0x14] (owner); call [edx+0x104]; test eax, eax; jne 0x4153d6
             if (!this.field_0x14.isFbiRaidActive()) {
               // 0x41536c: fld dword [0x477358] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-              const n_415343 = sub_469efb(fromDouble(ro_f32(0x477358)));
+              const n_415343 = crtFtol(fromDouble(ro_f32(0x477358)));
               if (n_415343 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x19; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415395; add esp, 0xc
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x19), n_415343);
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x19), n_415343);
               } else {
                 // push 0x1a; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4153b5; add esp, 0x8
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1a));
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1a));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb5; push 0x0; push 0x14; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4153d1
-              sub_4383b0(0x14, 0x0, 0xdb5, var_200, 0x72);
+              setGameHudButton(0x14, 0x0, 0xdb5, var_200, 0x72);
             }
           }
           // 0x4153d6..0x4153e6: push 0x16; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -427,16 +427,16 @@ export class CHotelHQ extends CStaticObject {
             // 0x4153f0..: ecx = [ebx+0x14] (owner); call [edx+0x100]; test eax, eax; jne 0x415469
             if (!this.field_0x14.isInvestigationActive()) {
               // 0x4153ff: fld dword [0x477394] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-              const n_4153d6 = sub_469efb(fromDouble(ro_f32(0x477394)));
+              const n_4153d6 = crtFtol(fromDouble(ro_f32(0x477394)));
               if (n_4153d6 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x1b; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415428; add esp, 0xc
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
               } else {
                 // push 0x1c; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415448; add esp, 0x8
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1c));
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1c));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x1; push 0x15; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415464
-              sub_4383b0(0x15, 0x1, 0xdb7, var_200, 0x72);
+              setGameHudButton(0x15, 0x1, 0xdb7, var_200, 0x72);
             }
           }
           // 0x415469..0x415479: push 0x1a; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -446,16 +446,16 @@ export class CHotelHQ extends CStaticObject {
             // 0x415483..: ecx = [ebx+0x14] (owner); call [edx+0xfc]; test eax, eax; jne 0x4154fc
             if (!this.field_0x14.isRumourActive()) {
               // 0x415492: fld dword [0x4773c4] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-              const n_415469 = sub_469efb(fromDouble(ro_f32(0x4773c4)));
+              const n_415469 = crtFtol(fromDouble(ro_f32(0x4773c4)));
               if (n_415469 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x1d; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4154bb; add esp, 0xc
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
               } else {
                 // push 0x1e; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4154db; add esp, 0x8
-                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1e));
+                sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1e));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x2; push 0x16; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4154f7
-              sub_4383b0(0x16, 0x2, 0xdb7, var_200, 0x72);
+              setGameHudButton(0x16, 0x2, 0xdb7, var_200, 0x72);
             }
           }
           // 0x4154fc..0x41550c: push 0x20; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
@@ -463,48 +463,48 @@ export class CHotelHQ extends CStaticObject {
           const esi_4154fc = this.field_0x8.getLocalPlayer();
           if (esi_4154fc.hasFavoursFor(0x20)) {   // test eax, eax; je 0x415580
             // 0x415516: fld dword [0x47740c] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_4154fc = sub_469efb(fromDouble(ro_f32(0x47740c)));
+            const n_4154fc = crtFtol(fromDouble(ro_f32(0x47740c)));
             if (n_4154fc > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x1f; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41553f; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
             } else {
               // push 0x20; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41555f; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x20));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x20));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x3; push 0x17; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41557b
-            sub_4383b0(0x17, 0x3, 0xdb7, var_200, 0x72);
+            setGameHudButton(0x17, 0x3, 0xdb7, var_200, 0x72);
           }
           // 0x415580..0x415590: push 0x22; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
           // sub_43c184 pops nothing: the 0x22 pushed at 0x415580 is vt+0xb8's stack arg (_abi.md §8, proven).
           const esi_415580 = this.field_0x8.getLocalPlayer();
           if (esi_415580.hasFavoursFor(0x22)) {   // test eax, eax; je 0x415604
             // 0x41559a: fld dword [0x477424] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415580 = sub_469efb(fromDouble(ro_f32(0x477424)));
+            const n_415580 = crtFtol(fromDouble(ro_f32(0x477424)));
             if (n_415580 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x21; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4155c3; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x21), n_415580);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x21), n_415580);
             } else {
               // push 0x22; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4155e3; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x22));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x22));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x4; push 0x18; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4155ff
-            sub_4383b0(0x18, 0x4, 0xdb7, var_200, 0x72);
+            setGameHudButton(0x18, 0x4, 0xdb7, var_200, 0x72);
           }
           // 0x415604..0x415614: push 0xe; ecx = [ebx+8]; call sub_43c184; mov esi, eax; ecx = esi; call [edx+0xb8].
           // sub_43c184 pops nothing: the 0xe pushed at 0x415604 is vt+0xb8's stack arg (_abi.md §8, proven).
           const esi_415604 = this.field_0x8.getLocalPlayer();
           if (esi_415604.hasFavoursFor(0xe)) {   // test eax, eax; je 0x415688
             // 0x41561e: fld dword [0x477334] (ro float32, _globals.md B.1); call sub_469efb (ST0 -> int32, chop); mov esi, eax
-            const n_415604 = sub_469efb(fromDouble(ro_f32(0x477334)));
+            const n_415604 = crtFtol(fromDouble(ro_f32(0x477334)));
             if (n_415604 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x23; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415647; add esp, 0xc
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x23), n_415604);
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x23), n_415604);
             } else {
               // push 0x24; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415667; add esp, 0x8
-              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x24));
+              sprintf(var_200, G.data_4a0cc0.getString(0x11, 0x24));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb5; push 0x5; push 0x1d; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415683
-            sub_4383b0(0x1d, 0x5, 0xdb5, var_200, 0x72);
+            setGameHudButton(0x1d, 0x5, 0xdb5, var_200, 0x72);
           }
         }
       }
@@ -531,7 +531,7 @@ export class CHotelHQ extends CStaticObject {
       eax = (commandId << 16) >> 16;             // 0x415d45: movsx eax, word [ebp+8]
       if (eax === 1) {                      // 0x415d49..0x415d4c: cmp eax, 1; je 0x415d87
         // 0x415d87..0x415d8e: push 0x30; call sub_46a378 (operator new); add esp, 4
-        let esi: any = zeroInit(sub_46a378(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+        let esi: any = zeroInit(crtOperatorNew(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
         if (esi) {                          // 0x415d93..0x415d95: test esi, esi; je 0x415da4
           // 0x415d97..0x415d9d: push ebx; push [ebx+8]; ecx = esi; call sub_4289a0
           esi = esi.initCommandId30(this.field_0x8, this);
@@ -543,7 +543,7 @@ export class CHotelHQ extends CStaticObject {
       if (eax === 0xc || eax === 0x14 || eax === 0x15 || eax === 0x16 || eax === 0x17 || eax === 0x18 ||
           eax === 0x1a || eax === 0x1b || eax === 0x1c || eax === 0x19 || eax === 0x1d) {
         // 0x415daf..0x415db6: push 0x28; call sub_46a378 (operator new); add esp, 4
-        let esi: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+        let esi: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
         if (esi) {                          // 0x415dbb..0x415dbd: test esi, esi; je 0x415dcf
           // 0x415dbf..0x415dc8: push dword [ebp+8]; push ebx; push [ebx+8]; ecx = esi; call sub_428752
           esi = esi.initCommandId24(this.field_0x8, this, commandId);
@@ -635,7 +635,7 @@ export class CHotelHQ extends CStaticObject {
     // Port of sub_415f20 — PseudoC-result/sub_415f20.c; ghidra fcn.00415f20.c (absent); disasm 0x415f20
     // vtable slot +0xfc; thiscall (this, s0), ret 4 (0x415fcc); the stack arg is not read.
     onDestroyed(killer: any): any {
-      sub_408a92(1, 0);                     // 0x415f2d..0x415f36: push 0; push 1; call sub_408a92; add esp, 8
+      playGameSound(1, 0);                     // 0x415f2d..0x415f36: push 0; push 1; call sub_408a92; add esp, 8
       // 0x415f39..0x415f3c: ecx = [ebx+8]; call sub_43c184; 0x415f41: push eax (saved across the next call;
       // vt+0x78 = sub_402950 pops nothing); 0x415f42..0x415f4b: ecx = ebx; call [vt+0x78]; mov ecx, eax; pop eax
       const eax_1 = this.field_0x8.getLocalPlayer();
@@ -644,7 +644,7 @@ export class CHotelHQ extends CStaticObject {
         // 0x415f50..0x415f59: push 0x25; push 0x11; ecx = 0x4a0cc0; call sub_467000
         const eax_3 = G.data_4a0cc0.getString(0x11, 0x25);
         // 0x415f5e..0x415f69: push eax; push dword [ebx+0x28]; push 1; call sub_408a70; add esp, 0xc
-        sub_408a70(1, this.field_0x28, eax_3);
+        postGameMessage(1, this.field_0x28, eax_3);
       } else {
         // 0x415f6e..0x415f72: ecx = ebx; call [vt+0x78]; mov esi, eax
         const esi = this.getOwner();
@@ -656,9 +656,9 @@ export class CHotelHQ extends CStaticObject {
         // 0x415f8d..0x415f95: push eax; lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
         // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
         const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
-        sub_46956c(var_100, eax_6, eax_5);
+        sprintf(var_100, eax_6, eax_5);
         // 0x415f9a..0x415fa6: lea ecx,[ebp-0x100]; push ecx; push dword [ebx+0x28]; push 0; call sub_408a70
-        sub_408a70(0, this.field_0x28, var_100);
+        postGameMessage(0, this.field_0x28, var_100);
         // 0x415fab: add esp, 0x18
       }
       // 0x415fae..0x415fb9: ecx = ebx; call [vt+0x78]; push eax; ecx = [ebx+8]; call sub_43b677
@@ -758,7 +758,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x47761c);                       // 0x4164c4..0x4164c9: mov eax, [0x47761c]; [ebp-0x38] = eax
             this.field_0x8.setCategoryLevel(1, 1);                   // 0x4164cc..0x4164d3: push 1; push 1; ecx = [esi+0x8]; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x27);       // 0x4164d8..0x4164e1: push 0x27; push 0x11; ecx = 0x4a0cc0; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x4164e6..0x4164ec: push eax; push [ebp-0x38]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x4164e6..0x4164ec: push eax; push [ebp-0x38]; push 0; call sub_408a70
             return;                                            // 0x4164f1..0x4164fa: ret 0x8 — eax not set: sub_408a70 returns none (stale eax)
           }
         }
@@ -769,7 +769,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x477620);                       // 0x4164fd..0x416502: mov eax, [0x477620]; [ebp-0x34] = eax
             this.field_0x8.setCategoryLevel(1, 2);                   // 0x416505..0x41650c: push 2; push 1; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x28);       // 0x416511..0x41651a: push 0x28; push 0x11; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x41651f..0x416525: push eax; push [ebp-0x34]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x41651f..0x416525: push eax; push [ebp-0x34]; push 0; call sub_408a70
             return;                                            // 0x41652a..0x416533: ret 0x8 — eax not set: stale eax after sub_408a70
           }
         }
@@ -780,7 +780,7 @@ export class CHotelHQ extends CStaticObject {
         var_data = ro_i32(0x477624);                           // 0x41619f..0x4161a4: mov eax, [0x477624]; [ebp-0x30] = eax
         this.field_0x8.setCategoryLevel(1, 3);                       // 0x4161a7..0x4161b0: push 3; push 1; ecx = [[ebp-0x4]]; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x29);           // 0x4161b5..0x4161be: push 0x29; push 0x11; call sub_467000
-        sub_408a70(0, var_data, str);                          // 0x4161c3..0x4161c9: push eax; push [ebp-0x30]; push 0; call sub_408a70
+        postGameMessage(0, var_data, str);                          // 0x4161c3..0x4161c9: push eax; push [ebp-0x30]; push 0; call sub_408a70
         return;                                                // 0x4161ce..0x4161d7: ret 0x8 — eax not set: stale eax after sub_408a70
       }
       if (di === 0x1b) {                                       // 0x41640a..0x41640e: cmp di, 0x1b; je 0x4161da
@@ -791,7 +791,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x477628);                       // 0x416536..0x41653b: mov eax, [0x477628]; [ebp-0x2c] = eax
             this.field_0x8.setCategoryLevel(2, 1);                   // 0x41653e..0x416545: push 1; push 2; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2a);       // 0x41654a..0x416553: push 0x2a; push 0x11; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x416558..0x41655e: push eax; push [ebp-0x2c]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x416558..0x41655e: push eax; push [ebp-0x2c]; push 0; call sub_408a70
             return;                                            // 0x416563..0x41656c: ret 0x8 — eax not set: stale eax after sub_408a70
           }
         }
@@ -802,7 +802,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x47762c);                       // 0x41656f..0x416574: mov eax, [0x47762c]; [ebp-0x28] = eax
             this.field_0x8.setCategoryLevel(2, 2);                   // 0x416577..0x41657e: push 2; push 2; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2b);       // 0x416583..0x41658c: push 0x2b; push 0x11; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x416591..0x416597: push eax; push [ebp-0x28]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x416591..0x416597: push eax; push [ebp-0x28]; push 0; call sub_408a70
             return;                                            // 0x41659c..0x4165a5: ret 0x8 — eax not set: stale eax after sub_408a70
           }
         }
@@ -813,7 +813,7 @@ export class CHotelHQ extends CStaticObject {
         var_data = ro_i32(0x477630);                           // 0x416252..0x416257: mov eax, [0x477630]; [ebp-0x24] = eax
         this.field_0x8.setCategoryLevel(2, 3);                       // 0x41625a..0x416263: push 3; push 2; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x2c);           // 0x416268..0x416271: push 0x2c; push 0x11; call sub_467000
-        sub_408a70(0, var_data, str);                          // 0x416276..0x41627c: push eax; push [ebp-0x24]; push 0; call sub_408a70
+        postGameMessage(0, var_data, str);                          // 0x416276..0x41627c: push eax; push [ebp-0x24]; push 0; call sub_408a70
         return;                                                // 0x416281..0x41628a: ret 0x8 — eax not set: stale eax after sub_408a70
       }
       if (di === 0x1c) {                                       // 0x416414..0x416418: cmp di, 0x1c; je 0x41628d
@@ -824,7 +824,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x477634);                       // 0x4165a8..0x4165ad: mov eax, [0x477634]; [ebp-0x20] = eax
             this.field_0x8.setCategoryLevel(3, 1);                   // 0x4165b0..0x4165b7: push 1; push 3; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2d);       // 0x4165bc..0x4165c5: push 0x2d; push 0x11; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x4165ca..0x4165d0: push eax; push [ebp-0x20]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x4165ca..0x4165d0: push eax; push [ebp-0x20]; push 0; call sub_408a70
             return;                                            // 0x4165d5..0x4165de: ret 0x8 — eax not set: stale eax after sub_408a70
           }
         }
@@ -835,7 +835,7 @@ export class CHotelHQ extends CStaticObject {
             var_data = ro_i32(0x477638);                       // 0x4165e1..0x4165e6: mov eax, [0x477638]; [ebp-0x1c] = eax
             this.field_0x8.setCategoryLevel(3, 2);                   // 0x4165e9..0x4165f0: push 2; push 3; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2e);       // 0x4165f5..0x4165fe: push 0x2e; push 0x11; call sub_467000
-            sub_408a70(0, var_data, str);                      // 0x416603..0x416609: push eax; push [ebp-0x1c]; push 0; call sub_408a70
+            postGameMessage(0, var_data, str);                      // 0x416603..0x416609: push eax; push [ebp-0x1c]; push 0; call sub_408a70
             return;                                            // 0x41660e..0x416617: ret 0x8 — eax not set: stale eax after sub_408a70
           }
         }
@@ -846,7 +846,7 @@ export class CHotelHQ extends CStaticObject {
         var_data = ro_i32(0x47763c);                           // 0x416305..0x41630a: mov eax, [0x47763c]; [ebp-0x18] = eax
         this.field_0x8.setCategoryLevel(3, 3);                       // 0x41630d..0x416316: push 3; push 3; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x2f);           // 0x41631b..0x416324: push 0x2f; push 0x11; call sub_467000
-        sub_408a70(0, var_data, str);                          // 0x416329..0x41632f: push eax; push [ebp-0x18]; push 0; call sub_408a70
+        postGameMessage(0, var_data, str);                          // 0x416329..0x41632f: push eax; push [ebp-0x18]; push 0; call sub_408a70
         return;                                                // 0x416334..0x41633d: ret 0x8 — eax not set: stale eax after sub_408a70
       }
       if (di === 0x19) {                                       // 0x41641e..0x416422: cmp di, 0x19; je 0x416340
@@ -854,7 +854,7 @@ export class CHotelHQ extends CStaticObject {
         if (eax === 0) return eax;                             // 0x41634c..0x41634e: je 0x416033
         var_data = ro_i32(0x477640);                           // 0x416354..0x41635a: mov ecx, [0x477640]; [ebp-0x14] = ecx
         str = G.data_4a0cc0.getString(0x11, 0x30);           // 0x41635d..0x416366: push 0x30; push 0x11; call sub_467000
-        sub_408a70(1, var_data, str);                          // 0x41636b..0x416376: push eax; push [ebp-0x14]; push 1; call sub_408a70; add esp, 0xc
+        postGameMessage(1, var_data, str);                          // 0x41636b..0x416376: push eax; push [ebp-0x14]; push 1; call sub_408a70; add esp, 0xc
         // 0x416379..0x416382: push 0; push 4; push 2; ecx = [esi+0x8]; call sub_43aef0 (ret 4: pops only the 2).
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
         // _abi.md §8 proven row 0x41638d).
@@ -894,13 +894,13 @@ export class CHotelHQ extends CStaticObject {
               if (eax === 0) {                                 // 0x4164a6..0x4164a8: test eax, eax; je 0x41661a
                 // 0x41661a..0x41661e: push 0; push 0x15; call sub_408a92 (cdecl; its 2 slots are popped by the
                 // add esp, 0x14 at 0x416650)
-                sub_408a92(0x15, 0);
+                playGameSound(0x15, 0);
                 ebx.setExposedTime(0x1e8480);              // 0x416623..0x41662c: push 0x1e8480; ecx = ebx; call [eax+0x1e0]
                 str = G.data_4a0cc0.getString(0x11, 0x31);   // 0x416632..0x41663b: push 0x31; push 0x11; ecx = 0x4a0cc0; call sub_467000
                 // 0x416640: push eax (str). It survives the call [eax+0x60] (no stack args) and is the third arg of
                 // sub_408a70 (§7a stack-sharing, _abi.md §8 sim row 0x41664b).
                 eax = ebx.getPosition();                   // 0x416641..0x416645: ecx = ebx; call [eax+0x60]
-                sub_408a70(0, eax, str);                       // 0x416648..0x41664b: push eax; push 0; call sub_408a70; add esp, 0x14
+                postGameMessage(0, eax, str);                       // 0x416648..0x41664b: push eax; push 0; call sub_408a70; add esp, 0x14
                 return;                                        // 0x416653..0x416659: ret 0x8 — eax not set: stale eax after sub_408a70
               }
             }
@@ -917,9 +917,9 @@ export class CHotelHQ extends CStaticObject {
     setSelected(selected: any): any {
       this.field_0x10 = selected | 0;                                 // 0x416666..0x416669: mov ecx, [ebp+0x8]; mov [ebx+0x10], ecx
       if (this.field_0x18 !== 5 && selected === 1) {                  // 0x41666c..0x416675: cmp dword [ebx+0x18], 0x5; je 0x416685; cmp ecx, 0x1; jne 0x416685
-        sub_408a92(0x43, 0);                                   // 0x416677..0x416680: push 0; push 0x43; call sub_408a92; add esp, 0x8
+        playGameSound(0x43, 0);                                   // 0x416677..0x416680: push 0; push 0x43; call sub_408a92; add esp, 0x8
       } else if (selected === 1) {                                   // 0x416685..0x416688: cmp ecx, 0x1; jne 0x416696
-        sub_408a92(9, 0);                                      // 0x41668a..0x416693: push 0; push 0x9; call sub_408a92; add esp, 0x8
+        playGameSound(9, 0);                                      // 0x41668a..0x416693: push 0; push 0x9; call sub_408a92; add esp, 0x8
       }
       this.field_0x24 = 0;                                      // 0x416696: mov dword ptr [ebx+0x24], 0x0
       return;                                                  // 0x41669f: ret 0x4 — eax not set: original returns caller's stale eax
@@ -1000,7 +1000,7 @@ export class CHotelHQ extends CStaticObject {
       this.field_0x14 = ownerPlayer;               // 0x4150b0..0x4150b3: mov eax, [ebp+0x10]; mov [ebx+0x14], eax
       this.field_0x44 = 0;                  // 0x4150b6: mov dword [ebx+0x44], 0
       // 0x4150bd..0x4150c2: push 0x10; ecx = [ebx+8] (not read by sub_43b187, _abi.json); call sub_43b187
-      const eax = sub_43b187(0x10);
+      const eax = randomBelow(0x10);
       this.field_0x4c = (eax << 16) >> 16;  // 0x4150c7: mov word [ebx+0x4c], ax (int16)
       return this;                          // 0x4150cb: mov eax, ebx
     }

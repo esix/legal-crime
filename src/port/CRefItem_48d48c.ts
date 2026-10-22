@@ -7,8 +7,8 @@
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469210, sub_46af0c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { strcpy, crtOperatorDelete } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x48d48c
@@ -19,7 +19,7 @@ export class CRefItem_48d48c extends CRefItem {
             setClass(this, CRefItem_48d48c);                               // 0x43c74a: mov dword [ebx], 0x48d48c
             this.destructRefItem();                                      // 0x43c750..0x43c752: mov ecx, ebx; call sub_417710 (CRefItem dtor)
             if ((flags & 0x1) !== 0) {                               // 0x43c757..0x43c75b: test byte [ebp+0x8], 1; je 0x43c766
-                sub_46af0c(this);                                  // 0x43c75d..0x43c763: push ebx; call sub_46af0c (operator delete); add esp, 4
+                crtOperatorDelete(this);                                  // 0x43c75d..0x43c763: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                                               // 0x43c766: mov eax, ebx
     }
@@ -56,13 +56,13 @@ export class CRefItem_48d48c extends CRefItem {
         setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
         // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
         // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
-        sub_469210(this.field_0x8, s0);
+        strcpy(this.field_0x8, s0);
         // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
         this.field_0x10c = setLo16(this.field_0x10c, lo16s(s1));
         // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
         this.field_0x10c = setHi16(this.field_0x10c, hi16s(s1));
         this.field_0x110 = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
-        this.field_0x108 = sub_408b87() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
+        this.field_0x108 = readTickCount() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
         return this;                                               // 0x43c4fe: mov eax, ebx
     }
 }

@@ -5,9 +5,9 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { CCommand, CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_416790 } from "./free_40f126.js";
+import { crtOperatorDelete } from "./crt.js";
+import { addGameTime } from "./free_402d20.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x483e54
@@ -49,14 +49,14 @@ export class CCommand_Id39 extends CCommand_Id23 {
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const eax_1 = sub_416790();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
+      const eax_1 = getBaseTimeInterval();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
       // 0x4293fe..0x429407: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = var_8.setValue(eax_1).field_0x0;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
       const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = sub_402d20(s0, s1);
+      const eax_3 = addGameTime(s0, s1);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
       const var_18 = var_4.setValue(eax_3).field_0x0;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
@@ -86,7 +86,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
         setClass(this, CCommandEx);              // 0x429b96: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                     // 0x429b9c..0x429b9e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429ba3..0x429ba7: test byte [ebp+8], 1; je 0x429bb2
-          sub_46af0c(this);                   // 0x429ba9..0x429baf: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x429ba9..0x429baf: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429bb2: mov eax, ebx

@@ -9,8 +9,8 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { crtOperatorNew } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // CMsgLog has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMsgLog') gives an object its prototype.
@@ -55,7 +55,7 @@ export class CMsgLog {
       if (cbyte(text, 0) === 0) {       // 0x43c574..0x43c577: mov eax, [ebp+8]; cmp byte [eax], 0; je 0x43c613
         return 0;                       // 0x43c613: xor eax, eax
       }
-      let ebx: any = sub_46a378(0x114);      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
+      let ebx: any = crtOperatorNew(0x114);      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
       if (ebx) {                        // 0x43c58f: test ebx, ebx; je 0x43c5a5
         zeroInit(ebx, 'CRefItem_48d48c'); // decision X2: new memory is zero-filled
         ebx = ebx.initRefItem48d48c(text, location, kind); // 0x43c593..0x43c59e: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx, ebx; call 0x43c4b0
@@ -112,7 +112,7 @@ export class CMsgLog {
     // (15000 ms) is below the current tick (sub_408b87).
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages(): any {
-      const edi = sub_408b87();         // 0x43c6e8..0x43c6ed: call 0x408b87; mov edi, eax
+      const edi = readTickCount();         // 0x43c6e8..0x43c6ed: call 0x408b87; mov edi, eax
       let eax: any = this.field_0x0.navigate(4); // 0x43c6ef..0x43c6f3: push 4; mov ecx, esi; call 0x41f3c2
       let ebx: any = eax;                    // 0x43c6f8: mov ebx, eax
       if (ebx !== 0) {                  // 0x43c6fa: test ebx, ebx; je 0x43c730

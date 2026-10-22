@@ -11,10 +11,10 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16u, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
-import { sub_469efb } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_419290 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtFtol } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { restoreAppSurfaces } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C45fd50 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45fd50') gives an object its prototype.
@@ -165,7 +165,7 @@ export class C45fd50 {
               const var_70 = var_5c.getCash() | 0;   // 0x45fe2d: mov [ebp-0x70], eax
               // 0x45fe30..0x45fe39: fild [ebp-0x70]; fisub [ebp-0x58]; fmul qword [ebp-0x18]; fidiv [ebp-0x28] (§12a)
               // 0x45fe3c: call sub_469efb (ST0 → int32, truncating)
-              ecx = sub_469efb(div(mul(sub(fromInt32(var_70), fromInt32(mm[0])), fromDouble(var_18)), fromInt32(var_28)));
+              ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[0])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe41..0x45fe49: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0xc]; mov [ecx], eax
               this.field_0x8[0] = (var_2c - ecx) | 0;
               break;                                      // 0x45fe4b: jmp 0x45ff35
@@ -175,7 +175,7 @@ export class C45fd50 {
               const var_70 = var_5c.getNetIncome() | 0;   // 0x45fe5c: mov [ebp-0x70], eax
               // 0x45fe5f..0x45fe68: fild [ebp-0x70]; fisub [ebp-0x50]; fmul qword [ebp-0x18]; fidiv [ebp-0x28] (§12a)
               // 0x45fe6b: call sub_469efb (ST0 → int32, truncating)
-              ecx = sub_469efb(div(mul(sub(fromInt32(var_70), fromInt32(mm[2])), fromDouble(var_18)), fromInt32(var_28)));
+              ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[2])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe70..0x45fe78: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x10]; mov [ecx], eax
               this.field_0x8[1] = (var_2c - ecx) | 0;
               break;                                      // 0x45fe7a: jmp 0x45ff35
@@ -301,19 +301,19 @@ export class C45fd50 {
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (_abi.json params s0..s3); sub_407830 reads only [ebp+0x8] and [ebp+0xc]
       // (0x40783a, 0x407899/0x40789c). All pushed values are passed literally (§7a).
-      const eax = sub_407830(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
+      const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
       this.field_0x0 = eax;                                // 0x460234: mov [ebx], eax
       if (eax === 0) {                                    // 0x460236..0x460238: test eax, eax; jne 0x460258
         // 0x46023a..0x460241: push 0; push 0x48e562 ("Couldn't load surface", _globals.md); call sub_437280
-        sub_437280(0x48e562, 0);
+        appendErrorLog(0x48e562, 0);
         var_8.destructDib();                                // 0x460246..0x460249: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
         // 0x46024e: add esp, 0x8
         return 0;                                         // 0x460251: xor eax, eax
       }
       // 0x460258..0x460269: push 0x1a5; push 0xef; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_1 = sub_407d14(this.field_0x0, 0xef, 0x1a5);
+      const eax_1 = getSurfacePixel(this.field_0x0, 0xef, 0x1a5);
       // 0x46026c..0x46026f: push eax; push dword [ebx]; call sub_407ce7
-      sub_407ce7(this.field_0x0, eax_1);
+      ddSetColorKey(this.field_0x0, eax_1);
       var_8.destructDib();                                  // 0x460274..0x460277: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x46027c: add esp, 0x8
       return 1;                                           // 0x46027f: mov eax, 0x1
@@ -345,7 +345,7 @@ export class C45fd50 {
         if (esi === 0) break;                             // 0x4602e2..0x4602e4: test esi, esi; je 0x460301
         // 0x4602e6..0x4602ec: cmp esi, 0x887601c2 (DDERR_SURFACELOST); jne 0x460391
         if ((esi | 0) === (0x887601c2 | 0)) {
-          esi = sub_419290();                             // 0x4602f2..0x4602f7: call sub_419290; mov esi, eax
+          esi = restoreAppSurfaces();                             // 0x4602f2..0x4602f7: call sub_419290; mov esi, eax
           if (esi !== 0) break;                           // 0x4602f9..0x4602fb: test esi, esi; je 0x460391 (else fall to 0x460301)
         }
         // 0x460391..0x46039d: cmp esi, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x4602ce; jmp 0x460301

@@ -11,10 +11,10 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u, localRef, ult } from "../runtime/mem.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C45d146 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45d146') gives an object its prototype.
@@ -55,7 +55,7 @@ export class C45d146 {
           // 0x45d1bf..0x45d1c8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x45d20b
           if (ebx !== var_18 && ebx.isAlive() !== 0) {
             // 0x45d1ca..0x45d1d4: push 0x18; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-            let esi: any = sub_46a378(0x18);
+            let esi: any = crtOperatorNew(0x18);
             zeroInit(esi, 'CRefItem_48e390');             // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x45d1d6..0x45d1d8: test esi, esi; je 0x45d1ea
               // 0x45d1da..0x45d1e8: push dword [this+0x8]; push ebx; ecx = esi; call sub_45d0b0; mov esi, eax
@@ -165,19 +165,19 @@ export class C45d146 {
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 proven: sub_45d356 0x45d37c). All pushed
       // values are passed literally (§7a).
-      const eax = sub_407830(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
+      const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
       this.field_0x0 = eax;                                // 0x45d384: mov [ebx], eax
       if (eax === 0) {                                    // 0x45d386..0x45d388: test eax, eax; jne 0x45d3a8
         // 0x45d38a..0x45d391: push 0; push 0x48e36e ("Couldn't load Pics\MessSend.bmp", _globals.md l.2005); call sub_437280
-        sub_437280(0x48e36e, 0);
+        appendErrorLog(0x48e36e, 0);
         var_8.destructDib();                                // 0x45d396..0x45d399: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
         // 0x45d39e: add esp, 0x8
         return 0;                                         // 0x45d3a1: xor eax, eax
       }
       // 0x45d3a8..0x45d3b9: push 0x1a4; push 0xea; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_1 = sub_407d14(this.field_0x0, 0xea, 0x1a4);
+      const eax_1 = getSurfacePixel(this.field_0x0, 0xea, 0x1a4);
       // 0x45d3bc..0x45d3bf: push eax; push dword [ebx]; call sub_407ce7
-      sub_407ce7(this.field_0x0, eax_1);
+      ddSetColorKey(this.field_0x0, eax_1);
       var_8.destructDib();                                  // 0x45d3c4..0x45d3c7: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x45d3cc: add esp, 0x8
       return 1;                                           // 0x45d3cf: mov eax, 0x1
@@ -212,7 +212,7 @@ export class C45d146 {
         if (ebx === 0) break;                             // 0x45d432..0x45d434: test ebx, ebx; je 0x45d451
         // 0x45d436..0x45d43c: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45d540
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x45d442..0x45d447: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x45d442..0x45d447: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x45d449..0x45d44b: test ebx, ebx; je 0x45d540 (else fall to 0x45d451)
         }
         // 0x45d540..0x45d54c: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x45d41e; jmp 0x45d451
@@ -312,7 +312,7 @@ export class C45d146 {
             const eax_x = (ebx.getIconX() + 0xf) | 0;    // 0x45d5ea..0x45d5f4: ecx = ebx; call sub_45dd10; add eax, 0xf; push eax
             // 0x45d5f5..0x45d5ff: push edi; push [ebp-0x20]; ecx = [0x477994] (not a param per _abi.json); call sub_41a648
             // (ret 0x1c; _abi.md §8 proven: sub_45d3e0 0x45d5ff)
-            sub_41a648(var_20.get(), edi, eax_x, eax_y, 0x96, 0x65, 0);
+            drawShadowedTextAligned(var_20.get(), edi, eax_x, eax_y, 0x96, 0x65, 0);
           }
           ebx = var_10.navigate(5);                    // 0x45d604..0x45d60e: push 0x5; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x45d610..0x45d612: test ebx, ebx; jne 0x45d5c9

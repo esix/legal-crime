@@ -9,8 +9,8 @@ import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16s } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_408a92 } from "./free_407e51.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { playGameSound } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4839d4
@@ -104,7 +104,7 @@ export class CCommand_Id22 extends CCommand {
           ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.field_0x2c, 0x34)));
           let edi: any;
           if (this.field_0x2c !== 5) {      // 0x4275c8..0x4275ce: cmp dword [[ebp-0x18]], 5; je 0x427614
-            let esi: any = sub_46a378(0xfc);       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
+            let esi: any = crtOperatorNew(0xfc);       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
             zeroInit(esi, 'CCharacter');      // decision X2: new memory is zero-filled (ctor sub_42a150 follows)
             if (esi) {                        // 0x4275df..0x4275e1: test esi, esi; je 0x427610
               const eax_6 = this.getIssuingPlayer();   // 0x4275e3..0x4275e8: ecx = this; call [vt+0x78]
@@ -118,7 +118,7 @@ export class CCommand_Id22 extends CCommand {
             }
             edi = esi;                        // 0x427610: mov edi, esi
           } else {
-            let esi: any = sub_46a378(0x10c);      // 0x427614..0x427621: push 0x10c; call sub_46a378; add esp, 4; mov esi, eax
+            let esi: any = crtOperatorNew(0x10c);      // 0x427614..0x427621: push 0x10c; call sub_46a378; add esp, 4; mov esi, eax
             zeroInit(esi, 'CCadillac');       // decision X2: new memory is zero-filled (ctor sub_42edf0 follows)
             if (esi) {                        // 0x427623..0x427625: test esi, esi; je 0x42764e
               const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
@@ -140,28 +140,28 @@ export class CCommand_Id22 extends CCommand {
             const target = (ebx >>> 0) > 9 ? 0x42767d : ro_u32(0x4837c0 + Math.imul(ebx, 4));
             switch (target) {
               case 0x42767d:
-                sub_408a92(0xc1, 0);          // 0x42767d..0x427689: push 0; push 0xc1; call sub_408a92; add esp, 8
+                playGameSound(0xc1, 0);          // 0x42767d..0x427689: push 0; push 0xc1; call sub_408a92; add esp, 8
                 break;
               case 0x4277c9:
-                sub_408a92(0x38, 0);          // 0x4277c9..0x4277d5: push 0; push 0x38; call sub_408a92; add esp, 8; jmp 0x42768c
+                playGameSound(0x38, 0);          // 0x4277c9..0x4277d5: push 0; push 0x38; call sub_408a92; add esp, 8; jmp 0x42768c
                 break;
               case 0x4277da:
-                sub_408a92(0x7c, 0);          // 0x4277da..0x4277e6: push 0; push 0x7c; call sub_408a92; jmp 0x42768c
+                playGameSound(0x7c, 0);          // 0x4277da..0x4277e6: push 0; push 0x7c; call sub_408a92; jmp 0x42768c
                 break;
               case 0x4277eb:
-                sub_408a92(0x91, 0);          // 0x4277eb..0x4277fa: push 0; push 0x91; call sub_408a92; jmp 0x42768c
+                playGameSound(0x91, 0);          // 0x4277eb..0x4277fa: push 0; push 0x91; call sub_408a92; jmp 0x42768c
                 break;
               case 0x4277ff:
-                sub_408a92(0x70, 0);          // 0x4277ff..0x42780b: push 0; push 0x70; call sub_408a92; jmp 0x42768c
+                playGameSound(0x70, 0);          // 0x4277ff..0x42780b: push 0; push 0x70; call sub_408a92; jmp 0x42768c
                 break;
               case 0x427810:
-                sub_408a92(0x9d, 0);          // 0x427810..0x42781f: push 0; push 0x9d; call sub_408a92; jmp 0x42768c
+                playGameSound(0x9d, 0);          // 0x427810..0x42781f: push 0; push 0x9d; call sub_408a92; jmp 0x42768c
                 break;
               case 0x427824:
-                sub_408a92(0xb5, 0);          // 0x427824..0x427833: push 0; push 0xb5; call sub_408a92; jmp 0x42768c
+                playGameSound(0xb5, 0);          // 0x427824..0x427833: push 0; push 0xb5; call sub_408a92; jmp 0x42768c
                 break;
               case 0x427838:
-                sub_408a92(0x5c, 0);          // 0x427838..0x427844: push 0; push 0x5c; call sub_408a92; jmp 0x42768c
+                playGameSound(0x5c, 0);          // 0x427838..0x427844: push 0; push 0x5c; call sub_408a92; jmp 0x42768c
                 break;
               default:
                 throw new Error('sub_427505: unexpected jump-table target 0x' + target.toString(16));
@@ -215,7 +215,7 @@ export class CCommand_Id22 extends CCommand {
         setClass(this, CCommand_Id22);              // 0x42984a: mov dword [ebx], 0x4839d4
         this.destructCommand();                     // 0x429850..0x429852: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429857..0x42985b: test byte [ebp+8], 1; je 0x429866
-          sub_46af0c(this);                   // 0x42985d..0x429863: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x42985d..0x429863: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429866: mov eax, ebx

@@ -3,7 +3,7 @@
 // +0xc = object pointer (ecx of sub_43aef0), +0x10 = 0x190, +0x14 = 0x12c.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e228
@@ -14,7 +14,7 @@ export class CRefItem_48e228 extends CRefItem {
         setClass(this, CRefItem_48e228);                           // 0x45c21a: mov dword [ebx], 0x48e228
         this.destructRefItem();                                  // 0x45c220..0x45c222: mov ecx, ebx; call sub_417710
         if ((flags & 0x1) !== 0) {                           // 0x45c227..0x45c22b: test byte [ebp+0x8], 1; je 0x45c236
-          sub_46af0c(this);                                // 0x45c22d..0x45c233: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                                // 0x45c22d..0x45c233: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                         // 0x45c236: mov eax, ebx
     }

@@ -10,10 +10,10 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, lo16u, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_419290 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { restoreAppSurfaces } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C407300 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C407300') gives an object its prototype.
@@ -108,7 +108,7 @@ export class C407300 {
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes). The 4 bytes
         // past palPalEntry[255] have no SDK field and are not represented. The heap contents are uninitialised in the
         // original; zeroInit gives 0, and every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x40747c..0x40747e: test esi, esi; jne 0x407498
           var_14.destructDib();                             // 0x407480..0x407483: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x407488..0x40748b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -121,7 +121,7 @@ export class C407300 {
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_8 = CreatePalette(esi);                 // 0x4074b9..0x4074c0: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        sub_46af0c(esi);                                  // 0x4074c3..0x4074c4: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x4074c3..0x4074c4: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x4074c9..0x4074d1: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
         DeleteObject(var_8);                              // 0x4074d7..0x4074da: push [ebp-0x8]; call [0x401f5c] DeleteObject
         // 0x4074e0: add esp, 0x4 (pops the sub_46af0c argument)
@@ -130,18 +130,18 @@ export class C407300 {
       //                     call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only [ebp+0x8] and [ebp+0xc]); all pushed values are passed
       // literally (_abi.json sub_407830 params s0..s3, §7a).
-      let eax_6: any = sub_407830(var_4, 0x476844, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_4, 0x476844, 0, 0);
       this.field_0x0 = eax_6;                              // 0x4074f7: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x4074f9..0x4074fb: test eax, eax; je 0x40754c
         // 0x4074fd..0x40750e: push 0; push 0; push 0x476854 ("Pics\CreditBu.bmp", _globals.md); push [ebp-0x4];
         //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
-        eax_6 = sub_407830(var_4, 0x476854, 0, 0);
+        eax_6 = ddLoadBitmap(var_4, 0x476854, 0, 0);
         this.field_0x4 = eax_6;                            // 0x407511: mov [ebx+0x4], eax
         if (eax_6 !== 0) {                                // 0x407514..0x407516: test eax, eax; je 0x40754c
           // 0x407518..0x407522: push 3; push 4; push eax; call sub_407d14; add esp, 0xc
-          const eax_8 = sub_407d14(eax_6, 4, 3);
+          const eax_8 = getSurfacePixel(eax_6, 4, 3);
           // 0x407525..0x407529: push eax; push dword [ebx+0x4]; call sub_407ce7
-          sub_407ce7(this.field_0x4, eax_8);
+          ddSetColorKey(this.field_0x4, eax_8);
           var_14.destructDib();                             // 0x40752e..0x407531: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x407536..0x407539: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
           // 0x40753e: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -149,7 +149,7 @@ export class C407300 {
         }
       }
       // 0x40754c..0x407553: push 0; push 0x476866 ("Couldn't load surface", _globals.md); call sub_437280
-      sub_437280(0x476866, 0);
+      appendErrorLog(0x476866, 0);
       var_14.destructDib();                                 // 0x407558..0x40755b: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x407560..0x407563: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x407568: add esp, 0x8
@@ -187,7 +187,7 @@ export class C407300 {
         if (ebx === 0) break;                             // 0x4075db..0x4075dd: test ebx, ebx; je 0x4075fa
         // 0x4075df..0x4075e5: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4076a9
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x4075eb..0x4075f0: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x4075eb..0x4075f0: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x4075f2..0x4075f4: test ebx, ebx; je 0x4076a9 (else fall to 0x4075fa)
         }
         // 0x4076a9..0x4076b5: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x4075bf; jmp 0x4075fa

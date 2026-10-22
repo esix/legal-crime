@@ -30,13 +30,13 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, lo16s, lo16u, localRef, ref, ugt, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_408ad0, sub_408b87, sub_408e60 } from "./free_407e51.js";
-import { sub_419040, sub_4190a0, sub_4190c0, sub_4191a0, sub_4191c0, sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_4431c0, sub_4438d6 } from "./free_4431c0.js";
-import { sub_443ae4, sub_444c75 } from "./free_443ae4.js";
+import { strcpy, sprintf, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { formatNumberWithSpaces, readTickCount, isPlayerSlotStatusNegative } from "./free_407e51.js";
+import { getListCountSigned, getPlayerEntryName, getPlayerEntryInfoText, getGameRecordId, getGameRecordAddress, restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { parsePlayerIdMessage, parseKickPlayerMessage } from "./free_4431c0.js";
+import { parseGameSetupPacket, pruneStalePlayerItems } from "./free_443ae4.js";
 // </imports>
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CJoinGameScreen') gives an object its prototype.
@@ -81,16 +81,16 @@ export class CJoinGameScreen {
       G.data_477994.setFocusedWidget(var_4);                   // 0x417988..0x417992: push this+0xb0; ecx = [0x477994]; call sub_4072c0
       this.field_0x10c = 0;                                // 0x417997: mov dword [ebx+0x10c], 0x0
       // 0x4179a1..0x4179ad: push 0x4778f0 (_globals.md B.4 0x4778f0); push this+0x110; call sub_469210 (strcpy)
-      sub_469210(this.field_0x110, 0x4778f0);
+      strcpy(this.field_0x110, 0x4778f0);
       // 0x4179b2..0x4179be: push 0x4778f0; push this+0x174; call sub_469210 (strcpy)
-      sub_469210(this.field_0x174, 0x4778f0);
+      strcpy(this.field_0x174, 0x4778f0);
       this.field_0x278 = 0;                                // 0x4179c3: mov dword [ebx+0x278], 0x0
       this.field_0x274 = 2;                                // 0x4179cd: mov dword [ebx+0x274], 0x2
       this.field_0xf8 = 0;                                 // 0x4179d7: mov word [ebx+0xf8], 0x0
-      this.field_0x280 = sub_408b87() >>> 0;               // 0x4179e0..0x4179e5: call sub_408b87; mov [ebx+0x280], eax
+      this.field_0x280 = readTickCount() >>> 0;               // 0x4179e0..0x4179e5: call sub_408b87; mov [ebx+0x280], eax
       this.field_0x284 = 0;                                // 0x4179eb: mov dword [ebx+0x284], 0x0
       this.field_0x288 = 1;                                // 0x4179f5: mov dword [ebx+0x288], 0x1
-      this.field_0x28c = sub_408b87() >>> 0;               // 0x4179ff..0x417a04: call sub_408b87; mov [ebx+0x28c], eax
+      this.field_0x28c = readTickCount() >>> 0;               // 0x4179ff..0x417a04: call sub_408b87; mov [ebx+0x28c], eax
       this.field_0x294 = 1;                                // 0x417a0a: mov dword [ebx+0x294], 0x1
       this.field_0x290 = 0x30d40;                          // 0x417a14: mov dword [ebx+0x290], 0x30d40
       this.field_0x298 = 0;                                // 0x417a1e: mov dword [ebx+0x298], 0x0
@@ -162,7 +162,7 @@ export class CJoinGameScreen {
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
         // "The 0x408-byte allocations", site 0x417b65). The 4 bytes past palPalEntry[255] have no SDK field and are not
         // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x417b6f..0x417b71: test esi, esi; jne 0x417b8b
           var_14.destructDib();                             // 0x417b73..0x417b76: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x417b7b..0x417b7e: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -175,18 +175,18 @@ export class CJoinGameScreen {
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_8 = CreatePalette(esi);                 // 0x417bac..0x417bb3: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        sub_46af0c(esi);                                  // 0x417bb6..0x417bb7: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x417bb6..0x417bb7: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x417bbc..0x417bc4: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
         DeleteObject(var_8);                              // 0x417bca..0x417bcd: push [ebp-0x8]; call [0x401f5c] DeleteObject
         // 0x417bd3: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // 0x417bd6..0x417be7: push 0; push 0; push 0x4778f3 ("Pics\JoinGame.bmp", _globals.md B.4); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, passed literally per _abi.json s0..s3)
-      let eax_6: any = sub_407830(var_4, 0x4778f3, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_4, 0x4778f3, 0, 0);
       this.field_0x0 = eax_6;                              // 0x417bea: mov [ebx], eax
       if (eax_6 === 0) {                                  // 0x417bec..0x417bee: test eax, eax; je 0x417c3c
         // 0x417c3c..0x417c43: push 0; push 0x477917 ("Couldn't load Pics\JoinGame.bmp", _globals.md B.4); call sub_437280
-        sub_437280(0x477917, 0);
+        appendErrorLog(0x477917, 0);
         var_14.destructDib();                               // 0x417c48..0x417c4b: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
         var_1c.destructDib();                               // 0x417c50..0x417c53: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
         // 0x417c58: add esp, 0x8 (pops the sub_437280 arguments)
@@ -194,17 +194,17 @@ export class CJoinGameScreen {
       }
       // 0x417bf0..0x417c01: push 0; push 0; push 0x477905 ("Pics\JoinGaBu.bmp", _globals.md B.4); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
-      eax_6 = sub_407830(var_4, 0x477905, 0, 0);
+      eax_6 = ddLoadBitmap(var_4, 0x477905, 0, 0);
       this.field_0x4 = eax_6;                              // 0x417c04: mov [ebx+0x4], eax
       if (eax_6 === 0) {                                  // 0x417c07..0x417c09: test eax, eax; je 0x417c63
         // 0x417c63..0x417c6a: push 0; push 0x477937 ("Couldn't load Pics\JoinGaBu.bmp", _globals.md B.4); call sub_437280
-        sub_437280(0x477937, 0);
+        appendErrorLog(0x477937, 0);
         var_14.destructDib();                               // 0x417c6f..0x417c72: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
         var_1c.destructDib();                               // 0x417c77..0x417c7a: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
         // 0x417c7f: add esp, 0x8 (pops the sub_437280 arguments)
         return 0;                                         // 0x417c82: xor eax, eax
       }
-      sub_407ce7(eax_6, -1);                              // 0x417c0b..0x417c0e: push -0x1; push eax; call sub_407ce7
+      ddSetColorKey(eax_6, -1);                              // 0x417c0b..0x417c0e: push -0x1; push eax; call sub_407ce7
       this.field_0x10.setSourceSurface(this.field_0x4);          // 0x417c13..0x417c19: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
       var_14.destructDib();                                 // 0x417c1e..0x417c21: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x417c26..0x417c29: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -224,7 +224,7 @@ export class CJoinGameScreen {
       const var_38 = G.data_477994.getCommObject();           // 0x417caf..0x417cba: ecx = [0x477994]; call sub_408e80; mov [ebp-0x38], eax
       // 0x417cbd..0x417cc8: lea ecx, [edi+0xfc]; call sub_419040; add eax, -0x8
       // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its field_0x0
-      let eax: any = (sub_419040(this.field_0xfc.field_0x0) + -0x8) | 0;
+      let eax: any = (getListCountSigned(this.field_0xfc.field_0x0) + -0x8) | 0;
       let var_44: any = eax;                                   // 0x417ccb: mov [ebp-0x44], eax
       if (eax > 0) {                                      // 0x417cce..0x417cd0: test eax, eax; jle 0x417cf8 (signed)
         const var_14 = this.field_0x10;                    // 0x417cd3..0x417cd6: lea ecx, [edi+0x10]; mov [ebp-0x14], ecx
@@ -262,7 +262,7 @@ export class CJoinGameScreen {
         if (ebx === 0) break;                             // 0x417d7b..0x417d7d: test ebx, ebx; je 0x417d92
         // 0x417d7f..0x417d85: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x417d51
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x417d87..0x417d8c: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x417d87..0x417d8c: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x417d8e..0x417d90: test ebx, ebx; je 0x417d51 (else fall to 0x417d92)
         }
         // 0x417d51..0x417d57: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); jne 0x417d92 (else loop to 0x417d59)
@@ -291,8 +291,8 @@ export class CJoinGameScreen {
           0x11);
       }
       // 0x417e57..0x417e6a: call sub_408b87; ecx = [edi+0x28c] + 0xfa; cmp eax, ecx; jle 0x417e88 (signed)
-      if ((sub_408b87() | 0) > ((this.field_0x28c + 0xfa) | 0)) {
-        this.field_0x28c = sub_408b87() >>> 0;             // 0x417e6c..0x417e71: call sub_408b87; mov [edi+0x28c], eax
+      if ((readTickCount() | 0) > ((this.field_0x28c + 0xfa) | 0)) {
+        this.field_0x28c = readTickCount() >>> 0;             // 0x417e6c..0x417e71: call sub_408b87; mov [edi+0x28c], eax
         this.field_0x288 = (1 - this.field_0x288) | 0;      // 0x417e77..0x417e82: mov eax, 1; sub eax, [edi+0x288]; mov [edi+0x288], eax
       }
       const w_b0 = this.field_0xb0;
@@ -307,38 +307,38 @@ export class CJoinGameScreen {
       if (eax === 0) {                                    // 0x417eb6..0x417eb8: test eax, eax; jne 0x4181f6
         // 0x417ebe..0x417eea: push 2; push 2; push 0xc8; push 0x155; push 0x147; eax = [edi+0x278];
         //                     push [4*eax+0x488c10]; push [ebp-0x9c]; ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_9c.get(), G.data_488c10[this.field_0x278], 0x147, 0x155, 0xc8, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), G.data_488c10[this.field_0x278], 0x147, 0x155, 0xc8, 2, 2);
         // 0x417eef..0x417f15: push 2; push 2; push 0x24a; push 0x133; push 0x147; push this+0x110; push [ebp-0x9c];
         //                     call sub_41a648
-        sub_41a648(var_9c.get(), this.field_0x110, 0x147, 0x133, 0x24a, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), this.field_0x110, 0x147, 0x133, 0x24a, 2, 2);
         // 0x417f1a..0x417f2c: push [edi+0x274]; push 0x477957 ("%ld", _globals.md B.4); push &buf; call sub_46956c
         // (sprintf; its 3 slots are popped by the add esp, 0xc @0x417f8c)
-        sub_46956c(var_98, 0x477957, this.field_0x274);
+        sprintf(var_98, 0x477957, this.field_0x274);
         // 0x417f31..0x417f54: push 2; push 2; push 0x64; push 0x177; push 0x147; push &buf; push [ebp-0x9c]; call sub_41a648
-        sub_41a648(var_9c.get(), var_98, 0x147, 0x177, 0x64, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), var_98, 0x147, 0x177, 0x64, 2, 2);
         // 0x417f59..0x417f87: push 2; push 2; push 0xc8; push 0x199; push 0x147; push [edi+0x290]; call sub_408ad0;
         //                     add esp, 0x4; push eax; push [ebp-0x9c]; call sub_41a648
-        const eax_s = sub_408ad0(this.field_0x290);
-        sub_41a648(var_9c.get(), eax_s, 0x147, 0x199, 0xc8, 2, 2);
+        const eax_s = formatNumberWithSpaces(this.field_0x290);
+        drawShadowedTextAligned(var_9c.get(), eax_s, 0x147, 0x199, 0xc8, 2, 2);
         // 0x417f8c: add esp, 0xc (pops the sprintf @0x417f2c)
         if (this.field_0x294 !== 0) {                      // 0x417f8f..0x417f96: cmp dword [edi+0x294], 0x0; je 0x417fb8
           // 0x417f98..0x417fb3: push 0; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf; call sub_46956c;
           //                     add esp, 0x8 (sprintf with the table string as format, no further arguments)
-          sub_46956c(var_98, G.data_4a0cc0.getString(8, 0));
+          sprintf(var_98, G.data_4a0cc0.getString(8, 0));
         } else {
           // 0x417fb8..0x417fd3: push 1; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf; call sub_46956c;
           //                     add esp, 0x8
-          sub_46956c(var_98, G.data_4a0cc0.getString(8, 1));
+          sprintf(var_98, G.data_4a0cc0.getString(8, 1));
         }
         // 0x417fd6..0x417ff9: push 2; push 2; push 0x64; push 0x1bb; push 0x147; push &buf; push [ebp-0x9c]; call sub_41a648
-        sub_41a648(var_9c.get(), var_98, 0x147, 0x1bb, 0x64, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), var_98, 0x147, 0x1bb, 0x64, 2, 2);
         // 0x417ffe..0x418024: push 2; push 2; push 0x1bd; push 0x1de; push 0x148; push this+0x174; push [ebp-0x9c];
         //                     call sub_41a648
-        sub_41a648(var_9c.get(), this.field_0x174, 0x148, 0x1de, 0x1bd, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), this.field_0x174, 0x148, 0x1de, 0x1bd, 2, 2);
         // 0x418029..0x418055: push 2; push 2; push 0xdc; push 0x73; push 0x4f; ecx = [0x477994]; call sub_414b40;
         //                     ecx = eax; call sub_414e20; push eax; push [ebp-0x9c]; call sub_41a648
         const eax_n = G.data_477994.getConfig().getPlayerName();
-        sub_41a648(var_9c.get(), eax_n, 0x4f, 0x73, 0xdc, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), eax_n, 0x4f, 0x73, 0xdc, 2, 2);
         let esi: any = ro_i32(0x4778e4);                       // 0x41805a: mov esi, [0x4778e4]
         var_44 = 0;                                       // 0x418060..0x418062: xor ecx, ecx; mov [ebp-0x44], ecx
         const var_c = this.field_0xfc;                     // 0x418067..0x41806d: lea ecx, [edi+0xfc]; mov [ebp-0xc], ecx
@@ -362,78 +362,78 @@ export class CJoinGameScreen {
             if (lo16u(ebx.getPlayerId()) === lo16u(this.field_0xf8)) {
               // 0x41841a..0x418430: push 5; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf; call sub_46956c
               // (its 2 slots are popped by the add esp, 0x8 @0x41845a)
-              sub_46956c(var_98, G.data_4a0cc0.getString(8, 5));
+              sprintf(var_98, G.data_4a0cc0.getString(8, 5));
               // 0x418435..0x418455: push 2; push 2; push 0x5f; push 0x73; push 0x12b; push &buf; push [ebp-0x9c];
               //                     call sub_41a648
-              sub_41a648(var_9c.get(), var_98, 0x12b, 0x73, 0x5f, 2, 2);
+              drawShadowedTextAligned(var_9c.get(), var_98, 0x12b, 0x73, 0x5f, 2, 2);
               // 0x41845a: add esp, 0x8
             } else {
               let var_40: any;
               // 0x418278..0x418281: mov ecx, ebx; call sub_408e60; test eax, eax; je 0x41828c
-              if (sub_408e60(ebx) !== 0) {
+              if (isPlayerSlotStatusNegative(ebx) !== 0) {
                 var_40 = 1;                               // 0x418283: mov dword [ebp-0x40], 0x1
               } else {
                 var_40 = 2;                               // 0x41828c: mov dword [ebp-0x40], 0x2
               }
               // 0x418293..0x41829d: mov ecx, ebx; call sub_4190a0; cmp byte [eax], 0x0; jne 0x4184a6
-              if (cbyte(sub_4190a0(ebx), 0) !== 0) {
+              if (cbyte(getPlayerEntryName(ebx), 0) !== 0) {
                 // 0x4184a6..0x4184af: mov ecx, ebx; call sub_408e60; test eax, eax; je 0x4184dc
-                if (sub_408e60(ebx) !== 0) {
+                if (isPlayerSlotStatusNegative(ebx) !== 0) {
                   // 0x4184b1..0x4184d4: mov ecx, ebx; call sub_4190a0; push eax; push 2; push 8; ecx = 0x4a0cc0;
                   //                     call sub_467000 (pops 2); push eax; push &buf; call sub_46956c; add esp, 0xc
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8:
                   // unbounded sprintf of a packet string)
-                  const eax_p = sub_4190a0(ebx);
-                  sub_46956c(var_98, G.data_4a0cc0.getString(8, 2), eax_p);
+                  const eax_p = getPlayerEntryName(ebx);
+                  sprintf(var_98, G.data_4a0cc0.getString(8, 2), eax_p);
                 } else {
                   // 0x4184dc..0x4184f5: mov ecx, ebx; call sub_4190a0; push eax; push 0x47795b ("%s", _globals.md B.4);
                   //                     push &buf; call sub_46956c; add esp, 0xc
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8)
-                  sub_46956c(var_98, 0x47795b, sub_4190a0(ebx));
+                  sprintf(var_98, 0x47795b, getPlayerEntryName(ebx));
                 }
                 // 0x4184d7 / 0x4184f8: jmp 0x4182c1
               } else {
                 // 0x4182a3..0x4182be: push 3; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf;
                 //                     call sub_46956c; add esp, 0x8
-                sub_46956c(var_98, G.data_4a0cc0.getString(8, 3));
+                sprintf(var_98, G.data_4a0cc0.getString(8, 3));
               }
               // 0x4182c1..0x4182e1: push [ebp-0x40]; push 1; push 0xdc; push esi; push 0x4f; push &buf; push [ebp-0x9c];
               //                     call sub_41a648
-              sub_41a648(var_9c.get(), var_98, 0x4f, esi, 0xdc, 1, var_40);
+              drawShadowedTextAligned(var_9c.get(), var_98, 0x4f, esi, 0xdc, 1, var_40);
               let var_3c: any = 0;                             // 0x4182e6: mov dword [ebp-0x3c], 0x0
               if (var_38 === 0) {                         // 0x4182ed..0x4182f1: cmp dword [ebp-0x38], 0x0; jne 0x418313
                 // 0x4182f3..0x41830e: push 4; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf;
                 //                     call sub_46956c; add esp, 0x8
-                sub_46956c(var_98, G.data_4a0cc0.getString(8, 4));
+                sprintf(var_98, G.data_4a0cc0.getString(8, 4));
               } else {
                 // 0x418313..0x418320: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
                 const eax_k = ebx.getPlayerId();
                 var_3c = var_38.vt8(eax_k);   // 0x418323: mov [ebp-0x3c], eax
                 // 0x418326..0x418338: push eax; push 0x477957 ("%ld"); push &buf; call sub_46956c; add esp, 0xc
-                sub_46956c(var_98, 0x477957, var_3c);
+                sprintf(var_98, 0x477957, var_3c);
               }
               if ((var_3c | 0) <= 0x3e8) {                // 0x41833b..0x418342: cmp dword [ebp-0x3c], 0x3e8; jg 0x41836a (signed)
                 // 0x418344..0x418363: push 0; push 1; push 0x5f; push esi; push 0x12b; push &buf; push [ebp-0x9c];
                 //                     call sub_41a648
-                sub_41a648(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 0);
+                drawShadowedTextAligned(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 0);
               } else if ((var_3c | 0) <= 0x5dc) {         // 0x41836a..0x418371: cmp dword [ebp-0x3c], 0x5dc; jg 0x418399 (signed)
                 // 0x418373..0x418392: push 2; push 1; push 0x5f; push esi; push 0x12b; push &buf; push [ebp-0x9c];
                 //                     call sub_41a648
-                sub_41a648(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 2);
+                drawShadowedTextAligned(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 2);
               } else {
                 // 0x418399..0x4183b8: push 1; push 1; push 0x5f; push esi; push 0x12b; push &buf; push [ebp-0x9c];
                 //                     call sub_41a648
-                sub_41a648(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 1);
+                drawShadowedTextAligned(var_9c.get(), var_98, 0x12b, esi, 0x5f, 1, 1);
               }
               // 0x4183bd..0x4183c7: mov ecx, ebx; call sub_4190c0; cmp byte [eax], 0x0; je 0x418415
-              if (cbyte(sub_4190c0(ebx), 0) !== 0) {
+              if (cbyte(getPlayerEntryInfoText(ebx), 0) !== 0) {
                 // 0x4183c9..0x4183dd: mov ecx, ebx; call sub_4190c0; push eax; push 0x47795b ("%s"); push &buf;
                 //                     call sub_46956c (its 3 slots are popped by the add esp, 0xc @0x418412)
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8)
-                sub_46956c(var_98, 0x47795b, sub_4190c0(ebx));
+                sprintf(var_98, 0x47795b, getPlayerEntryInfoText(ebx));
                 // 0x4183e2..0x41840d: push 2; push 1; push ([0x4778d8] - [0x4778d0]); push esi; push [0x4778d0];
                 //                     push &buf; push [ebp-0x9c]; call sub_41a648
-                sub_41a648(var_9c.get(), var_98, ro_i32(0x4778d0), esi, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
+                drawShadowedTextAligned(var_9c.get(), var_98, ro_i32(0x4778d0), esi, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
                 // 0x418412: add esp, 0xc
               }
               esi = (esi + 0xf) | 0;                      // 0x418415: add esi, 0xf
@@ -563,7 +563,7 @@ export class CJoinGameScreen {
         var_14.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.field_0x4, var_24, 0x11);
         if (var_10 !== 0) {                               // 0x418656..0x41865a: cmp dword [ebp-0x10], 0x0; je 0x4186fc
           // 0x418660..0x41866d: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx: any = sub_46a378(0x10c);
+          let ebx: any = crtOperatorNew(0x10c);
           zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
           if (ebx !== 0) {                                // 0x41866f..0x418671: test ebx, ebx; je 0x41867c
             ebx = ebx.initPacket();                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
@@ -669,7 +669,7 @@ export class CJoinGameScreen {
       switch (target) {
         case 0x418828: {                                  // type 2
           // 0x418828..0x418832: lea eax, [esi+0xf8]; push eax; ecx = [ebp+0x8]; call sub_4431c0 (writes a word to +0xf8)
-          eax = sub_4431c0(packet, ref(this, 'field_0xf8'));
+          eax = parsePlayerIdMessage(packet, ref(this, 'field_0xf8'));
           break;                                          // 0x418837: jmp 0x418af8
         }
         case 0x41883c: {                                  // types 4 and 7
@@ -681,7 +681,7 @@ export class CJoinGameScreen {
           const var_8 = localRef(0);
           // 0x418853..0x41887d: push &[ebp-0x8]; push &+0x290; push +0x174; push +0x110; push &+0x274; push &+0x278;
           //                     ecx = [ebp+0x8]; call sub_443ae4
-          eax = sub_443ae4(packet, ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.field_0x110, this.field_0x174,
+          eax = parseGameSetupPacket(packet, ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.field_0x110, this.field_0x174,
             ref(this, 'field_0x290'), var_8);
           if (var_8.get() !== 0) {                        // 0x418882..0x418886: cmp dword [ebp-0x8], 0x0; je 0x418894
             this.field_0x294 = 1;                          // 0x418888: mov dword [esi+0x294], 0x1
@@ -697,12 +697,12 @@ export class CJoinGameScreen {
           // [ebp-0x14] out-word (sub_4438d6 writes `mov word [ecx], ax` @0x443934); upper bytes never compared
           const var_14 = localRef(0);
           // 0x4188b1..0x4188b8: lea ecx, [ebp-0x14]; push ecx; ecx = [ebp+0x8]; call sub_4438d6
-          eax = sub_4438d6(packet, var_14);
+          eax = parseKickPlayerMessage(packet, var_14);
           if (eax === 0) break;                           // 0x4188bd..0x4188bf: test eax, eax; je 0x418af8
           // 0x4188c5..0x4188d0: mov cx, word [esi+0xf8]; cmp cx, word [ebp-0x14]; jne 0x418af8
           if (lo16u(this.field_0xf8) !== lo16u(var_14.get())) break;
           // 0x4188d6..0x4188e3: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          ebx = sub_46a378(0x6c4);
+          ebx = crtOperatorNew(0x6c4);
           zeroInit(ebx, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
           eax = ebx;
           if (ebx !== 0) {                                // 0x4188e5..0x4188e7: test ebx, ebx; je 0x418903
@@ -729,7 +729,7 @@ export class CJoinGameScreen {
           eax = G.data_477994.replaceInfoWindow(ebx, 2);
           if (var_c !== 0) {                              // 0x418967..0x41896b: cmp dword [ebp-0xc], 0x0; je 0x418a0d
             // 0x418971..0x41897e: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            ebx = sub_46a378(0x10c);
+            ebx = crtOperatorNew(0x10c);
             zeroInit(ebx, 'CPacket');                     // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
             eax = ebx;
             if (ebx !== 0) {                              // 0x418980..0x418982: test ebx, ebx; je 0x41898d
@@ -785,7 +785,7 @@ export class CJoinGameScreen {
         }
         case 0x418a57: {                                  // type 10
           // 0x418a57..0x418a64: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          ebx = sub_46a378(0x6c4);
+          ebx = crtOperatorNew(0x6c4);
           zeroInit(ebx, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
           eax = ebx;
           if (ebx !== 0) {                                // 0x418a66..0x418a68: test ebx, ebx; je 0x418a84
@@ -845,7 +845,7 @@ export class CJoinGameScreen {
           if (eax !== 0) {                                  // 0x418d56..0x418d58: test eax, eax; jne 0x418d44
             return eax;                                     // 0x418d44..0x418d4a
           }
-          eax = sub_46a378(0x6c4);                          // 0x418d5a..0x418d64: push 0x6c4; call operator new; add esp, 4
+          eax = crtOperatorNew(0x6c4);                          // 0x418d5a..0x418d64: push 0x6c4; call operator new; add esp, 4
           zeroInit(eax, 'CInfoWindow');                     // decision X2: new memory is zero-filled
           ebx = eax;                                        // 0x418d67: mov ebx, eax
           if (ebx) {                                        // 0x418d69..0x418d6b: test ebx, ebx; je 0x418d87
@@ -874,12 +874,12 @@ export class CJoinGameScreen {
           eax = G.data_477994.replaceInfoWindow(ebx, 2);          // 0x418df0..0x418df9: push 2; push ebx; ecx = [0x477994]; call sub_41ea00
           return eax;                                       // 0x418dfe: jmp 0x418d44
         }
-        eax = sub_408b87();                                 // 0x418b89: call sub_408b87
+        eax = readTickCount();                                 // 0x418b89: call sub_408b87
         let ecx: any = (esi.field_0x280 + 0x1388) | 0;           // 0x418b8e..0x418b94: mov ecx, [esi+0x280]; add ecx, 0x1388
         if ((eax | 0) <= ecx) {                             // 0x418b9a..0x418b9c: cmp eax, ecx; jle 0x418d44 (signed)
           return eax;                                       // 0x418d44..0x418d4a
         }
-        eax = sub_408b87();                                 // 0x418ba2: call sub_408b87
+        eax = readTickCount();                                 // 0x418ba2: call sub_408b87
         esi.field_0x280 = eax >>> 0;                        // 0x418ba7: mov [esi+0x280], eax
         if (var_4 === 0) {                                  // 0x418bad..0x418bb1: cmp dword [ebp-0x4], 0; je 0x418d44
           return eax;                                       // 0x418d44..0x418d4a
@@ -906,7 +906,7 @@ export class CJoinGameScreen {
         if (ebx === 0) {                                    // 0x418beb..0x418bed: test ebx, ebx; je 0x418d44
           return eax;                                       // 0x418d44..0x418d4a
         }
-        eax = sub_46a378(0x11c);                            // 0x418bf3..0x418bfd: push 0x11c; call operator new; add esp, 4
+        eax = crtOperatorNew(0x11c);                            // 0x418bf3..0x418bfd: push 0x11c; call operator new; add esp, 4
         zeroInit(eax, 'CBuffer256');                        // decision X2: new memory is zero-filled
         edi = eax;                                          // 0x418c00: mov edi, eax
         if (edi) {                                          // 0x418c02..0x418c04: test edi, edi; je 0x418c0f
@@ -917,10 +917,10 @@ export class CJoinGameScreen {
           return eax;                                       // 0x418d44..0x418d4a
         }
         const eax_4 = var_4.getClientId();                    // 0x418c17..0x418c1a: mov ecx, [ebp-0x4]; call sub_419180 (pushed @0x418c1f)
-        eax = sub_4191a0(ebx);                              // 0x418c20..0x418c22: mov ecx, ebx; call sub_4191a0 (pushed @0x418c27)
+        eax = getGameRecordId(ebx);                              // 0x418c20..0x418c22: mov ecx, ebx; call sub_4191a0 (pushed @0x418c27)
         edi.buildMsg01(eax, eax_4);                        // 0x418c28..0x418c2a: mov ecx, edi; call sub_43edc7
         // eax not set by sub_43edc7 (_abi.json returns "none"): eax still holds the sub_4191a0 result
-        eax = sub_4191c0(ebx);                              // 0x418c2f..0x418c31: mov ecx, ebx; call sub_4191c0
+        eax = getGameRecordAddress(ebx);                              // 0x418c2f..0x418c31: mov ecx, ebx; call sub_4191c0
         eax = edi.setPeerAddress(eax);                         // 0x418c36..0x418c39: push eax; mov ecx, edi; call sub_4191e0
         eax = var_4.queueOutgoingMessage(edi);                       // 0x418c3e..0x418c42: push edi; mov ecx, [ebp-0x4]; call sub_4420a5
         esi.field_0x284 = (esi.field_0x284 + 1) | 0;        // 0x418c47: inc dword [esi+0x284]
@@ -931,14 +931,14 @@ export class CJoinGameScreen {
       if (eax !== 0) {                                      // 0x418c5d..0x418c5f: test eax, eax; jne 0x418d44
         return eax;                                         // 0x418d44..0x418d4a
       }
-      eax = sub_408b87();                                   // 0x418c65: call sub_408b87
+      eax = readTickCount();                                   // 0x418c65: call sub_408b87
       let ecx: any = (esi.field_0x280 + 0x3e8) | 0;              // 0x418c6a..0x418c70: mov ecx, [esi+0x280]; add ecx, 0x3e8
       if ((eax | 0) <= ecx) {                               // 0x418c76..0x418c78: cmp eax, ecx; jle 0x418d44 (signed)
         return eax;                                         // 0x418d44..0x418d4a
       }
-      eax = sub_408b87();                                   // 0x418c7e: call sub_408b87
+      eax = readTickCount();                                   // 0x418c7e: call sub_408b87
       esi.field_0x280 = eax >>> 0;                          // 0x418c83: mov [esi+0x280], eax
-      eax = sub_46a378(0x10c);                              // 0x418c89..0x418c93: push 0x10c; call operator new; add esp, 4
+      eax = crtOperatorNew(0x10c);                              // 0x418c89..0x418c93: push 0x10c; call operator new; add esp, 4
       zeroInit(eax, 'CPacket');                             // decision X2: new memory is zero-filled
       ebx = eax;                                            // 0x418c96: mov ebx, eax
       if (ebx) {                                            // 0x418c98..0x418c9a: test ebx, ebx; je 0x418ca5
@@ -966,7 +966,7 @@ export class CJoinGameScreen {
         }
         // ---- 0x418d31 ----
         if (esi.field_0x10c > 0xf) {                        // 0x418d31..0x418d38: cmp dword [esi+0x10c], 0xf; jg 0x418ed2 (signed)
-          eax = sub_444c75(esi.field_0xfc);                 // 0x418ed2..0x418ed8: lea ecx, [esi+0xfc]; call sub_444c75
+          eax = pruneStalePlayerItems(esi.field_0xfc);                 // 0x418ed2..0x418ed8: lea ecx, [esi+0xfc]; call sub_444c75
           esi.field_0x10c = 0;                              // 0x418edd: mov dword [esi+0x10c], 0
           return eax;                                       // 0x418ee7: jmp 0x418d44
         }
@@ -979,7 +979,7 @@ export class CJoinGameScreen {
         if (eax !== 0) {                                    // 0x418e0e..0x418e10: test eax, eax; jne 0x418d44
           return eax;                                       // 0x418d44..0x418d4a
         }
-        eax = sub_46a378(0x6c4);                            // 0x418e16..0x418e20: push 0x6c4; call operator new; add esp, 4
+        eax = crtOperatorNew(0x6c4);                            // 0x418e16..0x418e20: push 0x6c4; call operator new; add esp, 4
         zeroInit(eax, 'CInfoWindow');                       // decision X2: new memory is zero-filled
         ebx = eax;                                          // 0x418e23: mov ebx, eax
         if (ebx) {                                          // 0x418e25..0x418e27: test ebx, ebx; je 0x418e43
@@ -1068,7 +1068,7 @@ function cleanupInfoWindow_418b10(var_10: any, eax: any) {
     return eax;                                       // eax = sub_447c10 result (0)
   }
   var_10.releaseSurface();                                 // 0x418b16..0x418b19: ecx = [ebp-0x10]; call sub_447bf4
-  sub_46af0c(var_10);                                 // 0x418b1e..0x418b21: push [ebp-0x10]; call sub_46af0c (operator delete)
+  crtOperatorDelete(var_10);                                 // 0x418b1e..0x418b21: push [ebp-0x10]; call sub_46af0c (operator delete)
   // 0x418b26: add esp, 0x4; jmp 0x418af8
   // UNVERIFIED: the original carries operator delete's eax (p - 4, crt.js sub_46af0c note) to 0x418af8; the port
   // returns 0 here. No caller reads sub_4187d7's result.
@@ -1080,7 +1080,7 @@ function cleanupInfoWindow_418b10(var_10: any, eax: any) {
 function cleanupInfoWindow_418eec(esi: any, eax: any) {
   if (esi) {                                            // 0x418eec..0x418eee: test esi, esi; je 0x418f00
     eax = esi.releaseSurface();                              // 0x418ef0..0x418ef2: mov ecx, esi; call sub_447bf4
-    sub_46af0c(esi);                                    // 0x418ef7..0x418efd: push esi; call operator delete; add esp, 4
+    crtOperatorDelete(esi);                                    // 0x418ef7..0x418efd: push esi; call operator delete; add esp, 4
     // UNVERIFIED: the original returns operator delete's eax (p - 4, crt.js sub_46af0c note), which cannot be
     // represented; the port returns 0 here. The only caller (0x419ab7) ignores sub_418b30's result.
     return 0;                                           // 0x418f00..0x418f06

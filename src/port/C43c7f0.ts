@@ -34,11 +34,11 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, lo16u, localRef, ugt } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
-import { sub_46956c, sub_469efb, sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_408a92, sub_408b87, sub_408be2 } from "./free_407e51.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { sprintf, crtFtol, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C43c7f0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C43c7f0') gives an object its prototype.
@@ -59,7 +59,7 @@ export class C43c7f0 {
       this.field_0x10 = -1;                                // 0x43c814..0x43c815: dec eax; mov [ebx+0x10], eax
       this.field_0x14 = 0;                                 // 0x43c818: mov dword [ebx+0x14], 0x0
       this.field_0x18 = -1;                                // 0x43c81f: mov [ebx+0x18], eax (-1)
-      this.field_0x1c = sub_408b87() >>> 0;                // 0x43c822..0x43c827: call sub_408b87 (GetTickCount); mov [ebx+0x1c], eax
+      this.field_0x1c = readTickCount() >>> 0;                // 0x43c822..0x43c827: call sub_408b87 (GetTickCount); mov [ebx+0x1c], eax
       // 0x43c82a..0x43c842: push 0xa; push 0x3; push 0x2bc; push 0x23f; push 0x5b; push 0x65;
       //                     lea ecx, [ebx+0x20]; mov [ebp-0x4], ecx; call sub_4068a6 (ret 0x18)
       const var_4 = this.field_0x20;                       // [ebp-0x4] = this+0x20 (embedded CTextWidget)
@@ -109,7 +109,7 @@ export class C43c7f0 {
         eax.release();                             // 0x43c901..0x43c904: push eax; call [[eax]+0x8] (Release)
         this.field_0xc = 0;                                // 0x43c907: mov dword [ebx+0xc], 0x0
       }
-      sub_408be2(1, 1);                                   // 0x43c90e..0x43c912: push 0x1; push 0x1; call sub_408be2 (popped @0x43c927)
+      setCdMusicMode(1, 1);                                   // 0x43c90e..0x43c912: push 0x1; push 0x1; call sub_408be2 (popped @0x43c927)
       this.field_0x68.clearMessages();                         // 0x43c917..0x43c91a: lea ecx, [ebx+0x68]; call sub_43c520 (CMsgLog clear)
       const eax_1 = this.field_0x20.destructTextBox();           // 0x43c91f..0x43c922: lea ecx, [ebx+0x20]; call sub_406114 (CTextWidget dtor)
       // 0x43c927: add esp, 0x8 (pops the sub_408be2 arguments)
@@ -127,7 +127,7 @@ export class C43c7f0 {
       G.data_477994.getPrimarySurface();                          // 0x43c938..0x43c93e: ecx = [0x477994]; call sub_407800 (result unused)
       // 0x43c943..0x43c950: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43c9be
       if (G.data_477994.isGameWon() !== 0) {
-        sub_408be2(0, 1);                                 // 0x43c952..0x43c95b: push 0x1; push 0x0; call sub_408be2; add esp, 0x8
+        setCdMusicMode(0, 1);                                 // 0x43c952..0x43c95b: push 0x1; push 0x0; call sub_408be2; add esp, 0x8
         // 0x43c95e..0x43c96b: ecx = [0x477994]; call sub_408e80; test eax, eax; jne 0x43c9ca
         if (G.data_477994.getCommObject() === 0) {
           const ebx = G.data_477994.getConfig();          // 0x43c96d..0x43c978: ecx = [0x477994]; call sub_414b40; mov ebx, eax
@@ -144,7 +144,7 @@ export class C43c7f0 {
           // 0x43c9bc: jmp 0x43c9ca
         }
       } else {
-        sub_408be2(4, 1);                                 // 0x43c9be..0x43c9c7: push 0x1; push 0x4; call sub_408be2; add esp, 0x8
+        setCdMusicMode(4, 1);                                 // 0x43c9be..0x43c9c7: push 0x1; push 0x4; call sub_408be2; add esp, 0x8
       }
       // 0x43c9ca..0x43c9d4: ecx = [ebp-0x4]; call sub_43cab5; test eax, eax; je 0x43ca0b
       // (sub_43cab5's success value is its stack-uninitialised [ebp-0xc], nonzero on every path here; see the note there.)
@@ -153,9 +153,9 @@ export class C43c7f0 {
       }
       // 0x43c9d6..0x43c9e3: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43c9f3
       if (G.data_477994.isGameWon() !== 0) {
-        sub_408a92(0x18, 0);                              // 0x43c9e5..0x43c9ee: push 0x0; push 0x18; call sub_408a92; add esp, 0x8
+        playGameSound(0x18, 0);                              // 0x43c9e5..0x43c9ee: push 0x0; push 0x18; call sub_408a92; add esp, 0x8
       } else {
-        sub_408a92(0x19, 0);                              // 0x43c9f3..0x43c9fc: push 0x0; push 0x19; call sub_408a92; add esp, 0x8
+        playGameSound(0x19, 0);                              // 0x43c9f3..0x43c9fc: push 0x0; push 0x19; call sub_408a92; add esp, 0x8
       }
       return 1;                                           // 0x43c9ff: mov eax, 0x1
     }
@@ -181,7 +181,7 @@ export class C43c7f0 {
         // 0x43cb0a..0x43cb17: push 0x408; call sub_46a378 (operator new); add esp, 4; mov edi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
-        const edi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const edi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (edi === 0) {                                  // 0x43cb19..0x43cb1b: test edi, edi; jne 0x43cb3e
           var_14.destructDib();                             // 0x43cb1d..0x43cb20: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x43cb25..0x43cb28: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
@@ -195,7 +195,7 @@ export class C43c7f0 {
         // lpEntries = &edi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
         ecx_12.getEntries(0, 0, 0x100, elemPtr(edi.field_0x4, 0, 4));
         const var_4 = CreatePalette(edi);                 // 0x43cb5f..0x43cb66: push edi; call [0x401f50] CreatePalette; mov [ebp-0x4], eax
-        sub_46af0c(edi);                                  // 0x43cb69..0x43cb6a: push edi; call sub_46af0c (operator delete)
+        crtOperatorDelete(edi);                                  // 0x43cb69..0x43cb6a: push edi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_4, 0x24a374f);         // 0x43cb6f..0x43cb77: push 0x24a374f; push [ebp-0x4]; call [0x401f54] (result unused)
         DeleteObject(var_4);                              // 0x43cb7d..0x43cb80: push [ebp-0x4]; call [0x401f5c] DeleteObject
         // 0x43cb86: add esp, 0x4 (pops the sub_46af0c argument)
@@ -205,30 +205,30 @@ export class C43c7f0 {
       // 0x43cb89..0x43cb96: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43cbae
       if (G.data_477994.isGameWon() !== 0) {
         // 0x43cb98..0x43cba9: push 0; push 0; push 0x48d505 ("Pics\GameWin.bmp"); push esi; call sub_407830; mov [ebx], eax
-        this.field_0x0 = sub_407830(esi, 0x48d505, 0, 0);
+        this.field_0x0 = ddLoadBitmap(esi, 0x48d505, 0, 0);
       } else {
         // 0x43cbae..0x43cbbd: push 0; push 0; push 0x48d516 ("Pics\GameOver.bmp"); push esi; call sub_407830; mov [ebx], eax
-        this.field_0x0 = sub_407830(esi, 0x48d516, 0, 0);
+        this.field_0x0 = ddLoadBitmap(esi, 0x48d516, 0, 0);
       }
       if (this.field_0x0 !== 0) {                          // 0x43cbc2..0x43cbc5: cmp dword [ebx], 0x0; je 0x43cc7b
         // 0x43cbcb..0x43cbd8: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43cbf1
         if (G.data_477994.isGameWon() !== 0) {
           // 0x43cbda..0x43cbe9: push 0; push 0; push 0x48d528 ("Pics\GameWinB.bmp"); push esi; call sub_407830; mov [ebx+0x4], eax
-          this.field_0x4 = sub_407830(esi, 0x48d528, 0, 0);
+          this.field_0x4 = ddLoadBitmap(esi, 0x48d528, 0, 0);
         } else {
           // 0x43cbf1..0x43cc00: push 0; push 0; push 0x48d53a ("Pics\GameOvBu.bmp"); push esi; call sub_407830; mov [ebx+0x4], eax
-          this.field_0x4 = sub_407830(esi, 0x48d53a, 0, 0);
+          this.field_0x4 = ddLoadBitmap(esi, 0x48d53a, 0, 0);
         }
         const ecx_16 = this.field_0x4;                     // 0x43cc06: mov ecx, [ebx+0x4]
         if (ecx_16 !== 0) {                               // 0x43cc09..0x43cc0b: test ecx, ecx; je 0x43cc7b
-          sub_407ce7(ecx_16, -1);                         // 0x43cc0d..0x43cc15: push -0x1; push ecx; call sub_407ce7; add esp, 0x8
+          ddSetColorKey(ecx_16, -1);                         // 0x43cc0d..0x43cc15: push -0x1; push ecx; call sub_407ce7; add esp, 0x8
           // 0x43cc18..0x43cc25: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43cc3e
           if (G.data_477994.isGameWon() !== 0) {
             // 0x43cc27..0x43cc36: push 0; push 0; push 0x48d54c ("Pics\GameWinA.bmp"); push esi; call sub_407830; mov [ebx+0x8], eax
-            this.field_0x8 = sub_407830(esi, 0x48d54c, 0, 0);
+            this.field_0x8 = ddLoadBitmap(esi, 0x48d54c, 0, 0);
           } else {
             // 0x43cc3e..0x43cc4d: push 0; push 0; push 0x48d55e ("Pics\GameOvAn.bmp"); push esi; call sub_407830; mov [ebx+0x8], eax
-            this.field_0x8 = sub_407830(esi, 0x48d55e, 0, 0);
+            this.field_0x8 = ddLoadBitmap(esi, 0x48d55e, 0, 0);
           }
           if (this.field_0x8 !== 0) {                      // 0x43cc53..0x43cc57: cmp dword [ebx+0x8], 0x0; je 0x43cc7b
             var_14.destructDib();                           // 0x43cc59..0x43cc5c: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
@@ -250,7 +250,7 @@ export class C43c7f0 {
         }
       }
       // 0x43cc7b..0x43cc82: push 0; push 0x48d570 ("Couldn't load bitmap"); call sub_437280
-      sub_437280(0x48d570, 0);
+      appendErrorLog(0x48d570, 0);
       var_14.destructDib();                                 // 0x43cc87..0x43cc8a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x43cc8f..0x43cc92: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       var_24.destructDib();                                 // 0x43cc97..0x43cc9a: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
@@ -317,7 +317,7 @@ export class C43c7f0 {
         ebx = var_a8.bltFast(0, 0, this.field_0x0, var_b8, 0);  // 0x43cdd0: mov ebx, eax
         if (ebx === 0) break;                             // 0x43cdd2..0x43cdd4: test ebx, ebx; je 0x43cdf1
         if ((ebx | 0) === DDERR_SURFACELOST) {            // 0x43cdd6..0x43cddc: cmp ebx, 0x887601c2; jne 0x43d52f
-          ebx = sub_419290();                             // 0x43cde2..0x43cde7: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x43cde2..0x43cde7: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x43cde9..0x43cdeb: test ebx, ebx; je 0x43d52f (else 0x43cdf1)
         }
         // 0x43d52f..0x43d53b: cmp ebx, 0x8876021c; je 0x43cdaa; jmp 0x43cdf1
@@ -339,10 +339,10 @@ export class C43c7f0 {
         // 0x43ce63..0x43ce69: ecx = [0x477994]; call sub_43dd70
         if (G.data_477994.isGameWon() !== 0) {            // 0x43ce6e..0x43ce70: test eax, eax; je 0x43cf1c
           // 0x43ce76..0x43ce81: call sub_408b87 (GetTickCount); mov ecx, 0xa; cdq; idiv ecx
-          const edx_1 = (sub_408b87() | 0) % 0xa;
+          const edx_1 = (readTickCount() | 0) % 0xa;
           if (edx_1 > 3) {                                // 0x43ce83..0x43ce8a: mov eax, 0x3; cmp edx, eax; jle 0x43d0ee (signed)
             // 0x43ce90..0x43cea0: call sub_408b87; mov ecx, 0x3; cdq; idiv ecx; mov [[ebp-0x8]], edx
-            this.field_0x18 = (sub_408b87() | 0) % 3;
+            this.field_0x18 = (readTickCount() | 0) % 3;
             var_b8.field_0x0 = 0;                         // 0x43cea2..0x43cea4: xor ecx, ecx; mov [ebp-0xb8], ecx
             var_b8.field_0x4 = Math.imul(this.field_0x18, 0x64);  // 0x43ceaa..0x43ceaf: imul edx, [eax], 0x64
             var_b8.field_0x8 = 0x64;                      // 0x43ceb5: mov dword [ebp-0xb0], 0x64
@@ -352,7 +352,7 @@ export class C43c7f0 {
             //                     push [ebp-0xa8]; call [[ebp-0xa8]+0x1c] (BltFast; result unused)
             var_a8.bltFast(ro_i32(0x48d4d4 + eax_2), ro_i32(0x48d4d8 + eax_2), this.field_0x8, var_b8, 0x10);
             // 0x43cf02..0x43cf0d: call sub_408b87; mov [this+0x1c], eax
-            this.field_0x1c = sub_408b87() >>> 0;
+            this.field_0x1c = readTickCount() >>> 0;
             this.field_0x14 = 0;                        // 0x43cf10: mov dword [ecx+0x14], 0x0
           }
           // 0x43cf17: jmp 0x43d0ee
@@ -366,12 +366,12 @@ export class C43c7f0 {
           //                     call [[ebp-0xa8]+0x1c] (BltFast; result unused)
           var_a8.bltFast(0x2ee, 0x1d6, this.field_0x8, var_b8, 0x10);
           // 0x43cf6e..0x43cf79: call sub_408b87; mov [this+0x1c], eax
-          this.field_0x1c = sub_408b87() >>> 0;
+          this.field_0x1c = readTickCount() >>> 0;
           this.field_0x14 = 0;                          // 0x43cf7c: mov dword [ecx+0x14], 0x0
           // 0x43cf83: jmp 0x43d0ee
         }
       } else {
-        const eax_3 = sub_408b87();                       // 0x43cf88: call sub_408b87
+        const eax_3 = readTickCount();                       // 0x43cf88: call sub_408b87
         // 0x43cf8d..0x43cf9e: edx = [this+0x1c] + 0xfa; cmp eax, edx; jle 0x43cfe4 (signed)
         if ((eax_3 | 0) > ((this.field_0x1c + 0xfa) | 0)) {
           this.field_0x14 = (this.field_0x14 + 1) | 0;  // 0x43cfa0: inc dword [ecx+0x14]
@@ -384,7 +384,7 @@ export class C43c7f0 {
             }
           }
           // 0x43cfd6..0x43cfe1: call sub_408b87; mov [this+0x1c], eax
-          this.field_0x1c = sub_408b87() >>> 0;
+          this.field_0x1c = readTickCount() >>> 0;
         }
         // 0x43cfe4
         if (this.field_0x18 > -1) {                     // 0x43cfea..0x43cfee: cmp dword [eax+0x18], -0x1; jle 0x43d0ee (signed)
@@ -461,13 +461,13 @@ export class C43c7f0 {
           // push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648 (stdcall, 7 slots)
           switch (tgt) {
             case 0x43d558:                                // table 0x48d5bc entry 2 ([ebp-0x48] == 4)
-              sub_41a648(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 0);  // 0x43d558..0x43d576: push 0x0 ...
+              drawShadowedTextAligned(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 0);  // 0x43d558..0x43d576: push 0x0 ...
               break;                                      // 0x43d57b: jmp 0x43d5c5
             case 0x43d57d:                                // table 0x48d5bc entries 0, 1, 3 ([ebp-0x48] == 2, 3, 5)
-              sub_41a648(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 1);  // 0x43d57d..0x43d59b: push 0x1 ...
+              drawShadowedTextAligned(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 1);  // 0x43d57d..0x43d59b: push 0x1 ...
               break;                                      // 0x43d5a0: jmp 0x43d5c5
             case 0x43d5a2:                                // default (ja)
-              sub_41a648(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 2);  // 0x43d5a2..0x43d5c0: push 0x2 ...
+              drawShadowedTextAligned(var_a4.get(), edi, 5, var_84, 0x2bc, 3, 2);  // 0x43d5a2..0x43d5c0: push 0x2 ...
               break;
             default:
               // Unreachable: the 4 dwords at 0x48d5bc in the EXE image are 0x43d57d, 0x43d57d, 0x43d558, 0x43d57d
@@ -486,13 +486,13 @@ export class C43c7f0 {
         // 0x43d21d..0x43d226: push 0x0; push 0x6; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
         const eax_7 = G.data_4a0cc0.getString(6, 0);
         // 0x43d22b..0x43d238: push eax; push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_a4.get(), eax_7, 5, 0x23f, 0x5b, 3, 2);
+        drawShadowedTextAligned(var_a4.get(), eax_7, 5, 0x23f, 0x5b, 3, 2);
       }
       // 0x43d23d..0x43d248: push 0x2; push 0x66; push 0x316; push 0x69; push 0x190 (slots s6..s2 of sub_41a648, §7a)
       // 0x43d24d..0x43d253: ecx = [0x477994]; call sub_43ddd0 (APP+0xd88c char buffer)
       const eax_8 = G.data_477994.getGameEndText();
       // 0x43d258..0x43d265: push eax; push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
-      sub_41a648(var_a4.get(), eax_8, 0x190, 0x69, 0x316, 0x66, 2);
+      drawShadowedTextAligned(var_a4.get(), eax_8, 0x190, 0x69, 0x316, 0x66, 2);
       // 0x43d26a..0x43d281: eax = [this+0x78]; switch 0 / 1 / 2 (else min/max unchanged)
       {
         const eax_9 = this.field_0x78;
@@ -572,15 +572,15 @@ export class C43c7f0 {
       const var_98 = new Int8Array(0x14);
       // 0x43d2e1..0x43d2f0: push [ebp-0x80]; push 0x48d585 ("%ld"); lea eax, [ebp-0x98]; push eax; call sub_46956c
       // (caller-cleanup; popped by `add esp, 0x18` @0x43d3c6 together with the next sprintf)
-      sub_46956c(var_98, 0x48d585, var_80);
+      sprintf(var_98, 0x48d585, var_80);
       // 0x43d2f5..0x43d31b: push 0x2; push 0xc8; push 0x50; push 0x1c2; push 0xee; push &buf; push [ebp-0xa4];
       //                     ecx = [0x477994]; call sub_41a648
-      sub_41a648(var_a4.get(), var_98, 0xee, 0x1c2, 0x50, 0xc8, 2);
+      drawShadowedTextAligned(var_a4.get(), var_98, 0xee, 0x1c2, 0x50, 0xc8, 2);
       // 0x43d320..0x43d32f: push [ebp-0x7c]; push 0x48d585 ("%ld"); lea eax, [ebp-0x98]; push eax; call sub_46956c
-      sub_46956c(var_98, 0x48d585, var_7c);
+      sprintf(var_98, 0x48d585, var_7c);
       // 0x43d334..0x43d35a: push 0x2; push 0xc8; push 0x50; push 0xb4; push 0xee; push &buf; push [ebp-0xa4];
       //                     ecx = [0x477994]; call sub_41a648
-      sub_41a648(var_a4.get(), var_98, 0xee, 0xb4, 0x50, 0xc8, 2);
+      drawShadowedTextAligned(var_a4.get(), var_98, 0xee, 0xb4, 0x50, 0xc8, 2);
       // 0x43d35f..0x43d36e: push 0x2848c7b; push 0x0; push 0x0; call [0x401f20] CreatePen; mov [ebp-0xa0], eax
       let var_a0: any = CreatePen(0, 0, 0x2848c7b);
       // 0x43d374..0x43d381: push eax; push [ebp-0xa4]; call [0x401f70] SelectObject; mov [ebp-0x9c], eax
@@ -608,9 +608,9 @@ export class C43c7f0 {
         //                     → 457.0 - (-min * 280.0) / (max - min)
         const st_0 = sub(fromDouble(ro_f64(0x48d58c)),
           div(mul(neg(fromDouble(var_64)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(var_5c), fromDouble(var_64))));
-        const eax_11 = sub_469efb(st_0);                  // 0x43d401: call sub_469efb (ST0 → int32, chop)
+        const eax_11 = crtFtol(st_0);                  // 0x43d401: call sub_469efb (ST0 → int32, chop)
         // 0x43d406..0x43d41d: push eax; push 0xee; push 0x48d589 ("0"); push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_a4.get(), 0x48d589, 0xee, eax_11, 0x50, 0xc8, 2);
+        drawShadowedTextAligned(var_a4.get(), 0x48d589, 0xee, eax_11, 0x50, 0xc8, 2);
         // 0x43d422: push 0x0 (lpPoint of MoveToEx)
         // 0x43d424..0x43d43d: fld [0x48d59c] (465.0); fld [ebp-0x64]; fchs; fmul [0x48d594] (280.0);
         //                     fld [ebp-0x5c]; fsub [ebp-0x64]; fdivp st(1), st; fsubp st(1), st
@@ -618,9 +618,9 @@ export class C43c7f0 {
         const st_1 = sub(fromDouble(ro_f64(0x48d59c)),
           div(mul(neg(fromDouble(var_64)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(var_5c), fromDouble(var_64))));
         var_74 = toDouble(st_1);                          // 0x43d43f: fst qword [ebp-0x74]
-        const eax_12 = sub_469efb(st_1);                  // 0x43d442: call sub_469efb (pops the unrounded ST0)
+        const eax_12 = crtFtol(st_1);                  // 0x43d442: call sub_469efb (pops the unrounded ST0)
         MoveToEx(var_a4.get(), 0xf1, eax_12, 0);          // 0x43d447..0x43d453: push eax; push 0xf1; push hdc; call [0x401f24]
-        const eax_13 = sub_469efb(fromDouble(var_74));    // 0x43d459..0x43d45c: fld qword [ebp-0x74]; call sub_469efb
+        const eax_13 = crtFtol(fromDouble(var_74));    // 0x43d459..0x43d45c: fld qword [ebp-0x74]; call sub_469efb
         LineTo(var_a4.get(), 0x1ea, eax_13);              // 0x43d461..0x43d46d: push eax; push 0x1ea; push hdc; call [0x401f28]
         // 0x43d473: jmp 0x43d4dd
       } else {
@@ -691,7 +691,7 @@ export class C43c7f0 {
           // 0x43d89e..0x43d8a1: push edi; ecx = esi; call sub_43dea0 (ret 4: player name row)
           const eax_14 = esi.getPlayerName(edi);
           // 0x43d8a6..0x43d8b3: push eax; push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
-          sub_41a648(var_a4.get(), eax_14, 0x36, (var_18 + -7) | 0, 0x5a, 0, 2);
+          drawShadowedTextAligned(var_a4.get(), eax_14, 0x36, (var_18 + -7) | 0, 0x5a, 0, 2);
           // 0x43d8b8..0x43d8ca: push [ebp-0xa0]; push hdc; call [0x401f70] SelectObject; mov [ebp-0x9c], eax
           var_9c = SelectObject(var_a4.get(), var_a0);
           MoveToEx(var_a4.get(), 0x91, var_18, 0);        // 0x43d8d0..0x43d8e0: push 0; push [ebp-0x18]; push 0x91; push hdc; call [0x401f24]
@@ -720,7 +720,7 @@ export class C43c7f0 {
             var_74 = ro_f64(0x48d59c);                    // 0x43d961..0x43d967: fld [0x48d59c]; fstp qword [ebp-0x74]
           }
           // 0x43d96a: push 0x0; 0x43d96c..0x43d96f: fld qword [ebp-0x74]; call sub_469efb
-          const eax_15 = sub_469efb(fromDouble(var_74));
+          const eax_15 = crtFtol(fromDouble(var_74));
           MoveToEx(var_a4.get(), 0xf2, eax_15, 0);        // 0x43d974..0x43d980: push eax; push 0xf2; push hdc; call [0x401f24]
           ebx = 0;                                        // 0x43d986: xor ebx, ebx
           // 0x43d988..0x43d993: push 0x1; ecx = esi; call sub_43ddf0; cmp eax, ebx; jg 0x43da0c (signed)
@@ -757,7 +757,7 @@ export class C43c7f0 {
                   var_74 = ro_f64(0x48d59c);              // 0x43db12..0x43db18: fld [0x48d59c]; fstp qword [ebp-0x74]
                 }
                 // 0x43db1b..0x43db1e: fld qword [ebp-0x74]; call sub_469efb
-                const eax_16 = sub_469efb(fromDouble(var_74));
+                const eax_16 = crtFtol(fromDouble(var_74));
                 LineTo(var_a4.get(), var_38, eax_16);     // 0x43db23..0x43db2d: push eax; push [ebp-0x38]; push hdc; call [0x401f28]
               }
               var_38 = (var_38 + 8) | 0;                  // 0x43db33: add dword [ebp-0x38], 0x8
@@ -776,7 +776,7 @@ export class C43c7f0 {
               // 0x43d9ce..0x43d9d7: push 0x2; push 0x3; push 0x5a; push [ebp-0x78]; push 0x2bc (slots s6..s2, §7a)
               const eax_18 = esi.getPlayerName(edi);        // 0x43d9dc..0x43d9df: push edi; ecx = esi; call sub_43dea0
               // 0x43d9e4..0x43d9f1: push eax; push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
-              sub_41a648(var_a4.get(), eax_18, 0x2bc, var_78, 0x5a, 3, 2);
+              drawShadowedTextAligned(var_a4.get(), eax_18, 0x2bc, var_78, 0x5a, 3, 2);
               var_78 = (var_78 + 0xf) | 0;                // 0x43d9f6: add dword [ebp-0x78], 0xf
             }
           }
@@ -900,7 +900,7 @@ export class C43c7f0 {
         if (cbyte(var_4.getText(), 0) !== 0) {
           if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
             // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-            let ebx: any = sub_46a378(0x10c);
+            let ebx: any = crtOperatorNew(0x10c);
             if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
               zeroInit(ebx, 'CPacket');                   // decision X2: new memory is zero-filled (CPacket size 0x10c, Network.md)
               ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax

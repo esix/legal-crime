@@ -6,11 +6,11 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u, localRef, uge, ult } from "../runtime/mem.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_408ad0 } from "./free_407e51.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { formatNumberWithSpaces } from "./free_407e51.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C4629a6 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4629a6') gives an object its prototype.
@@ -56,7 +56,7 @@ export class C4629a6 {
         // 0x462ac0..0x462ac9: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x462b12
         if (esi !== var_c && esi.isAlive() !== 0) {
           // 0x462acb..0x462ad5: push 0x10; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-          let ebx: any = sub_46a378(0x10);
+          let ebx: any = crtOperatorNew(0x10);
           zeroInit(ebx, 'CRefItem_491358');               // decision X2: new memory is zero-filled (ctor sub_462960)
           if (ebx !== 0) {                                // 0x462ad7..0x462ad9: test ebx, ebx; je 0x462ae5
             ebx = ebx.initRefItem491358(esi);                   // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
@@ -111,18 +111,18 @@ export class C4629a6 {
       // 0x462b97..0x462bb1: push 0; push 0; push 0x491330 ("Pics\MoneyWin.bmp", _globals.md); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // 4 slots pushed (_abi.json sub_407830 params s0..s3, §7a).
-      const eax = sub_407830(G.data_477994.getDirectDraw(), 0x491330, 0, 0);
+      const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x491330, 0, 0);
       this.field_0x0 = eax;                                // 0x462bb4: mov [ebx], eax
       if (eax === 0) {                                    // 0x462bb6..0x462bb8: test eax, eax; jne 0x462bd8
         // 0x462bba..0x462bc1: push 0; push 0x491342 ("Couldn't load surface"); call sub_437280
-        sub_437280(0x491342, 0);
+        appendErrorLog(0x491342, 0);
         var_8.destructDib();                                // 0x462bc6..0x462bc9: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
         // 0x462bce: add esp, 0x8 (pops the sub_437280 arguments)
         return 0;                                         // 0x462bd1: xor eax, eax
       }
       // 0x462bd8..0x462be9: push 0x138; push 0x16f; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_3 = sub_407d14(this.field_0x0, 0x16f, 0x138);
-      sub_407ce7(this.field_0x0, eax_3);                   // 0x462bec..0x462bef: push eax; push dword [ebx]; call sub_407ce7
+      const eax_3 = getSurfacePixel(this.field_0x0, 0x16f, 0x138);
+      ddSetColorKey(this.field_0x0, eax_3);                   // 0x462bec..0x462bef: push eax; push dword [ebx]; call sub_407ce7
       this.field_0xc.setSourceSurface(this.field_0x0);           // 0x462bf4..0x462bf9: push dword [ebx]; lea ecx, [ebx+0xc]; call sub_406f74
       var_8.destructDib();                                  // 0x462bfe..0x462c01: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x462c06: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -156,7 +156,7 @@ export class C4629a6 {
         if (ebx === 0) break;                             // 0x462c6b..0x462c6d: test ebx, ebx; je 0x462c8a
         // 0x462c6f..0x462c75: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x462fbb
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x462c7b..0x462c80: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x462c7b..0x462c80: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x462c82..0x462c84: test ebx, ebx; je 0x462fbb (else fall to 0x462c8a)
         }
         // 0x462fbb..0x462fc7: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x462c51; jmp 0x462c8a
@@ -271,7 +271,7 @@ export class C4629a6 {
           if (eax !== 0) {                                // 0x462e9c..0x462e9e: test eax, eax; je 0x462ebd
             // 0x462ea0..0x462eb8: push 2; push 3; push 0x5a; push var_1c; push 0xf8; push eax; push [ebp-0x40];
             //                     ecx = [0x477994] (not read by the callee, _abi.json); call sub_41a648
-            sub_41a648(var_40.get(), eax, 0xf8, var_1c, 0x5a, 3, 2);
+            drawShadowedTextAligned(var_40.get(), eax, 0xf8, var_1c, 0x5a, 3, 2);
           }
           ebx = var_20.navigate(5);                    // 0x462ebd..0x462ec7: push 0x5; ecx = [ebp-0x20]; call sub_41f3c2; mov ebx, eax
           var_1c = (var_1c + 0x1e) | 0;                   // 0x462ec9..0x462ece: mov ecx, 0x1e; add [ebp-0x1c], ecx
@@ -289,7 +289,7 @@ export class C4629a6 {
           if (eax !== 0) {                                // 0x462f11..0x462f13: test eax, eax; je 0x462f32
             // 0x462f15..0x462f2d: push 2; push 3; push 0x5a; push var_14; push 0x170; push eax; push [ebp-0x40];
             //                     ecx = [0x477994]; call sub_41a648
-            sub_41a648(var_40.get(), eax, 0x170, var_14, 0x5a, 3, 2);
+            drawShadowedTextAligned(var_40.get(), eax, 0x170, var_14, 0x5a, 3, 2);
           }
           ebx = var_18.navigate(5);                    // 0x462f32..0x462f3c: push 0x5; ecx = [ebp-0x18]; call sub_41f3c2; mov ebx, eax
           var_14 = (var_14 + 0x1e) | 0;                   // 0x462f3e..0x462f43: mov ecx, 0x1e; add [ebp-0x14], ecx
@@ -308,7 +308,7 @@ export class C4629a6 {
           if (eax !== 0) {                                // 0x463061..0x463063: test eax, eax; je 0x463082
             // 0x463065..0x46307d: push 2; push 3; push 0x5a; push var_c; push 0x1e8; push eax; push [ebp-0x40];
             //                     ecx = [0x477994]; call sub_41a648
-            sub_41a648(var_40.get(), eax, 0x1e8, var_c, 0x5a, 3, 2);
+            drawShadowedTextAligned(var_40.get(), eax, 0x1e8, var_c, 0x5a, 3, 2);
           }
           ebx = var_10.navigate(5);                    // 0x463082..0x46308c: push 0x5; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
           var_c = (var_c + 0x1e) | 0;                     // 0x46308e: add dword [ebp-0xc], 0x1e
@@ -318,9 +318,9 @@ export class C4629a6 {
       // 0x462f6f..0x462f7a: push 2; push 3; push 0x50; push 0x182; push 0x1f5 (arguments of the sub_41a648 call below)
       // 0x462f7f..0x462f82: lea ecx, [edi+0xc]; call sub_419060 (slider value)
       // 0x462f87..0x462f99: imul ecx, eax, 0xc350; add ecx, 0xc350; push ecx; call sub_408ad0; add esp, 0x4
-      const eax_amt = sub_408ad0((Math.imul(this.field_0xc.getValue(), 0xc350) + 0xc350) | 0);
+      const eax_amt = formatNumberWithSpaces((Math.imul(this.field_0xc.getValue(), 0xc350) + 0xc350) | 0);
       // 0x462f9c..0x462fa6: push eax; push [ebp-0x40]; ecx = [0x477994]; call sub_41a648
-      sub_41a648(var_40.get(), eax_amt, 0x1f5, 0x182, 0x50, 3, 2);
+      drawShadowedTextAligned(var_40.get(), eax_amt, 0x1f5, 0x182, 0x50, 3, 2);
       // 0x462fab..0x462fb1: push [ebp-0x40]; push esi; call [[esi]+0x68] (ReleaseDC)
       return esi.releaseDC(var_40.get());         // 0x462fb4: eax = ReleaseDC result
     }
@@ -350,7 +350,7 @@ export class C4629a6 {
           do {
             if (ebx.isRecipientChecked() !== 0) {                  // 0x463265..0x46326e: ecx = ebx; call sub_463550; test eax, eax; je 0x4632b7
               // 0x463270..0x46327a: push 0x28; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-              let esi: any = sub_46a378(0x28);
+              let esi: any = crtOperatorNew(0x28);
               zeroInit(esi, 'CCommand_Id41');             // decision X2: new memory is zero-filled (ctor sub_429470)
               if (esi !== 0) {                            // 0x46327c..0x46327e: test esi, esi; je 0x4632af
                 // 0x463280..0x463291: ecx = this+0xc; call sub_419060; imul ecx, eax, 0xc350; add ecx, 0xc350

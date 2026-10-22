@@ -9,11 +9,11 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_402cd0 } from "./free_402000.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_416790 } from "./free_40f126.js";
-import { sub_429b50 } from "./free_427c28.js";
+import { crtOperatorDelete } from "./crt.js";
+import { getMinutesPerWeek } from "./free_402000.js";
+import { addGameTime } from "./free_402d20.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
+import { isUnsignedGreater } from "./free_427c28.js";
 // </imports>
 
 // vtable 0x483dc0
@@ -84,7 +84,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             const var_28 = zeroInit({}, 'CPtr');   // [ebp-0x28] stack CPtr
             // 0x428e86..0x428e94: lea eax, [ebp-0x2c]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_5 = this.field_0x8.copyGameTimeTo(var_2c).getValue();   // 0x428e99: push eax
-            const ecx_5 = sub_416790();       // 0x428e9a..0x428e9f: call sub_416790; mov ecx, eax
+            const ecx_5 = getBaseTimeInterval();       // 0x428e9a..0x428e9f: call sub_416790; mov ecx, eax
             const eax_6 = (eax_5 + ecx_5) | 0;   // 0x428ea1..0x428ea2: pop eax; add eax, ecx
             // 0x428ea4..0x428ea8: push eax; lea ecx, [ebp-0x28]; call sub_402cb0; 0x428ead: push dword [eax]
             // 0x428eaf..0x428eb8: push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10
@@ -109,7 +109,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             const var_20 = zeroInit({}, 'CPtr');   // [ebp-0x20] stack CPtr
             // 0x428ee4..0x428ef2: lea eax, [ebp-0x24]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_7 = this.field_0x8.copyGameTimeTo(var_24).getValue();   // 0x428ef7: push eax
-            const ecx_7 = sub_416790();       // 0x428ef8..0x428efd: call sub_416790; mov ecx, eax
+            const ecx_7 = getBaseTimeInterval();       // 0x428ef8..0x428efd: call sub_416790; mov ecx, eax
             const eax_8 = (eax_7 + ecx_7) | 0;   // 0x428eff..0x428f00: pop eax; add eax, ecx
             // 0x428f02..0x428f06: push eax; lea ecx, [ebp-0x20]; call sub_402cb0; 0x428f0b: push dword [eax]
             // 0x428f0d..0x428f16: push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10
@@ -146,7 +146,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             const var_18 = zeroInit({}, 'CPtr');   // [ebp-0x18] stack CPtr
             // 0x428f90..0x428f9e: lea eax, [ebp-0x1c]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_10 = this.field_0x8.copyGameTimeTo(var_1c).getValue();   // 0x428fa3: push eax
-            const ecx_10 = sub_416790();      // 0x428fa4..0x428fa9: call sub_416790; mov ecx, eax
+            const ecx_10 = getBaseTimeInterval();      // 0x428fa4..0x428fa9: call sub_416790; mov ecx, eax
             const eax_11 = (eax_10 + ecx_10) | 0;   // 0x428fab..0x428fac: pop eax; add eax, ecx
             // 0x428fae..0x428fb2: push eax; lea ecx, [ebp-0x18]; call sub_402cb0; 0x428fb7: push dword [eax]
             // 0x428fb9..0x428fc2: push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10
@@ -186,15 +186,15 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             // 0x42906a..0x429071: lea eax, [ebp-0x54]; push eax; ecx = [ebx+8]; call sub_43c150
             // 0x429076: push dword [eax] (now — stays on the stack; _abi.md §8 stack sharing: 2nd arg of sub_429b50)
             const now_1 = this.field_0x8.copyGameTimeTo(var_54).field_0x0;
-            const eax_16 = sub_402cd0() >>> 2;   // 0x429078..0x42907d: call sub_402cd0; shr eax, 2
+            const eax_16 = getMinutesPerWeek() >>> 2;   // 0x429078..0x42907d: call sub_402cd0; shr eax, 2
             // 0x429080..0x429084: push eax; lea ecx, [ebp-0x58]; call sub_402cb0; 0x429089: push dword [eax]
             const q_1 = var_58.setValue(eax_16).field_0x0;
             // 0x42908b..0x429093: push dword [ebx+0x68] (CPtr value); call sub_402d20; add esp, 8
-            const eax_17 = sub_402d20(this.field_0x68.field_0x0, q_1);
+            const eax_17 = addGameTime(this.field_0x68.field_0x0, q_1);
             // 0x429096..0x42909a: push eax; lea ecx, [ebp-0x50]; call sub_402cb0; 0x42909f: push dword [eax]
             // 0x4290a1..0x4290a6: call sub_429b50; add esp, 8 (args: the 0x42909f push, then the 0x429076 push)
-            if (sub_429b50(var_50.setValue(eax_17).field_0x0, now_1) === 0) {   // 0x4290a9..0x4290ab: test eax, eax; jne 0x42910f
-              const eax_18 = sub_416790();    // 0x4290ad: call sub_416790
+            if (isUnsignedGreater(var_50.setValue(eax_17).field_0x0, now_1) === 0) {   // 0x4290a9..0x4290ab: test eax, eax; jne 0x42910f
+              const eax_18 = getBaseTimeInterval();    // 0x4290ad: call sub_416790
               const var_3c = zeroInit({}, 'CPtr');   // [ebp-0x3c] stack CPtr
               const var_40 = zeroInit({}, 'CPtr');   // [ebp-0x40] stack CPtr
               const var_38 = zeroInit({}, 'CPtr');   // [ebp-0x38] stack CPtr
@@ -203,20 +203,20 @@ export class CCommand_483dc0 extends CCommand_Id23 {
               const p_1 = var_3c.setValue(eax_18).field_0x0;
               // 0x4290bd..0x4290c4: lea eax, [ebp-0x40]; push eax; ecx = [ebx+8]; call sub_43c150; 0x4290c9: push dword [eax]
               const p_2 = this.field_0x8.copyGameTimeTo(var_40).field_0x0;
-              const eax_19 = sub_402d20(p_2, p_1);   // 0x4290cb..0x4290d0: call sub_402d20; add esp, 8
+              const eax_19 = addGameTime(p_2, p_1);   // 0x4290cb..0x4290d0: call sub_402d20; add esp, 8
               // 0x4290d3..0x4290d7: push eax; lea ecx, [ebp-0x38]; call sub_402cb0; 0x4290dc: push dword [eax]
               // 0x4290de..0x4290e5: lea eax, [ebp-0x34]; push eax; lea ecx, [ebp-0x5c]; call sub_420a90
               var_5c.setValueAndCopyTo(var_34, var_38.setValue(eax_19).field_0x0);
             } else {
               // 0x42910f..0x429114: call sub_402cd0; shr eax, 2
-              const eax_20 = sub_402cd0() >>> 2;
+              const eax_20 = getMinutesPerWeek() >>> 2;
               const var_4c = zeroInit({}, 'CPtr');   // [ebp-0x4c] stack CPtr
               const var_48 = zeroInit({}, 'CPtr');   // [ebp-0x48] stack CPtr
               const var_44 = zeroInit({}, 'CPtr');   // [ebp-0x44] stack CPtr
               // 0x429117..0x42911b: push eax; lea ecx, [ebp-0x4c]; call sub_402cb0; 0x429120: push dword [eax]
               const q_2 = var_4c.setValue(eax_20).field_0x0;
               // 0x429122..0x42912a: push dword [ebx+0x68]; call sub_402d20; add esp, 8
-              const eax_21 = sub_402d20(this.field_0x68.field_0x0, q_2);
+              const eax_21 = addGameTime(this.field_0x68.field_0x0, q_2);
               // 0x42912d..0x429131: push eax; lea ecx, [ebp-0x48]; call sub_402cb0; 0x429136: push dword [eax]
               // 0x429138..0x42913f: lea eax, [ebp-0x44]; push eax; lea ecx, [ebp-0x5c]; call sub_420a90
               var_5c.setValueAndCopyTo(var_44, var_48.setValue(eax_21).field_0x0);
@@ -252,7 +252,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         setClass(this, CCommandEx);              // 0x429b26: mov dword [ebx], 0x480bac
         this.destructCommand();                     // 0x429b2c..0x429b2e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429b33..0x429b37: test byte [ebp+8], 1; je 0x429b42
-          sub_46af0c(this);                   // 0x429b39..0x429b3f: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x429b39..0x429b3f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429b42: mov eax, ebx

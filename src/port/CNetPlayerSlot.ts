@@ -21,10 +21,10 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16s, lo16u, localRef, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46956c, sub_46a378, sub_46af0c, sub_46b37c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_443752, sub_443814 } from "./free_4431c0.js";
-import { sub_45a560, sub_45a908 } from "./free_457d79.js";
+import { sprintf, crtOperatorNew, crtOperatorDelete, memset } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
+import { parsePingMessage, parsePingReplyMessage } from "./free_4431c0.js";
+import { isTurnEndPacket, readPacketAckHeader } from "./free_457d79.js";
 // </imports>
 
 // vtable 0x48df50
@@ -86,7 +86,7 @@ export class CNetPlayerSlot extends CRefItem {
       L8d: {
         if (esi === 0) break L8d;                       // 0x45ad03..0x45ad05: test esi, esi; je 0x45ad8d
         {
-          const tick = sub_408b87();                    // 0x45ad0b: call sub_408b87
+          const tick = readTickCount();                    // 0x45ad0b: call sub_408b87
           // 0x45ad10: push eax (tick, spill)
           const v = esi.getLastSendTick();                    // 0x45ad11..0x45ad13: mov ecx, esi; call sub_45a0f8 (+0x12c)
           // 0x45ad18..0x45ad1a: mov edx, eax; push edx (spill)
@@ -107,7 +107,7 @@ export class CNetPlayerSlot extends CRefItem {
         for (;;) {
           esi = var_8.navigate(5);                   // 0x45ad47..0x45ad51: push 0x5; mov ecx, [ebp-8]; call sub_41f3c2; mov esi, eax
           if (esi === 0) break L8d;                     // 0x45ad53..0x45ad55: test esi, esi; je 0x45ad8d
-          const tick = sub_408b87();                    // 0x45ad57: call sub_408b87
+          const tick = readTickCount();                    // 0x45ad57: call sub_408b87
           // 0x45ad5c: push eax (spill)
           const v = esi.getLastSendTick();                    // 0x45ad5d..0x45ad5f: mov ecx, esi; call sub_45a0f8
           // 0x45ad64..0x45ad66: mov edx, eax; push edx (spill); 0x45ad67: call sub_45b6e0 (ecx = esi)
@@ -154,7 +154,7 @@ export class CNetPlayerSlot extends CRefItem {
         const ecx_1 = this.field_0x88 & 0xff;
         // 0x45adfc: push ecx; 0x45adfd..0x45adff: mov ecx, ebx; call sub_45a8b5; 0x45ae04: push eax;
         // 0x45ae05: push 0x48dec0 ("Msg %ld (player %d) acknowledged."); 0x45ae0a..0x45ae10: lea edx, [ebp-0x208]; push edx
-        sub_46956c(var_208, 0x48dec0, ebx.getSequence(), ecx_1); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
+        sprintf(var_208, 0x48dec0, ebx.getSequence(), ecx_1); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
         edi.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
         if (ebx !== 0) {                                // 0x45ae1d..0x45ae1f: test ebx, ebx; je 0x45ae29
           ebx.vt0(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
@@ -180,13 +180,13 @@ export class CNetPlayerSlot extends CRefItem {
     // answered with a type-0xc CPacketAck (sub_442e25) sent through vt+0x08; type 0xc is passed to vt+0xa8.
     /** Record receive, process ack, insert in order, answer pings. */
     receivePacket(packet: any): any {
-      this.field_0x60 = sub_408b87() | 0;                // 0x45ae6b..0x45ae70: call sub_408b87; mov [esi+0x60], eax
+      this.field_0x60 = readTickCount() | 0;                // 0x45ae6b..0x45ae70: call sub_408b87; mov [esi+0x60], eax
       const var_28 = localRef(0);                       // [ebp-0x28] dword (sequence +0x10c)
       const var_24 = localRef(0);                       // [ebp-0x24] byte (+0x110)
       const var_20 = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
       // 0x45ae73..0x45ae7e: push &[ebp-0x20]; push &[ebp-0x24]; push &[ebp-0x28]; 0x45ae7f..0x45ae82: mov ecx, [ebp+8];
       // call sub_45a908
-      sub_45a908(packet, var_28, var_24, var_20);
+      readPacketAckHeader(packet, var_28, var_24, var_20);
       // 0x45ae87: push dword [ebp-0x20]; 0x45ae8a..0x45ae8e: mov ecx, esi; mov eax, [esi]; call [eax+0x2c]
       this.acknowledgeUpTo(var_20.get());
       // 0x45ae91: push dword [esi+0x5c] (s1); 0x45ae94: push dword [ebp-0x28] (s0)
@@ -249,8 +249,8 @@ export class CNetPlayerSlot extends CRefItem {
           // call sub_443752
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
-          sub_443752(packet, var_18, var_1c);
-          let ebx_1: any = sub_46a378(0x134);                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
+          parsePingMessage(packet, var_18, var_1c);
+          let ebx_1: any = crtOperatorNew(0x134);                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
           zeroInit(ebx_1, 'CPacketAck');                // decision X2: new memory is zero-filled (ctor sub_45a000)
           if (ebx_1 !== 0) {                            // 0x45b003..0x45b005: test ebx, ebx; je 0x45b010
             ebx_1 = ebx_1.initPacketAck();                  // 0x45b007..0x45b00e: mov ecx, ebx; call sub_45a000; mov ebx, eax
@@ -271,7 +271,7 @@ export class CNetPlayerSlot extends CRefItem {
         // call sub_443814
         // UNVERIFIED: when sub_443814 fails to parse it returns 0 without writing [ebp-0x14]; the original then pushes
         // stack garbage at 0x45af70. The port keeps the zero.
-        sub_443814(packet, var_10, var_14);
+        parsePingReplyMessage(packet, var_10, var_14);
         // 0x45af70: push dword [ebp-0x14]; 0x45af73..0x45af77: mov ecx, esi; mov eax, [esi]; call [eax+0xa8]
         return this.recordPingReply(var_14.get());     // 0x45af7d..0x45af83: ret 0x4
       }
@@ -309,7 +309,7 @@ export class CNetPlayerSlot extends CRefItem {
     queueTurnPacket(packet: any): any {
       // 0x45b087..0x45b092: push dword [ebp+0x8]; push 0x8; mov ecx, [ebp-4]; add ecx, 0x38; call sub_41f3e0
       this.field_0x38.insertItem(8, packet);
-      const eax = sub_45a560(packet);                       // 0x45b097..0x45b09a: mov ecx, [ebp+0x8]; call sub_45a560
+      const eax = isTurnEndPacket(packet);                       // 0x45b097..0x45b09a: mov ecx, [ebp+0x8]; call sub_45a560
       if (eax === 0) {                                  // 0x45b09f..0x45b0a1: test eax, eax; je 0x45b0aa
         return eax;                                     // 0x45b0ad: ret 0x4 (eax = 0)
       }
@@ -323,7 +323,7 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any): any {
-      let ebx: any = sub_46a378(0x134);                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
+      let ebx: any = crtOperatorNew(0x134);                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
       zeroInit(ebx, 'CPacketAck');                      // decision X2: new memory is zero-filled (ctor sub_45a000)
       if (ebx !== 0) {                                  // 0x45b0c7..0x45b0c9: test ebx, ebx; je 0x45b0d4
         ebx = ebx.initPacketAck();                          // 0x45b0cb..0x45b0d2: mov ecx, ebx; call sub_45a000; mov ebx, eax
@@ -342,7 +342,7 @@ export class CNetPlayerSlot extends CRefItem {
       if (esi === 0) {                                  // 0x45b106..0x45b108: test esi, esi; jne 0x45b110
         return 0;                                       // 0x45b10a: xor eax, eax; 0x45b10f: ret
       }
-      const eax = sub_45a560(esi);                      // 0x45b110..0x45b112: mov ecx, esi; call sub_45a560
+      const eax = isTurnEndPacket(esi);                      // 0x45b110..0x45b112: mov ecx, esi; call sub_45a560
       if (eax !== 0) {                                  // 0x45b117..0x45b119: test eax, eax; je 0x45b11f
         this.field_0x68 = ((this.field_0x68 - 1) << 16) >> 16; // 0x45b11b: dec word [ebx+0x68]
       }
@@ -406,7 +406,7 @@ export class CNetPlayerSlot extends CRefItem {
     // vt+0x18. __thiscall (ecx = this), plain ret. Stores sub_408b87() at +0x64 and returns it.
     /** Store current tick as last send time (+0x64). */
     touchSendTime(): any {
-      const eax = sub_408b87();                         // 0x45b1ce: call sub_408b87
+      const eax = readTickCount();                         // 0x45b1ce: call sub_408b87
       this.field_0x64 = eax | 0;                       // 0x45b1d3..0x45b1d6: mov ecx, [ebp-4]; mov [ecx+0x64], eax
       return eax;                                       // 0x45b1dc: ret
     }
@@ -421,7 +421,7 @@ export class CNetPlayerSlot extends CRefItem {
       var_4.removeCurrent();                                // 0x45b1f7..0x45b1fa: mov ecx, [ebp-4]; call sub_41f670
       // 0x45b1ff..0x45b205: push esi; push 0x8; lea ecx, [ebx+0x18]; call sub_41f3e0
       this.field_0x18.insertItem(8, esi);
-      const eax = sub_408b87();                         // 0x45b20a: call sub_408b87
+      const eax = readTickCount();                         // 0x45b20a: call sub_408b87
       this.field_0x64 = eax | 0;                         // 0x45b20f: mov [ebx+0x64], eax
       return eax;                                       // 0x45b217: ret
     }
@@ -509,7 +509,7 @@ export class CNetPlayerSlot extends CRefItem {
       do {
         eax = this.field_0xb4[ebx];                      // 0x45b2fb: mov eax, [ebx]
         if ((eax | 0) === edx) {                        // 0x45b2fd..0x45b2ff: cmp eax, edx; jne 0x45b33a
-          const t = sub_408b87();                       // 0x45b301: call sub_408b87; 0x45b306: push eax
+          const t = readTickCount();                       // 0x45b301: call sub_408b87; 0x45b306: push eax
           // 0x45b307..0x45b312: mov eax, ebx; sub eax, [ebp-0x4]; mov ecx, 0x4; cdq; idiv ecx (byte offset / 4)
           const edi = ebx;                              // 0x45b314: mov edi, eax
           // 0x45b316: pop eax; 0x45b317: sub eax, [esi+4*edi+0xb4]
@@ -559,7 +559,7 @@ export class CNetPlayerSlot extends CRefItem {
         this.field_0x8.destroyList();                      // 0x45b470..0x45b473: lea ecx, [ebx+0x8]; call sub_41f2c7
         this.destructRefItem();                                // 0x45b478..0x45b47a: mov ecx, ebx; call sub_417710 (CRefItem dtor)
         if ((flags & 0x1) !== 0) {                         // 0x45b47f..0x45b483: test byte [ebp+0x8], 0x1; je 0x45b48e
-          sub_46af0c(this);                              // 0x45b485..0x45b486: push ebx; call sub_46af0c (operator delete)
+          crtOperatorDelete(this);                              // 0x45b485..0x45b486: push ebx; call sub_46af0c (operator delete)
           // 0x45b48b: add esp, 0x4
         }
       return this;                                       // 0x45b48e: mov eax, ebx; 0x45b492: ret 0x4
@@ -749,9 +749,9 @@ export class CNetPlayerSlot extends CRefItem {
       this.field_0x89 = (s3 << 24) >> 24;                // 0x45aa7f..0x45aa82: mov cl, byte [ebp+0x14]; mov byte [esi+0x89], cl
       this.field_0x58 = 1;                               // 0x45aa88: mov dword [esi+0x58], 0x1
       this.field_0x5c = 0;                               // 0x45aa8f: mov dword [esi+0x5c], 0x0
-      this.field_0x60 = sub_408b87() | 0;                // 0x45aa96..0x45aa9b: call sub_408b87; mov [esi+0x60], eax
+      this.field_0x60 = readTickCount() | 0;                // 0x45aa96..0x45aa9b: call sub_408b87; mov [esi+0x60], eax
       this.field_0x68 = 0;                               // 0x45aa9e: mov word [esi+0x68], 0x0
-      sub_46b37c(this.field_0x78, 0, 0x10);              // 0x45aaa4..0x45aaac: push 0x10; push 0x0; lea ecx, [esi+0x78]; push ecx; call sub_46b37c (memset)
+      memset(this.field_0x78, 0, 0x10);              // 0x45aaa4..0x45aaac: push 0x10; push 0x0; lea ecx, [esi+0x78]; push ecx; call sub_46b37c (memset)
       this.field_0x78.field_0x0 = 2;                     // 0x45aab1: mov word [esi+0x78], 0x2 (sin_family = AF_INET)
       // 0x45aab7..0x45aaba: push dword [ebp+0x10]; call 0x472c6e (WSOCK32 #9 htons)
       this.field_0x78.field_0x2 = Ordinal_WSOCK32_9(s2) & 0xffff; // 0x45aabf: mov word [esi+0x7a], ax (sin_port)
@@ -793,7 +793,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.field_0x89 = (s5 << 24) >> 24;                // 0x45ab9c..0x45ab9f: mov cl, byte [ebp+0x1c]; mov byte [eax+0x89], cl
       this.field_0x58 = 1;                               // 0x45aba5: mov dword [eax+0x58], 0x1
       this.field_0x5c = 0;                               // 0x45abac: mov dword [eax+0x5c], 0x0
-      const tick = sub_408b87();                        // 0x45abb3: call sub_408b87
+      const tick = readTickCount();                        // 0x45abb3: call sub_408b87
       this.field_0x60 = tick | 0;                      // 0x45abbb: mov [ecx+0x60], eax
       this.field_0x68 = 0;                             // 0x45abbe: mov word [ecx+0x68], 0x0
       // 0x45abc4..0x45abcf: lea esi, [ebp+0xc]; mov edi, ecx; add edi, 0x78; 4 x movsd (16-byte copy into the nested

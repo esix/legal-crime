@@ -14,8 +14,8 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
 import { setClass } from "./classes.ts";
-import { sub_46af0c, sub_46afe8, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorDelete, crtAssert, crtVecDtor, crtVecCtor, gmtime } from "./crt.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x477808
@@ -107,15 +107,15 @@ export class CScheduler {
                     // UNVERIFIED: after the "Full year" wrap field_0xc exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.field_0x4[0][this.field_0xc]) {
-                        sub_417760(this.field_0x4[0][this.field_0xc]);   // 0x416cb7..0x416cc7: ecx = day array; call sub_417760
-                        sub_46af0c(this.field_0x4[0][this.field_0xc]);   // 0x416ccc..0x416cd7: push day array; operator delete
+                        destroySchedulerDayLists(this.field_0x4[0][this.field_0xc]);   // 0x416cb7..0x416cc7: ecx = day array; call sub_417760
+                        crtOperatorDelete(this.field_0x4[0][this.field_0xc]);   // 0x416ccc..0x416cd7: push day array; operator delete
                     }
                     this.field_0x4[0][this.field_0xc] = 0;     // 0x416cdf..0x416ce8
                     this.field_0x10 = 0;                       // 0x416cef..0x416cf2
                     this.field_0xc = (this.field_0xc + 1) >>> 0; // 0x416cf8: inc dword [this+0xc]
                     if (ugt(this.field_0xc, 0x173)) {          // 0x416cfa..0x416d01: cmp eax, 0x173; jbe 0x416d1a
                         this.field_0x8 = (this.field_0x8 + 1) >>> 0; // 0x416d03..0x416d06: inc dword [this+8]
-                        sub_437280(0x4777b4, 0x111);           // 0x416d08..0x416d12: push 0x111; push 0x4777b4 ("Bang: Full year!")
+                        appendErrorLog(0x4777b4, 0x111);           // 0x416d08..0x416d12: push 0x111; push 0x4777b4 ("Bang: Full year!")
                     }
                 }
             }
@@ -179,10 +179,10 @@ export class CScheduler {
         // 0x416e40..0x416e48: var_10 = arg4 * 0x3c (imul, 32-bit)
         const var_10 = localRef(Math.imul(time, 0x3c));
         // 0x416e4b..0x416e4f: push &var_10; call sub_46bfbc (CRT gmtime-style; returns struct tm* or 0)
-        const eax = sub_46bfbc(var_10);
+        const eax = gmtime(var_10);
         if (!eax) {                                     // 0x416e59..0x416e5b: test edi, edi; jne 0x416e71
             // 0x416e5d..0x416e6c: push 0x149; push 0x4777cf ("World\ITERATOR.CPP"); push 0x4777c5 ("r != NULL")
-            sub_46afe8(0x4777c5, 0x4777cf, 0x149);      // noreturn assert
+            crtAssert(0x4777c5, 0x4777cf, 0x149);      // noreturn assert
         }
         // 0x416e71..0x416e79: mov cx, word [edi+0x1c] (tm_yday read as word); [ebp-8] = cx; movsx
         // sub_46bfbc returns a CRT_tm record (_layouts_extra.json): +0x1c tm_yday, +0x8 tm_hour.
@@ -194,7 +194,7 @@ export class CScheduler {
             const eax_1 = Array.from({ length: 0x5a0 }, () => zeroInit({}, 'CObList_Sched'));
             if (eax_1) {                                // 0x416e94..0x416e99: test eax, eax; je 0x416eb2 (X9: ported literally)
                 // 0x416e9b..0x416eaa: push 0; push 0x4177c0; push 0x5a0; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
-                sub_46b8e8(eax_1, 0x14, 0x5a0, 0x4177c0, 0);
+                crtVecCtor(eax_1, 0x14, 0x5a0, 0x4177c0, 0);
             }
             this.field_0x4[0][ecx_2] = eax_1;           // 0x416eb2..0x416ebe (NULL is stored too)
         }
@@ -263,7 +263,8 @@ export class CScheduler {
 
 // Port of sub_417760 — PseudoC-result/sub_417760.c; ghidra fcn.00417760.c; reko 0x417760
 // Destroy an E.3a day array: vector dtor iterator over 0x5a0 CObList_Sched (dtor sub_417790).
-export function sub_417760(arg1: any) {
+/** Destroys the scheduler's 0x5a0 per-slot event lists. */
+export function destroySchedulerDayLists(dayLists: any) {
     // 0x417767..0x417776: push 0x417790; push 0x5a0; push 0x14; push [ebp-4]; call sub_46b7c4
-    return sub_46b7c4(arg1, 0x14, 0x5a0, 0x417790);
+    return crtVecDtor(dayLists, 0x14, 0x5a0, 0x417790);
 }

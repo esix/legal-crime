@@ -6,9 +6,9 @@ import { zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, i16, lo16s, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { setClass } from "./classes.ts";
-import { sub_469380, sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_41f0b0 } from "./free_41bf1c.js";
+import { memmove, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
+import { copyPacketPeerAddress } from "./free_41bf1c.js";
 // </imports>
 
 // vtable 0x477800
@@ -31,7 +31,7 @@ export class CRefItem {
             if ((flags & 0x1) !== 0) {       // 0x417741..0x417745: test byte [ebp+8], 1; je 0x417750
                 // 0x417747..0x41774d: push ecx; call sub_46af0c (operator delete); add esp, 4.
                 // ecx is still this here: sub_417710 does not modify ecx (it only spills it to [ebp-4]).
-                sub_46af0c(this);
+                crtOperatorDelete(this);
             }
         return this;                        // 0x417750: mov eax, ebx
     }
@@ -203,7 +203,7 @@ export class CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule (_conventions.md §12b).
-            sub_469380(fieldPtr(var_2c, 0x4), ebx.field_0xc[0], i16(ebx.field_0xa));
+            memmove(fieldPtr(var_2c, 0x4), ebx.field_0xc[0], i16(ebx.field_0xa));
             // 0x45ee5c: jmp 0x45ee0b
         } else {
             // 0x45edff..0x45ee08: lea eax, [ebp-0x14]; push eax; call 0x472c50 (inet_addr); mov [ebp-0x28], eax
@@ -257,7 +257,7 @@ export class CRefItem {
         // to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule (_conventions.md §12b).
-        sub_469380(fieldPtr(var_28, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+        memmove(fieldPtr(var_28, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
         // 0x45ef46: jmp 0x45eec0
       } else {
         // 0x45eeb4..0x45eebd: lea ecx, [ebp-0x14]; push ecx; call 0x472c50 (inet_addr); mov [ebp-0x24], eax
@@ -323,12 +323,12 @@ export class CRefItem {
         if (edi === 0) {                                    // 0x4610e0..0x4610e2: test edi, edi; je 0x461178
             return eax;                                     // 0x461178..0x46117e: ret
         }
-        eax = sub_408b87();                                 // 0x4610e8: call 0x408b87 (GetTickCount)
+        eax = readTickCount();                                 // 0x4610e8: call 0x408b87 (GetTickCount)
         const lim = (this.field_0x8 + 0x7d0) | 0;            // 0x4610ed..0x4610f0: mov ecx, [esi+0x8]; add ecx, 0x7d0
         if ((eax | 0) <= lim) {                             // 0x4610f6..0x4610f8: cmp eax, ecx; jle 0x461178 (signed)
             return eax;                                     // 0x461178..0x46117e: ret
         }
-        let ebx: any = sub_46a378(0x11c);                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
+        let ebx: any = crtOperatorNew(0x11c);                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
         zeroInit(ebx, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618, _owners_final.json)
         eax = ebx;
         if (ebx !== 0) {                                    // 0x461109..0x46110b: test ebx, ebx; je 0x461116
@@ -343,7 +343,7 @@ export class CRefItem {
         const b = this.field_0xc.getPayloadBytes();                // 0x461128..0x46112d: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call 0x4421f0; 0x461132: push eax
         ebx.loadRawPayload(b, a);                              // 0x461133..0x461135: mov ecx, ebx; call 0x43f5a5
         const var_14 = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
-        sub_41f0b0(this.field_0xc, var_14);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
+        copyPacketPeerAddress(this.field_0xc, var_14);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
         ebx.setPeerAddress(var_14);                            // 0x461148..0x46114e: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call 0x4191e0
         eax = edi.queueOutgoingMessage(ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
         if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
@@ -352,7 +352,7 @@ export class CRefItem {
             }
             return eax;                                     // 0x46116b -> 0x461178..0x46117e: ret
         }
-        eax = sub_408b87();                                 // 0x46116d: call 0x408b87 (GetTickCount)
+        eax = readTickCount();                                 // 0x46116d: call 0x408b87 (GetTickCount)
         this.field_0x8 = eax | 0;                            // 0x461172: mov [esi+0x8], eax
         this.field_0x10 = (this.field_0x10 + 1) | 0;          // 0x461175: inc dword [esi+0x10]
         return eax;                                         // 0x461178..0x46117e: ret

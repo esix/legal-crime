@@ -4,7 +4,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x477864
@@ -70,7 +70,7 @@ export class CObList_Sched10 {
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        let ebx: any = zeroInit(sub_46a378(0x14), 'CRefItem_4777f0');  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
+        let ebx: any = zeroInit(crtOperatorNew(0x14), 'CRefItem_4777f0');  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
         if (ebx) {                          // 0x417494..0x417496: test ebx, ebx; je 0x4174aa
             // 0x417498..0x4174a8: push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
             ebx = ebx.initRefItem4777f0(target, code, time);
@@ -125,7 +125,7 @@ export class CObList_Sched10 {
         setClass(this, CObList_Sched10);        // 0x41781a: mov dword [ebx], 0x477864
         this.field_0x4.destroyList();     // 0x417820..0x417823: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((arg2 & 0x1) !== 0) {       // 0x417828..0x41782c: test byte [ebp+8], 1; je 0x417837
-            sub_46af0c(this);           // 0x41782e..0x417834: push ebx; call sub_46af0c (operator delete); add esp, 4
+            crtOperatorDelete(this);           // 0x41782e..0x417834: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
         return this;                        // 0x417837: mov eax, ebx
     }

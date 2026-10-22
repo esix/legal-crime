@@ -2,7 +2,7 @@
 // Base CRefItem; field_0x8 = wrapped pointer / event target.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x4777f8
@@ -13,7 +13,7 @@ export class CRefItem_4777f8 extends CRefItem {
             setClass(this, CRefItem_4777f8);        // 0x4176ea: mov dword [ebx], 0x4777f8
             this.destructRefItem();               // 0x4176f0..0x4176f2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x4176f7..0x4176fb: test byte [ebp+8], 1; je 0x417706
-                sub_46af0c(this);           // 0x4176fd..0x417703: push ebx; call sub_46af0c (operator delete)
+                crtOperatorDelete(this);           // 0x4176fd..0x417703: push ebx; call sub_46af0c (operator delete)
             }
         return this;                        // 0x417706: mov eax, ebx
     }

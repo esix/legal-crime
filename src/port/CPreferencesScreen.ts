@@ -24,10 +24,10 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, lo16u, localRef, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CPreferencesScreen') gives an object its prototype.
@@ -197,7 +197,7 @@ export class CPreferencesScreen {
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
         // "The 0x408-byte allocations", site 0x433368). The 4 bytes past palPalEntry[255] have no SDK field and are not
         // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
-        const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
+        const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x433372..0x433374: test esi, esi; jne 0x43338e
           var_20.destructDib();                             // 0x433376..0x433379: lea ecx, [ebp-0x20]; call sub_407d73 (CDib dtor)
           var_28.destructDib();                             // 0x43337e..0x433381: lea ecx, [ebp-0x28]; call sub_407d73 (CDib dtor)
@@ -210,19 +210,19 @@ export class CPreferencesScreen {
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_14 = CreatePalette(esi);                // 0x4333af..0x4333b6: push esi; call [0x401f50] CreatePalette; mov [ebp-0x14], eax
-        sub_46af0c(esi);                                  // 0x4333b9..0x4333ba: push esi; call sub_46af0c (operator delete)
+        crtOperatorDelete(esi);                                  // 0x4333b9..0x4333ba: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_14, 0x24a374f);        // 0x4333bf..0x4333c7: push 0x24a374f; push [ebp-0x14]; call [0x401f54] (result unused)
         DeleteObject(var_14);                             // 0x4333cd..0x4333d0: push [ebp-0x14]; call [0x401f5c] DeleteObject
         // 0x4333d6: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // 0x4333d9..0x4333ea: push 0; push 0; push 0x4889c4 ("Pics\Preferen.bmp", _globals.md B.4); push [ebp-0x10];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, passed literally per _abi.json s0..s3)
-      let eax_6: any = sub_407830(var_10, 0x4889c4, 0, 0);
+      let eax_6: any = ddLoadBitmap(var_10, 0x4889c4, 0, 0);
       this.field_0x0 = eax_6;                              // 0x4333ed: mov [ebx], eax
       if (eax_6 === 0) {                                  // 0x4333ef..0x4333f1: test eax, eax; je 0x433469
         // 0x433469..0x433470: push 0; push 0x4889e8 ("Couldn't load surface Pics\Preferen.bmp", _globals.md B.4);
         //                     call sub_437280
-        sub_437280(0x4889e8, 0);
+        appendErrorLog(0x4889e8, 0);
         var_20.destructDib();                               // 0x433475..0x433478: lea ecx, [ebp-0x20]; call sub_407d73 (CDib dtor)
         var_28.destructDib();                               // 0x43347d..0x433480: lea ecx, [ebp-0x28]; call sub_407d73 (CDib dtor)
         // 0x433485: add esp, 0x8 (pops the sub_437280 arguments)
@@ -230,20 +230,20 @@ export class CPreferencesScreen {
       }
       // 0x4333f3..0x433404: push 0; push 0; push 0x4889d6 ("Pics\PreferBu.bmp", _globals.md B.4); push [ebp-0x10];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
-      eax_6 = sub_407830(var_10, 0x4889d6, 0, 0);
+      eax_6 = ddLoadBitmap(var_10, 0x4889d6, 0, 0);
       // 0x433407..0x43340e: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx (var_4 = &this->+0x4, a local alias;
       // each `push dword [eax]` below re-reads ebx.field_0x4 through it)
       this.field_0x4 = eax_6;
       if (eax_6 === 0) {                                  // 0x43340c..0x433411: test eax, eax; je 0x433490
         // 0x433490..0x433497: push 0; push 0x488a10 ("Couldn't load surface Pics\PreferBu.bmp", _globals.md B.4);
         //                     call sub_437280
-        sub_437280(0x488a10, 0);
+        appendErrorLog(0x488a10, 0);
         var_20.destructDib();                               // 0x43349c..0x43349f: lea ecx, [ebp-0x20]; call sub_407d73 (CDib dtor)
         var_28.destructDib();                               // 0x4334a4..0x4334a7: lea ecx, [ebp-0x28]; call sub_407d73 (CDib dtor)
         // 0x4334ac: add esp, 0x8 (pops the sub_437280 arguments)
         return 0;                                         // 0x4334af: xor eax, eax
       }
-      sub_407ce7(eax_6, -1);                              // 0x433413..0x433416: push -0x1; push eax; call sub_407ce7
+      ddSetColorKey(eax_6, -1);                              // 0x433413..0x433416: push -0x1; push eax; call sub_407ce7
       this.field_0xa0.setSourceSurface(this.field_0x4);          // 0x43341b..0x433426: eax = [ebp-0x4]; push [eax]; lea ecx, [ebx+0xa0]; call sub_406f74
       this.field_0x140.setSourceSurface(this.field_0x4);         // 0x43342b..0x433436: eax = [ebp-0x4]; push [eax]; lea ecx, [ebx+0x140]; call sub_406f74
       this.field_0x1e0.setSourceSurface(this.field_0x4);         // 0x43343b..0x433446: eax = [ebp-0x4]; push [eax]; lea ecx, [ebx+0x1e0]; call sub_406f74
@@ -287,7 +287,7 @@ export class CPreferencesScreen {
         if (ebx === 0) break;                             // 0x433541..0x433543: test ebx, ebx; je 0x433560
         // 0x433545..0x43354b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4336f4
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x433551..0x433556: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x433551..0x433556: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x433558..0x43355a: test ebx, ebx; je 0x4336f4 (else fall to 0x433560)
         }
         // 0x4336f4..0x433700: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x43352d; jmp 0x433560
@@ -325,7 +325,7 @@ export class CPreferencesScreen {
           if (ebx === 0) break;                           // 0x4335e9..0x4335eb: test ebx, ebx; je 0x433608
           // 0x4335ed..0x4335f3: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x433600
           if ((ebx | 0) === (0x887601c2 | 0)) {
-            ebx = sub_419290();                           // 0x4335f5..0x4335fa: call sub_419290; mov ebx, eax
+            ebx = restoreAppSurfaces();                           // 0x4335f5..0x4335fa: call sub_419290; mov ebx, eax
             if (ebx !== 0) break;                         // 0x4335fc..0x4335fe: test ebx, ebx; jne 0x433608
           }
           // 0x433600..0x433606: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x4335d0 (else fall to 0x433608)
@@ -368,7 +368,7 @@ export class CPreferencesScreen {
           // sub_467000 (ret 8) pops only 0xd and 0; the remaining 0x2d0, 0x91, 0x32, 3, 2 become slots s2..s6 of sub_41a648.
           const str = G.data_4a0cc0.getString(0xd, 0);  // 0x4336cb..0x4336d0: mov ecx, 0x4a0cc0; call sub_467000
           // 0x4336d5..0x4336df: push eax; push [ebp-0x18]; ecx = [0x477994] (not read: _abi.json has no ecx); call sub_41a648
-          sub_41a648(var_18.get(), str, 0x2d0, 0x91, 0x32, 3, 2);
+          drawShadowedTextAligned(var_18.get(), str, 0x2d0, 0x91, 0x32, 3, 2);
           // sub_41a648 returns none (eax stale); eax is overwritten by ReleaseDC below.
           // 0x4336e4..0x4336ea: push [ebp-0x18]; push esi; call [[esi]+0x68] (ReleaseDC)
           eax = esi.releaseDC(var_18.get());

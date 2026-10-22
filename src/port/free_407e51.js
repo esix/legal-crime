@@ -18,16 +18,17 @@
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
-import { sub_469210, sub_469274, sub_46956c } from "./crt.js";
+import { strcpy, strlen, sprintf } from "./crt.js";
 // </imports>
 
 // Port of sub_407e51 — PseudoC-result/sub_407e51.c; ghidra fcn.00407e51.c; disasm 0x407e51
 // cdecl; s0 = BITMAPINFOHEADER bytes. Returns 1 if biSize == 0x28 (BITMAPINFOHEADER) else 0.
-export function sub_407e51(s0) {
+/** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */
+export function isBitmapInfoHeader(header) {
     // 0x407e54: mov eax, [ebp+0x8]
     // 0x407e57: cmp dword [eax], 0x28 (biSize)
     // 0x407e5a: mov eax, 1; 0x407e5f: je 0x407e63; 0x407e61: xor eax, eax
-    if (rd32(s0, 0x0) === 0x28) {
+    if (rd32(header, 0x0) === 0x28) {
         return 1;
     }
     return 0;
@@ -37,11 +38,12 @@ export function sub_407e51(s0) {
 // cdecl; s0 = BITMAPINFOHEADER (biSize 0x28) or BITMAPCOREHEADER bytes. Returns the palette entry count:
 // bit count 1/4/8 → 2/0x10/0x100, anything else → 0; then, for a BITMAPINFOHEADER with biClrUsed != 0,
 // biClrUsed.
-export function sub_407e65(s0) {
-    const ecx = s0;                          // 0x407e68: mov ecx, [ebp+0x8]
+/** Returns the palette entry count of a DIB header from its bit count or biClrUsed. */
+export function getDibHeaderColorCount(header) {
+    const ecx = header;                          // 0x407e68: mov ecx, [ebp+0x8]
     let edx;
     // 0x407e6b..0x407e74: push ecx; call sub_407e51; add esp,4; test eax,eax
-    if (sub_407e51(ecx) !== 0) {
+    if (isBitmapInfoHeader(ecx) !== 0) {
         edx = rd16u(ecx, 0xe);               // 0x407e78: movzx edx, word [ecx+0xe] (biBitCount)
     } else {
         edx = rd16u(ecx, 0xa);               // 0x407e7e: movzx edx, word [ecx+0xa] (bcBitCount)
@@ -57,7 +59,7 @@ export function sub_407e65(s0) {
         edx = 0;                             // 0x407eaf: xor edx, edx
     }
     // 0x407eb1..0x407ebc: push ecx; call sub_407e51; add esp,4; test eax,eax; je 0x407ec7
-    if (sub_407e51(ecx) !== 0) {
+    if (isBitmapInfoHeader(ecx) !== 0) {
         if (rd32(ecx, 0x20) !== 0) {         // 0x407ebe..0x407ec2: cmp dword [ecx+0x20], 0 (biClrUsed); je 0x407ec7
             edx = rd32(ecx, 0x20);           // 0x407ec4: mov edx, [ecx+0x20]
         }
@@ -68,39 +70,43 @@ export function sub_407e65(s0) {
 // Port of sub_408226 — PseudoC-result/sub_408226.c; ghidra fcn.00408226.c; disasm 0x408226
 // CDib method with no direct call site (_abi.json Q10: ecx taken as param). Returns the palette entry
 // count of the DIB blob's header.
-export function sub_408226(ecx) {
-    const var_4 = ecx;                       // 0x40822a: mov [ebp-0x4], ecx
+/** Returns the palette entry count of a CDib's header blob. */
+export function getDibColorCount(dib) {
+    const var_4 = dib;                       // 0x40822a: mov [ebp-0x4], ecx
     // 0x40822d..0x408233: mov eax,[ebp-0x4]; push dword [eax+0x4]; call sub_407e65
-    return sub_407e65(var_4.field_0x4);      // 0x408238: add esp,4; eax passed through
+    return getDibHeaderColorCount(var_4.field_0x4);      // 0x408238: add esp,4; eax passed through
 }
 
 // Port of sub_408a70 — PseudoC-result/sub_408a70.c; ghidra fcn.00408a70.c; disasm 0x408a70
 // cdecl, caller cleanup. _abi.json: 9 params (callers push/clean up to 9 slots); the body reads s0..s2 only.
-export function sub_408a70(s0, s1, s2, s3, s4, s5, s6, s7, s8) {
+/** Forwards a message of the given kind to the app's game-message display, if the app exists. */
+export function postGameMessage(kind, position, text, unused1, unused2, unused3, unused4, unused5, unused6) {
     if (G.data_477994 !== 0) {               // 0x408a73..0x408a7a: cmp dword [0x477994], 0; je 0x408a90
         // 0x408a7c: push [ebp+0xc] (s1); 0x408a7f: push [ebp+0x10] (s2); 0x408a82: push [ebp+0x8] (s0)
         // 0x408a85..0x408a8b: mov ecx, [0x477994]; call sub_41d3e0 (callee pops 3 slots)
-        G.data_477994.showGameMessage(s0, s2, s1);
+        G.data_477994.showGameMessage(kind, text, position);
     }
     return; // eax not set: original returns caller's stale eax (0x408a90; _abi.json returns "none")
 }
 
 // Port of sub_408a92 — PseudoC-result/sub_408a92.c; ghidra fcn.00408a92.c; disasm 0x408a92
 // cdecl; s1 is read as a signed word.
-export function sub_408a92(s0, s1) {
+/** Plays the app sound slot (loop read as int16), if the app exists. */
+export function playGameSound(slotIndex, loop) {
     if (G.data_477994 !== 0) {               // 0x408a95..0x408a9c: cmp dword [0x477994], 0; je 0x408ab1
-        const eax = lo16s(s1);               // 0x408a9e: movsx eax, word [ebp+0xc]
+        const eax = lo16s(loop);               // 0x408a9e: movsx eax, word [ebp+0xc]
         // 0x408aa2: push eax; 0x408aa3: push [ebp+0x8]; 0x408aa6..0x408aac: mov ecx,[0x477994]; call sub_41d670
-        G.data_477994.playSound(s0, eax);
+        G.data_477994.playSound(slotIndex, eax);
     }
     return; // eax not set: original returns caller's stale eax (0x408ab1; _abi.json returns "none")
 }
 
 // Port of sub_408ab3 — PseudoC-result/sub_408ab3.c; ghidra fcn.00408ab3.c; disasm 0x408ab3
-export function sub_408ab3(s0) {
+/** Stops the app sound slot, if the app exists. */
+export function stopGameSound(slotIndex) {
     if (G.data_477994 !== 0) {               // 0x408ab6..0x408abd: cmp dword [0x477994], 0; je 0x408acd
         // 0x408abf: push [ebp+0x8]; 0x408ac2..0x408ac8: mov ecx,[0x477994]; call sub_41eaa0
-        G.data_477994.stopSound(s0);
+        G.data_477994.stopSound(slotIndex);
     }
     return; // eax not set: original returns caller's stale eax (0x408acd; _abi.json returns "none")
 }
@@ -108,16 +114,17 @@ export function sub_408ab3(s0) {
 // Port of sub_408ad0 — PseudoC-result/sub_408ad0.c; ghidra fcn.00408ad0.c; disasm 0x408ad0
 // cdecl; formats s0 with "%ld" and, for 4+ characters, inserts a space (0x20) before every group of three
 // digits counted from the end (never before the first digit). Result in the static buffer 0x4a0dec.
-export function sub_408ad0(s0) {
+/** Formats an integer with spaces between 3-digit groups into a static buffer. */
+export function formatNumberWithSpaces(value) {
     const var_54 = new Uint8Array(0x50);     // [ebp-0x54..ebp-0x5]: char[0x50] local (ghidra var_58h)
     let var_4 = 0x1;                         // 0x408ad9: mov dword [ebp-0x4], 1
     // 0x408ae0..0x408aec: push [ebp+0x8]; push 0x476974 ("%ld", _globals.md 0x476974); push &var_54; call sub_46956c (sprintf)
-    sub_46956c(var_54, 0x476974, s0);
+    sprintf(var_54, 0x476974, value);
     // 0x408af4..0x408b00: push &var_54; call sub_469274 (strlen); mov edi, eax
-    const edi = sub_469274(var_54) | 0;
+    const edi = strlen(var_54) | 0;
     if (edi < 0x4) {                         // 0x408b02..0x408b05: cmp edi, 4; jge 0x408b25 (signed)
         // 0x408b07..0x408b11: push &var_54; mov eax,0x4a0dec; push eax; call sub_469210 (strcpy)
-        sub_469210(G.data_4a0dec, var_54);
+        strcpy(G.data_4a0dec, var_54);
         return G.data_4a0dec;                // 0x408b19: mov eax, 0x4a0dec
     }
     let esi = 0;                             // 0x408b25: xor esi, esi
@@ -148,13 +155,15 @@ export function sub_408ad0(s0) {
 }
 
 // Port of sub_408b87 — PseudoC-result/sub_408b87.c; ghidra fcn.00408b87.c; disasm 0x408b87
-export function sub_408b87() {
+/** Returns GetTickCount(). */
+export function readTickCount() {
     // 0x408b8a: call dword [0x401ef0] (KERNEL32 GetTickCount, reko Capone_idata.asm "__imp__GetTickCount ; 00401EF0")
     return GetTickCount();
 }
 
 // Port of sub_408b92 — PseudoC-result/sub_408b92.c; ghidra fcn.00408b92.c; disasm 0x408b92
-export function sub_408b92() {
+/** Returns the app's ticks-per-second value, or 10 when there is no app. */
+export function getAppTicksPerSecond() {
     if (G.data_477994 !== 0) {               // 0x408b95..0x408b9c: cmp dword [0x477994], 0; je 0x408bab
         // 0x408b9e..0x408ba4: mov ecx, [0x477994]; call sub_408d80; eax passed through
         return G.data_477994.getTicksPerSecond();
@@ -164,10 +173,11 @@ export function sub_408b92() {
 
 // Port of sub_408bb2 — PseudoC-result/sub_408bb2.c; ghidra fcn.00408bb2.c; disasm 0x408bb2
 // Countdown 0x4a0e4c: decrement; when it drops below 1, reload it with GetTickCount() % 100 and return 1.
-export function sub_408bb2() {
+/** Decrements the global countdown; on expiry reloads it from tick count % 100 and returns 1. */
+export function tickRandomCountdown() {
     G.data_4a0e4c = (G.data_4a0e4c - 1) | 0; // 0x408bb5: dec dword [0x4a0e4c]
     if (G.data_4a0e4c < 0x1) {               // 0x408bbb..0x408bc2: cmp dword [0x4a0e4c], 1; jge 0x408bde (signed)
-        const eax = sub_408b87() | 0;        // 0x408bc4: call sub_408b87
+        const eax = readTickCount() | 0;        // 0x408bc4: call sub_408b87
         // 0x408bc9..0x408bd1: mov ecx, 0x64; cdq; idiv ecx; mov [0x4a0e4c], edx (signed remainder)
         G.data_4a0e4c = (eax % 0x64) | 0;
         return 0x1;                          // 0x408bd7: mov eax, 1
@@ -177,33 +187,37 @@ export function sub_408bb2() {
 
 // Port of sub_408be2 — PseudoC-result/sub_408be2.c; ghidra fcn.00408be2.c; disasm 0x408be2
 // cdecl; s1 is read as a signed word.
-export function sub_408be2(s0, s1) {
-    const eax = lo16s(s1);                   // 0x408be5: movsx eax, word [ebp+0xc]
+/** Sets the CD audio music mode (restart read as int16). */
+export function setCdMusicMode(mode, restart) {
+    const eax = lo16s(restart);                   // 0x408be5: movsx eax, word [ebp+0xc]
     // 0x408be9: push eax; 0x408bea: push [ebp+0x8]; 0x408bed..0x408bf2: mov ecx, 0x4a0e54 (CCDAudio); call sub_460a10
-    return G.data_4a0e54.setMusicMode(s0, eax); // eax passed through
+    return G.data_4a0e54.setMusicMode(mode, eax); // eax passed through
 }
 
 // Port of sub_408c00 — PseudoC-result/sub_408c00.c; ghidra fcn.00408c00.c; disasm 0x408c00
-export function sub_408c00() {
+/** Returns the CD audio music mode. */
+export function getCdMusicMode() {
     // 0x408c03..0x408c08: mov ecx, 0x4a0e54 (CCDAudio); call sub_408db0; eax passed through
     return G.data_4a0e54.getMusicMode();
 }
 
 // Port of sub_408c10 — PseudoC-result/sub_408c10.c; ghidra fcn.00408c10.c; disasm 0x408c10
-export function sub_408c10(s0) {
+/** Sets the game screen's banner text, if the app and game screen exist. */
+export function showBannerText(text) {
     if (G.data_477994 !== 0) {               // 0x408c13..0x408c1a: cmp dword [0x477994], 0; je 0x408c40
         // 0x408c1c..0x408c29: mov ecx, [0x477994]; call sub_408dd0; test eax, eax; je 0x408c40
         if (G.data_477994.getGameScreen() !== 0) {
             // 0x408c2b: push [ebp+0x8]
             const eax = G.data_477994.getGameScreen(); // 0x408c2e..0x408c34: mov ecx, [0x477994]; call sub_408dd0
-            eax.setBannerText(s0);                   // 0x408c39..0x408c3b: mov ecx, eax; call sub_408df0 (ret 4)
+            eax.setBannerText(text);                   // 0x408c39..0x408c3b: mov ecx, eax; call sub_408df0 (ret 4)
         }
     }
     return; // eax not set: original returns caller's stale eax (0x408c40; _abi.json returns "none")
 }
 
 // Port of sub_408c42 — PseudoC-result/sub_408c42.c; ghidra fcn.00408c42.c; disasm 0x408c42
-export function sub_408c42() {
+/** Hides the game screen's banner, if the app and game screen exist. */
+export function hideBannerText() {
     if (G.data_477994 !== 0) {               // 0x408c45..0x408c4c: cmp dword [0x477994], 0; je 0x408c6f
         // 0x408c4e..0x408c5b: mov ecx, [0x477994]; call sub_408dd0; test eax, eax; je 0x408c6f
         if (G.data_477994.getGameScreen() !== 0) {
@@ -215,25 +229,27 @@ export function sub_408c42() {
 }
 
 // Port of sub_408c71 — PseudoC-result/sub_408c71.c; ghidra fcn.00408c71.c; disasm 0x408c71
-export function sub_408c71(s0) {
+/** Returns the +0x60 status of the network player slot with this id, or -1. */
+export function getNetPlayerStatus(playerId) {
     if (G.data_477994 !== 0) {               // 0x408c74..0x408c7b: cmp dword [0x477994], 0; je 0x408c98
         // 0x408c7d: push [ebp+0x8]; 0x408c80..0x408c86: mov ecx, [0x477994]; call sub_41ad91
-        const eax = G.data_477994.findPlayerById(s0);
+        const eax = G.data_477994.findPlayerById(playerId);
         if (eax !== 0) {                     // 0x408c8b..0x408c8d: test eax, eax; je 0x408c98
-            return sub_408e40(eax);          // 0x408c8f..0x408c91: mov ecx, eax; call sub_408e40; eax passed through
+            return getPlayerSlotStatus(eax);          // 0x408c8f..0x408c91: mov ecx, eax; call sub_408e40; eax passed through
         }
     }
     return -1;                               // 0x408c98: mov eax, 0xffffffff
 }
 
 // Port of sub_408ca0 — PseudoC-result/sub_408ca0.c; ghidra fcn.00408ca0.c; disasm 0x408ca0
-export function sub_408ca0(s0) {
+/** Returns 1 if the network player slot with this id has a negative +0x60 status. */
+export function isNetPlayerStatusNegative(playerId) {
     if (G.data_477994 !== 0) {               // 0x408ca3..0x408caa: cmp dword [0x477994], 0; je 0x408cd0
         // 0x408cac: push [ebp+0x8]; 0x408caf..0x408cb5: mov ecx, [0x477994]; call sub_41ad91
-        const eax = G.data_477994.findPlayerById(s0);
+        const eax = G.data_477994.findPlayerById(playerId);
         if (eax !== 0) {                     // 0x408cba..0x408cbc: test eax, eax; je 0x408cd0
             // 0x408cbe..0x408cc7: mov ecx, eax; call sub_408e60; test eax, eax; je 0x408cd0
-            if (sub_408e60(eax) !== 0) {
+            if (isPlayerSlotStatusNegative(eax) !== 0) {
                 return 0x1;                  // 0x408cc9: mov eax, 1
             }
         }
@@ -242,7 +258,8 @@ export function sub_408ca0(s0) {
 }
 
 // Port of sub_408cd4 — PseudoC-result/sub_408cd4.c; ghidra fcn.00408cd4.c; disasm 0x408cd4
-export function sub_408cd4() {
+/** Returns the app comm object's vtable +0x40 result, or 0 without app/comm. */
+export function queryCommStatus() {
     let ebx = 0;                             // 0x408cd9: xor ebx, ebx
     if (G.data_477994 !== ebx) {             // 0x408cdb..0x408ce1: cmp dword [0x477994], ebx; je 0x408d08
         // 0x408ce3..0x408cf0: mov ecx, [0x477994]; call sub_408e80; test eax, eax; je 0x408d08
@@ -256,7 +273,8 @@ export function sub_408cd4() {
 }
 
 // Port of sub_408d10 — PseudoC-result/sub_408d10.c; ghidra fcn.00408d10.c; disasm 0x408d10
-export function sub_408d10() {
+/** Returns the app comm object's vtable +0x44 result, or 0 without app/comm. */
+export function queryCommError() {
     let ebx = 0;                             // 0x408d15: xor ebx, ebx
     if (G.data_477994 !== ebx) {             // 0x408d17..0x408d1d: cmp dword [0x477994], ebx; je 0x408d44
         // 0x408d1f..0x408d2c: mov ecx, [0x477994]; call sub_408e80; test eax, eax; je 0x408d44
@@ -271,10 +289,11 @@ export function sub_408d10() {
 
 // Port of sub_408d50 — PseudoC-result/sub_408d50.c; ghidra fcn.00408d50.c; disasm 0x408d50
 // No direct call site. eax at return is the idiv quotient GetTickCount() / 100 (0x408d6a), returned as such.
-export function sub_408d50() {
+/** Initializes the string table and seeds the global countdown from the tick count. */
+export function initStringTableAndCountdown() {
     // 0x408d53..0x408d5a: push 2; mov ecx, 0x4a0cc0 (CStringTable); call sub_466db0 (ret 4; result unused)
     G.data_4a0cc0.initStringTable(0x2);
-    const eax = sub_408b87() | 0;            // 0x408d5f: call sub_408b87
+    const eax = readTickCount() | 0;            // 0x408d5f: call sub_408b87
     // 0x408d64..0x408d6c: mov ecx, 0x64; cdq; idiv ecx; mov [0x4a0e4c], edx (signed remainder)
     G.data_4a0e4c = (eax % 0x64) | 0;
     return (eax / 0x64) | 0;                 // 0x408d72: ret with eax = quotient of idiv 0x408d6a
@@ -282,15 +301,17 @@ export function sub_408d50() {
 
 // Port of sub_408e40 — PseudoC-result/sub_408e40.c; ghidra fcn.00408e40.c; disasm 0x408e40
 // __thiscall getter on the object returned by sub_41ad91 (sub_408c71 0x408c91).
-export function sub_408e40(ecx) {
-    const var_4 = ecx;                       // 0x408e44: mov [ebp-0x4], ecx
+/** Returns the dword at +0x60 of a network player slot. */
+export function getPlayerSlotStatus(slot) {
+    const var_4 = slot;                       // 0x408e44: mov [ebp-0x4], ecx
     return var_4.field_0x60;                 // 0x408e47..0x408e4a: mov eax,[ebp-0x4]; mov eax, [eax+0x60]
 }
 
 // Port of sub_408e60 — PseudoC-result/sub_408e60.c; ghidra fcn.00408e60.c; disasm 0x408e60
 // __thiscall; returns the sign bit of the dword at +0x60.
-export function sub_408e60(ecx) {
-    const var_4 = ecx;                       // 0x408e64: mov [ebp-0x4], ecx
+/** Returns the sign bit of a network player slot's +0x60 dword. */
+export function isPlayerSlotStatusNegative(slot) {
+    const var_4 = slot;                       // 0x408e64: mov [ebp-0x4], ecx
     // 0x408e67..0x408e6d: mov eax,[ebp-0x4]; mov eax, [eax+0x60]; shr eax, 0x1f
     return var_4.field_0x60 >>> 31;
 }

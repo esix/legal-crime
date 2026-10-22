@@ -8,7 +8,7 @@ import { callAddr } from "../runtime/fnreg.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, ule } from "../runtime/mem.js";
-import { sub_4691c0, sub_46a378 } from "./crt.js";
+import { strcmp, crtOperatorNew } from "./crt.js";
 // </imports>
 
 // CList has no vtable; its member functions are methods of this class. zeroInit(obj, 'CList') gives an object its prototype.
@@ -137,7 +137,7 @@ export class CList {
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: any, item: any): any {
         let ebx: any = item;                     // 0x41f3eb: mov ebx, [ebp+0xc]
-        let edi: any = sub_46a378(0x18);         // 0x41f3ee..0x41f3f8: push 0x18; call operator new; mov edi, eax
+        let edi: any = crtOperatorNew(0x18);         // 0x41f3ee..0x41f3f8: push 0x18; call operator new; mov edi, eax
         zeroInit(edi, 'CListNode');         // decision X2: new memory is zero-filled
         if (edi !== 0) {                    // 0x41f3fa..0x41f3fc: test edi, edi; je 0x41f412
             const key = ebx.getSortKey();   // 0x41f3fe..0x41f402: mov ecx, ebx; call [vt+4]
@@ -206,7 +206,7 @@ export class CList {
                         // 0x41f574..0x41f579: call sub_4691c0 (strcmp); add esp, 8
                         // UNVERIFIED: the keys (vt[4] results, 0 for every CRefItem vtable here) are passed to strcmp
                         // as char*; strcmp(0, 0) reads address 0 in the original. Ported literally.
-                        if (sub_4691c0(k0, k1) < 0) {       // 0x41f57c..0x41f57e: test eax, eax; jns 0x41f5aa
+                        if (strcmp(k0, k1) < 0) {       // 0x41f57c..0x41f57e: test eax, eax; jns 0x41f5aa
                             let r: any;
                             do {
                                 ebx = ebx.getNext();      // 0x41f580..0x41f587: mov ecx, ebx; call sub_41f850; mov ebx, eax
@@ -216,7 +216,7 @@ export class CList {
                                 const c = this.field_0x8;
                                 const k3 = c.getSortKey();        // 0x41f58d..0x41f592: mov ecx, [esi+8]; call [vt+4]; 0x41f595: push eax
                                 const k2 = ebx.getSortKey();    // 0x41f596..0x41f59a: mov ecx, ebx; call [vt+4]; 0x41f59d: push eax
-                                r = sub_4691c0(k2, k3);             // 0x41f59e..0x41f5a3: call sub_4691c0; add esp, 8
+                                r = strcmp(k2, k3);             // 0x41f59e..0x41f5a3: call sub_4691c0; add esp, 8
                             } while (r < 0);                        // 0x41f5a6..0x41f5a8: test eax, eax; js 0x41f580
                         }
                     }

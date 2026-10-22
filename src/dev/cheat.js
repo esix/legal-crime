@@ -24,9 +24,9 @@
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
 import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
-import { sub_46a378 } from '../port/crt.js';
-import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
-import { sub_468006 } from '../port/free_4670a5.js';
+import { crtOperatorNew } from '../port/crt.js';
+import { postGameMessage, playGameSound } from '../port/free_407e51.js';
+import { readEpisodeSection } from '../port/free_4670a5.js';
 import { G } from '../runtime/globals.js';
 import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
 import { zeroInit } from '../runtime/layouts.js';
@@ -159,11 +159,11 @@ function addTroop(type, count = 1) {
     for (let i = 0; i < count; i++) {
         let unit;
         if (t !== 5) {                                       // 0x4275c8: cmp type, 5
-            unit = zeroInit(sub_46a378(0xfc), 'CCharacter'); // 0x4275d0: operator new(0xfc); decision X2
+            unit = zeroInit(crtOperatorNew(0xfc), 'CCharacter'); // 0x4275d0: operator new(0xfc); decision X2
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
             unit = unit.initCharacter(world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
         } else {
-            unit = zeroInit(sub_46a378(0x10c), 'CCadillac'); // 0x427614: operator new(0x10c); decision X2
+            unit = zeroInit(crtOperatorNew(0x10c), 'CCadillac'); // 0x427614: operator new(0x10c); decision X2
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
             unit = unit.initCadillac(world, host, local);     // 0x42763e..0x427647: CCadillac ctor
         }
@@ -171,7 +171,7 @@ function addTroop(type, count = 1) {
     }
     // 0x42765c..0x427844: recruit voice for the local player (played once per call here).
     const target = t > 9 ? 0x42767d : ro_u32(0x4837c0 + 4 * t);
-    sub_408a92(RECRUIT_SOUND[target], 0);
+    playGameSound(RECRUIT_SOUND[target], 0);
     log('added ' + count + ' x ' + unitTypeName(t) + ' (type ' + t + ') next to the ' + anchor.what);
     return true;
 }
@@ -207,8 +207,8 @@ function win() {
         // result check sub_43c1b2 (0x43c201..0x43c2a0).
         const buf = new Uint8Array(0x1000);                                  // [ebp-0x2008] char[0x1000]
         const fileName = ro_u32((0x48d1f4 + i16(world.field_0x50a) * 4) | 0);   // 0x43c22a..0x43c231
-        sub_468006(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
-        sub_408a70(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);   // 0x43c242..0x43c251
+        readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
+        postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);   // 0x43c242..0x43c251
         world.field_0x16e = 0;                                              // 0x43c296
         world.field_0x17a = 0;                                              // 0x43c2a0
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');

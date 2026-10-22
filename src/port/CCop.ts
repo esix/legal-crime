@@ -16,8 +16,8 @@ import { G } from "../runtime/globals.js";
 import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
-import { sub_408a92 } from "./free_407e51.js";
-import { sub_437760 } from "./free_433b20.js";
+import { playGameSound } from "./free_407e51.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x480858
@@ -34,7 +34,7 @@ export class CCop extends CMobileObject {
     /** Plays police sound 0x1a and triggers the building's raid handler (vt1b0). */
     raidBuilding(building: any): any {
       // 0x423b07..0x423b0b: push 0; push 0x1a; call sub_408a92 (cdecl; cleaned by `add esp, 8` at 0x423b1b)
-      sub_408a92(0x1a, 0);
+      playGameSound(0x1a, 0);
       // 0x423b10..0x423b15: ecx = [ebp+8]; call [vt+0x1b0]. The two sub_408a92 slots are still on the stack;
       // the known slot +0x1b0 targets (CCharacter/CCadillac sub_42a438, CBusinessBuilding sub_422d82) take no
       // stack params (_abi.json), so they are not passed.
@@ -46,7 +46,7 @@ export class CCop extends CMobileObject {
     /** Plays police sound 0x1b and calls the target's arrest slot (vt1a0). */
     arrestTarget(target: any): any {
       // 0x423b25..0x423b29: push 0; push 0x1b; call sub_408a92 (cdecl; cleaned by `add esp, 8` at 0x423b39)
-      sub_408a92(0x1b, 0);
+      playGameSound(0x1b, 0);
       // 0x423b2e..0x423b33: ecx = [ebp+8]; call [vt+0x1a0]. The two sub_408a92 slots are still on the stack
       // (§7a stack-sharing): the top slot is the 0x1b pushed @0x423b27, passed explicitly below.
       // UNVERIFIED: the leftover count depends on the runtime class of arg2. The only caller (sub_423b40
@@ -201,7 +201,7 @@ export class CCop extends CMobileObject {
                   this.field_0x40.issueCopOrders(this, 5, edi);
                   this.field_0x44 = 2;        // 0x423d9e..0x423da1: mov dword [eax+0x44], 2
                   // 0x423da8..0x423dac: push 0; push 0x1b; call sub_408a92; add esp, 8
-                  sub_408a92(0x1b, 0);
+                  playGameSound(0x1b, 0);
                   // 0x423dba: ret. UNVERIFIED: eax is whatever sub_408a92 leaves (this, from 0x423d9e, when
                   // G.data_477994 == 0; otherwise sub_41d670's result); sub_408a92 is "returns: none" in _abi.json.
                   return;                       // eax not set: original returns caller's stale eax
@@ -225,7 +225,7 @@ export class CCop extends CMobileObject {
       let ebx: any = 0;                              // 0x423e2c: xor ebx, ebx
       do {
         // 0x423e2e..0x423e31: push ebx; ecx = esi (not read by sub_437760, _abi.json); call sub_437760 (ret 4)
-        sub_437760(ebx);
+        clearGameHudButton(ebx);
         ebx = (ebx + 1) | 0;                    // 0x423e36: inc ebx
       } while ((ebx >>> 0) < 9);                // 0x423e37..0x423e3a: cmp ebx, 9; jb 0x423e2e (unsigned)
       // 0x423e3c..0x423e43: push -1; push 0x1e8; push 0x113 (arguments of sub_437780 below)
@@ -240,7 +240,7 @@ export class CCop extends CMobileObject {
     // returns none.
     onDestroyed(killer: any): any {
       // 0x423e64..0x423e68: push 0; push 2; call sub_408a92; 0x423e6d: add esp, 8
-      sub_408a92(2, 0);
+      playGameSound(2, 0);
       return;                                   // eax not set: original returns caller's stale eax
     }
 

@@ -10,7 +10,7 @@ import { ro_f32 } from "../runtime/image.js";
 import { localRef, ref, setLo16 } from "../runtime/mem.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CFactoryObject, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483830
@@ -49,18 +49,18 @@ export class CCommand extends CFactoryObject {
     freeArgLists(): any {
       let eax: any = this.field_0x14;              // 0x426b17: eax = [ebx+0x14]
       if (eax) {                              // 0x426b1a..0x426b1c: test eax, eax; je 0x426b27
-        eax = sub_46af0c(eax);                // 0x426b1e..0x426b24: push eax; call sub_46af0c (operator delete); add esp, 4
+        eax = crtOperatorDelete(eax);                // 0x426b1e..0x426b24: push eax; call sub_46af0c (operator delete); add esp, 4
       }
       eax = this.field_0x18;                  // 0x426b27: eax = [ebx+0x18]
       if (eax) {                              // 0x426b2a..0x426b2c: test eax, eax; je 0x426b37
-        eax = sub_46af0c(eax);                // 0x426b2e..0x426b34
+        eax = crtOperatorDelete(eax);                // 0x426b2e..0x426b34
       }
       eax = this.field_0x1c;                  // 0x426b37: eax = [ebx+0x1c]
       if (eax) {                              // 0x426b3a..0x426b3c: test eax, eax; je 0x426b47
         // 0x426b3e..0x426b44. UNVERIFIED: the original eax here is operator delete's leftover (p - 4,
         // crt.js sub_46af0c note); the shim returns undefined. No caller of this path reads it
         // (sub_426af5's callers overwrite eax with `mov eax, ebx`).
-        eax = sub_46af0c(eax);
+        eax = crtOperatorDelete(eax);
       }
       return eax;                             // 0x426b47..0x426b49
     }
@@ -340,7 +340,7 @@ export class CCommand extends CFactoryObject {
       if (this) {                             // 0x429786..0x429788: test ebx, ebx; je 0x4297a0
         this.destructCommand();                     // 0x42978a..0x42978c: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429791..0x429795: test byte [ebp+8], 1; je 0x4297a0
-          sub_46af0c(this);                   // 0x429797..0x42979d: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x429797..0x42979d: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4297a0: mov eax, ebx

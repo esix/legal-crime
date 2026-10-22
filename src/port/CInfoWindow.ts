@@ -10,12 +10,12 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, lo16u, localRef, uge, ugt, ult } from "../runtime/mem.js";
-import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
-import { sub_407830, sub_407ce7 } from "./free_402000.js";
-import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_447a00 } from "./free_447a00.js";
-import { sub_468006 } from "./free_4670a5.js";
+import { strcpy, crtOperatorDelete, crtChkstk } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
+import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { copyLine } from "./free_447a00.js";
+import { readEpisodeSection } from "./free_4670a5.js";
 // </imports>
 
 // CInfoWindow has no vtable; its member functions are methods of this class. zeroInit(obj, 'CInfoWindow') gives an object its prototype.
@@ -32,7 +32,7 @@ export class CInfoWindow {
       this.field_0x6bc = 0;                                // 0x447a55: mov dword [edi+0x6bc], 0x0
       // 0x447a5f..0x447a66: push [ebp+0x8]; lea ecx, [edi+0x8]; push ecx; call sub_469210 (strcpy); add esp, 8 @0x447a77
       // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
-      sub_469210(this.field_0x8, title);
+      strcpy(this.field_0x8, title);
       // 0x447a6b..0x447a82: ebx = edi+0x108; esi = edi+0x432;
       //   do { byte [ebx] = 0; ebx += 0x51; } while (esi > ebx)  (unsigned ja) → lines 0..9, byte 0 of each
       let ebx: any = 0;                                        // line index k: ebx = edi + 0x108 + k*0x51
@@ -53,13 +53,13 @@ export class CInfoWindow {
     // set to NULL.
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
     initTipWindow(title: any, buttonMode: any, tipIndex: any): any {
-      sub_46ca33();                                       // 0x447a9a..0x447a9f: mov eax, 0x1018; call sub_46ca33 (__chkstk)
+      crtChkstk();                                       // 0x447a9a..0x447a9f: mov eax, 0x1018; call sub_46ca33 (__chkstk)
       this.field_0x0 = 0;                                  // 0x447ab3: mov dword [eax], 0x0
       this.field_0x4 = buttonMode | 0;                             // 0x447ab9..0x447abc: mov ecx, [ebp+0xc]; mov [eax+0x4], ecx
       this.field_0x6bc = 0;                                // 0x447abf..0x447ac1: xor ecx, ecx; mov [eax+0x6bc], ecx
       // 0x447ac7..0x447ace: push [ebp+0x8]; add eax, 0x8; push eax; call sub_469210 (strcpy); add esp, 8 @0x447ae2
       // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
-      sub_469210(this.field_0x8, title);
+      strcpy(this.field_0x8, title);
       this.field_0x6c0 = tipIndex | 0;                      // 0x447ad3..0x447adc: mov eax, [ebp+0x10]; mov [ecx+0x6c0], eax
       if (G.data_48dd4c === 0) {                          // 0x447ae5..0x447aed: cmp word [0x48dd4c], 0x0; jne 0x447be5
         // [ebp-0x1014]: char[0x1000] stack buffer (only byte 0 is written before sub_468006 fills it).
@@ -82,13 +82,13 @@ export class CInfoWindow {
           var_1014[0] = 0;                                // 0x447b2c: mov byte [ebp-0x1014], cl (cl = 0)
           // 0x447b32..0x447b48: push 0x1000; push &var_1014; push dword [[ebp-0xc]]; push 0x48dd4e ("TIPTEXT");
           //                     call sub_468006; add esp, 0x10 @0x447b5b
-          sub_468006(0x48dd4e, ro_u32(var_c), var_1014, 0x1000);
+          readEpisodeSection(0x48dd4e, ro_u32(var_c), var_1014, 0x1000);
           ebx = 0;                                        // 0x447b4d: xor ebx, ebx
           let edi: any = var_10;                               // 0x447b4f: mov edi, [ebp-0x10] (row pointer)
           const var_8 = var_10 + 0x48;                    // 0x447b52..0x447b58: ecx = [ebp-0x10] + 0x48; mov [ebp-0x8], ecx
           do {
             // 0x447b5e..0x447b6b: ecx = ebx + &var_1014; push ecx; push dword [edi]; call sub_447a00; add esp, 8 @0x447b72
-            const eax_2 = sub_447a00(G.data_4e341c[edi / 0x48 | 0][(edi % 0x48) >> 2], cadd(var_1014, ebx));
+            const eax_2 = copyLine(G.data_4e341c[edi / 0x48 | 0][(edi % 0x48) >> 2], cadd(var_1014, ebx));
             ebx = (ebx + eax_2) | 0;                      // 0x447b70: add ebx, eax
             if (cbyte(var_1014, ebx) === 0xa) {           // 0x447b75..0x447b7d: cmp byte [ebp+ebx-0x1014], 0xa; jne 0x447b80
               ebx = (ebx + 1) | 0;                        // 0x447b7f: inc ebx
@@ -102,7 +102,7 @@ export class CInfoWindow {
             if (cbyte(ecx_1, 0) === 0) {                  // 0x447b96..0x447b99: cmp byte [ecx], 0x0; jne 0x447bb6
               // 0x447b9b..0x447ba2: ecx = ebx + [ebp-0x10]; push dword [ecx]; mov [ebp-0x4], ecx
               const var_4 = ebx + var_10;
-              sub_46af0c(G.data_4e341c[var_4 / 0x48 | 0][(var_4 % 0x48) >> 2]);   // 0x447ba5: call sub_46af0c (operator delete)
+              crtOperatorDelete(G.data_4e341c[var_4 / 0x48 | 0][(var_4 % 0x48) >> 2]);   // 0x447ba5: call sub_46af0c (operator delete)
               G.data_4e341c[var_4 / 0x48 | 0][(var_4 % 0x48) >> 2] = 0;           // 0x447baa..0x447bad: mov dword [ecx], 0x0
               // 0x447bb3: add esp, 0x4
             }
@@ -151,17 +151,17 @@ export class CInfoWindow {
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10 @0x447c61
       // The caller pushes 4 slots (_abi.json sub_407830 params s0..s3, §7a).
       const eax_1 = G.data_477994.getDirectDraw();
-      const eax = sub_407830(eax_1, 0x48dd56, 0, 0);
+      const eax = ddLoadBitmap(eax_1, 0x48dd56, 0, 0);
       this.field_0x0 = eax;                              // 0x447c64..0x447c67: mov ecx, [ebp-0xc]; mov [ecx], eax
       if (eax === 0) {                                    // 0x447c69..0x447c6b: test eax, eax; jne 0x447c8a
         // 0x447c6d..0x447c74: push 0; push 0x48dd67 ("Couldn't load bitmap Pics\InfoWin.bmp", _globals.md); call sub_437280
-        sub_437280(0x48dd67, 0);
+        appendErrorLog(0x48dd67, 0);
         var_8.destructDib();                                // 0x447c79..0x447c7c: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
         // 0x447c81: add esp, 0x8
         return 0;                                         // 0x447c84: xor eax, eax
       }
       // 0x447c8a..0x447c91: push -1; mov eax, [ebp-0xc]; push dword [eax]; call sub_407ce7
-      sub_407ce7(this.field_0x0, -1);
+      ddSetColorKey(this.field_0x0, -1);
       var_8.destructDib();                                  // 0x447c96..0x447c99: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x447c9e: add esp, 0x8
       return 1;                                           // 0x447ca1: mov eax, 0x1
@@ -196,7 +196,7 @@ export class CInfoWindow {
         if (ebx === 0) break;                             // 0x447d08..0x447d0a: test ebx, ebx; je 0x447d27
         // 0x447d0c..0x447d12: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x447ffa
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = sub_419290();                             // 0x447d18..0x447d1d: call sub_419290; mov ebx, eax
+          ebx = restoreAppSurfaces();                             // 0x447d18..0x447d1d: call sub_419290; mov ebx, eax
           if (ebx !== 0) break;                           // 0x447d1f..0x447d21: test ebx, ebx; je 0x447ffa (else fall to 0x447d27)
         }
         // 0x447ffa..0x448006: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x447cee; jmp 0x447d27
@@ -257,13 +257,13 @@ export class CInfoWindow {
       }
       // 0x447e6c..0x447e8c: push 2; push 2; push 0x122; push 0x98; push 0xcd; push esi+0x8; push [ebp-0x14];
       //                     ecx = [0x477994]; call sub_41a648 (title)
-      sub_41a648(var_14.get(), this.field_0x8, 0xcd, 0x98, 0x122, 2, 2);
+      drawShadowedTextAligned(var_14.get(), this.field_0x8, 0xcd, 0x98, 0x122, 2, 2);
       if (this.field_0x4 === 1) {                          // 0x447e91..0x447e95: cmp dword [esi+0x4], 0x1; jne 0x447ec4
         // 0x447ea7..0x447eb0: push 0; push 7; mov ecx, 0x4a0cc0; call sub_467000
         const eax_1 = G.data_4a0cc0.getString(7, 0);
         // 0x447e97..0x447ebf: push 2; push 2; push 0x28; push 0x1a2; push 0x17c; push eax; push [ebp-0x14];
         //                     ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_14.get(), eax_1, 0x17c, 0x1a2, 0x28, 2, 2);
+        drawShadowedTextAligned(var_14.get(), eax_1, 0x17c, 0x1a2, 0x28, 2, 2);
       }
       // 0x447ec4..0x447ecc: mov ecx, 0x2; cmp dword [esi+0x4], ecx; jne 0x447f27
       if (this.field_0x4 === 2) {
@@ -271,12 +271,12 @@ export class CInfoWindow {
         const eax_2 = G.data_4a0cc0.getString(7, 1);
         // 0x447ece..0x447ef5: push ecx(2); push 1; push 0x28; push 0x1a6; push 0x118; push eax; push [ebp-0x14];
         //                     ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_14.get(), eax_2, 0x118, 0x1a6, 0x28, 1, 2);
+        drawShadowedTextAligned(var_14.get(), eax_2, 0x118, 0x1a6, 0x28, 1, 2);
         // 0x447f0a..0x447f13: push 2; push 7; mov ecx, 0x4a0cc0; call sub_467000
         const eax_3 = G.data_4a0cc0.getString(7, 2);
         // 0x447efa..0x447f22: push 2; push 1; push 0x46; push 0x1a6; push 0x1d1; push eax; push [ebp-0x14];
         //                     ecx = [0x477994]; call sub_41a648
-        sub_41a648(var_14.get(), eax_3, 0x1d1, 0x1a6, 0x46, 1, 2);
+        drawShadowedTextAligned(var_14.get(), eax_3, 0x1d1, 0x1a6, 0x46, 1, 2);
       }
       if (this.field_0x6c0 === -1) {                       // 0x447f27..0x447f2e: cmp dword [esi+0x6c0], -0x1; jne 0x447f82
         // 0x447f30..0x447f36: [ebp-0x10] = esi + 0x108 (line k at ebx = k*0x51)
@@ -286,7 +286,7 @@ export class CInfoWindow {
           if (this.field_0x108[ebx_1][0] !== 0) {          // 0x447f42..0x447f4a: cmp byte [ebx+esi+0x108], 0x0; je 0x447f71
             // 0x447f4c..0x447f6c: push 0; push 3; push 0x17c; push [ebp-0xc]; push 0xd2; push ebx+[ebp-0x10];
             //                     push [ebp-0x14]; ecx = [0x477994]; call sub_41a648
-            sub_41a648(var_14.get(), this.field_0x108[ebx_1], 0xd2, var_c, 0x17c, 3, 0);
+            drawShadowedTextAligned(var_14.get(), this.field_0x108[ebx_1], 0xd2, var_c, 0x17c, 3, 0);
           }
           ebx_1 = ebx_1 + 1;                              // 0x447f71: add ebx, 0x51
           var_c = (var_c + 0xf) | 0;                      // 0x447f74: add dword [ebp-0xc], 0xf
@@ -307,7 +307,7 @@ export class CInfoWindow {
             if (cbyte(edx, 0) !== 0) {                    // 0x447fb9..0x447fbc: cmp byte [edx], 0x0; je 0x447fde
               // 0x447fbe..0x447fd9: push 0; push 3; push 0x17c; push [ebp-0x4]; push 0xd2; push ecx; push [ebp-0x14];
               //                     ecx = [0x477994]; call sub_41a648
-              sub_41a648(var_14.get(), ecx_7, 0xd2, var_4, 0x17c, 3, 0);
+              drawShadowedTextAligned(var_14.get(), ecx_7, 0xd2, var_4, 0x17c, 3, 0);
             }
           }
           ebx_2 = (ebx_2 + 4) | 0;                        // 0x447fde: add ebx, 0x4
@@ -403,7 +403,7 @@ export class CInfoWindow {
         // UNVERIFIED: a negative line index writes before field_0x108 in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
         // UNVERIFIED: original can overflow the 0x51-byte line here (unbounded strcpy; X8)
-        return sub_469210(this.field_0x108[eax], text);    // 0x4481cb: eax = strcpy result (dst)
+        return strcpy(this.field_0x108[eax], text);    // 0x4481cb: eax = strcpy result (dst)
       }
       return eax;                                         // 0x4481cb: eax = s0
     }

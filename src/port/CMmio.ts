@@ -72,8 +72,9 @@ export class CMmio {
 
 // Port of sub_446f30 — PseudoC-result/sub_446f30.c; ghidra fcn.00446f30.c; disasm 0x446f30
 // Ctor, __thiscall (ecx = this), 1 stack slot (ret 4 @0x446f48): s0 = MMIOINFO* (CMmioInfo). Returns this.
-export function sub_446f30(arg1: any, arg2: any) {
-    const var_4 = arg1;                       // 0x446f34: mov [ebp-0x4], ecx
+/** Constructs an MMIO object and opens it from an MMIOINFO; returns it. */
+export function initMmioFromInfo(mmio: any, arg2: any) {
+    const var_4 = mmio;                       // 0x446f34: mov [ebp-0x4], ecx
     var_4.openFromMmioInfo(arg2);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
     return var_4;                             // 0x446f42: mov eax, [ebp-0x4]
 }

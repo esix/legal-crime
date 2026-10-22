@@ -13,8 +13,8 @@ import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { sub_4691c0, sub_46a378 } from "./crt.js";
-import { sub_408a92 } from "./free_407e51.js";
+import { strcmp, crtOperatorNew } from "./crt.js";
+import { playGameSound } from "./free_407e51.js";
 // </imports>
 
 // CAppSub68 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub68') gives an object its prototype.
@@ -88,13 +88,13 @@ export class CAppSub68 {
                 //                     call sub_4691c0 (strcmp); add esp, 8
                 const s1 = item.getHostLocation();
                 const s0 = esi.getHostLocation();
-                let ebx_1: any = sub_4691c0(s0, s1); // 0x43e185: mov ebx, eax
+                let ebx_1: any = strcmp(s0, s1); // 0x43e185: mov ebx, eax
                 if (ebx_1 === 0) {          // 0x43e187..0x43e189: test ebx, ebx; jne 0x43e1a5
                   // 0x43e18b..0x43e1a2: mov ecx, edi; call sub_436e40; push eax; mov ecx, esi; call sub_436e40; push eax;
                   //                     call sub_4691c0; mov ebx, eax; add esp, 8
                   const t1 = item.getHostPlayerName();
                   const t0 = esi.getHostPlayerName();
-                  ebx_1 = sub_4691c0(t0, t1);
+                  ebx_1 = strcmp(t0, t1);
                 }
                 greater = ebx_1 > 0;        // 0x43e1a5..0x43e1a7: test ebx, ebx; jle 0x43e1d9 (signed)
                 break;                      // 0x43e1a9: cmp dword [ebp-8], 0; jne 0x43e2d8 (same test as 0x43e2ce)
@@ -104,7 +104,7 @@ export class CAppSub68 {
                 //                     call sub_4691c0; add esp, 8
                 const s1 = item.getSessionVersionText();
                 const s0 = esi.getSessionVersionText();
-                eax = sub_4691c0(s0, s1);
+                eax = strcmp(s0, s1);
                 greater = eax > 0;          // 0x43e211..0x43e215: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
               }
@@ -113,13 +113,13 @@ export class CAppSub68 {
                 //                     call sub_4691c0; add esp, 8; mov ebx, eax
                 const s1 = item.getHostPlayerName();
                 const s0 = esi.getHostPlayerName();
-                let ebx_1: any = sub_4691c0(s0, s1);
+                let ebx_1: any = strcmp(s0, s1);
                 if (ebx_1 === 0) {          // 0x43e234..0x43e236: test ebx, ebx; jne 0x43e252
                   // 0x43e238..0x43e24f: mov ecx, edi; call sub_436e60; push eax; mov ecx, esi; call sub_436e60; push eax;
                   //                     call sub_4691c0; mov ebx, eax; add esp, 8
                   const t1 = item.getHostLocation();
                   const t0 = esi.getHostLocation();
-                  ebx_1 = sub_4691c0(t0, t1);
+                  ebx_1 = strcmp(t0, t1);
                 }
                 greater = ebx_1 > 0;        // 0x43e252..0x43e25a: test ebx, ebx; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
@@ -129,7 +129,7 @@ export class CAppSub68 {
                 //                     call sub_4691c0; add esp, 8
                 const s1 = item.getSessionDescription();
                 const s0 = esi.getSessionDescription();
-                eax = sub_4691c0(s0, s1);
+                eax = strcmp(s0, s1);
                 greater = eax > 0;          // 0x43e274..0x43e27c: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
               }
@@ -138,7 +138,7 @@ export class CAppSub68 {
                 //                     call sub_4691c0; add esp, 8
                 const s1 = item.getSessionComment();
                 const s0 = esi.getSessionComment();
-                eax = sub_4691c0(s0, s1);
+                eax = strcmp(s0, s1);
                 greater = eax > 0;          // 0x43e296..0x43e29e: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
               }
@@ -147,7 +147,7 @@ export class CAppSub68 {
                 const s1 = G.data_488c10[lo16s(item.getSessionGameOption())];
                 // 0x43e2af..0x43e2b7: mov ecx, esi; call sub_436ee0; cwde; push dword [4*eax + 0x488c10]
                 const s0 = G.data_488c10[lo16s(esi.getSessionGameOption())];
-                eax = sub_4691c0(s0, s1);   // 0x43e2be..0x43e2c3: call sub_4691c0; add esp, 8
+                eax = strcmp(s0, s1);   // 0x43e2be..0x43e2c3: call sub_4691c0; add esp, 8
                 greater = eax > 0;          // 0x43e2c6..0x43e2c8: test eax, eax; jle 0x43e1d9 (signed); fall into 0x43e2ce
                 break;
               }
@@ -252,14 +252,14 @@ export class CAppSub68 {
         if (G.data_477994.isGameScreenActive() === 0) { // 0x43e3c6..0x43e3c8: test eax, eax; jne 0x43e3f7
           // 0x43e3ca..0x43e3d0: mov ecx, [0x477994]; call sub_43e560
           if (G.data_477994.isAppActive() !== 0) { // 0x43e3d5..0x43e3d7: test eax, eax; je 0x43e3e7
-            sub_408a92(0x16, 0x0);          // 0x43e3d9..0x43e3e2: push 0; push 0x16; call sub_408a92; add esp, 8
+            playGameSound(0x16, 0x0);          // 0x43e3d9..0x43e3e2: push 0; push 0x16; call sub_408a92; add esp, 8
           } else {
             Beep(0x3e8, 0xfa);              // 0x43e3e7..0x43e3f1: push 0xfa; push 0x3e8; call [0x401edc] (Beep)
           }
         }
 
         // 0x43e3f7..0x43e404: push 0x11c; call operator new; add esp, 4; mov ebx, eax
-        ebx = zeroInit(sub_46a378(0x11c), 'CRefItem_48d620'); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
+        ebx = zeroInit(crtOperatorNew(0x11c), 'CRefItem_48d620'); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
         eax = ebx;
         if (ebx !== 0) {                    // 0x43e406..0x43e408: test ebx, ebx; je 0x43e414
           ebx = ebx.initRefItem48d620(edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax

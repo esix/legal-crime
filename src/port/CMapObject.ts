@@ -30,10 +30,10 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, ugt } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
-import { CGameObject, setClass, sub_43b187 } from "./classes.ts";
-import { sub_469fd4 } from "./crt.js";
-import { sub_408a92 } from "./free_407e51.js";
-import { sub_437760 } from "./free_433b20.js";
+import { CGameObject, setClass, randomBelow } from "./classes.ts";
+import { pow } from "./crt.js";
+import { playGameSound } from "./free_407e51.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x48b768
@@ -302,7 +302,7 @@ export class CMapObject extends CGameObject {
       // 0x43860c..0x438611: cmp eax, 1; je 0x438613; jmp 0x43861f
       if (eax === 1) {
         // 0x438613..0x43861c: push 0; push 9; call sub_408a92; add esp, 8
-        sub_408a92(9, 0);
+        playGameSound(9, 0);
         // _abi.json sub_408a92 returns "none": eax keeps this function's value (eax = movsx s0 = 1 @0x438608),
         // which is exactly the original when [0x477994] == 0 (sub_408a92 @0x408a9c skips everything).
         // UNVERIFIED: when [0x477994] != 0, sub_408a92 overwrites eax (movsx @0x408a9e, then sub_41d670's eax)
@@ -502,13 +502,13 @@ export class CMapObject extends CGameObject {
       // 0x43881c..0x438826: eax = movsx word [ebp-0x14]; ecx = movsx word [ebp-0x10]; sub eax, ecx (32-bit)
       const dx = (lo16s(var_14) - lo16s(var_10)) | 0;
       // 0x438829..0x438833: fild dword [ebp-0x20]; fstp qword [esp] (int32 -> double, exact); call sub_469fd4
-      const st0_1 = sub_469fd4(dx, 2.0);
+      const st0_1 = pow(dx, 2.0);
       // 0x438838..0x43883d: push 0x40000000; push 0 → y = 2.0
       // 0x43883f..0x438847: eax = movsx word [ebp-0x12]; ecx = movsx word [ebp-0xe]; sub eax, ecx (32-bit)
       const dy = (hi16s(var_14) - hi16s(var_10)) | 0;
       // 0x43884c..0x438852: fild dword; fstp qword [esp]
       // 0x438856: fstp tbyte [ebp-0xc] (first pow result kept as the X87 value); 0x438859: call sub_469fd4
-      const st0_2 = sub_469fd4(dy, 2.0);
+      const st0_2 = pow(dy, 2.0);
       // 0x43885e: fld tbyte [ebp-0xc] → st0 = st0_1, st1 = st0_2
       // 0x438861: faddp st(1), st → st1 + st0 (one x87 rounding, §12a); 0x438863: fsqrt
       const r = sqrt(add(st0_2, st0_1));
@@ -583,7 +583,7 @@ export class CMapObject extends CGameObject {
                     var_28 = var_28.getFirstOccupant();
                   }
                   // 0x438a7e..0x438a85: push 0x64; ecx = [[ebp-4]]; call sub_43b187 (ret 4, consumes the 0x64)
-                  const t_1 = sub_43b187(0x64);
+                  const t_1 = randomBelow(0x64);
                   // 0x438a8a: push eax (saved; popped @0x438a97 — vt[+0x124] takes no stack slot)
                   // 0x438a8b..0x438a8f: ecx = ebx; edx = [ebx]; call [edx+0x124]
                   const r_1 = this.getScatterChance();
@@ -597,11 +597,11 @@ export class CMapObject extends CGameObject {
                     do {
                       // 0x4388b4..0x4388b8: push 3; ecx = [esi]; call sub_43b187
                       // 0x4388bd..0x4388c5: add eax, dword [ebp-0x1c]; add eax, 0xffff; [ebp-0x18] = ax
-                      var_18 = i16(sub_43b187(3) + var_1c + 0xffff);
+                      var_18 = i16(randomBelow(3) + var_1c + 0xffff);
                       // 0x4388c9..0x4388cd: push 3; ecx = [esi]; call sub_43b187
                       // 0x4388d2..0x4388da: add eax, dword [ebp-0x1a] (low 16 bits = hi16 of [ebp-0x1c]);
                       // add eax, 0xffff; [ebp-0x16] = ax
-                      var_16 = i16(sub_43b187(3) + hi16s(var_1c) + 0xffff);
+                      var_16 = i16(randomBelow(3) + hi16s(var_1c) + 0xffff);
                       // 0x4388de..0x4388ea: push dword [ebp-0x18]; ecx = [esi]; call sub_43bfb0; test eax; je 0x43891c
                       if (this.field_0x8.isCellInMapBounds(pack16(var_18, var_16))) {
                         // 0x4388ec..0x4388f3: ecx = ebx; call [edx+0x60]; [ebp-0x14] = eax
@@ -642,7 +642,7 @@ export class CMapObject extends CGameObject {
                   // 0x438973..0x438976: cmp dword [ebp-0x28], ebx; je 0x4389e5
                   if (var_28 !== this) {
                     // 0x438978..0x43897d: push 0x64; ecx = [ebx+8]; call sub_43b187 (ret 4)
-                    const t_2 = sub_43b187(0x64);
+                    const t_2 = randomBelow(0x64);
                     // 0x438982: push eax (saved; popped @0x438992)
                     // 0x438983..0x43898a: push dword [ebp-0xc] (float32 distance); ecx = ebx; call [edx+0x114] (ret 4)
                     const r_2 = this.getHitChance(var_c);
@@ -660,7 +660,7 @@ export class CMapObject extends CGameObject {
                       // 0x4389c4..0x4389c7: ecx = eax; pop eax (b); sub eax, ecx
                       const d = (b - c) | 0;
                       // 0x4389c9..0x4389cf: push eax; ecx = [[ebp-4]]; call sub_43b187 (ret 4, consumes d)
-                      const rr = sub_43b187(d);
+                      const rr = randomBelow(d);
                       // 0x4389d4..0x4389d7: ecx = eax; pop eax (-a); sub eax, ecx
                       const delta = (negA - rr) | 0;
                       // 0x4389d9..0x4389df: push eax; ecx = [ebp-0x28]; edx = [ecx]; call [edx+0xec] (ret 8)
@@ -709,7 +709,7 @@ export class CMapObject extends CGameObject {
       // 0x438b0e: jmp 0x438b35 (loop body first: do-while)
       do {
         // 0x438b35..0x438b3b: movsx ecx, bx; push ecx; mov ecx, esi (unread by callee); call sub_437760 (ret 4)
-        sub_437760(i16(bx));
+        clearGameHudButton(i16(bx));
         bx = (bx + 1) & 0xffff;             // 0x438b40: inc bx
       } while (bx < 6);                     // 0x438b42..0x438b46: cmp bx, 6; jb 0x438b35 (unsigned 16-bit)
       // 0x438b48: jmp 0x438b10

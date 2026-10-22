@@ -10,7 +10,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
-import { sub_408b92 } from "./free_407e51.js";
+import { getAppTicksPerSecond } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x48d928
@@ -23,7 +23,7 @@ export class CCop2 extends CMobileObject {
       this.field_0x38 = (0x1 - this.field_0x38) | 0;
       // 0x445a29..0x445a30: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax (saved)
       let eax: any = Math.imul(this.field_0x34, 0x14);
-      let ecx: any = sub_408b92();                   // 0x445a31..0x445a36: call sub_408b92; mov ecx, eax
+      let ecx: any = getAppTicksPerSecond();                   // 0x445a31..0x445a36: call sub_408b92; mov ecx, eax
       // 0x445a38..0x445a3c: pop eax; cdq; idiv ecx; mov [ebp-0x20], eax (signed quotient)
       // The divisor is never 0: sub_408b92 returns 0xa (0x408bab) or sub_408d80(APP) = 0x3f3 / [APP+0xe89c] when that is
       // > 0, else 0xa (0x408d99..0x408da6). +0xe89c is written only at 0x419465 (0x7e), 0x41998d (0x64) and
@@ -32,7 +32,7 @@ export class CCop2 extends CMobileObject {
       const var_20 = idiv32(eax, ecx, 0x445a3a);
       // 0x445a3f..0x445a48: movsx eax, word [esi+0x34]; lea eax,[eax+4*eax]; add eax, eax; push eax (saved)
       eax = Math.imul(this.field_0x34, 0xa);
-      ecx = sub_408b92();                       // 0x445a49..0x445a4e: call sub_408b92; mov ecx, eax
+      ecx = getAppTicksPerSecond();                       // 0x445a49..0x445a4e: call sub_408b92; mov ecx, eax
       // 0x445a50..0x445a54: pop eax; cdq; idiv ecx; mov [ebp-0x1c], eax (signed quotient)
       // Divisor 3..10, never 0 (same sub_408b92 range as at 0x445a38).
       const var_1c = idiv32(eax, ecx, 0x445a52);
@@ -172,22 +172,22 @@ export class CCop2 extends CMobileObject {
         case 0x445c0d:
           this.field_0x40 = 0x3;                 // 0x445c0d: mov dword [esi+0x40], 3
           // 0x445c14..0x445c19: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (sub_408b92() << 16) >> 16;
+          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c1d: jmp 0x445c62
         case 0x445c1f:
           this.field_0x40 = 0x2;                 // 0x445c1f: mov dword [esi+0x40], 2
           // 0x445c26..0x445c2b: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (sub_408b92() << 16) >> 16;
+          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c2f: jmp 0x445c62
         case 0x445c31:
           this.field_0x40 = 0x1;                 // 0x445c31: mov dword [esi+0x40], 1
           // 0x445c38..0x445c3d: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (sub_408b92() << 16) >> 16;
+          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c41: jmp 0x445c62
         case 0x445c43:
           this.field_0x40 = 0;                   // 0x445c43: mov dword [esi+0x40], 0
           // 0x445c4a..0x445c4f: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (sub_408b92() << 16) >> 16;
+          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c53: jmp 0x445c62
         case 0x445c55:
           this.field_0x40 = 0x1;                 // 0x445c55: mov dword [esi+0x40], 1

@@ -6,7 +6,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { CGameOutput, setClass } from "./classes.ts";
-import { sub_469274, sub_46956c, sub_46a378 } from "./crt.js";
+import { strlen, sprintf, crtOperatorNew } from "./crt.js";
 // </imports>
 
 // vtable 0x476564
@@ -18,9 +18,9 @@ export class CGameOutput_Text extends CGameOutput {
         const eax = (value << 24) >> 24;                     // 0x405407..0x40540b: movsx eax, byte [ebp+8]; cwde (no change)
         // 0x40540c: push eax; 0x40540d: push 0x476538 ("%d "); 0x405412..0x40541f: ecx = [ebx+0x10c] + ebx + 8; push ecx
         // 0x405420: mov [ebp-4], eax (= &this->field_0x10c)
-        sub_46956c(this.field_0x8.subarray(this.field_0x10c), 0x476538, eax); // 0x405423: call sub_46956c (sprintf)
+        sprintf(this.field_0x8.subarray(this.field_0x10c), 0x476538, eax); // 0x405423: call sub_46956c (sprintf)
         // 0x405428..0x405432: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = sub_469274(this.field_0x8.subarray(this.field_0x10c)); // 0x405433: call sub_469274 (strlen)
+        const eax_2 = strlen(this.field_0x8.subarray(this.field_0x10c)); // 0x405433: call sub_469274 (strlen)
         const eax_3 = (eax_2 + this.field_0x10c) | 0;        // 0x405438..0x40543b: mov ecx,[ebp-4]; add eax, [ecx]
         this.field_0x10c = eax_3;                            // 0x40543d: mov [ecx], eax
         // 0x40543f: add esp, 0x10
@@ -34,9 +34,9 @@ export class CGameOutput_Text extends CGameOutput {
         const eax = (value << 16) >> 16;                     // 0x405457: movsx eax, word [ebp+8]
         // 0x40545b: push eax; 0x40545c: push 0x476538 ("%d "); 0x405461..0x40546e: ecx = [ebx+0x10c] + ebx + 8; push ecx
         // 0x40546f: mov [ebp-4], eax (= &this->field_0x10c)
-        sub_46956c(this.field_0x8.subarray(this.field_0x10c), 0x476538, eax); // 0x405472: call sub_46956c (sprintf)
+        sprintf(this.field_0x8.subarray(this.field_0x10c), 0x476538, eax); // 0x405472: call sub_46956c (sprintf)
         // 0x405477..0x405481: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = sub_469274(this.field_0x8.subarray(this.field_0x10c)); // 0x405482: call sub_469274 (strlen)
+        const eax_2 = strlen(this.field_0x8.subarray(this.field_0x10c)); // 0x405482: call sub_469274 (strlen)
         const eax_3 = (eax_2 + this.field_0x10c) | 0;        // 0x405487..0x40548a: mov ecx,[ebp-4]; add eax, [ecx]
         this.field_0x10c = eax_3;                            // 0x40548c: mov [ecx], eax
         // 0x40548e: add esp, 0x10
@@ -49,9 +49,9 @@ export class CGameOutput_Text extends CGameOutput {
     writeInt32(value: any): any {
         // 0x40549f: push dword [ebp+8]; 0x4054a2: push 0x47653c ("%ld "); 0x4054a7..0x4054b4: ecx = [ebx+0x10c] + ebx + 8; push ecx
         // 0x4054b5: mov [ebp-4], eax (= &this->field_0x10c)
-        sub_46956c(this.field_0x8.subarray(this.field_0x10c), 0x47653c, value | 0); // 0x4054b8: call sub_46956c (sprintf)
+        sprintf(this.field_0x8.subarray(this.field_0x10c), 0x47653c, value | 0); // 0x4054b8: call sub_46956c (sprintf)
         // 0x4054bd..0x4054c7: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = sub_469274(this.field_0x8.subarray(this.field_0x10c)); // 0x4054c8: call sub_469274 (strlen)
+        const eax_2 = strlen(this.field_0x8.subarray(this.field_0x10c)); // 0x4054c8: call sub_469274 (strlen)
         const eax_3 = (eax_2 + this.field_0x10c) | 0;        // 0x4054cd..0x4054d0: mov ecx,[ebp-4]; add eax, [ecx]
         this.field_0x10c = eax_3;                            // 0x4054d2: mov [ecx], eax
         // 0x4054d4: add esp, 0x10
@@ -64,16 +64,16 @@ export class CGameOutput_Text extends CGameOutput {
     // Returns the new cursor.
     // UNVERIFIED: representation of s0 (a byte view or an image VA, as the sub_469274/sub_46956c shims accept).
     writeString(text: any): any {
-        const eax = sub_469274(text);                       // 0x4054e7..0x4054ea: push [ebp+8]; call sub_469274 (strlen)
+        const eax = strlen(text);                       // 0x4054e7..0x4054ea: push [ebp+8]; call sub_469274 (strlen)
         // 0x4054ef..0x4054f7: lea ecx,[esi+0x10c]; mov edx,[ecx]; mov byte [edx+esi+8], al
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
         this.field_0x8[this.field_0x10c] = (eax << 24) >> 24;
         this.field_0x10c = (this.field_0x10c + 1) | 0;        // 0x4054fb: inc dword [ecx]
         // 0x4054fd: mov eax,[ecx]; 0x4054ff: push [ebp+8]; 0x405502: push 0x476546 ("%s");
         // 0x405507..0x40550c: eax = cursor + esi + 8; push eax; 0x40550d: mov [ebp-4], ecx (= &this->field_0x10c)
-        sub_46956c(this.field_0x8.subarray(this.field_0x10c), 0x476546, text); // 0x405510: call sub_46956c (sprintf)
+        sprintf(this.field_0x8.subarray(this.field_0x10c), 0x476546, text); // 0x405510: call sub_46956c (sprintf)
         // 0x405515..0x40551f: eax = [ebp-4]; ecx = [eax] + esi + 8; push ecx
-        const eax_2 = sub_469274(this.field_0x8.subarray(this.field_0x10c)); // 0x405520: call sub_469274 (strlen)
+        const eax_2 = strlen(this.field_0x8.subarray(this.field_0x10c)); // 0x405520: call sub_469274 (strlen)
         const eax_3 = (eax_2 + this.field_0x10c) | 0;        // 0x405525..0x405528: mov ecx,[ebp-4]; add eax, [ecx]
         this.field_0x10c = eax_3;                            // 0x40552a: mov [ecx], eax
         // 0x40552c: add esp, 0x14
@@ -87,18 +87,18 @@ export class CGameOutput_Text extends CGameOutput {
     // Returns eax: 0 if the packet is 0; else the send result; else (send returned 0) the deleting dtor's eax.
     endWrite(): any {
         const var_8 = this.field_0x8.subarray(1);            // 0x405541..0x405545: lea ecx,[esi+0x9]; push ecx; mov [ebp-8], ecx
-        const edi = sub_469274(var_8);                      // 0x405548..0x40554d: call sub_469274 (strlen); mov edi, eax
+        const edi = strlen(var_8);                      // 0x405548..0x40554d: call sub_469274 (strlen); mov edi, eax
         const var_c = this.field_0x4;                        // 0x40554f..0x405552: mov ecx,[esi+0x4]; mov [ebp-0xc], ecx
         // 0x405555..0x40555d: edx = esi + edi; mov byte [edx+0x9], 0xa; mov byte [edx+0xa], 0
         // UNVERIFIED: no bounds check in the original (edi + 2 may exceed the 0x104-byte buffer).
         this.field_0x8[edi + 1] = 0xa;
         this.field_0x8[edi + 2] = 0;
         // 0x405561..0x405564: mov edx,[ebp-8]; push edx
-        const eax_2 = sub_469274(var_8);                    // 0x405565: call sub_469274 (strlen)
+        const eax_2 = strlen(var_8);                    // 0x405565: call sub_469274 (strlen)
         // 0x40556a..0x40556d: lea ecx,[esi+0x8]; mov byte [ecx], al
         this.field_0x8[0] = (eax_2 << 24) >> 24;
         const var_4 = this.field_0x8;                        // 0x405574: mov [ebp-4], ecx (= this+8)
-        let eax: any = sub_46a378(0x10c);                        // 0x40556f..0x405577: push 0x10c; call sub_46a378 (operator new)
+        let eax: any = crtOperatorNew(0x10c);                        // 0x40556f..0x405577: push 0x10c; call sub_46a378 (operator new)
         // 0x40557c: add esp, 0x4
         let ebx: any = eax;                                      // 0x40557f: mov ebx, eax
         if (ebx !== 0) {                                    // 0x405581..0x405583: test ebx,ebx; je 0x40558e

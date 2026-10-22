@@ -13,7 +13,7 @@
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { sub_408b87 } from "./free_407e51.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 function ctorZeroGroup16(obj: any, off: any) {
@@ -155,7 +155,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x406a4f).
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
     repeatStepUp(): any {
-      const eax = sub_408b87();               // 0x406a4f: call 0x408b87 (GetTickCount)
+      const eax = readTickCount();               // 0x406a4f: call 0x408b87 (GetTickCount)
       const esi = eax;                        // 0x406a54: mov esi, eax
       let ecx: any = this.field_0x94;               // 0x406a56: mov ecx, [ebx+0x94]
       ecx = (ecx + 0xfa) | 0;                 // 0x406a5c: add ecx, 0xfa
@@ -482,7 +482,7 @@ export class CTextWidget2 extends CTextWidgetBase {
         return 0;                             // 0x406fc4: xor eax, eax; ret 8
       }
       // 0x406fcf
-      this.field_0x94 = sub_408b87() >>> 0;    // 0x406fcf..0x406fd4: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
+      this.field_0x94 = readTickCount() >>> 0;    // 0x406fcf..0x406fd4: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
       ecx = (this.field_0x40.field_0x8 - this.field_0x40.field_0x0) | 0;    // 0x406fda..0x406fdd: mov ecx,[esi+0x48]; sub ecx,[esi+0x40]
       let ebx: any = (this.field_0x40.field_0xc - this.field_0x40.field_0x4) | 0; // 0x406fe0..0x406fe3: mov ebx,[esi+0x4c]; sub ebx,[esi+0x44]
       let edx: any = this.field_0x30;               // 0x406fe6: mov edx, [esi+0x30]
@@ -680,7 +680,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x40725a).
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
     repeatStepDown(): any {
-      const eax = sub_408b87();               // 0x40725a: call 0x408b87 (GetTickCount)
+      const eax = readTickCount();               // 0x40725a: call 0x408b87 (GetTickCount)
       const esi = eax;                        // 0x40725f: mov esi, eax
       let ecx: any = this.field_0x94;               // 0x407261: mov ecx, [ebx+0x94]
       ecx = (ecx + 0xfa) | 0;                 // 0x407267: add ecx, 0xfa
@@ -773,7 +773,7 @@ export class CTextWidget2 extends CTextWidgetBase {
         ebx = (ebx + 0x10) | 0;               // 0x406a28: add ebx, 0x10
       } while (ugt(var_8, ebx));              // 0x406a2b..0x406a30: mov edx, [ebp-0x8]; cmp edx, ebx; ja 0x406a15
       // 0x406a32: jmp 0x4069ed
-      this.field_0x94 = sub_408b87() >>> 0;    // 0x4069ed..0x4069f2: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
+      this.field_0x94 = readTickCount() >>> 0;    // 0x4069ed..0x4069f2: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
       this.field_0x98 = 0;                     // 0x4069f8: mov dword [esi+0x98], 0x0
       this.field_0x9c = 0;                     // 0x406a02: mov dword [esi+0x9c], 0x0
       return this;                             // 0x406a0c: mov eax, esi

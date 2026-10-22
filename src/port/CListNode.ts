@@ -4,7 +4,7 @@
 // Vtable 0x478f70 (reko Capone_CRT_XIA_0000.asm l.1515): +0 sub_41f7c0, +4 sub_417590.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x478f70
@@ -14,7 +14,7 @@ export class CListNode extends CRefItem {
     destroy(flags: any): any {
             this.destructNode();                // 0x41f7ca..0x41f7cc: mov ecx, ebx; call sub_41f1e0
             if ((flags & 0x1) !== 0) {       // 0x41f7d1..0x41f7d5: test byte [ebp+8], 1; je 0x41f7e0
-                sub_46af0c(this);            // 0x41f7d7..0x41f7dd: push ebx; call sub_46af0c (operator delete); add esp, 4
+                crtOperatorDelete(this);            // 0x41f7d7..0x41f7dd: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                         // 0x41f7e0: mov eax, ebx
     }

@@ -9,9 +9,9 @@
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
-import { CMapObject, setClass, sub_43b187 } from "./classes.ts";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_416790 } from "./free_40f126.js";
+import { CMapObject, setClass, randomBelow } from "./classes.ts";
+import { addGameTime } from "./free_402d20.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x4809c0
@@ -139,9 +139,9 @@ export class CMobileObject extends CMapObject {
       const eax_1 = this.field_0x8.copyGameTimeTo(var_c);
       const eax_2 = eax_1.getValue();                // 0x4395e1..0x4395e3: mov ecx, eax; call 0x403430
       // 0x4395e8: push eax (eax_2 stays on the stack until the pop at 0x4395fe)
-      const eax_3 = sub_416790();                     // 0x4395e9: call 0x416790
+      const eax_3 = getBaseTimeInterval();                     // 0x4395e9: call 0x416790
       // 0x4395ee..0x4395f4: push eax; mov eax,[ebp-4]; mov ecx,[eax] (world, not read per _abi.json); call 0x43b187 (ret 4)
-      const eax_4 = sub_43b187(eax_3);
+      const eax_4 = randomBelow(eax_3);
       const ecx_1 = lo16s(eax_4);                     // 0x4395f9..0x4395fb: mov ecx, eax; movsx ecx, cx
       const eax_5 = (eax_2 + ecx_1) | 0;              // 0x4395fe..0x4395ff: pop eax (eax_2); add eax, ecx
       // 0x439601..0x439605: push eax; lea ecx,[ebp-8]; call 0x402cb0 (ret 4); 0x43960a: push dword [eax]
@@ -161,14 +161,14 @@ export class CMobileObject extends CMapObject {
         // 0x439634..0x43963d: mov ecx, ebx; mov edx,[ebx]; call [edx+0x54]; test eax, eax; je 0x439682
         if (this.isAlive() !== 0) {
           this.scanSurroundings();                      // 0x43963f..0x439643: mov ecx, ebx; mov eax,[ebx]; call [eax+0x5c]
-          const eax_1 = sub_416790();                 // 0x439646: call 0x416790
+          const eax_1 = getBaseTimeInterval();                 // 0x439646: call 0x416790
           // 0x43964b..0x43964f: push eax; lea ecx,[ebp-8]; call 0x402cb0 (ret 4)
           // 0x439654: push dword [eax] (stays as sub_402d20's 2nd cdecl slot)
           const s1 = var_8.setValue(eax_1).field_0x0;
           // 0x439656..0x43965d: lea eax,[ebp-0xc]; push eax; mov ecx,[ebx+8]; call 0x43c150 (ret 4)
           // 0x439662: push dword [eax]
           const s0b = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
-          const eax_2 = sub_402d20(s0b, s1);          // 0x439664..0x439669: call 0x402d20; add esp, 0x8
+          const eax_2 = addGameTime(s0b, s1);          // 0x439664..0x439669: call 0x402d20; add esp, 0x8
           // 0x43966c..0x439670: push eax; lea ecx,[ebp-4]; call 0x402cb0 (ret 4); 0x439675: push dword [eax]
           const s2 = var_4.setValue(eax_2).field_0x0;
           // 0x439677..0x43967d: push 0x5; push ebx; mov ecx,[ebx+8]; call 0x43af10 (ret 0xc)

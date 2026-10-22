@@ -541,20 +541,23 @@ function crtCtype(c) {
 // ===================================================================================
 
 // Port of sub_469138 — CRT toupper (crt-library.md §3.1); disasm 0x469138
-export function sub_469138(c) {
+/** CRT toupper: maps ASCII a-z to A-Z, other values unchanged. */
+export function toupper(c) {
     c = c | 0;
     return (c >= 0x61 && c <= 0x7a) ? (c - 0x20) : c;      // 0x46913c..0x469149 (signed jl/jg)
 }
 
 // Port of sub_469150 — CRT tolower (crt-library.md §3.1); disasm 0x469150
-export function sub_469150(c) {
+/** CRT tolower: maps ASCII A-Z to a-z, other values unchanged. */
+export function tolower(c) {
     c = c | 0;
     return (c >= 0x41 && c <= 0x5a) ? (c + 0x20) : c;      // 0x469154..0x469161
 }
 
 // Port of sub_469170 — CRT strncpy (crt-library.md §3.1); disasm 0x469170
 // copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
-export function sub_469170(dst, src, n) {
+/** CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst. */
+export function strncpy(dst, src, n) {
     const d = crtB(dst), s = crtB(src);
     n = n >>> 0;
     const lenp1 = crtStrlenB(s) + 1;                          // repne scasb; not ecx
@@ -569,7 +572,8 @@ export function sub_469170(dst, src, n) {
 
 // Port of sub_4691c0 — CRT strcmp (crt-library.md §3.1); disasm 0x4691c0
 // Unsigned byte compare (cmp al,bl); result is exactly -1/0/+1 (sbb eax,eax; or eax,1).
-export function sub_4691c0(a, b) {
+/** CRT strcmp: unsigned byte compare returning exactly -1, 0 or +1. */
+export function strcmp(a, b) {
     const x = crtB(a), y = crtB(b);
     for (let i = 0; ; i++) {
         const ca = cbyte(x, i), cb = cbyte(y, i);
@@ -579,7 +583,8 @@ export function sub_4691c0(a, b) {
 }
 
 // Port of sub_469210 — CRT strcpy (crt-library.md §3.1); disasm 0x469210
-export function sub_469210(dst, src) {
+/** CRT strcpy: copies the NUL-terminated src into dst; returns dst. */
+export function strcpy(dst, src) {
     const d = crtB(dst), s = crtB(src);
     const w = crtStrSink(d, 'strcpy');
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
@@ -588,7 +593,8 @@ export function sub_469210(dst, src) {
 }
 
 // Port of sub_469274 — CRT strlen (crt-library.md §3.1); disasm 0x469274
-export function sub_469274(s) {
+/** CRT strlen: length of a NUL-terminated string. */
+export function strlen(s) {
     return crtStrlenB(crtB(s));
 }
 
@@ -601,7 +607,8 @@ export function sub_469274(s) {
 // little-endian by layout width and type (crtSerialize / crtDeserialize, §12b); the source is
 // snapshotted first, so aliasing between the two operands keeps memmove semantics. A struct <-> ElemPtr
 // copy of different kinds throws (UNVERIFIED).
-export function sub_469380(dst, src, n) {
+/** CRT memmove/memcpy: overlap-safe copy of count bytes (struct-aware); returns dst. */
+export function memmove(dst, src, n) {
     n = n >>> 0;
     if (n === 0) return dst;                                  // 0x46938a: test ecx,ecx; je
     const D = crtElemAsStruct(crtBlock(dst, n), n), S = crtElemAsStruct(crtBlock(src, n), n);
@@ -636,7 +643,8 @@ export function sub_469380(dst, src, n) {
 // Port of sub_46b37c — CRT memset (crt-library.md §3.1); disasm 0x46b37c
 // Struct / FieldPtr / ElemPtr operands (§12b): only c == 0 is expressible (fields set to 0 / NULL,
 // recursing into nested structs and arrays); a nonzero fill of a struct throws (UNVERIFIED).
-export function sub_46b37c(dst, c, n) {
+/** CRT memset: fills count bytes of dst with a byte value (structs: zero only); returns dst. */
+export function memset(dst, c, n) {
     n = n >>> 0;
     const v = c & 0xff;                                       // 0x46b37e: mov al, byte [esp+8]
     if (n === 0) return dst;                                  // rep stosd/stosb with ecx = 0: nothing stored
@@ -654,7 +662,8 @@ export function sub_46b37c(dst, c, n) {
 }
 
 // Port of sub_46bf80 — CRT strcat (crt-library.md §3.1); disasm 0x46bf80
-export function sub_46bf80(dst, src) {
+/** CRT strcat: appends src to the end of dst; returns dst. */
+export function strcat(dst, src) {
     const d = crtB(dst), s = crtB(src);
     const len = crtStrlenB(s) + 1;                            // 0x46bf8f: strlen(src)+1 (incl. NUL)
     const at = crtStrlenB(d);                                 // 0x46bfa1: end of dst
@@ -668,12 +677,13 @@ export function sub_46bf80(dst, src) {
 // Boyer-Moore-Horspool (skip table 0x470ae0) — always finds the leftmost occurrence, which is
 // what the loop below returns. Empty needle -> haystack (0x46c235); not found -> NULL (0).
 // A match inside a typed array is returned as a subarray view; inside the image, as VA+i.
-export function sub_46c208(hay, needle) {
-    const hv = crtView(hay);
-    const h = crtB(hay), nb = crtB(needle);
+/** CRT strstr: leftmost occurrence of needle in haystack, or NULL (0). */
+export function strstr(haystack, needle) {
+    const hv = crtView(haystack);
+    const h = crtB(haystack), nb = crtB(needle);
     const nlen = crtStrlenB(nb);
     const hlen = crtStrlenB(h);
-    if (nlen === 0) return hay;                               // 0x46c235
+    if (nlen === 0) return haystack;                               // 0x46c235
     if (nlen > hlen) return 0;                                // 0x46c255: ja -> NULL
     for (let i = 0; i + nlen <= hlen; i++) {
         let j = 0;
@@ -684,7 +694,8 @@ export function sub_46c208(hay, needle) {
 }
 
 // Port of sub_46c9dc — CRT atoi (crt-library.md §3.1); disasm 0x46c9dc
-export function sub_46c9dc(s) {
+/** CRT atoi: parses an optionally signed decimal int after leading whitespace. */
+export function atoi(s) {
     const b = crtB(s);
     let i = 0, c = cbyte(b, i++);                             // lodsb
     while (c === 0x20 || (c >= 0x09 && c <= 0x0d)) c = cbyte(b, i++); // 0x46c9e4..0x46c9ee
@@ -702,8 +713,9 @@ export function sub_46c9dc(s) {
 }
 
 // Port of sub_46b340 — CRT atol (crt-library.md §3.1); disasm 0x46b340 (jmp 0x46c9dc)
-export function sub_46b340(s) {
-    return sub_46c9dc(s);
+/** CRT atol: jump stub to atoi. */
+export function atol(s) {
+    return atoi(s);
 }
 
 // ===================================================================================
@@ -789,7 +801,7 @@ function crtFloatDigits(x, ndigits, mode) {
     for (let i = 0; i <= nd; i++) {                           // 0x470eeb..0x470f33
         if (i >= 0x11) last = 0x30;                           // 17+ significant digits: '0'
         else {
-            const d = sub_469efb(fromDouble(x));              // 0x470ef7..0x470efb: fld qword x; call (chop)
+            const d = crtFtol(fromDouble(x));              // 0x470ef7..0x470efb: fld qword x; call (chop)
             last = (d + 0x30) & 0xff;
             x = toDouble(sub(fromDouble(x), fromInt32(d)));   // 0x470f0f..0x470f17: fild dword d; fsubr qword x; fstp qword
             x = crtMulD(ro_f64(0x4a077c), x);                 // fld 10.0; fmul; fstp qword
@@ -1008,11 +1020,12 @@ function crtDoprnt(putc, fmt, args) {
 // Port of sub_46956c — CRT sprintf (crt-library.md §3.2); disasm 0x46956c (-> vsprintf 0x469584)
 // The buffer putc 0x469554 never fails. On a format error _doprnt returns -1; vsprintf then
 // stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
-export function sub_46956c(buf, fmt, ...args) {
+/** CRT sprintf: formats into buf with a trailing NUL; returns chars written. */
+export function sprintf(buf, format, ...args) {
     const b = crtB(buf);
     let k = 0;
     const w = crtStrSink(b, 'sprintf');
-    let n = crtDoprnt((ch) => { w.put(k++, ch); return ch & 0xff; }, fmt, args);
+    let n = crtDoprnt((ch) => { w.put(k++, ch); return ch & 0xff; }, format, args);
     if (n < 0) n = 0;                                         // 0x4695aa: jns; mov ebx, 0
     w.put(n, 0);
     w.end();
@@ -1021,15 +1034,17 @@ export function sub_46956c(buf, fmt, ...args) {
 
 // Port of sub_46950c — CRT fprintf (crt-library.md §3.2); disasm 0x46950c (-> 0x469524)
 // fprintf(FILE*, fmt, ...): _doprnt with the stream putc 0x46cf28; returns count or -1.
-export function sub_46950c(fp, fmt, ...args) {
-    return crtDoprnt((ch) => crtPutc(ch, fp), fmt, args);
+/** CRT fprintf: formats to a FILE stream; returns count or -1. */
+export function fprintf(fp, format, ...args) {
+    return crtDoprnt((ch) => crtPutc(ch, fp), format, args);
 }
 
 // Port of sub_46cdc4 — CRT printf (crt-library.md §3.2); disasm 0x46cdc4 (-> vprintf 0x470d1c)
-export function sub_46cdc4(fmt, ...args) {
+/** CRT printf: formats to stdout, flushing if line-buffered. */
+export function printf(format, ...args) {
     const fp = CRT_IOB[1];                                    // stdout 0x49fc58
-    const r = crtDoprnt((ch) => crtPutc(ch, fp), fmt, args);
-    if (fp.field_0xc & 0x40) sub_46b24c(fp);                  // 0x470d50: line-buffered -> fflush
+    const r = crtDoprnt((ch) => crtPutc(ch, fp), format, args);
+    if (fp.field_0xc & 0x40) fflush(fp);                  // 0x470d50: line-buffered -> fflush
     return r;
 }
 
@@ -1122,12 +1137,12 @@ function crtStrtod(s) {
             compute = seen ? 'now' : false;
         }
         if (compute === 'now') {                              // 0x472920
-            value = toDouble(sub_469ecf(sub_46c675(esi)));    // 0x472920..0x47292c: (double)(uint32)esi; fstp qword
+            value = toDouble(crtLoadDouble(crtUint32ToDouble(esi)));    // 0x472920..0x47292c: (double)(uint32)esi; fstp qword
             if (edi !== 1) {                                  // 0x472930: cmp edi, 1; je 0x472957
                 // 0x472935..0x472953: (double)edi; fmul qword value; (double)ebp; faddp; fstp qword
                 // (the product and the sum are exact in the 64-bit significand; the fstp rounds once)
-                const st = mul(sub_469ecf(sub_46c675(edi)), fromDouble(value));
-                value = toDouble(add(st, sub_469ecf(sub_46c675(ebp))));
+                const st = mul(crtLoadDouble(crtUint32ToDouble(edi)), fromDouble(value));
+                value = toDouble(add(st, crtLoadDouble(crtUint32ToDouble(ebp))));
             }
             if (value !== 0) {
                 if (hex) {                                    // sub_472b50: fild word; fscale
@@ -1206,7 +1221,7 @@ function crtScanFloat(st) {
                 go = false; continue;
             case 11: {                                        // 0x46d61f
                 const want = ro_i8(nanp);
-                if ((crtCtype(st.ch) & 3) && sub_469150(st.ch) === want) { nanp++; go = accept(); continue; }
+                if ((crtCtype(st.ch) & 3) && tolower(st.ch) === want) { nanp++; go = accept(); continue; }
                 const cl = ro_u8(nanp);
                 if (cl === 0 || cl === 0x73 || (nanp - 0x49fa20) === 2) valid = 1;
                 go = false; continue;
@@ -1440,7 +1455,8 @@ function crtDoscan(ungetc, getc, fmt, args) {
 
 // Port of sub_46a404 — CRT sscanf (crt-library.md §3.3); disasm 0x46a404
 // getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance); ungetc 0x46a3e4: if c != -1, *--p = c.
-export function sub_46a404(str, fmt, ...args) {
+/** CRT sscanf: parses formatted input from a string; returns fields assigned. */
+export function sscanf(str, format, ...args) {
     const b = crtB(str);
     let pos = 0;
     const getc = () => {
@@ -1456,13 +1472,14 @@ export function sub_46a404(str, fmt, ...args) {
         if (typeof b === 'number') { if (cbyte(b, pos) !== (c & 0xff)) throw new Error('sscanf ungetc mismatch'); }
         else crtWr(b, pos, c);
     };
-    return crtDoscan(ungetc, getc, fmt, args);
+    return crtDoscan(ungetc, getc, format, args);
 }
 
 // Port of sub_46a3a4 — CRT fscanf (crt-library.md §3.3); disasm 0x46a3a4
 // getc = fgetc 0x46cf88 (text mode, movzx); ungetc = 0x46b00c (fails once EOF is set).
-export function sub_46a3a4(fp, fmt, ...args) {
-    return crtDoscan((c) => crtUngetc(c, fp), () => sub_46cf88(fp), fmt, args);
+/** CRT fscanf: parses formatted input from a FILE stream; returns fields assigned. */
+export function fscanf(fp, format, ...args) {
+    return crtDoscan((c) => crtUngetc(c, fp), () => fgetc(fp), format, args);
 }
 
 // ===================================================================================
@@ -1853,7 +1870,7 @@ function crtSetvbuf(fp, buf, mode, size) {
     else if (mode === 0x40 || mode === 0) {
         fp.field_0x8 = buf;
         if (!buf) {
-            const b = sub_46b418(size);                       // malloc(size)
+            const b = malloc(size);                       // malloc(size)
             fp.field_0x8 = b;
             if (!b) return -1;
             fp.field_0xc |= 8;
@@ -1867,13 +1884,13 @@ function crtSetvbuf(fp, buf, mode, size) {
 
 // sub_46df34: release the stream buffer
 function crtFreebuf(fp) {
-    if ((fp.field_0xc & 8) && fp.field_0x8) { sub_46b5c0(fp.field_0x8); fp.field_0xc &= ~8; }
+    if ((fp.field_0xc & 8) && fp.field_0x8) { free(fp.field_0x8); fp.field_0xc &= ~8; }
     fp.field_0x0 = 0; fp.field_0x8 = 0; fp.field_0x18 = 0; fp.field_0x4 = 0;
 }
 
 // sub_46de74: flush every line-buffered stream
 function crtFlushLineBuffered() {
-    for (const fp of CRT_IOB) if ((fp.field_0xc & 0x83) && (fp.field_0xc & 0x40)) sub_46b24c(fp);
+    for (const fp of CRT_IOB) if ((fp.field_0xc & 0x83) && (fp.field_0xc & 0x40)) fflush(fp);
 }
 
 // _filbuf (sub_46e0b0)(fp): 0 = buffer refilled, -1 = EOF/error
@@ -1970,7 +1987,7 @@ function crtPutc(c, fp) {
         if (fp.field_0xc & 0x100) crtPutRaw(0x0d, fp);
         if (fp.field_0xc & 0x40) {
             const r = crtPutRaw(0x0a, fp);
-            if (sub_46b24c(fp) !== 0) return -1;
+            if (fflush(fp) !== 0) return -1;
             return r;
         }
     }
@@ -2023,32 +2040,36 @@ function crtOpenfp(fp, name, mode, shflag, isFs) {
 
 // Port of sub_46af58 — CRT fopen (crt-library.md §3.1/§3.8); disasm 0x46af58
 // First _iob slot with (flag & 0x83) == 0 (stdin/stdout/stderr are in use); none -> NULL.
-export function sub_46af58(name, mode) {
+/** CRT fopen: opens a file in the first free _iob slot, or returns NULL. */
+export function fopen(path, mode) {
     for (const fp of CRT_IOB) {
-        if ((fp.field_0xc & 0x83) === 0) return crtOpenfp(fp, name, mode, 0x40, false);
+        if ((fp.field_0xc & 0x83) === 0) return crtOpenfp(fp, path, mode, 0x40, false);
     }
     return 0;                                                 // errno 24
 }
 
 // Port of sub_46b1ec — CRT _fsopen (crt-library.md §3.1); disasm 0x46b1ec (worker 0x46eaec)
-export function sub_46b1ec(name, mode, shflag) {
+/** CRT _fsopen: opens a file with a sharing mode in the first free _iob slot. */
+export function fsopen(path, mode, shareFlag) {
     for (const fp of CRT_IOB) {
-        if ((fp.field_0xc & 0x83) === 0) return crtOpenfp(fp, name, mode, shflag, true);
+        if ((fp.field_0xc & 0x83) === 0) return crtOpenfp(fp, path, mode, shareFlag, true);
     }
     return 0;
 }
 
 // Port of sub_46cf88 — CRT fgetc (crt-library.md §3.1); disasm 0x46cf88 (lock; 0x46cfaa)
-export function sub_46cf88(fp) {
+/** CRT fgetc: reads one byte from a stream, or -1 at EOF. */
+export function fgetc(fp) {
     return crtGetcNolock(fp);
 }
 
 // Port of sub_46b2c8 — CRT fgets (crt-library.md §3.1); disasm 0x46b2c8
 // Stores up to n-1 chars (keeps '\n'); NULL with buf untouched if EOF before any char; NULL if
 // the error flag is set.
-export function sub_46b2c8(buf, n, fp) {
+/** CRT fgets: reads a line (keeping newline) of up to maxLen-1 chars into buf. */
+export function fgets(buf, maxLen, fp) {
     const b = crtB(buf);
-    let i = 0, left = (n - 1) | 0;
+    let i = 0, left = (maxLen - 1) | 0;
     if (left > 0) {
         for (;;) {
             const c = crtGetcNolock(fp);
@@ -2067,7 +2088,8 @@ export function sub_46b2c8(buf, n, fp) {
 // Port of sub_46b614 — CRT fread (crt-library.md §3.1); disasm 0x46b614
 // A struct / FieldPtr / ElemPtr buffer whose range is not a byte view (§12b) is read into a byte
 // snapshot and the bytes actually stored are deserialized into it (crtStoreBytes).
-export function sub_46b614(buf, size, n, fp) {
+/** CRT fread: reads count items of size bytes; returns whole items read. */
+export function fread(buf, size, n, fp) {
     const X = crtStructBuf(buf, Math.imul(size >>> 0, n) >>> 0);
     if (X === 0) return crtFread(crtB(buf), size, n, fp, 0);
     const tmp = new Uint8Array(Math.imul(size >>> 0, n) >>> 0), got = { k: 0 };
@@ -2120,7 +2142,8 @@ function crtFread(b, size, n, fp, got) {
 // Port of sub_46cdd8 — CRT fwrite (crt-library.md §3.1); disasm 0x46cdd8
 // A struct / FieldPtr / ElemPtr buffer whose range is not a byte view is written from its serialized
 // byte image (crtSerialize, §12b).
-export function sub_46cdd8(buf, size, n, fp) {
+/** CRT fwrite: writes count items of size bytes; returns whole items written. */
+export function fwrite(buf, size, n, fp) {
     const X = crtStructBuf(buf, Math.imul(size >>> 0, n) >>> 0);
     const b = (X === 0) ? crtB(buf) : crtSerialize(X, Math.imul(size >>> 0, n) >>> 0);
     size = size >>> 0;
@@ -2156,9 +2179,10 @@ export function sub_46cdd8(buf, size, n, fp) {
 }
 
 // Port of sub_46b24c — CRT fflush (crt-library.md §3.1); disasm 0x46b24c
-export function sub_46b24c(fp) {
+/** CRT fflush: writes a stream's pending buffer (NULL flushes all streams). */
+export function fflush(fp) {
     if (!fp) {                                                // flushall 0x46eeec; result is always 0
-        for (const f of CRT_IOB) if (f.field_0xc & 0x83) sub_46b24c(f);
+        for (const f of CRT_IOB) if (f.field_0xc & 0x83) fflush(f);
         return 0;
     }
     if ((fp.field_0xc & 0x26) === 2 && fp.field_0x8) {
@@ -2172,34 +2196,36 @@ export function sub_46b24c(fp) {
 }
 
 // Port of sub_46b05c — CRT fseek (crt-library.md §3.1); disasm 0x46b05c
-export function sub_46b05c(fp, off, whence) {
-    off = off | 0;
+/** CRT fseek: repositions a stream, clearing EOF/error; 0 on success, -1 on error. */
+export function fseek(fp, offset, whence) {
+    offset = offset | 0;
     fp.field_0xc &= ~0x30;                                    // clear EOF / error
     const kind = fp.field_0xc & 0x83;
-    if (kind === 2) sub_46b24c(fp);
-    else if (kind === 0x82 || kind === 0x80) { sub_46b24c(fp); fp.field_0xc &= ~2; fp.field_0x0 = 0; }
+    if (kind === 2) fflush(fp);
+    else if (kind === 0x82 || kind === 0x80) { fflush(fp); fp.field_0xc &= ~2; fp.field_0x0 = 0; }
     else if (kind === 1 || kind === 0x81) {
         if (kind === 0x81) fp.field_0xc &= ~1;
         else if (!(fp.field_0xc & 4) && fp.field_0x8 && whence < 2 && fp.field_0x4 !== 0) {
             const cnt = fp.field_0x4;                         // 0x46b10a: seek inside the buffer
-            let rel = off;
-            if (whence !== 1) rel = (off - ((crtLseekLow(fp.field_0x10, 0, 1) - cnt) | 0)) | 0;
+            let rel = offset;
+            if (whence !== 1) rel = (offset - ((crtLseekLow(fp.field_0x10, 0, 1) - cnt) | 0)) | 0;
             if (!(rel > cnt) && !(fp.field_0x0 < -rel)) {
                 fp.field_0x4 = (fp.field_0x4 - rel) | 0;
                 fp.field_0x0 += rel;
                 return 0;
             }
         }
-        if (whence === 1) off = (off - fp.field_0x4) | 0;     // 0x46b158
+        if (whence === 1) offset = (offset - fp.field_0x4) | 0;     // 0x46b158
         fp.field_0x0 = 0;
     } else return -1;                                         // 0x46b16a
     fp.field_0x4 = 0;                                         // 0x46b0b5
-    if (crtLseekLow(fp.field_0x10, off, whence) === -1) return -1;
+    if (crtLseekLow(fp.field_0x10, offset, whence) === -1) return -1;
     return 0;
 }
 
 // Port of sub_46b174 — CRT ftell (crt-library.md §3.1); disasm 0x46b174
-export function sub_46b174(fp) {
+/** CRT ftell: current stream position adjusted for buffered data, or -1. */
+export function ftell(fp) {
     const f = fp.field_0xc;
     if (!(f & 0x83)) return -1;                               // errno 9
     let pos = crtLseekLow(fp.field_0x10, 0, 1);
@@ -2210,16 +2236,18 @@ export function sub_46b174(fp) {
 }
 
 // Port of sub_404b90 — CRT feof (crt-library.md §2.2); disasm 0x404b90
-export function sub_404b90(fp) {
+/** CRT feof: nonzero if the stream's EOF flag is set. */
+export function feof(fp) {
     return fp.field_0xc & 0x10;                               // 0x404b96..0x404b99
 }
 
 // Port of sub_46ae64 — CRT fclose (crt-library.md §3.1); disasm 0x46ae64
-export function sub_46ae64(fp) {
+/** CRT fclose: flushes and closes a stream, then clears its FILE record. */
+export function fclose(fp) {
     if (!fp) return -1;                                       // 0x46ae70
     let r = 0;
     if (fp.field_0xc & 0x83) {
-        if (!(fp.field_0xc & 4)) r = sub_46b24c(fp);
+        if (!(fp.field_0xc & 4)) r = fflush(fp);
         r |= crtCloseLow(fp.field_0x10);
     } else r = -1;
     if (fp.field_0x1c) throw new Error('crt fclose: temporary-file removal (tmpnum) is not ported');
@@ -2237,14 +2265,16 @@ export function sub_46ae64(fp) {
 // Port of sub_46c675 — CRT (double)(uint32)EAX, software (crt-library.md §3.5); disasm 0x46c675
 // Exact. ABI note: _abi.json lists the result as eax, but the routine returns the double in
 // EDX:EAX, which sub_469ecf then loads; per crt-library.md §3.1 the pair is one JS number.
-export function sub_46c675(eax) {
+/** CRT software conversion of an unsigned 32-bit integer to double. */
+export function crtUint32ToDouble(eax) {
     return eax >>> 0;
 }
 
 // Port of sub_469ecf — CRT fld qword EDX:EAX (crt-library.md §3.1); disasm 0x469ecf
 // ABI note: _abi.json shows no params (the EDX:EAX read is a push/fld); per crt-library.md §3.1
 // the EDX:EAX pair is the one JS double produced by sub_46c675. Returns ST0 as an X87 (§12a).
-export function sub_469ecf(x) {
+/** CRT helper loading the EDX:EAX double onto the x87 stack as an X87 value. */
+export function crtLoadDouble(x) {
     return fromDouble(x);                                     // 0x469ecf..0x469ed1: push edx; push eax; fld qword [esp]
 }
 
@@ -2253,15 +2283,16 @@ export function sub_469ecf(x) {
 //   sign bit set -> 0 (raise invalid, 0x46c697..0x46c6b0); +-0 -> 0; +inf/NaN -> eax unchanged
 //   (low dword; 0x46c74c); |x| < 1 -> 0; x < 2^32 -> trunc(x); x >= 2^32 -> invalid, returns
 //   the low dword shifted left by 11 (mantissa alignment of 0x46c330: shl eax,0xb) — resolves Q4.
-export function sub_46c68a(edx, eax) {
-    edx = edx >>> 0; eax = eax >>> 0;
-    if (edx & 0x80000000) return 0;
-    const e = edx & 0x7ff00000;
-    if (e === 0x7ff00000) return eax;                         // classes 2/3/4 -> 0x46c74c
+/** CRT software truncation of a double (given as two dwords) to uint32. */
+export function crtDoubleToUint32(highDword, lowDword) {
+    highDword = highDword >>> 0; lowDword = lowDword >>> 0;
+    if (highDword & 0x80000000) return 0;
+    const e = highDword & 0x7ff00000;
+    if (e === 0x7ff00000) return lowDword;                         // classes 2/3/4 -> 0x46c74c
     if (e === 0) return 0;                                    // zero (0x46c748) / denormal (< 1)
-    const x = crtBitsDbl(eax, edx);
+    const x = crtBitsDbl(lowDword, highDword);
     if (x < 1) return 0;                                      // 0x46c72f
-    if ((e >>> 20) - 0x3ff > 0x1f) return (eax << 11) >>> 0;  // 0x46c6ec: ja 0x46c74c
+    if ((e >>> 20) - 0x3ff > 0x1f) return (lowDword << 11) >>> 0;  // 0x46c6ec: ja 0x46c74c
     return Math.trunc(x) >>> 0;
 }
 
@@ -2269,24 +2300,27 @@ export function sub_46c68a(edx, eax) {
 // ABI note: the operand is ST0 (_abi.json x87_in 1), passed as the one JS argument, an X87 value
 // (§12a). 0x469f04: fldcw [0x49f36c] (RC = chop); 0x469f0a: fistp dword. NaN / inf / out of range ->
 // 0x80000000 (integer indefinite).
-export function sub_469efb(x) {
-    return x.toInt32Trunc();
+/** CRT _ftol: truncates ST0 to int32 (0x80000000 when invalid). */
+export function crtFtol(x87Value) {
+    return x87Value.toInt32Trunc();
 }
 
 // Port of sub_469eda — CRT ST0 -> uint16, chop (crt-library.md §3.5); disasm 0x469eda
 // ST0 is an X87 value (§12a; ABI note as sub_469efb). 0x469ee3: fldcw [0x49f36c] (RC = chop);
 // 0x469ee9: fistp word; 0x469eed: movzx. Out of [-32768,32767] / NaN / inf -> 0x8000.
-export function sub_469eda(x) {
-    return x.toUint16Trunc();
+/** CRT helper truncating ST0 to a 16-bit word (0x8000 when invalid). */
+export function crtFtoUint16(x87Value) {
+    return x87Value.toUint16Trunc();
 }
 
 // Port of sub_46ba5c — CRT floor (crt-library.md §3.1); disasm 0x46ba5c (-> 0x46da9c frndint RC=down)
 // Params per _abi.json: (eax, s0, s1). eax: the ABI tool flags it because 0x46da9c writes only
 // AH before tail-jumping to 0x46daa2; it is never consumed (0x46dab0 overwrites AL first).
 // s0 / s1 = low / high dword of the double. Returns ST0 as an X87 (§12a).
-export function sub_46ba5c(s0, s1) {
+/** CRT floor: rounds a double (given as two dwords) down, returning an X87 value. */
+export function crtFloor(lowDword, highDword) {
     // 0x46daa5: fld qword [s0:s1]; 0x46dab5..0x46dabf: RC = down (ah = 4); frndint
-    return floorDown(fromDouble(crtBitsDbl(s0, s1)));
+    return floorDown(fromDouble(crtBitsDbl(lowDword, highDword)));
 }
 
 // double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN.
@@ -2322,8 +2356,9 @@ function crtPowError(addr) {
 // Port of sub_469fd4 — CRT pow (crt-library.md §3.5, decision 2026-10-12); disasm 0x469fd4
 // pow(x, y), x/y are doubles (qword slots s0/s2). Dispatch table 0x49f39c[class(y)+5*class(x)].
 // Returns ST0 as an X87 80-bit value so callers keep the 80-bit add/fsqrt of the original.
-export function sub_469fd4(x, y) {
-    const cx = crtFpClass(x), cy = crtFpClass(y);
+/** CRT pow: base raised to exponent with x87 special-case dispatch; returns X87. */
+export function pow(x, exponent) {
+    const cx = crtFpClass(x), cy = crtFpClass(exponent);
     // ftst of a qword operand + fnstsw/sahf (§12a): ja = (sw & 0x4100) === 0, jbe = !ja, jp = (sw & 0x400) !== 0.
     const tst = (v) => fcomSW(fromDouble(v), fromInt32(0));
     const ja = (sw) => (sw & 0x4100) === 0;
@@ -2332,26 +2367,26 @@ export function sub_469fd4(x, y) {
         case 0:
             if (cy === 0) {                                   // 0x46a00b
                 // 0x46a00b..0x46a018: fld qword y; fld1; fucompp; jne / jp 0x46a023
-                if ((fcomSW(fromInt32(1), fromDouble(y)) & 0x4400) === 0x4000) return fromDouble(x); // 0x46a01a
+                if ((fcomSW(fromInt32(1), fromDouble(exponent)) & 0x4400) === 0x4000) return fromDouble(x); // 0x46a01a
                 let sw = tst(x);                              // 0x46a025..0x46a02e: fld qword x; ftst
-                if (ja(sw) || (sw & 0x400)) return sub_46dd95(x, y, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
+                if (ja(sw) || (sw & 0x400)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
                 // 0x46a034..0x46a055 (x == +-0) cannot be reached in class 0 (normal / denormal x).
                 // 0x46a056..0x46a063: fld qword y; fcomp qword [0x49f38c]; jb 0x46a0c8
-                if (fcomSW(fromDouble(y), fromDouble(ro_f64(0x49f38c))) & 0x100) return crtPowError(0x46a0c8);
+                if (fcomSW(fromDouble(exponent), fromDouble(ro_f64(0x49f38c))) & 0x100) return crtPowError(0x46a0c8);
                 // 0x46a065..0x46a074: fld qword y; fcomp qword [0x49f394]; ja / jp 0x46a0c8
-                sw = fcomSW(fromDouble(y), fromDouble(ro_f64(0x49f394)));
+                sw = fcomSW(fromDouble(exponent), fromDouble(ro_f64(0x49f394)));
                 if (ja(sw) || (sw & 0x400)) return crtPowError(0x46a0c8);
-                const iy = sub_469efb(fromDouble(y));         // 0x46a076..0x46a07a: fld qword y; call
+                const iy = crtFtol(fromDouble(exponent));         // 0x46a076..0x46a07a: fld qword y; call
                 // 0x46a083..0x46a092: fild dword iy; fld qword y; fucompp; jne / jp 0x46a0c8
-                if ((fcomSW(fromDouble(y), fromInt32(iy)) & 0x4400) !== 0x4000) return crtPowError(0x46a0c8); // non-integral y with x < 0
+                if ((fcomSW(fromDouble(exponent), fromInt32(iy)) & 0x4400) !== 0x4000) return crtPowError(0x46a0c8); // non-integral y with x < 0
                 // 0x46a094: xor byte [x+7], 0x80 (sign flip); 0x46a099..0x46a0a4: fld qword y; call 0x469efb; and ebx, 1
-                const ebx = sub_469efb(fromDouble(y)) & 1;
-                return sub_46dd95(-x, y, ebx);                // 0x46a0aa..0x46a0bb
+                const ebx = crtFtol(fromDouble(exponent)) & 1;
+                return crtPowCore(-x, exponent, ebx);                // 0x46a0aa..0x46a0bb
             }
             if (cy === 2) {                                   // 0x46a104
                 // 0x46a104..0x46a113: fld qword x; fabs; fld1; fucompp; jne / jp 0x46a140
                 if ((fcomSW(fromInt32(1), abs(fromDouble(x))) & 0x4400) === 0x4000) return crtPowError(0x46a133);
-                if (ja(tst(y))) {                             // 0x46a140..0x46a14b: ftst y; jbe 0x46a16d
+                if (ja(tst(exponent))) {                             // 0x46a140..0x46a14b: ftst y; jbe 0x46a16d
                     // 0x46a14d..0x46a15c: fld qword x; fabs; fld1; fcompp; jae / jp -> fldz
                     const sw = fcomSW(fromInt32(1), abs(fromDouble(x)));
                     return ((sw & 0x100) !== 0 && (sw & 0x400) === 0) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0);
@@ -2360,26 +2395,26 @@ export function sub_469fd4(x, y) {
                 return ja(fcomSW(fromInt32(1), abs(fromDouble(x)))) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0);
             }
             if (cy === 3) return crtPowError(0x46a2f9);
-            return fromDouble(y);                             // 0x46a2ad
+            return fromDouble(exponent);                             // 0x46a2ad
         case 1:
             if (cy === 0) {                                   // 0x46a18b
-                const odd = crtIsOddInt(y);                   // 0x46a193: call sub_469f58
-                if (ja(tst(y))) return odd ? fromDouble(x) : fromInt32(0); // 0x46a19a..0x46a1b1: ftst y; jbe 0x46a1b8
+                const odd = crtIsOddInt(exponent);                   // 0x46a193: call sub_469f58
+                if (ja(tst(exponent))) return odd ? fromDouble(x) : fromInt32(0); // 0x46a19a..0x46a1b1: ftst y; jbe 0x46a1b8
                 return crtPowError(0x46a1b8);
             }
-            if (cy === 2) return ja(tst(y)) ? fromInt32(0) : crtPowError(0x46a217); // 0x46a206..0x46a213
+            if (cy === 2) return ja(tst(exponent)) ? fromInt32(0) : crtPowError(0x46a217); // 0x46a206..0x46a213
             if (cy === 3) return crtPowError(0x46a2f9);
-            return fromDouble(y);
+            return fromDouble(exponent);
         case 2:
             if (cy === 0) {                                   // 0x46a242
-                const odd = crtIsOddInt(y);                   // 0x46a24a: call sub_469f58
-                if (ja(tst(x))) return ja(tst(y)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a251..0x46a25c: ftst x; ja 0x46a291
-                if (ja(tst(y))) return odd ? fromDouble(ro_f64(0x49f37c)) : fromDouble(ro_f64(0x49f384)); // 0x46a25e..0x46a277
+                const odd = crtIsOddInt(exponent);                   // 0x46a24a: call sub_469f58
+                if (ja(tst(x))) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a251..0x46a25c: ftst x; ja 0x46a291
+                if (ja(tst(exponent))) return odd ? fromDouble(ro_f64(0x49f37c)) : fromDouble(ro_f64(0x49f384)); // 0x46a25e..0x46a277
                 return fromInt32(0);                          // 0x46a282..0x46a28a: fldz (both arms)
             }
-            if (cy === 2) return ja(tst(y)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a291..0x46a2a6
+            if (cy === 2) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a291..0x46a2a6
             if (cy === 3) return crtPowError(0x46a2f9);
-            return fromDouble(y);
+            return fromDouble(exponent);
         case 3:
             if (cy === 3) return crtPowError(0x46a2b6);
             if (cy === 4) return crtPowError(0x46a2f9);
@@ -2394,15 +2429,16 @@ export function sub_469fd4(x, y) {
 // Port of sub_46dd95 — CRT pow core 2^(y*log2 x) on x87 (crt-library.md §3.5); disasm 0x46dd95
 // fyl2x; frndint (RC down, restored to nearest right after); fsub; fprem 0.5f; f2xm1; fld1+faddp;
 // fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
-export function sub_46dd95(xMag, y, signFlag) {
-    const t = fyl2x(fromDouble(y), fromDouble(xMag));         // 0x46dda1
+/** CRT pow core computing 2^(y*log2 x) on the x87, optionally negated. */
+export function crtPowCore(baseMagnitude, exponent, negateResult) {
+    const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));         // 0x46dda1
     const n = floorDown(t);                                   // 0x46ddbc
     const f = sub(t, n);                                      // 0x46ddc5: fsub st(1),st
     const pr = fpremHalf(f);                                  // 0x46dde1
     let s = add(exp2m1(pr.r), fromInt32(1));                  // 0x46dde9..0x46ddf1: f2xm1; fld1; faddp
     if (pr.q) s = mul(s, SQRT2);                              // 0x46ddf9: tbyte 0x49fafe
     let res = scale2(s, n.toInt32Trunc());                    // 0x46de01: fscale
-    if (signFlag & 0xff) res = neg(res);                      // 0x46de0d: fchs
+    if (negateResult & 0xff) res = neg(res);                      // 0x46de0d: fchs
     return res;
 }
 
@@ -2412,13 +2448,15 @@ export function sub_46dd95(xMag, y, signFlag) {
 // ===================================================================================
 
 // Port of sub_46a378 — CRT operator new (crt-library.md §3.4); disasm 0x46a378 (-> 0x46de14)
-export function sub_46a378(size) {
+/** CRT operator new: returns a fresh empty object (caller zero-initializes). */
+export function crtOperatorNew(unused1) {
     return {};
 }
 
 // Port of sub_46af0c — CRT operator delete (crt-library.md §3.4); disasm 0x46af0c
 // Decision X7: no-op. The original leaves eax = p - 4; no caller reads it.
-export function sub_46af0c(p) {
+/** CRT operator delete: no-op in the port. */
+export function crtOperatorDelete(unused1) {
     return;
 }
 
@@ -2426,7 +2464,8 @@ export function sub_46af0c(p) {
 // Block = next power of two >= max(size + 4, 8) (table 0x49f650, bins 0x49f568). Returns a
 // zeroed Uint8Array of the block capacity minus the 4-byte header, so _msize matches.
 // UNVERIFIED (Q7): a recycled block's stale contents cannot be reproduced.
-export function sub_46b418(n) {
+/** CRT malloc: zeroed byte buffer sized to the power-of-two block minus header. */
+export function malloc(n) {
     let need = (n + 4) >>> 0;                                 // 0x46b42e
     if (need <= 8) need = 8;                                  // 0x46b435: cmp ecx,8; ja
     let blk = 8;
@@ -2438,29 +2477,32 @@ export function sub_46b418(n) {
 
 // Port of sub_46b5c0 — CRT free (crt-library.md §3.4); disasm 0x46b5c0
 // Decision X7: no-op. The original leaves eax = p - 4; no caller reads it.
-export function sub_46b5c0(p) {
+/** CRT free: no-op in the port. */
+export function free(unused1) {
     return;
 }
 
 // Port of sub_46b768 — CRT _msize (crt-library.md §3.4); disasm 0x46b768
 // Returns blocksize - 4 from the block header [p-4] -> bin record +4.
-export function sub_46b768(p) {
-    if (typeof p.crtMsize !== 'number') {
+/** CRT _msize: usable size of a block returned by malloc. */
+export function msize(ptr) {
+    if (typeof ptr.crtMsize !== 'number') {
         throw new Error('sub_46b768: _msize of a pointer that sub_46b418 did not return (no block header)');
     }
-    return p.crtMsize;
+    return ptr.crtMsize;
 }
 
 // Port of sub_46b8e8 — CRT __vec_ctor (crt-library.md §3.1); disasm 0x46b8e8
 // (p, size, count, ctor, dtor): ctor(this = p[i]) for i = 0..count-1 (unsigned); returns p.
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i], §12b).
-export function sub_46b8e8(p, size, count, ctorVA, dtorVA) {
-    if (p !== 0 && ctorVA !== 0) {                            // 0x46b90f / 0x46b915
-        const [arr, base] = vecElems(p, size, 'sub_46b8e8');
+/** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
+export function crtVecCtor(array, elemSize, count, ctorAddr, unused1) {
+    if (array !== 0 && ctorAddr !== 0) {                            // 0x46b90f / 0x46b915
+        const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
-        for (let i = 0; i < count; i++) callAddr(ctorVA, arr[base + i]); // 0x46b935: call esi (ecx = elem)
+        for (let i = 0; i < count; i++) callAddr(ctorAddr, arr[base + i]); // 0x46b935: call esi (ecx = elem)
     }
-    return p;
+    return array;
 }
 
 // Helper (not in the original): resolves the __vec_ctor/__vec_dtor block pointer to [JS Array, first index].
@@ -2476,10 +2518,11 @@ function vecElems(p, size, who) {
 // Port of sub_46b7c4 — CRT __vec_dtor (crt-library.md §3.1); disasm 0x46b7c4
 // (p, size, count, dtor): dtor(this = p[i], 2) for i = count-1 .. 0.
 // p is a JS Array or an ElemPtr into one, as for sub_46b8e8.
-export function sub_46b7c4(p, size, count, dtorVA) {
-    if (p !== 0 && dtorVA !== 0) {
-        const [arr, base] = vecElems(p, size, 'sub_46b7c4');
-        for (let i = (count >>> 0) - 1; i >= 0; i--) callAddr(dtorVA, arr[base + i], 2); // push 2; call edi
+/** CRT __vec_dtor: runs a destructor on each array element in reverse order. */
+export function crtVecDtor(array, elemSize, count, dtorAddr) {
+    if (array !== 0 && dtorAddr !== 0) {
+        const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
+        for (let i = (count >>> 0) - 1; i >= 0; i--) callAddr(dtorAddr, arr[base + i], 2); // push 2; call edi
     }
     return;                                                   // eax not set: original returns caller's stale eax
 }
@@ -2490,15 +2533,17 @@ export function sub_46b7c4(p, size, count, dtorVA) {
 
 // Port of sub_46a388 — CRT clock (crt-library.md §3.1); disasm 0x46a388
 // GetTickCount() - [0x4e469c] (tick at startup; the host clock starts at 0, G.data_4e469c = 0).
-export function sub_46a388() {
+/** CRT clock: milliseconds elapsed since program start. */
+export function clock() {
     return (hostTickMs() - G.data_4e469c) | 0;
 }
 
 // Port of sub_46bfbc — CRT gmtime (crt-library.md §3.6); disasm 0x46bfbc
 // gmtime(&t): tPtr is a mem.js ref to the time_t. Returns the per-thread struct tm record
 // (CRT_tm layout, reused by every call) or NULL (0) for t < 0 or year < 70.
-export function sub_46bfbc(tPtr) {
-    const t = tPtr.get() | 0;
+/** CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid. */
+export function gmtime(timePtr) {
+    const t = timePtr.get() | 0;
     if (t < 0) return 0;                                      // 0x46bfcc
     const sec = (t % 60) | 0;
     const min = (((t / 60) | 0) % 60) | 0;
@@ -2533,14 +2578,16 @@ const CRT_TM = zeroInit({}, 'CRT_tm');                       // CRT_tm (_layouts
 // ===================================================================================
 
 // Port of sub_46afb4 — CRT rand (crt-library.md §4.1); disasm 0x46afb4
-export function sub_46afb4() {
+/** CRT rand: advances the global LCG and returns a 15-bit value. */
+export function rand() {
     G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d) | 0; // 0x46afb4..0x46afbe
     G.data_49f424 = (G.data_49f424 + 0x3039) | 0;            // 0x46afc3
     return (G.data_49f424 >>> 16) & 0x7fff;                   // mov ax,[0x49f426]; and eax,0x7fff
 }
 
 // Port of sub_46afdc — CRT srand (crt-library.md §4.2); disasm 0x46afdc
-export function sub_46afdc(seed) {
+/** CRT srand: sets the global LCG seed. */
+export function srand(seed) {
     G.data_49f424 = seed | 0;                                 // 0x46afe0
     return seed | 0;                                          // eax = [esp+4]
 }
@@ -2552,9 +2599,10 @@ export function sub_46afdc(seed) {
 
 // Port of sub_46caf0 — CRT __LMUL (crt-library.md §3.1); disasm 0x46caf0
 // Low 64 bits of (EDX:EAX) * (ECX:EBX). Returns edx:eax as [eax, edx] (§7a).
-export function sub_46caf0(ecx, edx, eax, ebx) {
-    const a = BigInt(eax >>> 0) | (BigInt(edx >>> 0) << 32n);
-    const b = BigInt(ebx >>> 0) | (BigInt(ecx >>> 0) << 32n);
+/** CRT __LMUL: low 64 bits of a 64x64-bit multiply, returned as [lo, hi]. */
+export function crtLmul(bHigh, aHigh, aLow, bLow) {
+    const a = BigInt(aLow >>> 0) | (BigInt(aHigh >>> 0) << 32n);
+    const b = BigInt(bLow >>> 0) | (BigInt(bHigh >>> 0) << 32n);
     const p = (a * b) & 0xffffffffffffffffn;
     return [Number(p & 0xffffffffn) | 0, Number(p >> 32n) | 0];
 }
@@ -2602,23 +2650,24 @@ function crtNeg64(lo, hi) {                                   // neg hi; neg lo;
 // Dividend EDX:EAX, divisor ECX:EBX; quotient EDX:EAX, remainder ECX:EBX (sign of dividend).
 // Returns [eax, edx, ebx, ecx] = [quot.lo, quot.hi, rem.lo, rem.hi]. ABI note: _abi.json says
 // "eax" but callers (0x4405b2) read the remainder from EBX/ECX; §7a has no 4-register form.
-export function sub_46cbc4(ecx, edx, eax, ebx) {
+/** CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords. */
+export function crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow) {
     let r;
-    if (!(edx & 0x80000000)) {                                // 0x46cbc6: jns 0x46cbab
-        if (!(ecx & 0x80000000)) r = crtUDiv64(eax, edx, ecx, ebx);
+    if (!(dividendHigh & 0x80000000)) {                                // 0x46cbc6: jns 0x46cbab
+        if (!(divisorHigh & 0x80000000)) r = crtUDiv64(dividendLow, dividendHigh, divisorHigh, divisorLow);
         else {                                                // negative divisor: negate quotient
-            const [bl, bh] = crtNeg64(ebx, ecx);
-            r = crtUDiv64(eax, edx, bh, bl);
+            const [bl, bh] = crtNeg64(divisorLow, divisorHigh);
+            r = crtUDiv64(dividendLow, dividendHigh, bh, bl);
             const [ql, qh] = crtNeg64(r[0], r[1]); r[0] = ql; r[1] = qh;
         }
     } else {
-        const [al, ah] = crtNeg64(eax, edx);
-        if (ecx & 0x80000000) {                               // both negative: negate remainder
-            const [bl, bh] = crtNeg64(ebx, ecx);
+        const [al, ah] = crtNeg64(dividendLow, dividendHigh);
+        if (divisorHigh & 0x80000000) {                               // both negative: negate remainder
+            const [bl, bh] = crtNeg64(divisorLow, divisorHigh);
             r = crtUDiv64(al, ah, bh, bl);
             const [rl, rh] = crtNeg64(r[2], r[3]); r[2] = rl; r[3] = rh;
         } else {                                              // 0x46cbe7: negate remainder and quotient
-            r = crtUDiv64(al, ah, ecx, ebx);
+            r = crtUDiv64(al, ah, divisorHigh, divisorLow);
             const [rl, rh] = crtNeg64(r[2], r[3]); r[2] = rl; r[3] = rh;
             const [ql, qh] = crtNeg64(r[0], r[1]); r[0] = ql; r[1] = qh;
         }
@@ -2632,38 +2681,42 @@ export function sub_46cbc4(ecx, edx, eax, ebx) {
 
 // Port of sub_46ca33 — CRT __chkstk (crt-library.md §3.1); disasm 0x46ca33
 // Stack probe; _abi.json: no params (EAX = frame size is a stack-pointer adjustment only).
-export function sub_46ca33() {
+/** CRT __chkstk stack probe: no-op in the port. */
+export function crtChkstk() {
     return;                                                   // eax not set: original returns caller's stale eax
 }
 
 // Port of sub_46c310 — CRT sleep (crt-library.md §3.1); disasm 0x46c310
 // Sleep(seconds * 1000) (game sites 0x41e36a, 0x43a594); Sleep busy-waits (host-layer.md §3.5).
-export function sub_46c310(seconds) {
+/** CRT sleep: blocks for the given number of seconds via Sleep. */
+export function crtSleep(seconds) {
     return Sleep(Math.imul(seconds, 0x3e8));                  // 0x46c310..0x46c31b: imul eax,eax,0x3e8; push; call [Sleep]
 }
 
 // Port of sub_46c1c0 — CRT atexit (crt-library.md §3.1); disasm 0x46c1c0
 // LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
-export function sub_46c1c0(fn) {
+/** CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full. */
+export function atexit(fnAddr) {
     if (CRT_ATEXIT.length >= 64) return 1;                    // 0x46c1e1: limit <= ptr
-    CRT_ATEXIT.push(fn | 0);
+    CRT_ATEXIT.push(fnAddr | 0);
     return 0;
 }
 const CRT_ATEXIT = [];
 
 // fcloseall (0x46e63c, via [0x4a03b8]): fclose every open stream.
 function crtFcloseall() {
-    for (const fp of CRT_IOB) if (fp.field_0xc & 0x83) sub_46ae64(fp);
+    for (const fp of CRT_IOB) if (fp.field_0xc & 0x83) fclose(fp);
 }
 
 // Port of sub_46ca50 — CRT exit (crt-library.md §3.1); disasm 0x46ca50
 // Runs the atexit functions LIFO, then fcloseall (flushes written files into CRT_FILES), then
 // ExitProcess(code). The terminators (0x470427) have no game-visible effect. ExitProcess never
 // returns, so the host is stopped with a HostExit (§12e).
-export function sub_46ca50(code) {
+/** CRT exit: runs atexit handlers, closes all streams, then exits the process. */
+export function crtExit(exitCode) {
     while (CRT_ATEXIT.length > 0) callAddr(CRT_ATEXIT.pop()); // 0x46ca76..0x46ca8c
     crtFcloseall();                                           // 0x46cabd: call [0x4a03b8]
-    throw new HostExit(code, 'Capone exit (sub_46ca50: ExitProcess)');
+    throw new HostExit(exitCode, 'Capone exit (sub_46ca50: ExitProcess)');
 }
 
 // abort (0x46eae0): raise(0x16 = SIGABRT) (0x46e9f4). The SIGABRT handler slot of 0x4a03bc is 0 in
@@ -2679,19 +2732,22 @@ function crtAbort() {
 // Port of sub_46afe8 — CRT __assert (crt-library.md §3.1); disasm 0x46afe8
 // fprintf(stderr, "Assertion failure: '%s' on line %u in file '%s'\n", expr, line, file), then
 // abort() (0x46eae0: raise(SIGABRT) -> "abnormal program termination", ExitProcess(1), no flush).
-export function sub_46afe8(expr, file, line) {
-    sub_46950c(CRT_IOB[2], 0x49f428, expr, line, file);       // stderr 0x49fc78
+/** CRT __assert: prints an assertion failure to stderr, then aborts. */
+export function crtAssert(expr, file, line) {
+    fprintf(CRT_IOB[2], 0x49f428, expr, line, file);       // stderr 0x49fc78
     crtAbort();                                               // abort 0x46eae0 (throws HostExit, §12e)
 }
 
 // Port of sub_46cc10 — CRT _beginthread (crt-library.md §3.1); disasm 0x46cc10
 // deferred: network (decision 2026-10-12) — all five game callers are network thread starters.
-export function sub_46cc10(fn, stack, arg) {
+/** CRT _beginthread: unported (network threads deferred); always throws. */
+export function crtBeginThread(unused1, unused2, unused3) {
     throw new Error('sub_46cc10 _beginthread: deferred network (single-threaded host)');
 }
 
 // Port of sub_46cd58 — CRT _endthread (crt-library.md §3.1); disasm 0x46cd58
 // deferred: network (decision 2026-10-12) — noreturn; only network threads call it.
-export function sub_46cd58() {
+/** CRT _endthread: unported (network threads deferred); always throws. */
+export function crtEndThread() {
     throw new Error('sub_46cd58 _endthread: deferred network (single-threaded host)');
 }

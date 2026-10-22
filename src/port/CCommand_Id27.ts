@@ -6,7 +6,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483c0c
@@ -25,7 +25,7 @@ export class CCommand_Id27 extends CCommand {
         // 0x428932..0x42893b: push 0xf4240 (1000000); ecx = esi; call [vt+0x70] (CPlayer sub_430951, ret 4)
         if (esi.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
           esi.spendMoney(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
-          let edi: any = sub_46a378(0x50);         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
+          let edi: any = crtOperatorNew(0x50);         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
           zeroInit(edi, 'CHotelHQ');          // decision X2: new memory is zero-filled (ctor sub_415090 = CHotelHQ)
           if (edi) {                          // 0x42895a..0x42895c: test edi, edi; je 0x428976 (X9: ported literally)
             // 0x42895e: push esi (player; stays on the stack as sub_415090's 3rd slot)
@@ -57,7 +57,7 @@ export class CCommand_Id27 extends CCommand {
         setClass(this, CCommand_Id27);               // 0x4299ea: mov dword [ebx], 0x483c0c
         this.destructCommand();                      // 0x4299f0..0x4299f2: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4299f7..0x4299fb: test byte [ebp+8], 1; je 0x429a06
-          sub_46af0c(this);                    // 0x4299fd..0x429a03: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x4299fd..0x429a03: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x429a06: mov eax, ebx

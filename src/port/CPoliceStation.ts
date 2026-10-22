@@ -10,9 +10,9 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
-import { sub_46a378 } from "./crt.js";
-import { sub_437760 } from "./free_433b20.js";
+import { CStaticObject, setClass, randomBelow } from "./classes.ts";
+import { crtOperatorNew } from "./crt.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x47cc3c
@@ -57,7 +57,7 @@ export class CPoliceStation extends CStaticObject {
         // 0x429d02..0x429d07: push dword [ebp+8]; ecx = this; call sub_414f40 (PseudoC drops this call)
         return super.onTimerEvent(eventCode);
       }
-      let esi: any = zeroInit(sub_46a378(0x48), 'CCop');     // 0x429c78: operator new(0x48); decision X2: new memory is zero-filled (ctor sub_423aa0 = CCop)
+      let esi: any = zeroInit(crtOperatorNew(0x48), 'CCop');     // 0x429c78: operator new(0x48); decision X2: new memory is zero-filled (ctor sub_423aa0 = CCop)
       if (esi) {                      // 0x429c84: test esi, esi
         // 0x429c88..0x429c8d: push ebx (kept for sub_423aa0 arg4); push ebx; ecx = [ebx+8]; call sub_43b955
         // sub_43b955 takes 1 stack arg (ret 4 at 0x43ba0e); PseudoC's "arg2 @ edi" is not an input
@@ -65,7 +65,7 @@ export class CPoliceStation extends CStaticObject {
         const eax_2 = this.field_0x8.findFreeRoadCellNearObject(this);
         esi = esi.initCop(this.field_0x8, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
       }
-      let edi: any = zeroInit(sub_46a378(0x48), 'CCop');     // 0x429c9f: operator new(0x48); decision X2
+      let edi: any = zeroInit(crtOperatorNew(0x48), 'CCop');     // 0x429c9f: operator new(0x48); decision X2
       if (edi) {                      // 0x429cab: test edi, edi
         const eax_5 = this.field_0x8.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
         edi = edi.initCop(this.field_0x8, eax_5, this);   // 0x429cb9..0x429cbf
@@ -105,7 +105,7 @@ export class CPoliceStation extends CStaticObject {
       // 0x429d5f..0x429d6d: xor ebx, ebx; loop push ebx; ecx = arg2; call sub_437760; inc ebx; cmp ebx, 6; jb
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = i.
       for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
-        sub_437760(i);
+        clearGameHudButton(i);
       }
       // 0x429d6f..0x429d80: push -1; push 0x1e8; push 0x113; ecx = this; call [vt+0x68].
       // vt+0x68 for CPoliceStation is sub_429d30, which pops nothing (plain ret), so these three
@@ -176,7 +176,7 @@ export class CPoliceStation extends CStaticObject {
         let i: any;
         do {
           // 0x429e45..0x429e49: push 4; ecx = [this+8]; call sub_43b187 (sub_43b187 does not read ecx)
-          const ebx = i16(sub_43b187(4));         // 0x429e4e..0x429e50: mov ebx, eax; movsx ebx, bx
+          const ebx = i16(randomBelow(4));         // 0x429e4e..0x429e50: mov ebx, eax; movsx ebx, bx
           if (!ugt(ebx, 3)) {                     // 0x429e53..0x429e56: cmp ebx, 3; ja 0x429f16 (unsigned)
             // 0x429e5c: jmp dword [4*ebx + 0x484010] (table: 0x429e63, 0x429e7e, 0x429ebf, 0x429ed7)
             const target = ro_u32(0x484010 + Math.imul(ebx, 4));
@@ -191,7 +191,7 @@ export class CPoliceStation extends CStaticObject {
                 // 0x429ea9..0x429eb9: push 0x32; ecx = [this+8]; call sub_43b187; add eax, dword [this+0x2a];
                 // add eax, 0xffe7; mov [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c; only ax
                 // is kept, so this equals hi16 arithmetic truncated to 16 bits (GameObjectBase.md G3).
-                var_2a = i16(sub_43b187(0x32) + hi16s(this.field_0x28) + 0xffe7);
+                var_2a = i16(randomBelow(0x32) + hi16s(this.field_0x28) + 0xffe7);
                 break;
               case 0x429e7e:
                 // 0x429e7e..0x429e88: mov cx, word [this+0x28]; add cx, 0x19; mov [ebp-0x2c], cx
@@ -202,7 +202,7 @@ export class CPoliceStation extends CStaticObject {
                   var_2c = i16(this.field_0x8.getMapWidth() + 0xffff);
                 }
                 // 0x429ea9..0x429eb9 (fallthrough), as in case 0x429e63 (GameObjectBase.md G3)
-                var_2a = i16(sub_43b187(0x32) + hi16s(this.field_0x28) + 0xffe7);
+                var_2a = i16(randomBelow(0x32) + hi16s(this.field_0x28) + 0xffe7);
                 break;
               case 0x429ebf:
                 // 0x429ebf..0x429ec6: mov cx, word [this+0x2a]; add cx, -0x19; mov [ebp-0x2a], cx
@@ -213,7 +213,7 @@ export class CPoliceStation extends CStaticObject {
                 // 0x429ed5: jmp 0x429eff
                 // 0x429eff..0x429f12: push 0x32; ecx = [this+8]; call sub_43b187; add eax, dword [this+0x28];
                 // add eax, 0xffe7; mov [ebp-0x2c], ax (dword read truncated to 16 bits, G2)
-                var_2c = i16(sub_43b187(0x32) + this.field_0x28 + 0xffe7);
+                var_2c = i16(randomBelow(0x32) + this.field_0x28 + 0xffe7);
                 break;
               case 0x429ed7:
                 // 0x429ed7..0x429ede: mov cx, word [this+0x2a]; add cx, 0x19; mov [ebp-0x2a], cx
@@ -224,7 +224,7 @@ export class CPoliceStation extends CStaticObject {
                   var_2a = i16(this.field_0x8.getMapWidth() + 0xffff);
                 }
                 // 0x429eff..0x429f12 (fallthrough), as in case 0x429ebf
-                var_2c = i16(sub_43b187(0x32) + this.field_0x28 + 0xffe7);
+                var_2c = i16(randomBelow(0x32) + this.field_0x28 + 0xffe7);
                 break;
             }
           }
@@ -237,7 +237,7 @@ export class CPoliceStation extends CStaticObject {
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
         const world = this.field_0x8;
         const esi = world.getObjectById(eax_3);
-        let ebx_3: any = zeroInit(sub_46a378(0x5c), 'CCommandEx_480b1c');             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
+        let ebx_3: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
         if (ebx_3) {                              // 0x429f54: test ebx, ebx
           // 0x429f58..0x429f63: push [ebp+8]; push esi; push [this+8]; ecx = ebx
           ebx_3 = ebx_3.initCommandEx480b1c(this.field_0x8, esi, cop);
@@ -258,7 +258,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.vt7c();
         }
         this.field_0x44 = 0;                      // 0x42a08b: mov word [this+0x44], 0
-        let ebx_7: any = zeroInit(sub_46a378(0x5c), 'CCommandEx_480b1c');             // 0x42a091: operator new(0x5c); decision X2
+        let ebx_7: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a091: operator new(0x5c); decision X2
         if (ebx_7) {                              // 0x42a09d: test ebx, ebx
           // 0x42a0a1..0x42a0af: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
           ebx_7 = ebx_7.initCommandEx480b1c(this.field_0x8, target_, cop);
@@ -272,7 +272,7 @@ export class CPoliceStation extends CStaticObject {
       }
       // 0x429fa6..0x429fba: cmp dx,3; je / cmp dx,1; jne 0x429fc0; cmp word [this+0x44],0; je 0x42a0ea
       if ((dx === 3 || dx === 1) && i16(this.field_0x44) === 0) {
-        let ebx_8: any = zeroInit(sub_46a378(0x5c), 'CCommandEx_480b1c');             // 0x42a0ea: operator new(0x5c); decision X2
+        let ebx_8: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a0ea: operator new(0x5c); decision X2
         if (ebx_8) {                              // 0x42a0f6: test ebx, ebx
           // 0x42a0fa..0x42a108: push [ebp+8]; push this; push [this+8]; ecx = ebx
           ebx_8 = ebx_8.initCommandEx480b1c(this.field_0x8, this, cop);
@@ -293,7 +293,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.vt7c();
         }
         this.field_0x44 = 0;                      // 0x429ff9: mov word [this+0x44], 0
-        let ebx_5: any = zeroInit(sub_46a378(0x5c), 'CCommandEx_480b1c');             // 0x429fff: operator new(0x5c); decision X2
+        let ebx_5: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429fff: operator new(0x5c); decision X2
         if (ebx_5) {                              // 0x42a00b: test ebx, ebx
           // 0x42a00f..0x42a01d: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
           ebx_5 = ebx_5.initCommandEx480b1c(this.field_0x8, target_, cop);

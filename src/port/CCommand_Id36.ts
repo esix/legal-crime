@@ -5,8 +5,8 @@
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_408a92 } from "./free_407e51.js";
+import { crtOperatorDelete } from "./crt.js";
+import { playGameSound } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x485a64
@@ -25,7 +25,7 @@ export class CCommand_Id36 extends CCommand {
         setClass(this, CCommand_Id36);               // 0x43053a: mov dword [ebx], 0x485a64
         this.destructCommand();                      // 0x430540..0x430542: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x430547..0x43054b: test byte [ebp+8], 1; je 0x430556
-          sub_46af0c(this);                    // 0x43054d..0x430553: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x43054d..0x430553: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x430556: mov eax, ebx
@@ -43,28 +43,28 @@ export class CCommand_Id36 extends CCommand {
         // 0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x4479c4, 0x4479d2, 0x4479e0
         switch (ro_u32(0x48db54 + 4 * ebx)) {
           case 0x44797e:
-            sub_408a92(0xb, 0);               // 0x44797e..0x447987: push 0; push 0xb; call sub_408a92; add esp, 8
+            playGameSound(0xb, 0);               // 0x44797e..0x447987: push 0; push 0xb; call sub_408a92; add esp, 8
             break;                            // 0x44798a: jmp 0x4479ec
           case 0x44798c:
-            sub_408a92(0xc, 0);               // 0x44798c..0x447995: push 0; push 0xc; call sub_408a92; add esp, 8
+            playGameSound(0xc, 0);               // 0x44798c..0x447995: push 0; push 0xc; call sub_408a92; add esp, 8
             break;                            // 0x447998: jmp 0x4479ec
           case 0x44799a:
-            sub_408a92(0xd, 0);               // 0x44799a..0x4479a3: push 0; push 0xd; call sub_408a92; add esp, 8
+            playGameSound(0xd, 0);               // 0x44799a..0x4479a3: push 0; push 0xd; call sub_408a92; add esp, 8
             break;                            // 0x4479a6: jmp 0x4479ec
           case 0x4479a8:
-            sub_408a92(0xe, 0);               // 0x4479a8..0x4479b1: push 0; push 0xe; call sub_408a92; add esp, 8
+            playGameSound(0xe, 0);               // 0x4479a8..0x4479b1: push 0; push 0xe; call sub_408a92; add esp, 8
             break;                            // 0x4479b4: jmp 0x4479ec
           case 0x4479b6:
-            sub_408a92(0xf, 0);               // 0x4479b6..0x4479bf: push 0; push 0xf; call sub_408a92; add esp, 8
+            playGameSound(0xf, 0);               // 0x4479b6..0x4479bf: push 0; push 0xf; call sub_408a92; add esp, 8
             break;                            // 0x4479c2: jmp 0x4479ec
           case 0x4479c4:
-            sub_408a92(0x10, 0);              // 0x4479c4..0x4479cd: push 0; push 0x10; call sub_408a92; add esp, 8
+            playGameSound(0x10, 0);              // 0x4479c4..0x4479cd: push 0; push 0x10; call sub_408a92; add esp, 8
             break;                            // 0x4479d0: jmp 0x4479ec
           case 0x4479d2:
-            sub_408a92(0xa, 0);               // 0x4479d2..0x4479db: push 0; push 0xa; call sub_408a92; add esp, 8
+            playGameSound(0xa, 0);               // 0x4479d2..0x4479db: push 0; push 0xa; call sub_408a92; add esp, 8
             break;                            // 0x4479de: jmp 0x4479ec
           case 0x4479e0:
-            sub_408a92(0x16, 0);              // 0x4479e0..0x4479e9: push 0; push 0x16; call sub_408a92; add esp, 8
+            playGameSound(0x16, 0);              // 0x4479e0..0x4479e9: push 0; push 0x16; call sub_408a92; add esp, 8
             break;                            // falls through to 0x4479ec
           default:
             // not reachable: the image table at 0x48db54 holds only the eight targets above

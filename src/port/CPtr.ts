@@ -3,8 +3,8 @@
 // passed by reference (stack temporaries, CWorld+0x166, CRefItem_47cf20+0x10, CRefItem_4777f0+0xc).
 // <imports>
 import { udiv32 } from "../runtime/mem.js";
-import { sub_402ca0 } from "./free_402000.js";
-import { sub_4298d0 } from "./free_427c28.js";
+import { getWeekLengthMinutes } from "./free_402000.js";
+import { getConst60Indirect } from "./free_427c28.js";
 // </imports>
 
 // CPtr has no vtable; its member functions are methods of this class. zeroInit(obj, 'CPtr') gives an object its prototype.
@@ -49,9 +49,9 @@ export class CPtr {
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
     roundUpToNextPeriod(outPtr: any): any {
-        const eax_1 = sub_4298d0();         // 0x429877: call sub_4298d0 (does not read ecx); 0x42987c: push eax
+        const eax_1 = getConst60Indirect();         // 0x429877: call sub_4298d0 (does not read ecx); 0x42987c: push eax
         const eax_2 = this.field_0x0;       // 0x42987d..0x429880: eax = [this]; 0x429882: push eax
-        const ecx_1 = sub_4298d0();         // 0x429883..0x429888: call sub_4298d0; mov ecx, eax
+        const ecx_1 = getConst60Indirect();         // 0x429883..0x429888: call sub_4298d0; mov ecx, eax
         // 0x42988a..0x42988d: pop eax (= *this); xor edx, edx; div ecx  (unsigned 32-bit division)
         const q = udiv32(eax_2, ecx_1, 0x42988d);
         const ecx_2 = (q + 1) | 0;          // 0x42988f..0x429891: mov ecx, eax; inc ecx
@@ -66,9 +66,9 @@ export class CPtr {
     // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
     /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
     roundDownToWeek(outPtr: any): any {
-        const t0 = sub_402ca0();                 // 0x402ce7: call 0x402ca0; 0x402cec: push eax
+        const t0 = getWeekLengthMinutes();                 // 0x402ce7: call 0x402ca0; 0x402cec: push eax
         const v = this.field_0x0;                // 0x402cf0: mov eax, [ecx]; 0x402cf2: push eax
-        const d = sub_402ca0();                  // 0x402cf3: call 0x402ca0; 0x402cf8: mov ecx, eax
+        const d = getWeekLengthMinutes();                  // 0x402cf3: call 0x402ca0; 0x402cf8: mov ecx, eax
         const q = udiv32(v, d, 0x402cfd);       // 0x402cfa..0x402cfd: pop eax; xor edx,edx; div ecx (unsigned)
         const prod = Math.imul(t0, q) >>> 0;     // 0x402cff..0x402d02: mov ecx,eax; pop eax; mul ecx (low 32 bits)
         return outPtr.setValue(prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
@@ -78,9 +78,9 @@ export class CPtr {
     // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
     /** Writes the next multiple of 10080 minutes strictly above this time into outPtr. */
     roundUpToNextWeek(outPtr: any): any {
-        const t0 = sub_402ca0();                 // 0x402d37: call 0x402ca0; 0x402d3c: push eax
+        const t0 = getWeekLengthMinutes();                 // 0x402d37: call 0x402ca0; 0x402d3c: push eax
         const v = this.field_0x0;                // 0x402d40: mov eax, [ecx]; 0x402d42: push eax
-        const d = sub_402ca0();                  // 0x402d43: call 0x402ca0; 0x402d48: mov ecx, eax
+        const d = getWeekLengthMinutes();                  // 0x402d43: call 0x402ca0; 0x402d48: mov ecx, eax
         let q: any = udiv32(v, d, 0x402d4d);         // 0x402d4a..0x402d4d: pop eax; xor edx,edx; div ecx (unsigned)
         q = (q + 1) | 0;                         // 0x402d4f..0x402d51: mov ecx,eax; inc ecx
         const prod = Math.imul(t0, q) >>> 0;     // 0x402d52..0x402d53: pop eax; mul ecx (low 32 bits)

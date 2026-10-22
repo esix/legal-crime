@@ -71,7 +71,7 @@ import { hi16u, i16, lo16s, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46af0c, sub_46b37c } from "./crt.js";
+import { strncpy, strcmp, strcpy, strlen, memmove, crtOperatorDelete, memset } from "./crt.js";
 // </imports>
 
 // vtable 0x48d6b8
@@ -82,7 +82,7 @@ export class CBuffer256 extends CRefItem {
     destroy(flags: any): any {
         this.destructBuffer256();                                  // 0x44214a..0x44214c: mov ecx, ebx; call sub_43e650 (dtor)
         if ((flags & 0x1) !== 0) {                           // 0x442151..0x442155: test byte [ebp+8], 1; je 0x442160
-          sub_46af0c(this);                                // 0x442157..0x44215d: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                                // 0x442157..0x44215d: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                         // 0x442160: mov eax, ebx; ret 4
     }
@@ -94,7 +94,7 @@ export class CBuffer256 extends CRefItem {
       this.initRefItem(0);                                 // 0x43e61e..0x43e622: push 0; mov ecx, ebx; call sub_4176c0
       setClass(this, CBuffer256);                             // 0x43e627: mov dword [ebx], 0x48d6b8
       this.field_0x108 = 0;                                // 0x43e62d..0x43e62f: xor eax, eax; mov [ebx+0x108], eax
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43e635..0x43e63f: push 0x100; push eax; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43e635..0x43e63f: push 0x100; push eax; lea eax, [ebx+8]; push eax; call sub_46b37c
       return this;                                         // 0x43e647: mov eax, ebx
     }
 
@@ -112,7 +112,7 @@ export class CBuffer256 extends CRefItem {
     /** Copies a 16-byte peer address (SOCKADDR_IN) into +0x10c. */
     setPeerAddress(sockAddr: any): any {
       // 0x4191e7..0x4191f5: push 0x10; push [ebp+0x8]; eax = [ebp-0x4] + 0x10c; push eax; call sub_469380
-      const eax = sub_469380(this.field_0x10c, sockAddr, 0x10);
+      const eax = memmove(this.field_0x10c, sockAddr, 0x10);
       return eax;                                         // 0x4191fa..0x419200: add esp, 0xc; ret 4 (eax = dst)
     }
 
@@ -155,11 +155,11 @@ export class CBuffer256 extends CRefItem {
         }
 
         // 0x43e6bf..0x43e6c9: push 0x10; lea eax, [ebx+0x16]; push eax; lea eax, [ebp-0x10]; push eax; call sub_469380
-        sub_469380(var_10, this.field_0x8.subarray(0xe), 0x10);
+        memmove(var_10, this.field_0x8.subarray(0xe), 0x10);
         // 0x43e6d1..0x43e6d8: push [ebp+0xc]; lea eax, [ebp-0x10]; push eax; call sub_4691c0 (strcmp)
         // UNVERIFIED: the 16-byte local has no guaranteed NUL; the original strcmp then reads the stack above it
         // (saved registers); JS has no adjacent memory (cbyte throws there).
-        eax = sub_4691c0(var_10, hostName);
+        eax = strcmp(var_10, hostName);
         if (eax !== 0) {                                  // 0x43e6e0..0x43e6e2: test eax, eax; jne 0x43e756
           return 0;
         }
@@ -177,10 +177,10 @@ export class CBuffer256 extends CRefItem {
         return 0;
       }
       // 0x43e717..0x43e721: push 0x10; lea eax, [ebx+0x18]; push eax; lea eax, [ebp-0x10]; push eax; call sub_469380
-      sub_469380(var_10, this.field_0x8.subarray(0x10), 0x10);
+      memmove(var_10, this.field_0x8.subarray(0x10), 0x10);
       // 0x43e729..0x43e730: push [ebp+0xc]; lea eax, [ebp-0x10]; push eax; call sub_4691c0 (strcmp)
       // UNVERIFIED: as above, strcmp can read past the 16-byte local in the original.
-      eax = sub_4691c0(var_10, hostName);
+      eax = strcmp(var_10, hostName);
       if (eax !== 0) {                                    // 0x43e738..0x43e73a: test eax, eax; jne 0x43e756
         return 0;
       }
@@ -217,7 +217,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x7e. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
     buildMsg7e(value: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43e7a6..0x43e7b1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43e7a6..0x43e7b1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x7e));  // 0x43e7b6..0x43e7bd: push 0x7e; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(value));    // 0x43e7c1..0x43e7c9: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       this.field_0x108 = 0x6;                              // 0x43e7cc: mov dword [ebx+0x108], 0x6
@@ -229,7 +229,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x80. __thiscall, 3 stack slots (ret 0xc): s0/s1/s2 = int32 → htonl at +0xe/+0x12/+0x16. Length 0x12.
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
     buildMsg80(value0: any, value1: any, value2: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43e7e6..0x43e7f1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43e7e6..0x43e7f1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x80));  // 0x43e7f6..0x43e800: push 0x80; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr16(this.field_0x8, 0x2, Ordinal_WSOCK32_9(0));     // 0x43e804..0x43e80b: push 0; call sub_472c6e (htons); mov word [ebx+0xa], ax
       // 0x43e80f..0x43e81a: push dword [0x476972]; call sub_472c6e (htons; low 16 bits = word 0x476972, X1); mov word [ebx+0xc], ax
@@ -248,21 +248,21 @@ export class CBuffer256 extends CRefItem {
     // Length = strlen(+0x2a) + 0x22, also returned.
     /** Builds a type-0x3e message with id, value, player name and location; returns length. */
     buildMsg3ePlayerInfo(playerId: any, value: any, playerName: any, locationName: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43e9ed..0x43e9f8: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43e9ed..0x43e9f8: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x3e));  // 0x43e9fd..0x43ea04: push 0x3e; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(playerId));    // 0x43ea08..0x43ea10: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, Ordinal_WSOCK32_8(0));     // 0x43ea13..0x43ea1a: push 0; call sub_472c2c (htonl); mov dword [ebx+0xe], eax
       wr32(this.field_0x8, 0xa, Ordinal_WSOCK32_8(value));    // 0x43ea1d..0x43ea25: push [ebp+0xc]; call sub_472c2c (htonl); mov dword [ebx+0x12], eax
       // 0x43ea28..0x43ea2f: push [ebp+0x10]; lea eax, [ebx+0x16]; push eax; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload (into +0x108 and beyond) here.
-      sub_469210(this.field_0x8.subarray(0xe), playerName);
+      strcpy(this.field_0x8.subarray(0xe), playerName);
       this.field_0x8[0x21] = 0;                            // 0x43ea34..0x43ea36: xor eax, eax; mov byte [ebx+0x29], al
       const var_4 = this.field_0x8.subarray(0x22);         // 0x43ea3c..0x43ea40: lea ecx, [ebx+0x2a]; mov [ebp-0x4], ecx
       // 0x43ea39..0x43ea43: push [ebp+0x14]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(var_4, locationName);
+      strcpy(var_4, locationName);
       this.field_0x8[0x2b] = 0;                            // 0x43ea48: mov byte [ebx+0x33], 0x0
-      const eax = (sub_469274(var_4) + 0x22) | 0;         // 0x43ea4c..0x43ea55: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x22
+      const eax = (strlen(var_4) + 0x22) | 0;         // 0x43ea4c..0x43ea55: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x22
       this.field_0x108 = eax;                              // 0x43ea58: mov [ebx+0x108], eax
       return eax;                                         // 0x43ea5e..0x43ea65: add esp, 0x20; ret 0x10
     }
@@ -271,7 +271,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x102. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x102 message; length 2. */
     buildMsg102(): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ea6e..0x43ea79: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ea6e..0x43ea79: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x102)); // 0x43ea7e..0x43ea88: push 0x102; call sub_472c6e (htons); mov word [ebx+0x8], ax
       this.field_0x108 = 0x2;                              // 0x43ea8c: mov dword [ebx+0x108], 0x2
       // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax actually holds the htons result)
@@ -282,7 +282,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x40. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
     buildMsg40(playerId: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43eaa6..0x43eab1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43eaa6..0x43eab1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x40));  // 0x43eab6..0x43eabd: push 0x40; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(playerId));    // 0x43eac1..0x43eac9: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       this.field_0x108 = 0x6;                              // 0x43eacc: mov dword [ebx+0x108], 0x6
@@ -296,25 +296,25 @@ export class CBuffer256 extends CRefItem {
     // Length = strlen(+0x34) + 0x2c, also returned.
     /** Builds a type-0x3f message with id, value, player name, location and text; returns length. */
     buildMsg3fPlayerInfo(playerId: any, value: any, playerName: any, locationName: any, text: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43eae7..0x43eaf2: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43eae7..0x43eaf2: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x3f));  // 0x43eaf7..0x43eafe: push 0x3f; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(playerId));    // 0x43eb02..0x43eb0a: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, Ordinal_WSOCK32_8(0));     // 0x43eb0d..0x43eb14: push 0; call sub_472c2c (htonl); mov dword [ebx+0xe], eax
       wr32(this.field_0x8, 0xa, Ordinal_WSOCK32_8(value));    // 0x43eb17..0x43eb1f: push [ebp+0xc]; call sub_472c2c (htonl); mov dword [ebx+0x12], eax
       // 0x43eb22..0x43eb29: push [ebp+0x10]; lea eax, [ebx+0x16]; push eax; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(this.field_0x8.subarray(0xe), playerName);
+      strcpy(this.field_0x8.subarray(0xe), playerName);
       this.field_0x8[0x21] = 0;                            // 0x43eb2e..0x43eb30: xor eax, eax; mov byte [ebx+0x29], al
       // 0x43eb33..0x43eb3a: push [ebp+0x14]; lea ecx, [ebx+0x2a]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(this.field_0x8.subarray(0x22), locationName);
+      strcpy(this.field_0x8.subarray(0x22), locationName);
       this.field_0x8[0x2b] = 0;                            // 0x43eb3f: mov byte [ebx+0x33], 0x0
       const var_4 = this.field_0x8.subarray(0x2c);         // 0x43eb46..0x43eb4a: lea eax, [ebx+0x34]; mov [ebp-0x4], eax
       // 0x43eb43..0x43eb4d: push [ebp+0x18]; push eax; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(var_4, text);
+      strcpy(var_4, text);
       this.field_0x8[0x7b] = 0;                            // 0x43eb52: mov byte [ebx+0x83], 0x0
-      const eax = (sub_469274(var_4) + 0x2c) | 0;         // 0x43eb59..0x43eb62: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x2c
+      const eax = (strlen(var_4) + 0x2c) | 0;         // 0x43eb59..0x43eb62: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x2c
       this.field_0x108 = eax;                              // 0x43eb65: mov [ebx+0x108], eax
       return eax;                                         // 0x43eb6b..0x43eb72: add esp, 0x28; ret 0x14
     }
@@ -323,7 +323,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x104. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x104 message; length 2. */
     buildMsg104(): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43eb7b..0x43eb86: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43eb7b..0x43eb86: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x104)); // 0x43eb8b..0x43eb95: push 0x104; call sub_472c6e (htons); mov word [ebx+0x8], ax
       this.field_0x108 = 0x2;                              // 0x43eb99: mov dword [ebx+0x108], 0x2
       // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax actually holds the htons result)
@@ -334,7 +334,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x18. __thiscall, 2 stack slots (ret 8): s0/s1 = int32 → htonl at +0xa/+0xe. Length 0xa.
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
     buildMsg18(value0: any, value1: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ebb6..0x43ebc1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ebb6..0x43ebc1: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x18));  // 0x43ebc6..0x43ebcd: push 0x18; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(value0));    // 0x43ebd1..0x43ebd9: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, Ordinal_WSOCK32_8(value1));    // 0x43ebdc..0x43ebe4: push [ebp+0xc]; call sub_472c2c (htonl); mov dword [ebx+0xe], eax
@@ -347,7 +347,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x85. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xe. Length 0xa.
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
     buildMsg85(value: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ec06..0x43ec11: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ec06..0x43ec11: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x85));  // 0x43ec16..0x43ec20: push 0x85; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr16(this.field_0x8, 0x2, Ordinal_WSOCK32_9(0));     // 0x43ec24..0x43ec2b: push 0; call sub_472c6e (htons); mov word [ebx+0xa], ax
       // 0x43ec2f..0x43ec3a: push dword [0x476972]; call sub_472c6e (htons; low 16 bits = word 0x476972, X1); mov word [ebx+0xc], ax
@@ -362,7 +362,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x66. __thiscall, 1 stack slot (ret 4): s0 = dword pushed to htons → word +0xc. Length 6.
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
     buildMsg66(word: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ec66..0x43ec71: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ec66..0x43ec71: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x66));  // 0x43ec76..0x43ec7d: push 0x66; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr16(this.field_0x8, 0x2, Ordinal_WSOCK32_9(0));     // 0x43ec81..0x43ec88: push 0; call sub_472c6e (htons); mov word [ebx+0xa], ax
       wr16(this.field_0x8, 0x4, Ordinal_WSOCK32_9(word));    // 0x43ec8c..0x43ec94: push [ebp+0x8]; call sub_472c6e (htons); mov word [ebx+0xc], ax
@@ -376,7 +376,7 @@ export class CBuffer256 extends CRefItem {
     // at +0xc. Length 8.
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
     buildMsg17(word: any, value: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ed06..0x43ed11: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ed06..0x43ed11: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x17));  // 0x43ed16..0x43ed1d: push 0x17; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr16(this.field_0x8, 0x2, Ordinal_WSOCK32_9(word));    // 0x43ed21..0x43ed29: push [ebp+0x8]; call sub_472c6e (htons); mov word [ebx+0xa], ax
       wr32(this.field_0x8, 0x4, Ordinal_WSOCK32_8(value));    // 0x43ed2d..0x43ed35: push [ebp+0xc]; call sub_472c2c (htonl); mov dword [ebx+0xc], eax
@@ -390,20 +390,20 @@ export class CBuffer256 extends CRefItem {
     // at +0x25), s2 = char* → +0x26 (terminator forced at +0x2f). Length = strlen(+0x26) + 0x1e, also returned.
     /** Builds a type-0x3c message with id, player name and location; returns length. */
     buildMsg3cPlayerInfo(playerId: any, playerName: any, locationName: any): any {
-      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43ed57..0x43ed62: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
+      memset(this.field_0x8, 0, 0x100);                // 0x43ed57..0x43ed62: push 0x100; push 0; lea eax, [ebx+8]; push eax; call sub_46b37c
       wr16(this.field_0x8, 0x0, Ordinal_WSOCK32_9(0x3c));  // 0x43ed67..0x43ed6e: push 0x3c; call sub_472c6e (htons); mov word [ebx+0x8], ax
       wr32(this.field_0x8, 0x2, Ordinal_WSOCK32_8(playerId));    // 0x43ed72..0x43ed7a: push [ebp+0x8]; call sub_472c2c (htonl); mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, Ordinal_WSOCK32_8(0));     // 0x43ed7d..0x43ed84: push 0; call sub_472c2c (htonl); mov dword [ebx+0xe], eax
       // 0x43ed87..0x43ed8e: push [ebp+0xc]; lea eax, [ebx+0x12]; push eax; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(this.field_0x8.subarray(0xa), playerName);
+      strcpy(this.field_0x8.subarray(0xa), playerName);
       this.field_0x8[0x1d] = 0;                            // 0x43ed93..0x43ed95: xor eax, eax; mov byte [ebx+0x25], al
       const var_4 = this.field_0x8.subarray(0x1e);         // 0x43ed9b..0x43ed9f: lea ecx, [ebx+0x26]; mov [ebp-0x4], ecx
       // 0x43ed98..0x43eda2: push [ebp+0x10]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      sub_469210(var_4, locationName);
+      strcpy(var_4, locationName);
       this.field_0x8[0x27] = 0;                            // 0x43eda7: mov byte [ebx+0x2f], 0x0
-      const eax = (sub_469274(var_4) + 0x1e) | 0;         // 0x43edab..0x43edb4: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x1e
+      const eax = (strlen(var_4) + 0x1e) | 0;         // 0x43edab..0x43edb4: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x1e
       this.field_0x108 = eax;                              // 0x43edb7: mov [ebx+0x108], eax
       return eax;                                         // 0x43edbd..0x43edc4: add esp, 0x20; ret 0xc
     }
@@ -412,7 +412,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-1 packet with two htonl dwords; length 0xa.
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
     buildMsg01(value0: any, value1: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43edcd..0x43edd8: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43edcd..0x43edd8: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x1));    // 0x43eddd..0x43ede4: push 1; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(value0));   // 0x43ede8..0x43edf0: push [ebp+8]; call htonl; mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, sub_472c2c(value1));   // 0x43edf3..0x43edfb: push [ebp+0xc]; call htonl; mov dword [ebx+0xe], eax
@@ -426,7 +426,7 @@ export class CBuffer256 extends CRefItem {
     // (s0, 0, s1); length 0xe.
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
     buildMsg3d(playerId: any, value: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43ee16..0x43ee21: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43ee16..0x43ee21: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x3d));   // 0x43ee26..0x43ee2d: push 0x3d; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(playerId));   // 0x43ee31..0x43ee39: push [ebp+8]; call htonl; mov dword [ebx+0xa], eax
       wr32(this.field_0x8, 0x6, sub_472c2c(0x0));    // 0x43ee3c..0x43ee43: push 0; call htonl; mov dword [ebx+0xe], eax
@@ -442,7 +442,7 @@ export class CBuffer256 extends CRefItem {
     // 0x47696c, htons words s4/s5/s7, s8 (max 0x36 chars) and s9 (max 0x26 chars). Length = strlen(copied s9) + 0xa5.
     /** Builds a type-0x7d game announcement (ids, names, version, texts); returns length. */
     buildMsg7dGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43ee71..0x43ee7c: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43ee71..0x43ee7c: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x7d));   // 0x43ee81..0x43ee88: push 0x7d; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(0x0));    // 0x43ee8c..0x43ee93: push 0; call htonl; mov dword [ebx+0xa], eax
       wr16(this.field_0x8, 0x6, sub_472c6e(0x0));    // 0x43ee96..0x43ee9d: push 0; call htons; mov word [ebx+0xe], ax
@@ -455,43 +455,43 @@ export class CBuffer256 extends CRefItem {
       const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43eedf..0x43eee4: push eax; lea ecx, [ebx+0x1e]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x16), eax_str);
+      strcpy(this.field_0x8.subarray(0x16), eax_str);
       // 0x43eee9..0x43eef0: push [ebp+0x14]; lea ecx, [ebx+0x46]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x3e), playerName);
+      strcpy(this.field_0x8.subarray(0x3e), playerName);
       this.field_0x8[0x51] = 0;                // 0x43eef5..0x43eef7: xor ecx, ecx; mov byte [ebx+0x59], cl
       wr16(this.field_0x8, 0x52, sub_472c6e(word0));  // 0x43eefa..0x43ef02: push [ebp+0x18]; call htons; mov word [ebx+0x5a], ax
       wr16(this.field_0x8, 0x54, sub_472c6e(word1));  // 0x43ef06..0x43ef0e: push [ebp+0x1c]; call htons; mov word [ebx+0x5c], ax
       // 0x43ef12..0x43ef19: push [ebp+0x20]; lea ecx, [ebx+0x5e]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x56), locationName);
+      strcpy(this.field_0x8.subarray(0x56), locationName);
       this.field_0x8[0x5f] = 0;                // 0x43ef1e: mov byte [ebx+0x67], 0
       wr16(this.field_0x8, 0x60, sub_472c6e(word2));  // 0x43ef22..0x43ef2a: push [ebp+0x24]; call htons; mov word [ebx+0x68], ax
       // 0x43ef2e..0x43ef38: push dword [0x47696c]; lea ecx, [ebx+0x6a]; push ecx; call strcpy
-      sub_469210(this.field_0x8.subarray(0x62), ro_u32(0x47696c));
+      strcpy(this.field_0x8.subarray(0x62), ro_u32(0x47696c));
       this.field_0x8[0x6b] = 0;                // 0x43ef3d: mov byte [ebx+0x73], 0
       // 0x43ef41: add esp, 0x2c
-      let eax: any = sub_469274(longText);              // 0x43ef44..0x43ef4a: push esi; call strlen; add esp, 4
+      let eax: any = strlen(longText);              // 0x43ef44..0x43ef4a: push esi; call strlen; add esp, 4
       const ecx = 0x36;                       // 0x43ef4d: mov ecx, 0x36
       if ((eax >>> 0) > (ecx >>> 0)) {        // 0x43ef52..0x43ef54: cmp eax, ecx; jbe 0x43ef6d (unsigned)
-        sub_469170(this.field_0x8.subarray(0x6c), longText, ecx); // 0x43ef56..0x43ef5c: push ecx; push esi; lea ecx, [ebx+0x74]; push ecx; call strncpy
+        strncpy(this.field_0x8.subarray(0x6c), longText, ecx); // 0x43ef56..0x43ef5c: push ecx; push esi; lea ecx, [ebx+0x74]; push ecx; call strncpy
         this.field_0x8[0xa2] = 0;              // 0x43ef61: mov byte [ebx+0xaa], 0
         // 0x43ef68..0x43ef6b: add esp, 0xc; jmp 0x43ef7a
       } else {
-        sub_469210(this.field_0x8.subarray(0x6c), longText); // 0x43ef6d..0x43ef72: push esi; lea ecx, [ebx+0x74]; push ecx; call strcpy
+        strcpy(this.field_0x8.subarray(0x6c), longText); // 0x43ef6d..0x43ef72: push esi; lea ecx, [ebx+0x74]; push ecx; call strcpy
         // 0x43ef77: add esp, 8
       }
-      eax = sub_469274(shortText);                  // 0x43ef7a..0x43ef80: push edi; call strlen; add esp, 4
+      eax = strlen(shortText);                  // 0x43ef7a..0x43ef80: push edi; call strlen; add esp, 4
       if ((eax >>> 0) > 0x26) {               // 0x43ef83..0x43ef86: cmp eax, 0x26; ja 0x43efb9 (unsigned)
-        sub_469170(this.field_0x8.subarray(0xa3), shortText, 0x26); // 0x43efb9..0x43efc3: push 0x26; push edi; lea ecx, [ebx+0xab]; push ecx; call strncpy
+        strncpy(this.field_0x8.subarray(0xa3), shortText, 0x26); // 0x43efb9..0x43efc3: push 0x26; push edi; lea ecx, [ebx+0xab]; push ecx; call strncpy
         this.field_0x8[0xc9] = 0;              // 0x43efc8: mov byte [ebx+0xd1], 0
         // 0x43efcf..0x43efd2: add esp, 0xc; jmp 0x43ef98
       } else {
-        sub_469210(this.field_0x8.subarray(0xa3), shortText); // 0x43ef88..0x43ef90: push edi; lea ecx, [ebx+0xab]; push ecx; call strcpy
+        strcpy(this.field_0x8.subarray(0xa3), shortText); // 0x43ef88..0x43ef90: push edi; lea ecx, [ebx+0xab]; push ecx; call strcpy
         // 0x43ef95: add esp, 8
       }
       // 0x43ef98..0x43efa4: lea eax, [ebx+0xab]; push eax; call strlen; add eax, 0xa5
-      eax = (sub_469274(this.field_0x8.subarray(0xa3)) + 0xa5) | 0;
+      eax = (strlen(this.field_0x8.subarray(0xa3)) + 0xa5) | 0;
       this.field_0x108 = eax;                  // 0x43efa9: mov dword [ebx+0x108], eax
       return eax;                             // 0x43efaf..0x43efb6: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x28
     }
@@ -500,7 +500,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x79 packet: htonl 0, htons s0; length 8.
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
     buildMsg79(word: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43efda..0x43efe5: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43efda..0x43efe5: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x79));   // 0x43efea..0x43eff1: push 0x79; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(0x0));    // 0x43eff5..0x43effc: push 0; call htonl; mov dword [ebx+0xa], eax
       wr16(this.field_0x8, 0x6, sub_472c6e(word));   // 0x43efff..0x43f007: push [ebp+8]; call htons; mov word [ebx+0xe], ax
@@ -516,7 +516,7 @@ export class CBuffer256 extends CRefItem {
     // Length = strlen(copied s9) + 0xb7.
     /** Builds a type-0x7f game announcement (0x7d fields plus extra string/word); returns length. */
     buildMsg7fGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any, extraText: any, extraWord: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f02e..0x43f039: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f02e..0x43f039: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x7f));   // 0x43f03e..0x43f045: push 0x7f; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(0x0));    // 0x43f049..0x43f050: push 0; call htonl; mov dword [ebx+0xa], eax
       wr16(this.field_0x8, 0x6, sub_472c6e(0x0));    // 0x43f053..0x43f05a: push 0; call htons; mov word [ebx+0xe], ax
@@ -532,49 +532,49 @@ export class CBuffer256 extends CRefItem {
       wr16(this.field_0x8, 0x14, sub_472c6e(cx));    // 0x43f089..0x43f08e: call htons; mov word [ebx+0x1c], ax
       // 0x43f092..0x43f099: push [ebp+0x30]; lea ecx, [ebx+0x1e]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x16), extraText);
+      strcpy(this.field_0x8.subarray(0x16), extraText);
       wr16(this.field_0x8, 0x26, sub_472c6e(extraWord)); // 0x43f09e..0x43f0a6: push [ebp+0x34]; call htons; mov word [ebx+0x2e], ax
       // 0x43f0aa..0x43f0b3: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
       const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43f0b8..0x43f0bd: push eax; lea ecx, [ebx+0x30]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x28), eax_str);
+      strcpy(this.field_0x8.subarray(0x28), eax_str);
       // 0x43f0c2..0x43f0c9: push [ebp+0x14]; lea ecx, [ebx+0x58]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x50), playerName);
+      strcpy(this.field_0x8.subarray(0x50), playerName);
       this.field_0x8[0x63] = 0;                // 0x43f0ce..0x43f0d0: xor ecx, ecx; mov byte [ebx+0x6b], cl
       wr16(this.field_0x8, 0x64, sub_472c6e(word0));  // 0x43f0d3..0x43f0db: push [ebp+0x18]; call htons; mov word [ebx+0x6c], ax
       wr16(this.field_0x8, 0x66, sub_472c6e(word1));  // 0x43f0df..0x43f0e7: push [ebp+0x1c]; call htons; mov word [ebx+0x6e], ax
       // 0x43f0eb..0x43f0f2: push [ebp+0x20]; lea ecx, [ebx+0x70]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x68), locationName);
+      strcpy(this.field_0x8.subarray(0x68), locationName);
       this.field_0x8[0x71] = 0;                // 0x43f0f7: mov byte [ebx+0x79], 0
       wr16(this.field_0x8, 0x72, sub_472c6e(word2));  // 0x43f0fb..0x43f103: push [ebp+0x24]; call htons; mov word [ebx+0x7a], ax
       // 0x43f107..0x43f111: push dword [0x47696c]; lea ecx, [ebx+0x7c]; push ecx; call strcpy
-      sub_469210(this.field_0x8.subarray(0x74), ro_u32(0x47696c));
+      strcpy(this.field_0x8.subarray(0x74), ro_u32(0x47696c));
       this.field_0x8[0x7d] = 0;                // 0x43f116: mov byte [ebx+0x85], 0
       // 0x43f11d: add esp, 0x34
-      let eax: any = sub_469274(longText);              // 0x43f120..0x43f126: push esi; call strlen; add esp, 4
+      let eax: any = strlen(longText);              // 0x43f120..0x43f126: push esi; call strlen; add esp, 4
       const ecx = 0x36;                       // 0x43f129: mov ecx, 0x36
       if ((eax >>> 0) > (ecx >>> 0)) {        // 0x43f12e..0x43f130: cmp eax, ecx; jbe 0x43f14c (unsigned)
-        sub_469170(this.field_0x8.subarray(0x7e), longText, ecx); // 0x43f132..0x43f13b: push ecx; push esi; lea ecx, [ebx+0x86]; push ecx; call strncpy
+        strncpy(this.field_0x8.subarray(0x7e), longText, ecx); // 0x43f132..0x43f13b: push ecx; push esi; lea ecx, [ebx+0x86]; push ecx; call strncpy
         this.field_0x8[0xb4] = 0;              // 0x43f140: mov byte [ebx+0xbc], 0
         // 0x43f147..0x43f14a: add esp, 0xc; jmp 0x43f15c
       } else {
-        sub_469210(this.field_0x8.subarray(0x7e), longText); // 0x43f14c..0x43f154: push esi; lea ecx, [ebx+0x86]; push ecx; call strcpy
+        strcpy(this.field_0x8.subarray(0x7e), longText); // 0x43f14c..0x43f154: push esi; lea ecx, [ebx+0x86]; push ecx; call strcpy
         // 0x43f159: add esp, 8
       }
-      eax = sub_469274(shortText);                  // 0x43f15c..0x43f162: push edi; call strlen; add esp, 4
+      eax = strlen(shortText);                  // 0x43f15c..0x43f162: push edi; call strlen; add esp, 4
       if ((eax >>> 0) > 0x26) {               // 0x43f165..0x43f168: cmp eax, 0x26; ja 0x43f19b (unsigned)
-        sub_469170(this.field_0x8.subarray(0xb5), shortText, 0x26); // 0x43f19b..0x43f1a5: push 0x26; push edi; lea ecx, [ebx+0xbd]; push ecx; call strncpy
+        strncpy(this.field_0x8.subarray(0xb5), shortText, 0x26); // 0x43f19b..0x43f1a5: push 0x26; push edi; lea ecx, [ebx+0xbd]; push ecx; call strncpy
         this.field_0x8[0xdb] = 0;              // 0x43f1aa: mov byte [ebx+0xe3], 0
         // 0x43f1b1..0x43f1b4: add esp, 0xc; jmp 0x43f17a
       } else {
-        sub_469210(this.field_0x8.subarray(0xb5), shortText); // 0x43f16a..0x43f172: push edi; lea ecx, [ebx+0xbd]; push ecx; call strcpy
+        strcpy(this.field_0x8.subarray(0xb5), shortText); // 0x43f16a..0x43f172: push edi; lea ecx, [ebx+0xbd]; push ecx; call strcpy
         // 0x43f177: add esp, 8
       }
       // 0x43f17a..0x43f186: lea eax, [ebx+0xbd]; push eax; call strlen; add eax, 0xb7
-      eax = (sub_469274(this.field_0x8.subarray(0xb5)) + 0xb7) | 0;
+      eax = (strlen(this.field_0x8.subarray(0xb5)) + 0xb7) | 0;
       this.field_0x108 = eax;                  // 0x43f18b: mov dword [ebx+0x108], eax
       return eax;                             // 0x43f191..0x43f198: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x30
     }
@@ -583,7 +583,7 @@ export class CBuffer256 extends CRefItem {
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x101 packet; length 2.
     /** Builds an empty type-0x101 message; length 2. */
     buildMsg101(): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f2fa..0x43f305: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f2fa..0x43f305: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x101));  // 0x43f30a..0x43f314: push 0x101; call htons; mov word [ebx+8], ax
       this.field_0x108 = 0x2;                  // 0x43f318: mov dword [ebx+0x108], 2
       // 0x43f322..0x43f327: add esp, 0xc; pop ebx; pop ebp; ret
@@ -595,7 +595,7 @@ export class CBuffer256 extends CRefItem {
     // htonl s0/s1; length 0x22.
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
     buildMsg7b(value0: any, value1: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f32e..0x43f339: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f32e..0x43f339: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x7b));   // 0x43f33e..0x43f345: push 0x7b; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(0x0));    // 0x43f349..0x43f350: push 0; call htonl; mov dword [ebx+0xa], eax
       wr16(this.field_0x8, 0x6, sub_472c6e(0x0));    // 0x43f353..0x43f35a: push 0; call htons; mov word [ebx+0xe], ax
@@ -611,7 +611,7 @@ export class CBuffer256 extends CRefItem {
     // word 0x476972, htonl s0/s1, htons 0, strings s2/s3, htons 1; length 0x32.
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
     buildMsg78(value0: any, value1: any, playerName: any, locationName: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f38c..0x43f397: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f38c..0x43f397: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x78));   // 0x43f39c..0x43f3a3: push 0x78; call htons; mov word [ebx+8], ax
       wr32(this.field_0x8, 0x2, sub_472c2c(0x0));    // 0x43f3a7..0x43f3ae: push 0; call htonl; mov dword [ebx+0xa], eax
       // 0x43f3b1..0x43f3bc: push dword [0x476972]; call htons; mov word [ebx+0xe], ax (X1 narrow read, see header)
@@ -621,11 +621,11 @@ export class CBuffer256 extends CRefItem {
       wr16(this.field_0x8, 0x10, sub_472c6e(0x0));   // 0x43f3d6..0x43f3dd: push 0; call htons; mov word [ebx+0x18], ax
       // 0x43f3e1..0x43f3e8: push [ebp+0x10]; lea eax, [ebx+0x1a]; push eax; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x12), playerName);
+      strcpy(this.field_0x8.subarray(0x12), playerName);
       this.field_0x8[0x25] = 0;                // 0x43f3ed..0x43f3ef: xor eax, eax; mov byte [ebx+0x2d], al
       // 0x43f3f2..0x43f3f9: push [ebp+0x14]; lea ecx, [ebx+0x2e]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      sub_469210(this.field_0x8.subarray(0x26), locationName);
+      strcpy(this.field_0x8.subarray(0x26), locationName);
       this.field_0x8[0x2f] = 0;                // 0x43f3fe: mov byte [ebx+0x37], 0
       wr16(this.field_0x8, 0x30, sub_472c6e(0x1));   // 0x43f402..0x43f409: push 1; call htons; mov word [ebx+0x38], ax
       this.field_0x108 = 0x32;                 // 0x43f40d: mov dword [ebx+0x108], 0x32
@@ -637,7 +637,7 @@ export class CBuffer256 extends CRefItem {
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x64 packet with htons word 1; length 4.
     /** Builds a type-0x64 message holding htons word 1; length 4. */
     buildMsg64(): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f426..0x43f431: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f426..0x43f431: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x64));   // 0x43f436..0x43f43d: push 0x64; call htons; mov word [ebx+8], ax
       wr16(this.field_0x8, 0x2, sub_472c6e(0x1));    // 0x43f441..0x43f448: push 1; call htons; mov word [ebx+0xa], ax
       this.field_0x108 = 0x4;                  // 0x43f44c: mov dword [ebx+0x108], 4
@@ -649,7 +649,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x100 packet with htons word s0; length 4.
     /** Builds a type-0x100 message holding one htons word; length 4. */
     buildMsg100(word: any): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f466..0x43f471: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f466..0x43f471: push 0x100; push 0; lea eax, [ebx+8]; push eax; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x100));  // 0x43f476..0x43f480: push 0x100; call htons; mov word [ebx+8], ax
       wr16(this.field_0x8, 0x2, sub_472c6e(word));   // 0x43f484..0x43f48c: push [ebp+8]; call htons; mov word [ebx+0xa], ax
       this.field_0x108 = 0x4;                  // 0x43f490: mov dword [ebx+0x108], 4
@@ -662,7 +662,7 @@ export class CBuffer256 extends CRefItem {
     // words sub_442170(obj, 0..3) of the object returned by sub_414b40(app), and the low word of G.data_476970; length 0x10.
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
     buildMsg28(): any {
-      sub_46b37c(this.field_0x8, 0x0, 0x100);  // 0x43f4f7..0x43f502: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
+      memset(this.field_0x8, 0x0, 0x100);  // 0x43f4f7..0x43f502: push 0x100; push 0; lea ecx, [ebx+8]; push ecx; call memset
       wr16(this.field_0x8, 0x0, sub_472c6e(0x28));   // 0x43f507..0x43f50e: push 0x28; call htons; mov word [ebx+8], ax
       wr16(this.field_0x8, 0x2, sub_472c6e(0x0));    // 0x43f512..0x43f519: push 0; call htons; mov word [ebx+0xa], ax
       // 0x43f51d..0x43f528: push dword [0x476972]; call htons; mov word [ebx+0xc], ax (X1 narrow read, see header)
@@ -694,13 +694,13 @@ export class CBuffer256 extends CRefItem {
     /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
     loadRawPayload(srcBytes: any, length: any): any {
       const var_4 = this.field_0x8;            // 0x43f5b7..0x43f5bb: lea ecx, [ebx+8]; mov [ebp-4], ecx
-      sub_46b37c(var_4, 0x0, 0x100);          // 0x43f5b0..0x43f5be: push 0x100; push 0; push ecx; call memset
+      memset(var_4, 0x0, 0x100);          // 0x43f5b0..0x43f5be: push 0x100; push 0; push ecx; call memset
       let ecx: any = 0x100;                        // 0x43f5c3: mov ecx, 0x100
       if (!((length | 0) > ecx)) {               // 0x43f5c8..0x43f5ca: cmp esi, ecx; jg 0x43f5ce (signed)
         ecx = length;                            // 0x43f5cc: mov ecx, esi
       }
       // 0x43f5ce..0x43f5d6: push ecx; push [ebp+8]; mov ecx, [ebp-4]; push ecx; call memmove
-      const eax = sub_469380(var_4, srcBytes, ecx);
+      const eax = memmove(var_4, srcBytes, ecx);
       this.field_0x108 = length | 0;              // 0x43f5db: mov dword [ebx+0x108], esi
       return eax;                             // 0x43f5e1..0x43f5e9: add esp, 0x18; pop esi; pop ebx; mov esp, ebp; pop ebp; ret 8
     }
@@ -717,7 +717,7 @@ export class CBuffer256 extends CRefItem {
         return 0;                             // 0x43f60b..0x43f60f: xor eax, eax; pop ebx; pop ebp; ret 4
       }
       // 0x43f612..0x43f623: mov eax, [ebx+0x108]; add eax, -2; push eax; lea eax, [ebx+0xa]; push eax; push [ebp+8]; call memmove
-      sub_469380(outText, this.field_0x8.subarray(0x2), (this.field_0x108 + -0x2) | 0);
+      memmove(outText, this.field_0x8.subarray(0x2), (this.field_0x108 + -0x2) | 0);
       // 0x43f628..0x43f631: mov eax, [ebx+0x108]; mov ecx, [ebp+8]; mov byte [eax+ecx-2], 0
       outText[(this.field_0x108 - 0x2) | 0] = 0;
       return 0x1;                             // 0x43f636..0x43f640: add esp, 0xc; mov eax, 1; pop ebx; pop ebp; ret 4
@@ -739,10 +739,10 @@ export class CBuffer256 extends CRefItem {
       // 0x43f672..0x43f67d: push dword [ebx+0xe]; call ntohl; mov ecx, [ebp+0xc]; mov dword [ecx], eax
       outValue.set(sub_472c26(rd32(this.field_0x8, 0x6)));
       // 0x43f67f..0x43f688: push 0x14; lea eax, [ebx+0x12]; push eax; push [ebp+0x10]; call memmove
-      sub_469380(outName, this.field_0x8.subarray(0xa), 0x14);
+      memmove(outName, this.field_0x8.subarray(0xa), 0x14);
       outName[0x13] = 0;                         // 0x43f68d..0x43f692: xor eax, eax; mov ecx, [ebp+0x10]; mov byte [ecx+0x13], al
       // 0x43f695..0x43f6a6: mov ecx, [ebx+0x108]; add ecx, -0x1e; push ecx; lea ecx, [ebx+0x26]; push ecx; push [ebp+0x14]; call memmove
-      sub_469380(outText, this.field_0x8.subarray(0x1e), (this.field_0x108 + -0x1e) | 0);
+      memmove(outText, this.field_0x8.subarray(0x1e), (this.field_0x108 + -0x1e) | 0);
       // 0x43f6ab..0x43f6b4: mov eax, [ebx+0x108]; mov ecx, [ebp+0x14]; mov byte [eax+ecx-0x1e], 0
       // UNVERIFIED: a length in 0xa..0x1d gives a negative index (byte before s3) and a huge memmove count; ported literally.
       outText[(this.field_0x108 - 0x1e) | 0] = 0;
@@ -819,15 +819,15 @@ export class CBuffer256 extends CRefItem {
       outValue.set(sub_472c26(rd32(this.field_0x8, 0x6)));
       // 0x43f7ec..0x43f7f3: lea eax, [ebx+0x12]; push eax; push [ebp+0x10]; call strcpy
       // UNVERIFIED: original can overflow s2 here (unbounded strcpy from received data, X8)
-      sub_469210(outName, this.field_0x8.subarray(0xa));
+      strcpy(outName, this.field_0x8.subarray(0xa));
       outName[0x13] = 0;                         // 0x43f7f8..0x43f7fd: xor eax, eax; mov ecx, [ebp+0x10]; mov byte [ecx+0x13], al
       // 0x43f800..0x43f807: lea ecx, [ebx+0x26]; push ecx; push [ebp+0x14]; call strcpy
       // UNVERIFIED: original can overflow s3 here (unbounded strcpy from received data, X8)
-      sub_469210(outLocation, this.field_0x8.subarray(0x1e));
+      strcpy(outLocation, this.field_0x8.subarray(0x1e));
       outLocation[0x9] = 0;                          // 0x43f80c..0x43f80f: mov eax, [ebp+0x14]; mov byte [eax+9], 0
       // 0x43f813..0x43f81a: lea eax, [ebx+0x30]; push eax; push [ebp+0x18]; call strcpy
       // UNVERIFIED: original can overflow s4 here (unbounded strcpy from received data, X8)
-      sub_469210(outText, this.field_0x8.subarray(0x28));
+      strcpy(outText, this.field_0x8.subarray(0x28));
       outText[0x4f] = 0;                         // 0x43f81f..0x43f822: mov eax, [ebp+0x18]; mov byte [eax+0x4f], 0
       return 0x1;                             // 0x43f826..0x43f830: add esp, 0x18; mov eax, 1; pop ebx; pop ebp; ret 0x14
     }
@@ -841,10 +841,10 @@ export class CBuffer256 extends CRefItem {
       if ((this.getMessageType() | 0) !== 0x7a) return 0;               // 0x43f842..0x43f84c: call sub_41f040; cmp eax, 0x7a; jne
       // 0x43f84e..0x43f85a: push dword [ebx+0xe]; call sub_472c98 (ntohs); cmp ax, 0x1; je 0x43f863
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0; // 0x43f85c: xor eax, eax; ret 0xc
-      sub_469380(outText26, buf.subarray(0x28 - 8), 0x26);               // 0x43f863..0x43f86c: push 0x26; lea eax,[ebx+0x28]; push eax; push [ebp+8]; call sub_469380
+      memmove(outText26, buf.subarray(0x28 - 8), 0x26);               // 0x43f863..0x43f86c: push 0x26; lea eax,[ebx+0x28]; push eax; push [ebp+8]; call sub_469380
       outText26[0x25] = 0;                                               // 0x43f871..0x43f876: xor eax,eax; mov ecx,[ebp+8]; mov byte [ecx+0x25], al
       outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8))));              // 0x43f879..0x43f884: push dword [ebx+0x50]; call sub_472c98; mov ecx,[ebp+0xc]; mov word [ecx], ax
-      sub_469380(outText50, buf.subarray(0x52 - 8), 0x50);               // 0x43f887..0x43f890: push 0x50; lea eax,[ebx+0x52]; push eax; push [ebp+0x10]; call sub_469380
+      memmove(outText50, buf.subarray(0x52 - 8), 0x50);               // 0x43f887..0x43f890: push 0x50; lea eax,[ebx+0x52]; push eax; push [ebp+0x10]; call sub_469380
       outText50[0x4f] = 0;                                               // 0x43f895..0x43f898: mov eax,[ebp+0x10]; mov byte [eax+0x4f], 0x0
       return 1;                                                   // 0x43f89f: mov eax, 0x1; 0x43f8a6: ret 0xc
     }
@@ -858,7 +858,7 @@ export class CBuffer256 extends CRefItem {
       if ((this.getMessageType() | 0) !== 0x7a) return 0;               // 0x43f8bf..0x43f8c9: call sub_41f040; cmp eax, 0x7a; jne
       // 0x43f8cb..0x43f8d7: push dword [ebx+0xe]; call sub_472c98 (ntohs); cmp ax, 0x1; je 0x43f8e0
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0; // 0x43f8d9: xor eax, eax; ret 0x8
-      sub_469380(outHostName, buf.subarray(0x16 - 8), 0x10);               // 0x43f8e0..0x43f8e9: push 0x10; lea eax,[ebx+0x16]; push eax; push [ebp+0xc]; call sub_469380
+      memmove(outHostName, buf.subarray(0x16 - 8), 0x10);               // 0x43f8e0..0x43f8e9: push 0x10; lea eax,[ebx+0x16]; push eax; push [ebp+0xc]; call sub_469380
       outHostName[0xf] = 0;                                                // 0x43f8ee..0x43f8f1: mov eax,[ebp+0xc]; mov byte [eax+0xf], 0x0
       outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));              // 0x43f8f5..0x43f900: push dword [ebx+0x26]; call sub_472c98; mov ecx,[ebp+8]; mov word [ecx], ax
       return 1;                                                   // 0x43f906: mov eax, 0x1; 0x43f90d: ret 0x8
@@ -876,14 +876,14 @@ export class CBuffer256 extends CRefItem {
       outId.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);                 // 0x43f93f..0x43f94a: push dword [ebx+0xa]; call sub_472c26 (ntohl); mov ecx,[ebp+8]; mov dword [ecx], eax
       outWord0.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));               // 0x43f94c..0x43f957: push dword [ebx+0xe]; call sub_472c98; mov ecx,[ebp+0xc]; mov word [ecx], ax
       // UNVERIFIED: original can overflow s2/s5/s6/s8/s9 here (unbounded strcpy from the payload, decision X8).
-      sub_469210(outText0, buf.subarray(0x10 - 8));                     // 0x43f95a..0x43f961: lea eax,[ebx+0x10]; push eax; push [ebp+0x10]; call sub_469210 (strcpy)
+      strcpy(outText0, buf.subarray(0x10 - 8));                     // 0x43f95a..0x43f961: lea eax,[ebx+0x10]; push eax; push [ebp+0x10]; call sub_469210 (strcpy)
       outWord1.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8))));              // 0x43f966..0x43f971: push dword [ebx+0x24]; call sub_472c98; mov ecx,[ebp+0x14]; mov word [ecx], ax
       outWord2.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));              // 0x43f974..0x43f97f: push dword [ebx+0x26]; call sub_472c98; mov ecx,[ebp+0x18]; mov word [ecx], ax
-      sub_469210(outText1, buf.subarray(0x28 - 8));                     // 0x43f982..0x43f989: lea eax,[ebx+0x28]; push eax; push [ebp+0x1c]; call sub_469210
-      sub_469210(outText2, buf.subarray(0x34 - 8));                     // 0x43f98e..0x43f995: lea eax,[ebx+0x34]; push eax; push [ebp+0x20]; call sub_469210
+      strcpy(outText1, buf.subarray(0x28 - 8));                     // 0x43f982..0x43f989: lea eax,[ebx+0x28]; push eax; push [ebp+0x1c]; call sub_469210
+      strcpy(outText2, buf.subarray(0x34 - 8));                     // 0x43f98e..0x43f995: lea eax,[ebx+0x34]; push eax; push [ebp+0x20]; call sub_469210
       outWord3.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8))));              // 0x43f99a..0x43f9a5: push dword [ebx+0x3e]; call sub_472c98; mov ecx,[ebp+0x24]; mov word [ecx], ax
-      sub_469210(outText3, buf.subarray(0x40 - 8));                     // 0x43f9a8..0x43f9af: lea eax,[ebx+0x40]; push eax; push [ebp+0x28]; call sub_469210
-      sub_469210(outText4, buf.subarray(0x68 - 8));                     // 0x43f9b4..0x43f9bb: lea eax,[ebx+0x68]; push eax; push [ebp+0x2c]; call sub_469210
+      strcpy(outText3, buf.subarray(0x40 - 8));                     // 0x43f9a8..0x43f9af: lea eax,[ebx+0x40]; push eax; push [ebp+0x28]; call sub_469210
+      strcpy(outText4, buf.subarray(0x68 - 8));                     // 0x43f9b4..0x43f9bb: lea eax,[ebx+0x68]; push eax; push [ebp+0x2c]; call sub_469210
       return 1;                                                   // 0x43f9c3: mov eax, 0x1; 0x43f9ca: ret 0x28
     }
 
@@ -933,7 +933,7 @@ export class CBuffer256 extends CRefItem {
       if (this.field_0x108 < 0x6) return 0;                        // 0x43fab6..0x43fac1: mov eax, 0x6; cmp dword [ebx+0x108], eax; jl
       if ((this.getMessageType() | 0) !== 0x6) return 0;                // 0x43fac3..0x43fad1: call sub_41f040; mov ecx, 0x6; cmp eax, ecx; je 0x43fada
       // UNVERIFIED: original can overflow s0 here (unbounded strcpy from the payload, decision X8).
-      sub_469210(outText, buf.subarray(0xa - 8));                      // 0x43fada..0x43fae1: lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469210 (strcpy)
+      strcpy(outText, buf.subarray(0xa - 8));                      // 0x43fada..0x43fae1: lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469210 (strcpy)
       outPort.set(0x2a08);                                             // 0x43fae6..0x43fae9: mov eax,[ebp+0xc]; mov word [eax], 0x2a08
       if (this.field_0x108 > 0x14) {                               // 0x43faf1..0x43faf8: cmp dword [ebx+0x108], 0x14; jle 0x43fb08
         outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8))));            // 0x43fafa..0x43fb05: push dword [ebx+0x1b]; call sub_472c98; mov ecx,[ebp+0xc]; mov word [ecx], ax
@@ -948,7 +948,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.field_0x8;
       if (this.field_0x108 < 0x14) return 0;                       // 0x43fb18..0x43fb1f: cmp dword [ebx+0x108], 0x14; jl
       if ((this.getMessageType() | 0) !== 0x2b) return 0;               // 0x43fb21..0x43fb2b: call sub_41f040; cmp eax, 0x2b; je 0x43fb34
-      sub_469170(outText, buf.subarray(0xa - 8), 0x10);                // 0x43fb34..0x43fb3d: push 0x10; lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469170 (strncpy)
+      strncpy(outText, buf.subarray(0xa - 8), 0x10);                // 0x43fb34..0x43fb3d: push 0x10; lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469170 (strncpy)
       outText[0x10] = 0;                                               // 0x43fb42..0x43fb45: mov eax,[ebp+8]; mov byte [eax+0x10], 0x0
       // 0x43fb49..0x43fb59: push dword [ebx+0x1b]; call sub_472c98; and eax, 0xffff; mov ecx,[ebp+0xc]; mov dword [ecx], eax
       outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff);
@@ -963,9 +963,9 @@ export class CBuffer256 extends CRefItem {
       const buf = this.field_0x8;
       if (this.field_0x108 < 0x46) return 0;                       // 0x43fb6e..0x43fb75: cmp dword [ebx+0x108], 0x46; jl
       if ((this.getMessageType() | 0) !== 0x2a) return 0;               // 0x43fb77..0x43fb81: call sub_41f040; cmp eax, 0x2a; je 0x43fb8a
-      sub_469170(outText49, buf.subarray(0xa - 8), 0x31);                // 0x43fb8a..0x43fb93: push 0x31; lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469170 (strncpy)
+      strncpy(outText49, buf.subarray(0xa - 8), 0x31);                // 0x43fb8a..0x43fb93: push 0x31; lea eax,[ebx+0xa]; push eax; push [ebp+8]; call sub_469170 (strncpy)
       outText49[0x31] = 0;                                               // 0x43fb98..0x43fb9d: xor eax,eax; mov ecx,[ebp+8]; mov byte [ecx+0x31], al
-      sub_469170(outText16, buf.subarray(0x3c - 8), 0x10);               // 0x43fba0..0x43fba9: push 0x10; lea ecx,[ebx+0x3c]; push ecx; push [ebp+0xc]; call sub_469170
+      strncpy(outText16, buf.subarray(0x3c - 8), 0x10);               // 0x43fba0..0x43fba9: push 0x10; lea ecx,[ebx+0x3c]; push ecx; push [ebp+0xc]; call sub_469170
       outText16[0x10] = 0;                                               // 0x43fbae..0x43fbb1: mov eax,[ebp+0xc]; mov byte [eax+0x10], 0x0
       // 0x43fbb5..0x43fbc5: push dword [ebx+0x4d]; call sub_472c98; and eax, 0xffff; mov ecx,[ebp+0x10]; mov dword [ecx], eax
       outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff);
@@ -1006,29 +1006,29 @@ export class CBuffer256 extends CRefItem {
       if ((this.getMessageType() | 0) !== 0x7a) return 0;               // 0x43fc7d..0x43fc87: call sub_41f040; cmp eax, 0x7a; je 0x43fc92 (else xor eax,eax; ret 0x34)
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);                // 0x43fc92..0x43fc9d: push dword [ebx+0x10]; call sub_472c26 (ntohl); mov ecx,[ebp+8]; mov dword [ecx], eax
       outWord0.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8))));              // 0x43fc9f..0x43fcaa: push dword [ebx+0x14]; call sub_472c98; mov ecx,[ebp+0xc]; mov word [ecx], ax
-      sub_469380(outHostName, buf.subarray(0x16 - 8), 0x10);               // 0x43fcad..0x43fcb6: push 0x10; lea ecx,[ebx+0x16]; push ecx; push [ebp+0x10]; call sub_469380
+      memmove(outHostName, buf.subarray(0x16 - 8), 0x10);               // 0x43fcad..0x43fcb6: push 0x10; lea ecx,[ebx+0x16]; push ecx; push [ebp+0x10]; call sub_469380
       outHostName[0xf] = 0;                                                // 0x43fcbb..0x43fcc0: xor ecx,ecx; mov edx,[ebp+0x10]; mov byte [edx+0xf], cl
       outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));              // 0x43fcc3..0x43fcce: push dword [ebx+0x26]; call sub_472c98; mov ecx,[ebp+0x14]; mov word [ecx], ax
-      sub_469380(outText40, buf.subarray(0x28 - 8), 0x28);              // 0x43fcd1..0x43fcd8: push 0x28; lea ecx,[ebx+0x28]; push ecx; push edi; call sub_469380
+      memmove(outText40, buf.subarray(0x28 - 8), 0x28);              // 0x43fcd1..0x43fcd8: push 0x28; lea ecx,[ebx+0x28]; push ecx; push edi; call sub_469380
       outText40[0x27] = 0;                                              // 0x43fcdd: mov byte [edi+0x27], 0x0
-      sub_469380(outPlayerName, buf.subarray(0x50 - 8), 0x14);               // 0x43fce1..0x43fcea: push 0x14; lea ecx,[ebx+0x50]; push ecx; push [ebp+0x1c]; call sub_469380
+      memmove(outPlayerName, buf.subarray(0x50 - 8), 0x14);               // 0x43fce1..0x43fcea: push 0x14; lea ecx,[ebx+0x50]; push ecx; push [ebp+0x1c]; call sub_469380
       outPlayerName[0x13] = 0;                                               // 0x43fcef..0x43fcf2: mov ecx,[ebp+0x1c]; mov byte [ecx+0x13], 0x0
       outWord1.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8))));              // 0x43fcf6..0x43fd01: push dword [ebx+0x64]; call sub_472c98; mov ecx,[ebp+0x20]; mov word [ecx], ax
       outWord2.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8))));              // 0x43fd04..0x43fd0f: push dword [ebx+0x66]; call sub_472c98; mov ecx,[ebp+0x24]; mov word [ecx], ax
-      sub_469380(outLocation, buf.subarray(0x68 - 8), 0xa);                // 0x43fd12..0x43fd1b: push 0xa; lea ecx,[ebx+0x68]; push ecx; push [ebp+0x28]; call sub_469380
+      memmove(outLocation, buf.subarray(0x68 - 8), 0xa);                // 0x43fd12..0x43fd1b: push 0xa; lea ecx,[ebx+0x68]; push ecx; push [ebp+0x28]; call sub_469380
       outLocation[0x9] = 0;                                                // 0x43fd20..0x43fd23: mov ecx,[ebp+0x28]; mov byte [ecx+0x9], 0x0
       outWord3.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8))));              // 0x43fd27..0x43fd32: push dword [ebx+0x72]; call sub_472c98; mov ecx,[ebp+0x2c]; mov word [ecx], ax
       // UNVERIFIED: original can overflow s10 here (unbounded strcpy from the payload, decision X8).
-      sub_469210(outText10, buf.subarray(0x74 - 8));                    // 0x43fd35..0x43fd3c: lea ecx,[ebx+0x74]; push ecx; push [ebp+0x30]; call sub_469210 (strcpy)
+      strcpy(outText10, buf.subarray(0x74 - 8));                    // 0x43fd35..0x43fd3c: lea ecx,[ebx+0x74]; push ecx; push [ebp+0x30]; call sub_469210 (strcpy)
       outText10[0x9] = 0;                                               // 0x43fd41..0x43fd44: mov ecx,[ebp+0x30]; mov byte [ecx+0x9], 0x0
       // UNVERIFIED: original can overflow s11 here (unbounded strcpy from the payload, decision X8).
-      sub_469210(outDescription, buf.subarray(0x7e - 8));                    // 0x43fd48..0x43fd4f: lea ecx,[ebx+0x7e]; push ecx; push [ebp+0x34]; call sub_469210
+      strcpy(outDescription, buf.subarray(0x7e - 8));                    // 0x43fd48..0x43fd4f: lea ecx,[ebx+0x7e]; push ecx; push [ebp+0x34]; call sub_469210
       outDescription[0x35] = 0;                                              // 0x43fd54..0x43fd57: mov ecx,[ebp+0x34]; mov byte [ecx+0x35], 0x0
-      sub_469380(outComment, buf.subarray(0xb5 - 8), 0x27);              // 0x43fd5b..0x43fd65: push 0x27; lea ecx,[ebx+0xb5]; push ecx; push esi; call sub_469380
+      memmove(outComment, buf.subarray(0xb5 - 8), 0x27);              // 0x43fd5b..0x43fd65: push 0x27; lea ecx,[ebx+0xb5]; push ecx; push esi; call sub_469380
       outComment[0x27] = 0;                                              // 0x43fd6a: mov byte [esi+0x27], 0x0
       // 0x43fd71..0x43fd7d: push esi; call sub_469274 (strlen); cmp eax, 0x1; jae 0x43fd89 (unsigned)
-      if (ult(sub_469274(outComment), 1)) {
-        sub_469210(outComment, outText40);                                     // 0x43fd7f..0x43fd81: push edi; push esi; call sub_469210 (strcpy(s12, s4))
+      if (ult(strlen(outComment), 1)) {
+        strcpy(outComment, outText40);                                     // 0x43fd7f..0x43fd81: push edi; push esi; call sub_469210 (strcpy(s12, s4))
       }
       return 1;                                                   // 0x43fd89: mov eax, 0x1; 0x43fd92: ret 0x34
     }
@@ -1054,7 +1054,7 @@ export class CBuffer256 extends CRefItem {
       if (this.field_0x108 < 0x22) return 0;                       // 0x43fde6..0x43fded: cmp dword [ebx+0x108], 0x22; jl
       if ((this.getMessageType() | 0) !== 0x7b) return 0;               // 0x43fdef..0x43fdf9: call sub_41f040; cmp eax, 0x7b; je 0x43fe02
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);                // 0x43fe02..0x43fe0d: push dword [ebx+0x10]; call sub_472c26 (ntohl); mov ecx,[ebp+8]; mov dword [ecx], eax
-      sub_469380(outHostName, buf.subarray(0x18 - 8), 0x10);               // 0x43fe0f..0x43fe18: push 0x10; lea eax,[ebx+0x18]; push eax; push [ebp+0xc]; call sub_469380
+      memmove(outHostName, buf.subarray(0x18 - 8), 0x10);               // 0x43fe0f..0x43fe18: push 0x10; lea eax,[ebx+0x18]; push eax; push [ebp+0xc]; call sub_469380
       outHostName[0xf] = 0;                                                // 0x43fe1d..0x43fe20: mov eax,[ebp+0xc]; mov byte [eax+0xf], 0x0
       outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8))));              // 0x43fe24..0x43fe2f: push dword [ebx+0x28]; call sub_472c98; mov ecx,[ebp+0x10]; mov word [ecx], ax
       return 1;                                                   // 0x43fe35: mov eax, 0x1; 0x43fe3c: ret 0xc

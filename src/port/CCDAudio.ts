@@ -13,7 +13,7 @@ import { ro_u32 } from "../runtime/image.js";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.js";
 import { mciSendCommandA } from "../runtime/win32.js";
 import { setClass } from "./classes.ts";
-import { sub_46a388 } from "./crt.js";
+import { clock } from "./crt.js";
 // </imports>
 
 // vtable 0x48e7c8
@@ -146,7 +146,7 @@ export class CCDAudio {
       } else if (this.field_0x1c < 2) { // 0x460968: cmp dword [esi+0x1c], 0x2; jge 0x460977 (signed)
         this.field_0x18 = 1;           // 0x46096e: mov dword [esi+0x18], 0x1
       } else {
-        const r = sub_46a388();       // 0x460977: call sub_46a388 (CRT clock)
+        const r = clock();       // 0x460977: call sub_46a388 (CRT clock)
         const ecx = (this.field_0x1c - 1) | 0; // 0x46097c..0x46097f: mov ecx, [esi+0x1c]; dec ecx
         const edx = irem32(r, ecx, 0x460981);    // 0x460980..0x460981: cdq; idiv ecx (signed remainder)
         this.field_0x18 = (edx + 1) | 0; // 0x460983..0x460984: inc edx; mov [esi+0x18], edx

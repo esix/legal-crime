@@ -11,7 +11,7 @@
 import { csbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469210, sub_469380, sub_46af0c } from "./crt.js";
+import { strcpy, memmove, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e48c
@@ -22,7 +22,7 @@ export class CRefItem_48e48c extends CRefItem {
             setClass(this, CRefItem_48e48c);         // 0x45f29a: mov dword [ebx], 0x48e48c
             this.destructRefItem();                // 0x45f2a0..0x45f2a2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {         // 0x45f2a7..0x45f2ab: test byte [ebp+0x8], 0x1; je 0x45f2b6
-                sub_46af0c(this);            // 0x45f2ad..0x45f2b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);            // 0x45f2ad..0x45f2b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                         // 0x45f2b6: mov eax, ebx; 0x45f2ba: ret 0x4
     }
@@ -46,11 +46,11 @@ export class CRefItem_48e48c extends CRefItem {
         // 0x45ecad..0x45ecb9: push 0x48e47e ("No name given"); lea ecx, [esi+0x8]; push ecx; mov [ebp-0xc], ecx;
         //                     call sub_469210 (strcpy)
         const var_c = this.field_0x8;
-        sub_469210(var_c, 0x48e47e);
+        strcpy(var_c, 0x48e47e);
         // 0x45ecbe..0x45ecca: push 0x48e474 ("Have fun!"); lea ecx, [esi+0x59]; push ecx; mov [ebp-0x8], ecx;
         //                     call sub_469210 (strcpy); 0x45eccf: add esp, 0x10
         const var_8 = this.field_0x59;
-        sub_469210(var_8, 0x48e474);
+        strcpy(var_8, 0x48e474);
         // 0x45ecd2..0x45ece0: push [ebp-0x8]; lea ecx, [ebp-0x24]; push ecx; push [ebp-0xc]; mov ecx, ebx; call sub_43f833
         const eax = s0.readMsg7aTexts(var_c, var_24, var_8);
         this.field_0xb8 = eax | 0;         // 0x45eceb: mov [ecx], eax
@@ -82,7 +82,7 @@ export class CRefItem_48e48c extends CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule (_conventions.md §12b).
-            sub_469380(fieldPtr(this.field_0xbc, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+            memmove(fieldPtr(this.field_0xbc, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
             // 0x45edb4: jmp 0x45ed77
         } else {
             // 0x45ed68..0x45ed71: lea eax, [ebp-0x20]; push eax; call 0x472c50 (inet_addr); mov [esi+0xc0], eax

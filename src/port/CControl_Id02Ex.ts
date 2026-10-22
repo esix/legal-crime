@@ -6,8 +6,8 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CControl_Id02, setClass } from "./classes.ts";
-import { sub_46a378 } from "./crt.js";
-import { sub_408ca0 } from "./free_407e51.js";
+import { crtOperatorNew } from "./crt.js";
+import { isNetPlayerStatusNegative } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x47613c
@@ -33,7 +33,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       let esi: any = 0;
       // 0x4043fe..0x404402: cmp ax, word [ebx+0x10]; je 0x404580 (16-bit equality)
       if ((ax_1 & 0xffff) !== (this.field_0x10 & 0xffff)) {
-        let edi: any = sub_46a378(0x1d4);          // 0x404408..0x404415: push 0x1d4; call operator new; add esp, 4
+        let edi: any = crtOperatorNew(0x1d4);          // 0x404408..0x404415: push 0x1d4; call operator new; add esp, 4
         if (edi) {                            // 0x404417..0x404419: test edi, edi; je 0x404435
           zeroInit(edi, 'CPlayer');           // decision X2: new memory is zero-filled (ctor sub_4305a0, vtable 0x488858)
           // 0x40441b: push dword [ebx+0x10] (int16 widened push; sub_4305a0 reads `word [ebp+0x10]` @0x430678)
@@ -47,7 +47,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       } else {
         // 0x404580
         if (this.field_0x12 === 0) {          // 0x404580..0x404584: cmp byte [ebx+0x12], 0; jne 0x4045be
-          let edi: any = sub_46a378(0x1d4);        // 0x404586..0x404593: push 0x1d4; call operator new; add esp, 4
+          let edi: any = crtOperatorNew(0x1d4);        // 0x404586..0x404593: push 0x1d4; call operator new; add esp, 4
           if (edi) {                          // 0x404595..0x404597: test edi, edi; je 0x4045af
             zeroInit(edi, 'CLocalPlayer');    // decision X2 (ctor sub_4383e0, vtable 0x488f5c)
             const s2 = this.field_0x10;       // 0x404599: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
@@ -59,7 +59,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
           this.field_0x8.registerObject(esi);    // 0x4045b1..0x4045b7: push esi; ecx = [ebx+8]; call sub_43a990
           // 0x4045bc: jmp 0x4045fa
         } else if (this.field_0x12 === 1) {   // 0x4045be..0x4045c2: cmp byte [ebx+0x12], 1; jne 0x4045fa
-          let edi: any = sub_46a378(0x244);        // 0x4045c4..0x4045d1: push 0x244; call operator new; add esp, 4
+          let edi: any = crtOperatorNew(0x244);        // 0x4045c4..0x4045d1: push 0x244; call operator new; add esp, 4
           if (edi) {                          // 0x4045d3..0x4045d5: test edi, edi; je 0x4045ed
             zeroInit(edi, 'CAIPlayer');       // decision X2 (ctor sub_461510, vtable 0x4911bc)
             const s2 = this.field_0x10;       // 0x4045d7: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
@@ -80,7 +80,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       }
       // 0x404444..0x40444c: push dword [ebx+0x10] (int16 widened push; sub_408ca0 -> sub_41ad91 -> sub_444a21
       //                     reads `word [ebp+8]` @0x444a29); call sub_408ca0 (cdecl); add esp, 4
-      const eax_1 = sub_408ca0(this.field_0x10);
+      const eax_1 = isNetPlayerStatusNegative(this.field_0x10);
       if ((eax_1 & 0xffff) !== 0) {           // 0x40444f..0x404452: test ax, ax; je 0x40445d
         this.field_0x8.schedulePlayerTimeoutCommand(esi);      // 0x404454..0x404458: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
       }
@@ -102,14 +102,14 @@ export class CControl_Id02Ex extends CControl_Id02 {
         esi.applyDifficulty(cx);
       }
       if (this.field_0x78 !== 0) {            // 0x404489..0x40448d: cmp dword [ebx+0x78], 0; je 0x404543
-        let edi: any = sub_46a378(0x50);           // 0x404493..0x40449d: push 0x50; call operator new; add esp, 4
+        let edi: any = crtOperatorNew(0x50);           // 0x404493..0x40449d: push 0x50; call operator new; add esp, 4
         if (edi) {                            // 0x40449f..0x4044a1: test edi, edi; je 0x4044b3
           zeroInit(edi, 'CHotelHQ');          // decision X2 (ctor sub_415090, vtable 0x477644)
           // 0x4044a3..0x4044ac: push esi; push dword [ebp-0x18]; push dword [ebx+8]; ecx = edi; call sub_415090 (ret 0xc)
           edi = edi.initHotelHQ(this.field_0x8, var_18.get(), esi);   // 0x4044b1: edi = eax
         }
         this.field_0x8.registerObject(edi);      // 0x4044b3..0x4044bc: push edi; ecx = world ([ebp-4]); call sub_43a990
-        let var_14: any = sub_46a378(0xfc);        // 0x4044c1..0x4044d0: push 0xfc; call operator new; [ebp-0x14] = eax
+        let var_14: any = crtOperatorNew(0xfc);        // 0x4044c1..0x4044d0: push 0xfc; call operator new; [ebp-0x14] = eax
         if (var_14) {                         // 0x4044ce/0x4044d3: test eax, eax; je 0x4044f4
           zeroInit(var_14, 'CCharacter');     // decision X2 (ctor sub_42a150, vtable 0x485320)
           // 0x4044d5..0x4044de: push esi; push 0; push edi; ecx = world; call sub_43b955 (ret 4 @0x43ba0e: consumes
@@ -119,7 +119,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
           var_14 = var_14.initCharacter(this.field_0x8, eax_3, 0, esi);   // 0x4044f1: [ebp-0x14] = eax
         }
         this.field_0x8.registerObject(var_14);   // 0x4044f4..0x4044fc: push [ebp-0x14]; ecx = world; call sub_43a990
-        let var_10: any = sub_46a378(0xfc);        // 0x404501..0x404510: push 0xfc; call operator new; [ebp-0x10] = eax
+        let var_10: any = crtOperatorNew(0xfc);        // 0x404501..0x404510: push 0xfc; call operator new; [ebp-0x10] = eax
         if (var_10) {                         // 0x40450e/0x404513: test eax, eax; je 0x404534
           zeroInit(var_10, 'CCharacter');     // decision X2 (ctor sub_42a150)
           // 0x404515..0x40451e: push esi; push 1; push edi; ecx = world; call sub_43b955 (ret 4: consumes only edi)
@@ -131,7 +131,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
         // 0x404541: jmp 0x404572
       } else {
         esi.setBribePanelEnabled(0);             // 0x404543..0x404549: push 0; ecx = esi; call [vt+0x9c]
-        let edi: any = sub_46a378(0x8);            // 0x40454f..0x404559: push 8; call operator new; add esp, 4
+        let edi: any = crtOperatorNew(0x8);            // 0x40454f..0x404559: push 8; call operator new; add esp, 4
         if (edi) {                            // 0x40455b..0x40455d: test edi, edi; je 0x404569
           zeroInit(edi, 'CNetMsg_491400');    // decision X2 (ctor sub_463ee0, vtable 0x491400)
           edi = edi.initNetMsg491400(esi);         // 0x40455f..0x404567: push esi; ecx = edi; call sub_463ee0 (ret 4); edi = eax

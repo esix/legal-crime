@@ -5,7 +5,7 @@
 // <imports>
 import { lo16u } from "../runtime/mem.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x485514
@@ -82,7 +82,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
         setClass(this, CCommandEx);               // 0x42fcb6: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                      // 0x42fcbc..0x42fcbe: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x42fcc3..0x42fcc7: test byte [ebp+8], 1; je 0x42fcd2
-          sub_46af0c(this);                    // 0x42fcc9..0x42fccf: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x42fcc9..0x42fccf: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x42fcd2: mov eax, ebx

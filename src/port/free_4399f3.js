@@ -45,21 +45,22 @@ function bytePtrEq(a, b) {
 // is decremented), s4 = UINT* cbActualRead (ref, out). WaveReadFile: copies min(cbRead, cksize) bytes through
 // the MMIO buffer (mmioGetInfo / mmioAdvance / mmioSetInfo).
 // Returns 0, an MMIO error, 0xe103 (EOF in the buffer), or 1 when mmioGetInfo failed (neg/sbb/neg @0x439a11).
-export function sub_4399f3(s0, s1, s2, s3, s4) {
+/** WaveReadFile: reads up to bytesToRead bytes of the data chunk via the MMIO buffer. */
+export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytesRead) {
     const var_50 = zeroInit({}, 'CMmioInfo');           // [ebp-0x50] MMIOINFO (0x48 bytes, -0x50..-0x9)
-    const edi = s0;                                     // 0x4399fc: mov edi, dword [ebp+0x8]
-    const ebx_ck = s3;                                  // 0x4399ff: mov ebx, dword [ebp+0x14]
+    const edi = hmmio;                                     // 0x4399fc: mov edi, dword [ebp+0x8]
+    const ebx_ck = dataChunk;                                  // 0x4399ff: mov ebx, dword [ebp+0x14]
     // 0x439a02..0x439a09: push 0; lea ecx, [ebp-0x50]; push ecx; push edi; call [0x401d84] (mmioGetInfo)
     let esi = mmioGetInfo(edi, var_50, 0);
     // 0x439a0f..0x439a15: mov esi, eax; neg esi; sbb esi, esi; neg esi  → esi = (eax != 0) ? 1 : 0
     esi = (esi !== 0) ? 1 : 0;
     if (esi !== 0) {                                    // 0x439a17: je 0x439a2b
-        s4.set(0);                                      // 0x439a19..0x439a1c: mov eax, [ebp+0x18]; mov dword [eax], 0
+        outBytesRead.set(0);                                      // 0x439a19..0x439a1c: mov eax, [ebp+0x18]; mov dword [eax], 0
         return esi;                                     // 0x439a22: mov eax, esi; ret
     }
-    let var_8 = s1;                                     // 0x439a2b..0x439a2e: mov ecx, [ebp+0xc]; mov [ebp-0x8], ecx
+    let var_8 = bytesToRead;                                     // 0x439a2b..0x439a2e: mov ecx, [ebp+0xc]; mov [ebp-0x8], ecx
     const edx = ebx_ck.field_0x4;                       // 0x439a31: mov edx, dword [ebx+0x4] (cksize)
-    if ((edx >>> 0) < (s1 >>> 0)) {                     // 0x439a34: cmp edx, ecx; jae 0x439a3b (unsigned)
+    if ((edx >>> 0) < (bytesToRead >>> 0)) {                     // 0x439a34: cmp edx, ecx; jae 0x439a3b (unsigned)
         var_8 = edx;                                    // 0x439a38: mov [ebp-0x8], edx
     }
     // 0x439a3b..0x439a3e: mov ecx, [ebp-0x8]; sub dword [ebx+0x4], ecx
@@ -73,18 +74,18 @@ export function sub_4399f3(s0, s1, s2, s3, s4) {
                 // 0x439a73..0x439a7a: push 0 (MMIO_READ); lea ecx, [ebp-0x50]; push ecx; push edi; call [0x401d88] (mmioAdvance)
                 esi = mmioAdvance(edi, var_50, 0);
                 if (esi !== 0) {                        // 0x439a82: test esi, esi; jne 0x439a19
-                    s4.set(0);                          // 0x439a19..0x439a1c
+                    outBytesRead.set(0);                          // 0x439a19..0x439a1c
                     return esi;                         // 0x439a22
                 }
                 // 0x439a86..0x439a8c: mov ecx, [ebp-0x34]; cmp ecx, [ebp-0x30]; jne 0x439a95
                 if (bytePtrEq(var_50.field_0x1c, var_50.field_0x20)) {
                     esi = 0xe103;                       // 0x439a8e: mov esi, 0xe103; jmp 0x439a19
-                    s4.set(0);                          // 0x439a19..0x439a1c
+                    outBytesRead.set(0);                          // 0x439a19..0x439a1c
                     return esi;                         // 0x439a22
                 }
             }
             // 0x439a95..0x439a9a: mov ecx, [ebp-0x34]; mov cl, byte [ecx]; mov byte [ebx], cl
-            s2[ebx] = cbyte(var_50.field_0x1c, 0);
+            destBuffer[ebx] = cbyte(var_50.field_0x1c, 0);
             var_50.field_0x1c = cadd(var_50.field_0x1c, 1);    // 0x439a9c: inc dword [ebp-0x34]
             ebx = (ebx + 1) | 0;                        // 0x439a9f: inc ebx
         } while (ugt(var_4, ebx));                      // 0x439aa0..0x439aa5: mov ecx, [ebp-0x4]; cmp ecx, ebx; ja 0x439a6b
@@ -93,19 +94,20 @@ export function sub_4399f3(s0, s1, s2, s3, s4) {
     // 0x439a45..0x439a4c: push 0; lea ecx, [ebp-0x50]; push ecx; push edi; call [0x401d8c] (mmioSetInfo)
     esi = mmioSetInfo(edi, var_50, 0);
     if (esi !== 0) {                                    // 0x439a54: test esi, esi; jne 0x439a19
-        s4.set(0);                                      // 0x439a19..0x439a1c
+        outBytesRead.set(0);                                      // 0x439a19..0x439a1c
         return esi;                                     // 0x439a22
     }
-    s4.set(var_8);                                      // 0x439a58..0x439a5e: mov eax, [ebp-0x8]; mov ecx, [ebp+0x18]; mov [ecx], eax
+    outBytesRead.set(var_8);                                      // 0x439a58..0x439a5e: mov eax, [ebp-0x8]; mov ecx, [ebp+0x18]; mov [ecx], eax
     return esi;                                         // 0x439a60: jmp 0x439a22: mov eax, esi; ret
 }
 
 // Port of sub_439ab0 — PseudoC-result/sub_439ab0.c; ghidra fcn.00439ab0.c; disasm 0x439ab0
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = WAVEFORMATEX** (ref). WaveCloseReadFile: frees the format block
 // and closes the file, clearing both. Returns 0.
-export function sub_439ab0(s0, s1) {
-    const ebx = s0;                                     // 0x439ab5: mov ebx, dword [ebp+0x8]
-    const esi = s1;                                     // 0x439ab8: mov esi, dword [ebp+0xc]
+/** WaveCloseReadFile: frees the format block, closes the file and clears both refs. */
+export function waveCloseReadFile(hmmioRef, waveFormatRef) {
+    const ebx = hmmioRef;                                     // 0x439ab5: mov ebx, dword [ebp+0x8]
+    const esi = waveFormatRef;                                     // 0x439ab8: mov esi, dword [ebp+0xc]
     const ecx = esi.get();                              // 0x439abb: mov ecx, dword [esi]
     if (ecx) {                                          // 0x439abd: test ecx, ecx; je 0x439ace
         GlobalFree(ecx);                                // 0x439ac1..0x439ac2: push ecx; call [0x401ef4] (GlobalFree)
@@ -123,26 +125,27 @@ export function sub_439ab0(s0, s1) {
 // cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX* (byte buffer), s3 = MMCKINFO* ckOut,
 // s4 = MMCKINFO* ckOutRIFF. WaveCreateFile: creates the file, the RIFF/WAVE chunk, writes the 'fmt ' chunk and a
 // 'fact' chunk holding -1. Returns 0, an MMIO error, or 0xe104.
-export function sub_439af0(s0, s1, s2, s3, s4) {
+/** WaveCreateFile: creates a RIFF/WAVE file with 'fmt ' and 'fact' chunks. */
+export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChunkOut) {
     const var_14 = zeroInit({}, 'MMCKINFO');            // [ebp-0x14] 'fact' MMCKINFO (0x14 bytes, -0x14..-0x1)
     const var_18 = new Uint8Array(4);                   // [ebp-0x18] dword dwFactChunk (written by mmioWrite) (§12c)
-    const ebx = s1;                                     // 0x439af9: mov ebx, dword [ebp+0xc]
-    const edi = s2;                                     // 0x439afc: mov edi, dword [ebp+0x10]
+    const ebx = outHmmio;                                     // 0x439af9: mov ebx, dword [ebp+0xc]
+    const edi = waveFormat;                                     // 0x439afc: mov edi, dword [ebp+0x10]
     wr32(var_18, 0, 0xffffffff);                        // 0x439aff: mov dword [ebp-0x18], 0xffffffff
     let esi;
     fail: {
         // 0x439b06..0x439b10: push 0x11002 (MMIO_CREATE|MMIO_READWRITE|MMIO_ALLOCBUF); push 0; push [ebp+0x8];
         // call [0x401d80] (mmioOpenA)
-        const eax0 = mmioOpenA(s0, 0, 0x11002);
+        const eax0 = mmioOpenA(fileName, 0, 0x11002);
         ebx.set(eax0);                                  // 0x439b16: mov dword [ebx], eax
         if (!eax0) break fail;                          // 0x439b18: test eax, eax; je 0x439bfa
-        const ecx = s4;                                 // 0x439b20: mov ecx, dword [ebp+0x18]
+        const ecx = riffChunkOut;                                 // 0x439b20: mov ecx, dword [ebp+0x18]
         ecx.field_0x8 = 0x45564157;                     // 0x439b23: mov dword [ecx+0x8], 0x45564157 ('WAVE')
         ecx.field_0x4 = 0;                              // 0x439b2a..0x439b2c: xor edx, edx; mov dword [ecx+0x4], edx
         // 0x439b2f..0x439b34: push 0x20 (MMIO_CREATERIFF); push ecx; push dword [ebx]; call [0x401d98] (mmioCreateChunk)
         esi = mmioCreateChunk(ebx.get(), ecx, 0x20);
         if (esi !== 0) return esi;                      // 0x439b3c: test esi, esi; jne 0x439bff
-        const ecx2 = s3;                                // 0x439b44: mov ecx, dword [ebp+0x14]
+        const ecx2 = chunkOut;                                // 0x439b44: mov ecx, dword [ebp+0x14]
         ecx2.field_0x0 = 0x20746d66;                    // 0x439b47: mov dword [ecx], 0x20746d66 ('fmt ')
         ecx2.field_0x4 = 0x10;                          // 0x439b4d..0x439b52: mov edx, 0x10; mov dword [ecx+0x4], edx
         // 0x439b55..0x439b5a: push 0; push ecx; push dword [ebx]; call [0x401d98] (mmioCreateChunk)
@@ -160,7 +163,7 @@ export function sub_439af0(s0, s1, s2, s3, s4) {
             if (eax1 !== ((rd16u(edi, 0x10) + 0x12) | 0)) break fail;
         }
         // 0x439b9e..0x439ba5: push 0; push dword [ebp+0x14]; push dword [ebx]; call [0x401da4] (mmioAscend)
-        esi = mmioAscend(ebx.get(), s3, 0);
+        esi = mmioAscend(ebx.get(), chunkOut, 0);
         if (esi !== 0) return esi;                      // 0x439bad: test esi, esi; jne 0x439bff
         var_14.field_0x0 = 0x74636166;                  // 0x439bb1: mov dword [ebp-0x14], 0x74636166 ('fact')
         var_14.field_0x4 = 0;                           // 0x439bb8: mov dword [ebp-0x10], 0
@@ -182,15 +185,16 @@ export function sub_439af0(s0, s1, s2, s3, s4) {
 // Port of sub_439c08 — PseudoC-result/sub_439c08.c; ghidra fcn.00439c08.c; disasm 0x439c08
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* ckOut, s2 = MMIOINFO* (CMmioInfo). WaveStartDataWrite:
 // creates the 'data' chunk and fetches the MMIO buffer info. Returns 0 or an MMIO error.
-export function sub_439c08(s0, s1, s2) {
-    const ebx = s1;                                     // 0x439c0d: mov ebx, dword [ebp+0xc]
+/** WaveStartDataWrite: creates the 'data' chunk and fetches the MMIO buffer info. */
+export function waveStartDataWrite(hmmioRef, chunkOut, mmioInfo) {
+    const ebx = chunkOut;                                     // 0x439c0d: mov ebx, dword [ebp+0xc]
     ebx.field_0x0 = 0x61746164;                         // 0x439c10: mov dword [ebx], 0x61746164 ('data')
     ebx.field_0x4 = 0;                                  // 0x439c16..0x439c18: xor ecx, ecx; mov dword [ebx+0x4], ecx
     // 0x439c1b..0x439c22: push ecx (0); push ebx; mov edx, [ebp+0x8]; push dword [edx]; call [0x401d98] (mmioCreateChunk)
-    let esi = mmioCreateChunk(s0.get(), ebx, 0);
+    let esi = mmioCreateChunk(hmmioRef.get(), ebx, 0);
     if (esi === 0) {                                    // 0x439c2a: test esi, esi; jne 0x439c40
         // 0x439c2e..0x439c38: push 0; push dword [ebp+0x10]; mov eax, [ebp+0x8]; push dword [eax]; call [0x401d84] (mmioGetInfo)
-        esi = mmioGetInfo(s0.get(), s2, 0);
+        esi = mmioGetInfo(hmmioRef.get(), mmioInfo, 0);
     }
     return esi;                                         // 0x439c40: mov eax, esi
 }
@@ -199,27 +203,28 @@ export function sub_439c08(s0, s1, s2) {
 // cdecl (plain ret): s0 = HMMIO, s1 = cbWrite, s2 = pbSrc (char*), s3 = MMCKINFO* (not read), s4 = UINT*
 // cbActualWrite (ref, out), s5 = MMIOINFO* (CMmioInfo). WaveWriteFile: copies s1 bytes into the MMIO buffer,
 // flushing it with mmioAdvance(MMIO_WRITE) when full. Returns 0 or the mmioAdvance error.
-export function sub_439c46(s0, s1, s2, s3, s4, s5) {
-    const edi = s5;                                     // 0x439c4f: mov edi, dword [ebp+0x1c]
+/** WaveWriteFile: copies bytes into the MMIO buffer, flushing it when full. */
+export function waveWriteFile(hmmio, bytesToWrite, srcBuffer, unused1, outBytesWritten, mmioInfo) {
+    const edi = mmioInfo;                                     // 0x439c4f: mov edi, dword [ebp+0x1c]
     let var_c = 0;                                      // 0x439c52: mov dword [ebp-0xc], 0
-    s4.set(0);                                          // 0x439c59..0x439c5c: mov eax, [ebp+0x18]; mov dword [eax], 0
-    if (s1 !== 0) {                                     // 0x439c62: cmp dword [ebp+0xc], 0; je 0x439cb4
+    outBytesWritten.set(0);                                          // 0x439c59..0x439c5c: mov eax, [ebp+0x18]; mov dword [eax], 0
+    if (bytesToWrite !== 0) {                                     // 0x439c62: cmp dword [ebp+0xc], 0; je 0x439cb4
         // 0x439c68: lea ebx, [edi+0x1c] (&pchNext); 0x439c6b..0x439c6e: lea ecx, [edi+0x24]; mov [ebp-0x8], ecx (&pchEndWrite)
         let esi = 0;                                    // 0x439c71: mov esi, dword [ebp+0x10] (offset 0 into s2)
-        const var_4 = s1;                               // 0x439c74..0x439c7a: mov ecx, [ebp+0xc]; add ecx, [ebp+0x10]; mov [ebp-0x4], ecx (end)
+        const var_4 = bytesToWrite;                               // 0x439c74..0x439c7a: mov ecx, [ebp+0xc]; add ecx, [ebp+0x10]; mov [ebp-0x4], ecx (end)
         do {
             // 0x439c7d..0x439c84: mov ecx, [ebx]; mov edx, [ebp-0x8]; cmp ecx, [edx]; jne 0x439c9f
             if (bytePtrEq(edi.field_0x1c, edi.field_0x24)) {
                 edi.field_0x0 = (edi.field_0x0 | 0x10000000) >>> 0;  // 0x439c86: or dword [edi], 0x10000000 (MMIO_DIRTY)
                 // 0x439c8c..0x439c92: push 1 (MMIO_WRITE); push edi; push dword [ebp+0x8]; call [0x401d88] (mmioAdvance)
-                const eax = mmioAdvance(s0, edi, 1);
+                const eax = mmioAdvance(hmmio, edi, 1);
                 var_c = eax;                            // 0x439c9a: mov [ebp-0xc], eax
                 if (eax !== 0) break;                   // 0x439c98 test eax, eax; 0x439c9d: jne 0x439cb4
             }
             // 0x439c9f..0x439ca3: mov cl, byte [esi]; mov edx, [ebx]; mov byte [edx], cl
-            edi.field_0x1c[0] = cbyte(s2, esi);
+            edi.field_0x1c[0] = cbyte(srcBuffer, esi);
             edi.field_0x1c = cadd(edi.field_0x1c, 1);   // 0x439ca5: inc dword [ebx]
-            s4.set((s4.get() + 1) | 0);                 // 0x439ca7..0x439caa: mov ecx, [ebp+0x18]; inc dword [ecx]
+            outBytesWritten.set((outBytesWritten.get() + 1) | 0);                 // 0x439ca7..0x439caa: mov ecx, [ebp+0x18]; inc dword [ecx]
             esi = (esi + 1) | 0;                        // 0x439cac: inc esi
         } while (ugt(var_4, esi));                      // 0x439cad..0x439cb2: mov ecx, [ebp-0x4]; cmp ecx, esi; ja 0x439c7d
     }
@@ -232,48 +237,49 @@ export function sub_439c46(s0, s1, s2, s3, s4, s5) {
 // pushed by the only caller 0x43a0db; written to the file through its address @0x439d6d).
 // WaveCloseWriteFile: flushes the buffer, ascends out of both chunks, rewrites the 'fact' chunk with cSamples and
 // closes the file. Returns 0 or an MMIO error.
-export function sub_439cc0(s0, s1, s2, s3, s4) {
-    if (s0.get() === 0) {                               // 0x439cc4..0x439cca: mov eax, [ebp+0x8]; cmp dword [eax], 0; jne 0x439cd1
+/** WaveCloseWriteFile: flushes, ascends chunks, rewrites 'fact' with the sample count, closes. */
+export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, sampleCount) {
+    if (hmmioRef.get() === 0) {                               // 0x439cc4..0x439cca: mov eax, [ebp+0x8]; cmp dword [eax], 0; jne 0x439cd1
         return 0;                                       // 0x439ccc: xor eax, eax
     }
     let ebx;
     done: {
-        const eax = s3;                                 // 0x439cd1: mov eax, dword [ebp+0x14]
+        const eax = mmioInfo;                                 // 0x439cd1: mov eax, dword [ebp+0x14]
         eax.field_0x0 = (eax.field_0x0 | 0x10000000) >>> 0;  // 0x439cd4: or dword [eax], 0x10000000 (MMIO_DIRTY)
         // 0x439cda..0x439ce4: push 0; push [ebp+0x14]; mov eax, [ebp+0x8]; push dword [eax]; call [0x401d8c] (mmioSetInfo)
-        ebx = mmioSetInfo(s0.get(), s3, 0);
+        ebx = mmioSetInfo(hmmioRef.get(), mmioInfo, 0);
         if (ebx !== 0) break done;                      // 0x439cec: test ebx, ebx; jne 0x439d9e
         // 0x439cf4..0x439cfe: push 0; push [ebp+0xc]; push dword [*s0]; call [0x401da4] (mmioAscend)
-        ebx = mmioAscend(s0.get(), s1, 0);
+        ebx = mmioAscend(hmmioRef.get(), chunkOut, 0);
         if (ebx !== 0) break done;                      // 0x439d06: test ebx, ebx; jne 0x439d9e
         // 0x439d0e..0x439d18: push 0; push [ebp+0x10]; push dword [*s0]; call [0x401da4] (mmioAscend)
-        ebx = mmioAscend(s0.get(), s2, 0);
+        ebx = mmioAscend(hmmioRef.get(), riffChunkOut, 0);
         if (ebx !== 0) break done;                      // 0x439d20: test ebx, ebx; jne 0x439d9e
         // 0x439d24..0x439d2d: push 0 (SEEK_SET); push 0; push dword [*s0]; call [0x401d90] (mmioSeek); result unused
-        mmioSeek(s0.get(), 0, 0);
+        mmioSeek(hmmioRef.get(), 0, 0);
         // 0x439d33..0x439d3f: push 0; push 0; push [ebp+0x10]; push dword [*s0]; call [0x401d94] (mmioDescend)
-        ebx = mmioDescend(s0.get(), s2, 0, 0);
+        ebx = mmioDescend(hmmioRef.get(), riffChunkOut, 0, 0);
         if (ebx !== 0) break done;                      // 0x439d47: test ebx, ebx; jne 0x439d9e
-        s1.field_0x0 = 0x74636166;                      // 0x439d4b..0x439d4e: mov eax, [ebp+0xc]; mov dword [eax], 0x74636166 ('fact')
+        chunkOut.field_0x0 = 0x74636166;                      // 0x439d4b..0x439d4e: mov eax, [ebp+0xc]; mov dword [eax], 0x74636166 ('fact')
         // 0x439d54..0x439d61: push 0x10 (MMIO_FINDCHUNK); push [ebp+0x10]; push [ebp+0xc]; push dword [*s0];
         // call [0x401d94] (mmioDescend)
-        if (mmioDescend(s0.get(), s1, s2, 0x10) !== 0) {    // 0x439d67: test eax, eax; jne 0x439dbe
+        if (mmioDescend(hmmioRef.get(), chunkOut, riffChunkOut, 0x10) !== 0) {    // 0x439d67: test eax, eax; jne 0x439dbe
             ebx = 0;                                    // 0x439dbe: xor ebx, ebx; jmp 0x439d9e
             break done;
         }
         // 0x439d6b..0x439d76: push 4; lea eax, [ebp+0x18]; push eax; push dword [*s0]; call [0x401da0] (mmioWrite)
         const slot_18 = new Uint8Array(4);              // the 4 bytes of the stack slot [ebp+0x18] (§12c)
-        wr32(slot_18, 0, s4);
-        mmioWrite(s0.get(), slot_18, 4);                // result unused
+        wr32(slot_18, 0, sampleCount);
+        mmioWrite(hmmioRef.get(), slot_18, 4);                // result unused
         // 0x439d7c..0x439d86: push 0; push [ebp+0xc]; push dword [*s0]; call [0x401da4] (mmioAscend); result unused
-        mmioAscend(s0.get(), s1, 0);
+        mmioAscend(hmmioRef.get(), chunkOut, 0);
         // 0x439d8c..0x439d96: push 0; push [ebp+0x10]; push dword [*s0]; call [0x401da4] (mmioAscend)
-        ebx = mmioAscend(s0.get(), s2, 0);              // 0x439d9c: mov ebx, eax
+        ebx = mmioAscend(hmmioRef.get(), riffChunkOut, 0);              // 0x439d9c: mov ebx, eax
     }
-    const eax = s0.get();                               // 0x439d9e..0x439da1: mov eax, [ebp+0x8]; mov eax, [eax]
+    const eax = hmmioRef.get();                               // 0x439d9e..0x439da1: mov eax, [ebp+0x8]; mov eax, [eax]
     if (eax) {                                          // 0x439da3: test eax, eax; je 0x439db9
         mmioClose(eax, 0);                              // 0x439da7..0x439daa: push 0; push eax; call [0x401da8] (mmioClose)
-        s0.set(0);                                      // 0x439db0..0x439db3: mov eax, [ebp+0x8]; mov dword [eax], 0
+        hmmioRef.set(0);                                      // 0x439db0..0x439db3: mov eax, [ebp+0x8]; mov dword [eax], 0
     }
     return ebx;                                         // 0x439db9: mov eax, ebx
 }
@@ -283,10 +289,11 @@ export function sub_439cc0(s0, s1, s2, s3, s4) {
 // (parent chunk), s3 = HMMIO* (ref, destination file). Walks the parent's sub-chunks and copies every 'plst' and
 // 'DISP' chunk to the destination (sub_439ec3); then seeks the source back to the parent's data offset + 4.
 // Returns 0, or 0xe102 if the first seek failed.
-export function sub_439dc2(s0, s1, s2, s3) {
-    const esi = s0;                                     // 0x439dcb: mov esi, dword [ebp+0x8]
-    const ebx = s1;                                     // 0x439dce: mov ebx, dword [ebp+0xc]
-    const edi = s2;                                     // 0x439dd1: mov edi, dword [ebp+0x10]
+/** Copies every 'plst' and 'DISP' sub-chunk of the parent chunk to the destination file. */
+export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, destHmmioRef) {
+    const esi = srcHmmioRef;                                     // 0x439dcb: mov esi, dword [ebp+0x8]
+    const ebx = childChunk;                                     // 0x439dce: mov ebx, dword [ebp+0xc]
+    const edi = parentChunk;                                     // 0x439dd1: mov edi, dword [ebp+0x10]
     let var_14;
     // 0x439dd4..0x439ddf: push 0 (SEEK_SET); mov ecx, [edi+0xc]; add ecx, 4; push ecx; push dword [esi];
     // call [0x401d90] (mmioSeek)
@@ -318,7 +325,7 @@ export function sub_439dc2(s0, s1, s2, s3) {
             } else if (eax === 0x20657563) {            // 0x439e78: 'cue '
             } else if (eax === 0x74736c70 || eax === 0x50534944) {   // 0x439e7f: 'plst'; 0x439e86: 'DISP'
                 // 0x439e8f..0x439e97: push ebx; mov ecx, [ebp+0x14]; push dword [ecx]; push dword [esi]; call 0x439ec3
-                sub_439ec3(esi.get(), s3.get(), ebx);   // 0x439e9c: add esp, 0xc
+                riffCopyChunk(esi.get(), destHmmioRef.get(), ebx);   // 0x439e9c: add esp, 0xc
             }
             // 0x439e9f..0x439ea4: push 0; push ebx; push dword [esi]; call [0x401da4] (mmioAscend); result unused
             mmioAscend(esi.get(), ebx, 0);
@@ -335,12 +342,13 @@ export function sub_439dc2(s0, s1, s2, s3) {
 // cdecl (plain ret): s0 = HMMIO (source), s1 = HMMIO (destination), s2 = MMCKINFO* (source chunk).
 // Copies the chunk's data into a new chunk with the same ckid/cksize in the destination, through a
 // GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT) block. Returns 1 on success, 0 on failure.
-export function sub_439ec3(s0, s1, s2) {
+/** Copies a RIFF chunk's data into a new identical chunk in the destination; returns 1 or 0. */
+export function riffCopyChunk(srcHmmio, destHmmio, srcChunk) {
     // [ebp-0x18] MMCKINFO (0x14 bytes, -0x18..-0x5). Only ckid and cksize are written (0x439ef5, 0x439efd);
     // UNVERIFIED: fccType / dwDataOffset / dwFlags are uninitialised stack in the original (kept 0, §12d).
     const var_18 = zeroInit({}, 'MMCKINFO');
-    const edi = s1;                                     // 0x439ecc: mov edi, dword [ebp+0xc]
-    const esi = s2;                                     // 0x439ecf: mov esi, dword [ebp+0x10]
+    const edi = destHmmio;                                     // 0x439ecc: mov edi, dword [ebp+0xc]
+    const esi = srcChunk;                                     // 0x439ecf: mov esi, dword [ebp+0x10]
     // 0x439ed2..0x439ed9: lea ecx, [esi+0x4]; push dword [ecx]; push 0x42; mov [ebp-0x4], ecx (&cksize)
     // 0x439edc: call [0x401eec] (GlobalAlloc); 0x439ee2..0x439ee3: push eax; call [0x401ee0] (GlobalLock)
     const ebx = GlobalLock(GlobalAlloc(0x42, esi.field_0x4));
@@ -354,7 +362,7 @@ export function sub_439ec3(s0, s1, s2) {
         // 0x439f00..0x439f07: push 0; lea edx, [ebp-0x18]; push edx; push edi; call [0x401d98] (mmioCreateChunk)
         if (mmioCreateChunk(edi, var_18, 0) !== 0) break fail;       // 0x439f0d: test eax, eax; jne 0x439f76
         // 0x439f11..0x439f1a: mov ecx, [ebp-0x4]; push dword [ecx]; push ebx; push [ebp+0x8]; call [0x401d9c] (mmioRead)
-        const eax1 = mmioRead(s0, ebx, esi.field_0x4);
+        const eax1 = mmioRead(srcHmmio, ebx, esi.field_0x4);
         if ((eax1 | 0) !== (esi.field_0x4 | 0)) break fail;         // 0x439f20..0x439f27: mov edx, [*(ebp-0x4)]; cmp eax, edx; jne 0x439f76
         // 0x439f29..0x439f2c: push edx; push ebx; push edi; call [0x401da0] (mmioWrite)
         const eax2 = mmioWrite(edi, ebx, esi.field_0x4);
@@ -381,7 +389,8 @@ export function sub_439ec3(s0, s1, s2) {
 // cdecl (plain ret), no direct caller: s0 = file name, s1 = cbSize, s2 = cSamples, s3 = WAVEFORMATEX* (byte buffer),
 // s4 = pbData (char*). WaveSaveFile: WaveCreateFile → WaveStartDataWrite → WaveWriteFile → WaveCloseWriteFile.
 // Returns the first nonzero result, else WaveCloseWriteFile's result.
-export function sub_43a077(s0, s1, s2, s3, s4) {
+/** WaveSaveFile: creates, writes and closes a WAV file in one call. */
+export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) {
     const var_78 = localRef(0);                         // [ebp-0x78] HMMIO (written first thing by sub_439af0 @0x439b16)
     const var_74 = zeroInit({}, 'MMCKINFO');            // [ebp-0x74] ckOut (0x14 bytes, -0x74..-0x61)
     const var_60 = zeroInit({}, 'MMCKINFO');            // [ebp-0x60] ckOutRIFF (0x14 bytes, -0x60..-0x4d)
@@ -389,19 +398,19 @@ export function sub_43a077(s0, s1, s2, s3, s4) {
     const var_4 = localRef(0);                          // [ebp-0x4] cbActualWrite (set to 0 first by sub_439c46 @0x439c5c)
     // 0x43a07e..0x43a090: lea eax, [ebp-0x60]; push eax; lea ecx, [ebp-0x74]; push ecx; push [ebp+0x14];
     // lea edx, [ebp-0x78]; push edx; push [ebp+0x8]; call 0x439af0 (WaveCreateFile)
-    let ebx = sub_439af0(s0, var_78, s3, var_74, var_60);  // 0x43a095: add esp, 0x14
+    let ebx = waveCreateFile(fileName, var_78, waveFormat, var_74, var_60);  // 0x43a095: add esp, 0x14
     if (ebx !== 0) return ebx;                          // 0x43a09a: test ebx, ebx; jne 0x43a0f8
     // 0x43a09e..0x43a0aa: lea eax, [ebp-0x4c]; push eax; lea ecx, [ebp-0x74]; push ecx; lea edx, [ebp-0x78]; push edx;
     // call 0x439c08 (WaveStartDataWrite)
-    ebx = sub_439c08(var_78, var_74, var_4c);           // 0x43a0af: add esp, 0xc
+    ebx = waveStartDataWrite(var_78, var_74, var_4c);           // 0x43a0af: add esp, 0xc
     if (ebx !== 0) return ebx;                          // 0x43a0b4: test ebx, ebx; jne 0x43a0f8
     // 0x43a0b8..0x43a0cd: lea eax, [ebp-0x4c]; push eax; lea ecx, [ebp-0x4]; push ecx; lea ecx, [ebp-0x74]; push ecx;
     // push [ebp+0x18]; push [ebp+0xc]; push [ebp-0x78]; call 0x439c46 (WaveWriteFile)
-    ebx = sub_439c46(var_78.get(), s1, s4, var_74, var_4, var_4c);  // 0x43a0d2: add esp, 0x18
+    ebx = waveWriteFile(var_78.get(), dataSize, data, var_74, var_4, var_4c);  // 0x43a0d2: add esp, 0x18
     if (ebx !== 0) return ebx;                          // 0x43a0d7: test ebx, ebx; jne 0x43a0f8
     // 0x43a0db..0x43a0ee: push [ebp+0x10]; lea eax, [ebp-0x4c]; push eax; lea eax, [ebp-0x60]; push eax;
     // lea eax, [ebp-0x74]; push eax; lea eax, [ebp-0x78]; push eax; call 0x439cc0 (WaveCloseWriteFile, 5 slots)
-    ebx = sub_439cc0(var_78, var_74, var_60, var_4c, s2);   // 0x43a0f5: add esp, 0x14
+    ebx = waveCloseWriteFile(var_78, var_74, var_60, var_4c, sampleCount);   // 0x43a0f5: add esp, 0x14
     return ebx;                                         // 0x43a0f8: mov eax, ebx
 }
 

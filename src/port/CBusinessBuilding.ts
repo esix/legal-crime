@@ -55,14 +55,14 @@ import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, hi16s, i16, idiv32, irem32, lo16s, lo16u, localRef, pack16, setLo16, u16, udiv32, uge, ugt, ule, ult, unported, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
-import { sub_469170, sub_46956c, sub_469ecf, sub_469eda, sub_469efb, sub_46a378, sub_46c675 } from "./crt.js";
-import { sub_402cd0 } from "./free_402000.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_408a70, sub_408a92, sub_408ad0, sub_408b87 } from "./free_407e51.js";
-import { sub_416790 } from "./free_40f126.js";
-import { sub_4212c2 } from "./free_41bf1c.js";
-import { sub_437760, sub_4383b0 } from "./free_433b20.js";
+import { CStaticObject, setClass, randomBelow } from "./classes.ts";
+import { strncpy, sprintf, crtLoadDouble, crtFtoUint16, crtFtol, crtOperatorNew, crtUint32ToDouble } from "./crt.js";
+import { getMinutesPerWeek } from "./free_402000.js";
+import { addGameTime } from "./free_402d20.js";
+import { postGameMessage, playGameSound, formatNumberWithSpaces, readTickCount } from "./free_407e51.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
+import { getBusinessValueTier } from "./free_41bf1c.js";
+import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x4803cc
@@ -81,13 +81,13 @@ export class CBusinessBuilding extends CStaticObject {
       const s2_1 = this.field_0x8.copyGameTimeTo(var_18).field_0x0;
       // 0x420da3..0x420dab: push 1; push ebx; ecx = *[ebp-4] (= [ebx+8]); call sub_43af10 (ret 0xc)
       this.field_0x8.scheduleEvent(this, 1, s2_1);
-      const eax_1 = sub_402cd0();           // 0x420db0: call sub_402cd0 (no inputs)
+      const eax_1 = getMinutesPerWeek();           // 0x420db0: call sub_402cd0 (no inputs)
       // 0x420db5..0x420dbe: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
       const s1_2 = var_10.setValue(eax_1).field_0x0;
       // 0x420dc0..0x420dce: lea eax,[ebp-0x14]; push eax; ecx = *[ebp-4]; call sub_43c150 (ret 4); push dword [eax]
       const s0_2 = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
-      const eax_2 = sub_402d20(s0_2, s1_2); // 0x420dd0..0x420dd5: call sub_402d20 (cdecl); add esp, 8
+      const eax_2 = addGameTime(s0_2, s1_2); // 0x420dd0..0x420dd5: call sub_402d20 (cdecl); add esp, 8
       // 0x420dd8..0x420de1: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax]
       const s2_2 = var_c.setValue(eax_2).field_0x0;
       // 0x420de3..0x420deb: push 2; push ebx; ecx = *[ebp-4]; call sub_43af10 (ret 0xc)
@@ -177,13 +177,13 @@ export class CBusinessBuilding extends CStaticObject {
             this.adjustHitPoints(5, 0);
           }
         }
-        const eax_1 = sub_416790();         // 0x420f3b: call sub_416790 (no inputs)
+        const eax_1 = getBaseTimeInterval();         // 0x420f3b: call sub_416790 (no inputs)
         // 0x420f40..0x420f49: push eax; lea ecx,[ebp-0x34]; call sub_402cb0 (ret 4); push dword [eax]
         // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
         const s1 = var_34.setValue(eax_1).field_0x0;
         // 0x420f4b..0x420f57: lea eax,[ebp-0x38]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
         const s0 = this.field_0x8.copyGameTimeTo(var_38).field_0x0;
-        const eax_2 = sub_402d20(s0, s1);   // 0x420f59..0x420f5e: call sub_402d20 (cdecl); add esp, 8
+        const eax_2 = addGameTime(s0, s1);   // 0x420f59..0x420f5e: call sub_402d20 (cdecl); add esp, 8
         // 0x420f61..0x420f6a: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4); push dword [eax]
         const s2 = var_30.setValue(eax_2).field_0x0;
         // 0x420f6c..0x420f72: push 4; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x420f77: jmp 0x421011
@@ -208,13 +208,13 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.field_0x14 === 0) {       // 0x420fc5..0x420fc9: cmp dword [esi+0x14], 0; jne 0x420fd5
             this.collectIncome();         // 0x420fcb..0x420fcf: ecx = esi; call [vt+0x184]
           }
-          const eax_3 = sub_402cd0();       // 0x420fd5: call sub_402cd0 (no inputs)
+          const eax_3 = getMinutesPerWeek();       // 0x420fd5: call sub_402cd0 (no inputs)
           // 0x420fda..0x420fe3: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
           // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
           const s1_2 = var_8.setValue(eax_3).field_0x0;
           // 0x420fe5..0x420ff1: lea eax,[ebp-0xc]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
           const s0_2 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
-          const eax_4 = sub_402d20(s0_2, s1_2);   // 0x420ff3..0x420ff8: call sub_402d20 (cdecl); add esp, 8
+          const eax_4 = addGameTime(s0_2, s1_2);   // 0x420ff3..0x420ff8: call sub_402d20 (cdecl); add esp, 8
           // 0x420ffb..0x421004: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
           const s2_2 = var_4.setValue(eax_4).field_0x0;
           // 0x421006..0x42100c: push 2; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
@@ -248,9 +248,9 @@ export class CBusinessBuilding extends CStaticObject {
               // 0x42124a..0x421252: push eax; lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
               // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
               const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
-              sub_46956c(var_100, eax_fmt, eax_name);
+              sprintf(var_100, eax_fmt, eax_name);
               // 0x421257..0x421263: lea ecx,[ebp-0x100]; push ecx; push dword [ebx+0x28]; push 1; call sub_408a70
-              sub_408a70(1, this.field_0x28, var_100);
+              postGameMessage(1, this.field_0x28, var_100);
               esi = 1;                      // 0x421268: mov esi, 1
               // 0x42126d: add esp, 0x18 (sprintf's 3 + sub_408a70's 3 slots)
             }
@@ -287,7 +287,7 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x42137e..0x42138d: xor ebx, ebx; loop push ebx; ecx = [ebp+8]; call sub_437760; inc ebx; cmp ebx, 6; jb
       // sub_437760 takes only its stack arg (_abi.json params [s0]); ecx = panel is not read.
       for (let ebx: any = 0; ult(ebx, 6); ebx = (ebx + 1) | 0) {
-        sub_437760(ebx);
+        clearGameHudButton(ebx);
       }
       // 0x42138f..0x421394: lea eax,[edi+8]; ecx = [eax]; [ebp-0x14] = eax (&this->field_0x8, a local alias that is
       // only dereferenced: every `*[ebp-0x14]` below reads edi.field_0x8)
@@ -343,36 +343,36 @@ export class CBusinessBuilding extends CStaticObject {
                   const ebx_n = own2.getBusinessPolicePoints(lo16s(esi));
                   if (ebx_n < 1) {          // 0x4218f2..0x4218f5: cmp ebx, 1; jge 0x421935 (signed)
                     // 0x4218f7..0x421905: ecx = [ebp-0x10]; push dword [ecx+0x47ddc4]; call sub_408ad0; add esp, 4
-                    const eax_s = sub_408ad0(ro_i32(var_10 + 0x47ddc4));
+                    const eax_s = formatNumberWithSpaces(ro_i32(var_10 + 0x47ddc4));
                     // 0x421908..0x42191b: push eax; push dword [var_10 + 0x47ddc0] (name char*); push 9; push 0x1e;
                     // ecx = 0x4a0cc0; call sub_467000 (pops its 2 slots; the name and eax stay as sprintf args)
                     const eax_f = G.data_4a0cc0.getString(0x1e, 9);
                     // 0x421920..0x42192d: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x10
-                    sub_46956c(var_11c, eax_f, ro_u32(var_10 + 0x47ddc0), eax_s);
+                    sprintf(var_11c, eax_f, ro_u32(var_10 + 0x47ddc0), eax_s);
                   } else if (ebx_n === 1) { // 0x421935..0x421938: cmp ebx, 1; jne 0x42197b
                     // 0x42193a..0x421946: movsx ecx, si; imul ecx, ecx, 0x30; push dword [ecx+0x47ddc4]; [ebp-8] = ecx
                     const var_8 = Math.imul(lo16s(esi), 0x30);
-                    const eax_s = sub_408ad0(ro_i32(var_8 + 0x47ddc4));   // 0x421949..0x42194e: call sub_408ad0; add esp, 4
+                    const eax_s = formatNumberWithSpaces(ro_i32(var_8 + 0x47ddc4));   // 0x421949..0x42194e: call sub_408ad0; add esp, 4
                     // 0x421951..0x421964: push eax; push dword [var_8 + 0x47ddc0]; push 0xa; push 0x1e; ecx = 0x4a0cc0;
                     // call sub_467000
                     const eax_f = G.data_4a0cc0.getString(0x1e, 0xa);
                     // 0x421969..0x421976: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x10
-                    sub_46956c(var_11c, eax_f, ro_u32(var_8 + 0x47ddc0), eax_s);
+                    sprintf(var_11c, eax_f, ro_u32(var_8 + 0x47ddc0), eax_s);
                   } else {
                     // 0x42197b..0x421988: push ebx; movsx ecx, si; imul ecx, ecx, 0x30; push dword [ecx+0x47ddc4]; [ebp-4] = ecx
                     const var_4 = Math.imul(lo16s(esi), 0x30);
-                    const eax_s = sub_408ad0(ro_i32(var_4 + 0x47ddc4));   // 0x42198b..0x421990: call sub_408ad0; add esp, 4
+                    const eax_s = formatNumberWithSpaces(ro_i32(var_4 + 0x47ddc4));   // 0x42198b..0x421990: call sub_408ad0; add esp, 4
                     // 0x421993..0x4219a6: push eax; push dword [var_4 + 0x47ddc0]; push 0xb; push 0x1e; ecx = 0x4a0cc0;
                     // call sub_467000
                     const eax_f = G.data_4a0cc0.getString(0x1e, 0xb);
                     // 0x4219ab..0x4219b8: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x14
-                    sub_46956c(var_11c, eax_f, ro_u32(var_4 + 0x47ddc0), eax_s, ebx_n);
+                    sprintf(var_11c, eax_f, ro_u32(var_4 + 0x47ddc0), eax_s, ebx_n);
                   }
                   // ---- 0x4219bb ----
                   // 0x4219bb..0x4219d8: push 0x75; push &[ebp-0x11c]; push 0xad4; movsx ecx, word [ebp-0x1c]; push ecx;
                   // ecx = esi; add cx, 0x1e; push ecx; ecx = [ebp+8] (not read by sub_4383b0, _abi.json); call sub_4383b0
                   // (esi's upper 16 bits are 0, so the pushed dword is (si + 0x1e) & 0xffff)
-                  sub_4383b0((esi + 0x1e) & 0xffff, lo16s(var_1c), 0xad4, var_11c, 0x75);
+                  setGameHudButton((esi + 0x1e) & 0xffff, lo16s(var_1c), 0xad4, var_11c, 0x75);
                 }
                 var_1c = (var_1c + 1) & 0xffff;   // ---- 0x4219dd ----: inc word [ebp-0x1c]
               }
@@ -383,7 +383,7 @@ export class CBusinessBuilding extends CStaticObject {
             const eax_c = G.data_4a0cc0.getString(0x1e, 0xc);
             // 0x4219fe..0x421a0b: push eax; push 0xade; push 5; push 8; ecx = [ebp+8]; call sub_4383b0
             // (0x72 pushed at 0x4219ee is its 5th stack arg, _abi.md §8)
-            sub_4383b0(8, 5, 0xade, eax_c, 0x72);
+            setGameHudButton(8, 5, 0xade, eax_c, 0x72);
             break tail;                     // 0x421a10: jmp 0x421802
           }
           // ---- 0x421a15 ----
@@ -391,15 +391,15 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.getIllegalKind() === 0) {
             // 0x421a27..0x421a44: push 0x72; push 1; push 0x1e; ecx = 0x4a0cc0; call sub_467000; push eax; push 0xadc;
             // push 0; push 3; ecx = [ebp+8]; call sub_4383b0
-            sub_4383b0(3, 0, 0xadc, G.data_4a0cc0.getString(0x1e, 1), 0x72);
+            setGameHudButton(3, 0, 0xadc, G.data_4a0cc0.getString(0x1e, 1), 0x72);
             // 0x421a49..0x421a66: push 0x72; push 2; push 0x1e; call sub_467000; push eax; push 0xae2; push 1; push 4; call sub_4383b0
-            sub_4383b0(4, 1, 0xae2, G.data_4a0cc0.getString(0x1e, 2), 0x72);
+            setGameHudButton(4, 1, 0xae2, G.data_4a0cc0.getString(0x1e, 2), 0x72);
             // 0x421a6b..0x421a88: push 0x72; push 3; push 0x1e; call sub_467000; push eax; push 0xae0; push 2; push 5; call sub_4383b0
-            sub_4383b0(5, 2, 0xae0, G.data_4a0cc0.getString(0x1e, 3), 0x72);
+            setGameHudButton(5, 2, 0xae0, G.data_4a0cc0.getString(0x1e, 3), 0x72);
             // 0x421a8d..0x421aaa: push 0x72; push 4; push 0x1e; call sub_467000; push eax; push 0xada; push 3; push 6; call sub_4383b0
-            sub_4383b0(6, 3, 0xada, G.data_4a0cc0.getString(0x1e, 4), 0x72);
+            setGameHudButton(6, 3, 0xada, G.data_4a0cc0.getString(0x1e, 4), 0x72);
             // 0x421aaf..0x421acc: push 0x72; push 5; push 0x1e; call sub_467000; push eax; push 0xae4; push 4; push 7; call sub_4383b0
-            sub_4383b0(7, 4, 0xae4, G.data_4a0cc0.getString(0x1e, 5), 0x72);
+            setGameHudButton(7, 4, 0xae4, G.data_4a0cc0.getString(0x1e, 5), 0x72);
           }
           // ---- 0x421ad1 ----
           // 0x421ad1..0x421ad5: ecx = edi; call [vt+0xf4]; 0x421adb: push eax
@@ -418,9 +418,9 @@ export class CBusinessBuilding extends CStaticObject {
               // 0x421b23..0x421b2d: push eax; push 6; push 0x1e; ecx = 0x4a0cc0; call sub_467000
               const eax_f = G.data_4a0cc0.getString(0x1e, 6);
               // 0x421b32..0x421b3a: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c
-              sub_46956c(var_11c, eax_f, eax_p);
+              sprintf(var_11c, eax_f, eax_p);
               // 0x421b3f..0x421b54: push 0x72; push &[ebp-0x11c]; push 0xad6; push 5; push 1; ecx = [ebp+8]; call sub_4383b0
-              sub_4383b0(1, 5, 0xad6, var_11c, 0x72);
+              setGameHudButton(1, 5, 0xad6, var_11c, 0x72);
               // 0x421b59: add esp, 0xc (sprintf's 3 slots)
             }
           }
@@ -436,13 +436,13 @@ export class CBusinessBuilding extends CStaticObject {
               // 0x421b86..0x421b8f: eax = [edi+0xb4]; imul eax, eax, 0x30; fild dword [eax+0x47ddc4]
               const st0 = fromInt32(ro_i32(0x47ddc4 + Math.imul(this.field_0xb4, 0x30)));
               // 0x421b95: fmul qword [0x4802b4] (ro float64 0.5, _globals.md); 0x421b9b: call sub_469efb (ST0 -> int32, chop)
-              const eax_h = sub_469efb(mul(st0, fromDouble(ro_f64(0x4802b4))));
+              const eax_h = crtFtol(mul(st0, fromDouble(ro_f64(0x4802b4))));
               // 0x421ba0..0x421baa: push eax; push 7; push 0x1e; ecx = 0x4a0cc0; call sub_467000
               const eax_f = G.data_4a0cc0.getString(0x1e, 7);
               // 0x421baf..0x421bb7: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c
-              sub_46956c(var_11c, eax_f, eax_h);
+              sprintf(var_11c, eax_f, eax_h);
               // 0x421bbc..0x421bd1: push 0x73; push &[ebp-0x11c]; push 0xd47; push 5; push 0xb; ecx = [ebp+8]; call sub_4383b0
-              sub_4383b0(0xb, 5, 0xd47, var_11c, 0x73);
+              setGameHudButton(0xb, 5, 0xd47, var_11c, 0x73);
               // 0x421bd6: add esp, 0xc (sprintf's 3 slots)
             }
           }
@@ -469,7 +469,7 @@ export class CBusinessBuilding extends CStaticObject {
           // 0x421c2c..0x421c37: push 0x70; push 8; push 0x1e; ecx = 0x4a0cc0; call sub_467000
           const eax_8 = G.data_4a0cc0.getString(0x1e, 8);
           // 0x421c3c..0x421c49: push eax; push 0xd45; push 4; push 0xc; ecx = [ebp+8]; call sub_4383b0; 0x421c4e: jmp 0x421802
-          sub_4383b0(0xc, 4, 0xd45, eax_8, 0x70);
+          setGameHudButton(0xc, 4, 0xd45, eax_8, 0x70);
           break tail;
         }
         // ---- 0x4213ae ----
@@ -493,7 +493,7 @@ export class CBusinessBuilding extends CStaticObject {
             L421532: {
               // ---- 0x4213ef ---- vt+0x16c == 0 && sub_4212c2(+0xb4) == 0 && player->vt[0xb8](0x26)
               if (this.getDistrictClass() === 0) {              // 0x4213ef..0x4213fb: call [vt+0x16c]; test; jne 0x42142f
-                if (sub_4212c2(this.field_0xb4) === 0) {        // 0x4213fd..0x42140d: push [edi+0xb4]; call sub_4212c2; add esp,4; test; jne
+                if (getBusinessValueTier(this.field_0xb4) === 0) {        // 0x4213fd..0x42140d: push [edi+0xb4]; call sub_4212c2; add esp,4; test; jne
                   // 0x42140f..0x421421: push 0x26; ecx = *[ebp-0x14]; call sub_43c184 (pops nothing); mov ebx, eax;
                   // ecx = ebx; call [vt+0xb8] (CPlayer sub_4310a0, ret 4): the 0x26 is its stack arg (_abi.md §8)
                   const ebx_p = this.field_0x8.getLocalPlayer();
@@ -504,7 +504,7 @@ export class CBusinessBuilding extends CStaticObject {
               }
               // ---- 0x42142f ---- vt+0x16c == 0 && sub_4212c2 == 1 && vt[0xb8](0x2b)
               if (this.getDistrictClass() === 0) {              // 0x42142f..0x42143b
-                if (sub_4212c2(this.field_0xb4) === 1) {        // 0x42143d..0x42144e: cmp eax, 1; jne 0x421470
+                if (getBusinessValueTier(this.field_0xb4) === 1) {        // 0x42143d..0x42144e: cmp eax, 1; jne 0x421470
                   // 0x421450..0x421462: push 0x2b; ecx = *[ebp-0x14]; call sub_43c184; mov esi, eax; call [vt+0xb8]
                   const esi_p = this.field_0x8.getLocalPlayer();
                   if (esi_p.hasFavoursFor(0x2b) !== 0) { // 0x421468..0x42146a: jne 0x421532
@@ -514,7 +514,7 @@ export class CBusinessBuilding extends CStaticObject {
               }
               // ---- 0x421470 ---- vt+0x16c == 0 && sub_4212c2 == 2 && vt[0xb8](0x2f)
               if (this.getDistrictClass() === 0) {              // 0x421470..0x42147c
-                if (sub_4212c2(this.field_0xb4) === 2) {        // 0x42147e..0x42148f: cmp eax, 2; jne 0x4214af
+                if (getBusinessValueTier(this.field_0xb4) === 2) {        // 0x42147e..0x42148f: cmp eax, 2; jne 0x4214af
                   // 0x421491..0x4214a1: push 0x2f; ecx = *[ebp-0x14]; call sub_43c184; ecx = eax; call [vt+0xb8]
                   const p_2f = this.field_0x8.getLocalPlayer();
                   if (p_2f.hasFavoursFor(0x2f) !== 0) {   // 0x4214a7..0x4214a9: jne 0x421532
@@ -524,7 +524,7 @@ export class CBusinessBuilding extends CStaticObject {
               }
               // ---- 0x4214af ---- vt+0x16c == 1 && sub_4212c2 == 0 && vt[0xb8](0x32)
               if (this.getDistrictClass() === 1) {              // 0x4214af..0x4214bc: cmp eax, 1; jne 0x4214ea
-                if (sub_4212c2(this.field_0xb4) === 0) {        // 0x4214be..0x4214ce: test eax, eax; jne 0x4214ea
+                if (getBusinessValueTier(this.field_0xb4) === 0) {        // 0x4214be..0x4214ce: test eax, eax; jne 0x4214ea
                   // 0x4214d0..0x4214e0: push 0x32; ecx = *[ebp-0x14]; call sub_43c184; ecx = eax; call [vt+0xb8]
                   const p_32 = this.field_0x8.getLocalPlayer();
                   if (p_32.hasFavoursFor(0x32) !== 0) {   // 0x4214e6..0x4214e8: jne 0x421532
@@ -536,7 +536,7 @@ export class CBusinessBuilding extends CStaticObject {
               if (this.getDistrictClass() !== 1) {              // 0x4214ea..0x4214f7: cmp eax, 1; jne 0x42160e
                 break L42160e;
               }
-              if (sub_4212c2(this.field_0xb4) !== 1) {          // 0x4214fd..0x42150e: cmp eax, 1; jne 0x42160e
+              if (getBusinessValueTier(this.field_0xb4) !== 1) {          // 0x4214fd..0x42150e: cmp eax, 1; jne 0x42160e
                 break L42160e;
               }
               // 0x421514..0x421524: push 0x35; ecx = *[ebp-0x14]; call sub_43c184; ecx = eax; call [vt+0xb8]
@@ -548,50 +548,50 @@ export class CBusinessBuilding extends CStaticObject {
             // ---- 0x421532 ----
             let ebx_v: any;
             // 0x421532..0x42153d: push [edi+0xb4]; call sub_4212c2; add esp, 4
-            const eax_c = sub_4212c2(this.field_0xb4);
+            const eax_c = getBusinessValueTier(this.field_0xb4);
             if (eax_c === 0) {              // 0x421540..0x421542: test eax, eax; je 0x42154b
               // 0x42154b..0x421557: ecx = edi; call [vt+0x16c]; test eax, eax; jne 0x421568
               if (this.getDistrictClass() === 0) {
                 // 0x421559..0x421564: fld dword [0x4801e4] (ro float32 18.0, _globals.md); call sub_469efb; mov ebx, eax
-                ebx_v = sub_469efb(fromDouble(ro_f32(0x4801e4)));
+                ebx_v = crtFtol(fromDouble(ro_f32(0x4801e4)));
               } else {
                 // 0x421568..0x421573: fld dword [0x480274] (ro float32 100.0, _globals.md); call sub_469efb; mov ebx, eax
-                ebx_v = sub_469efb(fromDouble(ro_f32(0x480274)));
+                ebx_v = crtFtol(fromDouble(ro_f32(0x480274)));
               }
             } else if (eax_c === 1) {       // 0x421544..0x421547: cmp eax, 1; je 0x421577
               // 0x421577..0x421583: ecx = edi; call [vt+0x16c]; test eax, eax; jne 0x421594
               if (this.getDistrictClass() === 0) {
                 // 0x421585..0x421590: fld dword [0x480220] (ro float32 30.0, _globals.md); call sub_469efb; mov ebx, eax
-                ebx_v = sub_469efb(fromDouble(ro_f32(0x480220)));
+                ebx_v = crtFtol(fromDouble(ro_f32(0x480220)));
               } else {
                 // 0x421594..0x42159f: fld dword [0x480298] (ro float32 160.0, _globals.md); call sub_469efb; mov ebx, eax
-                ebx_v = sub_469efb(fromDouble(ro_f32(0x480298)));
+                ebx_v = crtFtol(fromDouble(ro_f32(0x480298)));
               }
             } else {
               // 0x421549: jmp 0x4215a3; 0x4215a3..0x4215ae: fld dword [0x480250] (ro float32 40.0); call sub_469efb; mov ebx, eax
-              ebx_v = sub_469efb(fromDouble(ro_f32(0x480250)));
+              ebx_v = crtFtol(fromDouble(ro_f32(0x480250)));
             }
             // ---- 0x4215b0 ----
             if (ebx_v > 1) {                // 0x4215b0..0x4215b3: cmp ebx, 1; jle 0x4215d6 (signed)
               // 0x4215b5..0x4215bf: push ebx; push 0xd; push 0x1e; ecx = 0x4a0cc0; call sub_467000
               const eax_f = G.data_4a0cc0.getString(0x1e, 0xd);
               // 0x4215c4..0x4215d1: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
-              sub_46956c(var_11c, eax_f, ebx_v);
+              sprintf(var_11c, eax_f, ebx_v);
             } else {
               // 0x4215d6..0x4215df: push 0xe; push 0x1e; ecx = 0x4a0cc0; call sub_467000
               const eax_f = G.data_4a0cc0.getString(0x1e, 0xe);
               // 0x4215e4..0x4215f1: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
-              sub_46956c(var_11c, eax_f);
+              sprintf(var_11c, eax_f);
             }
             // ---- 0x4215f4 ----
             // 0x4215f4..0x421609: push 0x75; push &[ebp-0x11c]; push 0xad8; push 5; push 2; ecx = [ebp+8]; call sub_4383b0
-            sub_4383b0(2, 5, 0xad8, var_11c, 0x75);
+            setGameHudButton(2, 5, 0xad8, var_11c, 0x75);
           }
           // ---- 0x42160e ----
           L4216cc: {
             // vt+0x16c == 0 && sub_4212c2(+0xb4) == 0 && player->vt[0xb8](0x14)
             if (this.getDistrictClass() === 0) {                // 0x42160e..0x42161a: call [vt+0x16c]; test; jne 0x42164c
-              if (sub_4212c2(this.field_0xb4) === 0) {          // 0x42161c..0x42162c: test eax, eax; jne 0x42164c
+              if (getBusinessValueTier(this.field_0xb4) === 0) {          // 0x42161c..0x42162c: test eax, eax; jne 0x42164c
                 // 0x42162e..0x42163e: push 0x14; ecx = [edi+8]; call sub_43c184; mov ebx, eax; call [vt+0xb8]
                 const ebx_p = this.field_0x8.getLocalPlayer();
                 if (ebx_p.hasFavoursFor(0x14) !== 0) {   // 0x421644..0x421646: jne 0x4216cc
@@ -601,7 +601,7 @@ export class CBusinessBuilding extends CStaticObject {
             }
             // ---- 0x42164c ---- vt+0x16c == 0 && sub_4212c2 == 1 && vt[0xb8](0x18)
             if (this.getDistrictClass() === 0) {                // 0x42164c..0x421658
-              if (sub_4212c2(this.field_0xb4) === 1) {          // 0x42165a..0x42166b: cmp eax, 1; jne 0x421687
+              if (getBusinessValueTier(this.field_0xb4) === 1) {          // 0x42165a..0x42166b: cmp eax, 1; jne 0x421687
                 // 0x42166d..0x42167d: push 0x18; ecx = [edi+8]; call sub_43c184; mov esi, eax; call [vt+0xb8]
                 const esi_p = this.field_0x8.getLocalPlayer();
                 if (esi_p.hasFavoursFor(0x18) !== 0) {   // 0x421683..0x421685: jne 0x4216cc
@@ -613,7 +613,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (this.getDistrictClass() !== 0) {                // 0x421687..0x421693: test eax, eax; jne 0x42176e
               break L42176e;
             }
-            if (sub_4212c2(this.field_0xb4) !== 2) {            // 0x421699..0x4216aa: cmp eax, 2; jne 0x42176e
+            if (getBusinessValueTier(this.field_0xb4) !== 2) {            // 0x421699..0x4216aa: cmp eax, 2; jne 0x42176e
               break L42176e;
             }
             // 0x4216b0..0x4216be: push 0x1d; ecx = [edi+8]; call sub_43c184; ecx = eax; call [vt+0xb8]
@@ -625,32 +625,32 @@ export class CBusinessBuilding extends CStaticObject {
           // ---- 0x4216cc ----
           let ebx_w: any;
           // 0x4216cc..0x4216d7: push [edi+0xb4]; call sub_4212c2; add esp, 4
-          const eax_d = sub_4212c2(this.field_0xb4);
+          const eax_d = getBusinessValueTier(this.field_0xb4);
           if (eax_d === 0) {                // 0x4216da..0x4216dc: test eax, eax; je 0x4216e5
             // 0x4216e5..0x4216f0: fld dword [0x48010c] (ro float32 36.0, _globals.md); call sub_469efb; mov ebx, eax
-            ebx_w = sub_469efb(fromDouble(ro_f32(0x48010c)));
+            ebx_w = crtFtol(fromDouble(ro_f32(0x48010c)));
           } else if (eax_d === 1) {         // 0x4216de..0x4216e1: cmp eax, 1; je 0x4216f4
             // 0x4216f4..0x4216ff: fld dword [0x48013c] (ro float32 60.0, _globals.md); call sub_469efb; mov ebx, eax
-            ebx_w = sub_469efb(fromDouble(ro_f32(0x48013c)));
+            ebx_w = crtFtol(fromDouble(ro_f32(0x48013c)));
           } else {
             // 0x4216e3: jmp 0x421703; 0x421703..0x42170e: fld dword [0x480178] (ro float32 80.0); call sub_469efb; mov ebx, eax
-            ebx_w = sub_469efb(fromDouble(ro_f32(0x480178)));
+            ebx_w = crtFtol(fromDouble(ro_f32(0x480178)));
           }
           // ---- 0x421710 ----
           if (ebx_w > 1) {                  // 0x421710..0x421713: cmp ebx, 1; jle 0x421736 (signed)
             // 0x421715..0x42171f: push ebx; push 0xf; push 0x1e; ecx = 0x4a0cc0; call sub_467000
             const eax_f = G.data_4a0cc0.getString(0x1e, 0xf);
             // 0x421724..0x421731: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
-            sub_46956c(var_11c, eax_f, ebx_w);
+            sprintf(var_11c, eax_f, ebx_w);
           } else {
             // 0x421736..0x42173f: push 0x10; push 0x1e; ecx = 0x4a0cc0; call sub_467000
             const eax_f = G.data_4a0cc0.getString(0x1e, 0x10);
             // 0x421744..0x421751: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
-            sub_46956c(var_11c, eax_f);
+            sprintf(var_11c, eax_f);
           }
           // ---- 0x421754 ----
           // 0x421754..0x421769: push 0x75; push &[ebp-0x11c]; push 0xdb3; push 4; push 0xe; ecx = [ebp+8]; call sub_4383b0
-          sub_4383b0(0xe, 4, 0xdb3, var_11c, 0x75);
+          setGameHudButton(0xe, 4, 0xdb3, var_11c, 0x75);
         }
         // ---- 0x42176e ----
         // 0x42176e..0x42177e: push 0x15; ecx = [edi+8]; call sub_43c184 (pops nothing); mov ebx, eax; ecx = ebx;
@@ -665,20 +665,20 @@ export class CBusinessBuilding extends CStaticObject {
           break tail;
         }
         // 0x421797..0x4217a2: fld dword [0x480118] (ro float32 60.0, _globals.md); call sub_469efb; mov ebx, eax
-        const ebx_x = sub_469efb(fromDouble(ro_f32(0x480118)));
+        const ebx_x = crtFtol(fromDouble(ro_f32(0x480118)));
         if (ebx_x > 1) {                    // 0x4217a4..0x4217a7: cmp ebx, 1; jle 0x4217ca (signed)
           // 0x4217a9..0x4217b3: push ebx; push 0x11; push 0x1e; ecx = 0x4a0cc0; call sub_467000
           const eax_f = G.data_4a0cc0.getString(0x1e, 0x11);
           // 0x4217b8..0x4217c5: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
-          sub_46956c(var_11c, eax_f, ebx_x);
+          sprintf(var_11c, eax_f, ebx_x);
         } else {
           // 0x4217ca..0x4217d3: push 0x12; push 0x1e; ecx = 0x4a0cc0; call sub_467000
           const eax_f = G.data_4a0cc0.getString(0x1e, 0x12);
           // 0x4217d8..0x4217e5: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
-          sub_46956c(var_11c, eax_f);
+          sprintf(var_11c, eax_f);
         }
         // 0x4217e8..0x4217fd: push 0x75; push &[ebp-0x11c]; push 0xd43; push 3; push 9; ecx = [ebp+8]; call sub_4383b0
-        sub_4383b0(9, 3, 0xd43, var_11c, 0x75);
+        setGameHudButton(9, 3, 0xd43, var_11c, 0x75);
       }
       // ---- 0x421802 ----
       // 0x421802..0x421812: push -1; push 0x1e8; push 0x113; ecx = edi; call [vt+0x68].
@@ -748,7 +748,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 0: {
           // ---- 0x421d17 (fragment sub_421d17) ----
           // 0x421d17..0x421d1e: push 0x30; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(sub_46a378(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
           if (ebx_o) {                      // 0x421d21..0x421d25: mov ebx, eax; test ebx, ebx; je 0x421d34
             // 0x421d27..0x421d2d: push esi; push [esi+8]; ecx = ebx; call sub_4289a0 (ret 8); 0x421d32: mov ebx, eax
             ebx_o = ebx_o.initCommandId30(this.field_0x8, this);
@@ -759,7 +759,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 1: {
           // ---- 0x421d42 (fragment sub_421d42) ----
           // 0x421d42..0x421d49: push 0x6c; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(sub_46a378(0x6c), 'CCommand_Id33');   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x6c), 'CCommand_Id33');   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
           if (ebx_o) {                      // 0x421d4c..0x421d50: mov ebx, eax; test ebx, ebx; je 0x421d61
             // 0x421d52..0x421d5a: push 1; push esi; push [esi+8]; ecx = ebx; call sub_445ca4 (ret 0xc); 0x421d5f: mov ebx, eax
             ebx_o = ebx_o.initCommandId33(this.field_0x8, this, 1);
@@ -785,7 +785,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 8: {
           // ---- 0x421d9b (fragment sub_421d9b) ----
           // 0x421d9b..0x421da2: push 0x28; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                      // 0x421da5..0x421da9: mov ebx, eax; test ebx, ebx; je 0x421dc4
             // 0x421dab..0x421db1: push 1; ecx = esi; call [vt+0x8c] (sub_4029a0, pops nothing): the 1 stays on the
             // stack as sub_428752's 3rd stack arg (_abi.md §8, 0x421dbd)
@@ -799,7 +799,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 10: case 11: case 13: {
           // ---- 0x421dcf (fragment sub_421dcf) ----
           // 0x421dcf..0x421dd6: push 0x28; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                      // 0x421dd9..0x421ddd: mov ebx, eax; test ebx, ebx; je 0x421ded
             // 0x421ddf..0x421de6: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
             // edi's upper 16 bits are the caller's stale edi; sub_428752 reads this slot only as a word
@@ -815,7 +815,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;                         // eax not set: original returns caller's stale eax
           }
           // 0x421dfe..0x421e05: push 0x38; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(sub_46a378(0x38), 'CCommand_Id21');   // decision X2 (ctor sub_427000 = CCommand_Id21)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id21');   // decision X2 (ctor sub_427000 = CCommand_Id21)
           if (ebx_o) {                      // 0x421e08..0x421e0c: mov ebx, eax; test ebx, ebx; je 0x421e22
             // 0x421e0e..0x421e1b: movsx ecx, di; add ecx, -0x1e; push ecx; push esi; push [esi+8]; ecx = ebx;
             // call sub_427000 (ret 0xc); 0x421e20: mov ebx, eax
@@ -850,7 +850,7 @@ export class CBusinessBuilding extends CStaticObject {
           // 0x421e73..0x421e7c: ecx = [esi+0xb4]; imul ecx, ecx, 0x30; fild dword [ecx+0x47ddc4]
           const st0 = fromInt32(ro_i32(0x47ddc4 + Math.imul(this.field_0xb4, 0x30)));
           // 0x421e82: fmul qword [0x4802b4] (ro float64 0.5, _globals.md); 0x421e88: call sub_469efb (ST0 -> int32, chop)
-          const eax_h = sub_469efb(mul(st0, fromDouble(ro_f64(0x4802b4))));
+          const eax_h = crtFtol(mul(st0, fromDouble(ro_f64(0x4802b4))));
           // 0x421e8d..0x421e93: push eax; ecx = [ebp-4] (owner); call [vt+0x68] (CPlayer sub_430790, ret 4)
           var_4.addIncome(eax_h);
           // 0x421e96..0x421e9f: eax = [esi+0xb4]; imul eax, eax, 0x30; push dword [eax+0x47ddcc]
@@ -910,7 +910,7 @@ export class CBusinessBuilding extends CStaticObject {
           L421fbb: {
             // vt+0x16c == 0 && sub_4212c2(+0xb4) == 0 && edi->vt[0xbc](0x14)
             if (this.getDistrictClass() === 0) {                // 0x421f21..0x421f2d: call [vt+0x16c]; test; jne 0x421f51
-              if (sub_4212c2(this.field_0xb4) === 0) {          // 0x421f2f..0x421f3f: push [esi+0xb4]; call sub_4212c2; add esp,4; test; jne
+              if (getBusinessValueTier(this.field_0xb4) === 0) {          // 0x421f2f..0x421f3f: push [esi+0xb4]; call sub_4212c2; add esp,4; test; jne
                 // 0x421f41..0x421f4f: push 0x14; ecx = edi; call [vt+0xbc] (CPlayer sub_4310f6, ret 4); test eax; jne 0x421fbb
                 if (sender.vtbc(0x14) !== 0) {
                   break L421fbb;
@@ -919,7 +919,7 @@ export class CBusinessBuilding extends CStaticObject {
             }
             // ---- 0x421f51 ---- vt+0x16c == 0 && sub_4212c2 == 1 && edi->vt[0xbc](0x18)
             if (this.getDistrictClass() === 0) {                // 0x421f51..0x421f5d
-              if (sub_4212c2(this.field_0xb4) === 1) {          // 0x421f5f..0x421f70: cmp eax, 1; jne 0x421f82
+              if (getBusinessValueTier(this.field_0xb4) === 1) {          // 0x421f5f..0x421f70: cmp eax, 1; jne 0x421f82
                 // 0x421f72..0x421f80: push 0x18; ecx = edi; call [vt+0xbc]; test eax; jne 0x421fbb
                 if (sender.vtbc(0x18) !== 0) {
                   break L421fbb;
@@ -930,7 +930,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (this.getDistrictClass() !== 0) {                // 0x421f82..0x421f8e: test eax, eax; jne 0x42202f
               return;                       // _abi.json returns none
             }
-            if (sub_4212c2(this.field_0xb4) !== 2) {            // 0x421f94..0x421fa5: cmp eax, 2; jne 0x42202f
+            if (getBusinessValueTier(this.field_0xb4) !== 2) {            // 0x421f94..0x421fa5: cmp eax, 2; jne 0x42202f
               return;                       // _abi.json returns none
             }
             // 0x421fab..0x421fb9: push 0x1d; ecx = edi; call [vt+0xbc]; test eax, eax; je 0x42202f
@@ -945,7 +945,7 @@ export class CBusinessBuilding extends CStaticObject {
             // 0x422038..0x422041: push 0x14; push 0x1e; ecx = 0x4a0cc0; call sub_467000
             const eax_s = G.data_4a0cc0.getString(0x1e, 0x14);
             // 0x422046..0x422051: push eax; push dword [esi+0x28]; push 0; call sub_408a70; add esp, 0xc
-            sub_408a70(0, this.field_0x28, eax_s);
+            postGameMessage(0, this.field_0x28, eax_s);
             // 0x422054: jmp 0x421ff0
           } else {
             // 0x421fc7..0x421fd2: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x421ff0
@@ -953,7 +953,7 @@ export class CBusinessBuilding extends CStaticObject {
               // 0x421fd4..0x421fdd: push 0x15; push 0x1e; ecx = 0x4a0cc0; call sub_467000
               const eax_s = G.data_4a0cc0.getString(0x1e, 0x15);
               // 0x421fe2..0x421fed: push eax; push dword [esi+0x28]; push 1; call sub_408a70; add esp, 0xc
-              sub_408a70(1, this.field_0x28, eax_s);
+              postGameMessage(1, this.field_0x28, eax_s);
             }
           }
           // ---- 0x421ff0 ----
@@ -1012,13 +1012,13 @@ export class CBusinessBuilding extends CStaticObject {
           // Stack-sharing (_abi.md §8, proven): the pushes at 0x4220fa/0x422103 survived the vt+0x74 / sub_467000 calls.
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
           const var_100 = new Int8Array(0x100);           // stack char[0x100] at [ebp-0x100..ebp-0x1]
-          sub_46956c(var_100, fmt, ownerName, name);
+          sprintf(var_100, fmt, ownerName, name);
           // 0x42211f..0x42212a: lea eax,[ebp-0x100]; push eax; ecx = ebx; call [vt+0x60] (pops 0: the push stays)
           const pos = this.getPosition();
           // 0x42212d..0x422135: push eax; push 1; call sub_408a70; add esp, 0x1c (7 slots, incl. sprintf's 4)
           // Stack-sharing (_abi.md §8, proven): the buffer pushed at 0x422125 is sub_408a70's 3rd slot; slots 4..7
           // are sprintf's leftover args (buf, fmt, ownerName, name).
-          sub_408a70(1, pos, var_100, var_100, fmt, ownerName, name);
+          postGameMessage(1, pos, var_100, var_100, fmt, ownerName, name);
         }
       }
       // 0x422138..0x42213e: eax = [ebp+8]; imul 0x30; mov eax, [eax+0x47ddc4]
@@ -1316,7 +1316,7 @@ export class CBusinessBuilding extends CStaticObject {
       let p: any = this.getConditionIncomeFactor(var_20);
       // 0x422b47..0x422b4c: fld dword [eax]; fld tbyte [ebp-0x14]; fmulp st(1), st
       st0 = mul(fromDouble(p.get()), var_14);
-      let var_24: any = sub_469efb(st0);                       // 0x422b4e..0x422b53: call sub_469efb; [ebp-0x24] = eax
+      let var_24: any = crtFtol(st0);                       // 0x422b4e..0x422b53: call sub_469efb; [ebp-0x24] = eax
       // 0x422b56..0x422b60: ecx = [ebp-0x4]; cmp dword [ecx+0x47ddd0], 0; jne 0x422b85
       if (ro_i32(0x47ddd0 + var_4) === 0) {
         var_14 = fromInt32(var_24);                       // 0x422b62 + 0x422b6b: fild dword [ebp-0x24]; fstp tbyte [ebp-0x14]
@@ -1325,7 +1325,7 @@ export class CBusinessBuilding extends CStaticObject {
         p = this.getDistrictIncomeFactor(var_1c);
         // 0x422b76..0x422b7b: fld dword [eax]; fld tbyte [ebp-0x14]; fmulp st(1), st
         st0 = mul(fromDouble(p.get()), var_14);
-        var_24 = sub_469efb(st0);                         // 0x422b7d..0x422b82: call sub_469efb; [ebp-0x24] = eax
+        var_24 = crtFtol(st0);                         // 0x422b7d..0x422b82: call sub_469efb; [ebp-0x24] = eax
       }
       if (this.field_0x14 !== 0) {                         // 0x422b85..0x422b89: cmp dword [ebx+0x14], 0; je 0x422bba
         var_14 = fromInt32(var_24);                       // 0x422b8b + 0x422b90: fild dword [ebp-0x24]; fstp tbyte [ebp-0x14]
@@ -1336,7 +1336,7 @@ export class CBusinessBuilding extends CStaticObject {
         p = owner.getCategoryMultiplier(var_18, e);
         // 0x422bab..0x422bb0: fld dword [eax]; fld tbyte [ebp-0x14]; fmulp st(1), st
         st0 = mul(fromDouble(p.get()), var_14);
-        var_24 = sub_469efb(st0);                         // 0x422bb2..0x422bb7: call sub_469efb; [ebp-0x24] = eax
+        var_24 = crtFtol(st0);                         // 0x422bb2..0x422bb7: call sub_469efb; [ebp-0x24] = eax
       }
       return var_24;                                      // 0x422bba: mov eax, [ebp-0x24]
     }
@@ -1361,7 +1361,7 @@ export class CBusinessBuilding extends CStaticObject {
       let p: any = this.getConditionIncomeFactor(var_14);
       // 0x422c14..0x422c19: fld dword [eax]; fld tbyte [ebp-0xc]; fmulp st(1), st
       st0 = mul(fromDouble(p.get()), var_c);
-      let var_18: any = sub_469efb(st0);                       // 0x422c1b..0x422c20: call sub_469efb; [ebp-0x18] = eax
+      let var_18: any = crtFtol(st0);                       // 0x422c1b..0x422c20: call sub_469efb; [ebp-0x18] = eax
       // 0x422c23..0x422c33: ecx = [ebx+0xb4]*0x30; cmp dword [ecx+0x47ddd0], 0; jne 0x422c58
       if (ro_i32(0x47ddd0 + Math.imul(this.field_0xb4, 0x30)) === 0) {
         var_c = fromInt32(var_18);                        // 0x422c35 + 0x422c3e: fild dword [ebp-0x18]; fstp tbyte [ebp-0xc]
@@ -1370,7 +1370,7 @@ export class CBusinessBuilding extends CStaticObject {
         p = this.getDistrictIncomeFactor(var_10);
         // 0x422c49..0x422c4e: fld dword [eax]; fld tbyte [ebp-0xc]; fmulp st(1), st
         st0 = mul(fromDouble(p.get()), var_c);
-        var_18 = sub_469efb(st0);                         // 0x422c50..0x422c55: call sub_469efb; [ebp-0x18] = eax
+        var_18 = crtFtol(st0);                         // 0x422c50..0x422c55: call sub_469efb; [ebp-0x18] = eax
       }
       return var_18;                                      // 0x422c58: mov eax, [ebp-0x18]
     }
@@ -1391,31 +1391,31 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.field_0x18 !== 5 && selected === 1) {
         const off = Math.imul(this.field_0xd4, 0x30);      // 0x422c99..0x422c9f: ecx = [esi+0xd4]; imul ecx, ecx, 0x30
         if (ro_i32(0x47ddd0 + off) === 0) {               // 0x422ca2..0x422ca9: cmp dword [ecx+0x47ddd0], 0; jne 0x422cee
-          sub_408a92(4, 0);                               // 0x422cab..0x422cb4: push 0; push 4; call sub_408a92; add esp, 8
+          playGameSound(4, 0);                               // 0x422cab..0x422cb4: push 0; push 4; call sub_408a92; add esp, 8
         } else {
           const t = ro_i32(0x47dde8 + off);               // 0x422cee: mov ecx, [ecx+0x47dde8]
           if (t === 4) {                                  // 0x422cf4..0x422cf7: cmp ecx, 4; je 0x422d00
-            sub_408a92(0x44, 0);                          // 0x422d00..0x422d09: push 0; push 0x44; call sub_408a92
+            playGameSound(0x44, 0);                          // 0x422d00..0x422d09: push 0; push 0x44; call sub_408a92
           } else if (t === 3) {                           // 0x422cf9..0x422cfc: cmp ecx, 3; je 0x422d0e
-            sub_408a92(0x3a, 0);                          // 0x422d0e..0x422d17: push 0; push 0x3a; call sub_408a92
+            playGameSound(0x3a, 0);                          // 0x422d0e..0x422d17: push 0; push 0x3a; call sub_408a92
           } else {
             // 0x422d1c..0x422d31: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x422cab (unsigned)
             const idx = (ro_i32(0x47ddd0 + Math.imul(this.field_0xd4, 0x30)) - 1) | 0;
             if (ugt(idx, 3)) {
-              sub_408a92(4, 0);                           // 0x422cab..0x422cb4: push 0; push 4; call sub_408a92
+              playGameSound(4, 0);                           // 0x422cab..0x422cb4: push 0; push 4; call sub_408a92
             } else {
               // 0x422d37: jmp [4*ebx + 0x480354]; table 0x480354 = {0x422d60, 0x422d4f, 0x422d3e, 0x422d71}
               switch (idx) {
-                case 0: sub_408a92(0x39, 0); break;       // 0x422d60..0x422d69: push 0; push 0x39
-                case 1: sub_408a92(0x3b, 0); break;       // 0x422d4f..0x422d58: push 0; push 0x3b
-                case 2: sub_408a92(0x3c, 0); break;       // 0x422d3e..0x422d47: push 0; push 0x3c
-                default: sub_408a92(0x3d, 0); break;      // case 3: 0x422d71..0x422d7a: push 0; push 0x3d
+                case 0: playGameSound(0x39, 0); break;       // 0x422d60..0x422d69: push 0; push 0x39
+                case 1: playGameSound(0x3b, 0); break;       // 0x422d4f..0x422d58: push 0; push 0x3b
+                case 2: playGameSound(0x3c, 0); break;       // 0x422d3e..0x422d47: push 0; push 0x3c
+                default: playGameSound(0x3d, 0); break;      // case 3: 0x422d71..0x422d7a: push 0; push 0x3d
               }
             }
           }
         }
       } else if (selected === 1) {                             // 0x422cb9..0x422cbc: cmp edi, 1; jne 0x422cca
-        sub_408a92(9, 0);                                 // 0x422cbe..0x422cc7: push 0; push 9; call sub_408a92
+        playGameSound(9, 0);                                 // 0x422cbe..0x422cc7: push 0; push 9; call sub_408a92
       }
       this.field_0x24 = 0;                                 // 0x422cca: mov dword [esi+0x24], 0
       // 0x422cd1..0x422cdb: test edi, edi; jne 0x422ce7; cmp esi, [0x48029c]; jne 0x422ce7
@@ -1449,7 +1449,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Port of sub_422de0 — PseudoC-result/sub_422de0.c; ghidra fcn.00422de0.c; disasm 0x422de0
     // vtable slot +0xfc. thiscall (this, s0 unused), ret 4 (0x422e06).
     onDestroyed(killer: any): any {
-      sub_408a92(1, 0);                                   // 0x422de6..0x422dea: push 0; push 1; call sub_408a92 (cleaned at 0x422e01)
+      playGameSound(1, 0);                                   // 0x422de6..0x422dea: push 0; push 1; call sub_408a92 (cleaned at 0x422e01)
       this.notifyChange(0x40);                        // 0x422def..0x422df5: push 0x40; ecx = ebx; call [vt+0x30]
       // 0x422df8..0x422dfc: push ebx; ecx = [ebx+0x8]; call sub_43bce0 (ret 4); 0x422e01: add esp, 8
       return this.field_0x8.replaceBuildingWithEmptyLots(this);
@@ -1466,7 +1466,7 @@ export class CBusinessBuilding extends CStaticObject {
       const p = this.getRiskFactor(var_10);
       // 0x422e39..0x422e3e: fld dword [eax]; fld tbyte [ebp-0xc]; fmulp st(1), st
       const st0 = mul(fromDouble(p.get()), var_c);
-      return sub_469eda(st0);                             // 0x422e40: call sub_469eda (eax = movzx result)
+      return crtFtoUint16(st0);                             // 0x422e40: call sub_469eda (eax = movzx result)
     }
 
     // Port of sub_422e50 — PseudoC-result/sub_422e50.c; ghidra fcn.00422e50.c; disasm 0x422e50
@@ -1535,10 +1535,10 @@ export class CBusinessBuilding extends CStaticObject {
       // CBusinessBuilding's slot +0xf8 is sub_4234a3 = dword [0x47ddd4 + 0x30*field_0xb4], nonzero for every business
       // type 0..160; it is 0 only for an out-of-range type (entry 161).
       const q = udiv32(eax, ecx, 0x422f33);
-      const d = sub_46c675(q);                            // 0x422f35: call sub_46c675 ((double)(u32)eax)
-      let st0: any = sub_469ecf(d);                            // 0x422f3a: call sub_469ecf (fld qword edx:eax)
+      const d = crtUint32ToDouble(q);                            // 0x422f35: call sub_46c675 ((double)(u32)eax)
+      let st0: any = crtLoadDouble(d);                            // 0x422f3a: call sub_469ecf (fld qword edx:eax)
       st0 = mul(st0, fromDouble(ro_f32(0x480374)));       // 0x422f3f: fmul dword [0x480374] (0.5f)
-      return sub_469efb(st0);                             // 0x422f45: call sub_469efb
+      return crtFtol(st0);                             // 0x422f45: call sub_469efb
     }
 
     // Port of sub_422f50 — PseudoC-result/sub_422f50.c; ghidra fcn.00422f50.c; disasm 0x422f50
@@ -1609,7 +1609,7 @@ export class CBusinessBuilding extends CStaticObject {
         eax = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (lo16s(eax) === bx) {                          // 0x423070..0x423073: cmp ax, bx; je 0x42320c
           // 0x42320c..0x423213: push 0x78; call sub_46a378 (operator new); add esp, 4
-          let var_118: any = sub_46a378(0x78);
+          let var_118: any = crtOperatorNew(0x78);
           if (var_118 !== 0) {                            // 0x423216..0x42321e: test eax, eax; [ebp-0x118] = eax; je 0x423233
             zeroInit(var_118, 'CCommandEx_48da88');       // decision X2: new memory is zero-filled (class of sub_4460c5, size 0x78)
             // 0x423220..0x423228: push 0; push edi; push [esi+0x8]; ecx = eax; call sub_4460c5 (ret 0xc)
@@ -1633,13 +1633,13 @@ export class CBusinessBuilding extends CStaticObject {
             // Stack-sharing (_abi.md §8, proven): the push at 0x423287 survived sub_467000.
             // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x110] here (X8, unbounded sprintf).
             const var_110 = new Int8Array(0x100);         // stack char[0x100] at [ebp-0x110..ebp-0x11]
-            sub_46956c(var_110, fmt, name);
+            sprintf(var_110, fmt, name);
             // 0x4232a3..0x4232ae: lea ecx,[ebp-0x110]; push ecx; ecx = esi; call [vt+0x60] (pops 0: the push stays)
             const pos = this.getPosition();
             // 0x4232b1..0x4232b9: push eax; push 1; call sub_408a70; add esp, 0x18 (6 slots, incl. sprintf's 3)
             // Stack-sharing (_abi.md §8, proven): the buffer pushed at 0x4232a9 is sub_408a70's 3rd slot; slots 4..6 are
             // sprintf's leftover args (buf, fmt, name).
-            sub_408a70(1, pos, var_110, var_110, fmt, name);
+            postGameMessage(1, pos, var_110, var_110, fmt, name);
           }
           // 0x4232bc: jmp 0x42309b
         } else {
@@ -1657,7 +1657,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.getIllegalKind() === 0 &&
           // 0x4230a9..0x4230ba: push 0x64; ecx = [esi+0x8] (not read per _abi.json); call sub_43b187 (ret 4);
           // cmp ax, word [ebp-0x120]; jle 0x4230d7 (signed 16)
-          lo16s(sub_43b187(0x64)) <= var_120) {
+          lo16s(randomBelow(0x64)) <= var_120) {
         goSuccess = true;
       } else {
         // 0x4230bc..0x4230d1: fld dword [ebp-0x11c]; fcomp qword [0x4803a0] (0.15); fnstsw ax; sahf;
@@ -1672,17 +1672,17 @@ export class CBusinessBuilding extends CStaticObject {
         const a = attacker.getOwner();
         if (a === this.field_0x8.getLocalPlayer()) {
           // 0x4230ee..0x4230fb: call sub_408b87; mov ecx, 6; cdq; idiv ecx; mov ebx, edx
-          const r = (sub_408b87() % 6) | 0;
+          const r = (readTickCount() % 6) | 0;
           if (ugt(r, 4)) {                                // 0x4230fd..0x423100: cmp ebx, 4; ja 0x42314f (unsigned)
-            sub_408a92(0x4a, 0);                          // 0x42314f..0x423158: push 0; push 0x4a; call sub_408a92
+            playGameSound(0x4a, 0);                          // 0x42314f..0x423158: push 0; push 0x4a; call sub_408a92
           } else {
             // 0x423102: jmp [4*ebx + 0x4803a8]; table 0x4803a8 = {0x423109, 0x423117, 0x423125, 0x423133, 0x423141}
             switch (r) {
-              case 0: sub_408a92(0x45, 0); break;         // 0x423109..0x423112: push 0; push 0x45
-              case 1: sub_408a92(0x46, 0); break;         // 0x423117..0x423120: push 0; push 0x46
-              case 2: sub_408a92(0x47, 0); break;         // 0x423125..0x42312e: push 0; push 0x47
-              case 3: sub_408a92(0x48, 0); break;         // 0x423133..0x42313c: push 0; push 0x48
-              default: sub_408a92(0x49, 0); break;        // case 4: 0x423141..0x42314a: push 0; push 0x49
+              case 0: playGameSound(0x45, 0); break;         // 0x423109..0x423112: push 0; push 0x45
+              case 1: playGameSound(0x46, 0); break;         // 0x423117..0x423120: push 0; push 0x46
+              case 2: playGameSound(0x47, 0); break;         // 0x423125..0x42312e: push 0; push 0x47
+              case 3: playGameSound(0x48, 0); break;         // 0x423133..0x42313c: push 0; push 0x48
+              default: playGameSound(0x49, 0); break;        // case 4: 0x423141..0x42314a: push 0; push 0x49
             }
           }
         }
@@ -1698,16 +1698,16 @@ export class CBusinessBuilding extends CStaticObject {
         const a = attacker.getOwner();
         if (a === this.field_0x8.getLocalPlayer()) {
           // 0x423194..0x4231a1: call sub_408b87; mov ecx, 5; cdq; idiv ecx; mov ebx, edx
-          const r = (sub_408b87() % 5) | 0;
+          const r = (readTickCount() % 5) | 0;
           if (ugt(r, 3)) {                                // 0x4231a3..0x4231a6: cmp ebx, 3; ja 0x4231e7 (unsigned)
-            sub_408a92(0x34, 0);                          // 0x4231e7..0x4231f0: push 0; push 0x34; call sub_408a92
+            playGameSound(0x34, 0);                          // 0x4231e7..0x4231f0: push 0; push 0x34; call sub_408a92
           } else {
             // 0x4231a8: jmp [4*ebx + 0x4803bc]; table 0x4803bc = {0x4231af, 0x4231bd, 0x4231cb, 0x4231d9}
             switch (r) {
-              case 0: sub_408a92(0x30, 0); break;         // 0x4231af..0x4231b8: push 0; push 0x30
-              case 1: sub_408a92(0x31, 0); break;         // 0x4231bd..0x4231c6: push 0; push 0x31
-              case 2: sub_408a92(0x32, 0); break;         // 0x4231cb..0x4231d4: push 0; push 0x32
-              default: sub_408a92(0x33, 0); break;        // case 3: 0x4231d9..0x4231e2: push 0; push 0x33
+              case 0: playGameSound(0x30, 0); break;         // 0x4231af..0x4231b8: push 0; push 0x30
+              case 1: playGameSound(0x31, 0); break;         // 0x4231bd..0x4231c6: push 0; push 0x31
+              case 2: playGameSound(0x32, 0); break;         // 0x4231cb..0x4231d4: push 0; push 0x32
+              default: playGameSound(0x33, 0); break;        // case 3: 0x4231d9..0x4231e2: push 0; push 0x33
             }
           }
         }
@@ -2000,7 +2000,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
       // 0x423799..0x4237a2: push 0x0; push 0x5; call sub_408a92; add esp, 0x8
-      sub_408a92(5, 0);
+      playGameSound(5, 0);
       // UNVERIFIED: sub_408a92 returns "none" (_abi.json); the original returns whatever eax sub_408a92 leaves: the
       // nonzero vt+0xdc result that led to 0x423799 when [0x477994] == 0, else sub_41d670's eax (which may be the CApp
       // pointer, 0x41d6f1). Never consumed: sub_423500 is reached only as slot +0x5c of 0x4803cc (no direct call), and
@@ -2016,12 +2016,12 @@ export class CBusinessBuilding extends CStaticObject {
     isUnderAttack(): any {
       const var_8 = zeroInit({}, 'CPtr');    // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');    // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const eax_1 = sub_416790();            // 0x4237b9: call sub_416790
+      const eax_1 = getBaseTimeInterval();            // 0x4237b9: call sub_416790
       // 0x4237be..0x4237c2: push eax; lea ecx, [ebp-0x8]; call sub_402cb0 (ret 4 pops the pushed eax)
       const eax_2 = var_8.setValue(eax_1);
       // 0x4237c7..0x4237d2: push dword [eax]; push dword [this+0xd0]; call sub_402d20 (cdecl; its 2 slots are
       // removed by the add esp, 0x8 at 0x4237f6)
-      const eax_3 = sub_402d20(this.field_0xd0.field_0x0, eax_2.field_0x0);
+      const eax_3 = addGameTime(this.field_0xd0.field_0x0, eax_2.field_0x0);
       // 0x4237d7: push eax (kept on the stack; popped at 0x4237f0)
       // 0x4237d8..0x4237e2: lea ecx, [ebp-0x4]; push ecx; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_4 = this.field_0x8.copyGameTimeTo(var_4);
@@ -2068,7 +2068,7 @@ export class CBusinessBuilding extends CStaticObject {
         return 0;                            // 0x423897: xor eax, eax
       }
       // 0x42389d: fld dword [0x47fd90] (float32 1.0, read-only); 0x4238a3: call sub_469eda (ST0 → uint16, chop)
-      return sub_469eda(fromDouble(ro_f32(0x47fd90)));
+      return crtFtoUint16(fromDouble(ro_f32(0x47fd90)));
     }
 
     // Port of sub_4238b0 — PseudoC-result/sub_4238b0.c; ghidra fcn.004238b0.c (absent); disasm 0x4238b0
@@ -2114,7 +2114,7 @@ export class CBusinessBuilding extends CStaticObject {
     setBusinessName(name: any): any {
       // 0x423937..0x423948: push 0x64; push [ebp+8]; eax = this+0x44; push eax; call sub_469170 (strncpy);
       // add esp, 0xc. eax = sub_469170's result at ret.
-      return sub_469170(this.field_0x44, name, 0x64);
+      return strncpy(this.field_0x44, name, 0x64);
     }
 
     // Port of sub_423960 — PseudoC-result/sub_423960.c; ghidra fcn.00423960.c (absent); disasm 0x423960
@@ -2275,11 +2275,11 @@ function bizTimerEvent1_42101f(esi: any) {
   // 0x42103d..0x421044: lea ecx,[ebp-0x20]; push ecx; lea ecx,[ebp-0x2c]; call sub_420a90 (ret 8)
   var_2c.setValueAndCopyTo(var_20, s1_a);
   const eax_t = var_2c.getValue();     // 0x421049..0x42104c: lea ecx,[ebp-0x2c]; call sub_403430; 0x421051: push eax
-  const ecx_p = sub_402cd0();           // 0x421052..0x421057: call sub_402cd0; mov ecx, eax
+  const ecx_p = getMinutesPerWeek();           // 0x421052..0x421057: call sub_402cd0; mov ecx, eax
   // 0x421059..0x42105e: pop eax; xor edx, edx; div ecx; mov eax, edx (unsigned remainder)
   const eax_rem = urem32(eax_t, ecx_p, 0x42105c);
   // 0x421060: push eax; 0x421061: call sub_402cd0; 0x421066..0x42106f: mov ecx, 0x1b9; xor edx, edx; div ecx; mov ebx, eax
-  const ebx_q = ((sub_402cd0() >>> 0) / 0x1b9) >>> 0;
+  const ebx_q = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   // 0x421071..0x421076: pop eax; xor edx, edx; div ebx; mov edi, eax (unsigned)
   const edi = udiv32(eax_rem, ebx_q, 0x421074);
   // 0x421078..0x421088: edx = [esi+0xb4]; imul edx, edx, 0x30; cmp dword [edx+0x47ddc8], 0; jle 0x42114b (signed)
@@ -2299,22 +2299,22 @@ function bizTimerEvent1_42101f(esi: any) {
     }
 
     // ---- 0x4210cd ----
-    const eax_a1 = sub_402cd0();        // 0x4210cd: call sub_402cd0; 0x4210d2: push eax
+    const eax_a1 = getMinutesPerWeek();        // 0x4210cd: call sub_402cd0; 0x4210d2: push eax
     const eax_a2 = var_2c.getValue();  // 0x4210d3..0x4210d6: lea ecx,[ebp-0x2c]; call sub_403430; 0x4210db: push eax
-    const ecx_a = sub_402cd0();         // 0x4210dc..0x4210e1: call sub_402cd0; mov ecx, eax
+    const ecx_a = getMinutesPerWeek();         // 0x4210dc..0x4210e1: call sub_402cd0; mov ecx, eax
     // 0x4210e3..0x4210e8: pop eax; xor edx, edx; div ecx (unsigned); mov ecx, eax
     const ecx_q = udiv32(eax_a2, ecx_a, 0x4210e6);
     // 0x4210ea..0x4210eb: pop eax; mul ecx (low 32 bits kept)
     const eax_A = Math.imul(eax_a1, ecx_q) >>> 0;
     // 0x4210ed: push eax; 0x4210ee: call sub_402cd0; 0x4210f3..0x4210fa: mov ecx, 0x1b9; xor edx, edx; div ecx
-    const eax_q2 = ((sub_402cd0() >>> 0) / 0x1b9) >>> 0;
+    const eax_q2 = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
     const ebx = (edi + 1) | 0;          // 0x4210fc: lea ebx, [edi+1]
     const edx_m = Math.imul(eax_q2, ebx) >>> 0;   // 0x4210ff..0x421101: mul ebx; mov edx, eax
     const eax_B = (eax_A + edx_m) | 0;  // 0x421103..0x421104: pop eax; add eax, edx
     // 0x421106: push eax; 0x421107: call sub_402cd0 (does not touch ecx = 0x1b9); 0x42110c..0x42110e: xor edx, edx; div ecx
-    const eax_C = ((sub_402cd0() >>> 0) / 0x1b9) >>> 0;
+    const eax_C = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
     // 0x421110..0x421114: push eax; ecx = [esi+8] (not read by sub_43b187, _abi.json); call sub_43b187 (ret 4)
-    const eax_r = sub_43b187(eax_C);
+    const eax_r = randomBelow(eax_C);
     // 0x421119..0x42111f: mov ecx, eax; movsx ecx, cx; pop eax; add eax, ecx
     const eax_D = (eax_B + lo16s(eax_r)) | 0;
     // 0x421121..0x42112a: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); push dword [eax]
@@ -2334,22 +2334,22 @@ function bizTimerEvent1_42101f(esi: any) {
     ecx_o.vt6c(ebx_n);   // 0x421168..0x42116b: push ebx; call [vt+0x6c] (CPlayer sub_430860, ret 4)
   }
   // ---- 0x42116e ---- (same computation as 0x4210cd, with [ebp-0x14]/[ebp-0x10])
-  const eax_n1 = sub_402cd0();          // 0x42116e: call sub_402cd0; 0x421173: push eax
+  const eax_n1 = getMinutesPerWeek();          // 0x42116e: call sub_402cd0; 0x421173: push eax
   const eax_n2 = var_2c.getValue();    // 0x421174..0x421177: lea ecx,[ebp-0x2c]; call sub_403430; 0x42117c: push eax
-  const ecx_n = sub_402cd0();           // 0x42117d..0x421182: call sub_402cd0; mov ecx, eax
+  const ecx_n = getMinutesPerWeek();           // 0x42117d..0x421182: call sub_402cd0; mov ecx, eax
   // 0x421184..0x421189: pop eax; xor edx, edx; div ecx (unsigned); mov ecx, eax
   const ecx_nq = udiv32(eax_n2, ecx_n, 0x421187);
   // 0x42118b..0x42118c: pop eax; mul ecx (low 32 bits kept)
   const eax_nA = Math.imul(eax_n1, ecx_nq) >>> 0;
   // 0x42118e: push eax; 0x42118f: call sub_402cd0; 0x421194..0x42119b: mov ecx, 0x1b9; xor edx, edx; div ecx
-  const eax_nq2 = ((sub_402cd0() >>> 0) / 0x1b9) >>> 0;
+  const eax_nq2 = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   const ebx_2 = (edi + 1) | 0;          // 0x42119d: lea ebx, [edi+1]
   const edx_nm = Math.imul(eax_nq2, ebx_2) >>> 0;   // 0x4211a0..0x4211a2: mul ebx; mov edx, eax
   const eax_nB = (eax_nA + edx_nm) | 0; // 0x4211a4..0x4211a5: pop eax; add eax, edx
   // 0x4211a7: push eax; 0x4211a8: call sub_402cd0 (ecx stays 0x1b9); 0x4211ad..0x4211af: xor edx, edx; div ecx
-  const eax_nC = ((sub_402cd0() >>> 0) / 0x1b9) >>> 0;
+  const eax_nC = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   // 0x4211b1..0x4211b5: push eax; ecx = [esi+8] (not read by sub_43b187, _abi.json); call sub_43b187 (ret 4)
-  const eax_nr = sub_43b187(eax_nC);
+  const eax_nr = randomBelow(eax_nC);
   // 0x4211ba..0x4211c0: mov ecx, eax; movsx ecx, cx; pop eax; add eax, ecx
   const eax_nD = (eax_nB + lo16s(eax_nr)) | 0;
   // 0x4211c2..0x4211cb: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); push dword [eax]

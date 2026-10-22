@@ -6,9 +6,9 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_416790 } from "./free_40f126.js";
+import { crtOperatorDelete } from "./crt.js";
+import { addGameTime } from "./free_402d20.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x483c98
@@ -48,7 +48,7 @@ export class CCommand_Id30 extends CCommand {
         ebx.setCurrentCommand(0);             // 0x428b49..0x428b4f: push 0; ecx = ebx; call [vt+0x9c]
         return 1;                             // 0x428b55: mov eax, 1
       }
-      const eax_2 = sub_416790();             // 0x428a6d: call sub_416790 (returns 0x3c); 0x428a72: push eax
+      const eax_2 = getBaseTimeInterval();             // 0x428a6d: call sub_416790 (returns 0x3c); 0x428a72: push eax
       // 0x428a73..0x428a77: ecx = ebx; call [vt+0xf8]; 0x428a7d..0x428a7f: mov ecx, eax; push ecx
       const ecx_2 = ebx.getMaxHitPoints();
       // 0x428a80..0x428a84: ecx = ebx; call [vt+0xf4]; 0x428a8a: pop ecx
@@ -63,7 +63,7 @@ export class CCommand_Id30 extends CCommand {
       // 0x428aa4..0x428ab0: lea ecx,[ebp-0x1c]; push ecx; lea ecx,[esi+8]; [ebp-4] = ecx (&this->field_0x8,
       //                     only dereferenced below); ecx = [ecx]; call sub_43c150 (ret 4); 0x428ab5: push dword [eax]
       const s0_2 = this.field_0x8.copyGameTimeTo(var_1c).field_0x0;
-      const eax_5 = sub_402d20(s0_2, s1_2);   // 0x428ab7..0x428abc: call sub_402d20 (cdecl); add esp, 8
+      const eax_5 = addGameTime(s0_2, s1_2);   // 0x428ab7..0x428abc: call sub_402d20 (cdecl); add esp, 8
       // 0x428abf..0x428ac3: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); 0x428ac8: push dword [eax]
       const s1_3 = var_14.setValue(eax_5).field_0x0;
       // 0x428aca..0x428ad1: lea ecx,[ebp-0x10]; push ecx; lea ecx,[esi+0x2c]; call sub_420a90 (ret 8)
@@ -77,7 +77,7 @@ export class CCommand_Id30 extends CCommand {
       // 0x428b04..0x428b06: mov ecx, eax; call sub_403430; 0x428b0b: push eax
       const eax_7 = this.field_0x8.copyGameTimeTo(var_c).getValue();
       // 0x428b0c: call sub_416790 (returns 0x3c); 0x428b11..0x428b13: mov ecx, eax; pop eax
-      const ecx_4 = sub_416790();
+      const ecx_4 = getBaseTimeInterval();
       const eax_8 = (eax_7 + ecx_4) | 0;      // 0x428b14: add eax, ecx
       // 0x428b16..0x428b1a: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x428b1f: push dword [eax]
       const s2_4 = var_8.setValue(eax_8).field_0x0;
@@ -127,7 +127,7 @@ export class CCommand_Id30 extends CCommand {
         setClass(this, CCommand_Id30);               // 0x429a2a: mov dword [ebx], 0x483c98
         this.destructCommand();                      // 0x429a30..0x429a32: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x429a37..0x429a3b: test byte [ebp+8], 1; je 0x429a46
-          sub_46af0c(this);                    // 0x429a3d..0x429a43: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x429a3d..0x429a43: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x429a46: mov eax, ebx

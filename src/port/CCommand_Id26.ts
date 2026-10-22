@@ -6,7 +6,7 @@
 import { ro_f32 } from "../runtime/image.js";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_469efb, sub_46af0c } from "./crt.js";
+import { crtFtol, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483b80
@@ -49,7 +49,7 @@ export class CCommand_Id26 extends CCommand {
         setClass(this, CCommand_Id26);              // 0x4299aa: mov dword [ebx], 0x483b80
         this.destructCommand();                     // 0x4299b0..0x4299b2: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4299b7..0x4299bb: test byte [ebp+8], 1; je 0x4299c6
-          sub_46af0c(this);                   // 0x4299bd..0x4299c3: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x4299bd..0x4299c3: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4299c6: mov eax, ebx
@@ -69,7 +69,7 @@ export class CCommand_Id26 extends CCommand {
         const ecx = (ebx << 16) >> 16;        // 0x428824: movsx ecx, bx (index; shl 2 @0x428827 = float stride)
         // 0x42882a: fld dword [ecx+edi] (float32 value, exact; §12a); 0x42882d: fmul dword [0x48381c] (1000.0f, read-only)
         const st0 = mul(fromDouble(values[ecx]), fromDouble(ro_f32(0x48381c)));
-        const eax = sub_469efb(st0);          // 0x428833: call sub_469efb (__ftol, chop; preserves ecx)
+        const eax = crtFtol(st0);          // 0x428833: call sub_469efb (__ftol, chop; preserves ecx)
         this.field_0x1c[ecx] = eax | 0;       // 0x428838..0x42883a: edx = [esi]; mov dword [ecx+edx], eax
         ebx = (ebx + 1) & 0xffff;             // 0x42883d: inc bx
       } while (ebx < 5);                      // 0x42883f..0x428843: cmp bx, 5; jb 0x428824 (unsigned)

@@ -5,8 +5,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_45c2f8 } from "./free_457d79.js";
+import { crtOperatorNew } from "./crt.js";
+import { nameItemMatchesRecord } from "./free_457d79.js";
 // </imports>
 
 // CNameList_45c350 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CNameList_45c350') gives an object its prototype.
@@ -84,7 +84,7 @@ export class CNameList_45c350 {
       let state: any = ebx !== 0 ? 0x45c536 : 0x45c4fe;       // 0x45c4fa: test ebx,ebx; jne 0x45c536
       for (;;) {
         if (state === 0x45c536) {
-          eax = sub_45c2f8(ebx, esi);                    // 0x45c536..0x45c539: push esi; ecx = ebx; call 0x45c2f8
+          eax = nameItemMatchesRecord(ebx, esi);                    // 0x45c536..0x45c539: push esi; ecx = ebx; call 0x45c2f8
           if (eax === 0) {                               // 0x45c53e: test eax,eax; jne 0x45c559
             eax = this.field_0x0.navigate(5);          // 0x45c542..0x45c546: push 5; call 0x41f3c2
             ebx = eax;                                   // 0x45c54b: mov ebx, eax
@@ -100,7 +100,7 @@ export class CNameList_45c350 {
         if (esi === 0) {                                 // 0x45c4fe: test esi,esi; je 0x45c52f
           return eax;                                    // 0x45c52f..0x45c533: ret 0x4 (eax = last callee result)
         }
-        eax = sub_46a378(0x108);                         // 0x45c502..0x45c507: operator new(0x108)
+        eax = crtOperatorNew(0x108);                         // 0x45c502..0x45c507: operator new(0x108)
         ebx = eax;                                       // 0x45c50f: mov ebx, eax
         if (ebx !== 0) {                                 // 0x45c511: test ebx,ebx; je 0x45c51f
           zeroInit(ebx, 'CRefItem_48e234');              // decision X2: new memory is zero-filled

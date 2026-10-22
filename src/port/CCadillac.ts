@@ -23,10 +23,10 @@ import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
-import { CCharacter, setClass, sub_43b187 } from "./classes.ts";
-import { sub_46a378 } from "./crt.js";
-import { sub_408a92, sub_408b92 } from "./free_407e51.js";
-import { sub_437760, sub_4383b0 } from "./free_433b20.js";
+import { CCharacter, setClass, randomBelow } from "./classes.ts";
+import { crtOperatorNew } from "./crt.js";
+import { playGameSound, getAppTicksPerSecond } from "./free_407e51.js";
+import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x48563c
@@ -89,27 +89,27 @@ export class CCadillac extends CCharacter {
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42efd8 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
           // push 0; push 0; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42effe: jmp 0x42ef3b
-          sub_4383b0(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
         } else {
-          sub_437760(0);                      // 0x42ef32..0x42ef36: push 0; ecx = ebx; call sub_437760
+          clearGameHudButton(0);                      // 0x42ef32..0x42ef36: push 0; ecx = ebx; call sub_437760
         }
         // ---- 0x42ef3b ---- ecx = esi; call [vt+0x204]; test ax, ax; je 0x42ef72
         if (lo16s(this.getPassengerCount()) !== 0) {
           // 0x42ef4a..0x42ef6b: push movsx byte [0x4842dd]; push [0x4a138c]; push [4*[esi+0xb0] + 0x4844b8];
           // push 1; push 9; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42ef70: jmp 0x42ef8f
-          sub_4383b0(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
-          sub_437760(0x1);                    // ---- 0x42ef72 ---- push 1; ecx = ebx; call sub_437760; jmp 0x42ef8f
+          clearGameHudButton(0x1);                    // ---- 0x42ef72 ---- push 1; ecx = ebx; call sub_437760; jmp 0x42ef8f
         }
       } else {
-        sub_437760(0);                        // ---- 0x42ef7d ---- push 0; ecx = ebx; call sub_437760
-        sub_437760(0x1);                      // 0x42ef86..0x42ef8a: push 1; ecx = ebx; call sub_437760
+        clearGameHudButton(0);                        // ---- 0x42ef7d ---- push 0; ecx = ebx; call sub_437760
+        clearGameHudButton(0x1);                      // 0x42ef86..0x42ef8a: push 1; ecx = ebx; call sub_437760
       }
       // ---- 0x42ef8f ----
-      sub_437760(0x2);                        // 0x42ef8f..0x42ef93: push 2; ecx = ebx; call sub_437760
-      sub_437760(0x3);                        // 0x42ef98..0x42ef9c: push 3; call sub_437760
-      sub_437760(0x4);                        // 0x42efa1..0x42efa5: push 4; call sub_437760
-      sub_437760(0x5);                        // 0x42efaa..0x42efae: push 5; call sub_437760
+      clearGameHudButton(0x2);                        // 0x42ef8f..0x42ef93: push 2; ecx = ebx; call sub_437760
+      clearGameHudButton(0x3);                        // 0x42ef98..0x42ef9c: push 3; call sub_437760
+      clearGameHudButton(0x4);                        // 0x42efa1..0x42efa5: push 4; call sub_437760
+      clearGameHudButton(0x5);                        // 0x42efaa..0x42efae: push 5; call sub_437760
       // 0x42efb3..0x42efc3: push -1; push 0x1e8; push 0x113; ecx = esi; call [vt+0x128]
       // Stack-sharing (_abi.md §8, 0x42efcd, proven): vt+0x128 (sub_42eb70) pops nothing, so the three pushes become
       // sub_437780's s1..s3.
@@ -128,27 +128,27 @@ export class CCadillac extends CCharacter {
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42f0b5 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
           // push 0; push 0; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42f0db: jmp 0x42f037
-          sub_4383b0(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
         } else {
-          sub_437760(0);                      // 0x42f02e..0x42f032: push 0; ecx = ebx; call sub_437760
+          clearGameHudButton(0);                      // 0x42f02e..0x42f032: push 0; ecx = ebx; call sub_437760
         }
         // ---- 0x42f037 ---- ecx = esi; call [vt+0x204]; test ax, ax; je 0x42f06e
         if (lo16s(this.getPassengerCount()) !== 0) {
           // 0x42f046..0x42f067: push movsx byte [0x4842dd]; push [0x4a138c]; push [4*[esi+0xb0] + 0x4844b8];
           // push 1; push 9; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42f06c: jmp 0x42f08b
-          sub_4383b0(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
-          sub_437760(0x1);                    // ---- 0x42f06e ---- push 1; ecx = ebx; call sub_437760; jmp 0x42f08b
+          clearGameHudButton(0x1);                    // ---- 0x42f06e ---- push 1; ecx = ebx; call sub_437760; jmp 0x42f08b
         }
       } else {
-        sub_437760(0);                        // ---- 0x42f079 ---- push 0; ecx = ebx; call sub_437760
-        sub_437760(0x1);                      // 0x42f082..0x42f086: push 1; ecx = ebx; call sub_437760
+        clearGameHudButton(0);                        // ---- 0x42f079 ---- push 0; ecx = ebx; call sub_437760
+        clearGameHudButton(0x1);                      // 0x42f082..0x42f086: push 1; ecx = ebx; call sub_437760
       }
       // ---- 0x42f08b ----
-      sub_437760(0x2);                        // 0x42f08b..0x42f08f: push 2; call sub_437760
-      sub_437760(0x3);                        // 0x42f094..0x42f098: push 3; call sub_437760
-      sub_437760(0x4);                        // 0x42f09d..0x42f0a1: push 4; call sub_437760
-      sub_437760(0x5);                        // 0x42f0a6..0x42f0aa: push 5; call sub_437760
+      clearGameHudButton(0x2);                        // 0x42f08b..0x42f08f: push 2; call sub_437760
+      clearGameHudButton(0x3);                        // 0x42f094..0x42f098: push 3; call sub_437760
+      clearGameHudButton(0x4);                        // 0x42f09d..0x42f0a1: push 4; call sub_437760
+      clearGameHudButton(0x5);                        // 0x42f0a6..0x42f0aa: push 5; call sub_437760
       return;                                 // eax not set: original returns caller's stale eax (0x42f0af..0x42f0b2: ret 8)
     }
 
@@ -174,7 +174,7 @@ export class CCadillac extends CCharacter {
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
           // 0x42f10a..0x42f111: push 0x28; call sub_46a378 (operator new); add esp, 4; 0x42f114: mov ebx, eax
-          let ebx_o: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42f116..0x42f118: test ebx, ebx; je 0x42f128
             // 0x42f11a..0x42f121: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
             ebx_o = ebx_o.initCommandId24(this.field_0x8, this, di);   // 0x42f126: mov ebx, eax
@@ -209,7 +209,7 @@ export class CCadillac extends CCharacter {
         return eax;                           // 0x42f1a6..0x42f1ac: ret 8
       }
       // ---- 0x42f179 ---- push 0x60; call sub_46a378 (operator new); add esp, 4; 0x42f183: mov esi, eax
-      let esi_o: any = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+      let esi_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       if (esi_o) {                            // 0x42f185..0x42f187: test esi, esi; je 0x42f19b
         // 0x42f189..0x42f194: push 0; push ebx; push edi; ecx = [ebp-4]; push [ecx]; ecx = esi; call sub_4284b0 (ret 0x10)
         esi_o = esi_o.initCommandId23(this.field_0x8, edi, this, 0);   // 0x42f199: mov esi, eax
@@ -304,7 +304,7 @@ export class CCadillac extends CCharacter {
       }
       if (toC9) {
         // ---- 0x42f2c9 ---- push 0; push 1; call sub_408a92; add esp, 8
-        sub_408a92(0x1, 0);
+        playGameSound(0x1, 0);
       }
       // ---- 0x42f2d5 ----
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -329,7 +329,7 @@ export class CCadillac extends CCharacter {
       }
       if (to3f) {
         // ---- 0x42f33f ---- push 0x50; ecx = [ebx+8] (unread by sub_43b187); call sub_43b187 (ret 4)
-        const eax_r = sub_43b187(0x50);
+        const eax_r = randomBelow(0x50);
         // 0x42f349..0x42f351: add eax, 0x14; push eax; ecx = ebx; call [vt+0x1f4]
         this.damagePassengers((eax_r + 0x14) | 0);
       } else {
@@ -474,7 +474,7 @@ export class CCadillac extends CCharacter {
       // 0x42f54e..0x42f55f: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax; call sub_408b92; mov ecx, eax;
       // pop eax; cdq; idiv ecx
       const t1 = Math.imul(this.field_0x34, 0x14);
-      const d1 = sub_408b92();
+      const d1 = getAppTicksPerSecond();
       // The divisor is never 0 (no #DE): sub_408b92 returns 0xa (0x408bab) or sub_408d80 = 0xa when CApp+0xe89c <= 0
       // (0x408da6) else 0x3f3 / CApp+0xe89c (0x408d99). +0xe89c is written only with 0x7e (0x419465), 0x64 (0x41998d),
       // 0x65 (0x419957, then overwritten) and 0x3f3 / max(3, 0x3f3 / v) with v >= 0x65 (0x419948..0x41997e), i.e.
@@ -483,7 +483,7 @@ export class CCadillac extends CCharacter {
       // 0x42f564..0x42f577: movsx eax, word [esi+0x34]; lea eax, [eax+4*eax]; add eax, eax; push eax; call sub_408b92;
       // mov ecx, eax; pop eax; cdq; idiv ecx
       const t2 = (this.field_0x34 * 5 * 2) | 0;
-      const d2 = sub_408b92();
+      const d2 = getAppTicksPerSecond();
       // Divisor never 0: same sub_408b92 bound (3..10 or 0xa) as at 0x42f55f above.
       const var_1c = idiv32(t2, d2, 0x42f577);           // 0x42f579: mov [ebp-0x1c], eax
       // 0x42f57c..0x42f582: mov ebx, [esi+0xbc]; sub ebx, 1

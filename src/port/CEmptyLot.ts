@@ -4,7 +4,7 @@
 import { ro_u32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
 import { CStaticObject, setClass } from "./classes.ts";
-import { sub_437760 } from "./free_433b20.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x47cdb0
@@ -37,7 +37,7 @@ export class CEmptyLot extends CStaticObject {
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its one stack arg (ret 4, 0x437779) = ebx.
       let ebx: any = 0;                            // 0x40946c: xor ebx, ebx
       do {
-        sub_437760(ebx);                      // 0x40946e..0x409471
+        clearGameHudButton(ebx);                      // 0x40946e..0x409471
         ebx = (ebx + 1) | 0;                  // 0x409476: inc ebx
       } while (ult(ebx, 6));                  // 0x409477..0x40947a: cmp ebx, 6; jb (bottom-tested)
       // 0x40947c..0x40948d: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; eax = [ecx]; call [eax+0x68].

@@ -6,8 +6,8 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
 import { CGameObject, setClass } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_408b87, sub_408cd4 } from "./free_407e51.js";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { readTickCount, queryCommStatus } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x488cbc
@@ -24,7 +24,7 @@ export class CGameObject_Kind8 extends CGameObject {
       const eax_1 = this.field_0x8.copyGameTimeTo(var_8); // 0x436fc0: call sub_43c150 (ret 4, pops &var_8)
       // 0x436fc5..0x436fc7: mov ecx, eax; call sub_429870 (ret 4, pops &var_c pushed at 0x436fb3); result unused
       eax_1.roundUpToNextPeriod(var_c);
-      this.field_0x10 = sub_408b87() | 0;      // 0x436fcc..0x436fd1: call sub_408b87; mov [ebx+0x10], eax
+      this.field_0x10 = readTickCount() | 0;      // 0x436fcc..0x436fd1: call sub_408b87; mov [ebx+0x10], eax
       this.field_0x14 = 0;                     // 0x436fd4..0x436fd6: xor eax, eax; mov [ebx+0x14], eax
       this.field_0x18 = 0;                     // 0x436fd9: mov [ebx+0x18], eax
       // 0x436fdc..0x436fe1: mov eax, [ebp-0x4]; mov ecx, [eax]; call sub_414ba0 (al-only)
@@ -53,7 +53,7 @@ export class CGameObject_Kind8 extends CGameObject {
         // 0x437044..0x437050: mov eax, [ebp-0xc]; mov ecx, [eax]; call sub_43c184; test eax, eax; je 0x437093
         if (this.field_0x18 === 0 && this.field_0x8.getLocalPlayer() !== 0) {
           // 0x437052..0x43705c: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-          let esi: any = sub_46a378(0x14);
+          let esi: any = crtOperatorNew(0x14);
           zeroInit(esi, 'CControl_Id04');     // decision X2: new memory is zero-filled (ctor sub_404728 below)
           if (esi) {                          // 0x43705e..0x437060: test esi, esi; je 0x437081
             // 0x437062..0x43706c: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
@@ -69,7 +69,7 @@ export class CGameObject_Kind8 extends CGameObject {
         }
         // 0x437093: cmp dword ptr [ebx+0x14], 0x0; jne 0x4370c0
         if (this.field_0x14 === 0) {
-          const push_9e = sub_408b87();       // 0x437099..0x43709e: call sub_408b87; push eax
+          const push_9e = readTickCount();       // 0x437099..0x43709e: call sub_408b87; push eax
           // 0x43709f..0x4370a9: mov ecx, [ebx+0x8]; call sub_437260; mov ecx, eax; add ecx, [ebx+0x10]
           const ecx_1 = (this.field_0x8.getSyncIntervalMs() + this.field_0x10) | 0;
           // 0x4370ac..0x4370af: pop eax; cmp eax, ecx; jle 0x4370c0 (signed)
@@ -80,7 +80,7 @@ export class CGameObject_Kind8 extends CGameObject {
         }
         // 0x4370c0..0x4370c4: cmp dword ptr [ebx+0x14], 0x0; jne 0x4370df
         // 0x4370c6..0x4370ce: call sub_408cd4; test ax, ax; je 0x4370df
-        if (this.field_0x14 === 0 && (sub_408cd4() & 0xffff) !== 0) {
+        if (this.field_0x14 === 0 && (queryCommStatus() & 0xffff) !== 0) {
           this.field_0x8.markLocalTurnDoneAndBroadcastNext();          // 0x4370d0..0x4370d3: mov ecx, [ebx+0x8]; call sub_43b490 (returns none)
           this.field_0x14 = 1;                 // 0x4370d8: mov dword ptr [ebx+0x14], 0x1
         }
@@ -112,7 +112,7 @@ export class CGameObject_Kind8 extends CGameObject {
           const eax_2 = this.field_0x8.copyGameTimeTo(var_10);
           // 0x437156..0x437158: mov ecx, eax; call sub_429870 (ret 4, pops &var_14 pushed at 0x437147); result unused
           eax_2.roundUpToNextPeriod(var_14);
-          this.field_0x10 = sub_408b87() | 0;  // 0x43715d..0x437162: call sub_408b87; mov [ebx+0x10], eax
+          this.field_0x10 = readTickCount() | 0;  // 0x43715d..0x437162: call sub_408b87; mov [ebx+0x10], eax
           // 0x437165..0x437170: push dword [ebp-0x14]; push 0x2; push ebx; mov eax, [ebp-0x8]; mov ecx, [eax];
           // call sub_43af10 (ret 0xc); result unused
           this.field_0x8.scheduleEvent(this, 2, var_14.field_0x0);
@@ -120,7 +120,7 @@ export class CGameObject_Kind8 extends CGameObject {
           // 0x43717d..0x437189: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43c184; test eax, eax; je 0x4371ce
           if (this.field_0x18 === 0 && this.field_0x8.getLocalPlayer() !== 0) {
             // 0x43718b..0x437195: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-            let esi: any = sub_46a378(0x14);
+            let esi: any = crtOperatorNew(0x14);
             zeroInit(esi, 'CControl_Id04');   // decision X2: new memory is zero-filled (ctor sub_404728 below)
             if (esi) {                        // 0x437197..0x437199: test esi, esi; je 0x4371ba
               // 0x43719b..0x4371a5: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
@@ -146,7 +146,7 @@ export class CGameObject_Kind8 extends CGameObject {
             esi.removeCurrent();             // 0x4371fb..0x4371ff: mov ecx, esi; mov edx, [esi]; call [edx+0xc]; result unused
             // 0x437202..0x43720b: mov ecx, edi; mov edx, [edi]; call [edx+0x58]; test eax, eax; je 0x43722b
             if (edi.canBeDeleted() !== 0) {
-              sub_46af0c(edi);                // 0x43720d..0x437213: push edi; call sub_46af0c (operator delete); add esp, 0x4
+              crtOperatorDelete(edi);                // 0x43720d..0x437213: push edi; call sub_46af0c (operator delete); add esp, 0x4
             }
           }
           // 0x437216: jmp 0x43722b

@@ -7,7 +7,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x480bac
@@ -26,7 +26,7 @@ export class CCommandEx extends CCommand {
         setClass(this, CCommandEx);               // 0x42433a: mov dword [ebx], 0x480bac
         this.destructCommand();                      // 0x424340..0x424342: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x424347..0x42434b: test byte [ebp+8], 1; je 0x424356
-          sub_46af0c(this);                    // 0x42434d..0x424353: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x42434d..0x424353: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x424356: mov eax, ebx

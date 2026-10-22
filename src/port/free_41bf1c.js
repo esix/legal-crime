@@ -29,8 +29,8 @@ import { ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, hi16u, lo16s, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
 import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "../runtime/win32.js";
-import { sub_469380, sub_46a378, sub_46c208 } from "./crt.js";
-import { sub_419251 } from "./free_4167a0.js";
+import { memmove, crtOperatorNew, strstr } from "./crt.js";
+import { destroyGlobalApp } from "./free_4167a0.js";
 // </imports>
 
 // Port of sub_41bf1c — PseudoC-result/sub_41bf1c.c; ghidra (absent, inside fcn.0041adb0.c); disasm 0x41bf1c
@@ -53,13 +53,14 @@ export const sub_41c1e7 = unported('sub_41c1e7'); // fragment of sub_41adb0 (jum
 // cdecl (s0 = string to search, s1 = option name, s2 = output buffer or NULL, s3 = max chars), plain ret.
 // Finds option s1 in s0 and copies the following word (or "quoted string") into s2.
 // Returns 0 = ok, 1 = option not found, 2/3 = no value after it, 4 = unterminated quote.
-export function sub_41eae8(s0, s1, s2, s3) {
-    const esi = s3;                                     // 0x41eaee: mov esi, [ebp+0x14]
-    const ebx = sub_46c208(s0, s1);                     // 0x41eaf1..0x41eaff: strstr(s0, s1) → ebx
+/** Finds an option in the command line and copies its word or quoted value; returns 0-4. */
+export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength) {
+    const esi = maxLength;                                     // 0x41eaee: mov esi, [ebp+0x14]
+    const ebx = strstr(cmdLine, optionName);                     // 0x41eaf1..0x41eaff: strstr(s0, s1) → ebx
     if (ebx === 0) {                                    // 0x41eb01: test ebx,ebx; jne 0x41eb0f
         return 1;                                       // 0x41eb05: mov eax, 1
     }
-    if (s2 === 0) {                                     // 0x41eb0f: cmp dword [ebp+0x10], 0; jne 0x41eb1c
+    if (outValue === 0) {                                     // 0x41eb0f: cmp dword [ebp+0x10], 0; jne 0x41eb1c
         return 0;                                       // 0x41eb15: xor eax, eax
     }
     let p = 0;                                          // ebx = ebx + p (byte index into the strstr result)
@@ -91,7 +92,7 @@ export function sub_41eae8(s0, s1, s2, s3) {
             if (al !== 0 && al !== cl) {                // 0x41eb6b..0x41eb71: test al,al; je / cmp al,cl; jne 0x41eb9f
                 // 0x41eb9f: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
                 do {
-                    s2[edx] = cbyte(ebx, p);            // 0x41eba2..0x41eba4: mov cl, [ebx]; mov [edi], cl
+                    outValue[edx] = cbyte(ebx, p);            // 0x41eba2..0x41eba4: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41eba6: inc ebx
                     edx++;                              // 0x41eba7..0x41eba8: inc edi; inc edx
                     if (edx >= esi) break;              // 0x41eba9: cmp edx, esi; jge 0x41eb73 (signed)
@@ -111,7 +112,7 @@ export function sub_41eae8(s0, s1, s2, s3) {
             if (cl !== 0 && cl !== 0x20) {              // 0x41eb88..0x41eb8f: test cl,cl; je / cmp cl,0x20; jne 0x41ebba
                 // 0x41ebba: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
                 do {
-                    s2[edx] = cbyte(ebx, p);            // 0x41ebbd..0x41ebbf: mov cl, [ebx]; mov [edi], cl
+                    outValue[edx] = cbyte(ebx, p);            // 0x41ebbd..0x41ebbf: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41ebc1: inc ebx
                     edx++;                              // 0x41ebc2..0x41ebc3: inc edi; inc edx
                     if (edx >= esi) break;              // 0x41ebc4: cmp edx, esi; jge 0x41eb91 (signed)
@@ -122,24 +123,25 @@ export function sub_41eae8(s0, s1, s2, s3) {
         }
     }
     // 0x41eb91:
-    s2[edx] = 0;                                        // 0x41eb91..0x41eb94: mov eax,[ebp+0x10]; mov byte [eax+edx], 0
+    outValue[edx] = 0;                                        // 0x41eb91..0x41eb94: mov eax,[ebp+0x10]; mov byte [eax+edx], 0
     return 0;                                           // 0x41eb98: xor eax, eax
 }
 
 // Port of sub_41ebd5 — PseudoC-result/sub_41ebd5.c; ghidra fcn.0041ebd5.c; disasm 0x41ebd5
 // stdcall WinMain(s0 = hInstance, s1 = hPrevInstance (unused), s2 = lpCmdLine, s3 = nCmdShow), ret 0x10.
 // Includes the jump-table case bodies sub_41ed90 (0x41ed90) and sub_41edba (0x41edba).
-export function sub_41ebd5(s0, s1, s2, s3) {
+/** WinMain: parses -host/-client/-name, creates the app and runs the message loop. */
+export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     let ebx;
     const var_11c = zeroInit({}, 'W32_MSG');            // [ebp-0x11c]: MSG (wParam at [ebp-0x114])
     const var_fc = new Uint8Array(0xfc);                // [ebp-0xfc]: char buffer (0xfc bytes up to ebp) (§12b)
     let eax = 0;                                        // 0x41ebdf: xor eax, eax
     let var_100 = eax;                                  // 0x41ebe1: mov [ebp-0x100], eax
-    G.data_4e49d0 = s0;                                 // 0x41ebe7..0x41ebea: mov [0x4e49d0], hInstance
+    G.data_4e49d0 = hInstance;                                 // 0x41ebe7..0x41ebea: mov [0x4e49d0], hInstance
     // 0x41ebf0..0x41ebfa: push 0; push 0; push 0x478ef4 "-host"; push [ebp+0x10]; call 0x41eae8
-    if (sub_41eae8(s2, 0x478ef4, eax, eax) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
+    if (parseCommandLineOption(cmdLine, 0x478ef4, eax, eax) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
         // 0x41ed12..0x41ed23: push 0x14; lea eax,[ebp-0xfc]; push eax; push 0x478f00 "-client"; push [ebp+0x10]
-        ebx = sub_41eae8(s2, 0x478f00, var_fc, 0x14);
+        ebx = parseCommandLineOption(cmdLine, 0x478f00, var_fc, 0x14);
         // 0x41ed2d: cmp ebx, 4; ja 0x41ec14 (unsigned) ; 0x41ed36: jmp [4*ebx+0x478f1c]
         // table 0x478f1c (image) = [0x41ed3d, 0x41ec14, 0x41ed90, 0x41ed90, 0x41ed90]
         switch (ebx) {
@@ -171,7 +173,7 @@ export function sub_41ebd5(s0, s1, s2, s3) {
         G.data_4779b0 = 1;                              // 0x41ec0a: mov dword [0x4779b0], 1
     }
     // 0x41ec14..0x41ec23: push 0x13; push 0x4e4dcc; push 0x478efa "-name"; push [ebp+0x10]; call 0x41eae8
-    ebx = sub_41eae8(s2, 0x478efa, G.data_4e4dcc, 0x13);
+    ebx = parseCommandLineOption(cmdLine, 0x478efa, G.data_4e4dcc, 0x13);
     // 0x41ec2d: cmp ebx, 4; ja 0x41ec43 (unsigned) ; 0x41ec32: jmp [4*ebx+0x478f08]
     // table 0x478f08 (image) = [0x41ec39, 0x41ec43, 0x41edba, 0x41edba, 0x41edba]
     switch (ebx) {
@@ -191,7 +193,7 @@ export function sub_41ebd5(s0, s1, s2, s3) {
             break;
     }
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
-    ebx = sub_46a378(0x10844);
+    ebx = crtOperatorNew(0x10844);
     if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
         zeroInit(ebx, 'CApp');                          // decision X2: new memory is zero-filled
         ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
@@ -201,7 +203,7 @@ export function sub_41ebd5(s0, s1, s2, s3) {
         return 0;                                       // 0x41ec69: xor eax, eax; ret 0x10
     }
     // 0x41ec72..0x41ec86: push [ebp-0x100]; push [0x4779b0]; push [ebp+0x14]; push [ebp+0x8]; mov ecx,ebx; call 0x419f10
-    if (ebx.initWindowAndDisplay(s0, s3, G.data_4779b0, var_100) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
+    if (ebx.initWindowAndDisplay(hInstance, nCmdShow, G.data_4779b0, var_100) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
         // 0x41ec8f..0x41eca7: push 0; push 0x476950; push 0x47; push 9; mov ecx,0x4a0cc0; call 0x467000;
         // push eax; push 0; call [0x401fcc] MessageBoxA
         MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), 0x476950, 0);
@@ -216,7 +218,7 @@ export function sub_41ebd5(s0, s1, s2, s3) {
         } while (GetMessageA(var_11c, 0, 0, 0) !== 0);
     }
     // 0x41eccd (reached also by jmp 0x41eccd @0x41ed10)
-    sub_419251();                                       // 0x41eccd: call 0x419251
+    destroyGlobalApp();                                       // 0x41eccd: call 0x419251
     return var_11c.field_0x8;                           // 0x41ecd2: mov eax, [ebp-0x114] (MSG.wParam); ret 0x10
 }
 
@@ -233,7 +235,8 @@ export const sub_41edba = unported('sub_41edba'); // fragment of sub_41ebd5 (jum
 // Port of sub_41ede4 — PseudoC-result/sub_41ede4.c; ghidra fcn.0041ede4.c; disasm 0x41ede4
 // atexit callback (registered by `push 0x41ede4; call 0x46c1c0` @0x41ee00 in sub_41edf3): destroys the
 // static CCDAudio instance at 0x4a0e54.
-export function sub_41ede4() {
+/** atexit callback that destroys the static CD audio object. */
+export function destroyCdAudioAtExit() {
     G.data_4a0e54.destroy();                          // 0x41ede7..0x41edec: mov ecx, 0x4a0e54; call 0x460868
     return; // eax not set: original returns caller's stale eax (0x41edf2: ret; sub_460868 returns none)
 }
@@ -242,8 +245,9 @@ export function sub_41ede4() {
 // __thiscall (ecx = CRefItem_48d620 item, e.g. from CApp+0x68 via sub_43e305 @0x41c464), plain ret.
 // Returns the word at +0xc. Only ax is loaded: the upper 16 bits of eax are the upper half of `this`
 // (0x41eff7: mov eax,[ebp-0x4]). All 9 callers use ax only (_abi.json caller_use "ax").
-export function sub_41eff0(ecx) {
-    const var_4 = ecx;                                  // 0x41eff4: mov [ebp-0x4], ecx
+/** Returns the 16-bit game version word of a network game record. */
+export function getGameRecordVersion(gameRecord) {
+    const var_4 = gameRecord;                                  // 0x41eff4: mov [ebp-0x4], ecx
     // UNVERIFIED: returns the 16-bit value only; eax's upper half (pointer bits) cannot be represented.
     return var_4.field_0xc;                             // 0x41effa: mov ax, word [eax+0xc]
 }
@@ -251,15 +255,17 @@ export function sub_41eff0(ecx) {
 // Port of sub_41f0b0 — PseudoC-result/sub_41f0b0.c; ghidra fcn.0041f0b0.c; disasm 0x41f0b0
 // __thiscall (ecx = CBuffer256 packet), 1 stack slot (ret 4): s0 = destination of 0x10 bytes.
 // Copies the 16-byte block at +0x10c to s0. Returns memcpy's eax (dst).
-export function sub_41f0b0(ecx, s0) {
-    const var_4 = ecx;                                  // 0x41f0b4: mov [ebp-0x4], ecx
+/** Copies the packet's 16-byte peer socket address into the given buffer. */
+export function copyPacketPeerAddress(packet, outAddress) {
+    const var_4 = packet;                                  // 0x41f0b4: mov [ebp-0x4], ecx
     // 0x41f0b7..0x41f0c5: push 0x10; push &this[0x10c]; push [ebp+0x8]; call 0x469380; add esp, 0xc
-    return sub_469380(s0, var_4.field_0x10c, 0x10);
+    return memmove(outAddress, var_4.field_0x10c, 0x10);
 }
 
 // Port of sub_420766 — PseudoC-result/sub_420766.c; ghidra fcn.00420766.c; disasm 0x420766
 // cdecl, no params, plain ret. Private LCG (state 0x47ca94): s = s*0x41c64e6d + 0x3039; return hi16(s) & 0x7fff.
-export function sub_420766() {
+/** Advances a private LCG and returns a 15-bit pseudo-random value. */
+export function nextLcgRandom15() {
     // 0x420769..0x420773: imul eax, [0x47ca94], 0x41c64e6d; mov [0x47ca94], eax
     const eax = Math.imul(G.data_47ca94, 0x41c64e6d);
     G.data_47ca94 = eax;
@@ -272,7 +278,8 @@ export function sub_420766() {
 // Port of sub_4207d0 — PseudoC-result/sub_4207d0.c; ghidra fcn.004207d0.c; disasm 0x4207d0
 // cdecl, no params, plain ret. ax-only return: the word at 0x47ca90 (read-only, file value 0x26 =
 // number of block types). The upper 16 bits of eax are the caller's stale eax.
-export function sub_4207d0() {
+/** Returns the number of city block types (16-bit). */
+export function getBlockTypeCount() {
     // UNVERIFIED: returns the 16-bit value only (ax-only); eax's upper bits are stale and not representable. The only
     // caller (0x403a7e in sub_4037b6) uses ax alone (0x403a83: cmp ax, word [ebp-0x32]).
     return ro_u16(0x47ca90);                            // 0x4207d3: mov ax, word [0x47ca90]
@@ -281,8 +288,9 @@ export function sub_4207d0() {
 // Port of sub_4207e0 — PseudoC-result/sub_4207e0.c; ghidra fcn.004207e0.c; disasm 0x4207e0
 // cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c830 + type*16
 // (block type table data_47C830, +0); upper 16 bits of eax = upper half of (type << 4).
-export function sub_4207e0(s0) {
-    let eax = lo16s(s0);                                // 0x4207e3: movsx eax, word [ebp+0x8]
+/** Returns the cell width of a city block type from the block type table. */
+export function getBlockTypeWidth(blockType) {
+    let eax = lo16s(blockType);                                // 0x4207e3: movsx eax, word [ebp+0x8]
     eax = eax << 4;                                     // 0x4207e7: shl eax, 4
     return setLo16(eax, ro_u16(eax + 0x47c830));        // 0x4207ea: mov ax, word [eax+0x47c830]
 }
@@ -290,8 +298,9 @@ export function sub_4207e0(s0) {
 // Port of sub_4207f3 — PseudoC-result/sub_4207f3.c; ghidra fcn.004207f3.c; disasm 0x4207f3
 // cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c832 + type*16
 // (block type table data_47C830, +2); upper 16 bits of eax = upper half of (type << 4).
-export function sub_4207f3(s0) {
-    let eax = lo16s(s0);                                // 0x4207f6: movsx eax, word [ebp+0x8]
+/** Returns the cell height of a city block type from the block type table. */
+export function getBlockTypeHeight(blockType) {
+    let eax = lo16s(blockType);                                // 0x4207f6: movsx eax, word [ebp+0x8]
     eax = eax << 4;                                     // 0x4207fa: shl eax, 4
     return setLo16(eax, ro_u16(eax + 0x47c832));        // 0x4207fd: mov ax, word [eax+0x47c832]
 }
@@ -301,58 +310,62 @@ export function sub_4207f3(s0) {
 // s2 = grid row stride (word), s3 = never read, s4 = column offset (word), s5 = row offset (word).
 // Stamps the block's character grid (row pointers at *(0x47c83c + type*16)) into s1 at (s4, s5);
 // returns 0 as soon as a destination byte is already non-zero, 1 when done.
-export function sub_420806(s0, s1, s2, s3, s4, s5) {
+/** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
+export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, row) {
     let var_10 = 0;                                     // 0x42080f..0x420811: xor eax,eax; mov word [ebp-0x10], ax
     // 0x420815..0x420825: push [ebp+0x8]; call 0x4207e0; xor ecx,ecx; cmp ax,cx; jle 0x4208c4 (signed 16-bit)
-    if (lo16s(sub_4207e0(s0)) > 0) {
-        const edi = lo16s(s5);                          // 0x42082b: movsx edi, word [ebp+0x1c]
-        const var_c = lo16s(s2);                        // 0x42082f..0x420833: movsx eax, word [ebp+0x10]; mov [ebp-0xc], eax
-        const var_8 = lo16s(s4);                        // 0x420836..0x42083a: movsx eax, word [ebp+0x18]; mov [ebp-0x8], eax
-        const var_4 = ((lo16s(s0) << 4) + 0x47c83c) | 0;   // 0x42083d..0x420849: movsx eax,[ebp+8]; shl 4; add 0x47c83c
+    if (lo16s(getBlockTypeWidth(blockType)) > 0) {
+        const edi = lo16s(row);                          // 0x42082b: movsx edi, word [ebp+0x1c]
+        const var_c = lo16s(rowStride);                        // 0x42082f..0x420833: movsx eax, word [ebp+0x10]; mov [ebp-0xc], eax
+        const var_8 = lo16s(column);                        // 0x420836..0x42083a: movsx eax, word [ebp+0x18]; mov [ebp-0x8], eax
+        const var_4 = ((lo16s(blockType) << 4) + 0x47c83c) | 0;   // 0x42083d..0x420849: movsx eax,[ebp+8]; shl 4; add 0x47c83c
         do {
             let bx = 0;                                 // 0x42084c: xor ebx, ebx
             // 0x42084e..0x42085c: push [ebp+0x8]; call 0x4207f3; cmp ax, bx; jle 0x4208af (signed 16-bit)
-            if (lo16s(sub_4207f3(s0)) > bx) {
+            if (lo16s(getBlockTypeHeight(blockType)) > bx) {
                 const esi = var_10;                     // 0x42085e: movsx esi, word [ebp-0x10]
                 do {
                     // 0x420862..0x42086e: ecx = (movsx bx + edi) * [ebp-0xc] + [ebp+0xc] + [ebp-0x8]
                     let off = (Math.imul((bx + edi) | 0, var_c) + var_8) | 0;
-                    if (cbyte(s1, (off + esi) | 0) !== 0) {   // 0x420871: cmp byte [ecx+esi], 0; je 0x420880
+                    if (cbyte(grid, (off + esi) | 0) !== 0) {   // 0x420871: cmp byte [ecx+esi], 0; je 0x420880
                         return 0;                       // 0x420877: xor eax, eax
                     }
                     // 0x420880..0x42088b: edx = *(char**)(*(char***)var_4 + 4*bx); dl = edx[esi]
                     const dl = ro_u8((ro_u32((ro_u32(var_4) + (bx << 2)) | 0) + esi) | 0);
                     off = (Math.imul((bx + edi) | 0, var_c) + var_8) | 0;   // 0x42088e..0x420897: same address recomputed
-                    s1[(off + esi) | 0] = dl;           // 0x42089a: mov byte [ecx+esi], dl
+                    grid[(off + esi) | 0] = dl;           // 0x42089a: mov byte [ecx+esi], dl
                     bx = lo16s(bx + 1);                 // 0x42089d: inc bx
                     // 0x42089f..0x4208ad: push [ebp+0x8]; call 0x4207f3; cmp ax, bx; jg 0x420862 (signed 16-bit)
-                } while (lo16s(sub_4207f3(s0)) > bx);
+                } while (lo16s(getBlockTypeHeight(blockType)) > bx);
             }
             var_10 = lo16s(var_10 + 1);                 // 0x4208af: inc word [ebp-0x10]
             // 0x4208b3..0x4208c2: push [ebp+0x8]; call 0x4207e0; cmp ax, word [ebp-0x10]; jg 0x42084c (signed)
-        } while (lo16s(sub_4207e0(s0)) > var_10);
+        } while (lo16s(getBlockTypeWidth(blockType)) > var_10);
     }
     return 1;                                           // 0x4208c4: mov eax, 1
 }
 
 // Port of sub_420b10 — PseudoC-result/sub_420b10.c; ghidra fcn.00420b10.c; disasm 0x420b10
 // cdecl (s0, s1), plain ret. Returns 1 if s0 < s1 (unsigned), else 0.
-export function sub_420b10(s0, s1) {
+/** Returns 1 if a < b as unsigned 32-bit values, else 0. */
+export function isUnsignedLess(a, b) {
     // 0x420b13..0x420b1b: mov eax,[ebp+8]; cmp eax,[ebp+0xc]; sbb eax,eax; neg eax
-    return ult(s0, s1) ? 1 : 0;
+    return ult(a, b) ? 1 : 0;
 }
 
 // Port of sub_420b20 — PseudoC-result/sub_420b20.c; ghidra fcn.00420b20.c; disasm 0x420b20
 // cdecl, no params, plain ret. Returns the constant 0x5a0.
-export function sub_420b20() {
+/** Returns the constant 1440 (minutes in a game day). */
+export function getMinutesPerDay() {
     return 0x5a0;                                       // 0x420b23: mov eax, 0x5a0
 }
 
 // Port of sub_4212c2 — PseudoC-result/sub_4212c2.c; ghidra fcn.004212c2.c; disasm 0x4212c2
 // cdecl (s0 = business index into the 0x30-byte table 0x47ddc0), plain ret. Returns a 0/1/2 class from the
 // entry's +0x24 category (0x47dde4) and +0x04 value (0x47ddc4, compared unsigned).
-export function sub_4212c2(s0) {
-    const ebx = s0;                                     // 0x4212c7: mov ebx, [ebp+0x8]
+/** Returns a 0/1/2 value tier for a business from its category and price. */
+export function getBusinessValueTier(businessIndex) {
+    const ebx = businessIndex;                                     // 0x4212c7: mov ebx, [ebp+0x8]
     const eax = Math.imul(ebx, 0x30);                   // 0x4212ca..0x4212cc: mov eax, ebx; imul eax, eax, 0x30
     let ecx = ro_i32((eax + 0x47dde4) | 0);             // 0x4212cf: mov ecx, [eax+0x47dde4]
     const var_4 = ecx;                                  // 0x4212d5: mov [ebp-0x4], ecx
@@ -388,8 +401,9 @@ export function sub_4212c2(s0) {
 // Port of sub_426990 — PseudoC-result/sub_426990.c; ghidra fcn.00426990.c; disasm 0x426990
 // __thiscall (ecx = list item returned by sub_444a70, e.g. 0x424d09 in sub_424c51), plain ret.
 // Returns the dword at +0x5c.
-export function sub_426990(ecx) {
-    const var_4 = ecx;                                  // 0x426994: mov [ebp-0x4], ecx
+/** Returns the selected flag of a network player list entry. */
+export function isPlayerEntrySelected(playerEntry) {
+    const var_4 = playerEntry;                                  // 0x426994: mov [ebp-0x4], ecx
     // The items are CRefItem_48d8c4: every caller (0x424d20, 0x424d3d, 0x425505, 0x425fae, 0x42604c) takes ecx from
     // sub_444a70 on a CObjList444920, whose only item constructor is sub_444aa0 (new 0x64 @0x444aff -> sub_444860).
     // _layouts.json makes +0x24 one char[0x3c] block covering +0x5c, so (as in CRefItem_48d8c4.js, whose ctor stores
@@ -400,9 +414,10 @@ export function sub_426990(ecx) {
 // Port of sub_426a10 — PseudoC-result/sub_426a10.c; ghidra fcn.00426a10.c; disasm 0x426a10
 // __thiscall (ecx = list item, same objects as sub_426990), 1 stack slot (ret 4): s0 = new value of +0x5c.
 // eax = s0 at return (0x426a17).
-export function sub_426a10(ecx, s0) {
-    const var_4 = ecx;                                  // 0x426a14: mov [ebp-0x4], ecx
-    const eax = s0;                                     // 0x426a17: mov eax, [ebp+0x8]
+/** Sets the selected flag of a network player list entry and returns it. */
+export function setPlayerEntrySelected(playerEntry, selected) {
+    const var_4 = playerEntry;                                  // 0x426a14: mov [ebp-0x4], ecx
+    const eax = selected;                                     // 0x426a17: mov eax, [ebp+0x8]
     // Dword +0x5c of CRefItem_48d8c4 = offset 0x38 of the char[0x3c] block field_0x24 (same representation as
     // sub_444860 @0x444880 and sub_426990; callers 0x425e0f, 0x425fbd, 0x426057 are on the same list items).
     wr32(var_4.field_0x24, 0x38, eax);                  // 0x426a1a..0x426a1d: mov ecx,[ebp-0x4]; mov [ecx+0x5c], eax

@@ -8,10 +8,10 @@ import { ro_f32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx, setClass, sub_43b187 } from "./classes.ts";
-import { sub_46a378, sub_46af0c } from "./crt.js";
-import { sub_408a70, sub_408a92, sub_408ab3, sub_408b87 } from "./free_407e51.js";
-import { sub_416790 } from "./free_40f126.js";
+import { CCommandEx, setClass, randomBelow } from "./classes.ts";
+import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { postGameMessage, playGameSound, stopGameSound, readTickCount } from "./free_407e51.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x48da88
@@ -74,7 +74,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.field_0x64 = eax_1;
         // 0x4461ce..0x4461d7: push eax; lea ecx,[ebx+8]; [ebp-8] = ecx; ecx = [ecx] (world); call sub_43ba34 (ret 4)
         const var_10 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax_1);   // 0x4461dc: mov [ebp-0x10], eax
-        let edi: any = sub_46a378(0x44);           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
+        let edi: any = crtOperatorNew(0x44);           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
         zeroInit(edi, 'CCop2');               // decision X2 (ctor sub_4459d0 = CCop2, size 0x44)
         if (edi) {                            // 0x4461e9..0x4461ed: mov edi, eax; test edi, edi; je 0x446200
           // 0x4461ef..0x4461f9: push [ebp-0x10]; ecx = [ebp-8]; push [ecx] (world); ecx = edi; call sub_4459d0 (ret 8)
@@ -86,7 +86,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         // 0x446213..0x44621c: push 1; ecx = [[ebp-4]] (= [ebx+0x60]); call [vt+0x15c]
         this.field_0x60.setMinimapFlash(1);
         // 0x446222..0x446226: push 1; push 8; call sub_408a92 (cdecl; add esp, 8 @0x446233)
-        sub_408a92(0x8, 0x1);
+        playGameSound(0x8, 0x1);
         this.field_0x28 = this.field_0x60;      // 0x44622b..0x446230: ecx = [[ebp-4]]; mov [ebx+0x28], ecx
         // 0x446236..0x446239: push esi; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
         return super.onTimerEvent(si);
@@ -108,7 +108,7 @@ export class CCommandEx_48da88 extends CCommandEx {
           // 0x446272..0x446275: ecx = [ebx+8]; call sub_43c170; 0x44627a: push eax
           const eax_3 = this.field_0x8.getGameTimeValue();
           // 0x44627b..0x446283: call sub_416790; imul ecx, eax, 0xc; add ecx, [ebx+0x74]
-          const ecx_1 = (Math.imul(sub_416790(), 0xc) + this.field_0x74) | 0;
+          const ecx_1 = (Math.imul(getBaseTimeInterval(), 0xc) + this.field_0x74) | 0;
           // 0x446286..0x446289: pop eax; cmp eax, ecx; jbe 0x4462a3 (unsigned)
           if (!ule(eax_3, ecx_1)) {
             doStop = true;
@@ -144,7 +144,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         const sw = fcomSW(st0, fromDouble(ro_f32(0x48d924)));
         // 0x4462ee: ja 0x446343 (CF and ZF clear: value > 5.0); 0x4462f0: jp 0x446343 (unordered)
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
-          sub_408ab3(0x8);                    // 0x446343..0x446345: push 8; call sub_408ab3 (its slot is removed by add esp, 4 @0x446393)
+          stopGameSound(0x8);                    // 0x446343..0x446345: push 8; call sub_408ab3 (its slot is removed by add esp, 4 @0x446393)
           this.field_0x70 = 0xc;               // 0x44634a: mov word [ebx+0x70], 0xc
           // 0x446350..0x44635b: push [ebx+0x64]; lea eax,[ebx+8]; ecx = [eax] (world); [ebp-0x14] = eax; call sub_43ba34 (ret 4)
           this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x64);   // 0x446360: mov [ebx+0x2c], eax
@@ -171,7 +171,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         return this.field_0x8.scheduleEvent(this, 0x3ea, eax_7.field_0x0);
       }
       if (this.field_0x70 === 0xb) {           // 0x44639b..0x4463a0: cmp word [ebx+0x70], 0xb; jne 0x4464c1
-        sub_408ab3(0x8);                      // 0x4463a6..0x4463ad: push 8; call sub_408ab3; add esp, 4
+        stopGameSound(0x8);                      // 0x4463a6..0x4463ad: push 8; call sub_408ab3; add esp, 4
         // 0x4463b0..0x4463bc: push [ebx+0x5c]; lea eax,[ebp-0x24]; push eax; ecx = [ebx+0x60]; call [vt+0x100]
         const eax_8 = this.field_0x60.getDistanceTo(var_24, this.field_0x5c);
         const st1 = fromDouble(eax_8.get());  // 0x4463c2: fld dword [eax] (float32 value, exact; §12a)
@@ -184,14 +184,14 @@ export class CCommandEx_48da88 extends CCommandEx {
           // 0x4463da..0x4463e7: ecx = [ebx+8]; call sub_43c184 (local player); mov ecx, eax; pop eax; cmp eax, ecx; jne 0x446416
           const ecx_2 = this.field_0x8.getLocalPlayer();
           if (eax_9 === ecx_2) {
-            let eax_10: any = sub_408b87();        // 0x4463e9: call sub_408b87
+            let eax_10: any = readTickCount();        // 0x4463e9: call sub_408b87
             let edx: any = eax_10 >> 31;           // 0x4463ee: cdq
             eax_10 = (eax_10 ^ edx) & 0x1;    // 0x4463ef..0x4463f1: xor eax, edx; and eax, 1
             edx = (edx + eax_10) | 0;         // 0x4463f6: add edx, eax
             if (edx !== 0) {                  // 0x4463f8..0x4463fa: test edx, edx; je 0x44640a
-              sub_408a92(0x1b, 0);            // 0x4463fc..0x446405: push 0; push 0x1b; call sub_408a92; add esp, 8
+              playGameSound(0x1b, 0);            // 0x4463fc..0x446405: push 0; push 0x1b; call sub_408a92; add esp, 8
             } else {
-              sub_408a92(0x1c, 0);            // 0x44640a..0x446413: push 0; push 0x1c; call sub_408a92; add esp, 8
+              playGameSound(0x1c, 0);            // 0x44640a..0x446413: push 0; push 0x1c; call sub_408a92; add esp, 8
             }
           }
           // 0x446416..0x44641c: lea ecx,[ebx+0x5c]; edx = [ecx]; push edx; [ebp-0x10] = &this->+0x5c
@@ -236,7 +236,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             esi.spendFavoursFor(0x29);      // 0x4465fc..0x446602: push 0x29; ecx = esi; call [vt+0xbc]
             // 0x446608..0x44660d: push 0x64; ecx = [ebx+8] (not read, _abi.json); call sub_43b187 (ret 4)
             // 0x446612..0x44661c: cmp ax, 0x46; jg 0x44653a (signed); jmp 0x446538
-            if (!(((sub_43b187(0x64) << 16) >> 16) > 0x46)) {
+            if (!(((randomBelow(0x64) << 16) >> 16) > 0x46)) {
               edi = 0;                        // 0x446538: xor edi, edi
             }
           // 0x4464f8..0x446506: push 0x27; ecx = esi; call [vt+0xb8]; test eax, eax; jne 0x446621
@@ -244,7 +244,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             esi.spendFavoursFor(0x27);      // 0x446621..0x446627: push 0x27; ecx = esi; call [vt+0xbc]
             // 0x44662d..0x446632: push 0x64; ecx = [ebx+8]; call sub_43b187
             // 0x446637..0x446641: cmp ax, 0x32; jg 0x44653a (signed); jmp 0x446538
-            if (!(((sub_43b187(0x64) << 16) >> 16) > 0x32)) {
+            if (!(((randomBelow(0x64) << 16) >> 16) > 0x32)) {
               edi = 0;                        // 0x446538: xor edi, edi
             }
           // 0x44650c..0x44651a: push 0x24; ecx = esi; call [vt+0xb8]; test eax, eax; je 0x44653a
@@ -252,7 +252,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             esi.spendFavoursFor(0x24);      // 0x44651c..0x446522: push 0x24; ecx = esi; call [vt+0xbc]
             // 0x446528..0x44652d: push 0x64; ecx = [ebx+8]; call sub_43b187
             // 0x446532..0x446536: cmp ax, 0x1e; jg 0x44653a (signed)
-            if (!(((sub_43b187(0x64) << 16) >> 16) > 0x1e)) {
+            if (!(((randomBelow(0x64) << 16) >> 16) > 0x1e)) {
               edi = 0;                        // 0x446538: xor edi, edi
             }
           }
@@ -286,7 +286,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             // 0x4465c1..0x4465c8: ecx = [[ebp-4]]; call [vt+0x60] (position)
             const eax_17 = this.field_0x5c.getPosition();
             // 0x4465cb..0x4465d3: push eax; push 0; call sub_408a70; add esp, 0xc (3 slots pushed)
-            sub_408a70(0, eax_17, eax_16);
+            postGameMessage(0, eax_17, eax_16);
           }
         }
       }
@@ -312,7 +312,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         setClass(this, CCommandEx);               // 0x4466f0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                      // 0x4466f6..0x4466f8: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x4466fd..0x446701: test byte [ebp+8], 1; je 0x44670c
-          sub_46af0c(this);                    // 0x446703..0x446709: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x446703..0x446709: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x44670c: mov eax, ebx

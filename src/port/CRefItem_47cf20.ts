@@ -2,7 +2,7 @@
 // Base CRefItem; field_0x10 = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x47cf20
@@ -13,7 +13,7 @@ export class CRefItem_47cf20 extends CRefItem {
             setClass(this, CRefItem_47cf20);        // 0x420aea: mov dword [ebx], 0x47cf20
             this.destructRefItem();               // 0x420af0..0x420af2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x420af7..0x420afb: test byte [ebp+8], 1; je 0x420b06
-                sub_46af0c(this);           // 0x420afd..0x420b03: push ebx; call sub_46af0c (operator delete)
+                crtOperatorDelete(this);           // 0x420afd..0x420b03: push ebx; call sub_46af0c (operator delete)
             }
         return this;                        // 0x420b06: mov eax, ebx
     }

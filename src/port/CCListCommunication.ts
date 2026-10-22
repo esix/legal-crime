@@ -35,12 +35,12 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, fieldPtr, hi16s, i16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { sub_469210, sub_469380, sub_46a378, sub_46a3a4, sub_46ae64, sub_46af58, sub_46b37c, sub_46cc10 } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_41f0b0 } from "./free_41bf1c.js";
-import { sub_433af0 } from "./free_42ff42.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_440462 } from "./free_440430.js";
+import { strcpy, memmove, crtOperatorNew, fscanf, fclose, fopen, memset, crtBeginThread } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
+import { copyPacketPeerAddress } from "./free_41bf1c.js";
+import { setSocketNonBlocking } from "./free_42ff42.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { modularExponentiate } from "./free_440430.js";
 // </imports>
 
 // CCListCommunication has no vtable; its member functions are methods of this class. zeroInit(obj, 'CCListCommunication') gives an object its prototype.
@@ -72,7 +72,7 @@ export class CCListCommunication {
       this.field_0x12c.initList();                        // 0x440013..0x440019: lea ecx, [ebx+0x12c]; call sub_41f2b0
       this.field_0x140.initList();                        // 0x44001e..0x440024: lea ecx, [ebx+0x140]; call sub_41f2b0
       this.field_0x150.initList();                        // 0x440029..0x44002f: lea ecx, [ebx+0x150]; call sub_41f2b0
-      const tick = sub_408b87();                          // 0x440034..0x440039: call sub_408b87 (GetTickCount); push eax
+      const tick = readTickCount();                          // 0x440034..0x440039: call sub_408b87 (GetTickCount); push eax
       // 0x44003a..0x44004c: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_442190; mov ecx, eax
       const cnt = G.data_477994.getConfig().getServerAddressCount();
       // 0x44004e..0x440052: pop eax; cdq; idiv ecx; mov esi, edx (signed remainder of the tick count)
@@ -82,7 +82,7 @@ export class CCListCommunication {
       const eax = G.data_477994.getConfig().getServerAddress(esi);
       // 0x44006d..0x440072: push eax; lea ecx, [ebx+0x4]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
-      sub_469210(this.field_0x4, eax);
+      strcpy(this.field_0x4, eax);
       this.field_0x104 = port | 0;                         // 0x440077..0x44007a: mov ecx, [ebp+8]; mov [ebx+0x104], ecx
       this.field_0x118 = 0;                                // 0x440080..0x440082: xor ecx, ecx; mov [ebx+0x118], ecx
       // 0x440088..0x440091: push 0; push 0; push 0; call [0x401ec8] (CreateMutexA); mov [ebx+0x118], eax
@@ -92,8 +92,8 @@ export class CCListCommunication {
       this.field_0x164 = -1;                               // 0x4400ab..0x4400b0: ecx = 0xffffffff; mov [ebx+0x164], ecx
       this.field_0x168 = -1;                               // 0x4400b6: mov [ebx+0x168], ecx
       this.field_0x16c = -1;                               // 0x4400bc: mov [ebx+0x16c], ecx
-      sub_46b37c(this.field_0x170, 0, 0x10);               // 0x4400c2..0x4400cd: push 0x10; push 0; lea ecx, [ebx+0x170]; push ecx; call sub_46b37c (memset)
-      sub_46b37c(this.field_0x180, 0, 0x10);               // 0x4400d2..0x4400dd: push 0x10; push 0; lea ecx, [ebx+0x180]; push ecx; call sub_46b37c (memset)
+      memset(this.field_0x170, 0, 0x10);               // 0x4400c2..0x4400cd: push 0x10; push 0; lea ecx, [ebx+0x170]; push ecx; call sub_46b37c (memset)
+      memset(this.field_0x180, 0, 0x10);               // 0x4400d2..0x4400dd: push 0x10; push 0; lea ecx, [ebx+0x180]; push ecx; call sub_46b37c (memset)
       this.field_0x190 = -1;                               // 0x4400e2: mov word [ebx+0x190], 0xffff (int16 -1)
       return this;                                         // 0x4400ee: mov eax, ebx; 0x4400f3: ret 4
     }
@@ -167,7 +167,7 @@ export class CCListCommunication {
           case 0x4401fd:
             if (eax === 0) { pc = 0x44023c; break; }      // 0x4401fd..0x4401ff: test eax, eax; je 0x44023c
             // 0x440201..0x44020b: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x1c);
+            esi = crtOperatorNew(0x1c);
             zeroInit(esi, 'CRefItem_48d6b0');             // decision X2: new memory is zero-filled
             eax = esi;
             if (esi !== 0) {                              // 0x44020d..0x44020f: test esi, esi; je 0x44021a
@@ -250,7 +250,7 @@ export class CCListCommunication {
           case 0x440300:
             if (eax === 0) { pc = 0x44033f; break; }      // 0x440300..0x440302: test eax, eax; je 0x44033f
             // 0x440304..0x44030e: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x1c);
+            esi = crtOperatorNew(0x1c);
             zeroInit(esi, 'CRefItem_48d6b0');             // decision X2: new memory is zero-filled
             eax = esi;
             if (esi !== 0) {                              // 0x440310..0x440312: test esi, esi; je 0x44031d
@@ -340,7 +340,7 @@ export class CCListCommunication {
       let eax: any;
       let r: any;
       // 0x440611..0x440623: push 0x48d654 ("r"); push 0x48d649 ("LCData.bin"); call sub_46af58 (fopen); mov esi, eax
-      esi = sub_46af58(0x48d649, 0x48d654);
+      esi = fopen(0x48d649, 0x48d654);
       if (esi === 0) {                                    // 0x440625..0x440627: test esi, esi; jne 0x440662
         // 0x440629..0x440638: push 4; lea ecx, [ebx+0x150]; call sub_41f3c2 (op 4); mov [ebp-0x68], eax
         eax = this.field_0x150.navigate(4);
@@ -352,7 +352,7 @@ export class CCListCommunication {
           // never written (Network.md CRefItem_48d6b0 notes) and are zero under X2, so a 16-byte struct copy throws in the
           // shim ("destination field field_0x8 of SOCKADDR_IN has no source field"); those 8 bytes land in sin_zero.
           // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-          eax = sub_469380(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
+          eax = memmove(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
           this.field_0x170.field_0x8.fill(0);              // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
         }
         G.data_476970 = setLo16(G.data_476970, 1);        // 0x440652: mov word [0x476970], 0x1
@@ -360,9 +360,9 @@ export class CCListCommunication {
       }
       // 0x440662..0x440687: push &[ebp-0x44], &[ebp-0x48], &[ebp-0x4c], &[ebp-0x50], &[ebp-0x54], &[ebp-0x58];
       //                     lea edx, [ebx+0x16c]; push edx; push 0x48d656; push esi; call sub_46a3a4 (fscanf)
-      sub_46a3a4(esi, 0x48d656, ref(this, 'field_0x16c'), ref(var_58, 0), ref(var_58, 1), ref(var_58, 2),
+      fscanf(esi, 0x48d656, ref(this, 'field_0x16c'), ref(var_58, 0), ref(var_58, 1), ref(var_58, 2),
                  ref(var_58, 3), ref(var_58, 4), ref(var_58, 5));
-      sub_46ae64(esi);                                    // 0x44068c..0x44068d: push esi; call sub_46ae64 (fclose); 0x440692: add esp, 0x28
+      fclose(esi);                                    // 0x44068c..0x44068d: push esi; call sub_46ae64 (fclose); 0x440692: add esp, 0x28
       let pc: any;
       if ((this.field_0x16c | 0) < 0x9c4) {                // 0x440695..0x44069f: cmp dword [ebx+0x16c], 0x9c4; jl 0x44088d
         pc = 0x44088d;
@@ -386,7 +386,7 @@ export class CCListCommunication {
           pc = 0x44088d;
         } else {
           // 0x4406ea..0x4406f7: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-          esi = sub_46a378(0x11c);
+          esi = crtOperatorNew(0x11c);
           zeroInit(esi, 'CBuffer256');                    // decision X2: new memory is zero-filled
           if (esi !== 0) {                                // 0x4406f9..0x4406fb: test esi, esi; je 0x440706
             esi = esi.initBuffer256();                        // 0x4406fd..0x440704: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -418,7 +418,7 @@ export class CCListCommunication {
             // 0x440767..0x440775: eax = [ebp-0x64]; ecx = 4; cdq; idiv ecx; cmp edx, 2; jne 0x440b59
             if (((var_64 % 4) | 0) !== 2) { pc = 0x440b59; break; }
             // 0x44077b..0x440788: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x44078a..0x44078c: test esi, esi; je 0x440797
               esi = esi.initBuffer256();                      // 0x44078e..0x440795: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -438,7 +438,7 @@ export class CCListCommunication {
             var_68 = eax;
             if (eax === 0) { pc = 0x440b91; break; }      // 0x4407dc/0x4407e1: test eax, eax; je 0x440b91
             // 0x4407e7..0x4407f4: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x4407f6..0x4407f8: test esi, esi; je 0x440803
               esi = esi.initBuffer256();                      // 0x4407fa..0x440801: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -454,7 +454,7 @@ export class CCListCommunication {
             pc = 0x440b91; break;                         // 0x440839: jmp 0x440b91
           case 0x44083e:
             // 0x44083e..0x44084b: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x44084d..0x44084f: test esi, esi; je 0x44085a
               esi = esi.initBuffer256();                      // 0x440851..0x440858: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -483,7 +483,7 @@ export class CCListCommunication {
             // 0x4408bc..0x4408c8: push 0x10; ecx = [ebp-0x68] + 8; push ecx; push [ebp-0x10] (&ebx+0x170); call sub_469380 (memcpy)
             // Same split as at 0x44063d: item +0x8..+0xf field-wise, item +0x10..+0x17 (no layout field, 0 under X2) → sin_zero.
             // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-            sub_469380(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
+            memmove(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
             this.field_0x170.field_0x8.fill(0);            // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
             var_64 = 0;                                  // 0x4408cd: mov dword [ebp-0x64], 0x0
             // 0x4408d4..0x4408ef: [ebp-0x1c] = &ebx+0x16c; [ebp-0x18] = &ebx+0x170; [ebp-0x20] = [ebp-0x14] = &ebx+0x12c
@@ -493,7 +493,7 @@ export class CCListCommunication {
           case 0x4408f5:
             var_60 = 0;                                   // 0x4408f5: mov dword [ebp-0x60], 0x0
             // 0x4408fc..0x440909: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x44090b..0x44090d: test esi, esi; je 0x440918
               esi = esi.initBuffer256();                      // 0x44090f..0x440916: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -539,7 +539,7 @@ export class CCListCommunication {
             esi = 1;                                      // 0x4409ee: mov esi, 1
             edi = esi;                                    // 0x4409f3: mov edi, esi
             // 0x4409f5..0x440a01: push 0x78b9aa25; lea ecx, [ebp-0x58]; push ecx; push [ebp-0x38]; call sub_440462
-            eax = sub_440462(var_38.get(), var_58, 0x78b9aa25);
+            eax = modularExponentiate(var_38.get(), var_58, 0x78b9aa25);
             var_34 = eax;                                 // 0x440a06: mov [ebp-0x34], eax; 0x440a09: add esp, 0xc
             pc = 0x440a9f; break;                         // 0x440a0c: jmp 0x440a9f
           case 0x440a11:
@@ -588,7 +588,7 @@ export class CCListCommunication {
             // 0x440ac2..0x440ad0: eax = [ebp-0x60]; ecx = 0xa; cdq; idiv ecx; cmp edx, 5; jne 0x440c27
             if (((var_60 % 10) | 0) !== 5) { pc = 0x440c27; break; }
             // 0x440ad6..0x440ae5: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov [ebp-0x30], eax
-            eax = sub_46a378(0x11c);
+            eax = crtOperatorNew(0x11c);
             zeroInit(eax, 'CBuffer256');                  // decision X2: new memory is zero-filled
             var_30 = eax;
             if (eax !== 0) {                              // 0x440ae3/0x440ae8: test eax, eax; je 0x440af4
@@ -782,7 +782,7 @@ export class CCListCommunication {
               // (h_addr_list[0]); lea eax, [ebx+0x10c]; push eax; call 0x469380 (memmove); add esp, 0xc
               // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
               // sub_469380 struct<->bytes rule (_conventions.md §12b).
-              sub_469380(fieldPtr(this.field_0x108, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
+              memmove(fieldPtr(this.field_0x108, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
             } else {
               // 0x440ddd..0x440de6: lea eax, [ebx+4]; push eax; call 0x472c50 (inet_addr); mov [ebx+0x10c], eax
               this.field_0x108.field_0x4 = Ordinal_WSOCK32_10(this.field_0x4) >>> 0;
@@ -812,7 +812,7 @@ export class CCListCommunication {
               // 0x440e6a..0x440e8c: movsx ecx, word [hostent+0xa]; push ecx; push dword [[hostent+0xc]];
               // lea ecx, [ebx+0x184]; push ecx; call 0x469380 (memmove); add esp, 0xc
               // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see 0x440dd3).
-              sub_469380(fieldPtr(this.field_0x180, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
+              memmove(fieldPtr(this.field_0x180, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
             } else {
               // 0x440e91..0x440e97: push edi; call 0x472c50 (inet_addr); mov [ebx+0x184], eax
               this.field_0x180.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
@@ -820,7 +820,7 @@ export class CCListCommunication {
             // 0x440e9d..0x440ea7: push 0x31dc; call 0x472c6e (htons); mov word [ebx+0x182], ax
             this.field_0x180.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
             // 0x440eae..0x440eb8: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x1c);
+            esi = crtOperatorNew(0x1c);
             zeroInit(esi, 'CRefItem_48d6b0');             // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x440eba..0x440ebc: test esi, esi; je 0x440ec7
               esi = esi.initRefItem48d6b0();                      // 0x440ebe..0x440ec5: mov ecx, esi; call sub_43e580 (ctor); mov esi, eax
@@ -842,7 +842,7 @@ export class CCListCommunication {
           }
           case 0x440eec:
             // 0x440eec..0x440ef3: push [ebx]; call sub_433af0; add esp, 4
-            eax = sub_433af0(this.field_0x0);
+            eax = setSocketNonBlocking(this.field_0x0);
             if ((eax | 0) === -1) {                       // 0x440ef6..0x440ef9: cmp eax, -1; je 0x440f8a
               Ordinal_WSOCK32_3(this.field_0x0);           // 0x440f8a..0x440f8c: push [ebx]; call 0x472c80 (closesocket)
               Ordinal_WSOCK32_116();                      // 0x440f91: call 0x472c38 (WSACleanup)
@@ -850,7 +850,7 @@ export class CCListCommunication {
               return 5;                                   // 0x440f9c: mov eax, 0x5; 0x440fa7: ret
             }
             // 0x440eff..0x440f0c: push ebx; push 0; push 0x4403e0 (thread proc VA); call sub_46cc10; add esp, 0xc
-            eax = sub_46cc10(0x4403e0, 0, this);
+            eax = crtBeginThread(0x4403e0, 0, this);
             this.field_0x160 = eax;                        // 0x440f0f: mov [ebx+0x160], eax
             if ((eax | 0) === -1) { pc = 0x440fa8; break; } // 0x440f15..0x440f18: cmp eax, -1; je 0x440fa8
             return 0;                                     // 0x440f1e: xor eax, eax; 0x440f26: ret
@@ -936,7 +936,7 @@ export class CCListCommunication {
       let edi: any;
       let r: any;
       // 0x44130d..0x441312: call sub_408b87 (GetTickCount); push eax
-      const tick = sub_408b87();
+      const tick = readTickCount();
       // 0x441313..0x441325: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_442190; mov ecx, eax
       let cnt: any = G.data_477994.getConfig().getServerAddressCount();
       // 0x441327..0x44132b: pop eax; cdq; idiv ecx; mov [ebp-0x44], edx (signed remainder)
@@ -952,7 +952,7 @@ export class CCListCommunication {
             if (i16(this.field_0x150.getCount()) < 1) { pc = 0x441679; break; }
             this.runLicenceHandshake();                              // 0x441356..0x441358: mov ecx, ebx; call sub_4405f8
             // 0x44135d..0x44136a: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             eax = esi;
             if (esi !== 0) {                              // 0x44136c..0x44136e: test esi, esi; je 0x441379
@@ -999,7 +999,7 @@ export class CCListCommunication {
           case 0x441467:
             // 0x441467..0x441475: mov ecx, [ebp-0x6c]; call sub_41f040; push eax; push 0x48d67e ("Send Failed");
             //                     call sub_437280 (the add esp, 8 follows at 0x441497)
-            sub_437280(0x48d67e, var_6c.get().getMessageType());
+            appendErrorLog(0x48d67e, var_6c.get().getMessageType());
             this.field_0x11c.removeCurrent();                  // 0x44147a..0x44147c: mov ecx, esi; call sub_41f670
             if (var_6c.get() !== 0) {                     // 0x441481..0x441485: cmp dword [ebp-0x6c], 0x0; je 0x441490
               var_6c.get().vt0(1);  // 0x441487..0x44148e: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
@@ -1019,7 +1019,7 @@ export class CCListCommunication {
             pc = 0x4414ba; break;
           case 0x4414ba: {
             Sleep(0x64);                                  // 0x4414ba..0x4414bc: push 0x64; call [0x401f14] (Sleep)
-            const t = sub_408b87();                       // 0x4414c2: call sub_408b87 (GetTickCount)
+            const t = readTickCount();                       // 0x4414c2: call sub_408b87 (GetTickCount)
             // 0x4414c7..0x4414d2: mov ecx, [ebp-0x48]; add ecx, 0x1d4c0; cmp eax, ecx; jle 0x441552 (signed)
             if ((t | 0) <= ((var_48 + 0x1d4c0) | 0)) { pc = 0x441552; break; }
             // 0x4414d4..0x4414de: push 4; mov ecx, [ebp-0x18]; call sub_41f3c2 (op 4); mov esi, eax
@@ -1028,9 +1028,9 @@ export class CCListCommunication {
             pc = 0x4414e8; break;
           }
           case 0x4414e8:
-            var_48 = sub_408b87() | 0;                    // 0x4414e8..0x4414ed: call sub_408b87; mov [ebp-0x48], eax
+            var_48 = readTickCount() | 0;                    // 0x4414e8..0x4414ed: call sub_408b87; mov [ebp-0x48], eax
             // 0x4414f0..0x4414fd: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x4414ff..0x441501: test esi, esi; je 0x44150c
               esi = esi.initBuffer256();                      // 0x441503..0x44150a: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -1109,7 +1109,7 @@ export class CCListCommunication {
             eax = this.lockQueues();
             if (eax === 0) { pc = 0x441564; break; }
             // 0x441688..0x441695: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x441697..0x441699: test esi, esi; je 0x4416a4
               esi = esi.initBuffer256();                      // 0x44169b..0x4416a2: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -1158,7 +1158,7 @@ export class CCListCommunication {
             // 0x44178d..0x441794: mov eax, [ebp-0x10]; cmp word [eax], -0x1; jle 0x4417ee (signed 16-bit)
             if (i16(this.field_0x190) <= -1) { pc = 0x4417ee; break; }
             // 0x441796..0x4417a3: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = sub_46a378(0x11c);
+            esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x4417a5..0x4417a7: test esi, esi; je 0x4417b2
               esi = esi.initBuffer256();                      // 0x4417a9..0x4417b0: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -1197,7 +1197,7 @@ export class CCListCommunication {
             // 0x441840..0x441857: push edi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0; push eax;
             //                     push [ebp-0x40] (&+0x4); call sub_469210 (strcpy); add esp, 8
             // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
-            sub_469210(this.field_0x4, G.data_477994.getConfig().getServerAddress(edi));
+            strcpy(this.field_0x4, G.data_477994.getConfig().getServerAddress(edi));
             // 0x44185f..0x44186b: mov ecx, [ebp-0x40]; cmp byte [ecx], 0x30; jl 0x44186d; cmp byte [ebx+4], 0x39; jle 0x441890
             if (this.field_0x4[0] < 0x30 || this.field_0x4[0] > 0x39) {
               // 0x44186d..0x441873: push ecx (&+0x4); call 0x472c68 (gethostbyname); mov edi, eax
@@ -1206,7 +1206,7 @@ export class CCListCommunication {
                 // 0x441879..0x44188b: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc];
                 //                     push dword [ecx] (h_addr_list[0]); push [ebp-0x3c] (&+0x10c); call 0x469380; add esp, 0xc
                 // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see sub_440c90 @0x440dd3).
-                sub_469380(fieldPtr(this.field_0x108, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+                memmove(fieldPtr(this.field_0x108, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
               }
             } else {
               // 0x441890..0x44189b: push [ebp-0x40]; call 0x472c50 (inet_addr); mov ecx, [ebp-0x3c]; mov [ecx], eax
@@ -1215,7 +1215,7 @@ export class CCListCommunication {
             pc = 0x44189d; break;
           case 0x44189d:
             // 0x44189d..0x4418aa: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = sub_46a378(0x11c);
+            edi = crtOperatorNew(0x11c);
             zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (edi !== 0) {                              // 0x4418ac..0x4418ae: test edi, edi; je 0x4418b9
               edi = edi.initBuffer256();                      // 0x4418b0..0x4418b7: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
@@ -1232,7 +1232,7 @@ export class CCListCommunication {
             // 0x4418e7..0x4418ee: cmp dword [ebp-0x60], 0x5dc; jae 0x4415bc (unsigned)
             if (!ult(var_60, 0x5dc)) { pc = 0x4415bc; break; }
             // 0x4418f4..0x441901: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = sub_46a378(0x11c);
+            edi = crtOperatorNew(0x11c);
             zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (edi !== 0) {                              // 0x441903..0x441905: test edi, edi; je 0x441910
               edi = edi.initBuffer256();                      // 0x441907..0x44190e: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
@@ -1273,7 +1273,7 @@ export class CCListCommunication {
             pc = 0x4415bc; break;                         // 0x4419bc: jmp 0x4415bc
           case 0x4419c1:
             // 0x4419c1..0x4419ce: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = sub_46a378(0x11c);
+            edi = crtOperatorNew(0x11c);
             zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
             if (edi !== 0) {                              // 0x4419d0..0x4419d2: test edi, edi; je 0x4419dd
               edi = edi.initBuffer256();                      // 0x4419d4..0x4419db: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
@@ -1356,7 +1356,7 @@ export class CCListCommunication {
         switch (pc) {
           case 0x441b20: {
             // 0x441b20..0x441b26: lea ecx, [ebp-0x18]; push ecx; mov ecx, ebx; call sub_41f0b0 (copy msg +0x10c → local)
-            sub_41f0b0(message, var_18);
+            copyPacketPeerAddress(message, var_18);
             // 0x441b2b..0x441b2e: push dword [ebp-0x16]; call sub_472c98 (ntohs). The dword push covers sin_port and the
             // low half of sin_addr; ntohs reads only the low 16 bits (sin_port) (decision X1).
             eax = Ordinal_WSOCK32_15(var_18.field_0x2);
@@ -1383,7 +1383,7 @@ export class CCListCommunication {
           }
           case 0x441b7a: {
             // 0x441b7a..0x441b80: lea ecx, [ebp-0x18]; push ecx; mov ecx, ebx; call sub_41f0b0
-            sub_41f0b0(message, var_18);
+            copyPacketPeerAddress(message, var_18);
             // 0x441b85..0x441b88: push dword [ebp-0x16]; call sub_472c98 (ntohs; low 16 bits = sin_port, decision X1)
             eax = Ordinal_WSOCK32_15(var_18.field_0x2);
             if ((eax & 0xffff) === 0) { pc = 0x441b38; break; } // 0x441b8d..0x441b90: test ax, ax; je 0x441b38
@@ -1468,7 +1468,7 @@ export class CCListCommunication {
           case 0x441c9d: {
             // 0x441c9d..0x441caa: push 0x10; lea ecx, [esi+0x180]; push ecx; lea ecx, [ebp-0x10]; push ecx;
             // call sub_469380 (memmove(local, &this->field_0x180, 0x10))
-            sub_469380(var_10, this.field_0x180, 0x10);
+            memmove(var_10, this.field_0x180, 0x10);
             // 0x441caf..0x441cb9: push 0x31df; call sub_472c6e (htons); mov word [ebp-0xe], ax (sin_port)
             var_10.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
             // 0x441cbd: add esp, 0xc (memmove's three arguments; htons is stdcall)
@@ -1548,7 +1548,7 @@ export class CCListCommunication {
       }
       if (pc === 0x441db5) {
         // 0x441db5..0x441dbb: lea ecx, [ebp-0x10]; push ecx; mov ecx, ebx; call sub_41f0b0 (copy msg +0x10c → local)
-        sub_41f0b0(message, var_10);
+        copyPacketPeerAddress(message, var_10);
         // 0x441dc0..0x441dc6: push 0x10; lea ecx, [ebp-0x10]; push ecx; push 0 (tolen, to, flags of sendto)
         const len = message.getPayloadLength();                      // 0x441dc8..0x441dca: mov ecx, ebx; call sub_4421d0; 0x441dcf: push eax
         // 0x441dd0: call sub_4421f0 (ecx still = ebx). The length pushed at 0x441dcf is a leftover slot consumed by
@@ -1598,7 +1598,7 @@ export class CCListCommunication {
       eax = eax.isConnected();                              // 0x441e5f..0x441e61: mov ecx, eax; call sub_41ee70
       if (eax !== 0) {                                    // 0x441e66..0x441e68: test eax, eax; je 0x441ea9
         // 0x441e6a..0x441e77: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-        esi = sub_46a378(0x11c);
+        esi = crtOperatorNew(0x11c);
         zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled
         eax = esi;
         if (esi !== 0) {                                  // 0x441e79..0x441e7b: test esi, esi; je 0x441e86
@@ -1619,7 +1619,7 @@ export class CCListCommunication {
       if ((eax | 0) === -1) {                             // 0x441ec4..0x441ec7: cmp eax, -1; jne 0x441edd (WAIT_FAILED)
         eax = GetLastError();                             // 0x441ec9: call [0x401ed8] (GetLastError)
         // 0x441ecf..0x441eda: push eax; push 0x48d68a ("CCListCommunication::Stop wait failed"); call sub_437280; add esp, 8
-        eax = sub_437280(0x48d68a, eax);
+        eax = appendErrorLog(0x48d68a, eax);
       }
       if ((this.field_0x168 | 0) <= -1) {                  // 0x441edd..0x441ee4: cmp dword [edi+0x168], -1; jle 0x441fcd
         return eax;                                       // 0x441fcd..0x441fd3: ret
@@ -1662,7 +1662,7 @@ export class CCListCommunication {
         // 0x441f86
         if (ebx === 0) {                                  // 0x441f86..0x441f88: test ebx, ebx; jne 0x441fb2
           // 0x441f8a..0x441f97: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-          esi = sub_46a378(0x11c);
+          esi = crtOperatorNew(0x11c);
           zeroInit(esi, 'CBuffer256');                    // decision X2: new memory is zero-filled
           eax = esi;
           if (esi !== 0) {                                // 0x441f99..0x441f9b: test esi, esi; je 0x441fa6
@@ -1779,7 +1779,7 @@ export class CCListCommunication {
         return 0;                                         // 0x4410c3: xor eax, eax; 0x4410cb: ret 4
       }
       // 0x4410a1..0x4410ae: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-      let esi: any = sub_46a378(0x11c);
+      let esi: any = crtOperatorNew(0x11c);
       zeroInit(esi, 'CBuffer256');                        // decision X2: new memory is zero-filled
       if (esi !== 0) {                                    // 0x4410b0..0x4410b2: test esi, esi; je 0x4410bd
         esi = esi.initBuffer256();                            // 0x4410b4..0x4410bb: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
@@ -1800,7 +1800,7 @@ export class CCListCommunication {
         if ((outBuffer.get().getMessageType() | 0) === 0x7e) return 1;
         outBuffer.get().readMsg78to7fDword(var_10);                    // 0x441124..0x44112a: lea ecx, [ebp-0x10]; push ecx; mov ecx, [edi]; call sub_43fe40
         // 0x44112f..0x44113c: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-        esi = sub_46a378(0x11c);
+        esi = crtOperatorNew(0x11c);
         zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled
         if (esi !== 0) {                                  // 0x44113e..0x441140: test esi, esi; je 0x44114b
           esi = esi.initBuffer256();                          // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax

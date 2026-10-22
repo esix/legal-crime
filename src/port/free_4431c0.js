@@ -16,14 +16,15 @@
 //    with .set(). char* out-buffers are typed-array views written by index.
 // <imports>
 import { cadd, cbyte, uge } from "../runtime/mem.js";
-import { sub_46a404, sub_46b340, sub_46c9dc } from "./crt.js";
+import { sscanf, atol, atoi } from "./crt.js";
 // </imports>
 
 // Port of sub_4431c0 — PseudoC-result/sub_4431c0.c; ghidra fcn.004431c0.c; disasm 0x4431c0
 // __thiscall (ecx = CPacket, s0 = int16 out-param). For a type-2 message: skip past the second space of the
 // text at field_0x8[1..] and store atoi of the rest into *s0; returns 1, else 0.
-export function sub_4431c0(ecx, s0) {
-  const edi = ecx;                                  // 0x4431c6: mov edi, ecx
+/** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
+export function parsePlayerIdMessage(packet, outPlayerId) {
+  const edi = packet;                                  // 0x4431c6: mov edi, ecx
   let esi = 1;                                      // 0x4431c8: mov esi, 0x1
   let ebx = 0;                                      // 0x4431cd: xor ebx, ebx
   const eax = edi.getControlMessageType();                      // 0x4431cf..0x4431d1: mov ecx, edi; call sub_443fd0
@@ -50,8 +51,8 @@ export function sub_4431c0(ecx, s0) {
   const ptr = cadd(edi.field_0x8, esi);
   if (ptr !== 0) {
     // 0x44320e..0x443216: ecx = edi + esi + 8; push ecx; call sub_46c9dc (atoi); add esp, 0x4 @0x443221
-    const ax = sub_46c9dc(cadd(edi.field_0x8, esi));
-    s0.set((ax << 16) >> 16);                       // 0x44321b..0x44321e: mov ecx, [ebp+0x8]; mov word [ecx], ax
+    const ax = atoi(cadd(edi.field_0x8, esi));
+    outPlayerId.set((ax << 16) >> 16);                       // 0x44321b..0x44321e: mov ecx, [ebp+0x8]; mov word [ecx], ax
     return 1;                                       // 0x443224: mov eax, 0x1; ret 0x4
   }
   return 0;                                         // 0x4431ee: xor eax, eax; ret 0x4
@@ -60,8 +61,9 @@ export function sub_4431c0(ecx, s0) {
 // Port of sub_443230 — PseudoC-result/sub_443230.c; ghidra fcn.00443230.c; disasm 0x443230
 // __thiscall (ecx = CPacket, s0/s1 = int out-params). For a type-8 message:
 // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
-export function sub_443230(ecx, s0, s1) {
-  const var_4 = ecx;                                // 0x443234: mov [ebp-0x4], ecx
+/** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
+export function parseValuePairMessage(packet, outFirstValue, outSecondValue) {
+  const var_4 = packet;                                // 0x443234: mov [ebp-0x4], ecx
   const eax = var_4.getControlMessageType();                    // 0x443237..0x44323a: mov ecx, [ebp-0x4]; call sub_443fd0
   if (eax !== 8) {                                  // 0x44323f..0x443242: cmp eax, 0x8; je 0x44324c
     return 0;                                       // 0x443244: xor eax, eax; ret 0x8
@@ -69,7 +71,7 @@ export function sub_443230(ecx, s0, s1) {
   // 0x44324c..0x44325e: push [ebp+0xc]; push [ebp+0x8]; push 0x48d7e3 ("%*d %*ld %d %d\n", PseudoC line 13);
   // eax = [ebp-0x4] + 0x9; push eax; call sub_46a404 (sscanf); add esp, 0x10 @0x443263 (4 slots pushed).
   // The sscanf result is discarded.
-  sub_46a404(cadd(var_4.field_0x8, 1), 0x48d7e3, s0, s1);
+  sscanf(cadd(var_4.field_0x8, 1), 0x48d7e3, outFirstValue, outSecondValue);
   return 1;                                         // 0x443266: mov eax, 0x1; ret 0x8
 }
 
@@ -79,8 +81,9 @@ export function sub_443230(ecx, s0, s1) {
 // <s3> <len> <s4 bytes> <s5>" (fields after the second space, separated by single spaces; the two strings are
 // length-prefixed and copied byte by byte, then NUL-terminated). Returns 1 on success, 0 on a malformed message.
 // Network.md: sub_444860 calls it with (this+8, this+0xa, this+0xc, this+0x20, this+0x24, this+0x60).
-export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
-  const var_24 = ecx;                               // 0x44327a: mov [ebp-0x24], ecx
+/** Parses a type-4 player-info control packet with its two length-prefixed strings. */
+export function parsePlayerInfoMessage(packet, outPlayerSlot, outShortValue, outPlayerName, outReservedValue, outExtraText, outLongValue) {
+  const var_24 = packet;                               // 0x44327a: mov [ebp-0x24], ecx
   let esi = 1;                                      // 0x44327d: mov esi, 0x1
   let ebx = 0;                                      // 0x443282: xor ebx, ebx
   let eax = var_24.getControlMessageType();                     // 0x443284..0x443287: mov ecx, [ebp-0x24]; call sub_443fd0
@@ -105,8 +108,8 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
 
   // ---- field 1: int16 -> *s0 ----
   const var_14 = esi;                               // 0x4432b8..0x4432c1: ecx = this+esi+8; [ebp-0x14] = ecx
-  eax = sub_46c9dc(cadd(buf, esi));                 // 0x4432c0..0x4432c4: push ecx; call sub_46c9dc (atoi)
-  s0.set((eax << 16) >> 16);                        // 0x4432c9..0x4432cc: mov ecx, [ebp+0x8]; mov word [ecx], ax
+  eax = atoi(cadd(buf, esi));                 // 0x4432c0..0x4432c4: push ecx; call sub_46c9dc (atoi)
+  outPlayerSlot.set((eax << 16) >> 16);                        // 0x4432c9..0x4432cc: mov ecx, [ebp+0x8]; mov word [ecx], ax
   ebx = 0;                                          // 0x4432cf: xor ebx, ebx  (add esp, 0x4 @0x4432d1)
   if (cbyte(buf, var_14) !== ebx) {                 // 0x4432d4..0x4432d9: ecx = [ebp-0x14]; cmp byte [ecx], bl; jne 0x44349e
     let p = esi;                                    // 0x44349e..0x4434a3: eax = esi + [ebp-0x24] + 0x8
@@ -125,8 +128,8 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
 
   // ---- field 2: int16 -> *s1 ----
   const var_10 = esi;                               // 0x4432f6..0x4432ff: ecx = this+esi+8; [ebp-0x10] = ecx
-  eax = sub_46c9dc(cadd(buf, esi));                 // 0x4432fe..0x443302: push ecx; call sub_46c9dc (atoi)
-  s1.set((eax << 16) >> 16);                        // 0x443307..0x44330a: mov ecx, [ebp+0xc]; mov word [ecx], ax
+  eax = atoi(cadd(buf, esi));                 // 0x4432fe..0x443302: push ecx; call sub_46c9dc (atoi)
+  outShortValue.set((eax << 16) >> 16);                        // 0x443307..0x44330a: mov ecx, [ebp+0xc]; mov word [ecx], ax
   ebx = 0;                                          // 0x44330d: xor ebx, ebx  (add esp, 0x4 @0x44330f)
   if (cbyte(buf, var_10) !== ebx) {                 // 0x443312..0x443317: ecx = [ebp-0x10]; cmp byte [ecx], bl; jne 0x4434c1
     let p = esi;                                    // 0x4434c1..0x4434c6: eax = esi + [ebp-0x24] + 0x8
@@ -145,7 +148,7 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
 
   // ---- field 3: length of string 1 ----
   const var_c = esi;                                // 0x443334..0x44333d: ecx = this+esi+8; [ebp-0xc] = ecx
-  let var_20 = sub_46b340(cadd(buf, esi));          // 0x44333c..0x443345: push ecx; call sub_46b340 (atol); [ebp-0x20] = eax
+  let var_20 = atol(cadd(buf, esi));          // 0x44333c..0x443345: push ecx; call sub_46b340 (atol); [ebp-0x20] = eax
   ebx = 0;                                          // 0x443348: xor ebx, ebx  (add esp, 0x4 @0x44334a)
   if (cbyte(buf, var_c) !== ebx) {                  // 0x44334d..0x443352: ecx = [ebp-0xc]; cmp byte [ecx], bl; jne 0x4434e4
     let p = esi;                                    // 0x4434e4..0x4434e9: eax = esi + [ebp-0x24] + 0x8
@@ -172,18 +175,18 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
       const edx = edi - var_1c;                     // 0x443388..0x44338a: edx = edi - [ebp-0x1c]
       // 0x44338d..0x443390: mov eax, [ebp+0x10]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s2 here (length comes from the packet, no capacity check; X8)
-      s2[edx] = cl;
+      outPlayerName[edx] = cl;
       edi = edi + 1;                                // 0x443393: inc edi
       ebx = ebx + 1;                                // 0x443394: inc ebx
     } while (ebx < var_20);                         // 0x443395..0x443398: cmp ebx, [ebp-0x20]; jl 0x443386 (signed)
   }
-  s2[ebx] = 0;                                      // 0x44339a..0x44339d: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0x0
+  outPlayerName[ebx] = 0;                                      // 0x44339a..0x44339d: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0x0
   esi = (esi + (var_20 + 1)) | 0;                   // 0x4433a1..0x4433a5: ecx = [ebp-0x20]; inc ecx; add esi, ecx
 
   // ---- field 4: int32 -> *s3 ----
   const var_8 = esi;                                // 0x4433a7..0x4433b0: ecx = this+esi+8; [ebp-0x8] = ecx
-  eax = sub_46b340(cadd(buf, esi));                 // 0x4433af..0x4433b3: push ecx; call sub_46b340 (atol)
-  s3.set(eax | 0);                                  // 0x4433b8..0x4433bb: mov ecx, [ebp+0x14]; mov dword [ecx], eax
+  eax = atol(cadd(buf, esi));                 // 0x4433af..0x4433b3: push ecx; call sub_46b340 (atol)
+  outReservedValue.set(eax | 0);                                  // 0x4433b8..0x4433bb: mov ecx, [ebp+0x14]; mov dword [ecx], eax
   ebx = 0;                                          // 0x4433bd: xor ebx, ebx  (add esp, 0x4 @0x4433bf)
   if (cbyte(buf, var_8) !== ebx) {                  // 0x4433c2..0x4433c7: ecx = [ebp-0x8]; cmp byte [ecx], bl; jne 0x443507
     let p = esi;                                    // 0x443507..0x44350c: eax = esi + [ebp-0x24] + 0x8
@@ -202,7 +205,7 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
 
   // ---- field 5: length of string 2 ----
   const var_4 = esi;                                // 0x4433e4..0x4433ed: ecx = this+esi+8; [ebp-0x4] = ecx
-  var_20 = sub_46b340(cadd(buf, esi));              // 0x4433ec..0x4433f5: push ecx; call sub_46b340 (atol); [ebp-0x20] = eax
+  var_20 = atol(cadd(buf, esi));              // 0x4433ec..0x4433f5: push ecx; call sub_46b340 (atol); [ebp-0x20] = eax
   ebx = 0;                                          // 0x4433f8: xor ebx, ebx  (add esp, 0x4 @0x4433fa)
   if (cbyte(buf, var_4) !== ebx) {                  // 0x4433fd..0x443402: ecx = [ebp-0x4]; cmp byte [ecx], bl; jne 0x44352a
     let p = esi;                                    // 0x44352a..0x44352f: eax = esi + [ebp-0x24] + 0x8
@@ -229,17 +232,17 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
       const edx = edi - var_18;                     // 0x443430..0x443432: edx = edi - [ebp-0x18]
       // 0x443435..0x443438: mov eax, [ebp+0x18]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s4 here (length comes from the packet, no capacity check; X8)
-      s4[edx] = cl;
+      outExtraText[edx] = cl;
       edi = edi + 1;                                // 0x44343b: inc edi
       ebx = ebx + 1;                                // 0x44343c: inc ebx
     } while (ebx < var_20);                         // 0x44343d..0x443440: cmp ebx, [ebp-0x20]; jl 0x44342e (signed)
   }
-  s4[ebx] = 0;                                      // 0x443442..0x443445: mov ecx, [ebp+0x18]; mov byte [ecx+ebx], 0x0
+  outExtraText[ebx] = 0;                                      // 0x443442..0x443445: mov ecx, [ebp+0x18]; mov byte [ecx+ebx], 0x0
   esi = (esi + (var_20 + 1)) | 0;                   // 0x443449..0x44344d: ecx = [ebp-0x20]; inc ecx; add esi, ecx
 
   // ---- field 6: int32 -> *s5 ----
-  eax = sub_46b340(cadd(buf, esi));                 // 0x44344f..0x443458: ecx = this+esi+8; push ecx; call sub_46b340 (atol)
-  s5.set(eax | 0);                                  // 0x44345d..0x443460: mov ecx, [ebp+0x1c]; mov dword [ecx], eax
+  eax = atol(cadd(buf, esi));                 // 0x44344f..0x443458: ecx = this+esi+8; push ecx; call sub_46b340 (atol)
+  outLongValue.set(eax | 0);                                  // 0x44345d..0x443460: mov ecx, [ebp+0x1c]; mov dword [ecx], eax
   return 1;                                         // 0x443465: mov eax, 0x1; ret 0x18
 }
 
@@ -250,8 +253,9 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
 // The original overwrites its own third argument slot with 0 (`mov [ebp+0x10], ebx` @0x44367b) and later
 // stores the trailing atoi result through that slot (@0x4436ab) — a word store to address 0. The caller's
 // s2 (sub_444aa0 pushes `lea ecx,[ebp-0x2]` @0x444aba) is therefore never written.
-export function sub_443550(ecx, s0, s1, s2) {
-  const var_18 = ecx;                               // 0x443559: mov [ebp-0x18], ecx
+/** Parses a type-7 notice packet (sender, text, value); the value is never stored. */
+export function parseNoticeMessage(packet, outSenderName, outText, unusedValueSlot) {
+  const var_18 = packet;                               // 0x443559: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x44355c: mov esi, 0x1
   let ebx = 0;                                      // 0x443561: xor ebx, ebx
   let eax = var_18.getControlMessageType();                     // 0x443563..0x443566: mov ecx, [ebp-0x18]; call sub_443fd0
@@ -276,7 +280,7 @@ export function sub_443550(ecx, s0, s1, s2) {
 
   // ---- length of string 1 ----
   const var_8 = esi;                                // 0x443597..0x4435a0: ecx = this+esi+8; [ebp-0x8] = ecx
-  let var_14 = sub_46b340(cadd(buf, esi));          // 0x44359f..0x4435a8: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
+  let var_14 = atol(cadd(buf, esi));          // 0x44359f..0x4435a8: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
   ebx = 0;                                          // 0x4435ab: xor ebx, ebx  (add esp, 0x4 @0x4435ad)
   if (cbyte(buf, var_8) !== ebx) {                  // 0x4435b0..0x4435b5: ecx = [ebp-0x8]; cmp byte [ecx], bl; jne 0x4436ea
     let p = esi;                                    // 0x4436ea..0x4436ef: eax = esi + [ebp-0x18] + 0x8
@@ -303,17 +307,17 @@ export function sub_443550(ecx, s0, s1, s2) {
       const edx = edi - var_10;                     // 0x4435eb..0x4435ed: edx = edi - [ebp-0x10]
       // 0x4435f0..0x4435f3: mov eax, [ebp+0x8]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
-      s0[edx] = cl;
+      outSenderName[edx] = cl;
       edi = edi + 1;                                // 0x4435f6: inc edi
       ebx = ebx + 1;                                // 0x4435f7: inc ebx
     } while (ebx < var_14);                         // 0x4435f8..0x4435fb: cmp ebx, [ebp-0x14]; jl 0x4435e9 (signed)
   }
-  s0[ebx] = 0;                                      // 0x4435fd..0x443600: mov ecx, [ebp+0x8]; mov byte [ecx+ebx], 0x0
+  outSenderName[ebx] = 0;                                      // 0x4435fd..0x443600: mov ecx, [ebp+0x8]; mov byte [ecx+ebx], 0x0
   esi = (esi + (var_14 + 1)) | 0;                   // 0x443604..0x443608: ecx = [ebp-0x14]; inc ecx; add esi, ecx
 
   // ---- length of string 2 ----
   const var_4 = esi;                                // 0x44360a..0x443613: ecx = this+esi+8; [ebp-0x4] = ecx
-  var_14 = sub_46b340(cadd(buf, esi));              // 0x443612..0x44361b: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
+  var_14 = atol(cadd(buf, esi));              // 0x443612..0x44361b: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
   ebx = 0;                                          // 0x44361e: xor ebx, ebx  (add esp, 0x4 @0x443620)
   if (cbyte(buf, var_4) !== ebx) {                  // 0x443623..0x443628: ecx = [ebp-0x4]; cmp byte [ecx], bl; jne 0x44370d
     let p = esi;                                    // 0x44370d..0x443712: eax = esi + [ebp-0x18] + 0x8
@@ -340,12 +344,12 @@ export function sub_443550(ecx, s0, s1, s2) {
       const edx = edi - var_c;                      // 0x44365a..0x44365c: edx = edi - [ebp-0xc]
       // 0x44365f..0x443662: mov eax, [ebp+0xc]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
-      s1[edx] = cl;
+      outText[edx] = cl;
       edi = edi + 1;                                // 0x443665: inc edi
       ebx = ebx + 1;                                // 0x443666: inc ebx
     } while (ebx < var_14);                         // 0x443667..0x44366a: cmp ebx, [ebp-0x14]; jl 0x443658 (signed)
   }
-  s1[ebx] = 0;                                      // 0x44366c..0x44366f: mov ecx, [ebp+0xc]; mov byte [ecx+ebx], 0x0
+  outText[ebx] = 0;                                      // 0x44366c..0x44366f: mov ecx, [ebp+0xc]; mov byte [ecx+ebx], 0x0
   esi = (esi + (var_14 + 1)) | 0;                   // 0x443673..0x443677: ecx = [ebp-0x14]; inc ecx; add esi, ecx
 
   // ---- optional trailing int ----
@@ -366,7 +370,7 @@ export function sub_443550(ecx, s0, s1, s2) {
   if (ebx === 1) {                                  // 0x44368b..0x44368e: cmp ebx, 0x1; jne 0x4436b1
     if (cbyte(buf, esi) !== 0) {                    // 0x443690..0x443698: cmp byte [ecx+esi+0x8], 0x0; je 0x4436b1
       // 0x44369a..0x4436a3: eax = this+esi+8; push eax; call sub_46c9dc (atoi)
-      eax = sub_46c9dc(cadd(buf, esi));
+      eax = atoi(cadd(buf, esi));
       // 0x4436a8..0x4436ab: mov ecx, [ebp+0x10]; mov word [ecx], ax — ecx is arg_10 = 0 (PseudoC: `*0 = ...`).
       // UNVERIFIED: the original stores a word to address 0 here (access violation in Win32); a store
       // through NULL cannot be represented, so the port throws.
@@ -379,8 +383,9 @@ export function sub_443550(ecx, s0, s1, s2) {
 // Port of sub_443752 — PseudoC-result/sub_443752.c; ghidra fcn.00443752.c; disasm 0x443752
 // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Parses a type-11 message
 // "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
-export function sub_443752(ecx, s0, s1) {
-  const edi = ecx;                                  // 0x443759: mov edi, ecx
+/** Parses a type-11 ping control packet into player id and send tick. */
+export function parsePingMessage(packet, outPlayerId, outSendTick) {
+  const edi = packet;                                  // 0x443759: mov edi, ecx
   let esi = 1;                                      // 0x44375b: mov esi, 0x1
   let ebx = 0;                                      // 0x443760: xor ebx, ebx
   let eax = edi.getControlMessageType();                        // 0x443762..0x443764: mov ecx, edi; call sub_443fd0
@@ -404,8 +409,8 @@ export function sub_443752(ecx, s0, s1) {
   if (cbyte(buf, esi) === 0) return 0;              // 0x443778..0x44377d: cmp byte [edi+esi+0x8], 0x0; je 0x4437d4
 
   const var_4 = esi;                                // 0x44377f..0x443787: ecx = edi+esi+8; [ebp-0x4] = ecx
-  eax = sub_46c9dc(cadd(buf, esi));                 // 0x443786..0x44378a: push ecx; call sub_46c9dc (atoi)
-  s0.set((eax << 16) >> 16);                        // 0x44378f..0x443792: mov ecx, [ebp+0x8]; mov word [ecx], ax
+  eax = atoi(cadd(buf, esi));                 // 0x443786..0x44378a: push ecx; call sub_46c9dc (atoi)
+  outPlayerId.set((eax << 16) >> 16);                        // 0x44378f..0x443792: mov ecx, [ebp+0x8]; mov word [ecx], ax
   ebx = 0;                                          // 0x443795: xor ebx, ebx  (add esp, 0x4 @0x443797)
   if (cbyte(buf, var_4) !== ebx) {                  // 0x44379a..0x44379f: ecx = [ebp-0x4]; cmp byte [ecx], bl; jne 0x4437f9
     let p = esi;                                    // 0x4437f9..0x4437fd: ecx = esi + edi + 0x8
@@ -422,16 +427,17 @@ export function sub_443752(ecx, s0, s1) {
   if (ebx !== 1) return 0;                          // 0x4437a1..0x4437a8: mov ecx, 0x1; cmp ebx, ecx; jne 0x4437d4
   if (cbyte(buf, esi) === 0) return 0;              // 0x4437aa..0x4437af: cmp byte [edi+esi+0x8], 0x0; je 0x4437d4
 
-  eax = sub_46b340(cadd(buf, esi));                 // 0x4437b1..0x4437b9: edx = edi+esi+8; push edx; call sub_46b340 (atol)
-  s1.set(eax | 0);                                  // 0x4437be..0x4437c1: mov ecx, [ebp+0xc]; mov dword [ecx], eax
+  eax = atol(cadd(buf, esi));                 // 0x4437b1..0x4437b9: edx = edi+esi+8; push edx; call sub_46b340 (atol)
+  outSendTick.set(eax | 0);                                  // 0x4437be..0x4437c1: mov ecx, [ebp+0xc]; mov dword [ecx], eax
   return 1;                                         // 0x4437c6: mov eax, 0x1; ret 0x8
 }
 
 // Port of sub_443814 — PseudoC-result/sub_443814.c; ghidra fcn.00443814.c; disasm 0x443814
 // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Same as sub_443752 for a type-12
 // message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
-export function sub_443814(ecx, s0, s1) {
-  const edi = ecx;                                  // 0x44381b: mov edi, ecx
+/** Parses a type-12 ping reply control packet into player id and echoed tick. */
+export function parsePingReplyMessage(packet, outPlayerId, outEchoedTick) {
+  const edi = packet;                                  // 0x44381b: mov edi, ecx
   let esi = 1;                                      // 0x44381d: mov esi, 0x1
   let ebx = 0;                                      // 0x443822: xor ebx, ebx
   let eax = edi.getControlMessageType();                        // 0x443824..0x443826: mov ecx, edi; call sub_443fd0
@@ -455,8 +461,8 @@ export function sub_443814(ecx, s0, s1) {
   if (cbyte(buf, esi) === 0) return 0;              // 0x44383a..0x44383f: cmp byte [edi+esi+0x8], 0x0; je 0x443896
 
   const var_4 = esi;                                // 0x443841..0x443849: ecx = edi+esi+8; [ebp-0x4] = ecx
-  eax = sub_46c9dc(cadd(buf, esi));                 // 0x443848..0x44384c: push ecx; call sub_46c9dc (atoi)
-  s0.set((eax << 16) >> 16);                        // 0x443851..0x443854: mov ecx, [ebp+0x8]; mov word [ecx], ax
+  eax = atoi(cadd(buf, esi));                 // 0x443848..0x44384c: push ecx; call sub_46c9dc (atoi)
+  outPlayerId.set((eax << 16) >> 16);                        // 0x443851..0x443854: mov ecx, [ebp+0x8]; mov word [ecx], ax
   ebx = 0;                                          // 0x443857: xor ebx, ebx  (add esp, 0x4 @0x443859)
   if (cbyte(buf, var_4) !== ebx) {                  // 0x44385c..0x443861: ecx = [ebp-0x4]; cmp byte [ecx], bl; jne 0x4438bb
     let p = esi;                                    // 0x4438bb..0x4438bf: ecx = esi + edi + 0x8
@@ -473,16 +479,17 @@ export function sub_443814(ecx, s0, s1) {
   if (ebx !== 1) return 0;                          // 0x443863..0x44386a: mov ecx, 0x1; cmp ebx, ecx; jne 0x443896
   if (cbyte(buf, esi) === 0) return 0;              // 0x44386c..0x443871: cmp byte [edi+esi+0x8], 0x0; je 0x443896
 
-  eax = sub_46b340(cadd(buf, esi));                 // 0x443873..0x44387b: edx = edi+esi+8; push edx; call sub_46b340 (atol)
-  s1.set(eax | 0);                                  // 0x443880..0x443883: mov ecx, [ebp+0xc]; mov dword [ecx], eax
+  eax = atol(cadd(buf, esi));                 // 0x443873..0x44387b: edx = edi+esi+8; push edx; call sub_46b340 (atol)
+  outEchoedTick.set(eax | 0);                                  // 0x443880..0x443883: mov ecx, [ebp+0xc]; mov dword [ecx], eax
   return 1;                                         // 0x443888: mov eax, 0x1; ret 0x8
 }
 
 // Port of sub_4438d6 — PseudoC-result/sub_4438d6.c; ghidra fcn.004438d6.c; disasm 0x4438d6
 // __thiscall (ecx = CPacket, s0 = int16 out-param). Same as sub_4431c0 for a type-6 message: skip past the
 // second space and store atoi of the rest into *s0; returns 1, else 0.
-export function sub_4438d6(ecx, s0) {
-  const edi = ecx;                                  // 0x4438dc: mov edi, ecx
+/** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
+export function parseKickPlayerMessage(packet, outPlayerId) {
+  const edi = packet;                                  // 0x4438dc: mov edi, ecx
   let esi = 1;                                      // 0x4438de: mov esi, 0x1
   let ebx = 0;                                      // 0x4438e3: xor ebx, ebx
   const eax = edi.getControlMessageType();                      // 0x4438e5..0x4438e7: mov ecx, edi; call sub_443fd0
@@ -509,8 +516,8 @@ export function sub_4438d6(ecx, s0) {
   const ptr = cadd(edi.field_0x8, esi);
   if (ptr !== 0) {
     // 0x443924..0x44392c: ecx = edi + esi + 8; push ecx; call sub_46c9dc (atoi); add esp, 0x4 @0x443937
-    const ax = sub_46c9dc(cadd(edi.field_0x8, esi));
-    s0.set((ax << 16) >> 16);                       // 0x443931..0x443934: mov ecx, [ebp+0x8]; mov word [ecx], ax
+    const ax = atoi(cadd(edi.field_0x8, esi));
+    outPlayerId.set((ax << 16) >> 16);                       // 0x443931..0x443934: mov ecx, [ebp+0x8]; mov word [ecx], ax
     return 1;                                       // 0x44393a: mov eax, 0x1; ret 0x4
   }
   return 0;                                         // 0x443904: xor eax, eax; ret 0x4
@@ -520,8 +527,9 @@ export function sub_4438d6(ecx, s0) {
 // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers). Parses a type-5 message
 // "<x> <x> <len> <s0 bytes> <len> <s1 bytes>" (both strings copied byte by byte and NUL-terminated).
 // Returns 1 on success, else 0.
-export function sub_443946(ecx, s0, s1) {
-  const var_18 = ecx;                               // 0x44394f: mov [ebp-0x18], ecx
+/** Parses a type-5 chat control packet into sender name and text strings. */
+export function parseChatMessage(packet, outSenderName, outText) {
+  const var_18 = packet;                               // 0x44394f: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x443952: mov esi, 0x1
   let ebx = 0;                                      // 0x443957: xor ebx, ebx
   const eax = var_18.getControlMessageType();                   // 0x443959..0x44395c: mov ecx, [ebp-0x18]; call sub_443fd0
@@ -546,7 +554,7 @@ export function sub_443946(ecx, s0, s1) {
 
   // ---- length of string 1 ----
   const var_8 = esi;                                // 0x44398d..0x443996: ecx = this+esi+8; [ebp-0x8] = ecx
-  let var_14 = sub_46b340(cadd(buf, esi));          // 0x443995..0x44399e: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
+  let var_14 = atol(cadd(buf, esi));          // 0x443995..0x44399e: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
   ebx = 0;                                          // 0x4439a1: xor ebx, ebx  (add esp, 0x4 @0x4439a3)
   if (cbyte(buf, var_8) !== ebx) {                  // 0x4439a6..0x4439ab: ecx = [ebp-0x8]; cmp byte [ecx], bl; jne 0x443a9e
     let p = esi;                                    // 0x443a9e..0x443aa3: eax = esi + [ebp-0x18] + 0x8
@@ -573,17 +581,17 @@ export function sub_443946(ecx, s0, s1) {
       const edx = edi - var_10;                     // 0x4439e1..0x4439e3: edx = edi - [ebp-0x10]
       // 0x4439e6..0x4439e9: mov eax, [ebp+0x8]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
-      s0[edx] = cl;
+      outSenderName[edx] = cl;
       edi = edi + 1;                                // 0x4439ec: inc edi
       ebx = ebx + 1;                                // 0x4439ed: inc ebx
     } while (ebx < var_14);                         // 0x4439ee..0x4439f1: cmp ebx, [ebp-0x14]; jl 0x4439df (signed)
   }
-  s0[ebx] = 0;                                      // 0x4439f3..0x4439f6: mov ecx, [ebp+0x8]; mov byte [ecx+ebx], 0x0
+  outSenderName[ebx] = 0;                                      // 0x4439f3..0x4439f6: mov ecx, [ebp+0x8]; mov byte [ecx+ebx], 0x0
   esi = (esi + (var_14 + 1)) | 0;                   // 0x4439fa..0x4439fe: ecx = [ebp-0x14]; inc ecx; add esi, ecx
 
   // ---- length of string 2 ----
   const var_4 = esi;                                // 0x443a00..0x443a09: ecx = this+esi+8; [ebp-0x4] = ecx
-  var_14 = sub_46b340(cadd(buf, esi));              // 0x443a08..0x443a11: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
+  var_14 = atol(cadd(buf, esi));              // 0x443a08..0x443a11: push ecx; call sub_46b340 (atol); [ebp-0x14] = eax
   ebx = 0;                                          // 0x443a14: xor ebx, ebx  (add esp, 0x4 @0x443a16)
   if (cbyte(buf, var_4) !== ebx) {                  // 0x443a19..0x443a1e: ecx = [ebp-0x4]; cmp byte [ecx], bl; jne 0x443ac1
     let p = esi;                                    // 0x443ac1..0x443ac6: eax = esi + [ebp-0x18] + 0x8
@@ -610,11 +618,11 @@ export function sub_443946(ecx, s0, s1) {
       const edx = edi - var_c;                      // 0x443a4c..0x443a4e: edx = edi - [ebp-0xc]
       // 0x443a51..0x443a54: mov eax, [ebp+0xc]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
-      s1[edx] = cl;
+      outText[edx] = cl;
       edi = edi + 1;                                // 0x443a57: inc edi
       ebx = ebx + 1;                                // 0x443a58: inc ebx
     } while (ebx < var_14);                         // 0x443a59..0x443a5c: cmp ebx, [ebp-0x14]; jl 0x443a4a (signed)
   }
-  s1[ebx] = 0;                                      // 0x443a5e..0x443a61: mov eax, [ebp+0xc]; mov byte [eax+ebx], 0x0
+  outText[ebx] = 0;                                      // 0x443a5e..0x443a61: mov eax, [ebp+0xc]; mov byte [eax+ebx], 0x0
   return 1;                                         // 0x443a65: mov eax, 0x1; ret 0x8
 }

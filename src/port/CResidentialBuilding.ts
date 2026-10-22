@@ -17,11 +17,11 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, sub_43ad83, sub_43b187 } from "./classes.ts";
-import { sub_469380, sub_46956c } from "./crt.js";
-import { sub_402ca0 } from "./free_402000.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_437760 } from "./free_433b20.js";
+import { CStaticObject, setClass, randomCoinFlip, randomBelow } from "./classes.ts";
+import { memmove, sprintf } from "./crt.js";
+import { getWeekLengthMinutes } from "./free_402000.js";
+import { addGameTime } from "./free_402d20.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x475790
@@ -42,7 +42,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x402459..0x402465: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402ce0 (ret 4); push dword [eax]
       const s0 = var_10.roundDownToWeek(var_c).field_0x0;
       // 0x402467..0x40246c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = sub_402d20(s0, s1);
+      const eax_3 = addGameTime(s0, s1);
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = var_4.setValue(eax_3).field_0x0;
       // 0x40247a..0x402480: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc); its eax is returned
@@ -66,7 +66,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4024bc..0x4024c8: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402d30 (ret 4); push dword [eax]
       const s0 = var_10.roundUpToNextWeek(var_c).field_0x0;
       // 0x4024ca..0x4024cf: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = sub_402d20(s0, s1);
+      const eax_3 = addGameTime(s0, s1);
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = var_4.setValue(eax_3).field_0x0;
       // 0x4024dd..0x4024e3: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
@@ -114,7 +114,7 @@ export class CResidentialBuilding extends CStaticObject {
             var_4 = ebx.getFirstLinkedObject();
             // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
             // 0x402585..0x402593: cmp eax, edi; jne 0x4025a2; ecx = [esi+8]; call sub_43ad83 (reads no ecx); test eax, eax; je
-            if ((var_4 | 0) < (edi | 0) || ((var_4 | 0) === (edi | 0) && sub_43ad83())) {
+            if ((var_4 | 0) < (edi | 0) || ((var_4 | 0) === (edi | 0) && randomCoinFlip())) {
               edi = var_4;                          // 0x402595: mov edi, [ebp-4]
               var_8 = ebx;                          // 0x402598: mov [ebp-8], ebx
               var_10 = 1;                           // 0x40259b: mov dword [ebp-0x10], 1
@@ -177,7 +177,7 @@ export class CResidentialBuilding extends CStaticObject {
       const eax = this.getResidentSpending(0, 0);
       // 0x402654..0x402663: push eax; push dword [ebx+0x44]; push 0x47576a; push 0x4a0bbc; call sub_46956c (sprintf)
       // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
-      sub_46956c(G.data_4a0bbc, 0x47576a, this.field_0x44, eax);
+      sprintf(G.data_4a0bbc, 0x47576a, this.field_0x44, eax);
       return G.data_4a0bbc;                       // 0x40266b: mov eax, 0x4a0bbc
     }
 
@@ -188,7 +188,7 @@ export class CResidentialBuilding extends CStaticObject {
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = ebx.
       let ebx: any = 0;
       do {
-        sub_437760(ebx);
+        clearGameHudButton(ebx);
         ebx = (ebx + 1) | 0;
       } while (ult(ebx, 6));
       // 0x40269c..0x4026ad: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; call [vt+0x68].
@@ -215,7 +215,7 @@ export class CResidentialBuilding extends CStaticObject {
       const ebx = super.saveToBuffer(buffer);               // 0x4026e3: mov ebx, eax
       // 0x4026e5..0x4026f5: push 4; push (this+0x44); push (buf + movsx(bx)); call sub_469380 (memmove); add esp, 0xc
       // buf + n is a subarray view and this+0x44 a FieldPtr (§12b).
-      sub_469380(buffer.subarray(i16(ebx)), fieldPtr(this, 0x44), 4);
+      memmove(buffer.subarray(i16(ebx)), fieldPtr(this, 0x44), 4);
       return (ebx + 4) | 0;                       // 0x4026fd: lea eax, [ebx+4]
     }
 
@@ -227,7 +227,7 @@ export class CResidentialBuilding extends CStaticObject {
       const ebx = super.loadFromBuffer(buffer);               // 0x40271a: mov ebx, eax
       // 0x40271c..0x40272c: push 4; push (buf + movsx(bx)); push (this+0x44); call sub_469380 (memmove); add esp, 0xc
       // this+0x44 is a FieldPtr and buf + n a subarray view (§12b).
-      sub_469380(fieldPtr(this, 0x44), buffer.subarray(i16(ebx)), 4);
+      memmove(fieldPtr(this, 0x44), buffer.subarray(i16(ebx)), 4);
       return (ebx + 4) | 0;                       // 0x402734: lea eax, [ebx+4]
     }
 
@@ -287,9 +287,9 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
       this.field_0x8.copyGameTimeTo(var_4);
       // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)
-      const eax_1 = sub_402ca0();
+      const eax_1 = getWeekLengthMinutes();
       // 0x402413..0x40241a: push eax; ecx = [this+8]; call sub_43b187 (sub_43b187 reads no ecx, 1 stack arg, ret 4)
-      const eax_2 = sub_43b187(eax_1);
+      const eax_2 = randomBelow(eax_1);
       // 0x40241f: cwde
       // 0x402420..0x402424: push eax; ecx = [ebp+8]; call sub_402cb0 (CPtr set, returns this = out)
       return outDelay.setValue(i16(eax_2));

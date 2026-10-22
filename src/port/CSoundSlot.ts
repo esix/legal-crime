@@ -25,9 +25,9 @@ import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, rd16u, ref, wr16 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, mmioAscend, mmioClose, mmioDescend, mmioOpenA, mmioRead } from "../runtime/win32.js";
-import { sub_469380, sub_46956c, sub_46af0c, sub_46b37c, sub_46b7c4 } from "./crt.js";
-import { sub_4399b0 } from "./free_433b20.js";
-import { sub_4399f3 } from "./free_4399f3.js";
+import { memmove, sprintf, crtOperatorDelete, memset, crtVecDtor } from "./crt.js";
+import { waveStartDataRead } from "./free_433b20.js";
+import { waveReadFile } from "./free_4399f3.js";
 // </imports>
 
 // CSoundSlot has no vtable; its member functions are methods of this class. zeroInit(obj, 'CSoundSlot') gives an object its prototype.
@@ -93,7 +93,7 @@ export class CSoundSlot {
         }
         // 0x408617..0x408625: push [ebp+8]; push 0x4768f8 ("Sound\\%s"); push ebx; call sub_46956c; add esp,0xc.
         // ebx = this = &this->field_0x0 (char[0x100] at offset 0, used as char*): the member array is passed (§12b).
-        sub_46956c(this.field_0x0, 0x4768f8, fileName);
+        sprintf(this.field_0x0, 0x4768f8, fileName);
         const var_2c = localRef(0);              // [ebp-0x2c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const var_20 = localRef(0);              // [ebp-0x20] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
         const var_24 = localRef(0);              // [ebp-0x24] data size (out, s1 of sub_439fa0)
@@ -105,7 +105,7 @@ export class CSoundSlot {
         }
         const var_28 = localRef(var_24.get());   // 0x408654..0x408657: mov eax,[ebp-0x24]; mov [ebp-0x28], eax
         const desc = zeroInit({}, 'DSBUFFERDESC'); // [ebp-0x1c] stack DSBUFFERDESC (0x14 bytes)
-        sub_46b37c(desc, 0, 0x14);               // 0x40865a..0x408662: memset(&desc, 0, 0x14)
+        memset(desc, 0, 0x14);               // 0x40865a..0x408662: memset(&desc, 0, 0x14)
         desc.field_0x0 = 0x14;                   // 0x408667: mov dword [ebp-0x1c], 0x14 (dwSize)
         desc.field_0x4 = 0xe2;                   // 0x40866e: mov dword [ebp-0x18], 0xe2 (dwFlags)
         desc.field_0x8 = var_28.get() >>> 0;     // 0x408675..0x408678: mov eax,[ebp-0x28]; mov [ebp-0x14], eax (dwBufferBytes)
@@ -131,7 +131,7 @@ export class CSoundSlot {
             GlobalFree(var_2c.get());            // 0x408745..0x408748: push [ebp-0x2c]; call GlobalFree
             return 4;                            // 0x40874e: mov eax, 4; ret 8
         }
-        sub_469380(var_8.get(), var_2c.get(), var_28.get()); // 0x4086c8..0x4086d1: memcpy([ebp-0x8], [ebp-0x2c], [ebp-0x28])
+        memmove(var_8.get(), var_2c.get(), var_28.get()); // 0x4086c8..0x4086d1: memcpy([ebp-0x8], [ebp-0x2c], [ebp-0x28])
         GlobalFree(var_2c.get());                // 0x4086d6..0x4086d9: push [ebp-0x2c]; call GlobalFree
         // 0x4086df: add esp, 0xc
         buf = var_4.get();                       // 0x4086ec..0x4086ef: mov eax,[ebp-0x4]; mov eax,[eax]
@@ -252,7 +252,7 @@ export class CSoundSlot {
     destroySoundSlot(deleteFlags: any): any {
         this.releaseSound();                     // 0x41ee4a..0x41ee4c: mov ecx,ebx; call sub_408570
         if ((deleteFlags & 0x1) !== 0) {              // 0x41ee51..0x41ee55: test byte [ebp+8], 1; je 0x41ee60
-            sub_46af0c(this);                 // 0x41ee57..0x41ee5d: push ebx; call sub_46af0c (operator delete); add esp,4
+            crtOperatorDelete(this);                 // 0x41ee57..0x41ee5d: push ebx; call sub_46af0c (operator delete); add esp,4
         }
         return this;                              // 0x41ee60: mov eax, ebx
     }
@@ -323,7 +323,7 @@ export class CSoundSlot {
                                     edi = 0xe000;           // 0x43997c: mov edi, 0xe000; jmp 0x43985a
                                 } else {
                                     // 0x43991c..0x439923: push 0x10; lea ecx, [ebp-0x14]; push ecx; push eax; call 0x469380 (memmove)
-                                    sub_469380(eax, var_14, 0x10);
+                                    memmove(eax, var_14, 0x10);
                                     // 0x439928..0x43992e: mov cx, word [ebp-0x4]; mov edx, [esi]; mov word [edx+0x10], cx (cbSize)
                                     wr16(outWaveFormat.get(), 0x10, rd16u(var_4, 0));
                                     // 0x439932: add esp, 0xc
@@ -390,7 +390,7 @@ export class CSoundSlot {
             var_8 = eax;                                    // 0x439fd0: mov [ebp-0x8], eax
             if (eax !== 0) break err;                       // 0x439fce test eax, eax; 0x439fd3: je 0x43a016 (else 0x439fd5)
             // 0x43a016..0x43a01f: lea ecx, [ebp-0x30]; push ecx; lea ecx, [ebp-0x1c]; push ecx; push ebx; call 0x4399b0
-            eax = sub_4399b0(var_34, var_1c, var_30);       // 0x43a024: add esp, 0xc
+            eax = waveStartDataRead(var_34, var_1c, var_30);       // 0x43a024: add esp, 0xc
             var_8 = eax;                                    // 0x43a029: mov [ebp-0x8], eax
             if (eax !== 0) break err;                       // 0x43a02c: jne 0x439fd5
             // 0x43a02e..0x43a033: push dword [ebp-0x18] (ckIn.cksize); push 0 (GMEM_FIXED); call [0x401eec] (GlobalAlloc)
@@ -402,7 +402,7 @@ export class CSoundSlot {
             }
             // 0x43a03f..0x43a04e: lea ecx, [ebp-0x4]; push ecx; lea ecx, [ebp-0x1c]; push ecx; push eax;
             // push dword [ebp-0x18]; push dword [ebp-0x34]; call 0x4399f3 (WaveReadFile)
-            eax = sub_4399f3(var_34.get(), var_1c.field_0x4, eax, var_1c, var_4);   // 0x43a053: add esp, 0x14
+            eax = waveReadFile(var_34.get(), var_1c.field_0x4, eax, var_1c, var_4);   // 0x43a053: add esp, 0x14
             var_8 = eax;                                    // 0x43a058: mov [ebp-0x8], eax
             if (eax !== 0) break err;                       // 0x43a05b: jne 0x439fd5
             outDataSize.set(var_4.get());                            // 0x43a061..0x43a067: mov eax, [ebp-0x4]; mov ecx, [ebp+0xc]; mov [ecx], eax
@@ -477,7 +477,7 @@ export class CSoundSlot {
             return 4;                            // 0x40894b: mov eax, 4; ret 4
         }
 
-        sub_469380(var_c.get(), var_1c.get(), var_14.get()); // 0x4088c5..0x4088ce: memcpy([ebp-0xc], [ebp-0x1c], [ebp-0x14])
+        memmove(var_c.get(), var_1c.get(), var_14.get()); // 0x4088c5..0x4088ce: memcpy([ebp-0xc], [ebp-0x1c], [ebp-0x14])
         GlobalFree(var_1c.get());                // 0x4088d3..0x4088d6: push [ebp-0x1c]; call GlobalFree
         // 0x4088dc: add esp, 0xc
         buf = var_4.get();                       // 0x4088e9..0x4088ec: mov eax,[ebp-0x4]; mov eax,[eax]
@@ -495,10 +495,11 @@ export class CSoundSlot {
 // Port of sub_41ee10 — PseudoC-result/sub_41ee10.c; ghidra fcn.0041ee10.c; disasm 0x41ee10
 // CSoundSlot[0xcd] array destructor (called from sub_4194f5 @0x41988e with ecx = &CApp+0xe8).
 // ecx = the slot array (JS Array of 0xcd CSoundSlot, §7b), plain `ret`.
-export function sub_41ee10(ecx: any) {
-    const var_4 = ecx;                       // 0x41ee14: mov [ebp-0x4], ecx
+/** Destroys the application's 0xcd sound slots. */
+export function destroySoundSlotArray(slots: any) {
+    const var_4 = slots;                       // 0x41ee14: mov [ebp-0x4], ecx
     // 0x41ee17..0x41ee29: push 0x41ee40 (dtor); push 0xcd (count); push 0x108 (size); push [ebp-0x4]; call sub_46b7c4
-    sub_46b7c4(var_4, 0x108, 0xcd, 0x41ee40);
+    crtVecDtor(var_4, 0x108, 0xcd, 0x41ee40);
     // 0x41ee2e: add esp, 0x10
     return; // eax not set: original returns caller's stale eax
 }

@@ -9,7 +9,7 @@
 import { ro_i32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
-import { sub_437760 } from "./free_433b20.js";
+import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x475a90
@@ -36,7 +36,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
       // 0x4027a1..0x4027af: xor ebx, ebx; loop push ebx; ecx = esi; call sub_437760; inc ebx; cmp ebx, 6; jb
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its stack arg = i.
       for (let ebx: any = 0; ult(ebx, 6); ebx = (ebx + 1) | 0) {
-        sub_437760(ebx);
+        clearGameHudButton(ebx);
       }
       // 0x4027b1..0x4027c2: push -1; push 0x1e8; push 0x113; ecx = this; call [vt+0x68].
       // vt+0x68 for CResidentialBuilding2 is sub_4025f0, which pops nothing (plain `ret` at 0x402623,

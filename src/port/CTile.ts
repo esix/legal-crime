@@ -5,8 +5,8 @@
 // from operator new, held as Int32Array (§7b).
 // <imports>
 import { irem32 } from "../runtime/mem.js";
-import { sub_469274, sub_46af0c, sub_46c9dc } from "./crt.js";
-import { sub_437390 } from "./free_433b20.js";
+import { strlen, crtOperatorDelete, atoi } from "./crt.js";
+import { readNextToken } from "./free_433b20.js";
 // </imports>
 
 // CTile has no vtable; its member functions are methods of this class. zeroInit(obj, 'CTile') gives an object its prototype.
@@ -34,11 +34,11 @@ export class CTile {
     destroyTile(): any {
       let eax: any = this.field_0x10;         // 0x4372e6: mov eax, [ebx+0x10]
       if (eax !== 0) {                  // 0x4372e9: test eax, eax; je 0x4372f6
-        eax = sub_46af0c(eax);          // 0x4372ed..0x4372ee: push eax; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(eax);          // 0x4372ed..0x4372ee: push eax; call 0x46af0c (operator delete)
       }
       eax = this.field_0x14;             // 0x4372f6: mov eax, [ebx+0x14]
       if (eax !== 0) {                  // 0x4372f9: test eax, eax; je 0x437306
-        eax = sub_46af0c(eax);          // 0x4372fd..0x4372fe: push eax; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(eax);          // 0x4372fd..0x4372fe: push eax; call 0x46af0c (operator delete)
       }
       // eax is not deliberately set: it is 0 (field_0x14 was NULL) or whatever operator delete left.
       return eax;                       // 0x437308: ret
@@ -101,30 +101,30 @@ export class CTile {
     /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
     parseTileLine(line: any): any {
       const var_108 = new Int8Array(0x100); // char [ebp-0x108..ebp-0x9] token buffer (stack, uninitialised)
-      let eax: any = sub_469274(line);       // 0x437462..0x437465: push [ebp+8]; call 0x469274 (strlen)
+      let eax: any = strlen(line);       // 0x437462..0x437465: push [ebp+8]; call 0x469274 (strlen)
       if (eax < 0xc) {                  // 0x43746d: cmp eax, 0xc; jge 0x437480 (signed)
         return 1;                       // 0x437472: mov eax, 1
       }
-      let esi: any = sub_437390(line, var_108); // 0x437480..0x43748a: push &[ebp-0x108]; push [ebp+8]; call 0x437390
+      let esi: any = readNextToken(line, var_108); // 0x437480..0x43748a: push &[ebp-0x108]; push [ebp+8]; call 0x437390
       if (esi === 0) {                  // 0x437494: test esi, esi; jne 0x4374a6
         return 2;                       // 0x437498: mov eax, 2
       }
-      this.field_0xc = sub_46c9dc(var_108) | 0; // 0x4374a6..0x4374b8: atoi(token); mov [ecx+0xc], eax
-      esi = sub_437390(esi, var_108);   // 0x4374be..0x4374c6: push &[ebp-0x108]; push esi; call 0x437390
+      this.field_0xc = atoi(var_108) | 0; // 0x4374a6..0x4374b8: atoi(token); mov [ecx+0xc], eax
+      esi = readNextToken(esi, var_108);   // 0x4374be..0x4374c6: push &[ebp-0x108]; push esi; call 0x437390
       if (esi === 0) {                  // 0x4374d0: test esi, esi; je 0x43752f
         return 3;                       // 0x43752f: mov eax, 3
       }
-      this.field_0x0 = sub_46c9dc(var_108) | 0; // 0x4374d4..0x4374e6: atoi(token); mov [ecx], eax
-      esi = sub_437390(esi, var_108);   // 0x4374eb..0x4374f3: call 0x437390
+      this.field_0x0 = atoi(var_108) | 0; // 0x4374d4..0x4374e6: atoi(token); mov [ecx], eax
+      esi = readNextToken(esi, var_108);   // 0x4374eb..0x4374f3: call 0x437390
       if (esi === 0) {                  // 0x4374fd: test esi, esi; je 0x43752f
         return 3;                       // 0x43752f: mov eax, 3
       }
-      this.field_0x4 = sub_46c9dc(var_108) | 0; // 0x437501..0x437513: atoi(token); mov [ecx+0x4], eax
-      esi = sub_437390(esi, var_108);   // 0x437519..0x437521: call 0x437390
+      this.field_0x4 = atoi(var_108) | 0; // 0x437501..0x437513: atoi(token); mov [ecx+0x4], eax
+      esi = readNextToken(esi, var_108);   // 0x437519..0x437521: call 0x437390
       if (esi === 0) {                  // 0x43752b: test esi, esi; jne 0x43753d
         return 3;                       // 0x43752f: mov eax, 3
       }
-      eax = sub_46c9dc(var_108) | 0;    // 0x43753d..0x437544: atoi(token)
+      eax = atoi(var_108) | 0;    // 0x43753d..0x437544: atoi(token)
       this.field_0x8 = eax;          // 0x43754f: mov [ecx+0x8], eax
       if (eax < 1) {                    // 0x437555: cmp eax, 1; jge 0x437568 (signed)
         return 4;                       // 0x43755a: mov eax, 4
@@ -150,16 +150,16 @@ export class CTile {
         // 0x4375f9: xor ecx, ecx
         this.field_0x10[ebx >> 2] = 0; // 0x4375fb..0x4375fd: mov edx, [edi]; mov [edx+ebx], ecx
         this.field_0x14[ebx >> 2] = 0; // 0x437600..0x437605: mov edx, [[ebp-8]]; mov [edx+ebx], ecx
-        esi = sub_437390(esi, var_108); // 0x437608..0x437610: push &[ebp-0x108]; push esi; call 0x437390
+        esi = readNextToken(esi, var_108); // 0x437608..0x437610: push &[ebp-0x108]; push esi; call 0x437390
         if (esi === 0) {                // 0x43761a: test esi, esi; jne 0x43762c
           return 7;                     // 0x43761e: mov eax, 7
         }
-        this.field_0x10[ebx >> 2] = sub_46c9dc(var_108) | 0; // 0x43762c..0x43763a: atoi(token); mov ecx, [edi]; mov [ecx+ebx], eax
-        esi = sub_437390(esi, var_108); // 0x437640..0x437648: call 0x437390
+        this.field_0x10[ebx >> 2] = atoi(var_108) | 0; // 0x43762c..0x43763a: atoi(token); mov ecx, [edi]; mov [ecx+ebx], eax
+        esi = readNextToken(esi, var_108); // 0x437640..0x437648: call 0x437390
         if (esi === 0) {                // 0x437652: test esi, esi; jne 0x437664
           return 8;                     // 0x437656: mov eax, 8
         }
-        this.field_0x14[ebx >> 2] = sub_46c9dc(var_108) | 0; // 0x437664..0x437675: atoi(token); mov ecx, [[ebp-8]]; mov [ecx+ebx], eax
+        this.field_0x14[ebx >> 2] = atoi(var_108) | 0; // 0x437664..0x437675: atoi(token); mov ecx, [[ebp-8]]; mov [ecx+ebx], eax
         ebx = (ebx + 4) | 0;            // 0x437678: add ebx, 4
         // 0x43767e..0x437688: mov ecx, [[ebp-4]]; shl ecx, 2; cmp ecx, ebx; jg 0x4375f9 (signed)
       } while ((this.field_0x8 << 2) > ebx);

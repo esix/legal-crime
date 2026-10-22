@@ -7,9 +7,9 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, localRef } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { sub_46a378 } from "./crt.js";
-import { sub_408a92 } from "./free_407e51.js";
-import { sub_443550 } from "./free_4431c0.js";
+import { crtOperatorNew } from "./crt.js";
+import { playGameSound } from "./free_407e51.js";
+import { parseNoticeMessage } from "./free_4431c0.js";
 // </imports>
 
 // CObjList444920 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CObjList444920') gives an object its prototype.
@@ -152,7 +152,7 @@ export class CObjList444920 {
         eax = esi.getControlMessageType();                              // 0x444aae..0x444ab0: mov ecx, esi; call sub_443fd0
         if (eax === 0x7) {                                  // 0x444ab5..0x444ab8: cmp eax, 7; jne 0x444ae0
           // 0x444aba..0x444ac8: push &[ebp-0x2]; push &[ebp-0x54]; push &[ebp-0x70]; mov ecx, esi; call sub_443550
-          eax = sub_443550(esi, var_70, var_54, var_2);
+          eax = parseNoticeMessage(esi, var_70, var_54, var_2);
           if (eax === 0) {                                  // 0x444acd..0x444acf: test eax, eax; je 0x444b64
             break b64;
           }
@@ -173,7 +173,7 @@ export class CObjList444920 {
               break b64;
             }
             // 0x444aff..0x444b06: push 0x64; call sub_46a378 (operator new); add esp, 4
-            eax = sub_46a378(0x64);
+            eax = crtOperatorNew(0x64);
             zeroInit(eax, 'CRefItem_48d8c4');               // decision X2: new memory is zero-filled
             ebx = eax;                                      // 0x444b09: mov ebx, eax
             if (ebx !== 0) {                                // 0x444b0b..0x444b0d: test ebx, ebx; je 0x444b19
@@ -191,7 +191,7 @@ export class CObjList444920 {
             if (i16(eax) > 0) {                             // 0x444b80..0x444b85: xor ecx, ecx; cmp ax, cx; jle 0x444bb4
               eax = G.data_477994.isAppActive();              // 0x444b87..0x444b8d: mov ecx, [0x477994]; call sub_43e560
               if (eax !== 0) {                              // 0x444b92..0x444b94: test eax, eax; je 0x444ba4
-                sub_408a92(0x17, 0x0);                      // 0x444b96..0x444b9f: push 0; push 0x17; call sub_408a92; add esp, 8
+                playGameSound(0x17, 0x0);                      // 0x444b96..0x444b9f: push 0; push 0x17; call sub_408a92; add esp, 8
                 // eax not set by sub_408a92 (returns "none"): eax stays sub_43e560's result here.
               } else {
                 eax = Beep(0x5dc, 0xfa);                    // 0x444ba4..0x444bae: push 0xfa; push 0x5dc; call [0x401edc] (Beep)

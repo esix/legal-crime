@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CCommandEx, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x480b1c
@@ -56,7 +56,7 @@ export class CCommandEx_480b1c extends CCommandEx {
         setClass(this, CCommandEx);              // 0x4242a0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                     // 0x4242a6..0x4242a8: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4242ad..0x4242b1: test byte [ebp+8], 1; je 0x4242bc
-          sub_46af0c(this);                   // 0x4242b3..0x4242b9: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x4242b3..0x4242b9: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4242bc: mov eax, ebx

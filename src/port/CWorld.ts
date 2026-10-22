@@ -39,19 +39,19 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16s, hi16u, i16, i8, idiv32, irem32, lo16s, lo16u, localRef, pack16, rd16s, rd32, setHi16, setLo16, u16, ugt, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { setClass } from "./classes.ts";
-import { sub_404b90, sub_4691c0, sub_469380, sub_46956c, sub_469fd4, sub_46a378, sub_46a3a4, sub_46ae64, sub_46af0c, sub_46af58, sub_46afb4, sub_46b7c4, sub_46b8e8, sub_46c310, sub_46ca33, sub_46ca50 } from "./crt.js";
-import { sub_402d20 } from "./free_402d20.js";
-import { sub_408a70, sub_408b87, sub_408b92, sub_408ca0, sub_408d10 } from "./free_407e51.js";
-import { sub_416790 } from "./free_40f126.js";
-import { sub_420b10 } from "./free_41bf1c.js";
-import { sub_427c28, sub_428116 } from "./free_427c28.js";
-import { sub_437280 } from "./free_433b20.js";
+import { feof, strcmp, memmove, sprintf, pow, crtOperatorNew, fscanf, fclose, crtOperatorDelete, fopen, rand, crtVecDtor, crtVecCtor, crtSleep, crtChkstk, crtExit } from "./crt.js";
+import { addGameTime } from "./free_402d20.js";
+import { postGameMessage, readTickCount, getAppTicksPerSecond, isNetPlayerStatusNegative, queryCommError } from "./free_407e51.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
+import { isUnsignedLess } from "./free_41bf1c.js";
+import { stepCellInDirection, pointToLineDistance } from "./free_427c28.js";
+import { appendErrorLog } from "./free_433b20.js";
 import { cellTest_448640 } from "./free_448640.js";
-import { sub_44c237 } from "./free_44c237.js";
-import { sub_453bf1 } from "./free_453bf1.js";
-import { cellTest_4565be, sub_456d98 } from "./free_4565be.js";
-import { sub_457d79 } from "./free_457d79.js";
-import { FR, stackDwordRef, stackFloatRef, sub_468006 } from "./free_4670a5.js";
+import { spreadVisibilityRadius8 } from "./free_44c237.js";
+import { spreadVisibilityRadius9 } from "./free_453bf1.js";
+import { cellTest_4565be, spreadVisibilityRadius3 } from "./free_4565be.js";
+import { propagateVisibilityRadius4 } from "./free_457d79.js";
+import { FR, stackDwordRef, stackFloatRef, readEpisodeSection } from "./free_4670a5.js";
 // </imports>
 
 // vtable 0x48d2f0
@@ -215,7 +215,7 @@ export class CWorld {
         // 0x427c5f: push [ebp+0x10] (s2; stays on the stack for sub_427c28, _abi.md §8 0x427c6a)
         // 0x427c62..0x427c66: mov ecx, ebx; mov eax,[ebx]; call [eax+0x60]
         const eax_60 = mover.getPosition();
-        const eax_1 = sub_427c28(eax_60, direction);                // 0x427c69..0x427c6f: push eax; call 0x427c28; add esp, 8
+        const eax_1 = stepCellInDirection(eax_60, direction);                // 0x427c69..0x427c6f: push eax; call 0x427c28; add esp, 8
         // 0x427c72..0x427c7c: push eax; push ebx; push [ebp+0x8]; call 0x427be3; add esp, 0xc
         return this.canObjectEnterCell(mover, eax_1);                   // eax = sub_427be3 result
     }
@@ -275,7 +275,7 @@ export class CWorld {
             const eax_3 = eax_2.roundUpToNextPeriod(var_8);
             // 0x427d90: push dword [eax] (stays on the stack for sub_420b10, _abi.md §8 0x427dc3)
             const push_d90 = eax_3.field_0x0;
-            const eax_4 = sub_416790();                      // 0x427d92: call 0x416790
+            const eax_4 = getBaseTimeInterval();                      // 0x427d92: call 0x416790
             // 0x427d97..0x427d9b: push eax; lea ecx, [ebp-0x10]; call 0x402cb0 (ret 4)
             const eax_5 = var_10.setValue(eax_4);
             // 0x427da0: push dword [eax] (stays on the stack for sub_402d20, _abi.md §8 0x427db0)
@@ -283,11 +283,11 @@ export class CWorld {
             // 0x427da2..0x427da9: lea eax, [ebp-0x14]; push eax; mov ecx, [ebp-0x18]; call 0x4298b0 (ret 4)
             const eax_6 = var_18.getTimestamp(var_14);
             // 0x427dae..0x427db5: push dword [eax]; call 0x402d20; add esp, 8 (pops [eax] and push_da0)
-            const eax_7 = sub_402d20(eax_6.field_0x0, push_da0);
+            const eax_7 = addGameTime(eax_6.field_0x0, push_da0);
             // 0x427db8..0x427dbc: push eax; lea ecx, [ebp-0x4]; call 0x402cb0 (ret 4)
             const eax_8 = var_4.setValue(eax_7);
             // 0x427dc1..0x427dc8: push dword [eax]; call 0x420b10; add esp, 8 (pops [eax] and push_d90)
-            if (sub_420b10(eax_8.field_0x0, push_d90) !== 0) { // 0x427dcb: test eax, eax; jne 0x427ded
+            if (isUnsignedLess(eax_8.field_0x0, push_d90) !== 0) { // 0x427dcb: test eax, eax; jne 0x427ded
                 return 4;                                    // 0x427ded: mov eax, 4
             }
         }
@@ -303,14 +303,14 @@ export class CWorld {
         // 0x427e02: mov bx, word [ebp+0x18]. Only bx is loaded; the upper half of ebx is the caller's stale ebx.
         const bx = lo16s(direction);
         // 0x427e06..0x427e0a: push 2; mov ecx, edi; call 0x43b187 (ret 4; does not read ecx, _abi.json params [s0])
-        let esi: any = sub_43b187(0x2);
+        let esi: any = randomBelow(0x2);
         esi = (esi + esi) | 0;                               // 0x427e11: add esi, esi
         esi = (esi + 1) | 0;                                 // 0x427e13: inc esi
         // 0x427e14: push [ebp+0x14] (s3; stays on the stack for sub_427cc0, _abi.md §8 0x427e3b)
         // 0x427e17..0x427e25: movsx eax, bx; movsx ecx, si; add eax, ecx; mov ecx, 4; cdq; idiv ecx
         const var_8 = (((bx + lo16s(esi)) | 0) % 4) | 0;     // edx (signed remainder; | 0 keeps int32, no -0)
         // 0x427e27..0x427e30: push edx; push [ebp+0x10]; call 0x427c28; add esp, 8
-        const eax_1 = sub_427c28(packedCell, var_8);
+        const eax_1 = stepCellInDirection(packedCell, var_8);
         // 0x427e33..0x427e40: push eax; push [ebp+0xc]; push edi; [ebp-0x8] = edx (preserved by sub_427c28);
         // call 0x427cc0; add esp, 0x10
         const eax_2 = this.classifyPathCellForMover(mover, eax_1, packedGoal);
@@ -318,8 +318,8 @@ export class CWorld {
             // 0x427e49: push ebx (stays on the stack for the second sub_427c28, _abi.md §8 0x427e5a). That callee
             // reads only word [ebp+0xc] (movsx), so the stale upper half of ebx is never used: bx is passed.
             // 0x427e4a..0x427e56: mov ecx, [ebp-0x8]; push ecx; push [ebp+0x10]; call 0x427c28; add esp, 8
-            const eax_3 = sub_427c28(packedCell, var_8);
-            const eax_4 = sub_427c28(eax_3, bx);             // 0x427e59..0x427e5f: push eax; call 0x427c28; add esp, 8
+            const eax_3 = stepCellInDirection(packedCell, var_8);
+            const eax_4 = stepCellInDirection(eax_3, bx);             // 0x427e59..0x427e5f: push eax; call 0x427c28; add esp, 8
             // 0x427e62..0x427e6c: push eax; push [ebp+0xc]; push edi; call 0x427be3; add esp, 0xc
             if (this.canObjectEnterCell(mover, eax_4) !== 0) {          // 0x427e6f: test eax, eax; je 0x427e7d
                 return var_8;                                // 0x427e73: mov eax, [ebp-0x8]
@@ -329,14 +329,14 @@ export class CWorld {
         // 0x427e80..0x427e91: movsx eax, bx; movsx ecx, si; add eax, ecx; add eax, 2; mov ecx, 4; cdq; idiv ecx
         const var_4 = (((((bx + lo16s(esi)) | 0) + 0x2) | 0) % 4) | 0; // edx (signed remainder; int32, no -0)
         // 0x427e93..0x427e9c: push edx; push [ebp+0x10]; call 0x427c28; add esp, 8
-        const eax_5 = sub_427c28(packedCell, var_4);
+        const eax_5 = stepCellInDirection(packedCell, var_4);
         // 0x427e9f..0x427eac: push eax; push [ebp+0xc]; push edi; [ebp-0x4] = edx; call 0x427cc0; add esp, 0x10
         const eax_6 = this.classifyPathCellForMover(mover, eax_5, packedGoal);
         if (lo16s(eax_6) > 0x3) {                            // 0x427eaf: cmp ax, 3; jle 0x427ee9 (signed)
             // 0x427eb5: push ebx (stays on the stack for the second sub_427c28, _abi.md §8 0x427ec6; low word read only)
             // 0x427eb6..0x427ec2: mov ecx, [ebp-0x4]; push ecx; push [ebp+0x10]; call 0x427c28; add esp, 8
-            const eax_7 = sub_427c28(packedCell, var_4);
-            const eax_8 = sub_427c28(eax_7, bx);             // 0x427ec5..0x427ecb: push eax; call 0x427c28; add esp, 8
+            const eax_7 = stepCellInDirection(packedCell, var_4);
+            const eax_8 = stepCellInDirection(eax_7, bx);             // 0x427ec5..0x427ecb: push eax; call 0x427c28; add esp, 8
             // 0x427ece..0x427ed8: push eax; push [ebp+0xc]; push edi; call 0x427be3; add esp, 0xc
             if (this.canObjectEnterCell(mover, eax_8) !== 0) {          // 0x427edb: test eax, eax; je 0x427ee9
                 return var_4;                                // 0x427edf: mov eax, [ebp-0x4]
@@ -388,7 +388,7 @@ export class CWorld {
                 // sub_427c28 reads only the low word)
                 const ecx = lo16s(bx);
                 // 0x427fa4..0x427fac: push [ebp+0x10]; call 0x427c28; add esp, 8
-                const eax_1 = sub_427c28(packedCell, pack16(w[ecx], w[ecx + 1]));
+                const eax_1 = stepCellInDirection(packedCell, pack16(w[ecx], w[ecx + 1]));
                 // 0x427faf..0x427fb7: push eax; push [ebp+0xc]; push edi; [ebp-0x4] = ecx; call 0x427cc0
                 const eax_2 = this.classifyPathCellForMover(mover, eax_1, packedGoal);
                 w[2 + ecx] = eax_2;                          // 0x427fbc..0x427fbf: mov word [ebp+ecx-0x1c], ax (ecx = 2*bx)
@@ -441,21 +441,21 @@ export class CWorld {
         // 0x42808b..0x428090: mov ecx, [ebp+0xc]; mov eax, [ecx]; call [eax+0x60]
         const var_10 = mover.getPosition();                  // 0x428093: mov [ebp-0x10], eax
         // 0x428096..0x42809a: push dword [ebp-0x20] (w[0] | w[1]<<16); push eax; call 0x427c28 (no cleanup here)
-        const var_18 = sub_427c28(var_10, pack16(w[0], w[1])); // 0x42809f: mov [ebp-0x18], eax
+        const var_18 = stepCellInDirection(var_10, pack16(w[0], w[1])); // 0x42809f: mov [ebp-0x18], eax
         // 0x4280a2..0x4280a8: push dword [ebp-0x1e] (w[1] | w[2]<<16); push [ebp-0x10]; call 0x427c28
-        const var_14 = sub_427c28(var_10, pack16(w[1], w[2])); // 0x4280ad: mov [ebp-0x14], eax
+        const var_14 = stepCellInDirection(var_10, pack16(w[1], w[2])); // 0x4280ad: mov [ebp-0x14], eax
         // 0x4280b0..0x4280b9: push [ebp-0x18]; push [ebp+0x1c]; push [ebp+0x18]; call 0x428116
         // 0x4280be: fstp dword [ebp-0xc]; 0x4280c1: add esp, 0x1c (cleans the 7 slots of the three calls)
-        const var_c = toFloat32(sub_428116(packedLineStart, packedLineEnd, var_18));
+        const var_c = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, var_18));
         // 0x4280c4..0x4280d2: push [ebp-0x14]; push [ebp+0x1c]; push [ebp+0x18]; call 0x428116; add esp, 0xc
-        const st0 = sub_428116(packedLineStart, packedLineEnd, var_14);
+        const st0 = pointToLineDistance(packedLineStart, packedLineEnd, var_14);
         const var_8 = toFloat32(st0);                        // 0x4280d5: fst dword [ebp-0x8] (st0 kept)
         // 0x4280d8: fld dword [ebp-0xc]; 0x4280db: fucompp (st0 = var_c vs st1 = the unrounded second result)
         const sw = fcomSW(fromDouble(var_c), st0);           // 0x4280dd..0x4280df: fnstsw ax; sahf
         // 0x4280e0: jne 0x4280fa (ZF = C3); 0x4280e2: jp 0x4280fa (PF = C2)
         if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
             // 0x4280e4..0x4280e8: push 2; mov ecx, edi; call 0x43b187 (does not read ecx)
-            const eax_r = sub_43b187(0x2);
+            const eax_r = randomBelow(0x2);
             // 0x4280ed: cwde; 0x4280ee: mov ax, word [ebp+2*eax-0x20] — ax-only (upper eax = sign of the cwde)
             // sub_43b187(2) is rand() % 2 (0x43b18a..0x43b196), so the index is 0 or 1.
             return w[lo16s(eax_r)];
@@ -541,7 +541,7 @@ export class CWorld {
             }
             // 0x428329..0x428333: push edi; esi = &point[[ebp-0x10]] ([ebp+4*eax-0x2c]); push dword [esi]; call sub_427c28
             const esiOff = 0x10 + 4 * var_10;
-            const eax_1 = sub_427c28(rd32(fr, esiOff), di);
+            const eax_1 = stepCellInDirection(rd32(fr, esiOff), di);
             wr32(fr, esiOff, eax_1);          // 0x428338: mov [esi], eax; 0x42833a: add esp, 8
             // 0x42833d..0x428349: push eax; push [ebp+0xc]; push [ebp+8]; call sub_427be3; add esp, 0xc
             if (this.canObjectEnterCell(actor, eax_1) !== 0) {   // 0x42834c..0x42834e: test eax, eax; je 0x428413
@@ -552,7 +552,7 @@ export class CWorld {
                 // 0x42836f..0x428374: push dword [ebp-0x1a]; push dword [esi]; call sub_427c28; add esp, 8
                 // The dword push carries [ebp-0x18]'s low word in its upper half; sub_427c28 reads only
                 // `movsx word [ebp+0xc]` (0x427c2c), so only the int16 direction is passed (X1).
-                var_18 = sub_427c28(rd32(fr, esiOff), var_1a);   // 0x42837c: mov [ebp-0x18], eax
+                var_18 = stepCellInDirection(rd32(fr, esiOff), var_1a);   // 0x42837c: mov [ebp-0x18], eax
                 // 0x42837f..0x42838b: push eax; push [ebp+0xc]; push [ebp+8]; call sub_427be3; add esp, 0xc
                 if (this.canObjectEnterCell(actor, var_18) !== 0) {          // 0x42838e..0x428390: test eax, eax; je 0x4283b5
                   if (historyOwner === 0) {             // 0x428392..0x428396: cmp dword [ebp+0x1c], 0; je 0x428458
@@ -577,7 +577,7 @@ export class CWorld {
               }
               // 0x4283d5..0x4283df: push dword [ebp-0x1a] (only the int16 is read, X1); push dword [ebp+4*[ebp-4]-0x2c];
               // call sub_427c28; add esp, 8
-              var_14 = sub_427c28(rd32(fr, 0x10 + 4 * var_4), var_1a);   // 0x4283e7: mov [ebp-0x14], eax
+              var_14 = stepCellInDirection(rd32(fr, 0x10 + 4 * var_4), var_1a);   // 0x4283e7: mov [ebp-0x14], eax
               // 0x4283ea..0x4283f6: push eax; push [ebp+0xc]; push [ebp+8]; call sub_427be3; add esp, 0xc
               if (this.canObjectEnterCell(actor, var_14) === 0) {            // 0x4283f9..0x4283fb: test eax, eax; je 0x42841d
                 break L_42841d;
@@ -627,7 +627,7 @@ export class CWorld {
             do {
                 // 0x43a7e2..0x43a7ea: movzx ecx, bx; mov edx, [edi] (= [esi+0x12]); push dword [edx+4*ecx];
                 // call sub_46af0c (raw operator delete, no virtual dtor; WorldScheduler.md §B.3)
-                sub_46af0c(this.field_0x12[u16(bx)]);
+                crtOperatorDelete(this.field_0x12[u16(bx)]);
                 bx = i16(bx + 1);           // 0x43a7ef: inc bx; 0x43a7f1: add esp, 4
                 // 0x43a7f4..0x43a7fd: mov cx, word [esi+0x16]; cmp cx, bx; ja 0x43a7e2 (unsigned)
             } while (u16(this.field_0x16) > u16(bx));
@@ -635,7 +635,7 @@ export class CWorld {
         this.field_0x16 = 0;                // 0x43a7ff: mov word [esi+0x16], 0
         const eax = this.field_0x12;        // 0x43a805: mov eax, [esi+0x12]
         if (eax) {                          // 0x43a808..0x43a80a: test eax, eax; je 0x43a815
-            sub_46af0c(eax);                // 0x43a80c..0x43a812: push eax; call sub_46af0c; add esp, 4
+            crtOperatorDelete(eax);                // 0x43a80c..0x43a812: push eax; call sub_46af0c; add esp, 4
         }
         if (this.field_0xe !== 0) {         // 0x43a815..0x43a819: cmp dword [esi+0xe], 0; je 0x43a856
             bx = 0;                         // 0x43a81b: xor ebx, ebx
@@ -643,19 +643,19 @@ export class CWorld {
                 do {
                     // 0x43a82c..0x43a834: movzx ecx, bx; mov edx, [edi] (= [esi+0xe]); push dword [edx+4*ecx];
                     // call sub_46af0c (free one grid row)
-                    sub_46af0c(this.field_0xe[u16(bx)]);
+                    crtOperatorDelete(this.field_0xe[u16(bx)]);
                     bx = i16(bx + 1);       // 0x43a839: inc bx; 0x43a83b: add esp, 4
                     // 0x43a83e..0x43a849: movzx ecx, bx; movsx edx, word [esi+0x8]; cmp ecx, edx; jl (signed)
                 } while (u16(bx) < i16(this.field_0x8));
             }
-            sub_46af0c(this.field_0xe);     // 0x43a84b..0x43a853: push dword [esi+0xe]; call sub_46af0c; add esp, 4
+            crtOperatorDelete(this.field_0xe);     // 0x43a84b..0x43a853: push dword [esi+0xe]; call sub_46af0c; add esp, 4
         }
         // 0x43a856..0x43a85c: push dword [esi+0x15a]; call sub_46af0c (plain delete, no virtual dtor;
         // the push is popped by the `add esp, 4` at 0x43a869)
-        sub_46af0c(this.field_0x15a);
+        crtOperatorDelete(this.field_0x15a);
         // 0x43a861..0x43a864: lea ecx, [esi+0x1a]; call sub_43c300 (destroys the 16 embedded CObList).
         // eax is not written after this call, so sub_43c300's eax is what the dtor returns.
-        return sub_43c300(this.field_0x1a);
+        return destroyWorldObListArray(this.field_0x1a);
     }
 
     // Port of sub_43a873 — PseudoC-result/sub_43a873.c; ghidra fcn.0043a873.c; disasm 0x43a873
@@ -741,8 +741,8 @@ export class CWorld {
         // 0x43a99b..0x43a9a1: cmp word [ebx+0x16], 0xea60; jb 0x43a9bc (unsigned)
         if (!(u16(this.field_0x16) < 0xea60)) {
             // 0x43a9a3..0x43a9ad: push 0x525; push 0x48d25c ("Maximum number of objects exceeded."); call sub_437280
-            sub_437280(0x48d25c, 0x525);
-            sub_46ca50(1);                  // 0x43a9b2..0x43a9b4: push 1; call sub_46ca50 (exit); 0x43a9b9: add esp, 0xc
+            appendErrorLog(0x48d25c, 0x525);
+            crtExit(1);                  // 0x43a9b2..0x43a9b4: push 1; call sub_46ca50 (exit); 0x43a9b9: add esp, 0xc
         }
         // 0x43a9bc..0x43a9c4: push dword [ebx+0x16]; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+4].
         // The dword push also covers the +0x18 gap; per decision X1 it is ported as the 16-bit field.
@@ -877,8 +877,8 @@ export class CWorld {
             // 0x43ac0b..0x43ac16: mov ecx, [edi+0x15a]; mov edx, [ecx]; call [edx+0xc]; mov ebx, eax
             const ebx = this.field_0x15a.countPendingEventsInHour();
             // 0x43ac18..0x43ac1f: call sub_408b92; add eax, ebx; dec eax
-            const eax_1 = (((sub_408b92() + ebx) | 0) - 1) | 0;
-            const ecx_1 = sub_408b92();     // 0x43ac20..0x43ac26: push eax; call sub_408b92; mov ecx, eax; pop eax
+            const eax_1 = (((getAppTicksPerSecond() + ebx) | 0) - 1) | 0;
+            const ecx_1 = getAppTicksPerSecond();     // 0x43ac20..0x43ac26: push eax; call sub_408b92; mov ecx, eax; pop eax
             // 0x43ac29..0x43ac2c: cdq; idiv ecx; mov [edi+0x506], eax (signed, truncating)
             this.field_0x506 = idiv32(eax_1, ecx_1, 0x43ac2a);
         }
@@ -892,11 +892,11 @@ export class CWorld {
         let eax: any = 0;
         do {
             // 0x43ac52..0x43ac5a: call sub_408b87; add eax, [ebp+8]; mov [ebp-0x1c], eax
-            const var_1c = (sub_408b87() + timeBudget) | 0;
+            const var_1c = (readTickCount() + timeBudget) | 0;
             let var_18: any = 1;                 // 0x43ac5d: mov dword [ebp-0x18], 1
-            G.data_48d284 = sub_408b87() | 0;   // 0x43ac64..0x43ac69: call sub_408b87; mov [0x48d284], eax
+            G.data_48d284 = readTickCount() | 0;   // 0x43ac64..0x43ac69: call sub_408b87; mov [0x48d284], eax
             // 0x43ac6e..0x43ac76: call sub_408b87; cmp eax, [ebp-0x1c]; jl 0x43ad06 (signed)
-            if ((sub_408b87() | 0) < var_1c) {
+            if ((readTickCount() | 0) < var_1c) {
                 // 0x43ad06..0x43ad0f: [ebp-0xc] = &edi->field_0x166; ebx = &edi->field_0x15a
                 for (;;) {
                     // 0x43ad15..0x43ad18: lea ecx, [ebp-0x14]; push ecx (argument of sub_4175e0 below;
@@ -933,7 +933,7 @@ export class CWorld {
                         }
                     }
                     // 0x43ad6a..0x43ad72: call sub_408b87; cmp eax, [ebp-0x1c]; jge 0x43ac7c (signed)
-                    if ((sub_408b87() | 0) >= var_1c) {
+                    if ((readTickCount() | 0) >= var_1c) {
                         break;
                     }
                     // 0x43ad78..0x43ad7e: cmp dword [ebp-0x18], 1; je 0x43ad15; jmp 0x43ac7c
@@ -943,12 +943,12 @@ export class CWorld {
                 }
             }
             // 0x43ac7c..0x43ac87: call sub_408b87; sub eax, [0x48d284]; add [0x48d288], eax
-            G.data_48d288 = (G.data_48d288 + ((sub_408b87() - G.data_48d284) | 0)) | 0;
+            G.data_48d288 = (G.data_48d288 + ((readTickCount() - G.data_48d284) | 0)) | 0;
             // 0x43ac8d..0x43aca0: call sub_408b87; mov ecx, [0x48d280]; add ecx, 0x44c; cmp eax, ecx; jle 0x43acb6 (signed)
-            const eax_5 = sub_408b87() | 0;
+            const eax_5 = readTickCount() | 0;
             if (eax_5 > ((G.data_48d280 + 0x44c) | 0)) {
                 G.data_48d288 = 0;          // 0x43aca2: mov dword [0x48d288], 0
-                G.data_48d280 = sub_408b87() | 0;   // 0x43acac..0x43acb1: call sub_408b87; mov [0x48d280], eax
+                G.data_48d280 = readTickCount() | 0;   // 0x43acac..0x43acb1: call sub_408b87; mov [0x48d280], eax
             }
             // 0x43acb6..0x43acc9: mov eax, [ebp-0x8]; mov ecx, [eax]; mov eax, [ecx]; call [eax+0xc];
             // cmp eax, 1; jl 0x43accb (signed); cmp dword [ebp-0x18], 0; jne 0x43acd2
@@ -1048,7 +1048,7 @@ export class CWorld {
                     for (;;) {
                         // 0x43b027..0x43b034: call sub_46afb4 (rand); mov ecx, 0xc6; cdq; idiv ecx;
                         // mov esi, [4*edx + 0x48c590] (image char* table)
-                        esi = ro_u32(0x48c590 + Math.imul((sub_46afb4() % 0xc6) | 0, 4));
+                        esi = ro_u32(0x48c590 + Math.imul((rand() % 0xc6) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b03b: dec di
                         if (di === 0) break;        // 0x43b03d: je 0x43b17c
                         // 0x43b043..0x43b04c: push [ebp+0xc]; push esi; push 1; mov ecx, [ebp-0x4];
@@ -1060,7 +1060,7 @@ export class CWorld {
                 case 0x43b064:
                     for (;;) {
                         // 0x43b064..0x43b071: rand(); mov ecx, 8; cdq; idiv ecx; mov esi, [4*edx + 0x48c95c]
-                        esi = ro_u32(0x48c95c + Math.imul((sub_46afb4() % 8) | 0, 4));
+                        esi = ro_u32(0x48c95c + Math.imul((rand() % 8) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b078: dec di
                         if (di === 0) break;        // 0x43b07a: je 0x43b17c
                         // 0x43b080..0x43b094: push [ebp+0xc]; push esi; push 0; call sub_43aef0; push eax;
@@ -1072,7 +1072,7 @@ export class CWorld {
                 case 0x43b0a1:
                     for (;;) {
                         // 0x43b0a1..0x43b0ae: rand(); mov ecx, 0xa; cdq; idiv ecx; mov esi, [4*edx + 0x48c9f0]
-                        esi = ro_u32(0x48c9f0 + Math.imul((sub_46afb4() % 0xa) | 0, 4));
+                        esi = ro_u32(0x48c9f0 + Math.imul((rand() % 0xa) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b0b5: dec di
                         if (di === 0) break;        // 0x43b0b7: je 0x43b17c
                         // 0x43b0bd..0x43b0d1: push [ebp+0xc]; push esi; push 0; call sub_43aef0; push eax;
@@ -1084,7 +1084,7 @@ export class CWorld {
                 case 0x43b0de:
                     for (;;) {
                         // 0x43b0de..0x43b0eb: rand(); mov ecx, 0x1c; cdq; idiv ecx; mov esi, [4*edx + 0x48cb68]
-                        esi = ro_u32(0x48cb68 + Math.imul((sub_46afb4() % 0x1c) | 0, 4));
+                        esi = ro_u32(0x48cb68 + Math.imul((rand() % 0x1c) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b0f2: dec di
                         if (di === 0) break;        // 0x43b0f4: je 0x43b17c
                         // 0x43b0fa..0x43b10e: push [ebp+0xc]; push esi; push 0; call sub_43aef0; push eax;
@@ -1096,7 +1096,7 @@ export class CWorld {
                 case 0x43b117:
                     for (;;) {
                         // 0x43b117..0x43b124: rand(); mov ecx, 0x10; cdq; idiv ecx; mov esi, [4*edx + 0x48cc84]
-                        esi = ro_u32(0x48cc84 + Math.imul((sub_46afb4() % 0x10) | 0, 4));
+                        esi = ro_u32(0x48cc84 + Math.imul((rand() % 0x10) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b12b: dec di
                         if (di === 0) break;        // 0x43b12d: je 0x43b17c
                         // 0x43b12f..0x43b143: push [ebp+0xc]; push esi; push 0; call sub_43aef0; push eax;
@@ -1108,7 +1108,7 @@ export class CWorld {
                 case 0x43b14c:
                     for (;;) {
                         // 0x43b14c..0x43b159: rand(); mov ecx, 5; cdq; idiv ecx; mov esi, [4*edx + 0x48c8ec]
-                        esi = ro_u32(0x48c8ec + Math.imul((sub_46afb4() % 5) | 0, 4));
+                        esi = ro_u32(0x48c8ec + Math.imul((rand() % 5) | 0, 4));
                         di = (di - 1) & 0xffff;     // 0x43b160: dec di
                         if (di === 0) break;        // 0x43b162: je 0x43b17c
                         // 0x43b164..0x43b175: push esi; push 2; mov ecx, [ebp-0x4]; call sub_43aef0 (pops the 2);
@@ -1194,7 +1194,7 @@ export class CWorld {
             command.onAfterIssue();          // 0x43b2c0..0x43b2c4: mov ecx, ebx; mov edx, [ebx]; call [edx+0x68]
             // 0x43b2c7..0x43b2cd: push ebx; call sub_46af0c (operator delete); add esp, 0xc
             // eax = operator delete's eax (crt.js: the original leaves p - 4; no caller reads it)
-            return sub_46af0c(command);
+            return crtOperatorDelete(command);
         }
         command.setWorld(esi);         // 0x43b2d2..0x43b2d7: push esi; mov ecx, ebx; mov edx, [ebx]; call [edx+0x20]
         command.onBeforeIssue();              // 0x43b2da..0x43b2de: mov ecx, ebx; mov edx, [ebx]; call [edx+0x60]
@@ -1207,7 +1207,7 @@ export class CWorld {
             command.onAfterIssue();
             if (esi !== 0) {                // 0x43b2fe..0x43b300: test esi, esi; je 0x43b336
                 // 0x43b302..0x43b308: push ebx; call sub_46af0c (operator delete); add esp, 4
-                return sub_46af0c(command);     // eax = operator delete's eax (see above)
+                return crtOperatorDelete(command);     // eax = operator delete's eax (see above)
             }
             return esi;                     // eax = slot +0x2c's return value (0), untouched by slot +0x68
         }
@@ -1256,7 +1256,7 @@ export class CWorld {
                 // 0x43b394..0x43b39f: push esi; mov eax, [ecx]; call [eax+0x2c]; test eax, eax; je 0x43b3d1
                 if (ecx.vt2c(esi) !== 0) {
                     // 0x43b3a1..0x43b3a9: push [ebp-0xc]; call sub_46af0c (operator delete); add esp, 4
-                    sub_46af0c(var_c.get());
+                    crtOperatorDelete(var_c.get());
                 }
             } else {
                 // 0x43b3ae..0x43b3b8: lea ecx, [ebp-0x4]; push ecx; lea ecx, [ebp-0x8]; push ecx; mov ecx, ebx;
@@ -1289,7 +1289,7 @@ export class CWorld {
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                         const var_4 = i8(((i8(this.field_0x1a6) + 1) | 0) % 0x80);
                         // 0x43b430..0x43b43a: push 0x14; call operator new; add esp, 4; mov esi, eax
-                        let esi: any = zeroInit(sub_46a378(0x14), 'CControl_Id05');  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                        let esi: any = zeroInit(crtOperatorNew(0x14), 'CControl_Id05');  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                         if (esi) {                  // 0x43b43c..0x43b43e: test esi, esi; je 0x43b44c
                             // 0x43b440..0x43b44a: push [ebp-0x4]; mov ecx, esi; call sub_4047e2; mov esi, eax
                             esi = esi.initControlId05(var_4);
@@ -1335,7 +1335,7 @@ export class CWorld {
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                 const var_4 = i8(((i8(this.field_0x1a6) + 1) | 0) % 0x80);
                 // 0x43b4d3..0x43b4dd: push 0x14; call operator new; add esp, 4; mov esi, eax
-                let esi: any = zeroInit(sub_46a378(0x14), 'CControl_Id05');  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                let esi: any = zeroInit(crtOperatorNew(0x14), 'CControl_Id05');  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                 if (esi) {                  // 0x43b4df..0x43b4e1: test esi, esi; je 0x43b4ef
                     // 0x43b4e3..0x43b4ed: push [ebp-0x4]; mov ecx, esi; call sub_4047e2; mov esi, eax
                     esi = esi.initControlId05(var_4);
@@ -1359,7 +1359,7 @@ export class CWorld {
             if (this.getLocalPlayer() === player) {
                 // 0x43b6af..0x43b6b8: push 1; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/1)
                 // 0x43b6bd..0x43b6c6: push eax; push edi; push 2; call sub_408a70; add esp, 0xc (3 slots)
-                sub_408a70(2, edi, G.data_4a0cc0.getString(0x13, 1));
+                postGameMessage(2, edi, G.data_4a0cc0.getString(0x13, 1));
             } else {
                 // 0x43b6cb..0x43b6cf: mov ecx, ebx; mov edx, [ebx]; call [edx+0x74]; 0x43b6d2: push eax
                 const eax_name = player.getName();
@@ -1367,10 +1367,10 @@ export class CWorld {
                 const eax_fmt = G.data_4a0cc0.getString(0x13, 2);
                 // 0x43b6e1..0x43b6e9: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
                 // Stack-sharing (_abi.md §8): the name pushed at 0x43b6d2 survived sub_467000 and is sprintf's 3rd slot.
-                sub_46956c(var_100, eax_fmt, eax_name);
+                sprintf(var_100, eax_fmt, eax_name);
                 // 0x43b6ee..0x43b6fd: lea ecx, [ebp-0x100]; push ecx; push edi; push 5; call sub_408a70;
                 // add esp, 0x18 (sprintf's 3 + sub_408a70's 3 slots)
-                sub_408a70(5, edi, var_100);
+                postGameMessage(5, edi, var_100);
             }
         }
         // 0x43b700..0x43b703: push ebx; mov ecx, esi; call sub_43b711 (ret 4); eax not written afterwards
@@ -1412,12 +1412,12 @@ export class CWorld {
                 const eax_88 = this.field_0x162.getPlayerNumber();
                 // 0x43b86d..0x43b879: push eax; call sub_408ca0; add esp, 4; test ax, ax; je 0x43b8a3
                 let print: any = 1;
-                if (lo16u(sub_408ca0(eax_88)) !== 0) {
+                if (lo16u(isNetPlayerStatusNegative(eax_88)) !== 0) {
                     // 0x43b87b..0x43b889: lea eax, [ebp-0x10]; push eax; mov ecx, [ebp-0x18]; call sub_43c150 (ret 4);
                     // mov ecx, eax; call sub_403430; 0x43b88e: push eax
                     const eax_t = this.copyGameTimeTo(var_10).getValue();
                     // 0x43b88f..0x43b894: call sub_416790; imul ecx, eax, 0x384
-                    const ecx_t = Math.imul(sub_416790(), 0x384);
+                    const ecx_t = Math.imul(getBaseTimeInterval(), 0x384);
                     // 0x43b89a..0x43b89d: pop eax; cmp eax, ecx; je 0x43b808
                     if ((eax_t | 0) === (ecx_t | 0)) {
                         print = 0;
@@ -1426,7 +1426,7 @@ export class CWorld {
                 if (print) {
                     // 0x43b8a3..0x43b8ac: push 3; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/3)
                     // 0x43b8b1..0x43b8bc: push eax; push dword [ebp-0x14]; push 3; call sub_408a70; add esp, 0xc
-                    sub_408a70(3, var_14, G.data_4a0cc0.getString(0x13, 3));
+                    postGameMessage(3, var_14, G.data_4a0cc0.getString(0x13, 3));
                 }                           // 0x43b8bf: jmp 0x43b808
             }
             // 0x43b808..0x43b815: mov eax, [ebp-0x18]; mov dword [eax+0x16e], 0; mov dword [eax+0x17a], 0
@@ -1510,7 +1510,7 @@ export class CWorld {
         if (this.field_0x162.isAlive() !== 0) {
             // 0x43b7ec..0x43b7f5: push 4; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/4)
             // 0x43b7fa..0x43b805: push eax; push dword [ebp-0x14]; push 3; call sub_408a70; add esp, 0xc
-            sub_408a70(3, var_14, G.data_4a0cc0.getString(0x13, 4));
+            postGameMessage(3, var_14, G.data_4a0cc0.getString(0x13, 4));
         }
         // 0x43b808..0x43b815: mov eax, [ebp-0x18]; mov dword [eax+0x16e], 0; mov dword [eax+0x17a], 0
         this.field_0x16e = 0;
@@ -1700,7 +1700,7 @@ export class CWorld {
                         // 0x43bd23: sub word [ebp-0x2], di
                         var_4 = setHi16(var_4, hi16s(var_4) - di);
                         // 0x43bd27..0x43bd2e: push 0x44; call operator new; add esp, 4
-                        let esi: any = sub_46a378(0x44);
+                        let esi: any = crtOperatorNew(0x44);
                         if (esi) {          // 0x43bd31..0x43bd35: mov esi, eax; test esi, esi; je 0x43bd46
                             zeroInit(esi, 'CEmptyLot');     // decision X2 (ctor sub_420940 = CEmptyLot)
                             // 0x43bd37..0x43bd44: push dword [ebp-0x4]; push dword [ebp-0xc]; mov ecx, esi;
@@ -1734,7 +1734,7 @@ export class CWorld {
         // The only caller (sub_403690 0x4036bd) passes elemPtr(CControl_Id01.field_0x754e, 0, 4), an array of 4-byte
         // {int16, int16} structs; field_0x1a8 is a Uint32Array per _layouts.json, so sub_469380 serializes the records
         // into its bytes (struct<->bytes, §12b).
-        sub_469380(this.field_0x1a8, packedPositions, eax_n);
+        memmove(this.field_0x1a8, packedPositions, eax_n);
         const ax = lo16s(count);             // 0x43bda0: mov ax, word [ebp+0xc]
         this.field_0x4c8 = ax;             // 0x43bda4..0x43bda7: mov ecx, [ebp-0x4]; mov word [ecx+0x4c8], ax
         // eax = upper half of sub_469380's return (the dst pointer) | ax; the pointer half is not representable.
@@ -1776,7 +1776,7 @@ export class CWorld {
                 // 0x43be9b..0x43bea7: lea eax, [ebx+0x4c8]; mov [ebp-0x4], eax; mov ecx, [ebp-0x4]; push dword [ecx]
                 // (the dword push also covers +0x4ca; sub_43b187 reads only the low word — decision X1)
                 // 0x43bea9..0x43beb0: mov ecx, ebx; call sub_43b187 (ret 4; ecx not read); mov esi, eax
-                si = sub_43b187(this.field_0x4c8);
+                si = randomBelow(this.field_0x4c8);
                 // 0x43beb2..0x43beca: mov ecx, esi; movsx ecx, cx; push dword [ebx+4*ecx+0x1a8]; call sub_43ab00;
                 // push eax; mov ecx, ebx; call [edx+0x4]; mov edi, eax
                 edi = this.getObjectById(this.getCellObjectId(this.field_0x1a8[i16(si)] | 0));
@@ -1850,10 +1850,10 @@ export class CWorld {
         // 0x43bf85..0x43bf8d: push eax; lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf).
         // Stack-sharing (_abi.md §8): 0x476950 (0x43bf72) and the name (0x43bf71) survived sub_467000 and are
         // sprintf's 3rd and 4th slots.
-        sub_46956c(var_104, eax_fmt, 0x476950, eax_name);
+        sprintf(var_104, eax_fmt, 0x476950, eax_name);
         // 0x43bf92..0x43bfa3: lea ecx, [ebp-0x104]; push ecx; push dword [ebp-0x4]; push 0; call sub_408a70;
         // add esp, 0x1c (sprintf's 4 + sub_408a70's 3 slots)
-        sub_408a70(0, var_4, var_104);
+        postGameMessage(0, var_4, var_104);
         return; // eax not set: original returns caller's stale eax (sub_408a70 returns none)
     }
 
@@ -1931,7 +1931,7 @@ export class CWorld {
     // data_48d1f4[+0x50a], which is posted through sub_408a70. Finally +0x16e and +0x17a are cleared.
     /** On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks. */
     checkVictoryConditionsAndEndEpisode(): any {
-        sub_46ca33();                                       // 0x43c1b5..0x43c1ba: mov eax, 0x200c; call sub_46ca33 (stack probe)
+        crtChkstk();                                       // 0x43c1b5..0x43c1ba: mov eax, 0x200c; call sub_46ca33 (stack probe)
         // 0x43c1c4..0x43c1cc: push 0; push 4; push 0xe; ecx = edi; call sub_43aef0 (ret 4: pops 0xe only)
         const esi = this.getCategoryList(0xe);                   // 0x43c1d1: mov esi, eax (CObList this+0x1a+0xe*0x14)
         // 0x43c1d3..0x43c1d7: ecx = esi; call [vt+0x0] (CObList sub_4169b0, ret 8) — stack sharing (§7a,
@@ -1968,10 +1968,10 @@ export class CWorld {
             const fileName = ro_u32((0x48d1f4 + i16(this.field_0x50a) * 4) | 0);
             // 0x43c21e..0x43c23d: push 0x1000; push buf; push file; push 0x48d2d8 ("SUCCESSTEXT"); call sub_468006
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c256)
-            sub_468006(0x48d2d8, fileName, var_2008, 0x1000);
+            readEpisodeSection(0x48d2d8, fileName, var_2008, 0x1000);
             // 0x43c242..0x43c251: push buf; push [ebp-0x200c]; push 3; call sub_408a70; 0x43c256: add esp, 0x1c
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2d8/file/buf/0x1000 — stack-sharing, §7a)
-            sub_408a70(3, var_200c, var_2008, 0x48d2d8, fileName, var_2008, 0x1000);
+            postGameMessage(3, var_200c, var_2008, 0x48d2d8, fileName, var_2008, 0x1000);
         } else {
             // [ebp-0x1004] char[0x1000] stack buffer (raw byte buffer, §12b/§12c).
             // UNVERIFIED: stack-uninitialised in the original. sub_468006 leaves it unwritten when the episode file
@@ -1982,10 +1982,10 @@ export class CWorld {
             const fileName = ro_u32((0x48d1f4 + i16(this.field_0x50a) * 4) | 0);
             // 0x43c25b..0x43c27a: push 0x1000; push buf; push file; push 0x48d2e4 ("FAILURETEXT"); call sub_468006
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c293)
-            sub_468006(0x48d2e4, fileName, var_1004, 0x1000);
+            readEpisodeSection(0x48d2e4, fileName, var_1004, 0x1000);
             // 0x43c27f..0x43c28e: push buf; push [ebp-0x200c]; push 2; call sub_408a70; 0x43c293: add esp, 0x1c
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2e4/file/buf/0x1000 — stack-sharing, §7a)
-            sub_408a70(2, var_200c, var_1004, 0x48d2e4, fileName, var_1004, 0x1000);
+            postGameMessage(2, var_200c, var_1004, 0x48d2e4, fileName, var_1004, 0x1000);
         }
         this.field_0x16e = 0;                                // 0x43c296: mov dword [edi+0x16e], 0x0
         this.field_0x17a = 0;                                // 0x43c2a0: mov dword [edi+0x17a], 0x0 (callback = NULL)
@@ -2039,10 +2039,10 @@ export class CWorld {
       // 0x447152..0x447157: push 0x40000000; push 0 → y = 2.0 (double)
       // 0x447159..0x447166: movsx ecx, word [ebp-0x14]; movsx edx, word [ebp+0x10]; sub ecx, edx; fild dword [ebp-0x1c]
       // 0x447169..0x447170: sub esp, 8; fstp qword [esp]; call sub_469fd4 (pow); add esp, 0x10 @0x447175
-      const st0_1 = sub_469fd4(toDouble(fromInt32((lo16s(var_14) - lo16s(packedCenter)) | 0)), 2.0);
+      const st0_1 = pow(toDouble(fromInt32((lo16s(var_14) - lo16s(packedCenter)) | 0)), 2.0);
       // 0x447178..0x44718c: push 0x40000000; push 0; movsx ecx, word [ebp-0x12]; movsx edx, word [ebp+0x12]; sub; fild
       // 0x44718f..0x447192: fstp qword [esp]; 0x447196: fstp tbyte [ebp-0x10] (first result kept); 0x447199: call sub_469fd4
-      const st0_2 = sub_469fd4(toDouble(fromInt32((lo16s(var_12) - hi16s(packedCenter)) | 0)), 2.0);
+      const st0_2 = pow(toDouble(fromInt32((lo16s(var_12) - hi16s(packedCenter)) | 0)), 2.0);
       // 0x4471a1..0x4471a6: fld tbyte [ebp-0x10]; faddp st(1), st (st1 + st0); fsqrt
       const st = sqrt(add(st0_2, st0_1));
       // 0x4471a8..0x4471b3: [ebp-0x1c] = var_4 (r); ficomp dword [ebp-0x1c]; fnstsw ax; sahf
@@ -2306,26 +2306,26 @@ export class CWorld {
         // 0x447886..0x44788e: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_448640
         this.computeVisibilityShapeRadius8(G.data_4e3058, packedCenter);
         // 0x447893..0x44789a: mov ecx, 0x4e3058; push ecx; push esi; call sub_44c237; add esp, 0x14 @0x44789f
-        return sub_44c237(visBuffer, G.data_4e3058);             // 0x4478a2: jmp 0x4478c6 (ret)
+        return spreadVisibilityRadius8(visBuffer, G.data_4e3058);             // 0x4478a2: jmp 0x4478c6 (ret)
       }
       const cx = lo16s(radius);                                // 0x4478a4: mov cx, word [ebp+0x14]
       if (cx === 0x4) {                                    // 0x4478a8..0x4478ac: cmp cx, 0x4; je 0x4478cb
         // 0x4478cb..0x4478d3: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_456f8c
         this.computeVisibilityShapeRadius4(G.data_4e3058, packedCenter);
         // 0x4478d8..0x4478df: mov ecx, 0x4e3058; push ecx; push esi; call sub_457d79; add esp, 0x14 @0x4478e4
-        return sub_457d79(visBuffer, G.data_4e3058);             // 0x4478e7: jmp 0x4478c6
+        return propagateVisibilityRadius4(visBuffer, G.data_4e3058);             // 0x4478e7: jmp 0x4478c6
       }
       if (cx === 0x3) {                                    // 0x4478ae..0x4478b2: cmp cx, 0x3; je 0x4478e9
         // 0x4478e9..0x4478f1: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_4565be
         this.computeVisibilityShapeRadius3(G.data_4e3058, packedCenter);
         // 0x4478f6..0x4478fd: mov ecx, 0x4e3058; push ecx; push esi; call sub_456d98; add esp, 0x14 @0x447902
-        return sub_456d98(visBuffer, G.data_4e3058);             // 0x447905: jmp 0x4478c6
+        return spreadVisibilityRadius3(visBuffer, G.data_4e3058);             // 0x447905: jmp 0x4478c6
       }
       if (cx === 0x9) {                                    // 0x4478b4..0x4478b8: cmp cx, 0x9; je 0x447907
         // 0x447907..0x44790f: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_44e2ec
         this.computeVisibilityShapeRadius9(G.data_4e3058, packedCenter);
         // 0x447914..0x44791b: mov ecx, 0x4e3058; push ecx; push esi; call sub_453bf1; add esp, 0x14 @0x447920
-        return sub_453bf1(visBuffer, G.data_4e3058);             // 0x447923: jmp 0x4478c6
+        return spreadVisibilityRadius9(visBuffer, G.data_4e3058);             // 0x447923: jmp 0x4478c6
       }
       // 0x4478ba..0x4478be: push ecx (low word = cx; sub_447660 reads it as a word @0x44766c); push edi; push esi;
       // push ebx; call sub_447660; add esp, 0x10 @0x4478c3
@@ -8029,44 +8029,44 @@ export class CWorld {
         let var_18: any = 0;                                                  // [ebp-0x18]: last unit created (object*)
         wr16(frame, FR - 0x284, 0);                                      // 0x4670b4: mov word [ebp-0x284], 0
         // 0x4670bd..0x4670ca: push 0x49ec30 ("r"); push [ebp+0xc]; call 0x46af58 (fopen); add esp, 8
-        eax = sub_46af58(fileName, 0x49ec30);
+        eax = fopen(fileName, 0x49ec30);
         const var_48c = eax;                                             // 0x4670cf: mov [ebp-0x48c], eax
         if (eax === 0) {                                                 // 0x4670cd: test eax, eax; jne 0x4670ef
-            sub_437280(0x49ec32, 0x26);                                  // 0x4670d7..0x4670e3: "Couldn't open episode file.", 0x26
+            appendErrorLog(0x49ec32, 0x26);                                  // 0x4670d7..0x4670e3: "Couldn't open episode file.", 0x26
             return 0;                                                    // 0x4670e6: xor eax, eax
         }
         const buf = frame.subarray(FR - 0x488);                          // [ebp-0x488]: token buffer (0x100 bytes)
         // 0x4670ef..0x467106: fscanf(fp, 0x49ec58 " %s \n ", &[ebp-0x488]); add esp, 0xc
-        sub_46a3a4(var_48c, 0x49ec58, buf);
+        fscanf(var_48c, 0x49ec58, buf);
         // 0x467109..0x46711f: strcmp(&[ebp-0x488], 0x49ec4e "EPI_VER10"); jne 0x467800
-        if (sub_4691c0(buf, 0x49ec4e) !== 0) {
+        if (strcmp(buf, 0x49ec4e) !== 0) {
             // 0x467800..0x467817: sub_437280(0x49ecea "Unknown episode file version.", 0x2e); fclose(fp); add esp, 0xc
-            sub_437280(0x49ecea, 0x2e);
-            sub_46ae64(var_48c);
+            appendErrorLog(0x49ecea, 0x2e);
+            fclose(var_48c);
             return 0;                                                    // 0x46781a: xor eax, eax
         }
         // 0x467125..0x467143: fscanf(fp, 0x49ec65 " %s %ld \n ", &[ebp-0x488], &[ebp-0x288]); add esp, 0x10
-        sub_46a3a4(var_48c, 0x49ec65, buf, stackDwordRef(frame, FR - 0x288));
+        fscanf(var_48c, 0x49ec65, buf, stackDwordRef(frame, FR - 0x288));
         // 0x467146..0x46715c: strcmp(buf, 0x49ec5f "FUNDS"); jne 0x467823
-        if (sub_4691c0(buf, 0x49ec5f) !== 0) {
-            sub_437280(0x49ed08, 0x37);                                  // 0x467823..0x46782a: "Funds label missing.", 0x37
-            sub_46ae64(var_48c);                                         // 0x46782f..0x467835: fclose(fp)
+        if (strcmp(buf, 0x49ec5f) !== 0) {
+            appendErrorLog(0x49ed08, 0x37);                                  // 0x467823..0x46782a: "Funds label missing.", 0x37
+            fclose(var_48c);                                         // 0x46782f..0x467835: fclose(fp)
             return 0;                                                    // 0x46783d
         }
         const map388 = frame.subarray(FR - 0x388);                       // [ebp-0x388]: map name (0x100 bytes)
         // 0x467162..0x467180: fscanf(fp, 0x49ec74 " %s %s \n ", buf, &[ebp-0x388]); add esp, 0x10
         // UNVERIFIED: original can overflow [ebp-0x488]/[ebp-0x388] here (unbounded %s, X8)
-        sub_46a3a4(var_48c, 0x49ec74, buf, map388);
+        fscanf(var_48c, 0x49ec74, buf, map388);
         // 0x467183..0x467199: strcmp(buf, 0x49ec70 "MAP"); jne 0x467846
-        if (sub_4691c0(buf, 0x49ec70) !== 0) {
-            sub_437280(0x49ed1d, 0x40);                                  // 0x467846..0x46784d: "Map label missing.", 0x40
-            sub_46ae64(var_48c);                                         // 0x467852..0x467858: fclose(fp)
+        if (strcmp(buf, 0x49ec70) !== 0) {
+            appendErrorLog(0x49ed1d, 0x40);                                  // 0x467846..0x46784d: "Map label missing.", 0x40
+            fclose(var_48c);                                         // 0x467852..0x467858: fclose(fp)
             return 0;                                                    // 0x467860
         }
         // 0x46719f..0x4671b2: sprintf(buf, 0x49ec7e "Maps\\%s", &[ebp-0x388]) (3 slots left on the stack until 0x4671dc)
-        sub_46956c(buf, 0x49ec7e, map388);
+        sprintf(buf, 0x49ec7e, map388);
         // 0x4671b7..0x4671c1: push 0x7878; call 0x46a378 (operator new); add esp, 4
-        ebx = sub_46a378(0x7878);
+        ebx = crtOperatorNew(0x7878);
         zeroInit(ebx, 'CControl_Id01');                                  // decision X2 (ctor sub_403d46 = CControl_Id01)
         if (ebx) {                                                       // 0x4671c6: test ebx, ebx; je 0x4671dc
             // 0x4671ca..0x4671d5: push 0; push dword [ebp-0x288]; push esi; mov ecx, ebx; call 0x403d46
@@ -8075,42 +8075,42 @@ export class CWorld {
         // 0x4671dc: add esp, 0xc (sprintf's slots)
         // 0x4671df..0x4671f7: test ebx, ebx; je 0x467869; push buf; call [vtable+0x70]; test eax, eax; je 0x467869
         if (ebx === 0 || ebx.loadMapFile(buf) === 0) {
-            sub_437280(0x49ed30, 0x49);                                  // 0x467869..0x467870: "World creation failed! Episode map!", 0x49
-            sub_46ae64(var_48c);                                         // 0x467875..0x46787b: fclose(fp)
+            appendErrorLog(0x49ed30, 0x49);                                  // 0x467869..0x467870: "World creation failed! Episode map!", 0x49
+            fclose(var_48c);                                         // 0x467875..0x46787b: fclose(fp)
             return 0;                                                    // 0x467883
         }
         this.issueCommand(ebx);                                            // 0x4671fd..0x467200: push ebx; mov ecx, esi; call 0x43b297
         // 0x467205..0x467223: fscanf(fp, 0x49ec8d " %s %d \n ", buf, &[ebp-0x284]); add esp, 0x10
-        sub_46a3a4(var_48c, 0x49ec8d, buf, stackDwordRef(frame, FR - 0x284));
+        fscanf(var_48c, 0x49ec8d, buf, stackDwordRef(frame, FR - 0x284));
         // 0x467226..0x46723c: strcmp(buf, 0x49ec86 "RANDOM"); jne 0x46788c
-        if (sub_4691c0(buf, 0x49ec86) !== 0) {
-            sub_437280(0x49ed54, 0x53);                                  // 0x46788c..0x467893: "Random label missing.", 0x53
-            sub_46ae64(var_48c);                                         // 0x467898..0x46789e: fclose(fp)
+        if (strcmp(buf, 0x49ec86) !== 0) {
+            appendErrorLog(0x49ed54, 0x53);                                  // 0x46788c..0x467893: "Random label missing.", 0x53
+            fclose(var_48c);                                         // 0x467898..0x46789e: fclose(fp)
             return 0;                                                    // 0x4678a6
         }
         // 0x467242..0x46724a: push dword [ebp-0x284]; mov ecx, esi; call 0x43c2e3 (ax-only result unused)
         this.setRandomStartPositions(rd32(frame, FR - 0x284));
         // 0x46724f..0x467266: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
-        sub_46a3a4(var_48c, 0x49ec97, buf);
+        fscanf(var_48c, 0x49ec97, buf);
 
         // ---- PLAYER section ----
         // 0x467269..0x46727f: strcmp(buf, 0x49ec08 "PLAYER"); jne 0x4673b1
         // 0x467285..0x467295: feof(fp) (sub_404b90); jne 0x4673b1
-        if (sub_4691c0(buf, 0x49ec08) === 0 && sub_404b90(var_48c) === 0) {
+        if (strcmp(buf, 0x49ec08) === 0 && feof(var_48c) === 0) {
             do {
                 // 0x46729b..0x4672c7: fscanf(fp, 0x49ec9c " %d %d %d %[^\n] \n", &[ebp-0x280], &[ebp-0x27e], &[ebp-0x27c],
                 // &[ebp-0x278]); add esp, 0x18
                 // UNVERIFIED: original can overflow [ebp-0x278] (0x100 bytes) here (unbounded %[, X8)
-                eax = sub_46a3a4(var_48c, 0x49ec9c, stackDwordRef(frame, FR - 0x280), stackDwordRef(frame, FR - 0x27e),
+                eax = fscanf(var_48c, 0x49ec9c, stackDwordRef(frame, FR - 0x280), stackDwordRef(frame, FR - 0x27e),
                     stackDwordRef(frame, FR - 0x27c), frame.subarray(FR - 0x278));
                 if (eax !== 4) {                                         // 0x4672ca: cmp eax, 4; jne 0x4678af
-                    sub_437280(0x49ed6a, 0x61);                          // 0x4678af..0x4678b6: "Syntax error in player desc.", 0x61
-                    sub_46ae64(var_48c);                                 // 0x4678bb..0x4678c1: fclose(fp)
+                    appendErrorLog(0x49ed6a, 0x61);                          // 0x4678af..0x4678b6: "Syntax error in player desc.", 0x61
+                    fclose(var_48c);                                 // 0x4678bb..0x4678c1: fclose(fp)
                     return 0;                                            // 0x4678c9
                 }
                 // 0x4672d3: cmp word [ebp-0x27e], 0; jne 0x46731c
                 if (rd16s(frame, FR - 0x27e) === 0) {
-                    edi = sub_46a378(0x80);                              // 0x4672dd..0x4672e2: push 0x80; call operator new
+                    edi = crtOperatorNew(0x80);                              // 0x4672dd..0x4672e2: push 0x80; call operator new
                     zeroInit(edi, 'CControl_Id02Ex');                    // decision X2 (ctor sub_404390 = CControl_Id02Ex)
                     if (edi) {                                           // 0x4672ec: test edi, edi; je 0x467318
                         // 0x4672f0..0x467311: push dword [ebp-0x280]; push dword [ebp-0x27e]; push movsx word [ebp-0x27c];
@@ -8120,7 +8120,7 @@ export class CWorld {
                     }
                     ebx = edi;                                           // 0x467318: mov ebx, edi
                 } else {
-                    edi = sub_46a378(0x80);                              // 0x46731c..0x467321: push 0x80; call operator new
+                    edi = crtOperatorNew(0x80);                              // 0x46731c..0x467321: push 0x80; call operator new
                     zeroInit(edi, 'CControl_Id02Ex');                    // decision X2 (ctor sub_404390 = CControl_Id02Ex)
                     if (edi) {                                           // 0x46732b: test edi, edi; je 0x467357
                         // 0x46732f..0x467350: same pushes as above but push 1; push 1
@@ -8130,29 +8130,29 @@ export class CWorld {
                     ebx = edi;                                           // 0x467357: mov ebx, edi
                 }
                 if (ebx === 0) {                                         // 0x467359: test ebx, ebx; je 0x4678d2
-                    sub_437280(0x49ed87, 0x6d);                          // 0x4678d2..0x4678d9: "Add player failed!", 0x6d (no fclose)
+                    appendErrorLog(0x49ed87, 0x6d);                          // 0x4678d2..0x4678d9: "Add player failed!", 0x6d (no fclose)
                     return 0;                                            // 0x4678e1
                 }
                 this.issueCommand(ebx);                                    // 0x467361..0x467364: push ebx; mov ecx, esi; call 0x43b297
                 // 0x467369..0x467380: fscanf(fp, 0x49ecae "%s ", buf); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ecae, buf);
+                fscanf(var_48c, 0x49ecae, buf);
                 // 0x467383..0x467399: strcmp(buf, "PLAYER"); jne 0x4673b1
                 // 0x46739b..0x4673ab: feof(fp); je 0x46729b
-            } while (sub_4691c0(buf, 0x49ec08) === 0 && sub_404b90(var_48c) === 0);
+            } while (strcmp(buf, 0x49ec08) === 0 && feof(var_48c) === 0);
         }
 
         // ---- VCOND section ----
         // 0x4673b1..0x4673c7: strcmp(buf, 0x49ec0f "VCOND"); jne 0x467512
         // 0x4673cd..0x4673dd: feof(fp); jne 0x467512
-        if (sub_4691c0(buf, 0x49ec0f) === 0 && sub_404b90(var_48c) === 0) {
+        if (strcmp(buf, 0x49ec0f) === 0 && feof(var_48c) === 0) {
             do {
                 // 0x4673e3..0x4673fa: fscanf(fp, 0x49ecb2 " %d ", &[ebp-0x178]); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ecb2, stackDwordRef(frame, FR - 0x178));
+                fscanf(var_48c, 0x49ecb2, stackDwordRef(frame, FR - 0x178));
                 const ax = rd16s(frame, FR - 0x178);                     // 0x4673fd: mov ax, word [ebp-0x178]
                 if (ax === 0x1) {                                        // 0x467404: cmp ax, 1; je 0x4678ea
                     // 0x4678ea..0x467903: fscanf(fp, 0x49ed9a " %d %ld ", &[ebp-0x176], &[ebp-0x174]) (4 slots left until 0x46793f)
-                    sub_46a3a4(var_48c, 0x49ed9a, stackDwordRef(frame, FR - 0x176), stackDwordRef(frame, FR - 0x174));
-                    ebx = sub_46a378(0xc);                               // 0x467908..0x46790a: push 0xc; call operator new
+                    fscanf(var_48c, 0x49ed9a, stackDwordRef(frame, FR - 0x176), stackDwordRef(frame, FR - 0x174));
+                    ebx = crtOperatorNew(0xc);                               // 0x467908..0x46790a: push 0xc; call operator new
                     zeroInit(ebx, 'CNetMsg_49137c');                     // decision X2 (ctor sub_4635e7 = CNetMsg_49137c)
                     if (ebx) {                                           // 0x467914: test ebx, ebx; je 0x467937
                         // 0x467918..0x46792a: push dword [ebp-0x174]; push dword [ebp-0x176]; push esi; call 0x467050; add esp, 8
@@ -8164,9 +8164,9 @@ export class CWorld {
                     // 0x46793f: add esp, 0x10; 0x467942: jmp 0x4674ca
                 } else if (ax === 0x2) {                                 // 0x46740e: cmp ax, 2; je 0x467947
                     // 0x467947..0x467967: fscanf(fp, 0x49ecb7 " %d %d %d ", &[ebp-0x170], &[ebp-0x16e], &[ebp-0x16c])
-                    sub_46a3a4(var_48c, 0x49ecb7, stackDwordRef(frame, FR - 0x170), stackDwordRef(frame, FR - 0x16e),
+                    fscanf(var_48c, 0x49ecb7, stackDwordRef(frame, FR - 0x170), stackDwordRef(frame, FR - 0x16e),
                         stackDwordRef(frame, FR - 0x16c));
-                    ebx = sub_46a378(0x10);                              // 0x46796c..0x46796e: push 0x10; call operator new
+                    ebx = crtOperatorNew(0x10);                              // 0x46796c..0x46796e: push 0x10; call operator new
                     zeroInit(ebx, 'CNetMsg_4913c4');                     // decision X2 (ctor sub_463a13 = CNetMsg_4913c4)
                     if (ebx) {                                           // 0x467978: test ebx, ebx; je 0x4679a3
                         // 0x46797c..0x467996: push movsx word [ebp-0x16c]; push dword [ebp-0x16e]; push dword [ebp-0x170];
@@ -8179,8 +8179,8 @@ export class CWorld {
                     // 0x4679ab: add esp, 0x14; 0x4679ae: jmp 0x4674ca
                 } else if (ax === 0x3) {                                 // 0x467418: cmp ax, 3; je 0x4679b3
                     // 0x4679b3..0x4679cc: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x168], &[ebp-0x166])
-                    sub_46a3a4(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x168), stackDwordRef(frame, FR - 0x166));
-                    ebx = sub_46a378(0xc);                               // 0x4679d1..0x4679d3: push 0xc; call operator new
+                    fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x168), stackDwordRef(frame, FR - 0x166));
+                    ebx = crtOperatorNew(0xc);                               // 0x4679d1..0x4679d3: push 0xc; call operator new
                     zeroInit(ebx, 'CNetMsg_4913d0');                     // decision X2 (ctor sub_463ae0 = CNetMsg_4913d0)
                     if (ebx) {                                           // 0x4679dd: test ebx, ebx; je 0x467a02
                         // 0x4679e1..0x4679f5: push movsx word [ebp-0x166]; push dword [ebp-0x168]; push esi; call 0x467050
@@ -8192,8 +8192,8 @@ export class CWorld {
                     // 0x467a0a: add esp, 0x10; 0x467a0d: jmp 0x4674ca
                 } else if (ax === 0x4) {                                 // 0x467422: cmp ax, 4; je 0x467a12
                     // 0x467a12..0x467a2b: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x164], &[ebp-0x162])
-                    sub_46a3a4(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x164), stackDwordRef(frame, FR - 0x162));
-                    ebx = sub_46a378(0xc);                               // 0x467a30..0x467a32: push 0xc; call operator new
+                    fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x164), stackDwordRef(frame, FR - 0x162));
+                    ebx = crtOperatorNew(0xc);                               // 0x467a30..0x467a32: push 0xc; call operator new
                     zeroInit(ebx, 'CNetMsg_491394');                     // decision X2 (ctor sub_463750 = CNetMsg_491394)
                     if (ebx) {                                           // 0x467a3c: test ebx, ebx; je 0x467a61
                         // 0x467a40..0x467a54: push movsx word [ebp-0x162]; push dword [ebp-0x164]; push esi; call 0x467050
@@ -8205,14 +8205,14 @@ export class CWorld {
                     // 0x467a69: add esp, 0x10; 0x467a6c: jmp 0x4674ca
                 } else if (ax === 0x5) {                                 // 0x46742c: cmp ax, 5; je 0x467a71
                     // 0x467a71..0x467a96: fscanf(fp, 0x49eda3 " %d %f %d ", &[ebp-0x15c], &[ebp-0x160], &[ebp-0x15a]); add esp, 0x14
-                    eax = sub_46a3a4(var_48c, 0x49eda3, stackDwordRef(frame, FR - 0x15c), stackFloatRef(frame, FR - 0x160),
+                    eax = fscanf(var_48c, 0x49eda3, stackDwordRef(frame, FR - 0x15c), stackFloatRef(frame, FR - 0x160),
                         stackDwordRef(frame, FR - 0x15a));
                     if (eax !== 3) {                                     // 0x467a99: cmp eax, 3; jne 0x467e1e
-                        sub_437280(0x49ee3c, 0x99);                      // 0x467e1e..0x467e28: "Syntax error in vcond 5", 0x99
-                        sub_46ae64(var_48c);                             // 0x467e2d..0x467e33: fclose(fp)
+                        appendErrorLog(0x49ee3c, 0x99);                      // 0x467e1e..0x467e28: "Syntax error in vcond 5", 0x99
+                        fclose(var_48c);                             // 0x467e2d..0x467e33: fclose(fp)
                         return 0;                                        // 0x467e3b
                     }
-                    ebx = sub_46a378(0x10);                              // 0x467aa2..0x467aa4: push 0x10; call operator new
+                    ebx = crtOperatorNew(0x10);                              // 0x467aa2..0x467aa4: push 0x10; call operator new
                     zeroInit(ebx, 'CNetMsg_4913b8');                     // decision X2 (ctor sub_463980 = CNetMsg_4913b8)
                     if (ebx) {                                           // 0x467aae: test ebx, ebx; je 0x467ad9
                         // 0x467ab2..0x467acc: push movsx word [ebp-0x15a]; push dword [ebp-0x160] (float32 bits);
@@ -8225,13 +8225,13 @@ export class CWorld {
                     // 0x467ae1: jmp 0x4674ca
                 } else if (ax === 0x6) {                                 // 0x467436: cmp ax, 6; je 0x467ae6
                     // 0x467ae6..0x467b04: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x158], &[ebp-0x156]); add esp, 0x10
-                    eax = sub_46a3a4(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x158), stackDwordRef(frame, FR - 0x156));
+                    eax = fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x158), stackDwordRef(frame, FR - 0x156));
                     if (eax !== 2) {                                     // 0x467b07: cmp eax, 2; jne 0x467e44
-                        sub_437280(0x49ee54, 0xa5);                      // 0x467e44..0x467e4e: "Syntax error in vcond 6", 0xa5
-                        sub_46ae64(var_48c);                             // 0x467e53..0x467e59: fclose(fp)
+                        appendErrorLog(0x49ee54, 0xa5);                      // 0x467e44..0x467e4e: "Syntax error in vcond 6", 0xa5
+                        fclose(var_48c);                             // 0x467e53..0x467e59: fclose(fp)
                         return 0;                                        // 0x467e61
                     }
-                    ebx = sub_46a378(0xc);                               // 0x467b10..0x467b12: push 0xc; call operator new
+                    ebx = crtOperatorNew(0xc);                               // 0x467b10..0x467b12: push 0xc; call operator new
                     zeroInit(ebx, 'CNetMsg_4913ac');                     // decision X2 (ctor sub_4638a6 = CNetMsg_4913ac)
                     if (ebx) {                                           // 0x467b1c: test ebx, ebx; je 0x467b41
                         // 0x467b20..0x467b34: push movsx word [ebp-0x156]; push dword [ebp-0x158]; push esi; call 0x467050
@@ -8244,16 +8244,16 @@ export class CWorld {
                 } else if (ax === 0x7) {                                 // 0x467440: cmp ax, 7; je 0x467b4e
                     // 0x467b4e..0x467b81: fscanf(fp, 0x49edae " %d %d %d %d %d ", &[ebp-0x154], &[ebp-0x152], &[ebp-0x150],
                     // &[ebp-0x14e], &[ebp-0x14c]); add esp, 0x1c
-                    eax = sub_46a3a4(var_48c, 0x49edae, stackDwordRef(frame, FR - 0x154), stackDwordRef(frame, FR - 0x152),
+                    eax = fscanf(var_48c, 0x49edae, stackDwordRef(frame, FR - 0x154), stackDwordRef(frame, FR - 0x152),
                         stackDwordRef(frame, FR - 0x150), stackDwordRef(frame, FR - 0x14e), stackDwordRef(frame, FR - 0x14c));
                     if (eax !== 5) {                                     // 0x467b84: cmp eax, 5; jne 0x467e6a
-                        sub_437280(0x49ee6c, 0xb0);                      // 0x467e6a..0x467e74: "Syntax error in vcond 7", 0xb0
-                        sub_46ae64(var_48c);                             // 0x467e79..0x467e7f: fclose(fp)
+                        appendErrorLog(0x49ee6c, 0xb0);                      // 0x467e6a..0x467e74: "Syntax error in vcond 7", 0xb0
+                        fclose(var_48c);                             // 0x467e79..0x467e7f: fclose(fp)
                         return 0;                                        // 0x467e87
                     }
                     wr16(frame, FR - 0x148, rd16s(frame, FR - 0x152));   // 0x467b8d..0x467b94: word [ebp-0x148] = word [ebp-0x152]
                     wr16(frame, FR - 0x146, rd16s(frame, FR - 0x150));   // 0x467b9b..0x467ba2: word [ebp-0x146] = word [ebp-0x150]
-                    ebx = sub_46a378(0x14);                              // 0x467ba9..0x467bab: push 0x14; call operator new
+                    ebx = crtOperatorNew(0x14);                              // 0x467ba9..0x467bab: push 0x14; call operator new
                     zeroInit(ebx, 'CNetMsg_4913dc');                     // decision X2 (ctor sub_463b93 = CNetMsg_4913dc)
                     if (ebx) {                                           // 0x467bb5: test ebx, ebx; je 0x467bed
                         const s3 = rd16s(frame, FR - 0x14c);             // 0x467bb9..0x467bc0: push movsx word [ebp-0x14c]
@@ -8270,19 +8270,19 @@ export class CWorld {
                 } else if (ax === 0x8) {                                 // 0x46744a: cmp ax, 8; je 0x467bfa
                     // 0x467bfa..0x467c3b: fscanf(fp, 0x49edbf " %d %d %d %d %d %d %d ", &[ebp-0x144], &[ebp-0x142], &[ebp-0x140],
                     // &[ebp-0x13e], &[ebp-0x13c], &[ebp-0x13a], &[ebp-0x138]); add esp, 0x24
-                    eax = sub_46a3a4(var_48c, 0x49edbf, stackDwordRef(frame, FR - 0x144), stackDwordRef(frame, FR - 0x142),
+                    eax = fscanf(var_48c, 0x49edbf, stackDwordRef(frame, FR - 0x144), stackDwordRef(frame, FR - 0x142),
                         stackDwordRef(frame, FR - 0x140), stackDwordRef(frame, FR - 0x13e), stackDwordRef(frame, FR - 0x13c),
                         stackDwordRef(frame, FR - 0x13a), stackDwordRef(frame, FR - 0x138));
                     if (eax !== 7) {                                     // 0x467c3e: cmp eax, 7; jne 0x467e90
-                        sub_437280(0x49ee84, 0xbf);                      // 0x467e90..0x467e9a: "Syntax error in vcond 8", 0xbf
-                        sub_46ae64(var_48c);                             // 0x467e9f..0x467ea5: fclose(fp)
+                        appendErrorLog(0x49ee84, 0xbf);                      // 0x467e90..0x467e9a: "Syntax error in vcond 8", 0xbf
+                        fclose(var_48c);                             // 0x467e9f..0x467ea5: fclose(fp)
                         return 0;                                        // 0x467ead
                     }
                     wr16(frame, FR - 0x134, rd16s(frame, FR - 0x142));   // 0x467c47..0x467c4e
                     wr16(frame, FR - 0x132, rd16s(frame, FR - 0x140));   // 0x467c55..0x467c5c
                     wr16(frame, FR - 0x130, rd16s(frame, FR - 0x13e));   // 0x467c63..0x467c6a
                     wr16(frame, FR - 0x12e, rd16s(frame, FR - 0x13c));   // 0x467c71..0x467c78
-                    ebx = sub_46a378(0x18);                              // 0x467c7f..0x467c81: push 0x18; call operator new
+                    ebx = crtOperatorNew(0x18);                              // 0x467c7f..0x467c81: push 0x18; call operator new
                     zeroInit(ebx, 'CNetMsg_4913e8');                     // decision X2 (ctor sub_463ca0 = CNetMsg_4913e8)
                     if (ebx) {                                           // 0x467c8b: test ebx, ebx; je 0x467cc2
                         // 0x467c8f..0x467cb5: push dword [ebp-0x138]; push movsx word [ebp-0x13a]; push dword [ebp-0x130];
@@ -8296,14 +8296,14 @@ export class CWorld {
                     // 0x467cca: jmp 0x4674ca
                 } else if (ax === 0x9) {                                 // 0x467454: cmp ax, 9; jne 0x4674ca
                     // 0x46745a..0x46747f: fscanf(fp, 0x49ecb7 " %d %d %d ", &[ebp-0x12c], &[ebp-0x12a], &[ebp-0x128]); add esp, 0x14
-                    eax = sub_46a3a4(var_48c, 0x49ecb7, stackDwordRef(frame, FR - 0x12c), stackDwordRef(frame, FR - 0x12a),
+                    eax = fscanf(var_48c, 0x49ecb7, stackDwordRef(frame, FR - 0x12c), stackDwordRef(frame, FR - 0x12a),
                         stackDwordRef(frame, FR - 0x128));
                     if (eax !== 3) {                                     // 0x467482: cmp eax, 3; jne 0x467ccf
-                        sub_437280(0x49edd6, 0xcf);                      // 0x467ccf..0x467cd9: "Syntax error in vcond 9", 0xcf
-                        sub_46ae64(var_48c);                             // 0x467cde..0x467ce4: fclose(fp)
+                        appendErrorLog(0x49edd6, 0xcf);                      // 0x467ccf..0x467cd9: "Syntax error in vcond 9", 0xcf
+                        fclose(var_48c);                             // 0x467cde..0x467ce4: fclose(fp)
                         return 0;                                        // 0x467cec
                     }
-                    ebx = sub_46a378(0x10);                              // 0x46748b..0x46748d: push 0x10; call operator new
+                    ebx = crtOperatorNew(0x10);                              // 0x46748b..0x46748d: push 0x10; call operator new
                     zeroInit(ebx, 'CNetMsg_491418');                     // decision X2 (ctor sub_464025 = CNetMsg_491418)
                     if (ebx) {                                           // 0x467497: test ebx, ebx; je 0x4674c2
                         // 0x46749b..0x4674b5: push dword [ebp-0x128]; push movsx word [ebp-0x12a]; push dword [ebp-0x12c];
@@ -8315,29 +8315,29 @@ export class CWorld {
                     this.addVictoryCondition(ebx);                                // 0x4674c2..0x4674c5: push ebx; mov ecx, esi; call 0x43c198
                 }
                 // 0x4674ca..0x4674e1: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ec97, buf);
+                fscanf(var_48c, 0x49ec97, buf);
                 // 0x4674e4..0x4674fa: strcmp(buf, "VCOND"); jne 0x467512
                 // 0x4674fc..0x46750c: feof(fp); je 0x4673e3
-            } while (sub_4691c0(buf, 0x49ec0f) === 0 && sub_404b90(var_48c) === 0);
+            } while (strcmp(buf, 0x49ec0f) === 0 && feof(var_48c) === 0);
         }
 
         // ---- UNIT section ----
         // 0x467512..0x467528: strcmp(buf, 0x49ec15 "UNIT"); jne 0x46768a
         // 0x46752e..0x46753e: feof(fp); jne 0x46768a
-        if (sub_4691c0(buf, 0x49ec15) === 0 && sub_404b90(var_48c) === 0) {
+        if (strcmp(buf, 0x49ec15) === 0 && feof(var_48c) === 0) {
             do {
                 // 0x467544..0x46757e: fscanf(fp, 0x49ecc2 " %d %d %d %d %d %d", &[ebp-0x124], &[ebp-0x122], &[ebp-0x120],
                 // &[ebp-0x11e], &[ebp-0x11c], &[ebp-0x11a]); add esp, 0x20
-                eax = sub_46a3a4(var_48c, 0x49ecc2, stackDwordRef(frame, FR - 0x124), stackDwordRef(frame, FR - 0x122),
+                eax = fscanf(var_48c, 0x49ecc2, stackDwordRef(frame, FR - 0x124), stackDwordRef(frame, FR - 0x122),
                     stackDwordRef(frame, FR - 0x120), stackDwordRef(frame, FR - 0x11e), stackDwordRef(frame, FR - 0x11c),
                     stackDwordRef(frame, FR - 0x11a));
                 if (eax !== 6) {                                         // 0x467581: cmp eax, 6; jne 0x467cf5
-                    sub_437280(0x49edee, 0xe1);                          // 0x467cf5..0x467cff: "Syntax error in unit desc.", 0xe1
-                    sub_46ae64(var_48c);                                 // 0x467d04..0x467d0a: fclose(fp)
+                    appendErrorLog(0x49edee, 0xe1);                          // 0x467cf5..0x467cff: "Syntax error in unit desc.", 0xe1
+                    fclose(var_48c);                                 // 0x467d04..0x467d0a: fclose(fp)
                     return 0;                                            // 0x467d12
                 }
                 if (rd16s(frame, FR - 0x124) === 0x5) {                  // 0x46758a: cmp word [ebp-0x124], 5; je 0x467f02
-                    edi = sub_46a378(0x10c);                             // 0x467f02..0x467f07: push 0x10c; call operator new
+                    edi = crtOperatorNew(0x10c);                             // 0x467f02..0x467f07: push 0x10c; call operator new
                     zeroInit(edi, 'CCadillac');                          // decision X2 (ctor sub_42edf0 = CCadillac)
                     if (edi) {                                           // 0x467f11: test edi, edi; je 0x467f43
                         // 0x467f15..0x467f21: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
@@ -8358,7 +8358,7 @@ export class CWorld {
                     this.registerObject(edi);                                // 0x467f6c..0x467f6f: push edi; mov ecx, esi; call 0x43a990
                     let var_14: any = 0;                                      // 0x467f74: mov word [ebp-0x14], 0 (uint16 counter)
                     do {
-                        ebx = sub_46a378(0xfc);                          // 0x467f7a..0x467f7f: push 0xfc; call operator new
+                        ebx = crtOperatorNew(0xfc);                          // 0x467f7a..0x467f7f: push 0xfc; call operator new
                         zeroInit(ebx, 'CCharacter');                     // decision X2 (ctor sub_42a150 = CCharacter)
                         if (ebx) {                                       // 0x467f89: test ebx, ebx; je 0x467fbd
                             // 0x467f8d..0x467f99: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
@@ -8381,7 +8381,7 @@ export class CWorld {
                         // 0x467ff6..0x468001: cmp word [ebp-0x14], 4; jae 0x467612 (unsigned); jmp 0x467f7a
                     } while (!(var_14 >= 4));
                 } else {
-                    ebx = sub_46a378(0xfc);                              // 0x467598..0x46759d: push 0xfc; call operator new
+                    ebx = crtOperatorNew(0xfc);                              // 0x467598..0x46759d: push 0xfc; call operator new
                     zeroInit(ebx, 'CCharacter');                         // decision X2 (ctor sub_42a150 = CCharacter)
                     if (ebx) {                                           // 0x4675a7: test ebx, ebx; je 0x4675e1
                         // 0x4675ab..0x4675b7: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
@@ -8404,28 +8404,28 @@ export class CWorld {
                 }
                 // 0x467612..0x467629: fscanf(fp, 0x49ecd5 "%*[ ]%[^\n] \n", &[ebp-0x118]); add esp, 0xc
                 // UNVERIFIED: original can overflow [ebp-0x118] (0x100 bytes) into [ebp-0x18] here (unbounded %[, X8)
-                eax = sub_46a3a4(var_48c, 0x49ecd5, frame.subarray(FR - 0x118));
+                eax = fscanf(var_48c, 0x49ecd5, frame.subarray(FR - 0x118));
                 if (eax > 0) {                                           // 0x46762c: test eax, eax; jle 0x467642 (signed)
                     // 0x467630..0x46763c: push &[ebp-0x118]; mov ecx, [ebp-0x18]; call [vtable+0x178]
                     var_18.setUnitName(frame.subarray(FR - 0x118));
                 }
                 // 0x467642..0x467659: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ec97, buf);
+                fscanf(var_48c, 0x49ec97, buf);
                 // 0x46765c..0x467672: strcmp(buf, "UNIT"); jne 0x46768a
                 // 0x467674..0x467684: feof(fp); je 0x467544
-            } while (sub_4691c0(buf, 0x49ec15) === 0 && sub_404b90(var_48c) === 0);
+            } while (strcmp(buf, 0x49ec15) === 0 && feof(var_48c) === 0);
         }
 
         // ---- ALLIANCE section ----
         // 0x46768a..0x4676a0: strcmp(buf, 0x49ec1a "ALLIANCE"); jne 0x46776f
         // 0x4676a6..0x4676b6: feof(fp); jne 0x46776f
-        if (sub_4691c0(buf, 0x49ec1a) === 0 && sub_404b90(var_48c) === 0) {
+        if (strcmp(buf, 0x49ec1a) === 0 && feof(var_48c) === 0) {
             do {
                 // 0x4676bc..0x4676d4: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x10], &[ebp-0xe]); add esp, 0x10
-                eax = sub_46a3a4(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x10), stackDwordRef(frame, FR - 0xe));
+                eax = fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x10), stackDwordRef(frame, FR - 0xe));
                 if (eax !== 2) {                                         // 0x4676d7..0x4676de: mov ecx, 2; cmp eax, ecx; jne 0x467d1b
-                    sub_437280(0x49ee09, 0x10b);                         // 0x467d1b..0x467d25: "Syntax error in alliance desc.", 0x10b
-                    sub_46ae64(var_48c);                                 // 0x467d2a..0x467d30: fclose(fp)
+                    appendErrorLog(0x49ee09, 0x10b);                         // 0x467d1b..0x467d25: "Syntax error in alliance desc.", 0x10b
+                    fclose(var_48c);                                 // 0x467d2a..0x467d30: fclose(fp)
                     return 0;                                            // 0x467d38
                 }
                 // 0x4676e4..0x4676ed: push dword [ebp-0x10]; push esi; call 0x467050; mov ebx, eax
@@ -8433,38 +8433,38 @@ export class CWorld {
                 // 0x4676ef..0x4676fa: push dword [ebp-0xe]; push esi; call 0x467050; mov edi, eax; add esp, 0x10
                 edi = this.findPlayerByEpisodeId(rd32(frame, FR - 0xe));
                 if (ebx === 0 || edi === 0) {                            // 0x4676fd..0x467707: test ebx/edi; je 0x467d41
-                    sub_437280(0x49ee09, 0x116);                         // 0x467d41..0x467d4b: "Syntax error in alliance desc.", 0x116
-                    sub_46ae64(var_48c);                                 // 0x467d50..0x467d56: fclose(fp)
+                    appendErrorLog(0x49ee09, 0x116);                         // 0x467d41..0x467d4b: "Syntax error in alliance desc.", 0x116
+                    fclose(var_48c);                                 // 0x467d50..0x467d56: fclose(fp)
                     return 0;                                            // 0x467d5e
                 }
                 ebx.setRelation(edi, 2);                           // 0x46770d..0x467714: push 2; push edi; mov ecx, ebx; call [vtable+0xdc]
                 edi.setRelation(ebx, 2);                           // 0x46771a..0x467721: push 2; push ebx; mov ecx, edi; call [vtable+0xdc]
                 // 0x467727..0x46773e: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ec97, buf);
+                fscanf(var_48c, 0x49ec97, buf);
                 // 0x467741..0x467757: strcmp(buf, "ALLIANCE"); jne 0x46776f
                 // 0x467759..0x467769: feof(fp); je 0x4676bc
-            } while (sub_4691c0(buf, 0x49ec1a) === 0 && sub_404b90(var_48c) === 0);
+            } while (strcmp(buf, 0x49ec1a) === 0 && feof(var_48c) === 0);
         }
 
         // ---- BRIBEADVANCE section ----
         // 0x46776f..0x467785: strcmp(buf, 0x49ec23 "BRIBEADVANCE"); jne 0x46779d
         // 0x467787..0x467797: feof(fp); je 0x467d67
-        if (sub_4691c0(buf, 0x49ec23) === 0 && sub_404b90(var_48c) === 0) {
+        if (strcmp(buf, 0x49ec23) === 0 && feof(var_48c) === 0) {
             do {
                 // 0x467d67..0x467d87: fscanf(fp, 0x49ee28 " %d %d %f %ld ", &[ebp-0xc], &[ebp-0xa], &[ebp-0x4], &[ebp-0x8]);
                 // add esp, 0x18
-                eax = sub_46a3a4(var_48c, 0x49ee28, stackDwordRef(frame, FR - 0xc), stackDwordRef(frame, FR - 0xa),
+                eax = fscanf(var_48c, 0x49ee28, stackDwordRef(frame, FR - 0xc), stackDwordRef(frame, FR - 0xa),
                     stackFloatRef(frame, FR - 0x4), stackDwordRef(frame, FR - 0x8));
                 if (eax !== 4) {                                         // 0x467d8a: cmp eax, 4; jne 0x467eb6
-                    sub_437280(0x49ee9c, 0x128);                         // 0x467eb6..0x467ec0: "Syntax error in bribeadvance desc.", 0x128
-                    sub_46ae64(var_48c);                                 // 0x467ec5..0x467ecb: fclose(fp)
+                    appendErrorLog(0x49ee9c, 0x128);                         // 0x467eb6..0x467ec0: "Syntax error in bribeadvance desc.", 0x128
+                    fclose(var_48c);                                 // 0x467ec5..0x467ecb: fclose(fp)
                     return 0;                                            // 0x467ed3
                 }
                 // 0x467d93..0x467d9f: push dword [ebp-0xc]; push esi; call 0x467050; add esp, 8; mov ebx, eax
                 ebx = this.findPlayerByEpisodeId(rd32(frame, FR - 0xc));
                 if (ebx === 0) {                                         // 0x467da1: test ebx, ebx; je 0x467edc
-                    sub_437280(0x49eebf, 0x132);                         // 0x467edc..0x467ee6: "Invalid player id in bribeadvance desc.", 0x132
-                    sub_46ae64(var_48c);                                 // 0x467eeb..0x467ef1: fclose(fp)
+                    appendErrorLog(0x49eebf, 0x132);                         // 0x467edc..0x467ee6: "Invalid player id in bribeadvance desc.", 0x132
+                    fclose(var_48c);                                 // 0x467eeb..0x467ef1: fclose(fp)
                     return 0;                                            // 0x467ef9
                 }
                 // 0x467da9..0x467db5: push dword [ebp-0x4] (float32); push movsx word [ebp-0xa]; mov ecx, ebx; call [vtable+0xc4]
@@ -8472,21 +8472,21 @@ export class CWorld {
                 // 0x467dbb..0x467dc7: push dword [ebp-0x8]; push movsx word [ebp-0xa]; mov ecx, ebx; call [vtable+0xc8]
                 ebx.setBribeTotal(rd16s(frame, FR - 0xa), rd32(frame, FR - 0x8));
                 // 0x467dcd..0x467de4: fscanf(fp, 0x49ee37 " %s ", buf); add esp, 0xc
-                sub_46a3a4(var_48c, 0x49ee37, buf);
+                fscanf(var_48c, 0x49ee37, buf);
                 // 0x467de7..0x467dfd: strcmp(buf, 0x49ec23 "BRIBEADVANCE"); jne 0x46779d
                 // 0x467e03..0x467e13: feof(fp); je 0x467d67; jmp 0x46779d
-            } while (sub_4691c0(buf, 0x49ec23) === 0 && sub_404b90(var_48c) === 0);
+            } while (strcmp(buf, 0x49ec23) === 0 && feof(var_48c) === 0);
         }
 
         // 0x46779d..0x4677a3: push dword [ebp-0x48c]; call 0x46ae64 (fclose) (slot cleaned at 0x4677f1)
-        sub_46ae64(var_48c);
-        ebx = sub_46a378(0x4);                                           // 0x4677a8..0x4677aa: push 4; call operator new
+        fclose(var_48c);
+        ebx = crtOperatorNew(0x4);                                           // 0x4677a8..0x4677aa: push 4; call operator new
         zeroInit(ebx, 'CNetMsg_49140c');                                 // decision X2 (ctor sub_463f81 = CNetMsg_49140c)
         if (ebx) {                                                       // 0x4677b4: test ebx, ebx; je 0x4677c1
             ebx = ebx.initNetMsg49140c();                                       // 0x4677b8..0x4677ba: mov ecx, ebx; call 0x463f81
         }
         this.addVictoryCondition(ebx);                                            // 0x4677c1..0x4677c4: push ebx; mov ecx, esi; call 0x43c198
-        edi = sub_46a378(0x4);                                           // 0x4677c9..0x4677cb: push 4; call operator new
+        edi = crtOperatorNew(0x4);                                           // 0x4677c9..0x4677cb: push 4; call operator new
         zeroInit(edi, 'CNetMsg_491424');                                 // decision X2 (ctor sub_4640f0 = CNetMsg_491424)
         if (edi) {                                                       // 0x4677d5: test edi, edi; je 0x4677e2
             edi = edi.initNetMsg491424();                                       // 0x4677d9..0x4677db: mov ecx, edi; call 0x4640f0
@@ -8506,7 +8506,7 @@ export class CWorld {
         const var_c = zeroInit({}, 'CPtr');
         // 0x43a10b..0x43a11a: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; its 0x14 bytes are popped later at 0x43a1d1). 16 CObList, ctor sub_414bc0, no dtor.
-        sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
         this.field_0x166.clearValue();       // 0x43a11f..0x43a125: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a12a: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a130
@@ -8545,14 +8545,14 @@ export class CWorld {
             cx = i16(cx + 1);               // 0x43a203: inc cx
         } while (u16(cx) < 6);              // 0x43a205..0x43a209: cmp cx, 6; jb (unsigned)
         // 0x43a20b..0x43a213: call sub_408d10; test ax, ax; jne 0x43a236
-        if (lo16u(sub_408d10()) === 0) {
-            let esi: any = zeroInit(sub_46a378(0x28), 'CScheduler');     // 0x43a215..0x43a21f: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
+        if (lo16u(queryCommError()) === 0) {
+            let esi: any = zeroInit(crtOperatorNew(0x28), 'CScheduler');     // 0x43a215..0x43a21f: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             if (esi) {                      // 0x43a221..0x43a223: test esi, esi; je 0x43a22e
                 esi = esi.initScheduler();      // 0x43a225..0x43a22c: mov ecx, esi; call sub_416a97; mov esi, eax
             }
             this.field_0x15a = esi;         // 0x43a22e
         } else {
-            let esi: any = zeroInit(sub_46a378(0x30), 'CScheduler10');     // 0x43a236..0x43a240: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
+            let esi: any = zeroInit(crtOperatorNew(0x30), 'CScheduler10');     // 0x43a236..0x43a240: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             if (esi) {                      // 0x43a242..0x43a244: test esi, esi; je 0x43a24f
                 esi = esi.initScheduler10();      // 0x43a246..0x43a24d: mov ecx, esi; call sub_416f10; mov esi, eax
             }
@@ -8563,7 +8563,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a255: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.field_0x12 = new Array(0xea60).fill(0);
         this.field_0x162 = 0;               // 0x43a262
-        let esi_2: any = zeroInit(sub_46a378(0x20), 'CGameObject_Kind8');       // 0x43a26c..0x43a276: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
+        let esi_2: any = zeroInit(crtOperatorNew(0x20), 'CGameObject_Kind8');       // 0x43a26c..0x43a276: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         if (esi_2) {                        // 0x43a278..0x43a27a: test esi, esi; je 0x43a286
             esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a27c..0x43a284: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
         }
@@ -8580,19 +8580,19 @@ export class CWorld {
         this.field_0x18e = 0;               // 0x43a2cb: mov word [ebx+0x18e], 0
         this.field_0x192 = 0;               // 0x43a2d4..0x43a2d6: xor ecx, ecx; mov [ebx+0x192], ecx
         this.field_0x196 = 0;               // 0x43a2dc
-        let edi: any = zeroInit(sub_46a378(0x114), 'CGameInput_Packet');        // 0x43a2e2..0x43a2ef: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
+        let edi: any = zeroInit(crtOperatorNew(0x114), 'CGameInput_Packet');        // 0x43a2e2..0x43a2ef: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
         if (edi) {                          // 0x43a2f1..0x43a2f3: test edi, edi; je 0x43a302
             // 0x43a2f5..0x43a300: push dword [ebp+8]; push ebx; mov ecx, edi; call sub_405176; mov edi, eax
             edi = edi.initGameInputPacket(this, arg2);
         }
         this.field_0x4d2 = edi;             // 0x43a302
-        let var_8: any = zeroInit(sub_46a378(0x110), 'CGameOutput_Text');      // 0x43a308..0x43a317: push 0x110; call operator new; add esp, 4; [ebp-8] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
+        let var_8: any = zeroInit(crtOperatorNew(0x110), 'CGameOutput_Text');      // 0x43a308..0x43a317: push 0x110; call operator new; add esp, 4; [ebp-8] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
         if (var_8) {                        // 0x43a315 / 0x43a31a: test eax, eax; je 0x43a329
             // 0x43a31c..0x43a326: push dword [ebp+8]; mov ecx, eax; call sub_4053d4; [ebp-8] = eax
             var_8 = var_8.initGameOutputText(arg2);
         }
         this.field_0x4ce = var_8;           // 0x43a329..0x43a32c
-        let var_4: any = zeroInit(sub_46a378(0x10), 'CControl_Id50');       // 0x43a332..0x43a33e: push 0x10; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_404a80 = CControl_Id50)
+        let var_4: any = zeroInit(crtOperatorNew(0x10), 'CControl_Id50');       // 0x43a332..0x43a33e: push 0x10; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_404a80 = CControl_Id50)
         if (var_4) {                        // 0x43a33c / 0x43a341: test eax, eax; je 0x43a34d
             var_4 = var_4.initControlId50();      // 0x43a343..0x43a34a: mov ecx, eax; call sub_404a80; [ebp-4] = eax
         }
@@ -8613,7 +8613,7 @@ export class CWorld {
         const var_8 = zeroInit({}, 'CPtr');
         // 0x43a370..0x43a37f: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; popped at 0x43a436)
-        sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
         this.field_0x166.clearValue();       // 0x43a384..0x43a38a: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a38f: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a395
@@ -8652,14 +8652,14 @@ export class CWorld {
             cx = i16(cx + 1);               // 0x43a468: inc cx
         } while (u16(cx) < 6);              // 0x43a46a..0x43a46e: cmp cx, 6; jb (unsigned)
         // 0x43a470..0x43a478: call sub_408d10; test ax, ax; jne 0x43a49b
-        if (lo16u(sub_408d10()) === 0) {
-            let esi: any = zeroInit(sub_46a378(0x28), 'CScheduler');     // 0x43a47a..0x43a484: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
+        if (lo16u(queryCommError()) === 0) {
+            let esi: any = zeroInit(crtOperatorNew(0x28), 'CScheduler');     // 0x43a47a..0x43a484: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             if (esi) {                      // 0x43a486..0x43a488: test esi, esi; je 0x43a493
                 esi = esi.initScheduler();      // 0x43a48a..0x43a491: mov ecx, esi; call sub_416a97; mov esi, eax
             }
             this.field_0x15a = esi;         // 0x43a493
         } else {
-            let esi: any = zeroInit(sub_46a378(0x30), 'CScheduler10');     // 0x43a49b..0x43a4a5: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
+            let esi: any = zeroInit(crtOperatorNew(0x30), 'CScheduler10');     // 0x43a49b..0x43a4a5: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             if (esi) {                      // 0x43a4a7..0x43a4a9: test esi, esi; je 0x43a4b4
                 esi = esi.initScheduler10();      // 0x43a4ab..0x43a4b2: mov ecx, esi; call sub_416f10; mov esi, eax
             }
@@ -8670,7 +8670,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a4ba: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.field_0x12 = new Array(0xea60).fill(0);
         this.field_0x162 = 0;               // 0x43a4c7
-        let esi_2: any = zeroInit(sub_46a378(0x20), 'CGameObject_Kind8');       // 0x43a4d1..0x43a4db: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
+        let esi_2: any = zeroInit(crtOperatorNew(0x20), 'CGameObject_Kind8');       // 0x43a4d1..0x43a4db: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         if (esi_2) {                        // 0x43a4dd..0x43a4df: test esi, esi; je 0x43a4eb
             esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a4e1..0x43a4e9: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
         }
@@ -8687,13 +8687,13 @@ export class CWorld {
         this.field_0x18e = 0;               // 0x43a52f: mov word [ebx+0x18e], cx
         this.field_0x192 = 0;               // 0x43a536
         this.field_0x196 = 0;               // 0x43a53c
-        let edi: any = zeroInit(sub_46a378(0x114), 'CGameInput_Packet');        // 0x43a542..0x43a54f: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
+        let edi: any = zeroInit(crtOperatorNew(0x114), 'CGameInput_Packet');        // 0x43a542..0x43a54f: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
         if (edi) {                          // 0x43a551..0x43a553: test edi, edi; je 0x43a562
             // 0x43a555..0x43a560: push dword [ebp+8]; push ebx; mov ecx, edi; call sub_405176; mov edi, eax
             edi = edi.initGameInputPacket(this, arg2);
         }
         this.field_0x4d2 = edi;             // 0x43a562
-        let var_4: any = zeroInit(sub_46a378(0x110), 'CGameOutput_Text');      // 0x43a568..0x43a577: push 0x110; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
+        let var_4: any = zeroInit(crtOperatorNew(0x110), 'CGameOutput_Text');      // 0x43a568..0x43a577: push 0x110; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
         if (var_4) {                        // 0x43a575 / 0x43a57a: test eax, eax; je 0x43a589
             // 0x43a57c..0x43a586: push dword [ebp+8]; mov ecx, eax; call sub_4053d4; [ebp-4] = eax
             var_4 = var_4.initGameOutputText(arg2);
@@ -8701,7 +8701,7 @@ export class CWorld {
         this.field_0x4ce = var_4;           // 0x43a589..0x43a58c
         // 0x43a592..0x43a594: push 1; call sub_46c310 (sleep(seconds), crt-library.md; reads only
         // [esp+4] = 1). 0x43a599: add esp, 8 pops this push and the 0x3a980 push of 0x43a4ba.
-        sub_46c310(1);
+        crtSleep(1);
         return this;                        // 0x43a59c: mov eax, ebx
     }
 
@@ -8716,7 +8716,7 @@ export class CWorld {
         const var_4 = zeroInit({}, 'CPtr');
         // 0x43a5b1..0x43a5c0: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; popped at 0x43a674)
-        sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
         this.field_0x166.clearValue();       // 0x43a5c5..0x43a5cb: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a5d0: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a5d6
@@ -8754,14 +8754,14 @@ export class CWorld {
             cx = i16(cx + 1);               // 0x43a6a6: inc cx
         } while (u16(cx) < 6);              // 0x43a6a8..0x43a6ac: cmp cx, 6; jb (unsigned)
         // 0x43a6ae..0x43a6b6: call sub_408d10; test ax, ax; jne 0x43a6d9
-        if (lo16u(sub_408d10()) === 0) {
-            let esi: any = zeroInit(sub_46a378(0x28), 'CScheduler');     // 0x43a6b8..0x43a6c2: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
+        if (lo16u(queryCommError()) === 0) {
+            let esi: any = zeroInit(crtOperatorNew(0x28), 'CScheduler');     // 0x43a6b8..0x43a6c2: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             if (esi) {                      // 0x43a6c4..0x43a6c6: test esi, esi; je 0x43a6d1
                 esi = esi.initScheduler();      // 0x43a6c8..0x43a6cf: mov ecx, esi; call sub_416a97; mov esi, eax
             }
             this.field_0x15a = esi;         // 0x43a6d1
         } else {
-            let esi: any = zeroInit(sub_46a378(0x30), 'CScheduler10');     // 0x43a6d9..0x43a6e3: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
+            let esi: any = zeroInit(crtOperatorNew(0x30), 'CScheduler10');     // 0x43a6d9..0x43a6e3: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             if (esi) {                      // 0x43a6e5..0x43a6e7: test esi, esi; je 0x43a6f2
                 esi = esi.initScheduler10();      // 0x43a6e9..0x43a6f0: mov ecx, esi; call sub_416f10; mov esi, eax
             }
@@ -8772,7 +8772,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a6f8: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.field_0x12 = new Array(0xea60).fill(0);
         this.field_0x162 = 0;               // 0x43a705
-        let esi_2: any = zeroInit(sub_46a378(0x20), 'CGameObject_Kind8');       // 0x43a70f..0x43a719: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
+        let esi_2: any = zeroInit(crtOperatorNew(0x20), 'CGameObject_Kind8');       // 0x43a70f..0x43a719: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         if (esi_2) {                        // 0x43a71b..0x43a71d: test esi, esi; je 0x43a729
             esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a71f..0x43a727: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
         }
@@ -8849,7 +8849,7 @@ export class CWorld {
         // 0x43b509..0x43b510: cmp dword [ebx+0x182], 0; je 0x43b5a5
         if (this.field_0x182 !== 0) {
             // 0x43b516..0x43b520: push 0x18; call operator new; add esp, 4; mov esi, eax
-            let esi: any = zeroInit(sub_46a378(0x18), 'CControl_Id07');  // decision X2 (ctor sub_4049e0 = CControl_Id07)
+            let esi: any = zeroInit(crtOperatorNew(0x18), 'CControl_Id07');  // decision X2 (ctor sub_4049e0 = CControl_Id07)
             if (esi) {                      // 0x43b522..0x43b524: test esi, esi; je 0x43b541
                 this.field_0x18c = i16(this.field_0x18c + 1);     // 0x43b526: inc word [ebx+0x18c]
                 // 0x43b52d..0x43b53a: mov cx, word [ebx+0x18c]; push ecx; push [ebp+8]; mov ecx, esi; call sub_4049e0
@@ -8858,7 +8858,7 @@ export class CWorld {
             }
             this.issueCommand(esi);           // 0x43b541..0x43b544: push esi; mov ecx, ebx; call sub_43b297
             // 0x43b549..0x43b553: push 0x78; call operator new; add esp, 4; mov edi, eax
-            let edi: any = zeroInit(sub_46a378(0x78), 'CControl_Id02');  // decision X2 (ctor sub_404352 = CControl_Id02)
+            let edi: any = zeroInit(crtOperatorNew(0x78), 'CControl_Id02');  // decision X2 (ctor sub_404352 = CControl_Id02)
             if (edi) {                      // 0x43b555..0x43b557: test edi, edi; je 0x43b56f
                 // 0x43b559..0x43b568: push 0x48d2ac ("Player", _globals.md); push 0; push dword [ebx+0x18c];
                 // mov ecx, edi; call sub_404352. The dword push spans +0x18e; per decision X1 it is ported as
@@ -8867,7 +8867,7 @@ export class CWorld {
             }
             this.issueCommand(edi);           // 0x43b56f..0x43b572: push edi; mov ecx, ebx; call sub_43b297
             // 0x43b577..0x43b583: push 0x18; call operator new; add esp, 4; test eax, eax; mov [ebp-0x4], eax
-            let var_4: any = zeroInit(sub_46a378(0x18), 'CControl_Id19');    // decision X2 (ctor sub_43c340 = CControl_Id19)
+            let var_4: any = zeroInit(crtOperatorNew(0x18), 'CControl_Id19');    // decision X2 (ctor sub_43c340 = CControl_Id19)
             if (var_4) {                    // 0x43b586: je 0x43b59b
                 // 0x43b588..0x43b593: push dword [ebx+0x18c]; push [ebp+8]; mov ecx, eax; call sub_43c340.
                 // The dword push spans +0x18e; per decision X1 it is ported as the 16-bit field (sub_43c340
@@ -8900,14 +8900,14 @@ export class CWorld {
     schedulePlayerTimeoutCommand(player: any): any {
         const var_4 = zeroInit({}, 'CPtr'); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
         // 0x43b630..0x43b63a: push 0x28; call operator new; add esp, 4; mov ebx, eax
-        let ebx: any = zeroInit(sub_46a378(0x28), 'CCommand_Id42');  // decision X2 (ctor sub_429620 = CCommand_Id42)
+        let ebx: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id42');  // decision X2 (ctor sub_429620 = CCommand_Id42)
         if (ebx) {                          // 0x43b63c..0x43b63e: test ebx, ebx; je 0x43b64f
             // 0x43b640..0x43b64d: push [ebp+8]; push [ebp-0x8]; mov ecx, ebx; call sub_429620; mov ebx, eax
             ebx = ebx.initCommandId42(this, player);
         }
 
         // 0x43b64f..0x43b65a: call sub_416790; imul eax, eax, 0x384; push eax
-        const eax_1 = Math.imul(sub_416790(), 0x384);
+        const eax_1 = Math.imul(getBaseTimeInterval(), 0x384);
         const eax_2 = var_4.setValue(eax_1); // 0x43b65b..0x43b65e: lea ecx, [ebp-0x4]; call sub_402cb0
         // 0x43b663..0x43b66b: push dword [eax]; push 1; push ebx; mov ecx, [ebp-0x8]; call sub_43af10
         return this.scheduleEvent(ebx, 1, eax_2.field_0x0);
@@ -8964,9 +8964,9 @@ export class CWorld {
             const eax_fmt = G.data_4a0cc0.getString(0x13, 6);
             // 0x43c0a9..0x43c0b1: push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c (sprintf).
             // Stack-sharing (_abi.md §8): the name pushed at 0x43c09a is sprintf's 3rd slot.
-            sub_46956c(var_200, eax_fmt, eax_name);
+            sprintf(var_200, eax_fmt, eax_name);
             // 0x43c0b6..0x43c0c5: lea ecx, [ebp-0x200]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
-            sub_408a70(1, esi, var_200);
+            postGameMessage(1, esi, var_200);
         } else {
             // 0x43c0ca..0x43c0d1: mov ecx, ebx; call [edx+0x74]; push eax
             const eax_name = ebx.getName();
@@ -8974,9 +8974,9 @@ export class CWorld {
             const eax_fmt = G.data_4a0cc0.getString(0x13, 7);
             // 0x43c0e0..0x43c0e8: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
             // Stack-sharing (_abi.md §8): the name pushed at 0x43c0d1 is sprintf's 3rd slot.
-            sub_46956c(var_100, eax_fmt, eax_name);
+            sprintf(var_100, eax_fmt, eax_name);
             // 0x43c0ed..0x43c0fc: lea ecx, [ebp-0x100]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
-            sub_408a70(1, esi, var_100);
+            postGameMessage(1, esi, var_100);
         }
 
         // 0x43c0ff..0x43c106: push ebx; mov ecx, [ebp-0x204]; call sub_43b711 (ret 4); eax not written afterwards
@@ -9000,25 +9000,28 @@ export class CWorld {
 
 // Port of sub_43ad83 — PseudoC-result/sub_43ad83.c; ghidra fcn.0043ad83.c; disasm 0x43ad83
 // No register or stack inputs (_abi.json params []; does not read ecx). Returns rand() / 0x3fff.
-export function sub_43ad83() {
-    const eax = sub_46afb4();           // 0x43ad86: call sub_46afb4 (rand)
+/** Returns rand() / 0x3fff, used as a random tie-break (mostly 0 or 1). */
+export function randomCoinFlip() {
+    const eax = rand();           // 0x43ad86: call sub_46afb4 (rand)
     // 0x43ad8b..0x43ad91: mov ecx, 0x3fff; cdq; idiv ecx (signed, truncating; quotient in eax)
     return (eax / 0x3fff) | 0;
 }
 
 // Port of sub_43b187 — PseudoC-result/sub_43b187.c; ghidra fcn.0043b187.c; disasm 0x43b187
 // stdcall-style (s0 = n (read as word)), ret 4 (0x43b199); does not read ecx. Returns rand() % n.
-export function sub_43b187(arg1: any) {
-    const eax = sub_46afb4();           // 0x43b18a: call sub_46afb4 (rand)
-    const ecx = lo16s(arg1);            // 0x43b18f: movsx ecx, word [ebp+8]
+/** Returns rand() modulo the int16 limit. */
+export function randomBelow(limit: any) {
+    const eax = rand();           // 0x43b18a: call sub_46afb4 (rand)
+    const ecx = lo16s(limit);            // 0x43b18f: movsx ecx, word [ebp+8]
     // 0x43b193..0x43b196: cdq; idiv ecx; mov eax, edx (signed remainder)
     return irem32(eax, ecx, 0x43b194);
 }
 
 // Port of sub_43b5d8 — PseudoC-result/sub_43b5d8.c; ghidra fcn.0043b5d8.c; disasm 0x43b5d8
 // thiscall (this), ret (0x43b625). No direct call site (_abi.json Q10: ecx taken as the param).
-export function sub_43b5d8(arg1: any) {
-    const ebx = arg1;                   // 0x43b5dd: mov ebx, ecx
+/** Notifies, posts the local defeat message and removes the local player, checking victory. */
+export function eliminateLocalPlayer(world: any) {
+    const ebx = world;                   // 0x43b5dd: mov ebx, ecx
     const esi = ro_i32(0x48d2bc);       // 0x43b5df: mov esi, [0x48d2bc] (read-only, 0xffffffff, _globals.md)
     // 0x43b5e5: push 0x1000 — stays on the stack across sub_43c184 (which pops nothing) and becomes
     // the s1 slot of sub_43b271 (stack sharing, _conventions.md §7a)
@@ -9029,7 +9032,7 @@ export function sub_43b5d8(arg1: any) {
     const eax_2 = G.data_4a0cc0.getString(0x13, 0);
     // 0x43b607..0x43b60b: push eax; push esi; push 2; call sub_408a70 (cdecl; 3 slots popped by the
     // add esp, 0xc at 0x43b61f)
-    sub_408a70(2, esi, eax_2);
+    postGameMessage(2, esi, eax_2);
     const eax_3 = ebx.getLocalPlayer();      // 0x43b610..0x43b612: mov ecx, ebx; call sub_43c184
     // 0x43b617..0x43b61a: push eax; mov ecx, ebx; call sub_43b711 (ret 4)
     return ebx.removePlayerAndCheckVictory(eax_3);      // eax = sub_43b711's return (0x43b61f..0x43b625 leave it)
@@ -9038,8 +9041,9 @@ export function sub_43b5d8(arg1: any) {
 // Port of sub_43bb25 — PseudoC-result/sub_43bb25.c; ghidra fcn.0043bb25.c; disasm 0x43bb25
 // thiscall (this, s0 = object, s1), ret 8 (0x43bbe0). _abi.json q10_ecx_added (no direct call site).
 // Spiral search like sub_43b955; the condition is vt+0x15c(s1) != 0 and vt+0x130 == 0.
-export function sub_43bb25(arg1: any, arg2: any, arg3: any) {
-    const esi = arg1;                   // 0x43bb2e: mov esi, ecx
+/** Spiral search from an object for an unoccupied grid object the mobile may enter. */
+export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: any) {
+    const esi = world;                   // 0x43bb2e: mov esi, ecx
     // 0x43bb30..0x43bb38: mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+0x60]; mov [ebp-0x18], eax
     const var_18 = arg2.vt60();
     let var_10: any = 1;                     // 0x43bb3b: mov word [ebp-0x10], 1
@@ -9071,7 +9075,7 @@ export function sub_43bb25(arg1: any, arg2: any, arg3: any) {
                             // sub_432e80, sub_420c80, sub_422e57) all take one stack slot (ret 4), so s1 is consumed here;
                             // the 0-slot target sub_42b500 belongs to mobiles, which are never in the grid.
                             // 0x43bbca..0x43bbd6: mov ecx, ebx; call [edx+0x130]; test eax, eax; jne 0x43bbe3
-                            if (ebx.vt15c(arg3) !== 0 && ebx.vt130() === 0) {
+                            if (ebx.vt15c(mobile) !== 0 && ebx.vt130() === 0) {
                                 return ebx;     // 0x43bbd8: mov eax, ebx
                             }
                         }
@@ -9090,10 +9094,11 @@ export function sub_43bb25(arg1: any, arg2: any, arg3: any) {
 // Port of sub_43c300 — PseudoC-result/sub_43c300.c; ghidra fcn.0043c300.c; disasm 0x43c300
 // thiscall; ecx = &CWorld+0x1a (the embedded CObList[0x10] array, WorldScheduler.md line 622; only call
 // 0x43a864), i.e. the JS Array field_0x1a. Destroys the 16 elements with the deleting dtor sub_414c40.
-export function sub_43c300(ecx: any) {
-    const var_4 = ecx;                                  // 0x43c304: mov [ebp-0x4], ecx
+/** Destroys the world's 16 embedded CObList elements. */
+export function destroyWorldObListArray(obLists: any) {
+    const var_4 = obLists;                                  // 0x43c304: mov [ebp-0x4], ecx
     // 0x43c307..0x43c313: push 0x414c40; push 0x10; push 0x14; push [ebp-0x4]; call sub_46b7c4 (__vec_dtor)
     // -> (p, size 0x14, count 0x10, dtor 0x414c40)
-    sub_46b7c4(var_4, 0x14, 0x10, 0x414c40);            // 0x43c318: add esp, 0x10
+    crtVecDtor(var_4, 0x14, 0x10, 0x414c40);            // 0x43c318: add esp, 0x10
     return; // eax not set: original returns caller's stale eax (0x43c31e)
 }

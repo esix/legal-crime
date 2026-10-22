@@ -22,9 +22,9 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
 import { CDib } from "./classes.ts";
-import { sub_469274, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b2c8, sub_46b340, sub_46c9dc } from "./crt.js";
-import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
-import { sub_437280, sub_437390 } from "./free_433b20.js";
+import { strlen, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, fgets, atol, atoi } from "./crt.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
+import { appendErrorLog, readNextToken } from "./free_433b20.js";
 // </imports>
 
 // C437693 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C437693') gives an object its prototype.
@@ -102,7 +102,7 @@ export class C437693 {
             if (ecx !== 0) {              // 0x43770e..0x437710: test ecx, ecx; je 0x437725
               if (ecx !== 0) {            // 0x437712..0x437714: test ecx, ecx; je 0x437725 (redundant second test)
                 ecx.destroyTile();          // 0x437716: call 0x4372e0 (CTile dtor body, ecx = tile)
-                eax = sub_46af0c(tiles[ebx]); // 0x43771b..0x43771d: push [ebx]; call 0x46af0c (operator delete)
+                eax = crtOperatorDelete(tiles[ebx]); // 0x43771b..0x43771d: push [ebx]; call 0x46af0c (operator delete)
               }
             }
             ebx = ebx + 1;                // 0x437725: add ebx, 0x4
@@ -111,7 +111,7 @@ export class C437693 {
           } while (this.field_0xc > esi);
           // 0x437732: jmp 0x4376de
         }
-        eax = sub_46af0c(this.field_0x8);  // 0x4376de..0x4376e1: push [edi+0x8]; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(this.field_0x8);  // 0x4376de..0x4376e1: push [edi+0x8]; call 0x46af0c (operator delete)
       }
       if (this.field_0x0 !== 0) {          // 0x4376e9..0x4376ec: cmp dword [edi], 0x0; je 0x4376ff
         eax = 0;                          // 0x4376ee: xor eax, eax
@@ -129,7 +129,7 @@ export class C437693 {
           } while ((this.field_0x4 << 2) > ebx);
           // 0x43775a: jmp 0x4376f5
         }
-        eax = sub_46af0c(this.field_0x0);  // 0x4376f5..0x4376f7: push [edi]; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(this.field_0x0);  // 0x4376f5..0x4376f7: push [edi]; call 0x46af0c (operator delete)
       }
       return eax;                         // 0x437705: ret
     }
@@ -237,8 +237,8 @@ export class C437693 {
       let ebx: any = tileIndex | 0;                   // 0x437917: mov ebx, [ebp+8]
       const ecx = this.field_0xc;          // 0x43791a: mov ecx, [esi+0xc]
       if (!(ecx > ebx)) {                 // 0x43791d..0x43791f: cmp ecx, ebx; jg 0x43793e (signed)
-        sub_437280(0x488d56, ebx);        // 0x437921..0x437927: push ebx; push 0x488d56 "Too big icon number"; call 0x437280
-        sub_437280(0x488d46, this.field_0xc); // 0x43792c..0x437934: push [esi+0xc]; push 0x488d46 "Max icon number"; call 0x437280
+        appendErrorLog(0x488d56, ebx);        // 0x437921..0x437927: push ebx; push 0x488d56 "Too big icon number"; call 0x437280
+        appendErrorLog(0x488d46, this.field_0xc); // 0x43792c..0x437934: push [esi+0xc]; push 0x488d46 "Max icon number"; call 0x437280
         ebx = 0;                          // 0x437939: xor ebx, ebx
       }
       // 0x43793e..0x437944: mov ecx, [esi+0x8]; mov ecx, [ecx+4*ebx]; call 0x437342
@@ -258,30 +258,30 @@ export class C437693 {
       // 0x437966..0x437971: mov ecx, [0x477994]; call 0x407820; mov [ebp-0x1c], eax (IDirectDraw*)
       const var_1c = G.data_477994.getDirectDraw();
       // 0x437974..0x43797c: push 0x488d6a "r"; push [ebp+8]; call 0x46af58 (fopen)
-      const var_534 = sub_46af58(fileName, 0x488d6a);
+      const var_534 = fopen(fileName, 0x488d6a);
       if (!var_534) {                     // 0x437984..0x43798c: test eax, eax; mov [ebp-0x534], eax; jne 0x4379c9
         // 0x43798e..0x43799d: push [ebp+8]; push 0x488d6c "File %s do not open!"; push &buf; call 0x46956c (sprintf)
-        sub_46956c(var_530, 0x488d6c, fileName);
-        sub_437280(var_530, 0);           // 0x4379a2..0x4379ab: push 0; push &buf; call 0x437280
+        sprintf(var_530, 0x488d6c, fileName);
+        appendErrorLog(var_530, 0);           // 0x4379a2..0x4379ab: push 0; push &buf; call 0x437280
         var_24.destructDib();               // 0x4379b0..0x4379b3: lea ecx, [ebp-0x24]; call 0x407d73 (CDib dtor)
         return 1;                         // 0x4379bb: mov eax, 0x1
       }
       // 0x4379c9..0x4379db: push [ebp-0x534]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-      if (!sub_46b2c8(var_530, 0x3e8, var_534)) { // 0x4379e3..0x4379e5: test eax, eax; je 0x437b08
-        sub_46ae64(var_534);              // 0x437b08..0x437b0e: push [ebp-0x534]; call 0x46ae64 (fclose)
-        sub_46956c(var_530, 0x488d81);    // 0x437b13..0x437b1f: push 0x488d81 "Can't read first line (image count)!"; push &buf; call 0x46956c
-        sub_437280(var_530, 0);           // 0x437b24..0x437b2d: push 0; push &buf; call 0x437280
+      if (!fgets(var_530, 0x3e8, var_534)) { // 0x4379e3..0x4379e5: test eax, eax; je 0x437b08
+        fclose(var_534);              // 0x437b08..0x437b0e: push [ebp-0x534]; call 0x46ae64 (fclose)
+        sprintf(var_530, 0x488d81);    // 0x437b13..0x437b1f: push 0x488d81 "Can't read first line (image count)!"; push &buf; call 0x46956c
+        appendErrorLog(var_530, 0);           // 0x437b24..0x437b2d: push 0; push &buf; call 0x437280
         var_24.destructDib();               // 0x437b32..0x437b35: lea ecx, [ebp-0x24]; call 0x407d73
         return 2;                         // 0x437b3d: mov eax, 0x2
       }
-      let eax: any = sub_46b340(var_530);      // 0x4379eb..0x4379f2: push &buf; call 0x46b340 (atol)
+      let eax: any = atol(var_530);      // 0x4379eb..0x4379f2: push &buf; call 0x46b340 (atol)
       // 0x4379f7..0x4379fa: lea ecx, [edi+0x4]; mov [ecx], eax; 0x437a02: mov [ebp-0x8], ecx
       edi.field_0x4 = eax | 0;
       if (eax < 1) {                      // 0x4379ff..0x437a05: cmp eax, 0x1; jl 0x437b4b (signed)
-        sub_46ae64(var_534);              // 0x437b4b..0x437b51: push [ebp-0x534]; call 0x46ae64 (fclose)
+        fclose(var_534);              // 0x437b4b..0x437b51: push [ebp-0x534]; call 0x46ae64 (fclose)
         // 0x437b56..0x437b65: push [edi+0x4]; push 0x488da6 "Image count is wrong (%ld)!"; push &buf; call 0x46956c
-        sub_46956c(var_530, 0x488da6, edi.field_0x4);
-        sub_437280(var_530, 0);           // 0x437b6a..0x437b73: push 0; push &buf; call 0x437280
+        sprintf(var_530, 0x488da6, edi.field_0x4);
+        appendErrorLog(var_530, 0);           // 0x437b6a..0x437b73: push 0; push &buf; call 0x437280
         var_24.destructDib();               // 0x437b78..0x437b7b: lea ecx, [ebp-0x24]; call 0x407d73
         return 3;                         // 0x437b83: mov eax, 0x3
       }
@@ -290,9 +290,9 @@ export class C437693 {
       // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
       const var_28 = new Array(edi.field_0x4).fill(0); // 0x437a1b: mov [ebp-0x28], eax
       if (!var_28) {                      // 0x437a19..0x437a1e: test eax, eax; je 0x437b91
-        sub_46ae64(var_534);              // 0x437b91..0x437b97: push [ebp-0x534]; call 0x46ae64 (fclose)
-        sub_46956c(var_530, 0x488dc2);    // 0x437b9c..0x437ba8: push 0x488dc2 "Can't allocate memory to images!"; push &buf; call 0x46956c
-        sub_437280(var_530, 0);           // 0x437bad..0x437bb6: push 0; push &buf; call 0x437280
+        fclose(var_534);              // 0x437b91..0x437b97: push [ebp-0x534]; call 0x46ae64 (fclose)
+        sprintf(var_530, 0x488dc2);    // 0x437b9c..0x437ba8: push 0x488dc2 "Can't allocate memory to images!"; push &buf; call 0x46956c
+        appendErrorLog(var_530, 0);           // 0x437bad..0x437bb6: push 0; push &buf; call 0x437280
         var_24.destructDib();               // 0x437bbb..0x437bbe: lea ecx, [ebp-0x24]; call 0x407d73
         return 4;                         // 0x437bc6: mov eax, 0x4
       }
@@ -314,51 +314,51 @@ export class C437693 {
         let var_14: any = 0;                   // 0x437bda..0x437bdd: mov ecx, [ebp-0x28]; mov [ebp-0x14], ecx (slot pointer; kept as index)
         do {
           // 0x437be0..0x437bf2: push [ebp-0x534]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-          if (!sub_46b2c8(var_530, 0x3e8, var_534)) { // 0x437bfa..0x437bfc: test eax, eax; je 0x437e52
-            sub_46ae64(var_534);          // 0x437e52..0x437e58: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488e37); // 0x437e5d..0x437e69: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x437e6e..0x437e78: push [ebp-0x30]; push &buf; call 0x437280
+          if (!fgets(var_530, 0x3e8, var_534)) { // 0x437bfa..0x437bfc: test eax, eax; je 0x437e52
+            fclose(var_534);          // 0x437e52..0x437e58: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488e37); // 0x437e5d..0x437e69: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x437e6e..0x437e78: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x437e7d..0x437e80: lea ecx, [ebp-0x24]; call 0x407d73
             return 5;                     // 0x437e88: mov eax, 0x5
           }
-          eax = sub_469274(var_530);      // 0x437c02..0x437c09: push &buf; call 0x469274 (strlen)
+          eax = strlen(var_530);      // 0x437c02..0x437c09: push &buf; call 0x469274 (strlen)
           if (ult(eax, 7)) {              // 0x437c11..0x437c14: cmp eax, 0x7; jb 0x437e96 (unsigned)
-            sub_46ae64(var_534);          // 0x437e96..0x437e9c: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488e48); // 0x437ea1..0x437ead: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x437eb2..0x437ebc: push [ebp-0x30]; push &buf; call 0x437280
+            fclose(var_534);          // 0x437e96..0x437e9c: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488e48); // 0x437ea1..0x437ead: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x437eb2..0x437ebc: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x437ec1..0x437ec4: lea ecx, [ebp-0x24]; call 0x407d73
             return 6;                     // 0x437ecc: mov eax, 0x6
           }
-          sub_46956c(var_130, 0x488de3);  // 0x437c1a..0x437c26: push 0x488de3 "Pics\"; push &name; call 0x46956c
+          sprintf(var_130, 0x488de3);  // 0x437c1a..0x437c26: push 0x488de3 "Pics\"; push &name; call 0x46956c
           // 0x437c2e..0x437c3c: push &[ebp-0x12b] (name + 5); push &buf; call 0x437390 (copy file-name token)
-          if (!sub_437390(var_530, var_130.subarray(5))) { // 0x437c44..0x437c46: test eax, eax; je 0x437eda
-            sub_46ae64(var_534);          // 0x437eda..0x437ee0: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488e5b); // 0x437ee5..0x437ef1: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x437ef6..0x437f00: push [ebp-0x30]; push &buf; call 0x437280
+          if (!readNextToken(var_530, var_130.subarray(5))) { // 0x437c44..0x437c46: test eax, eax; je 0x437eda
+            fclose(var_534);          // 0x437eda..0x437ee0: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488e5b); // 0x437ee5..0x437ef1: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x437ef6..0x437f00: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x437f05..0x437f08: lea ecx, [ebp-0x24]; call 0x407d73
             return 7;                     // 0x437f10: mov eax, 0x7
           }
           // 0x437c4c..0x437c5a: push 0; push 0; push &name; push [ebp-0x1c]; call 0x407830 (load bitmap surface)
-          const esi = sub_407830(var_1c, var_130, 0, 0);
+          const esi = ddLoadBitmap(var_1c, var_130, 0, 0);
           if (!esi) {                     // 0x437c62..0x437c66: mov esi, eax; test esi, esi; je 0x437f1e
             // (no fclose on this path in the original)
-            sub_437280(0x488e71, 0);      // 0x437f1e..0x437f25: push 0; push 0x488e71 "Couldn't load surface"; call 0x437280
+            appendErrorLog(0x488e71, 0);      // 0x437f1e..0x437f25: push 0; push 0x488e71 "Couldn't load surface"; call 0x437280
             var_24.destructDib();           // 0x437f2a..0x437f2d: lea ecx, [ebp-0x24]; call 0x407d73
             return 9;                     // 0x437f35: mov eax, 0x9
           }
           if (ebx === 0x34) {             // 0x437c6c..0x437c6f: cmp ebx, 0x34; je 0x437f5f
-            sub_407ce7(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f (immediate COLORREF, _globals.md); push esi; call 0x407ce7
+            ddSetColorKey(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f (immediate COLORREF, _globals.md); push esi; call 0x407ce7
           } else if (ebx === 0x35) {      // 0x437c75..0x437c78: cmp ebx, 0x35; je 0x437c94
-            sub_407ce7(esi, -1);          // 0x437c94..0x437c97: push -0x1; push esi; call 0x407ce7
+            ddSetColorKey(esi, -1);          // 0x437c94..0x437c97: push -0x1; push esi; call 0x407ce7
           } else if (ebx === 0x14) {      // 0x437c7a..0x437c7d: cmp ebx, 0x14; je 0x437f43
-            eax = sub_407d14(esi, 4, 0);  // 0x437f43..0x437f48: push 0; push 0x4; push esi; call 0x407d14 (GetPixel(4,0))
-            sub_407ce7(esi, eax);         // 0x437f50..0x437f52: push eax; push esi; call 0x407ce7
+            eax = getSurfacePixel(esi, 4, 0);  // 0x437f43..0x437f48: push 0; push 0x4; push esi; call 0x407d14 (GetPixel(4,0))
+            ddSetColorKey(esi, eax);         // 0x437f50..0x437f52: push eax; push esi; call 0x407ce7
           } else if (ebx === 0) {         // 0x437c83..0x437c85: test ebx, ebx; je 0x437f5f
-            sub_407ce7(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f; push esi; call 0x407ce7
+            ddSetColorKey(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f; push esi; call 0x407ce7
           } else if (ebx === 0x24) {      // 0x437c8b..0x437c8e: cmp ebx, 0x24; je 0x437f5f
-            sub_407ce7(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f; push esi; call 0x407ce7
+            ddSetColorKey(esi, 0x4a374f);    // 0x437f5f..0x437f65: push 0x4a374f; push esi; call 0x407ce7
           } else {
-            sub_407ce7(esi, -1);          // 0x437c94..0x437c97: push -0x1; push esi; call 0x407ce7
+            ddSetColorKey(esi, -1);          // 0x437c94..0x437c97: push -0x1; push esi; call 0x407ce7
           }
           var_28[var_14] = esi;           // 0x437c9f..0x437ca2: mov ecx, [ebp-0x14]; mov [ecx], esi
           var_30 = (var_30 + 1) | 0;      // 0x437ca4: inc dword [ebp-0x30]
@@ -369,21 +369,21 @@ export class C437693 {
         // 0x437cb9: jmp 0x437a55
       }
       // 0x437a55..0x437a67: push [ebp-0x534]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-      if (!sub_46b2c8(var_530, 0x3e8, var_534)) { // 0x437a6f..0x437a71: test eax, eax; je 0x437cbe
-        sub_46ae64(var_534);              // 0x437cbe..0x437cc4: push [ebp-0x534]; call 0x46ae64 (fclose)
-        sub_46956c(var_530, 0x488de9);    // 0x437cc9..0x437cd5: push 0x488de9 "Can't read tile count!"; push &buf; call 0x46956c
-        sub_437280(var_530, var_30);      // 0x437cda..0x437ce4: push [ebp-0x30]; push &buf; call 0x437280
+      if (!fgets(var_530, 0x3e8, var_534)) { // 0x437a6f..0x437a71: test eax, eax; je 0x437cbe
+        fclose(var_534);              // 0x437cbe..0x437cc4: push [ebp-0x534]; call 0x46ae64 (fclose)
+        sprintf(var_530, 0x488de9);    // 0x437cc9..0x437cd5: push 0x488de9 "Can't read tile count!"; push &buf; call 0x46956c
+        appendErrorLog(var_530, var_30);      // 0x437cda..0x437ce4: push [ebp-0x30]; push &buf; call 0x437280
         var_24.destructDib();               // 0x437ce9..0x437cec: lea ecx, [ebp-0x24]; call 0x407d73
         return 2;                         // 0x437cf4: mov eax, 0x2
       }
-      eax = sub_46c9dc(var_530);          // 0x437a77..0x437a7e: push &buf; call 0x46c9dc (atoi)
+      eax = atoi(var_530);          // 0x437a77..0x437a7e: push &buf; call 0x46c9dc (atoi)
       // 0x437a83..0x437a86: lea ecx, [edi+0xc]; mov [ecx], eax; 0x437a92: mov [ebp-0x4], ecx
       edi.field_0xc = eax | 0;
       if (eax < 2) {                      // 0x437a8b..0x437a95: mov edx, 0x2; cmp eax, edx; jl 0x437d02 (signed)
-        sub_46ae64(var_534);              // 0x437d02..0x437d08: push [ebp-0x534]; call 0x46ae64 (fclose)
+        fclose(var_534);              // 0x437d02..0x437d08: push [ebp-0x534]; call 0x46ae64 (fclose)
         // 0x437d0d..0x437d1c: push [edi+0xc]; push 0x488e00 "Tile count is wrong (%ld)!"; push &buf; call 0x46956c
-        sub_46956c(var_530, 0x488e00, edi.field_0xc);
-        sub_437280(var_530, var_30);      // 0x437d21..0x437d2b: push [ebp-0x30]; push &buf; call 0x437280
+        sprintf(var_530, 0x488e00, edi.field_0xc);
+        appendErrorLog(var_530, var_30);      // 0x437d21..0x437d2b: push [ebp-0x30]; push &buf; call 0x437280
         var_24.destructDib();               // 0x437d30..0x437d33: lea ecx, [ebp-0x24]; call 0x407d73
         return 0xa;                       // 0x437d3b: mov eax, 0xa
       }
@@ -392,9 +392,9 @@ export class C437693 {
       // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
       edi.field_0x8 = new Array(edi.field_0xc).fill(0);
       if (!edi.field_0x8) {               // 0x437aac..0x437aae: test eax, eax; je 0x437d49
-        sub_46ae64(var_534);              // 0x437d49..0x437d4f: push [ebp-0x534]; call 0x46ae64 (fclose)
-        sub_46956c(var_530, 0x488e1b);    // 0x437d54..0x437d60: push 0x488e1b "Can't allocate memory tile!"; push &buf; call 0x46956c
-        sub_437280(var_530, var_30);      // 0x437d65..0x437d6f: push [ebp-0x30]; push &buf; call 0x437280
+        fclose(var_534);              // 0x437d49..0x437d4f: push [ebp-0x534]; call 0x46ae64 (fclose)
+        sprintf(var_530, 0x488e1b);    // 0x437d54..0x437d60: push 0x488e1b "Can't allocate memory tile!"; push &buf; call 0x46956c
+        appendErrorLog(var_530, var_30);      // 0x437d65..0x437d6f: push [ebp-0x30]; push &buf; call 0x437280
         var_24.destructDib();               // 0x437d74..0x437d77: lea ecx, [ebp-0x24]; call 0x407d73
         return 0xb;                       // 0x437d7f: mov eax, 0xb
       }
@@ -418,41 +418,41 @@ export class C437693 {
         let esi: any = eax;                    // 0x437d9c: mov esi, eax (byte offset into the tile array)
         do {
           // 0x437d9e..0x437db0: push [ebp-0x534]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-          if (!sub_46b2c8(var_530, 0x3e8, var_534)) { // 0x437db8..0x437dba: test eax, eax; je 0x437f72
-            sub_46ae64(var_534);          // 0x437f72..0x437f78: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488e87); // 0x437f7d..0x437f89: push 0x488e87 "Can't read tile line!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x437f8e..0x437f98: push [ebp-0x30]; push &buf; call 0x437280
+          if (!fgets(var_530, 0x3e8, var_534)) { // 0x437db8..0x437dba: test eax, eax; je 0x437f72
+            fclose(var_534);          // 0x437f72..0x437f78: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488e87); // 0x437f7d..0x437f89: push 0x488e87 "Can't read tile line!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x437f8e..0x437f98: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x437f9d..0x437fa0: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xc;                   // 0x437fa8: mov eax, 0xc
           }
-          eax = sub_469274(var_530);      // 0x437dc0..0x437dc7: push &buf; call 0x469274 (strlen)
+          eax = strlen(var_530);      // 0x437dc0..0x437dc7: push &buf; call 0x469274 (strlen)
           if (ult(eax, 0xc)) {            // 0x437dcf..0x437dd2: cmp eax, 0xc; jb 0x437fb6 (unsigned)
-            sub_46ae64(var_534);          // 0x437fb6..0x437fbc: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488e9d); // 0x437fc1..0x437fcd: push 0x488e9d "Tile line is too short!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x437fd2..0x437fdc: push [ebp-0x30]; push &buf; call 0x437280
+            fclose(var_534);          // 0x437fb6..0x437fbc: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488e9d); // 0x437fc1..0x437fcd: push 0x488e9d "Tile line is too short!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x437fd2..0x437fdc: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x437fe1..0x437fe4: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xd;                   // 0x437fec: mov eax, 0xd
           }
-          edi = sub_46a378(0x18);         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
+          edi = crtOperatorNew(0x18);         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
           zeroInit(edi, 'CTile');         // decision X2: new memory is zero-filled
           if (edi !== 0) {                // 0x437de4..0x437de6: test edi, edi; je 0x437df1
             edi = edi.initTile();        // 0x437de8..0x437def: mov ecx, edi; call 0x4372c0 (CTile ctor); mov edi, eax
           }
           ebx_this.field_0x8[esi >> 2] = edi; // 0x437df1..0x437df3: mov ecx, [ebx]; mov [ecx+esi], edi
           if (edi === 0) {                // 0x437df6..0x437df8: test edi, edi; je 0x437ffa
-            sub_46ae64(var_534);          // 0x437ffa..0x438000: push [ebp-0x534]; call 0x46ae64 (fclose)
-            sub_46956c(var_530, 0x488eb5); // 0x438005..0x438011: push 0x488eb5 "Memory allocation to tile failed!"; push &buf; call 0x46956c
-            sub_437280(var_530, var_30);  // 0x438016..0x438020: push [ebp-0x30]; push &buf; call 0x437280
+            fclose(var_534);          // 0x437ffa..0x438000: push [ebp-0x534]; call 0x46ae64 (fclose)
+            sprintf(var_530, 0x488eb5); // 0x438005..0x438011: push 0x488eb5 "Memory allocation to tile failed!"; push &buf; call 0x46956c
+            appendErrorLog(var_530, var_30);  // 0x438016..0x438020: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x438025..0x438028: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xe;                   // 0x438030: mov eax, 0xe
           }
           // 0x437dfe..0x437e07: push &buf; mov ecx, edi; call 0x437450 (parse tile line)
           const var_2c = edi.parseTileLine(var_530); // 0x437e0e: mov [ebp-0x2c], eax
           if (var_2c !== 0) {             // 0x437e0c..0x437e11: test eax, eax; jne 0x43803e
-            sub_46ae64(var_534);          // 0x43803e..0x438044: push [ebp-0x534]; call 0x46ae64 (fclose)
+            fclose(var_534);          // 0x43803e..0x438044: push [ebp-0x534]; call 0x46ae64 (fclose)
             // 0x438049..0x438058: push [ebp-0x2c]; push 0x488ed7 "Tile loading failed (%ld)!"; push &buf; call 0x46956c
-            sub_46956c(var_530, 0x488ed7, var_2c);
-            sub_437280(var_530, var_30);  // 0x43805d..0x438067: push [ebp-0x30]; push &buf; call 0x437280
+            sprintf(var_530, 0x488ed7, var_2c);
+            appendErrorLog(var_530, var_30);  // 0x43805d..0x438067: push [ebp-0x30]; push &buf; call 0x437280
             var_24.destructDib();           // 0x43806c..0x43806f: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xf;                   // 0x438077: mov eax, 0xf
           }
@@ -468,7 +468,7 @@ export class C437693 {
         } while ((ebx_this.field_0xc << 2) > esi);
         // 0x437e4d: jmp 0x437ae7
       }
-      sub_46ae64(var_534);                // 0x437ae7..0x437aed: push [ebp-0x534]; call 0x46ae64 (fclose)
+      fclose(var_534);                // 0x437ae7..0x437aed: push [ebp-0x534]; call 0x46ae64 (fclose)
       var_24.destructDib();                 // 0x437af2..0x437af5: lea ecx, [ebp-0x24]; call 0x407d73
       return 0;                           // 0x437afd: xor eax, eax
     }
@@ -485,19 +485,19 @@ export class C437693 {
       var_1c.initDib();                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)
       G.data_477994.getDirectDraw();          // 0x43809b..0x4380a1: mov ecx, [0x477994]; call 0x407820 (result unused)
       // 0x4380a6..0x4380ae: push 0x488ef2 "r"; push [ebp+8]; call 0x46af58 (fopen)
-      const var_524 = sub_46af58(fileName, 0x488ef2);
+      const var_524 = fopen(fileName, 0x488ef2);
       if (!var_524) {                     // 0x4380b6..0x4380be: test eax, eax; mov [ebp-0x524], eax; jne 0x4380fb
         // 0x4380c0..0x4380cf: push [ebp+8]; push 0x488ef4 "File %s do not open!"; push &buf; call 0x46956c (sprintf)
-        sub_46956c(var_520, 0x488ef4, fileName);
-        sub_437280(var_520, 0);           // 0x4380d4..0x4380dd: push 0; push &buf; call 0x437280
+        sprintf(var_520, 0x488ef4, fileName);
+        appendErrorLog(var_520, 0);           // 0x4380d4..0x4380dd: push 0; push &buf; call 0x437280
         var_1c.destructDib();               // 0x4380e2..0x4380e5: lea ecx, [ebp-0x1c]; call 0x407d73 (CDib dtor)
         return 1;                         // 0x4380ed: mov eax, 0x1
       }
       // 0x4380fb..0x43810d: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-      if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x438115..0x438117: test eax, eax; je 0x43814a
-        sub_46ae64(var_524);              // 0x43814a..0x438150: push [ebp-0x524]; call 0x46ae64 (fclose)
-        sub_46956c(var_520, 0x488f09);    // 0x438155..0x438161: push 0x488f09 "Can't read first line (image count)!"; push &buf; call 0x46956c
-        sub_437280(var_520, 0);           // 0x438166..0x43816f: push 0; push &buf; call 0x437280
+      if (!fgets(var_520, 0x3e8, var_524)) { // 0x438115..0x438117: test eax, eax; je 0x43814a
+        fclose(var_524);              // 0x43814a..0x438150: push [ebp-0x524]; call 0x46ae64 (fclose)
+        sprintf(var_520, 0x488f09);    // 0x438155..0x438161: push 0x488f09 "Can't read first line (image count)!"; push &buf; call 0x46956c
+        appendErrorLog(var_520, 0);           // 0x438166..0x43816f: push 0; push &buf; call 0x437280
         var_1c.destructDib();               // 0x438174..0x438177: lea ecx, [ebp-0x1c]; call 0x407d73
         return 2;                         // 0x43817f: mov eax, 0x2
       }
@@ -509,36 +509,36 @@ export class C437693 {
         let var_4: any = 0;                    // 0x438196: mov [ebp-0x4], eax (pointer into the image array eax; kept as index)
         do {
           // 0x438199..0x4381ab: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-          if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x4381b3..0x4381b5: test eax, eax; je 0x438293
-            sub_46ae64(var_524);          // 0x438293..0x438299: push [ebp-0x524]; call 0x46ae64 (fclose)
-            sub_46956c(var_520, 0x488e37); // 0x43829e..0x4382aa: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
-            sub_437280(var_520, var_20);  // 0x4382af..0x4382b9: push [ebp-0x20]; push &buf; call 0x437280
+          if (!fgets(var_520, 0x3e8, var_524)) { // 0x4381b3..0x4381b5: test eax, eax; je 0x438293
+            fclose(var_524);          // 0x438293..0x438299: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sprintf(var_520, 0x488e37); // 0x43829e..0x4382aa: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
+            appendErrorLog(var_520, var_20);  // 0x4382af..0x4382b9: push [ebp-0x20]; push &buf; call 0x437280
             var_1c.destructDib();           // 0x4382be..0x4382c1: lea ecx, [ebp-0x1c]; call 0x407d73
             return 5;                     // 0x4382c9: mov eax, 0x5
           }
           // 0x4381bb..0x4381c2: push &buf; call 0x469274 (strlen)
-          if (ult(sub_469274(var_520), 7)) { // 0x4381ca..0x4381cd: cmp eax, 0x7; jb 0x4382d7 (unsigned)
-            sub_46ae64(var_524);          // 0x4382d7..0x4382dd: push [ebp-0x524]; call 0x46ae64 (fclose)
-            sub_46956c(var_520, 0x488e48); // 0x4382e2..0x4382ee: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
-            sub_437280(var_520, var_20);  // 0x4382f3..0x4382fd: push [ebp-0x20]; push &buf; call 0x437280
+          if (ult(strlen(var_520), 7)) { // 0x4381ca..0x4381cd: cmp eax, 0x7; jb 0x4382d7 (unsigned)
+            fclose(var_524);          // 0x4382d7..0x4382dd: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sprintf(var_520, 0x488e48); // 0x4382e2..0x4382ee: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
+            appendErrorLog(var_520, var_20);  // 0x4382f3..0x4382fd: push [ebp-0x20]; push &buf; call 0x437280
             var_1c.destructDib();           // 0x438302..0x438305: lea ecx, [ebp-0x1c]; call 0x407d73
             return 6;                     // 0x43830d: mov eax, 0x6
           }
-          sub_46956c(var_120, 0x488de3);  // 0x4381d3..0x4381df: push 0x488de3 "Pics\"; push &name; call 0x46956c
+          sprintf(var_120, 0x488de3);  // 0x4381d3..0x4381df: push 0x488de3 "Pics\"; push &name; call 0x46956c
           // 0x4381e7..0x4381f5: push &[ebp-0x11b] (name + 5); push &buf; call 0x437390 (copy file-name token)
-          if (!sub_437390(var_520, var_120.subarray(5))) { // 0x4381fd..0x4381ff: test eax, eax; je 0x43831b
-            sub_46ae64(var_524);          // 0x43831b..0x438321: push [ebp-0x524]; call 0x46ae64 (fclose)
-            sub_46956c(var_520, 0x488e5b); // 0x438326..0x438332: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
-            sub_437280(var_520, var_20);  // 0x438337..0x438341: push [ebp-0x20]; push &buf; call 0x437280
+          if (!readNextToken(var_520, var_120.subarray(5))) { // 0x4381fd..0x4381ff: test eax, eax; je 0x43831b
+            fclose(var_524);          // 0x43831b..0x438321: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sprintf(var_520, 0x488e5b); // 0x438326..0x438332: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
+            appendErrorLog(var_520, var_20);  // 0x438337..0x438341: push [ebp-0x20]; push &buf; call 0x437280
             var_1c.destructDib();           // 0x438346..0x438349: lea ecx, [ebp-0x1c]; call 0x407d73
             return 7;                     // 0x438351: mov eax, 0x7
           }
           // 0x438205..0x43820f: push &name; lea ecx, [ebp-0x1c]; call 0x407ed0 (CDib load .bmp)
           if (!CDib.prototype.loadBmp.call(var_1c, var_120)) { // 0x438214..0x438216: test eax, eax; je 0x43835f
-            sub_46ae64(var_524);          // 0x43835f..0x438365: push [ebp-0x524]; call 0x46ae64 (fclose)
+            fclose(var_524);          // 0x43835f..0x438365: push [ebp-0x524]; call 0x46ae64 (fclose)
             // 0x43836a..0x43837d: push &name; push 0x488f2e "Image load failed (%s)!"; push &buf; call 0x46956c
-            sub_46956c(var_520, 0x488f2e, var_120);
-            sub_437280(var_520, var_20);  // 0x438382..0x43838c: push [ebp-0x20]; push &buf; call 0x437280
+            sprintf(var_520, 0x488f2e, var_120);
+            appendErrorLog(var_520, var_20);  // 0x438382..0x43838c: push [ebp-0x20]; push &buf; call 0x437280
             var_1c.destructDib();           // 0x438391..0x438394: lea ecx, [ebp-0x1c]; call 0x407d73
             return 8;                     // 0x43839c: mov eax, 0x8
           }
@@ -568,7 +568,7 @@ export class C437693 {
 
         // 0x43828e: jmp 0x438129
       }
-      sub_46ae64(var_524);                // 0x438129..0x43812f: push [ebp-0x524]; call 0x46ae64 (fclose)
+      fclose(var_524);                // 0x438129..0x43812f: push [ebp-0x524]; call 0x46ae64 (fclose)
       var_1c.destructDib();                 // 0x438134..0x438137: lea ecx, [ebp-0x1c]; call 0x407d73
       return 0;                           // 0x43813f: xor eax, eax
     }

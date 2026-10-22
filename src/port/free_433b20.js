@@ -23,15 +23,16 @@ import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, csbyte, fieldPtr, i16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_111, Ordinal_WSOCK32_13, Ordinal_WSOCK32_16, Ordinal_WSOCK32_19, Ordinal_WSOCK32_2, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, mmioDescend, mmioSeek } from "../runtime/win32.js";
-import { sub_469274, sub_469380, sub_46950c, sub_46ae64, sub_46af58 } from "./crt.js";
-import { sub_433af0 } from "./free_42ff42.js";
+import { strlen, memmove, fprintf, fclose, fopen } from "./crt.js";
+import { setSocketNonBlocking } from "./free_42ff42.js";
 // </imports>
 
 // Port of sub_433b20 — PseudoC-result/sub_433b20.c; ghidra fcn.00433b20.c; disasm 0x433b20
 // cdecl (plain ret), s0 = port (pushed 0x9c5 by the only caller 0x445867). Creates a TCP socket, makes it
 // non-blocking (sub_433af0), binds it to the local host's first address with port htons(s0), listens.
 // Returns the socket, or -1 (0xffffffff) on any failure (the socket is closed first, except when socket() failed).
-export function sub_433b20(s0) {
+/** Creates a non-blocking TCP socket bound to the local host address and listening on port. */
+export function createListenSocket(port) {
     const var_114 = new Uint8Array(0x114 - 0x14);       // [ebp-0x114] host name buffer (0x100 bytes up to [ebp-0x14]) (§12c)
     const var_14 = new Uint8Array(4);                   // [ebp-0x14] dword local, only written by the memcpy @0x433ba5
     const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10] SOCKADDR_IN (decision X4)
@@ -41,7 +42,7 @@ export function sub_433b20(s0) {
     if ((ebx | 0) === eax) {                            // 0x433b3d: cmp ebx, eax; jne 0x433b47
         return eax;                                     // 0x433b46: ret (eax = -1)
     }
-    eax = sub_433af0(ebx);                              // 0x433b47..0x433b4d: push ebx; call 0x433af0; add esp, 4
+    eax = setSocketNonBlocking(ebx);                              // 0x433b47..0x433b4d: push ebx; call 0x433af0; add esp, 4
     if ((eax | 0) !== -1) {                             // 0x433b50: cmp eax, -1; je 0x433bdd
         // 0x433b59..0x433b65: push 0xff; lea eax, [ebp-0x114]; push eax; call 0x472c62 (gethostname)
         eax = Ordinal_WSOCK32_57(var_114, 0xff);
@@ -56,12 +57,12 @@ export function sub_433b20(s0) {
                 // struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
                 // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
                 // sub_469380 struct<->bytes rule (_conventions.md §12b).
-                sub_469380(fieldPtr(var_10, 0x4), esi.field_0xc[0], i16(esi.field_0xa));
+                memmove(fieldPtr(var_10, 0x4), esi.field_0xc[0], i16(esi.field_0xa));
                 // 0x433b9a..0x433ba5: push 4; mov ecx, [esi+0xc]; push dword [ecx]; lea ecx, [ebp-0x14]; push ecx;
                 // call 0x469380 (the copy into [ebp-0x14] is never read)
-                sub_469380(var_14, esi.field_0xc[0], 4);
+                memmove(var_14, esi.field_0xc[0], 4);
                 // 0x433baa..0x433bb2: push dword [ebp+8]; call 0x472c6e (htons); mov word [ebp-0xe], ax (sin_port)
-                var_10.field_0x2 = Ordinal_WSOCK32_9(s0) & 0xffff;
+                var_10.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
                 // 0x433bb6: add esp, 0x18 (both memmove calls)
                 // [ebp-0x8..-0x1] sin_zero is never written: stack garbage in the original.
                 // UNVERIFIED: sin_zero stays 0 from zeroInit instead of stack garbage (§12d).
@@ -86,11 +87,12 @@ export function sub_433b20(s0) {
 // cdecl (plain ret): s0 = socket, s1 = destination buffer, s2 = capacity (only its low word is read, movsx).
 // Peeks the first byte (message length L); when L+1 bytes are not yet available returns 0; when L+1 exceeds
 // the capacity returns -1; otherwise receives L+1 bytes into s1 and returns recv's result.
-export function sub_433bf0(s0, s1, s2) {
+/** Peeks a length-prefixed message and receives it only once all of its bytes are available. */
+export function recvWholeMessage(socket, outBuffer, capacity) {
     const var_104 = new Uint8Array(0x100);              // [ebp-0x104] peek buffer (0x100 bytes) (§12c)
     // 0x433bfa..0x433c0b: push 2 (MSG_PEEK); push 0x100; lea eax, [ebp-0x104]; push eax; push dword [ebp+8];
     // call 0x472c86 (recv)
-    let ebx = Ordinal_WSOCK32_16(s0, var_104, 0x100, 2);
+    let ebx = Ordinal_WSOCK32_16(socket, var_104, 0x100, 2);
     if ((ebx | 0) === -1) {                             // 0x433c12: cmp ebx, -1; jne 0x433c2a
         // 0x433c17: call 0x472c92 (WSAGetLastError); 0x433c1c: cmp eax, 0x2733 (WSAEWOULDBLOCK); jne 0x433c63
         if (Ordinal_WSOCK32_111() !== 0x2733) {
@@ -108,11 +110,11 @@ export function sub_433bf0(s0, s1, s2) {
         return 0;                                       // 0x433c23: xor eax, eax
     }
     eax = (i16(var_4) + 1) | 0;                         // 0x433c3f..0x433c43: movsx eax, word [ebp-0x4]; inc eax
-    if (eax > i16(s2)) {                                // 0x433c44..0x433c4a: movsx ecx, word [ebp+0x10]; cmp eax, ecx; jg (signed)
+    if (eax > i16(capacity)) {                                // 0x433c44..0x433c4a: movsx ecx, word [ebp+0x10]; cmp eax, ecx; jg (signed)
         return 0xffffffff | 0;                          // 0x433c63: mov eax, 0xffffffff
     }
     // 0x433c4c..0x433c55: push 0; push eax; push dword [ebp+0xc]; push dword [ebp+8]; call 0x472c86 (recv)
-    ebx = Ordinal_WSOCK32_16(s0, s1, eax, 0);
+    ebx = Ordinal_WSOCK32_16(socket, outBuffer, eax, 0);
     return ebx;                                         // 0x433c5a..0x433c5c: mov ebx, eax; mov eax, ebx; 0x433c62: ret
 }
 
@@ -123,9 +125,10 @@ export function sub_433bf0(s0, s1, s2) {
 // s5 = buffer capacity (only its low word is read, movsx).
 // Fills s3 with recv until a whole message (L+1 bytes) is present, then moves it to s1, shifts the rest down
 // and returns L+1. Returns 0 when no data / would block, -1 on a socket error.
-export function sub_433c70(s0, s1, s2, s3, s4, s5) {
-    const edi = s3;                                     // 0x433c77: mov edi, dword [ebp+0x14]
-    const esi = s4;                                     // 0x433c7a: mov esi, dword [ebp+0x18]
+/** Accumulates recv data in a buffer and extracts one complete length-prefixed message. */
+export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fillCountRef, capacity) {
+    const edi = recvBuffer;                                     // 0x433c77: mov edi, dword [ebp+0x14]
+    const esi = fillCountRef;                                     // 0x433c7a: mov esi, dword [ebp+0x18]
     let ebx;
     let cx = esi.get();                                 // 0x433c7d: mov cx, word [esi]
     let haveMsg = false;
@@ -136,13 +139,13 @@ export function sub_433c70(s0, s1, s2, s3, s4, s5) {
         }
     }
     if (!haveMsg) {
-        const var_4 = i16(s5);                          // 0x433c91..0x433c95: movsx ecx, word [ebp+0x1c]; mov [ebp-0x4], ecx
+        const var_4 = i16(capacity);                          // 0x433c91..0x433c95: movsx ecx, word [ebp+0x1c]; mov [ebp-0x4], ecx
         for (;;) {
             // 0x433c98: push 0
             const ecx = (var_4 - i16(esi.get())) | 0;   // 0x433c9a..0x433ca0: mov ecx, [ebp-0x4]; movsx edx, word [esi]; sub ecx, edx
             // 0x433ca2..0x433ca5: push ecx; add edx, edi; push edx  (edi + count)
             // 0x433ca6..0x433ca9: push dword [ebp+8]; call 0x472c86 (recv)
-            ebx = Ordinal_WSOCK32_16(s0, cadd(edi, i16(esi.get())), ecx, 0);
+            ebx = Ordinal_WSOCK32_16(socket, cadd(edi, i16(esi.get())), ecx, 0);
             if ((ebx | 0) === -1) {                     // 0x433cb0: cmp ebx, -1; je 0x433d0e
                 // 0x433d0e: call 0x472c92 (WSAGetLastError); 0x433d13: cmp eax, 0x2733; je 0x433d26
                 if (Ordinal_WSOCK32_111() === 0x2733) {
@@ -169,12 +172,12 @@ export function sub_433c70(s0, s1, s2, s3, s4, s5) {
     ebx = (cbyte(edi, 0) + 1) | 0;
     esi.set(i16(esi.get() - ebx));                      // 0x433cd7: sub word [esi], bx (16-bit)
     // 0x433cda..0x433ce7: movsx ecx, bx; push ecx; push edi; push dword [ebp+0xc]; call 0x469380; add esp, 0xc
-    sub_469380(s1, edi, i16(ebx));
+    memmove(outMessage, edi, i16(ebx));
     cx = esi.get();                                     // 0x433cea: mov cx, word [esi]
     if (i16(cx) > 0) {                                  // 0x433ced: test cx, cx; jle 0x433d05 (signed)
         // 0x433cf2..0x433d02: movsx ecx, cx; push ecx; movsx ecx, bx; add ecx, edi; push ecx; push edi;
         // call 0x469380 (memmove, overlap-safe); add esp, 0xc
-        sub_469380(edi, cadd(edi, i16(ebx)), i16(cx));
+        memmove(edi, cadd(edi, i16(ebx)), i16(cx));
     }
     return ebx;                                         // 0x433d05: mov eax, ebx; 0x433d0d: ret
 }
@@ -182,10 +185,11 @@ export function sub_433c70(s0, s1, s2, s3, s4, s5) {
 // Port of sub_433d30 — PseudoC-result/sub_433d30.c; ghidra fcn.00433d30.c; disasm 0x433d30
 // cdecl (plain ret): s0 = socket, s1 = length-prefixed message (char*; first byte = L). Sends L+1 bytes.
 // Returns 0 when the send would block, -1 on another error, otherwise send's result.
-export function sub_433d30(s0, s1) {
+/** Sends a length-prefixed message; returns 0 if it would block, -1 on error. */
+export function sendLengthPrefixedMessage(socket, message) {
     // 0x433d34..0x433d43: push 0; xor eax, eax; mov ecx, [ebp+0xc]; mov al, byte [ecx]; inc eax; push eax;
     // push ecx; push dword [ebp+8]; call 0x472c8c (send)
-    const var_4 = Ordinal_WSOCK32_19(s0, s1, (cbyte(s1, 0) + 1) | 0, 0);   // 0x433d48: mov [ebp-0x4], eax
+    const var_4 = Ordinal_WSOCK32_19(socket, message, (cbyte(message, 0) + 1) | 0, 0);   // 0x433d48: mov [ebp-0x4], eax
     if ((var_4 | 0) === -1) {                           // 0x433d4b: cmp eax, -1; jne 0x433d66
         // 0x433d50: call 0x472c92 (WSAGetLastError); 0x433d55: cmp eax, 0x2733; 0x433d5a: mov eax, 0;
         // 0x433d5f: je 0x433d62; 0x433d61: dec eax
@@ -203,9 +207,10 @@ export function sub_433d30(s0, s1) {
 // Port of sub_433d70 — PseudoC-result/sub_433d70.c; ghidra fcn.00433d70.c; disasm 0x433d70
 // cdecl (plain ret): s0 = socket, s1 = buffer, s2 = length. send(s0, s1, s2, 0).
 // Returns 0 when the send would block, -1 on another error, otherwise send's result.
-export function sub_433d70(s0, s1, s2) {
+/** Sends raw bytes on a socket; returns 0 if it would block, -1 on error. */
+export function sendSocketBytes(socket, buffer, length) {
     // 0x433d74..0x433d7f: push 0; push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]; call 0x472c8c (send)
-    const var_4 = Ordinal_WSOCK32_19(s0, s1, s2, 0);    // 0x433d84: mov [ebp-0x4], eax
+    const var_4 = Ordinal_WSOCK32_19(socket, buffer, length, 0);    // 0x433d84: mov [ebp-0x4], eax
     if ((var_4 | 0) === (0xffffffff | 0)) {             // 0x433d87..0x433d8e: mov ecx, 0xffffffff; cmp eax, ecx; jne 0x433da6
         // 0x433d90: call 0x472c92 (WSAGetLastError); 0x433d95: cmp eax, 0x2733; 0x433d9a: mov eax, 0;
         // 0x433d9f: je 0x433da2; 0x433da1: dec eax
@@ -225,55 +230,61 @@ export function sub_433d70(s0, s1, s2) {
 // Port of sub_436c90 — PseudoC-result/sub_436c90.c; ghidra fcn.00436c90.c; disasm 0x436c90
 // ecx = CList (callers pass &CStartNetScreen+0x2bc @0x434627 and &obj+0x13c @0x45e2d5/0x45e310).
 // Returns the CList count (sub_414d80, ax) sign-extended.
-export function sub_436c90(ecx) {
+/** Returns the number of unacknowledged packets in the pending-packet list. */
+export function countPendingPackets(pendingList) {
     // 0x436c94..0x436c9a: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(ecx.getCount());                        // 0x436c9f: cwde; 0x436ca3: ret
+    return i16(pendingList.getCount());                        // 0x436c9f: cwde; 0x436ca3: ret
 }
 
 // Port of sub_436cf0 — PseudoC-result/sub_436cf0.c; ghidra fcn.00436cf0.c; disasm 0x436cf0
 // Same body as sub_436c90 (ecx = CList; callers pass &CStartNetScreen+0x2a8 @0x43483c/0x4354f4/0x435559 and
 // &obj+0x128 @0x45e35d).
-export function sub_436cf0(ecx) {
+/** Returns the number of entries in the lobby player list. */
+export function countLobbyPlayers(playerList) {
     // 0x436cf4..0x436cfa: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(ecx.getCount());                        // 0x436cff: cwde; 0x436d03: ret
+    return i16(playerList.getCount());                        // 0x436cff: cwde; 0x436d03: ret
 }
 
 // Port of sub_436d10 — PseudoC-result/sub_436d10.c; ghidra fcn.00436d10.c; disasm 0x436d10
 // Returns the dword at +0xb4 (CRefItem_48e48c field_0xb4 for the list items read by sub_45f0b6 @0x43693e).
-export function sub_436d10(ecx) {
+/** Returns the selected flag (+0xb4) of a server address-book entry. */
+export function isServerEntrySelected(entry) {
     // 0x436d14..0x436d1a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0xb4]
-    return ecx.field_0xb4;                              // 0x436d23: ret
+    return entry.field_0xb4;                              // 0x436d23: ret
 }
 
 // Port of sub_436d90 — PseudoC-result/sub_436d90.c; ghidra fcn.00436d90.c; disasm 0x436d90
 // Returns this+0x59 (start of the embedded char array field_0x59; CRefItem_48e4c4 at 0x43569d, where the same
 // ecx is then passed to its +8 getter sub_436db0).
-export function sub_436d90(ecx) {
+/** Returns the secondary text field (+0x59) of a lobby player entry. */
+export function getPlayerInfoText(player) {
     // 0x436d94..0x436d9a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; add eax, 0x59
-    return ecx.field_0x59;                              // 0x436da0: ret (pointer to the char[] = the array itself, §12b)
+    return player.field_0x59;                              // 0x436da0: ret (pointer to the char[] = the array itself, §12b)
 }
 
 // Port of sub_436dd0 — PseudoC-result/sub_436dd0.c; ghidra fcn.00436dd0.c; disasm 0x436dd0
 // Returns the dword at +0x130 (CRefItem_48e4bc line count; same objects as sub_436df0 at 0x435dec/0x45e691).
-export function sub_436dd0(ecx) {
+/** Returns the number of word-wrapped lines in a chat text item. */
+export function getWrappedLineCount(textItem) {
     // 0x436dd4..0x436dda: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x130]
-    return ecx.field_0x130;                             // 0x436de3: ret
+    return textItem.field_0x130;                             // 0x436de3: ret
 }
 
 // Port of sub_436df0 — PseudoC-result/sub_436df0.c; ghidra fcn.00436df0.c; disasm 0x436df0
 // __thiscall, ret 4: ecx = CRefItem_48e4bc (wrapped text item), s0 = line index. Returns a char* to the start
 // of line s0 inside the text field_0x8 (offset table dword[] at +0x108, line count at +0x130), or the text start
 // when s0 >= count.
-export function sub_436df0(ecx, s0) {
-    const edx = ecx;                                    // 0x436df3: mov edx, ecx
+/** Returns a pointer to the start of the given wrapped line of a chat text item. */
+export function getWrappedLineText(textItem, lineIndex) {
+    const edx = textItem;                                    // 0x436df3: mov edx, ecx
     const eax = edx.field_0x130;                        // 0x436df5: mov eax, [edx+0x130]
-    if ((eax | 0) > (s0 | 0)) {                         // 0x436dfb: cmp eax, [ebp+8]; jle 0x436e11 (signed)
+    if ((eax | 0) > (lineIndex | 0)) {                         // 0x436dfb: cmp eax, [ebp+8]; jle 0x436e11 (signed)
         // 0x436e00..0x436e0c: mov eax, [ebp+8]; mov eax, [edx+4*eax+0x108]; add eax, edx; add eax, 8
         // +0x108 is int32[10]: indexed here as [edx+4*eax+0x108] (0x436e06) and in the ctor sub_45f5a0, whose loop
         // 0x45f5dc..0x45f5f4 zeroes the 10 dwords +0x108..+0x12c and which indexes it by the line count +0x130 (< 10,
         // 0x45f629 / 0x45f6bb) at 0x45f666 / 0x45f66b. sub_45f5a0 creates it as Int32Array(10) (CRefItem_48e4bc.js);
         // the scalar i32 in _layouts.json is a gap in the layout file only.
-        const off = edx.field_0x108[s0];
+        const off = edx.field_0x108[lineIndex];
         return edx.field_0x8.subarray(off);             // this + 8 + off: interior pointer into char[0x100] (§12b)
     }
     return edx.field_0x8;                               // 0x436e11: lea eax, [edx+8]; 0x436e15: ret 4
@@ -282,17 +293,19 @@ export function sub_436df0(ecx, s0) {
 // Port of sub_436f20 — PseudoC-result/sub_436f20.c; ghidra fcn.00436f20.c; disasm 0x436f20
 // Returns this+0xbc: the embedded SOCKADDR_IN of CRefItem_48e48c (caller 0x436980 copies 0x10 bytes from it;
 // 0x4350bf compares its +4 sin_addr). A pointer to an embedded struct is the nested object (§4).
-export function sub_436f20(ecx) {
+/** Returns the embedded SOCKADDR_IN of a server address-book entry. */
+export function getServerEntrySockAddr(entry) {
     // 0x436f24..0x436f2a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; add eax, 0xbc
-    return ecx.field_0xbc;                              // 0x436f32: ret
+    return entry.field_0xbc;                              // 0x436f32: ret
 }
 
 // Port of sub_436f40 — PseudoC-result/sub_436f40.c; ghidra fcn.00436f40.c; disasm 0x436f40
 // __thiscall, ret 4: stores s0 to the dword at +0xb4 (CRefItem_48e48c field_0xb4).
-export function sub_436f40(ecx, s0) {
+/** Sets the selected flag (+0xb4) of a server address-book entry. */
+export function setServerEntrySelected(entry, selected) {
     // 0x436f44..0x436f4d: mov [ebp-0x4], ecx; mov eax, [ebp+8]; mov ecx, [ebp-0x4]; mov [ecx+0xb4], eax
-    ecx.field_0xb4 = s0 | 0;
-    return s0;                                          // eax = s0 (loaded @0x436f47); 0x436f56: ret 4
+    entry.field_0xb4 = selected | 0;
+    return selected;                                          // eax = s0 (loaded @0x436f47); 0x436f56: ret 4
 }
 
 // ===================================================================================
@@ -303,15 +316,16 @@ export function sub_436f40(ecx, s0) {
 // cdecl (plain ret): s0 = text (char*), s1 = number. Appends "Line: %ld. Text: %s\n" to the file "lc.err"
 // (fopen mode "a"). Push order 0x43729c..0x4372a7 is (f, fmt, s1, s0), so %ld = s1 and %s = s0.
 // Returns 0 if fopen failed, otherwise fclose's result.
-export function sub_437280(s0, s1) {
+/** Appends a 'Line: N. Text: ...' record to the lc.err log file. */
+export function appendErrorLog(text, lineNumber) {
     // 0x437284..0x43728e: push 0x488d2f ("a"); push 0x488d28 ("lc.err"); call 0x46af58 (fopen); add esp, 8
-    const ebx = sub_46af58(0x488d28, 0x488d2f);
+    const ebx = fopen(0x488d28, 0x488d2f);
     let eax = ebx;                                      // 0x437296: mov ebx, eax
     if (ebx) {                                          // 0x437298: test ebx, ebx; je 0x4372b6
         // 0x43729c..0x4372a8: push dword [ebp+8]; push dword [ebp+0xc]; push 0x488d31 ("Line: %ld. Text: %s\n");
         // push ebx; call 0x46950c (fprintf)
-        sub_46950c(ebx, 0x488d31, s1, s0);
-        eax = sub_46ae64(ebx);                          // 0x4372ad..0x4372ae: push ebx; call 0x46ae64 (fclose); add esp, 0x14
+        fprintf(ebx, 0x488d31, lineNumber, text);
+        eax = fclose(ebx);                          // 0x4372ad..0x4372ae: push ebx; call 0x46ae64 (fclose); add esp, 0x14
     }
     return eax;                                         // 0x4372b8: ret
 }
@@ -331,19 +345,20 @@ function ctypeByte49f45d(c) {
 // Skips leading ctype-space (bit 0x8) characters, copies the following run up to the next space or ';' into s1
 // (NUL-terminated) and returns a char* to the first character after the copied token, or 0 when the source is
 // exhausted / the token is empty.
-export function sub_437390(s0, s1) {
+/** Copies the next whitespace/';'-delimited token into outToken and returns the rest of src. */
+export function readNextToken(src, outToken) {
     let ebx = 0;                                        // 0x437399: xor ebx, ebx
-    const esi = sub_469274(s0);                         // 0x43739b..0x4373a6: push dword [ebp+8]; call 0x469274 (strlen); mov esi, eax
+    const esi = strlen(src);                         // 0x43739b..0x4373a6: push dword [ebp+8]; call 0x469274 (strlen); mov esi, eax
     if (esi > ebx) {                                    // 0x4373a8: cmp esi, ebx; jle 0x4373d0 (signed)
         // 0x4373ac..0x4373b9: mov ecx, [ebp+8]; movsx ecx, byte [ecx]; test byte [ecx+0x49f45d], 0x8; je 0x4373d0
-        if ((ctypeByte49f45d(csbyte(s0, 0)) & 0x8) !== 0) {
+        if ((ctypeByte49f45d(csbyte(src, 0)) & 0x8) !== 0) {
             let eax = 0;                                // 0x4373bb: mov eax, [ebp+8]  (eax = s0 + eax)
             for (;;) {
                 eax = (eax + 1) | 0;                    // 0x4373be: inc eax
                 ebx = (ebx + 1) | 0;                    // 0x4373bf: inc ebx
                 if (ebx >= esi) break;                  // 0x4373c0: cmp ebx, esi; jge 0x4373d0
                 // 0x4373c4..0x4373ce: movsx ecx, byte [eax]; test byte [ecx+0x49f45d], 0x8; jne 0x4373be
-                if ((ctypeByte49f45d(csbyte(s0, eax)) & 0x8) === 0) break;
+                if ((ctypeByte49f45d(csbyte(src, eax)) & 0x8) === 0) break;
             }
         }
     }
@@ -354,7 +369,7 @@ export function sub_437390(s0, s1) {
     let doCopy = false;
     if (ebx < esi) {                                    // 0x4373db: cmp ebx, esi; jge 0x4373fc
         // 0x4373df..0x4373e5: mov ecx, [ebp+8]; mov cl, byte [ecx+ebx]; mov [ebp-0x8], ecx
-        const cl = csbyte(s0, ebx);
+        const cl = csbyte(src, ebx);
         // 0x4373e8..0x4373f2: movsx ecx, cl; test byte [ecx+0x49f45d], 0x8; jne 0x4373fc
         if ((ctypeByte49f45d(cl) & 0x8) === 0) {
             if ((cl & 0xff) !== 0x3b) {                 // 0x4373f4..0x4373fa: mov ecx, [ebp-0x8]; cmp cl, 0x3b; jne 0x43741f
@@ -366,24 +381,24 @@ export function sub_437390(s0, s1) {
         let edi = 0;                                    // 0x43741f: mov edi, [ebp+0xc]  (edi = s1 + edi)
         let edx = ebx;                                  // 0x437422..0x437424: mov edx, ebx; add edx, [ebp+8]  (edx = s0 + edx)
         for (;;) {
-            s1[edi] = cbyte(s0, edx);                   // 0x437427..0x437429: mov cl, byte [edx]; mov byte [edi], cl
+            outToken[edi] = cbyte(src, edx);                   // 0x437427..0x437429: mov cl, byte [edx]; mov byte [edi], cl
             edx = (edx + 1) | 0;                        // 0x43742b: inc edx
             ebx = (ebx + 1) | 0;                        // 0x43742c: inc ebx
             edi = (edi + 1) | 0;                        // 0x43742d: inc edi
             var_c = (var_c + 1) | 0;                    // 0x43742e: inc dword [ebp-0xc]
             if (ebx >= esi) break;                      // 0x437431: cmp ebx, esi; jge 0x4373fc
-            const cl = csbyte(s0, edx);                 // 0x437435..0x437437: mov cl, byte [edx]; mov [ebp-0x4], ecx
+            const cl = csbyte(src, edx);                 // 0x437435..0x437437: mov cl, byte [edx]; mov [ebp-0x4], ecx
             // 0x43743a..0x437444: movsx ecx, cl; test byte [ecx+0x49f45d], 0x8; jne 0x4373fc
             if ((ctypeByte49f45d(cl) & 0x8) !== 0) break;
             if ((cl & 0xff) === 0x3b) break;            // 0x437446..0x43744c: mov ecx, [ebp-0x4]; cmp cl, 0x3b; jne 0x437427; jmp 0x4373fc
         }
     }
     // 0x4373fc..0x437402: mov eax, [ebp+0xc]; mov ecx, [ebp-0xc]; mov byte [eax+ecx], 0
-    s1[var_c] = 0;
+    outToken[var_c] = 0;
     if (var_c === 0) {                                  // 0x437406: test ecx, ecx; jne 0x437413
         return 0;                                       // 0x43740a: xor eax, eax
     }
-    return cadd(s0, ebx);                               // 0x437413..0x437416: mov eax, [ebp+8]; add eax, ebx; 0x43741e: ret
+    return cadd(src, ebx);                               // 0x437413..0x437416: mov eax, [ebp+8]; add eax, ebx; 0x43741e: ret
 }
 
 // ===================================================================================
@@ -393,11 +408,12 @@ export function sub_437390(s0, s1) {
 // Port of sub_437760 — PseudoC-result/sub_437760.c; ghidra fcn.00437760.c; disasm 0x437760
 // stdcall (ret 4), s0. Stack sharing (§7a): s0 is pushed @0x437763 before sub_408dd0 (0 slots, caller cleanup)
 // and is consumed as the stack argument of sub_40a118 (ret 4).
-export function sub_437760(s0) {
+/** Clears a HUD command button on the game screen. */
+export function clearGameHudButton(buttonIndex) {
     // 0x437763: push dword [ebp+8]
     // 0x437766..0x43776c: mov ecx, [0x477994]; call 0x408dd0
     const eax = G.data_477994.getGameScreen();
-    eax.clearHudButton(s0);                                // 0x437771..0x437773: mov ecx, eax; call 0x40a118 (pops s0)
+    eax.clearHudButton(buttonIndex);                                // 0x437771..0x437773: mov ecx, eax; call 0x40a118 (pops s0)
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
 
@@ -406,20 +422,22 @@ export function sub_437760(s0) {
 // (0x11, s3, s2, s1, s0) are left on the stack across sub_41ab62 (0 slots) and become the arguments of the COM call
 // IDirectDrawSurface::BltFast (slot 0x1c) on the surface sub_41ab62 returns: BltFast(surf, s0 x, s1 y, s2 srcSurface,
 // s3 srcRect, 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT). Returns BltFast's HRESULT.
-export function sub_4378e6(s0, s1, s2, s3) {
+/** BltFasts a color-keyed source rectangle onto the app back buffer. */
+export function bltFastToBackBuffer(x, y, srcSurface, srcRect) {
     // 0x4378ea..0x4378f5: push 0x11; push dword [ebp+0x14]; push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]
     const ebx = G.data_477994.getBackBuffer();              // 0x4378f8..0x437903: mov ecx, [0x477994]; call 0x41ab62; mov ebx, eax
     // 0x437905..0x437908: push ebx; mov eax, [ebx]; call dword [eax+0x1c] (BltFast)
-    return ebx.bltFast(s0, s1, s2, s3, 0x11); // 0x43790d: ret 0x10
+    return ebx.bltFast(x, y, srcSurface, srcRect, 0x11); // 0x43790d: ret 0x10
 }
 
 // Port of sub_4383b0 — PseudoC-result/sub_4383b0.c; ghidra fcn.004383b0.c; disasm 0x4383b0
 // stdcall (ret 0x14), 5 slots. Stack sharing (§7a): the five pushes @0x4383b3..0x4383bf are left across
 // sub_408dd0 (0 slots) and are consumed by sub_414683 (ret 0x14).
-export function sub_4383b0(s0, s1, s2, s3, s4) {
+/** Configures a HUD command button on the game screen. */
+export function setGameHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey) {
     // 0x4383b3..0x4383bf: push dword [ebp+0x18]; push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]
     const eax = G.data_477994.getGameScreen();              // 0x4383c2..0x4383c8: mov ecx, [0x477994]; call 0x408dd0
-    eax.setHudButton(s0, s1, s2, s3, s4);                // 0x4383cd..0x4383cf: mov ecx, eax; call 0x414683 (pops 5 slots)
+    eax.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);                // 0x4383cd..0x4383cf: mov ecx, eax; call 0x414683 (pops 5 slots)
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
 
@@ -431,15 +449,16 @@ export function sub_4383b0(s0, s1, s2, s3, s4) {
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* (data chunk, out), s2 = MMCKINFO* (RIFF parent chunk).
 // WaveStartDataRead: seeks to the parent's data offset + 4 and descends into the 'data' chunk.
 // Returns -1 if the seek failed, otherwise mmioDescend's result.
-export function sub_4399b0(s0, s1, s2) {
+/** Seeks into a RIFF WAVE file and descends into its 'data' chunk. */
+export function waveStartDataRead(mmioRef, outDataChunk, riffChunk) {
     // 0x4399b4..0x4399c5: push 0 (SEEK_SET); mov eax, [ebp+0x10]; mov ecx, [eax+0xc] (dwDataOffset); add ecx, 4;
     // push ecx; mov ecx, [ebp+8]; push dword [ecx]; call [0x401d90] (mmioSeek)
-    let ebx = mmioSeek(s0.get(), (s2.field_0xc + 4) | 0, 0);
+    let ebx = mmioSeek(mmioRef.get(), (riffChunk.field_0xc + 4) | 0, 0);
     if ((ebx | 0) !== -1) {                             // 0x4399cd: cmp ebx, -1; je 0x4399ee
-        s1.field_0x0 = 0x61746164;                      // 0x4399d2..0x4399d5: mov eax, [ebp+0xc]; mov dword [eax], 0x61746164 ('data')
+        outDataChunk.field_0x0 = 0x61746164;                      // 0x4399d2..0x4399d5: mov eax, [ebp+0xc]; mov dword [eax], 0x61746164 ('data')
         // 0x4399db..0x4399e6: push 0x10 (MMIO_FINDCHUNK); push dword [ebp+0x10]; push eax; mov eax, [ebp+8];
         // push dword [eax]; call [0x401d94] (mmioDescend)
-        ebx = mmioDescend(s0.get(), s1, s2, 0x10);
+        ebx = mmioDescend(mmioRef.get(), outDataChunk, riffChunk, 0x10);
     }
     return ebx;                                         // 0x4399ee: mov eax, ebx; 0x4399f2: ret
 }

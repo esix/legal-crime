@@ -20,8 +20,8 @@ import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sub_46956c, sub_46af0c } from "./crt.js";
-import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
+import { sprintf, crtOperatorDelete } from "./crt.js";
+import { postGameMessage, playGameSound, formatNumberWithSpaces } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4855a8
@@ -103,12 +103,12 @@ export class CCommand_Id40 extends CCommand_Id23 {
           const eax_7 = G.data_4a0cc0.getString(0x1d, 0x16);
           const var_110 = new Int8Array(0x100);   // stack char [ebp-0x110..ebp-0x11]; written by sprintf below
           // 0x42f820..0x42f828: push eax; lea ecx,[ebp-0x110]; push ecx; call sub_46956c (sprintf, caller cleanup)
-          sub_46956c(var_110, eax_7, eax_6, esi_1);
+          sprintf(var_110, eax_7, eax_6, esi_1);
           // 0x42f82d..0x42f833: lea ecx,[ebp-0x110]; push ecx
           // 0x42f834..0x42f83b: ecx = [[ebp-8]] (target); call [vt+0x60]
           const eax_8 = this.field_0x2c.getPosition();
           // 0x42f83e..0x42f841: push eax; push 0; call sub_408a70 (reads its 3 own slots)
-          sub_408a70(0, eax_8, var_110);
+          postGameMessage(0, eax_8, var_110);
           // 0x42f846: add esp, 0x1c (esi, name, fmt, buf, buf, position, 0)
           break end;
         }
@@ -149,7 +149,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
             break end;
           }
           // 0x42f8f9..0x42f8ff: push esi; call sub_408ad0 (cdecl); add esp, 4
-          const eax_11 = sub_408ad0(esi);
+          const eax_11 = formatNumberWithSpaces(esi);
           // 0x42f902: push eax (sprintf's 4th argument)
           // 0x42f903..0x42f90d: ecx = [[ebp-4]] (actor); call [vt+0x78]; edi = eax
           const edi_3 = this.field_0x28.getOwner();
@@ -158,18 +158,18 @@ export class CCommand_Id40 extends CCommand_Id23 {
           const eax_13 = G.data_4a0cc0.getString(0x1d, 0x15);
           const var_210 = new Int8Array(0x100);   // stack char [ebp-0x210..ebp-0x111]; written by sprintf below
           // 0x42f925..0x42f92d: push eax; lea ecx,[ebp-0x210]; push ecx; call sub_46956c (sprintf, caller cleanup)
-          sub_46956c(var_210, eax_13, eax_12, eax_11);
-          sub_408a92(0x35, 0);                // 0x42f932..0x42f936: push 0; push 0x35; call sub_408a92 (caller cleanup)
+          sprintf(var_210, eax_13, eax_12, eax_11);
+          playGameSound(0x35, 0);                // 0x42f932..0x42f936: push 0; push 0x35; call sub_408a92 (caller cleanup)
           // 0x42f93b..0x42f941: lea ecx,[ebp-0x210]; push ecx
           // 0x42f942..0x42f947: ecx = [ebx+0x2c]; call [vt+0x60]
           const eax_14 = this.field_0x2c.getPosition();
           // 0x42f94a..0x42f94d: push eax; push 1; call sub_408a70 (reads its 3 own slots)
-          sub_408a70(1, eax_14, var_210);
+          postGameMessage(1, eax_14, var_210);
           // 0x42f952: add esp, 0x24 (money string, name, fmt, buf, 0x35, 0, buf, position, 1); 0x42f955: jmp 0x42f849
           break end;
         }
         // 0x42f95a..0x42f960: push esi; call sub_408ad0 (cdecl); add esp, 4
-        const eax_15 = sub_408ad0(esi);
+        const eax_15 = formatNumberWithSpaces(esi);
         // 0x42f963: push eax (sprintf's 4th argument)
         // 0x42f964..0x42f96c: ecx = [ebx+0x2c] (target); call [vt+0x78]; edi = eax
         const edi_4 = this.field_0x2c.getOwner();
@@ -178,13 +178,13 @@ export class CCommand_Id40 extends CCommand_Id23 {
         const eax_17 = G.data_4a0cc0.getString(0x1d, 0x14);
         const var_310 = new Int8Array(0x100);     // stack char [ebp-0x310..ebp-0x211]; written by sprintf below
         // 0x42f984..0x42f98c: push eax; lea ecx,[ebp-0x310]; push ecx; call sub_46956c (sprintf, caller cleanup)
-        sub_46956c(var_310, eax_17, eax_16, eax_15);
-        sub_408a92(0x35, 0);                  // 0x42f991..0x42f995: push 0; push 0x35; call sub_408a92 (caller cleanup)
+        sprintf(var_310, eax_17, eax_16, eax_15);
+        playGameSound(0x35, 0);                  // 0x42f991..0x42f995: push 0; push 0x35; call sub_408a92 (caller cleanup)
         // 0x42f99a..0x42f9a0: lea ecx,[ebp-0x310]; push ecx
         // 0x42f9a1..0x42f9a6: ecx = [ebx+0x2c]; call [vt+0x60]
         const eax_18 = this.field_0x2c.getPosition();
         // 0x42f9a9..0x42f9ac: push eax; push 0; call sub_408a70 (reads its 3 own slots)
-        sub_408a70(0, eax_18, var_310);
+        postGameMessage(0, eax_18, var_310);
         // 0x42f9b1: add esp, 0x24; 0x42f9b4: jmp 0x42f849
       }
       return super.finishCommand();                 // 0x42f849..0x42f84b: ecx = ebx; call sub_4286f0 (eax = its result)
@@ -206,7 +206,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
         setClass(this, CCommandEx);               // 0x42fd06: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                      // 0x42fd0c..0x42fd0e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x42fd13..0x42fd17: test byte [ebp+8], 1; je 0x42fd22
-          sub_46af0c(this);                    // 0x42fd19..0x42fd1f: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x42fd19..0x42fd1f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x42fd22: mov eax, ebx

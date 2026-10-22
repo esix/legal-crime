@@ -26,18 +26,19 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, unported } from "../runtime/mem.js";
 import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_469274, sub_46af0c } from "./crt.js";
+import { strlen, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // Port of sub_4167a0 — PseudoC-result/sub_4167a0.c; ghidra (no fcn.004167a0.c); disasm 0x4167a0
 // __thiscall, ret 8 (2 slots). _abi.json params [ecx, s0, s1] (Q10: no direct call site, ecx read before write).
 // s1 is never read. Unreferenced in the binary (no call, no address reference; WorldScheduler.md §"Not refined").
 // `this` has an embedded CList at +4; its class is unproven.
-export function sub_4167a0(ecx, s0, s1) {
+/** Navigates the owner's list and calls virtual slot +0x8 on the resulting item. */
+export function invokeListItemSlot8(owner, position, unused1) {
     // 0x4167a5: mov [ebp-4], ecx
     // 0x4167a8..0x4167b1: push dword [ebp+8]; mov ecx,[ebp-4]; add ecx,4; call 0x41f3c2 (ret 4)
     // UNVERIFIED: class of `this` unknown (dead code, no caller); +4 taken as an embedded CList (§4 → field_0x4).
-    const ebx = ecx.field_0x4.navigate(s0);
+    const ebx = owner.field_0x4.navigate(position);
     // 0x4167b6..0x4167bc: mov ebx,eax; mov ecx,ebx; mov eax,[ebx]; call dword [eax+0x8]
     // UNVERIFIED: class of the returned item unknown; slot +0x8 called with ecx = item and no stack args.
     return ebx.vt8();                             // 0x4167bf..0x4167c3: ret 0x8 (eax = virtual call result)
@@ -64,47 +65,53 @@ export const sub_418a57 = unported('sub_418a57'); // fragment of sub_4187d7 (jum
 // CObjList444920 (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
 // sub_41f0e0 result = CNewGameScreen+0x480 @0x41e222), whose CList shares that address, so every JS caller passes
 // `wrapper.field_0x0`.
-export function sub_419040(ecx) {
+/** Returns the list's item count sign-extended from 16 bits. */
+export function getListCountSigned(list) {
     // 0x419044..0x41904a: mov [ebp-4], ecx; mov ecx, [ebp-4]; call 0x414d80 (CList count getter, ax)
-    const eax = ecx.getCount();
+    const eax = list.getCount();
     return (eax << 16) >> 16;                                // 0x41904f: cwde
 }
 
 // Port of sub_4190a0 — PseudoC-result/sub_4190a0.c; ghidra fcn.004190a0.c; disasm 0x4190a0
 // __thiscall, plain ret. Returns this + 0xc (callers use it as char*: `cmp byte [eax],0` @0x41829a/0x425552;
 // CRefItem_48d8c4 +0xc is char[20], Network.md:1406).
-export function sub_4190a0(ecx) {
+/** Returns the name string of a network player list entry. */
+export function getPlayerEntryName(playerEntry) {
     // 0x4190a4..0x4190aa: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0xc
-    return ecx.field_0xc;
+    return playerEntry.field_0xc;
 }
 
 // Port of sub_4190c0 — PseudoC-result/sub_4190c0.c; ghidra fcn.004190c0.c; disasm 0x4190c0
 // __thiscall, plain ret. Returns this + 0x24 (callers use it as char*: `cmp byte [eax],0` @0x4183c4/0x4256ac;
 // CRefItem_48d8c4 +0x24 is char[60], Network.md:1408).
-export function sub_4190c0(ecx) {
+/** Returns the 60-char info string of a network player list entry. */
+export function getPlayerEntryInfoText(playerEntry) {
     // 0x4190c4..0x4190ca: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0x24
-    return ecx.field_0x24;
+    return playerEntry.field_0x24;
 }
 
 // Port of sub_4191a0 — PseudoC-result/sub_4191a0.c; ghidra fcn.004191a0.c; disasm 0x4191a0
 // __thiscall, plain ret. Getter of dword +0x8.
-export function sub_4191a0(ecx) {
+/** Returns the game id of a network game record. */
+export function getGameRecordId(gameRecord) {
     // 0x4191a4..0x4191aa: mov [ebp-4], ecx; mov eax, [ebp-4]; mov eax, dword [eax+0x8]
-    return ecx.field_0x8;
+    return gameRecord.field_0x8;
 }
 
 // Port of sub_4191c0 — PseudoC-result/sub_4191c0.c; ghidra fcn.004191c0.c; disasm 0x4191c0
 // __thiscall, plain ret. Returns this + 0xf8 (CRefItem_48d620 +0xf8 is an embedded SOCKADDR_IN, Network.md:1228).
-export function sub_4191c0(ecx) {
+/** Returns the host socket address embedded in a network game record. */
+export function getGameRecordAddress(gameRecord) {
     // 0x4191c4..0x4191ca: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0xf8
-    return ecx.field_0xf8;
+    return gameRecord.field_0xf8;
 }
 
 // Port of sub_419210 — PseudoC-result/sub_419210.c; ghidra fcn.00419210.c; disasm 0x419210
 // cdecl (2 slots): s0 = destination char buffer, s1 = source char*. Copies characters up to (not including)
 // the first NUL or '\n', writes a terminating NUL and returns the number of characters copied.
-export function sub_419210(s0, s1) {
-    const esi = s1;                                          // 0x419216: mov esi, [ebp+0xc]
+/** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
+export function copyTextLineAlt(dest, src) {
+    const esi = src;                                          // 0x419216: mov esi, [ebp+0xc]
     let edi = 0;                                             // 0x419219: xor edi, edi
     let cl = cbyte(esi, 0);                                  // 0x41921b: mov cl, byte [esi]
     // 0x41921d: test cl,cl; je 0x419226; 0x419221: cmp cl,0xa; jne 0x419234
@@ -113,7 +120,7 @@ export function sub_419210(s0, s1) {
         for (;;) {
             cl = cbyte(esi, ebx);                            // 0x419236: mov cl, byte [ebx]
             const edx = ebx;                                 // 0x419238..0x41923a: mov edx, ebx; sub edx, esi
-            s0[edx] = cl;                                    // 0x41923c..0x41923f: mov eax,[ebp+8]; mov byte [edx+eax], cl
+            dest[edx] = cl;                                    // 0x41923c..0x41923f: mov eax,[ebp+8]; mov byte [edx+eax], cl
             ebx = (ebx + 1) | 0;                             // 0x419242: inc ebx
             edi = (edi + 1) | 0;                             // 0x419243: inc edi
             cl = cbyte(esi, ebx);                            // 0x419244: mov cl, byte [ebx]
@@ -121,17 +128,18 @@ export function sub_419210(s0, s1) {
             if (cl === 0xa) break;                           // 0x41924a: cmp cl,0xa; jne 0x419236; 0x41924f: jmp 0x419226
         }
     }
-    s0[edi] = 0;                                             // 0x419226..0x419229: mov eax,[ebp+8]; mov byte [eax+edi], 0
+    dest[edi] = 0;                                             // 0x419226..0x419229: mov eax,[ebp+8]; mov byte [eax+edi], 0
     return edi;                                              // 0x41922d: mov eax, edi
 }
 
 // Port of sub_419251 — PseudoC-result/sub_419251.c; ghidra fcn.00419251.c; disasm 0x419251
 // cdecl, no params. Destroys and frees the game object G.data_477994, then clears the pointer.
-export function sub_419251() {
+/** Destroys and frees the global app object and clears its pointer. */
+export function destroyGlobalApp() {
     if (G.data_477994 !== 0) {                               // 0x419254: cmp dword [0x477994],0; je 0x419289
         if (G.data_477994 !== 0) {                           // 0x41925d: cmp dword [0x477994],0; je 0x41927f
             G.data_477994.destroyApp();                       // 0x419266..0x41926c: mov ecx,[0x477994]; call 0x4194f5
-            sub_46af0c(G.data_477994);                       // 0x419271..0x41927c: push [0x477994]; call 0x46af0c; add esp,4
+            crtOperatorDelete(G.data_477994);                       // 0x419271..0x41927c: push [0x477994]; call 0x46af0c; add esp,4
         }
         G.data_477994 = 0;                                   // 0x41927f: mov dword [0x477994], 0
     }
@@ -141,7 +149,8 @@ export function sub_419251() {
 
 // Port of sub_419290 — PseudoC-result/sub_419290.c; ghidra fcn.00419290.c; disasm 0x419290
 // cdecl, no params. Returns sub_41e080(G.data_477994), or 0 when there is no game object.
-export function sub_419290() {
+/** Restores the global app's DirectDraw surfaces; returns 0 when there is no app. */
+export function restoreAppSurfaces() {
     if (G.data_477994 !== 0) {                               // 0x419293: cmp dword [0x477994],0; je 0x4192a9
         return G.data_477994.restoreSurfaces();                    // 0x41929c..0x4192a8: mov ecx,[0x477994]; call 0x41e080; ret
     }
@@ -151,11 +160,12 @@ export function sub_419290() {
 // Port of sub_4192b0 — PseudoC-result/sub_4192b0.c; ghidra (no fcn.004192b0.c); disasm 0x4192b0
 // __stdcall, ret 0x10 (4 slots). Window procedure (its address is loaded at 0x419fe4: mov ecx, 0x4192b0).
 // Forwards the 4 arguments to sub_41adb0(G.data_477994, ...) when the game object exists, else returns 0.
-export function sub_4192b0(s0, s1, s2, s3) {
+/** Main window procedure: forwards messages to the global app, else returns 0. */
+export function mainWindowProc(hwnd, msg, wParam, lParam) {
     let ebx = 0;                                             // 0x4192b4: xor ebx, ebx
     if (G.data_477994 !== ebx) {                             // 0x4192b6: cmp dword [0x477994], ebx; je 0x4192d7
         // 0x4192be..0x4192d0: push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx,[0x477994]; call 0x41adb0
-        ebx = G.data_477994.windowProc(s0, s1, s2, s3);     // 0x4192d5: mov ebx, eax
+        ebx = G.data_477994.windowProc(hwnd, msg, wParam, lParam);     // 0x4192d5: mov ebx, eax
     }
     return ebx;                                              // 0x4192d7..0x4192db: mov eax, ebx; ret 0x10
 }
@@ -163,9 +173,10 @@ export function sub_4192b0(s0, s1, s2, s3) {
 // Port of sub_4192e0 — PseudoC-result/sub_4192e0.c; ghidra fcn.004192e0.c; disasm 0x4192e0
 // cdecl (1 slot): s0 = HWND. Frees the game object, destroys the window, returns 0.
 // Import [0x401f88] = DestroyWindow (IAT hint/name RVA 0x1b72 read from the image).
-export function sub_4192e0(s0) {
-    sub_419251();                                            // 0x4192e3: call 0x419251
-    DestroyWindow(s0);                                       // 0x4192e8..0x4192eb: push [ebp+8]; call [0x401f88]
+/** Frees the global app, destroys the window and returns 0. */
+export function shutdownAppWindow(hwnd) {
+    destroyGlobalApp();                                            // 0x4192e3: call 0x419251
+    DestroyWindow(hwnd);                                       // 0x4192e8..0x4192eb: push [ebp+8]; call [0x401f88]
     return 0;                                                // 0x4192f1: xor eax, eax
 }
 
@@ -175,22 +186,23 @@ export function sub_4192e0(s0) {
 // Draws text with a 2-pixel shadow (colour 0x2101010, skipped when s6 == 5) and then in the colour picked by s6.
 // Imports (IAT, same as sub_40f126): [0x401f60] TextOutA, [0x401f64] SetTextColor, [0x401f68] SetTextAlign,
 // [0x401f6c] SetBkMode, [0x401f70] SelectObject, [0x401f74] GetTextExtentPoint32A.
-export function sub_41a648(s0, s1, s2, s3, s4, s5, s6) {
-    const edi = s0;                                          // 0x41a651: mov edi, [ebp+0x8]
-    let ebx = s4;                                            // 0x41a654: mov ebx, [ebp+0x18]
+/** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
+export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, colorIndex) {
+    const edi = hdc;                                          // 0x41a651: mov edi, [ebp+0x8]
+    let ebx = maxWidth;                                            // 0x41a654: mov ebx, [ebp+0x18]
     if (edi === 0) {                                         // 0x41a657: test edi,edi; je 0x41a775
         return; // eax not set: original returns caller's stale eax
     }
     const var_18 = SetTextColor(edi, 0x2101010);             // 0x41a65f..0x41a66b: push 0x2101010; push edi; call [0x401f64]
     let var_14;
-    if (s5 >= 0x64) {                                        // 0x41a66e: cmp [ebp+0x1c],0x64; jge 0x41a77e (signed)
+    if (fontIndex >= 0x64) {                                        // 0x41a66e: cmp [ebp+0x1c],0x64; jge 0x41a77e (signed)
         const ecx = 0xc8;                                    // 0x41a77e: mov ecx, 0xc8
-        if (s5 < ecx) {                                      // 0x41a783: cmp [ebp+0x1c],ecx; jl 0x41a79c (signed)
-            s5 = (s5 + -0x64) | 0;                           // 0x41a79c: add dword [ebp+0x1c], -0x64
+        if (fontIndex < ecx) {                                      // 0x41a783: cmp [ebp+0x1c],ecx; jl 0x41a79c (signed)
+            fontIndex = (fontIndex + -0x64) | 0;                           // 0x41a79c: add dword [ebp+0x1c], -0x64
             var_14 = SetTextAlign(edi, 6);                   // 0x41a7a0..0x41a7a9: push 6 (TA_CENTER); push edi; call [0x401f68]
             // 0x41a7ac: jmp 0x41a684
         } else {
-            s5 = (s5 - ecx) | 0;                             // 0x41a788: sub dword [ebp+0x1c], ecx
+            fontIndex = (fontIndex - ecx) | 0;                             // 0x41a788: sub dword [ebp+0x1c], ecx
             var_14 = SetTextAlign(edi, 2);                   // 0x41a78b..0x41a794: push 2 (TA_RIGHT); push edi; call [0x401f68]
             // 0x41a797: jmp 0x41a684
         }
@@ -199,10 +211,10 @@ export function sub_41a648(s0, s1, s2, s3, s4, s5, s6) {
     }
     const var_10 = SetBkMode(edi, 1);                        // 0x41a684..0x41a68d: push 1; push edi; call [0x401f6c]
     // 0x41a690..0x41a699: push [ebp+0x1c]; mov ecx,[0x477994]; call 0x41ab73 (ret 4)
-    let eax = G.data_477994.getFont(s5);
+    let eax = G.data_477994.getFont(fontIndex);
     const var_c = SelectObject(edi, eax);                    // 0x41a69e..0x41a6a6: push eax; push edi; call [0x401f70]
     // 0x41a6a9..0x41a6ac: push [ebp+0xc]; call 0x469274 (strlen; arg popped @0x41a6ba)
-    eax = sub_469274(s1);
+    eax = strlen(text);
     let esi = (eax + 1) | 0;                                 // 0x41a6b1: lea esi, [eax+0x1]
     // [ebp-0x8] = SIZE.cx, [ebp-0x4] = SIZE.cy (cy never initialised in the original; GetTextExtentPoint32A writes both)
     const psizl = zeroInit({}, 'W32_SIZE');
@@ -213,16 +225,16 @@ export function sub_41a648(s0, s1, s2, s3, s4, s5, s6) {
         do {
             esi = (esi - 1) | 0;                             // 0x41a7b1: dec esi
             // 0x41a7b2..0x41a7bb: lea ecx,[ebp-0x8]; push ecx; push esi; push [ebp+0xc]; push edi; call [0x401f74]
-            GetTextExtentPoint32A(edi, s1, esi, psizl);
+            GetTextExtentPoint32A(edi, text, esi, psizl);
             ecx = psizl.field_0x0;                           // 0x41a7c1: mov ecx, [ebp-0x8]
             if (ecx <= ebx) break;                           // 0x41a7c4: cmp ecx,ebx; jle 0x41a6ca (signed)
         } while (esi > 1);                                   // 0x41a7cc: cmp esi,0x1; jg 0x41a7b1 (signed); 0x41a7d1: jmp 0x41a6ca
     }
-    if (s6 !== 5) {                                          // 0x41a6ca: cmp dword [ebp+0x20], 0x5; je 0x41a6e9
+    if (colorIndex !== 5) {                                          // 0x41a6ca: cmp dword [ebp+0x20], 0x5; je 0x41a6e9
         // 0x41a6d0..0x41a6e3: push esi; push [ebp+0xc]; push [ebp+0x14]+2; push [ebp+0x10]+2; push edi; call [0x401f60]
-        TextOutA(edi, (s2 + 2) | 0, (s3 + 2) | 0, s1, esi);
+        TextOutA(edi, (x + 2) | 0, (y + 2) | 0, text, esi);
     }
-    ebx = s6;                                                // 0x41a6e9: mov ebx, [ebp+0x20]
+    ebx = colorIndex;                                                // 0x41a6e9: mov ebx, [ebp+0x20]
     // 0x41a6ec: cmp ebx,0x5; ja 0x41a730 (unsigned); 0x41a6f1: jmp dword ptr [4*ebx + 0x478c78]
     // Jump table 0x478c78 (image dwords): [0x41a6f8, 0x41a706, 0x41a730, 0x41a714, 0x41a722, 0x41a722].
     switch (ebx) {
@@ -244,7 +256,7 @@ export function sub_41a648(s0, s1, s2, s3, s4, s5, s6) {
             break;
     }
     // 0x41a73c..0x41a747: push esi; push [ebp+0xc]; push [ebp+0x14]; push [ebp+0x10]; push edi; call [0x401f60]
-    TextOutA(edi, s2, s3, s1, esi);
+    TextOutA(edi, x, y, text, esi);
     SetTextColor(edi, var_18);                               // 0x41a74d..0x41a751: push [ebp-0x18]; push edi; call [0x401f64]
     SetTextAlign(edi, var_14);                               // 0x41a757..0x41a75b: push [ebp-0x14]; push edi; call [0x401f68]
     SetBkMode(edi, var_10);                                  // 0x41a761..0x41a765: push [ebp-0x10]; push edi; call [0x401f6c]

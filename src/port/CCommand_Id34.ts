@@ -7,8 +7,8 @@ import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_416790 } from "./free_40f126.js";
+import { crtOperatorDelete } from "./crt.js";
+import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
 // vtable 0x483d24
@@ -59,7 +59,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
       //                     ecx = eax; call sub_403430 (returns *ptr)
       const eax_7 = this.field_0x8.copyGameTimeTo(var_c).getValue();
       // 0x428ca3..0x428cac: push eax; call sub_416790 (no inputs, returns 0x3c); mov ecx, eax; pop eax; add eax, ecx
-      const eax_8 = (eax_7 + sub_416790()) | 0;
+      const eax_8 = (eax_7 + getBaseTimeInterval()) | 0;
       // 0x428cae..0x428cb7: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       const var_1c = var_8.setValue(eax_8).field_0x0;
       // 0x428cb9..0x428cc2: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
@@ -89,7 +89,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
         setClass(this, CCommandEx);              // 0x429a76: mov dword [ebx], 0x480bac (CCommandEx, inlined)
         this.destructCommand();                     // 0x429a7c..0x429a7e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429a83..0x429a87: test byte [ebp+8], 1; je 0x429a92
-          sub_46af0c(this);                   // 0x429a89..0x429a8f: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x429a89..0x429a8f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429a92: mov eax, ebx

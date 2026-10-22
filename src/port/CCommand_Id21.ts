@@ -9,9 +9,9 @@ import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
-import { sub_408a70 } from "./free_407e51.js";
-import { sub_4212c2 } from "./free_41bf1c.js";
+import { crtOperatorDelete } from "./crt.js";
+import { postGameMessage } from "./free_407e51.js";
+import { getBusinessValueTier } from "./free_41bf1c.js";
 // </imports>
 
 // vtable 0x483948
@@ -66,60 +66,60 @@ export class CCommand_Id21 extends CCommand {
             const str_1 = G.data_4a0cc0.getString(0x19, 1);
             // 0x427439: push eax (string); 0x42743a..0x42743f: ecx = [edi+0x28]; call [vt+0x60] (no stack slot,
             // _abi.md §8: the string push survives it); 0x427442..0x42744a: push eax; push 1; call sub_408a70; add esp, 0xc
-            sub_408a70(1, this.field_0x28.getPosition(), str_1);
+            postGameMessage(1, this.field_0x28.getPosition(), str_1);
           }
           return 1;                           // 0x42744d: jmp 0x4273df
         }
         // 0x427147..0x427163: ecx = [[ebp-0x2c]]; cmp dword [ecx*0x30+0x481810], 0; jne 0x427169;
         //                     push ecx; call sub_4212c2; add esp, 4; test eax, eax; je 0x427311
         let take: any = false;                     // true = jump to 0x427311
-        if (ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && sub_4212c2(this.field_0x2c) === 0) {
+        if (ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && getBusinessValueTier(this.field_0x2c) === 0) {
           take = true;
         }
         // 0x427169..0x427197: [..+0x481810] == 0 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x23) != 0 → 0x427311
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && sub_4212c2(this.field_0x2c) === 1) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && getBusinessValueTier(this.field_0x2c) === 1) {
           if (var_58.spendFavoursFor(0x23)) {   // 0x427188..0x427197: push 0x23; ecx = [ebp-0x58]; call [vt+0xbc]; test; jne
             take = true;
           }
         }
         // 0x42719d..0x4271cb: [..+0x481810] == 0 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x28) != 0 → 0x427311
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && sub_4212c2(this.field_0x2c) === 2) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && getBusinessValueTier(this.field_0x2c) === 2) {
           if (var_58.spendFavoursFor(0x28)) {   // 0x4271bc..0x4271cb
             take = true;
           }
         }
         // 0x4271d1..0x427202: [..+0x481810] == 1 (ebx = 1) && sub_4212c2(idx) == 0 && player->vt[0xbc](0x25) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 0) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && getBusinessValueTier(this.field_0x2c) === 0) {
           if (var_58.spendFavoursFor(0x25)) {   // 0x4271f3..0x427202
             take = true;
           }
         }
         // 0x427208..0x427234: [..+0x481810] == 1 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x2a) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 1) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && getBusinessValueTier(this.field_0x2c) === 1) {
           if (var_58.spendFavoursFor(0x2a)) {   // 0x427225..0x427234
             take = true;
           }
         }
         // 0x42723a..0x427267: [..+0x481810] == 1 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x30) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 2) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && getBusinessValueTier(this.field_0x2c) === 2) {
           if (var_58.spendFavoursFor(0x30)) {   // 0x427258..0x427267
             take = true;
           }
         }
         // 0x42726d..0x42729e: [..+0x481810] == 2 (esi = 2) && sub_4212c2(idx) == 0 && player->vt[0xbc](0x2e) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 0) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && getBusinessValueTier(this.field_0x2c) === 0) {
           if (var_58.spendFavoursFor(0x2e)) {   // 0x42728f..0x42729e
             take = true;
           }
         }
         // 0x4272a0..0x4272cc: [..+0x481810] == 2 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x33) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 1) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && getBusinessValueTier(this.field_0x2c) === 1) {
           if (var_58.spendFavoursFor(0x33)) {   // 0x4272bd..0x4272cc
             take = true;
           }
         }
         // 0x4272ce..0x4272fa: [..+0x481810] == 2 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x1f) != 0
-        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 2) {
+        if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && getBusinessValueTier(this.field_0x2c) === 2) {
           if (var_58.spendFavoursFor(0x1f)) {   // 0x4272eb..0x4272fa
             take = true;
           }
@@ -133,7 +133,7 @@ export class CCommand_Id21 extends CCommand {
               const str_0 = G.data_4a0cc0.getString(0x19, 0);
               // 0x427408: push eax (string); 0x427409..0x42740e: ecx = [edi+0x28]; call [vt+0x60] (no stack slot,
               // _abi.md §8); 0x427411..0x427419: push eax; push 1; call sub_408a70; add esp, 0xc
-              sub_408a70(1, this.field_0x28.getPosition(), str_0);
+              postGameMessage(1, this.field_0x28.getPosition(), str_0);
             }
             return 1;                         // 0x42741c: jmp 0x4273df
           }
@@ -218,7 +218,7 @@ export class CCommand_Id21 extends CCommand {
         setClass(this, CCommand_Id21);              // 0x42980a: mov dword [ebx], 0x483948
         this.destructCommand();                     // 0x429810..0x429812: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429817..0x42981b: test byte [ebp+8], 1; je 0x429826
-          sub_46af0c(this);                   // 0x42981d..0x429823: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                   // 0x42981d..0x429823: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429826: mov eax, ebx

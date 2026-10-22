@@ -6,7 +6,7 @@
 import { csbyte, fieldPtr, i16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469380, sub_46af0c } from "./crt.js";
+import { memmove, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48d6b0
@@ -17,7 +17,7 @@ export class CRefItem_48d6b0 extends CRefItem {
         setClass(this, CRefItem_48d6b0);                         // 0x44211a: mov dword [ebx], 0x48d6b0
         this.destructRefItem();                                // 0x442120..0x442122: mov ecx, ebx; call sub_417710
         if ((flags & 0x1) !== 0) {                         // 0x442127..0x44212b: test byte [ebp+8], 1; je 0x442136
-          sub_46af0c(this);                              // 0x44212d..0x442133: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                              // 0x44212d..0x442133: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                       // 0x442136: mov eax, ebx; 0x44213a: ret 0x4
     }
@@ -55,7 +55,7 @@ export class CRefItem_48d6b0 extends CRefItem {
         // Destination is &this->field_0xc (a scalar int32 field) and source a host byte buffer: deserialized by the
         // sub_469380 struct<->bytes rule (_conventions.md §12b). UNVERIFIED: the hostent shape comes from the WSOCK32
         // host stub (same form as sub_440c90 @0x440dd3).
-        sub_469380(fieldPtr(this, 0xc), edi.field_0xc[0], i16(edi.field_0xa));
+        memmove(fieldPtr(this, 0xc), edi.field_0xc[0], i16(edi.field_0xa));
       } else {
         // 0x43e5df..0x43e5e0: push ebx; call 0x472c50 (WSOCK32 #10 inet_addr)
         this.field_0xc = Ordinal_WSOCK32_10(host) | 0;    // 0x43e5e5: mov dword [esi+0xc], eax

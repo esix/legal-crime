@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e7f4
@@ -14,7 +14,7 @@ export class CRefItem_48e7f4 extends CRefItem {
     destroy(flags: any): any {
             this.destructRefItem48e7f4();                                // 0x4614ca..0x4614cc: mov ecx, ebx; call sub_461060
             if ((flags & 0x1) !== 0) {                         // 0x4614d1..0x4614d5: test byte [ebp+0x8], 0x1; je 0x4614e0
-                sub_46af0c(this);                            // 0x4614d7..0x4614dd: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);                            // 0x4614d7..0x4614dd: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x4614e0: mov eax, ebx; 0x4614e4: ret 0x4
     }

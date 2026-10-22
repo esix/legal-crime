@@ -15,7 +15,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u } from "../runtime/mem.js";
 import { FindClose, FindFirstFileA, FindNextFileA, GetLastError } from "../runtime/win32.js";
-import { sub_4691c0, sub_469274, sub_46a378 } from "./crt.js";
+import { strcmp, strlen, crtOperatorNew } from "./crt.js";
 // </imports>
 
 // CMapList has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMapList') gives an object its prototype.
@@ -104,7 +104,7 @@ export class CMapList {
             esi = 0;                    // 0x448403: xor esi, esi
             ebx = 0;                    // 0x448405: xor ebx, ebx
             // 0x448407..0x448413: lea ecx, [ebp-0x224]; push ecx; call 0x469274 (strlen)
-            eax = sub_469274(cFileName);
+            eax = strlen(cFileName);
             var_8 = eax;                // 0x448416: mov [ebp-8], eax
             eax = (eax + -4) | 0;       // 0x448419: add eax, -4
             if (eax > ebx) {            // 0x44841c: cmp eax, ebx; jg 0x4484ed (signed)
@@ -120,7 +120,7 @@ export class CMapList {
               esi = 0xff;               // 0x448435: mov esi, ecx
             }
             var_10c[esi] = 0;           // 0x448437: mov byte [ebp+esi-0x10c], 0
-            ebx = sub_46a378(0x210);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
+            ebx = crtOperatorNew(0x210);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
             if (ebx) {                  // 0x44844e: test ebx, ebx; je 0x448462
               zeroInit(ebx, 'CRefItem_48dda8'); // decision X2: new memory is zero-filled
               ebx = ebx.initRefItem48dda8(var_10c); // 0x448452..0x448460: push &[ebp-0x10c]; mov ecx, ebx; call 0x448200; mov ebx, eax
@@ -199,7 +199,7 @@ export class CMapList {
             const eax_a = ebx.getDisplayText();     // 0x448588..0x44858a: mov ecx, ebx; call 0x426930 (new item's +0x108 name)
             const eax_b = var_110.getDisplayText(); // 0x448590..0x448596: mov ecx, [ebp-0x110]; call 0x426930
             // 0x44858f: push eax_a; 0x44859b: push eax_b; call 0x4691c0 (strcmp(eax_b, eax_a))
-            if (sub_4691c0(eax_b, eax_a) > 0) { // 0x4485a4: test eax, eax; jle 0x4485da (signed)
+            if (strcmp(eax_b, eax_a) > 0) { // 0x4485a4: test eax, eax; jle 0x4485da (signed)
               esi = 1;                  // 0x4485a8: mov esi, 1
               if (var_4 !== 0) {        // 0x4485ad: cmp dword [ebp-4], 0; je 0x4485c7
                 // 0x4485b3..0x4485b8: push ebx; push 4; mov ecx, edi; call 0x41f3e0

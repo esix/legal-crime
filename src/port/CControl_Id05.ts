@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_43b187 } from "./classes.ts";
+import { CControl, setClass, randomBelow } from "./classes.ts";
 // </imports>
 
 // vtable 0x476284
@@ -21,7 +21,7 @@ export class CControl_Id05 extends CControl {
       // 0x404766..0x40476e: push 0x7fff; ecx = [ebx+0x8]; call sub_43b187 (ret 4). sub_43b187 never reads ecx
       // (0x43b187..0x43b199: rand() % (movsx word [ebp+8])), so the world pointer is not one of its params.
       // Its result (eax) is discarded.
-      sub_43b187(0x7fff);
+      randomBelow(0x7fff);
       // 0x404773..0x404779: push dword [ebx+0x10] (int8 field, widened push; sub_43b460 reads byte [ebp+8]
       //                     @0x43b46b — decision X1: narrow read); ecx = [ebx+0x8] (world); call sub_43b460 (ret 4)
       this.field_0x8.beginLockstepTurn(this.field_0x10);

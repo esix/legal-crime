@@ -5,8 +5,8 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469210, sub_46af0c, sub_46b37c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { strcpy, crtOperatorDelete, memset } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x491440
@@ -17,7 +17,7 @@ export class CRefItem_491440 extends CRefItem {
             setClass(this, CRefItem_491440);         // 0x46437a: mov dword [ebx], 0x491440
             this.destructRefItem();                // 0x464380..0x464382: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {         // 0x464387..0x46438b: test byte [ebp+0x8], 0x1; je 0x464396
-                sub_46af0c(this);            // 0x46438d..0x464393: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);            // 0x46438d..0x464393: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                         // 0x464396: mov eax, ebx; 0x46439a: ret 0x4
     }
@@ -32,12 +32,12 @@ export class CRefItem_491440 extends CRefItem {
         this.field_0x8 = s0 | 0;             // 0x464176..0x464179: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
         const var_4 = this.field_0xc;        // 0x464180, 0x464184: lea eax, [ebx+0xc]; mov [ebp-0x4], eax
         // 0x46417c..0x464187: push 0x10; push 0x0; push eax; call sub_46b37c (memset)
-        sub_46b37c(var_4, 0x0, 0x10);
+        memset(var_4, 0x0, 0x10);
         // 0x46418c..0x464193: push dword [ebp+0xc]; mov eax, [ebp-0x4]; push eax; call sub_469210 (strcpy)
         // UNVERIFIED: original can overflow field_0xc (char[0x10]) here (X8: unbounded strcpy of s1).
-        sub_469210(var_4, s1);
+        strcpy(var_4, s1);
         this.field_0x1c = (s2 << 16) >> 16;  // 0x464198..0x46419c: mov ax, word [ebp+0x10]; mov word [ebx+0x1c], ax
-        this.field_0x20 = sub_408b87() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax
+        this.field_0x20 = readTickCount() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax
         // 0x4641a8: add esp, 0x14 (cleans the 5 slots of both CRT calls)
         return this;                         // 0x4641ab: mov eax, ebx; 0x4641b1: ret 0xc
     }

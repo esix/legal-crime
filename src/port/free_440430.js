@@ -21,17 +21,18 @@
 import { G } from "../runtime/globals.js";
 import { cadd, cbyte, csbyte, lo16s, localRef, ult } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_6 } from "../runtime/win32.js";
-import { sub_469274, sub_46956c, sub_46a404, sub_46ae64, sub_46b05c, sub_46b174, sub_46b614, sub_46ca50, sub_46caf0, sub_46cbc4, sub_46cdc4, sub_46cdd8 } from "./crt.js";
-import { sub_4403f2 } from "./free_43d879.js";
-import { sub_442800, sub_442870, sub_442890, sub_4428b0, sub_4428d0, sub_442945, sub_442ab2 } from "./free_4427a0.js";
+import { strlen, sprintf, sscanf, fclose, fseek, ftell, fread, crtExit, crtLmul, crtLdiv, printf, fwrite } from "./crt.js";
+import { shiftBytesRightOneBit } from "./free_43d879.js";
+import { recountSessionTurnDone, getPlayerNodePrev, getPlayerNodeNext, setPlayerNodeNext, setPlayerNodePrev, freePlayerNode, setPlayerNodeState } from "./free_4427a0.js";
 // </imports>
 
 // Port of sub_440430 — PseudoC-result/sub_440430.c; ghidra fcn.00440430.c; disasm 0x440430
 // cdecl (s0 = byte buffer, s1 = count; only the low word is read @0x440438). Returns 1 if any of the first
 // (int16)s1 bytes is nonzero, else 0.
-export function sub_440430(s0, s1) {
-  const esi = s0;                                   // 0x440435: mov esi, [ebp+8]
-  const bx = lo16s(s1);                             // 0x440438: mov bx, word [ebp+0xc]
+/** Returns 1 if any of the first (int16) count bytes is nonzero, else 0. */
+export function hasNonZeroByte(buffer, count) {
+  const esi = buffer;                                   // 0x440435: mov esi, [ebp+8]
+  const bx = lo16s(count);                             // 0x440438: mov bx, word [ebp+0xc]
   let dx = 0;                                       // 0x44043c: xor edx, edx
   if (bx > dx) {                                    // 0x44043e..0x440441: cmp bx, dx; jle 0x44045c (signed)
     do {
@@ -52,8 +53,9 @@ export function sub_440430(s0, s1) {
 // with the CRT 64-bit multiply sub_46caf0 and signed 64-bit div/mod sub_46cbc4. Returns the low dword.
 // s1 is the caller's Int32Array (CCListCommunication_part1.js sub_4405f8: var_58 = new Int32Array(6)); element i
 // is C ((int*)s1)[i].
-export function sub_440462(s0, s1, s2) {
-  const esi = s1;                                   // 0x44046b: mov esi, [ebp+0xc]
+/** Square-and-multiply modular exponentiation with a 160-bit exponent. */
+export function modularExponentiate(base, exponentWords, modulus) {
+  const esi = exponentWords;                                   // 0x44046b: mov esi, [ebp+0xc]
   let bx = 0;                                       // 0x44046e: xor ebx, ebx
   // [ebp-0x38..ebp-0x25]: 20-byte local exponent buffer (ebp-0x38 + 4*i + k).
   const var_38 = new Uint8Array(0x14);
@@ -69,7 +71,7 @@ export function sub_440462(s0, s1, s2) {
     var_24 = ((var_24 + 1) << 16) >> 16;            // 0x4404bf: inc word [ebp-0x24]
   } while (ult(var_24 & 0xffff, 5));                // 0x4404c3..0x4404c8: cmp word [ebp-0x24], 5; jb (unsigned)
   // 0x4404ca..0x4404db: push 0x14; push &[ebp-0x38]; call sub_440430; add esp, 8; test ax, ax; jne 0x440518
-  let ax = sub_440430(var_38, 0x14);
+  let ax = hasNonZeroByte(var_38, 0x14);
   while ((ax & 0xffff) !== 0) {
     // 0x440518: test byte [ebp-0x25], 1 (last byte of the buffer = exponent LSB)
     if ((var_38[0x13] & 0x1) !== 0) {
@@ -79,21 +81,21 @@ export function sub_440462(s0, s1, s2) {
     } else {
       G.data_4a1878[bx] = 0x2;                      // 0x440530..0x440533: mov byte [eax+0x4a1878], 2
       bx = ((bx + 1) << 16) >> 16;                  // 0x44053a: inc bx
-      sub_4403f2(var_38, 0x14);                     // 0x44053c..0x440547: push 0x14; push &[ebp-0x38]; call sub_4403f2
+      shiftBytesRightOneBit(var_38, 0x14);                     // 0x44053c..0x440547: push 0x14; push &[ebp-0x38]; call sub_4403f2
     }
     if (bx >= 0x100) {                              // 0x44054a..0x44054f: cmp bx, 0x100; jl 0x440565 (signed)
-      sub_46cdc4(0x48d638);                         // 0x440551..0x440556: push 0x48d638 ("OPBUF exceeded.\n"); call printf
-      sub_46ca50(1);                                // 0x44055b..0x440562: push 1; call exit; add esp, 8
+      printf(0x48d638);                         // 0x440551..0x440556: push 0x48d638 ("OPBUF exceeded.\n"); call printf
+      crtExit(1);                                // 0x44055b..0x440562: push 1; call exit; add esp, 8
     }
     // 0x440565..0x440576: push 0x14; push &[ebp-0x38]; call sub_440430; add esp, 8; test ax, ax; jne 0x440518
-    ax = sub_440430(var_38, 0x14);
+    ax = hasNonZeroByte(var_38, 0x14);
   }
   // 0x4404dd..0x4404fe: 64-bit locals result = 1, base = (uint32)s0, modulus = (uint32)s2
   let var_20 = 0x1;                                 // 0x4404dd: mov dword [ebp-0x20], 1
   let var_1c = 0x0;                                 // 0x4404e4: mov dword [ebp-0x1c], 0
-  const var_18 = s0 | 0;                            // 0x4404eb..0x4404f0: mov eax, [ebp+8]; mov [ebp-0x18], eax
+  const var_18 = base | 0;                            // 0x4404eb..0x4404f0: mov eax, [ebp+8]; mov [ebp-0x18], eax
   const var_14 = 0;                                 // 0x4404ee..0x4404f3: xor ecx, ecx; mov [ebp-0x14], ecx
-  const var_10 = s2 | 0;                            // 0x4404f6..0x4404fb: mov eax, [ebp+0x10]; mov [ebp-0x10], eax
+  const var_10 = modulus | 0;                            // 0x4404f6..0x4404fb: mov eax, [ebp+0x10]; mov [ebp-0x10], eax
   const var_c = 0;                                  // 0x4404f9..0x4404fe: xor ecx, ecx; mov [ebp-0xc], ecx
   // 0x440501..0x44050c: mov eax, ebx; dec ax; mov word [ebp-0x24], ax; cmp ax, cx; jns 0x44057d
   var_24 = ((bx - 1) << 16) >> 16;
@@ -103,23 +105,23 @@ export function sub_440462(s0, s1, s2) {
       if (G.data_4a1878[var_24] === 0x1) {
         // 0x44058a..0x44059e: ecx = [ebp-0x14]; ebx = [ebp-0x18]; eax = [ebp-0x20]; edx = [ebp-0x1c];
         // call __LMUL (result * base); [ebp-0x20] = eax; [ebp-0x1c] = edx
-        const m = sub_46caf0(var_14, var_1c, var_20, var_18);
+        const m = crtLmul(var_14, var_1c, var_20, var_18);
         var_20 = m[0];
         var_1c = m[1];
         // 0x4405a1..0x4405b5: ecx = [ebp-0xc]; ebx = [ebp-0x10]; eax = [ebp-0x20]; edx = [ebp-0x1c];
         // call __LDIV; [ebp-0x20] = ebx (remainder lo); [ebp-0x1c] = ecx (remainder hi)
-        const d = sub_46cbc4(var_c, var_1c, var_20, var_10);
+        const d = crtLdiv(var_c, var_1c, var_20, var_10);
         var_20 = d[2];
         var_1c = d[3];
       } else {
         // 0x4405ba..0x4405ce: ecx = [ebp-0x1c]; ebx = [ebp-0x20]; eax = [ebp-0x20]; edx = [ebp-0x1c];
         // call __LMUL (result * result); [ebp-0x20] = eax; [ebp-0x1c] = edx
-        const m = sub_46caf0(var_1c, var_1c, var_20, var_20);
+        const m = crtLmul(var_1c, var_1c, var_20, var_20);
         var_20 = m[0];
         var_1c = m[1];
         // 0x4405d1..0x4405e5: ecx = [ebp-0xc]; ebx = [ebp-0x10]; eax/edx = result; call __LDIV;
         // [ebp-0x20] = ebx; [ebp-0x1c] = ecx
-        const d = sub_46cbc4(var_c, var_1c, var_20, var_10);
+        const d = crtLdiv(var_c, var_1c, var_20, var_10);
         var_20 = d[2];
         var_1c = d[3];
       }
@@ -132,8 +134,9 @@ export function sub_440462(s0, s1, s2) {
 // Port of sub_440fc6 — PseudoC-result/sub_440fc6.c; ghidra fcn.00440fc6.c (absent); disasm 0x440fc6
 // No direct call site; ecx read before write -> ecx param (_abi.md Q10). Class of ecx unknown (unreferenced
 // function located between CCListCommunication methods); field named by offset (§1).
-export function sub_440fc6(ecx) {
-  const var_4 = ecx;                                // 0x440fca: mov [ebp-4], ecx
+/** Returns 1 if the comm object's +0x118 handle is set, else 0. */
+export function hasCommHandle(comm) {
+  const var_4 = comm;                                // 0x440fca: mov [ebp-4], ecx
   // 0x440fd0..0x440fd9: cmp dword [eax+0x118], 1; sbb eax, eax; inc eax  ->  field != 0 ? 1 : 0
   // CF = 1 only for 0; +0x118 is a ptr/HANDLE (_layouts.json CCListCommunication 0x118), so no >>> 0 coercion (§4)
   const cf = var_4.field_0x118 === 0 ? 1 : 0;
@@ -144,11 +147,12 @@ export function sub_440fc6(ecx) {
 // No direct call site; ecx read before write -> ecx param (_abi.md Q10). `ret 8`. Calls the WSOCK32 #6
 // (getsockname) import thunk sub_472c4a with (this->field_0x0, s0, &s1) — the third argument is the address
 // of this function's own second stack argument (lea eax, [ebp+0xc]).
-export function sub_4420f2(ecx, s0, s1) {
-  const var_4 = ecx;                                // 0x4420f6: mov [ebp-4], ecx
-  const var_s1 = localRef(s1);                      // 0x4420f9: lea eax, [ebp+0xc] (address of the s1 slot)
+/** Calls getsockname on the comm object's socket. */
+export function querySocketName(comm, addrBuffer, addrLength) {
+  const var_4 = comm;                                // 0x4420f6: mov [ebp-4], ecx
+  const var_s1 = localRef(addrLength);                      // 0x4420f9: lea eax, [ebp+0xc] (address of the s1 slot)
   // 0x4420fc..0x442105: push eax; push [ebp+8]; push [this]; call sub_472c4a (thunk → WSOCK32 #6 getsockname)
-  Ordinal_WSOCK32_6(var_4.field_0x0, s0, var_s1);
+  Ordinal_WSOCK32_6(var_4.field_0x0, addrBuffer, var_s1);
   // _abi.json returns "none"; in the instructions eax still holds the getsockname result here (abi_notes).
   return; // eax not set: original returns caller's stale eax
 }
@@ -156,13 +160,14 @@ export function sub_4420f2(ecx, s0, s1) {
 // Port of sub_442210 — PseudoC-result/sub_442210.c; ghidra fcn.00442210.c; disasm 0x442210
 // cdecl (s0 = Pascal string). NUL-terminates the text at s0[1 + (signed)s0[0]], sscanf("%d") it; returns the
 // low word (zero-extended) on success, else 0.
-export function sub_442210(s0) {
+/** Parses the leading integer code of a Pascal-style message; 0 on failure. */
+export function parseMessageCode(message) {
   // 0x442213..0x442217: push eax (local dword [ebp-4]); xor eax, eax; mov word [ebp-4], ax.
   // The upper word of the local is the caller's stale eax; "%d" overwrites the whole dword on success, and the
   // local is only read on success, so the stale half is never observed.
   const var_4 = localRef(0);
-  const ebx = cadd(s0, 1);                          // 0x44221b..0x44221e: ebx = s0; inc ebx
-  const ecx = csbyte(s0, 0);                        // 0x44221f..0x442222: movsx ecx, byte [s0]
+  const ebx = cadd(message, 1);                          // 0x44221b..0x44221e: ebx = s0; inc ebx
+  const ecx = csbyte(message, 0);                        // 0x44221f..0x442222: movsx ecx, byte [s0]
   // 0x442225: mov byte [ebx+ecx], al (al = 0). ebx = s0 + 1, so the target is byte (1 + ecx) of s0.
   // A length byte of 0xff (ecx = -1) hits s0[0] itself. A length byte in 0x80..0xfe is sign-extended, so
   // the original writes before s0, which a byte view cannot represent (§12b).
@@ -172,9 +177,9 @@ export function sub_442210(s0) {
   // Here ecx is -1..0x7f, so the target is s0[0..0x80]. Both callers pass 0x100-byte stack receive buffers
   // (sub_444de7 [ebp-0x118] @0x444e2a; sub_442960 @0x44296b, whose only caller 0x44528b passes sub_445098's
   // [ebp-0x108]), so this store is always inside the buffer.
-  cadd(s0, 0)[1 + ecx] = 0;
+  cadd(message, 0)[1 + ecx] = 0;
   // 0x442228..0x442237: lea ecx, [ebp-4]; push ecx; push 0x48d6c0 ("%d"); push ebx; call sscanf; add esp, 0xc
-  const eax = sub_46a404(ebx, 0x48d6c0, var_4);
+  const eax = sscanf(ebx, 0x48d6c0, var_4);
   if (eax !== 0x1) {                                // 0x44223a..0x442242: cmp eax, 1; mov eax, 0; jne 0x442248
     return 0;
   }
@@ -183,22 +188,24 @@ export function sub_442210(s0) {
 
 // Port of sub_442250 — PseudoC-result/sub_442250.c; ghidra fcn.00442250.c (absent); disasm 0x442250
 // cdecl (s0 = char buffer, s1 = int16 value). sprintf(s0, "%d", (int16)s1); returns strlen(s0).
-export function sub_442250(s0, s1) {
+/** Writes an int16 as decimal into a buffer and returns its length. */
+export function formatShortDecimal(buffer, value) {
   // 0x442253..0x442265: movsx eax, word [ebp+0xc]; push eax; push 0x48d6c0 ("%d"); push [ebp+8]; call sprintf
-  sub_46956c(s0, 0x48d6c0, lo16s(s1));
+  sprintf(buffer, 0x48d6c0, lo16s(value));
   // 0x442268..0x442270: push [ebp+8]; call strlen; add esp, 4
-  return sub_469274(s0);                            // eax = strlen result
+  return strlen(buffer);                            // eax = strlen result
 }
 
 // Port of sub_442275 — PseudoC-result/sub_442275.c; ghidra fcn.00442275.c; disasm 0x442275
 // cdecl (s0 = Pascal string). sscanf(s0 + 1, "%*d %*d %d", &local); returns the low byte (zero-extended) on
 // success, else 0.
-export function sub_442275(s0) {
+/** Parses the third integer of a Pascal-style message as a byte; 0 on failure. */
+export function parseMessageThirdByte(message) {
   // 0x442278: push eax (local dword [ebp-4], uninitialised; only read after sscanf assigned it)
   const var_4 = localRef(0);
   // 0x442279..0x44228c: lea eax, [ebp-4]; push eax; push 0x48d6c3 ("%*d %*d %d"); eax = s0 + 1; push eax;
   // call sscanf; add esp, 0xc
-  const eax = sub_46a404(cadd(s0, 1), 0x48d6c3, var_4);
+  const eax = sscanf(cadd(message, 1), 0x48d6c3, var_4);
   if (eax !== 0x1) {                                // 0x44228f..0x44229b: mov ecx, 1; cmp eax, ecx; mov eax, 0; jne
     return 0;
   }
@@ -208,12 +215,13 @@ export function sub_442275(s0) {
 // Port of sub_4422a4 — PseudoC-result/sub_4422a4.c; ghidra fcn.004422a4.c; disasm 0x4422a4
 // cdecl (s0 = Pascal buffer, s1 = int32, s2 = int16). sprintf(s0 + 1, "%d %ld %d\n", 7, s1, (int16)s2);
 // s0[0] = (byte)strlen(s0 + 1); returns the strlen result.
-export function sub_4422a4(s0, s1, s2) {
-  const ebx = s0;                                   // 0x4422a9: mov ebx, [ebp+8]
+/** Formats message code 7 "7 value playerId" into a Pascal-style buffer. */
+export function formatJoinReplyMessage(buffer, value, playerId) {
+  const ebx = buffer;                                   // 0x4422a9: mov ebx, [ebp+8]
   const var_4 = cadd(ebx, 1);                       // 0x4422bb..0x4422bf: lea eax, [ebx+1]; mov [ebp-4], eax
   // 0x4422ac..0x4422c2: push (int16)s2; push s1; push 7; push 0x48d6ce ("%d %ld %d\n"); push eax; call sprintf
-  sub_46956c(var_4, 0x48d6ce, 0x7, s1, lo16s(s2));
-  const eax = sub_469274(var_4);                    // 0x4422c7..0x4422cb: push [ebp-4]; call strlen
+  sprintf(var_4, 0x48d6ce, 0x7, value, lo16s(playerId));
+  const eax = strlen(var_4);                    // 0x4422c7..0x4422cb: push [ebp-4]; call strlen
   ebx[0] = eax & 0xff;                              // 0x4422d0: mov byte [ebx], al
   return eax;                                       // 0x4422d2..0x4422d9: add esp, 0x18; eax = strlen result
 }
@@ -221,10 +229,11 @@ export function sub_4422a4(s0, s1, s2) {
 // Port of sub_4422e0 — PseudoC-result/sub_4422e0.c; ghidra fcn.004422e0.c; disasm 0x4422e0
 // cdecl (s0 = Pascal string, s1/s2 = out-pointers from the caller). sscanf(s0 + 1, "%*d %d %ld", s1, s2);
 // returns 0 if both were assigned, else -1.
-export function sub_4422e0(s0, s1, s2) {
+/** Parses the session index and value of a join message; 0 if both read, else -1. */
+export function parseJoinRequest(message, outSessionIndex, outValue) {
   // 0x4422e3..0x4422f8: push [ebp+0x10]; push [ebp+0xc]; push 0x48d6d9 ("%*d %d %ld"); eax = s0 + 1; push eax;
   // call sscanf; add esp, 0x10
-  const eax = sub_46a404(cadd(s0, 1), 0x48d6d9, s1, s2);
+  const eax = sscanf(cadd(message, 1), 0x48d6d9, outSessionIndex, outValue);
   if (eax !== 0x2) {                                // 0x4422fb..0x442303: cmp eax, 2; mov eax, -1; jne 0x442307
     return -1;
   }
@@ -234,13 +243,14 @@ export function sub_4422e0(s0, s1, s2) {
 // Port of sub_442310 — PseudoC-result/sub_442310.c; ghidra fcn.00442310.c; disasm 0x442310
 // cdecl (s0 = Pascal buffer, s1 = int8 value). sprintf(s0 + 1, "%d %d\n", 5, (int8)s1);
 // s0[0] = (byte)strlen(s0 + 1); returns the strlen result.
-export function sub_442310(s0, s1) {
-  const ebx = s0;                                   // 0x442315: mov ebx, [ebp+8]
-  const eax_1 = (((s1 << 24) >> 24) << 16) >> 16;   // 0x442318..0x44231c: movsx eax, byte [ebp+0xc]; cwde
+/** Formats message code 5 "5 turn" into a Pascal-style buffer. */
+export function formatTurnMessage(buffer, turn) {
+  const ebx = buffer;                                   // 0x442315: mov ebx, [ebp+8]
+  const eax_1 = (((turn << 24) >> 24) << 16) >> 16;   // 0x442318..0x44231c: movsx eax, byte [ebp+0xc]; cwde
   const var_4 = cadd(ebx, 1);                       // 0x442325..0x442329: lea eax, [ebx+1]; mov [ebp-4], eax
   // 0x44231d..0x44232c: push eax_1; push 5; push 0x48d6e4 ("%d %d\n"); push ebx+1; call sprintf
-  sub_46956c(var_4, 0x48d6e4, 0x5, eax_1);
-  const eax = sub_469274(var_4);                    // 0x442331..0x442335: push [ebp-4]; call strlen
+  sprintf(var_4, 0x48d6e4, 0x5, eax_1);
+  const eax = strlen(var_4);                    // 0x442331..0x442335: push [ebp-4]; call strlen
   ebx[0] = eax & 0xff;                              // 0x44233a: mov byte [ebx], al
   return eax;                                       // 0x44233c..0x442343: add esp, 0x14; eax = strlen result
 }
@@ -248,13 +258,14 @@ export function sub_442310(s0, s1) {
 // Port of sub_442344 — PseudoC-result/sub_442344.c; ghidra fcn.00442344.c; disasm 0x442344
 // cdecl (s0 = Pascal buffer, s1/s2 = int16 values). sprintf(s0 + 1, "%d %d %d\n", 2, (int16)s1, (int16)s2);
 // s0[0] = (byte)strlen(s0 + 1); returns the strlen result.
-export function sub_442344(s0, s1, s2) {
-  const ebx = s0;                                   // 0x442349: mov ebx, [ebp+8]
+/** Formats message code 2 "2 playerId value" into a Pascal-style buffer. */
+export function formatPlayerJoinRecord(buffer, playerId, value) {
+  const ebx = buffer;                                   // 0x442349: mov ebx, [ebp+8]
   const var_4 = cadd(ebx, 1);                       // 0x44235d..0x442361: lea eax, [ebx+1]; mov [ebp-4], eax
   // 0x44234c..0x442364: push (int16)s2; push (int16)s1; push 2; push 0x48d6eb ("%d %d %d\n"); push ebx+1;
   // call sprintf
-  sub_46956c(var_4, 0x48d6eb, 0x2, lo16s(s1), lo16s(s2));
-  const eax = sub_469274(var_4);                    // 0x442369..0x44236d: push [ebp-4]; call strlen
+  sprintf(var_4, 0x48d6eb, 0x2, lo16s(playerId), lo16s(value));
+  const eax = strlen(var_4);                    // 0x442369..0x44236d: push [ebp-4]; call strlen
   ebx[0] = eax & 0xff;                              // 0x442372: mov byte [ebx], al
   return eax;                                       // 0x442374..0x44237b: add esp, 0x18; eax = strlen result
 }
@@ -262,13 +273,14 @@ export function sub_442344(s0, s1, s2) {
 // Port of sub_442380 — PseudoC-result/sub_442380.c; ghidra fcn.00442380.c; disasm 0x442380
 // cdecl (s0 = Pascal buffer, s1 = int32, s2 = int16). sprintf(s0 + 1, "%d %ld %d\n", 0x13, s1, (int16)s2);
 // s0[0] = (byte)strlen(s0 + 1); returns the strlen result.
-export function sub_442380(s0, s1, s2) {
-  const ebx = s0;                                   // 0x442385: mov ebx, [ebp+8]
+/** Formats message code 0x13 "19 value word" into a Pascal-style buffer. */
+export function formatPlayerCaughtUpRecord(buffer, value, playerWord) {
+  const ebx = buffer;                                   // 0x442385: mov ebx, [ebp+8]
   const var_4 = cadd(ebx, 1);                       // 0x442397..0x44239b: lea eax, [ebx+1]; mov [ebp-4], eax
   // 0x442388..0x44239e: push (int16)s2; push s1; push 0x13; push 0x48d6ce ("%d %ld %d\n"); push ebx+1;
   // call sprintf
-  sub_46956c(var_4, 0x48d6ce, 0x13, s1, lo16s(s2));
-  const eax = sub_469274(var_4);                    // 0x4423a3..0x4423a7: push [ebp-4]; call strlen
+  sprintf(var_4, 0x48d6ce, 0x13, value, lo16s(playerWord));
+  const eax = strlen(var_4);                    // 0x4423a3..0x4423a7: push [ebp-4]; call strlen
   ebx[0] = eax & 0xff;                              // 0x4423ac: mov byte [ebx], al
   return eax;                                       // 0x4423ae..0x4423b5: add esp, 0x18; eax = strlen result
 }
@@ -277,8 +289,9 @@ export function sub_442380(s0, s1, s2) {
 // cdecl (s0 = int16 index; only the low word is read @0x4423c5). Index -1: returns the first element of
 // G.data_4a1978 (Pool8C[1000], stride 0x8c) for which sub_4427e7 returns 0, or 0 if none. Otherwise returns
 // &G.data_4a1978[index] for 0 <= index < 1000, else 0.
-export function sub_4423c0(s0) {
-  const dx = lo16s(s0);                             // 0x4423c5: mov dx, word [ebp+8]
+/** Returns the game session at index, or the first free one for index -1, else 0. */
+export function getGameSession(index) {
+  const dx = lo16s(index);                             // 0x4423c5: mov dx, word [ebp+8]
   if (dx === -1) {                                  // 0x4423c9..0x4423cd: cmp dx, -1; jne 0x442404
     let bx = 0;                                     // 0x4423cf: xor ebx, ebx
     do {
@@ -304,31 +317,34 @@ export function sub_4423c0(s0) {
 
 // Port of sub_442423 — PseudoC-result/sub_442423.c; ghidra fcn.00442423.c; disasm 0x442423
 // No params. Returns sub_4423c0(-1) (first free Pool8C element or 0).
-export function sub_442423() {
+/** Returns the first unused game session, or 0. */
+export function findFreeGameSession() {
   // 0x442426..0x44242d: push -1; call sub_4423c0; add esp, 4
-  return sub_4423c0(-1);
+  return getGameSession(-1);
 }
 
 // Port of sub_4424e0 — PseudoC-result/sub_4424e0.c; ghidra fcn.004424e0.c; disasm 0x4424e0
 // thiscall (ecx = Pool8C element), plain ret. Marks the element free, unlinks every node from the list head
 // +0x68 with sub_442538, closes the +0x64 stream. Returns 0.
-export function sub_4424e0(ecx) {
-  const esi = ecx;                                  // 0x4424e5: mov esi, ecx
+/** Frees a game session: unlinks all its players and closes its log file. */
+export function closeGameSession(session) {
+  const esi = session;                                  // 0x4424e5: mov esi, ecx
   esi.field_0x88 = 0x0;                             // 0x4424e7: mov dword [esi+0x88], 0
   if (esi.field_0x68) {                             // 0x4424f1..0x4424f5: cmp dword [esi+0x68], 0; je 0x442508
     // 0x4424f7: lea ebx, [esi+0x68]
     do {
-      sub_442538(esi, esi.field_0x68);              // 0x4424fa..0x4424fe: push [ebx]; mov ecx, esi; call sub_442538
+      unlinkSessionPlayer(esi, esi.field_0x68);              // 0x4424fa..0x4424fe: push [ebx]; mov ecx, esi; call sub_442538
     } while (esi.field_0x68);                       // 0x442503..0x442506: cmp dword [ebx], 0; jne 0x4424fa
   }
-  sub_46ae64(esi.field_0x64);                       // 0x442508..0x442510: push [esi+0x64]; call fclose; add esp, 4
+  fclose(esi.field_0x64);                       // 0x442508..0x442510: push [esi+0x64]; call fclose; add esp, 4
   return 0;                                         // 0x442513: xor eax, eax
 }
 
 // Port of sub_442520 — PseudoC-result/sub_442520.c; ghidra fcn.00442520.c; disasm 0x442520
 // thiscall (ecx = Pool8C element), plain ret. Sets +0x88 = 2; eax is left = this (0x442527).
-export function sub_442520(ecx) {
-  const var_4 = ecx;                                // 0x442524: mov [ebp-4], ecx
+/** Sets a game session's +0x88 state to 2 and returns it. */
+export function markGameSessionClosing(session) {
+  const var_4 = session;                                // 0x442524: mov [ebp-4], ecx
   const eax = var_4;                                // 0x442527: mov eax, [ebp-4]
   eax.field_0x88 = 0x2;                             // 0x44252a: mov dword [eax+0x88], 2
   return eax;                                       // 0x442534..0x442537: eax = this
@@ -338,16 +354,17 @@ export function sub_442520(ecx) {
 // thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Unlinks node s0 from the doubly linked list
 // (+0x68 head, +0x6c tail) using the node accessors sub_442870 / sub_442890 / sub_4428b0 / sub_4428d0, then
 // calls sub_442945 on the node and returns its eax.
-export function sub_442538(ecx, s0) {
-  const var_4 = ecx;                                // 0x44253f: mov [ebp-4], ecx
-  const edi = s0;                                   // 0x442542: mov edi, [ebp+8]
-  const ebx = sub_442870(edi);                      // 0x442545..0x44254c: mov ecx, edi; call sub_442870; mov ebx, eax
-  const esi = sub_442890(edi);                      // 0x44254e..0x442555: mov ecx, edi; call sub_442890; mov esi, eax
+/** Removes a player node from a game session's linked list and resets its state. */
+export function unlinkSessionPlayer(session, player) {
+  const var_4 = session;                                // 0x44253f: mov [ebp-4], ecx
+  const edi = player;                                   // 0x442542: mov edi, [ebp+8]
+  const ebx = getPlayerNodePrev(edi);                      // 0x442545..0x44254c: mov ecx, edi; call sub_442870; mov ebx, eax
+  const esi = getPlayerNodeNext(edi);                      // 0x44254e..0x442555: mov ecx, edi; call sub_442890; mov esi, eax
   if (ebx) {                                        // 0x442557..0x442559: test ebx, ebx; je 0x442563
-    sub_4428b0(ebx, esi);                           // 0x44255b..0x44255e: push esi; mov ecx, ebx; call sub_4428b0
+    setPlayerNodeNext(ebx, esi);                           // 0x44255b..0x44255e: push esi; mov ecx, ebx; call sub_4428b0
   }
   if (esi) {                                        // 0x442563..0x442565: test esi, esi; je 0x44256f
-    sub_4428d0(esi, ebx);                           // 0x442567..0x44256a: push ebx; mov ecx, esi; call sub_4428d0
+    setPlayerNodePrev(esi, ebx);                           // 0x442567..0x44256a: push ebx; mov ecx, esi; call sub_4428d0
   }
   if (!ebx) {                                       // 0x44256f..0x442571: test ebx, ebx; jne 0x442579
     var_4.field_0x68 = esi;                         // 0x442573..0x442576: mov [ecx+0x68], esi
@@ -355,46 +372,48 @@ export function sub_442538(ecx, s0) {
   if (!esi) {                                       // 0x442579..0x44257b: test esi, esi; jne 0x442583
     var_4.field_0x6c = ebx;                         // 0x44257d..0x442580: mov [ecx+0x6c], ebx
   }
-  return sub_442945(edi);                           // 0x442583..0x442585: mov ecx, edi; call sub_442945 (eax kept)
+  return freePlayerNode(edi);                           // 0x442583..0x442585: mov ecx, edi; call sub_442945 (eax kept)
 }
 
 // Port of sub_442593 — PseudoC-result/sub_442593.c; ghidra fcn.00442593.c; disasm 0x442593
 // thiscall (ecx = Pool8C element, s0 = Pool80 node, s1 = int32 flag), `ret 8`. Returns ax-only per _abi.json:
 // eax at the ret is the last callee's eax (printf on the finish path, sub_442750 otherwise); no caller uses it
 // (0x44519f, 0x4452a5).
-export function sub_442593(ecx, s0, s1) {
-  const ebx = ecx;                                  // 0x442597: mov ebx, ecx
-  if (s1 !== 0x1) {                                 // 0x442599..0x44259d: cmp dword [ebp+0xc], 1; je 0x4425af
-    sub_442538(ebx, s0);                            // 0x44259f..0x4425a4: push [ebp+8]; mov ecx, ebx; call sub_442538
+/** Removes or marks a session player gone; closes the session when none remain. */
+export function dropSessionPlayer(session, player, markDisconnected) {
+  const ebx = session;                                  // 0x442597: mov ebx, ecx
+  if (markDisconnected !== 0x1) {                                 // 0x442599..0x44259d: cmp dword [ebp+0xc], 1; je 0x4425af
+    unlinkSessionPlayer(ebx, player);                            // 0x44259f..0x4425a4: push [ebp+8]; mov ecx, ebx; call sub_442538
     ebx.field_0x70 = ((ebx.field_0x70 - 1) << 16) >> 16; // 0x4425a9: dec word [ebx+0x70]
   } else {
-    sub_442ab2(s0, 0x3);                            // 0x4425af..0x4425b4: push 3; mov ecx, [ebp+8]; call sub_442ab2
+    setPlayerNodeState(player, 0x3);                            // 0x4425af..0x4425b4: push 3; mov ecx, [ebp+8]; call sub_442ab2
   }
   ebx.field_0x72 = ((ebx.field_0x72 - 1) << 16) >> 16; // 0x4425b9: dec word [ebx+0x72]
   const ax = ebx.field_0x72;                        // 0x4425bd: mov ax, word [ebx+0x72]
   // 0x4425c1..0x4425cb: cmp word [ebx+0x70], 0; je 0x4425cd; test ax, ax; jne 0x4425e3
   if (ebx.field_0x70 === 0 || ax === 0) {
-    sub_4424e0(ebx);                                // 0x4425cd..0x4425cf: mov ecx, ebx; call sub_4424e0
+    closeGameSession(ebx);                                // 0x4425cd..0x4425cf: mov ecx, ebx; call sub_4424e0
     // 0x4425d4..0x4425de: push 0x48d709 ("Game finished.\n"); call printf; add esp, 4
-    return sub_46cdc4(0x48d709);                    // ax-only: eax = printf result
+    return printf(0x48d709);                    // ax-only: eax = printf result
   }
-  sub_442800(ebx);                                  // 0x4425e3..0x4425e5: mov ecx, ebx; call sub_442800
-  return sub_442750(ebx);                           // 0x4425ea..0x4425ec: mov ecx, ebx; call sub_442750 (ax-only)
+  recountSessionTurnDone(ebx);                                  // 0x4425e3..0x4425e5: mov ecx, ebx; call sub_442800
+  return advanceSessionTurn(ebx);                           // 0x4425ea..0x4425ec: mov ecx, ebx; call sub_442750 (ax-only)
 }
 
 // Port of sub_4426d0 — PseudoC-result/sub_4426d0.c; ghidra fcn.004426d0.c; disasm 0x4426d0
 // thiscall (ecx = Pool8C element, s0 = Pascal buffer), `ret 4`. Writes the s0[0] + 1 bytes of s0 at file
 // offset +0x7c of the +0x64 stream and stores the new ftell position in +0x7c (returned).
-export function sub_4426d0(ecx, s0) {
-  const ebx = ecx;                                  // 0x4426d5: mov ebx, ecx
+/** Writes a Pascal-style message at the session log's end offset and updates it. */
+export function appendSessionRecord(session, message) {
+  const ebx = session;                                  // 0x4426d5: mov ebx, ecx
   // 0x4426d7..0x4426e4: push 0; push [ebx+0x7c]; lea eax, [ebx+0x64]; push [eax]; mov [ebp-4], eax; call fseek
-  sub_46b05c(ebx.field_0x64, ebx.field_0x7c, 0x0);
+  fseek(ebx.field_0x64, ebx.field_0x7c, 0x0);
   // 0x4426e9..0x4426fa: push [ebx+0x64]; xor ecx, ecx; edx = s0; mov cl, byte [edx]; inc ecx; push ecx;
   // push 1; push edx; call fwrite
-  const ecx_1 = (cbyte(s0, 0) + 1) | 0;
-  sub_46cdd8(s0, 0x1, ecx_1, ebx.field_0x64);
+  const ecx_1 = (cbyte(message, 0) + 1) | 0;
+  fwrite(message, 0x1, ecx_1, ebx.field_0x64);
   // 0x4426ff..0x442709: push [ebx+0x64]; call ftell; mov [ebx+0x7c], eax
-  const eax = sub_46b174(ebx.field_0x64);
+  const eax = ftell(ebx.field_0x64);
   ebx.field_0x7c = eax;
   return eax;                                       // 0x44270c..0x442713: add esp, 0x20; eax = ftell result
 }
@@ -402,12 +421,13 @@ export function sub_4426d0(ecx, s0) {
 // Port of sub_442716 — PseudoC-result/sub_442716.c; ghidra fcn.00442716.c; disasm 0x442716
 // thiscall (ecx = Pool8C element, s0 = destination buffer, s1 = byte count, s2 = file offset), `ret 0xc`.
 // fseek(+0x64, s2, SEEK_SET); returns fread(s0, 1, s1, +0x64).
-export function sub_442716(ecx, s0, s1, s2) {
-  const var_4 = ecx;                                // 0x44271a: mov [ebp-4], ecx
+/** Reads bytes from a game session's log file at the given offset. */
+export function readSessionLog(session, buffer, byteCount, fileOffset) {
+  const var_4 = session;                                // 0x44271a: mov [ebp-4], ecx
   // 0x44271d..0x44272d: push 0; push [ebp+0x10]; push [this+0x64]; call fseek; add esp, 0xc
-  sub_46b05c(var_4.field_0x64, s2, 0x0);
+  fseek(var_4.field_0x64, fileOffset, 0x0);
   // 0x442730..0x442743: push [this+0x64]; push [ebp+0xc]; push 1; push [ebp+8]; call fread; add esp, 0x10
-  return sub_46b614(s0, 0x1, s1, var_4.field_0x64);
+  return fread(buffer, 0x1, byteCount, var_4.field_0x64);
 }
 
 // Port of sub_442750 — PseudoC-result/sub_442750.c; ghidra fcn.00442750.c; disasm 0x442750
@@ -415,9 +435,10 @@ export function sub_442716(ecx, s0, s1, s2) {
 // advances the byte +0x76 modulo 0x80, formats it with sub_442310 into a local buffer and appends that to the
 // file with sub_4426d0. Returns ax-only per _abi.json: ax = word +0x74 on the early exit (upper eax stale),
 // else eax = sub_4426d0's result.
-export function sub_442750(ecx) {
+/** When all players are ready, bumps the session turn and logs a turn message. */
+export function advanceSessionTurn(session) {
   const var_100 = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442753)
-  const ebx = ecx;                                  // 0x44275a: mov ebx, ecx
+  const ebx = session;                                  // 0x44275a: mov ebx, ecx
   const ax = ebx.field_0x74;                        // 0x44275c: mov ax, word [ebx+0x74]
   if (ax < ebx.field_0x72) {                        // 0x442760..0x442764: cmp ax, word [ebx+0x72]; jl 0x44279a
     return ax;                                      // ax-only result
@@ -427,7 +448,7 @@ export function sub_442750(ecx) {
   const eax_1 = (ebx.field_0x76 + 1) | 0;
   const edx = (eax_1 % 0x80) | 0;
   ebx.field_0x76 = (edx << 24) >> 24;               // 0x442779: mov byte [ebx+0x76], dl
-  sub_442310(var_100, edx);                         // 0x44277c..0x442784: push edx; push &[ebp-0x100]; call sub_442310
+  formatTurnMessage(var_100, edx);                         // 0x44277c..0x442784: push edx; push &[ebp-0x100]; call sub_442310
   // 0x442789..0x442792: push &[ebp-0x100]; mov ecx, ebx; call sub_4426d0; 0x442797: add esp, 8 (sub_442310's slots)
-  return sub_4426d0(ebx, var_100);
+  return appendSessionRecord(ebx, var_100);
 }

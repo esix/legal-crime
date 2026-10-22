@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
-import { sub_46af0c } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x485af0
@@ -23,7 +23,7 @@ export class CCommand_Id37 extends CCommand {
         setClass(this, CCommand_Id37);               // 0x43057a: mov dword [ebx], 0x485af0
         this.destructCommand();                      // 0x430580..0x430582: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x430587..0x43058b: test byte [ebp+8], 1; je 0x430596
-          sub_46af0c(this);                    // 0x43058d..0x430593: push ebx; call sub_46af0c (operator delete); add esp, 4
+          crtOperatorDelete(this);                    // 0x43058d..0x430593: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x430596: mov eax, ebx

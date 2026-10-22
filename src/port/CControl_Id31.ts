@@ -8,7 +8,7 @@
 import { G } from "../runtime/globals.js";
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
-import { sub_469380 } from "./crt.js";
+import { memmove } from "./crt.js";
 // </imports>
 
 // vtable 0x475ff8
@@ -96,7 +96,7 @@ export class CControl_Id31 extends CControl {
         // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
         // ControlsCommands.md §2.1), i.e. an ElemPtr (§12b). Destination this+0x10 is a FieldPtr (§12b).
         // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 20 overwrites field_0x88 / past the object) (X8).
-        sub_469380(fieldPtr(this, 0x10), arg2, eax);
+        memmove(fieldPtr(this, 0x10), arg2, eax);
         this.field_0x88 = i16(arg3);                     // 0x403dd0..0x403dd4: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
         return this;                                     // 0x403dde: mov eax, ebx
     }

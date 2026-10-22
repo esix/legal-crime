@@ -100,16 +100,16 @@ import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, hi16s, hi16u, i16, i8, idiv32, lo16u, localRef, pack16, rd32, ref, setByteN, u16, uge, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { CCDAudio, sub_41ee10, sub_4262e0, sub_434340 } from "./classes.ts";
-import { sub_469210, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b37c, sub_46b8e8, sub_46c310 } from "./crt.js";
-import { sub_405766 } from "./free_402000.js";
-import { sub_408b87, sub_408be2 } from "./free_407e51.js";
-import { sub_419040, sub_4190a0, sub_4191a0, sub_4191c0, sub_419210, sub_419290, sub_4192e0, sub_41a648 } from "./free_4167a0.js";
-import { sub_41eff0, sub_41f0b0 } from "./free_41bf1c.js";
-import { sub_437280 } from "./free_433b20.js";
-import { sub_443230, sub_443946 } from "./free_4431c0.js";
-import { sub_444cf0 } from "./free_443ae4.js";
-import { sub_468210, sub_468370 } from "./free_4670a5.js";
+import { CCDAudio, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
+import { strcpy, strlen, memmove, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, memset, crtVecCtor, crtSleep } from "./crt.js";
+import { destructAppConfig } from "./free_402000.js";
+import { readTickCount, setCdMusicMode } from "./free_407e51.js";
+import { getListCountSigned, getPlayerEntryName, getGameRecordId, getGameRecordAddress, copyTextLineAlt, restoreAppSurfaces, shutdownAppWindow, drawShadowedTextAligned } from "./free_4167a0.js";
+import { getGameRecordVersion, copyPacketPeerAddress } from "./free_41bf1c.js";
+import { appendErrorLog } from "./free_433b20.js";
+import { parseValuePairMessage, parseChatMessage } from "./free_4431c0.js";
+import { popFirstPlayerItem } from "./free_443ae4.js";
+import { emptyProcedure, translateCharCode } from "./free_4670a5.js";
 // </imports>
 
 // CApp has no vtable; its member functions are methods of this class. zeroInit(obj, 'CApp') gives an object its prototype.
@@ -247,7 +247,7 @@ export class CApp {
         this.field_0x68.initSortedList();                         // 0x41933d..0x419340: lea ecx, [ebx+0x68]; call 0x43e0b0
         // 0x419345..0x41935d: push 0; push 0x408550; push 0xcd; push 0x108; push &this[0xe8]; call sub_46b8e8
         // (cdecl __vec_ctor; its 0x14 bytes are popped at 0x4194ed). 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
-        sub_46b8e8(this.field_0xe8, 0x108, 0xcd, 0x408550, 0);
+        crtVecCtor(this.field_0xe8, 0x108, 0xcd, 0x408550, 0);
         this.field_0xd450.initAppConfig();                       // 0x419362..0x419368: lea ecx, [ebx+0xd450]; call 0x405610
         this.field_0xe8b8.initStats();                       // 0x41936d..0x419373: lea ecx, [ebx+0xe8b8]; call 0x460b20
         this.field_0x107d8.initPacketQueue();                      // 0x419378..0x41937e: lea ecx, [ebx+0x107d8]; call 0x461180
@@ -285,7 +285,7 @@ export class CApp {
         this.field_0xe4 = eax;                               // 0x419405
         this.field_0xd874 = eax;                             // 0x41940b
         this.field_0xd880 = eax;                             // 0x419411
-        this.field_0x7c = sub_408b87() | 0;                  // 0x419417..0x41941c: call 0x408b87 (GetTickCount); mov [ebx+0x7c], eax
+        this.field_0x7c = readTickCount() | 0;                  // 0x419417..0x41941c: call 0x408b87 (GetTickCount); mov [ebx+0x7c], eax
         this.field_0xd4 = 0;                                 // 0x41941f
         this.field_0xd8 = 0;                                 // 0x419429
         this.field_0xe0 = 0;                                 // 0x419433
@@ -319,7 +319,7 @@ export class CApp {
         if (this.field_0xd884) {                             // 0x419507..0x419511: mov ecx, [eax]; test; je 0x419538
             if (this.field_0xd884) {                         // 0x419513..0x419515: test ecx, ecx; je 0x41952c
                 this.field_0xd884.releaseSurface();               // 0x419517: call 0x447bf4 (ecx = ptr)
-                sub_46af0c(this.field_0xd884);               // 0x41951c..0x419524: push dword [eax]; call operator delete
+                crtOperatorDelete(this.field_0xd884);               // 0x41951c..0x419524: push dword [eax]; call operator delete
             }
             this.field_0xd884 = 0;                           // 0x41952c..0x419532: mov dword [eax], 0
         }
@@ -328,7 +328,7 @@ export class CApp {
             this.field_0x64.stop();                     // 0x419547: call 0x441e32 (ecx = ptr)
             if (this.field_0x64) {                           // 0x41954c..0x419556: mov ecx, [eax]; test; je 0x41956d
                 this.field_0x64.destroyListCommunication();                 // 0x419558: call 0x4400f6
-                sub_46af0c(this.field_0x64);                 // 0x41955d..0x419565: push dword [eax]; call operator delete
+                crtOperatorDelete(this.field_0x64);                 // 0x41955d..0x419565: push dword [eax]; call operator delete
             }
             this.field_0x64 = 0;                             // 0x41956d..0x419573
         }
@@ -344,7 +344,7 @@ export class CApp {
         if (this.field_0xd878) {                             // 0x41959f..0x4195a6
             if (this.field_0xd878) {                         // 0x4195a8..0x4195aa
                 this.field_0xd878.destroy();               // 0x4195ac: call 0x43a7c0 (non-virtual dtor)
-                sub_46af0c(this.field_0xd878);               // 0x4195b1..0x4195b6
+                crtOperatorDelete(this.field_0xd878);               // 0x4195b1..0x4195b6
             }
             this.field_0xd878 = 0;                           // 0x4195be..0x4195c1
         }
@@ -380,7 +380,7 @@ export class CApp {
             if (this.field_0x40) {
                 if (this.field_0x40) {
                     this.field_0x40.destroyScenarioScreen();             // 0x419663
-                    sub_46af0c(this.field_0x40);             // 0x419668..0x41966d
+                    crtOperatorDelete(this.field_0x40);             // 0x419668..0x41966d
                 }
                 this.field_0x40 = 0;                         // 0x419675..0x419678
             }
@@ -388,7 +388,7 @@ export class CApp {
             if (this.field_0xe8b4) {
                 if (this.field_0xe8b4) {
                     this.field_0xe8b4.destroyLicenceScreen();           // 0x419691
-                    sub_46af0c(this.field_0xe8b4);           // 0x419696..0x41969b
+                    crtOperatorDelete(this.field_0xe8b4);           // 0x419696..0x41969b
                 }
                 this.field_0xe8b4 = 0;                       // 0x4196a3..0x4196a6
             }
@@ -396,7 +396,7 @@ export class CApp {
             if (this.field_0x24) {
                 if (this.field_0x24) {
                     this.field_0x24.releaseSurfaces();             // 0x4196bc
-                    sub_46af0c(this.field_0x24);             // 0x4196c1..0x4196c6
+                    crtOperatorDelete(this.field_0x24);             // 0x4196c1..0x4196c6
                 }
                 this.field_0x24 = 0;                         // 0x4196ce..0x4196d1
             }
@@ -404,7 +404,7 @@ export class CApp {
             if (this.field_0x28) {
                 if (this.field_0x28) {
                     this.field_0x28.releaseSurfaces();             // 0x4196e7
-                    sub_46af0c(this.field_0x28);             // 0x4196ec..0x4196f1
+                    crtOperatorDelete(this.field_0x28);             // 0x4196ec..0x4196f1
                 }
                 this.field_0x28 = 0;                         // 0x4196f9..0x4196fc
             }
@@ -412,7 +412,7 @@ export class CApp {
             if (this.field_0x2c) {
                 if (this.field_0x2c) {
                     this.field_0x2c.destroyPreferencesScreen();             // 0x419712
-                    sub_46af0c(this.field_0x2c);             // 0x419717..0x41971c
+                    crtOperatorDelete(this.field_0x2c);             // 0x419717..0x41971c
                 }
                 this.field_0x2c = 0;                         // 0x419724..0x419727
             }
@@ -420,7 +420,7 @@ export class CApp {
             if (this.field_0x30) {
                 if (this.field_0x30) {
                     this.field_0x30.destroyNewGameScreen();             // 0x41973d
-                    sub_46af0c(this.field_0x30);             // 0x419742..0x419747
+                    crtOperatorDelete(this.field_0x30);             // 0x419742..0x419747
                 }
                 this.field_0x30 = 0;                         // 0x41974f..0x419752
             }
@@ -428,7 +428,7 @@ export class CApp {
             if (this.field_0x34) {
                 if (this.field_0x34) {
                     this.field_0x34.destroyJoinGameScreen();             // 0x419768
-                    sub_46af0c(this.field_0x34);             // 0x41976d..0x419772
+                    crtOperatorDelete(this.field_0x34);             // 0x41976d..0x419772
                 }
                 this.field_0x34 = 0;                         // 0x41977a..0x41977d
             }
@@ -436,7 +436,7 @@ export class CApp {
             if (this.field_0x38) {
                 if (this.field_0x38) {
                     this.field_0x38.destroyStartNetScreen();             // 0x419793
-                    sub_46af0c(this.field_0x38);             // 0x419798..0x41979d
+                    crtOperatorDelete(this.field_0x38);             // 0x419798..0x41979d
                 }
                 this.field_0x38 = 0;                         // 0x4197a5..0x4197a8
             }
@@ -444,7 +444,7 @@ export class CApp {
             if (this.field_0x3c) {
                 if (this.field_0x3c) {
                     this.field_0x3c.destroyGameEndScreen();             // 0x4197be
-                    sub_46af0c(this.field_0x3c);             // 0x4197c3..0x4197c8
+                    crtOperatorDelete(this.field_0x3c);             // 0x4197c3..0x4197c8
                 }
                 this.field_0x3c = 0;                         // 0x4197d0..0x4197d3
             }
@@ -452,7 +452,7 @@ export class CApp {
             if (this.field_0x4c) {
                 if (this.field_0x4c) {
                     this.field_0x4c.destroyGameScreen();             // 0x4197e9
-                    sub_46af0c(this.field_0x4c);             // 0x4197ee..0x4197f3
+                    crtOperatorDelete(this.field_0x4c);             // 0x4197ee..0x4197f3
                 }
                 this.field_0x4c = 0;                         // 0x4197fb..0x4197fe
             }
@@ -460,7 +460,7 @@ export class CApp {
             if (this.field_0x44) {
                 if (this.field_0x44) {
                     this.field_0x44.destroyVideoWindow();             // 0x419814
-                    sub_46af0c(this.field_0x44);             // 0x419819..0x41981e
+                    crtOperatorDelete(this.field_0x44);             // 0x419819..0x41981e
                 }
                 this.field_0x44 = 0;                         // 0x419826..0x419829
             }
@@ -482,8 +482,8 @@ export class CApp {
         this.field_0x107d8.destroyPacketQueue();                      // 0x419872..0x419878: lea ecx, [ebx+0x107d8]; call 0x4611b0
         // 0x41987d..0x419883: lea ecx, [ebx+0xd450]; call 0x405766. sub_405766 (0x405766..0x40576a: push ebp;
         // mov ebp, esp; pop ebp; ret) never reads ecx, so it takes no params (_abi.json params []).
-        sub_405766();
-        sub_41ee10(this.field_0xe8);                         // 0x419888..0x41988e: lea ecx, [ebx+0xe8]; call 0x41ee10
+        destructAppConfig();
+        destroySoundSlotArray(this.field_0xe8);                         // 0x419888..0x41988e: lea ecx, [ebx+0xe8]; call 0x41ee10
         return this.field_0x68.destroySortedList();                  // 0x419893..0x419896: lea ecx, [ebx+0x68]; call 0x43e0d0 (eax kept)
     }
 
@@ -566,10 +566,10 @@ export class CApp {
         const edx = this.field_0x28;                         // 0x419a20..0x419a23: mov ecx, [ebp-4]; mov edx, [ecx]
         if (edx) {                                          // 0x419a25..0x419a27: test edx, edx; je 0x419a3d
             edx.releaseSurfaces();                                // 0x419a29..0x419a2b: mov ecx, edx; call 0x407397
-            sub_46af0c(this.field_0x28);                     // 0x419a30..0x419a35: push dword [ecx]; call operator delete
+            crtOperatorDelete(this.field_0x28);                     // 0x419a30..0x419a35: push dword [ecx]; call operator delete
         }
         this.field_0x28 = 0;                                 // 0x419a3d..0x419a40: mov dword [ecx], 0
-        let esi: any = sub_46a378(0x40);                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
+        let esi: any = crtOperatorNew(0x40);                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
         if (esi) {                                          // 0x419a52..0x419a54: test esi, esi; je 0x419a5f
             zeroInit(esi, 'C408ea0');                       // decision X2: new memory is zero-filled
             esi = esi.initMainMenu();                          // 0x419a56..0x419a5d: mov ecx, esi; call 0x408ea0; mov esi, eax
@@ -616,7 +616,7 @@ export class CApp {
                 // Uninitialised stack in the original; GetTextExtentPoint32A writes it before the read at 0x419c92.
                 const var_8 = zeroInit({}, 'W32_SIZE');
                 // 0x419c6c..0x419c76: lea ecx, [ebp-8]; push ecx; push esi; call strlen; add esp, 4
-                eax = sub_469274(message);
+                eax = strlen(message);
                 // 0x419c79..0x419c7e: push eax; push esi; push [ebp-0xc]; call [0x401f74] GetTextExtentPoint32A
                 // (the &size pushed at 0x419c6f is its 4th argument)
                 GetTextExtentPoint32A(var_c.get(), message, eax, var_8);
@@ -627,7 +627,7 @@ export class CApp {
                 const half = (var_8.field_0x0 - (var_8.field_0x0 >> 31)) >> 1;
                 const s2 = (0x190 - half) | 0;
                 // 0x419cb2..0x419cb4: mov ecx, ebx; call 0x41a648 (ret 0x1c; ecx not read by the callee)
-                sub_41a648(var_c.get(), message, s2, 0x122, s4, 2, 2);
+                drawShadowedTextAligned(var_c.get(), message, s2, 0x122, s4, 2, 2);
             }
             // 0x419cb9..0x419cc2: push [ebp-0xc]; mov eax, [ebx+0x8]; push eax; call [vt+0x68] (ReleaseDC)
             const eax_r = this.field_0x8;
@@ -668,7 +668,7 @@ export class CApp {
             }
             // 0x419d7c..0x419d93: mov ecx, -1; cmp edi, ecx; je; cmp [ebp-0x44], ecx; je; mov ecx, ebx; call 0x41ef30; test eax, eax; je 0x419dda
             if (edi !== -1 && var_44 !== -1 && this.hasServerReply() !== 0) {
-                let esi: any = sub_46a378(0x11c);                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                let esi: any = crtOperatorNew(0x11c);                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x419da4..0x419da6: test esi, esi; je 0x419db1
                     zeroInit(esi, 'CBuffer256');            // decision X2: new memory is zero-filled (ctor sub_43e618 = CBuffer256)
                     esi = esi.initBuffer256();                  // 0x419da8..0x419daf: mov ecx, esi; call 0x43e618; mov esi, eax
@@ -683,7 +683,7 @@ export class CApp {
             if (this.field_0x4c) {                           // 0x419dda..0x419de4: lea eax, [ebx+0x4c]; mov ecx, [eax]; test; je 0x419e05
                 if (this.field_0x4c) {                       // 0x419de6..0x419de8: test ecx, ecx; je 0x419dfc
                     this.field_0x4c.destroyGameScreen();             // 0x419dea: call 0x409855
-                    sub_46af0c(this.field_0x4c);             // 0x419def..0x419df9: push dword [eax]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x4c);             // 0x419def..0x419df9: push dword [eax]; call operator delete; add esp, 4
                 }
                 this.field_0x4c = 0;                         // 0x419dfc..0x419dff: mov dword [eax], 0
             }
@@ -691,7 +691,7 @@ export class CApp {
             if (this.field_0x30) {                           // 0x419e05..0x419e0f: lea eax, [ebx+0x30]; mov ecx, [eax]; test; je 0x419ece
                 if (this.field_0x30) {                       // 0x419e15..0x419e17: test ecx, ecx; je 0x419e2b
                     this.field_0x30.destroyNewGameScreen();             // 0x419e19: call 0x424880
-                    sub_46af0c(this.field_0x30);             // 0x419e1e..0x419e28: push dword [eax]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x30);             // 0x419e1e..0x419e28: push dword [eax]; call operator delete; add esp, 4
                 }
                 this.field_0x30 = 0;                         // 0x419e2b..0x419e2e: mov dword [eax], 0
             }
@@ -712,7 +712,7 @@ export class CApp {
             if (this.field_0x34) {                           // 0x419e78..0x419e82: lea eax, [ebx+0x34]; mov ecx, [eax]; test; je 0x419ea3
                 if (this.field_0x34) {                       // 0x419e84..0x419e86: test ecx, ecx; je 0x419e9a
                     this.field_0x34.destroyJoinGameScreen();             // 0x419e88: call 0x417a32
-                    sub_46af0c(this.field_0x34);             // 0x419e8d..0x419e97: push dword [eax]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x34);             // 0x419e8d..0x419e97: push dword [eax]; call operator delete; add esp, 4
                 }
                 this.field_0x34 = 0;                         // 0x419e9a..0x419e9d: mov dword [eax], 0
             }
@@ -720,7 +720,7 @@ export class CApp {
             if (this.field_0x4c) {                           // 0x419ea3..0x419ead: lea eax, [ebx+0x4c]; mov ecx, [eax]; test; je 0x419ece
                 if (this.field_0x4c) {                       // 0x419eaf..0x419eb1: test ecx, ecx; je 0x419ec5
                     this.field_0x4c.destroyGameScreen();             // 0x419eb3: call 0x409855
-                    sub_46af0c(this.field_0x4c);             // 0x419eb8..0x419ec2: push dword [eax]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x4c);             // 0x419eb8..0x419ec2: push dword [eax]; call operator delete; add esp, 4
                 }
                 this.field_0x4c = 0;                         // 0x419ec5..0x419ec8: mov dword [eax], 0
             }
@@ -729,7 +729,7 @@ export class CApp {
         if (this.field_0xd878) {                             // 0x419ece..0x419edb: lea eax, [ebx+0xd878]; mov ecx, [eax]; test; je 0x419efc
             if (this.field_0xd878) {                         // 0x419edd..0x419edf: test ecx, ecx; je 0x419ef3
                 this.field_0xd878.destroy();               // 0x419ee1: call 0x43a7c0
-                sub_46af0c(this.field_0xd878);               // 0x419ee6..0x419ef0: push dword [eax]; call operator delete; add esp, 4
+                crtOperatorDelete(this.field_0xd878);               // 0x419ee6..0x419ef0: push dword [eax]; call operator delete; add esp, 4
             }
             this.field_0xd878 = 0;                           // 0x419ef3..0x419ef6: mov dword [eax], 0
         }
@@ -759,7 +759,7 @@ export class CApp {
         this.field_0x107d4 = this.field_0xd450.getMusicVolume();   // 0x419f8d..0x419f9b: lea ecx, [ebx+0xd450]; call 0x41ef50; mov [ebx+0x107d4], eax
         this.field_0x107d0 = this.field_0xd450.getSoundVolume();   // 0x419fa1..0x419fa9: mov ecx, [ebp-4]; call 0x41ef70; mov [ebx+0x107d0], eax
         if (G.data_4a0e54.openDevice() === 0) {              // 0x419faf..0x419fbb: mov ecx, 0x4a0e54; call 0x460890; test eax, eax; jne 0x419fcc
-            sub_437280(0x478a5c, 0);                        // 0x419fbd..0x419fc9: push 0; push 0x478a5c "Couldn't initialize CD Audio."; call; add esp, 8
+            appendErrorLog(0x478a5c, 0);                        // 0x419fbd..0x419fc9: push 0; push 0x478a5c "Couldn't initialize CD Audio."; call; add esp, 8
         }
         if (esi !== 0) {                                    // 0x419fcc..0x419fce: test esi, esi; je 0x419fda
             return 0;                                       // 0x419fd0: xor eax, eax; ret 0x10
@@ -786,7 +786,7 @@ export class CApp {
         const eax_cx = GetSystemMetrics(0);                 // 0x41a069..0x41a06b
         esi = CreateWindowExA(0, 0x478a7a, 0x476950, 0x80000000, 0, 0, eax_cx, eax_cy, 0, 0, hInstance, 0);
         if (!esi) {                                         // 0x41a08d..0x41a091: mov esi, eax; test esi, esi; je 0x41a331
-            sub_437280(0x478af6, 0x397);                    // 0x41a331..0x41a340: push 0x397; push 0x478af6 "Window creation failed!"; call; add esp, 8
+            appendErrorLog(0x478af6, 0x397);                    // 0x41a331..0x41a340: push 0x397; push 0x478af6 "Window creation failed!"; call; add esp, 8
             return 0;                                       // 0x41a343: xor eax, eax; ret 0x10
         }
         G.data_477998 = esi;                                // 0x41a097: mov [0x477998], esi
@@ -795,47 +795,47 @@ export class CApp {
         // Fonts: CreateFontA (import 0x401f30) (h, 0, 0, 0, weight, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96 "Arial")
         this.field_0x50 = CreateFontA(0xe, 0, 0, 0, 0x190, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96); // 0x41a0ae..0x41a0d9
         if (this.field_0x50 === 0) {                         // 0x41a0dc..0x41a0de: test eax, eax; je 0x41a34d
-            sub_437280(0x478b0e, 0x3ac);                    // 0x41a34d..0x41a35c: "Font loading failed!"
-            return sub_4192e0(esi);                         // 0x41a35f..0x41a36d: push esi; call 0x4192e0; add esp, 4; ret 0x10 (eax kept)
+            appendErrorLog(0x478b0e, 0x3ac);                    // 0x41a34d..0x41a35c: "Font loading failed!"
+            return shutdownAppWindow(esi);                         // 0x41a35f..0x41a36d: push esi; call 0x4192e0; add esp, 4; ret 0x10 (eax kept)
         }
         this.field_0x54 = CreateFontA(0x10, 0, 0, 0, 0x1f4, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96); // 0x41a0e4..0x41a10f
         if (this.field_0x54 === 0) {                         // 0x41a112..0x41a114: test eax, eax; je 0x41a370
-            sub_437280(0x478b0e, 0x3b8);                    // 0x41a370..0x41a37f
-            return sub_4192e0(esi);                         // 0x41a382..0x41a390 (eax kept)
+            appendErrorLog(0x478b0e, 0x3b8);                    // 0x41a370..0x41a37f
+            return shutdownAppWindow(esi);                         // 0x41a382..0x41a390 (eax kept)
         }
         this.field_0x58 = CreateFontA(0x18, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96); // 0x41a11a..0x41a145
         if (this.field_0x58 === 0) {                         // 0x41a148..0x41a14a: test eax, eax; je 0x41a393
-            sub_437280(0x478b0e, 0x3c4);                    // 0x41a393..0x41a3a2
-            return sub_4192e0(esi);                         // 0x41a3a5..0x41a3b3 (eax kept)
+            appendErrorLog(0x478b0e, 0x3c4);                    // 0x41a393..0x41a3a2
+            return shutdownAppWindow(esi);                         // 0x41a3a5..0x41a3b3 (eax kept)
         }
         this.field_0x5c = CreateFontA(0x10, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96); // 0x41a150..0x41a17b
         if (this.field_0x5c === 0) {                         // 0x41a17e..0x41a180: test eax, eax; je 0x41a3b6
-            sub_437280(0x478b0e, 0x3d0);                    // 0x41a3b6..0x41a3c5
-            return sub_4192e0(esi);                         // 0x41a3c8..0x41a3d6 (eax kept)
+            appendErrorLog(0x478b0e, 0x3d0);                    // 0x41a3b6..0x41a3c5
+            return shutdownAppWindow(esi);                         // 0x41a3c8..0x41a3d6 (eax kept)
         }
         this.field_0x60 = CreateFontA(0x1c, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96); // 0x41a186..0x41a1b1
         if (this.field_0x60 === 0) {                         // 0x41a1b4..0x41a1b6: test eax, eax; je 0x41a3d9
-            sub_437280(0x478b0e, 0x3dd);                    // 0x41a3d9..0x41a3e8
-            return sub_4192e0(esi);                         // 0x41a3eb..0x41a3f9 (eax kept)
+            appendErrorLog(0x478b0e, 0x3dd);                    // 0x41a3d9..0x41a3e8
+            return shutdownAppWindow(esi);                         // 0x41a3eb..0x41a3f9 (eax kept)
         }
         // 0x41a1bc..0x41a1c1: push 0; push ebx (&this->field_0x0 = lplpDD); push 0; call 0x472b60 (thunk → DirectDrawCreate)
         if (DirectDrawCreate(0, ref(this, 'field_0x0'), 0) !== 0) { // 0x41a1c6..0x41a1c8: test eax, eax; jne 0x41a3fc
-            sub_437280(0x478b23, 0x3e7);                    // 0x41a3fc..0x41a40b: "Direct draw initialization failed!"
-            return sub_4192e0(esi);                         // 0x41a40e..0x41a41c (eax kept)
+            appendErrorLog(0x478b23, 0x3e7);                    // 0x41a3fc..0x41a40b: "Direct draw initialization failed!"
+            return shutdownAppWindow(esi);                         // 0x41a40e..0x41a41c (eax kept)
         }
         // 0x41a1ce..0x41a1d6: push 0x11; push esi; mov ecx, [ebx]; push ecx; mov ecx, [ecx]; call [ecx+0x50]
         // IDirectDraw::SetCooperativeLevel(hwnd, DDSCL_EXCLUSIVE|DDSCL_FULLSCREEN = 0x11)
         const dd = this.field_0x0;
         if (dd.setCooperativeLevel(esi, 0x11) !== 0) {         // 0x41a1d9..0x41a1db: test eax, eax; jne 0x41a41f
-            sub_437280(0x478b46, 0x440);                    // 0x41a41f..0x41a42e: "Direct draw cooperation level setting failed!"
-            return sub_4192e0(esi);                         // 0x41a431..0x41a43f (eax kept)
+            appendErrorLog(0x478b46, 0x440);                    // 0x41a41f..0x41a42e: "Direct draw cooperation level setting failed!"
+            return shutdownAppWindow(esi);                         // 0x41a431..0x41a43f (eax kept)
         }
         // 0x41a1e1..0x41a1f2: push 0x10; push 0x258; push 0x320; mov ecx, [ebx]; push ecx; mov ecx, [ecx]; call [ecx+0x54]
         // IDirectDraw::SetDisplayMode(800, 600, 16)
         const dd_2 = this.field_0x0;
         if (dd_2.setDisplayMode(0x320, 0x258, 0x10) !== 0) { // 0x41a1f5..0x41a1f7: test eax, eax; jne 0x41a442
-            sub_437280(0x478b74, 0x44d);                    // 0x41a442..0x41a451: "Can't set display mode to 800*600*8!"
-            return sub_4192e0(esi);                         // 0x41a454..0x41a462 (eax kept)
+            appendErrorLog(0x478b74, 0x44d);                    // 0x41a442..0x41a451: "Can't set display mode to 800*600*8!"
+            return shutdownAppWindow(esi);                         // 0x41a454..0x41a462 (eax kept)
         }
         // DDSURFACEDESC at [ebp-0x7c] (0x6c bytes, §12d).
         // UNVERIFIED: the original writes only dwSize, dwFlags, dwBackBufferCount and ddsCaps; every other field is
@@ -849,8 +849,8 @@ export class CApp {
         // mov ecx, [ecx]; call [ecx+0x18] — IDirectDraw::CreateSurface(&ddsd, &this->field_0x4, NULL)
         const dd_3 = this.field_0x0;
         if (dd_3.createSurface(var_7c, ref(this, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
-            sub_437280(0x478b99, 0x45b);                    // 0x41a465..0x41a474: "Primary surface creation failed!"
-            return sub_4192e0(esi);                         // 0x41a477..0x41a485 (eax kept)
+            appendErrorLog(0x478b99, 0x45b);                    // 0x41a465..0x41a474: "Primary surface creation failed!"
+            return shutdownAppWindow(esi);                         // 0x41a477..0x41a485 (eax kept)
         }
         // DDSCAPS at [ebp-0x10] (one DWORD dwCaps; _layouts_extra.json W32_DDSCAPS, ddraw.h, §12d).
         const var_10 = zeroInit({}, 'W32_DDSCAPS');
@@ -859,8 +859,8 @@ export class CApp {
         // mov ecx, [ecx]; call [ecx+0x30] — IDirectDrawSurface::GetAttachedSurface(&caps, &this->field_0x8)
         const surf = this.field_0x4;
         if (surf.getAttachedSurface(var_10, ref(this, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
-            sub_437280(0x478bba, 0x463);                    // 0x41a488..0x41a497: "Back surface creation failed!"
-            return sub_4192e0(esi);                         // 0x41a49a..0x41a4a8 (eax kept)
+            appendErrorLog(0x478bba, 0x463);                    // 0x41a488..0x41a497: "Back surface creation failed!"
+            return shutdownAppWindow(esi);                         // 0x41a49a..0x41a4a8 (eax kept)
         }
         this.clearScreen(1, 0, 0);                           // 0x41a253..0x41a25b: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
         // 0x41a260..0x41a275: push 0 (→ s2 of sub_419c00); push 0; push 9; mov ecx, 0x4a0cc0; call 0x467000 (ret 8);
@@ -870,11 +870,11 @@ export class CApp {
         if (launchNetwork !== 0) {                                   // 0x41a27a: cmp dword [ebp+0x10], 0; je 0x41a2b1
             // 0x41a280..0x41a285: push [ebp+0x14]; mov ecx, ebx; call 0x41cd36
             if (this.startNetworkFromCommandLine(hostAddress) === 0) {              // 0x41a28a..0x41a28c: test eax, eax; jne 0x41a30b
-                sub_437280(0x478a9c, 0x46d);                // 0x41a28e..0x41a29d: "KALI starting failed!"
-                return sub_4192e0(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
+                appendErrorLog(0x478a9c, 0x46d);                // 0x41a28e..0x41a29d: "KALI starting failed!"
+                return shutdownAppWindow(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
             }
         } else {
-            let var_c: any = sub_46a378(0x8);                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
+            let var_c: any = crtOperatorNew(0x8);                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
             if (var_c) {                                    // 0x41a2bb..0x41a2c0: test eax, eax; je 0x41a2d1
                 zeroInit(var_c, 'C4681e0');                 // decision X2: new memory is zero-filled (ctor sub_4681e0 = C4681e0)
                 var_c = var_c.initVideoPlayer(0x478ab2);        // 0x41a2c2..0x41a2ce: push 0x478ab2 "Welcome.avi"; mov ecx, eax; call 0x4681e0
@@ -882,14 +882,14 @@ export class CApp {
             this.field_0x44 = var_c;                         // 0x41a2d1..0x41a2d4: mov ecx, [ebp-0xc]; mov [ebx+0x44], ecx
             // 0x41a2d7..0x41a2e6: test ecx, ecx; je 0x41a2e8; push [ebp+8]; push esi; call 0x468215; test eax, eax; jne 0x41a30b
             if (!(var_c && var_c.openVideoWindow(esi, hInstance) !== 0)) {
-                sub_437280(0x478abe, 0x4a3);                // 0x41a2e8..0x41a2f7: "Out of memory while allocation memory to video display!"
-                return sub_4192e0(esi);                     // 0x41a2fa..0x41a308 (eax kept)
+                appendErrorLog(0x478abe, 0x4a3);                // 0x41a2e8..0x41a2f7: "Out of memory while allocation memory to video display!"
+                return shutdownAppWindow(esi);                     // 0x41a2fa..0x41a308 (eax kept)
             }
         }
         // 0x41a30b..0x41a316: push 0; push [ebx+0xe89c]; push 1; push esi; call [0x401fac] SetTimer
         if (SetTimer(esi, 1, this.field_0xe89c, 0) === 0) {  // 0x41a31c..0x41a31e: test eax, eax; je 0x41a4ab
-            sub_437280(0x478bd8, 0x4b9);                    // 0x41a4ab..0x41a4ba: "Flipping timer setting failed!"
-            return sub_4192e0(esi);                         // 0x41a4bd..0x41a4cb (eax kept)
+            appendErrorLog(0x478bd8, 0x4b9);                    // 0x41a4ab..0x41a4ba: "Flipping timer setting failed!"
+            return shutdownAppWindow(esi);                         // 0x41a4bd..0x41a4cb (eax kept)
         }
         return 1;                                           // 0x41a324: mov eax, 1; ret 0x10
     }
@@ -910,7 +910,7 @@ export class CApp {
     // Every return leaves eax from the last call (callers 0x41b770/0x41bb23/0x41bc2f ignore it).
     /** Creates the DirectSound primary buffer (22050 Hz stereo 16-bit) and loads sound slots. */
     initDirectSound(): any {
-        sub_46b37c(G.data_4a0f78, 0, 0x12);                 // 0x41a4f7..0x41a501: push 0x12; push 0; push 0x4a0f78; call memset
+        memset(G.data_4a0f78, 0, 0x12);                 // 0x41a4f7..0x41a501: push 0x12; push 0; push 0x4a0f78; call memset
         G.data_4a0f78.field_0x0 = 1;                        // 0x41a506: mov word [0x4a0f78], 1 (wFormatTag = PCM)
         G.data_4a0f78.field_0x2 = 2;                        // 0x41a50f: mov word [0x4a0f7a], 2 (nChannels)
         G.data_4a0f78.field_0x4 = 0x5622;                   // 0x41a518: mov dword [0x4a0f7c], 0x5622 (nSamplesPerSec)
@@ -925,7 +925,7 @@ export class CApp {
         // Equivalent split: 0x14 = 4 (0x4a0f8c, NULL pointer) + 0x10 (0x4a0f90 +0x0..+0xf); both parts end up zero, and
         // +0x10 (lpwfxFormat, 0x4a0fa0) lies outside the range in both forms.
         G.data_4a0f8c = 0;
-        sub_46b37c(G.data_4a0f90, 0, 0x10);
+        memset(G.data_4a0f90, 0, 0x10);
         G.data_4a0f90.field_0x0 = 0x14;                     // 0x41a555: mov dword [0x4a0f90], 0x14 (dwSize)
         G.data_4a0f90.field_0x4 = 1;                        // 0x41a55f: mov dword [0x4a0f94], 1 (DSBCAPS_PRIMARYBUFFER)
         G.data_4a0f90.field_0x8 = 0;                        // 0x41a569: mov dword [0x4a0f98], 0 (dwBufferBytes)
@@ -941,19 +941,19 @@ export class CApp {
         // call [ecx+0x18] — IDirectSound::SetCooperativeLevel(hwnd, DSSCL_PRIORITY = 2)
         const ds = this.field_0xe4;
         if (ds.setCooperativeLevel(G.data_477998, 2) !== 0) {  // 0x41a5a5..0x41a5a7: test eax, eax; jne 0x41a631
-            return sub_437280(0x478c47, 0x501);             // 0x41a631..0x41a647: "Direct sound cooperation level setting failed!" (eax kept)
+            return appendErrorLog(0x478c47, 0x501);             // 0x41a631..0x41a647: "Direct sound cooperation level setting failed!" (eax kept)
         }
         // 0x41a5ad..0x41a5c2: push 0; push 0x4a0f8c; push 0x4a0f90; mov eax, [ebp-4]; mov eax, [eax]; push eax;
         // mov eax, [eax]; call [eax+0xc] — IDirectSound::CreateSoundBuffer(&dsbd, &data_4a0f8c, NULL)
         const ds_2 = this.field_0xe4;
         if (ds_2.createSoundBuffer(G.data_4a0f90, ref(G, 'data_4a0f8c'), 0) !== 0) { // 0x41a5c5..0x41a5c7: jne 0x41a61a
-            return sub_437280(0x478c1b, 0x4fa);             // 0x41a61a..0x41a630: "Couldn't create DirectSound primary buffer." (eax kept)
+            return appendErrorLog(0x478c1b, 0x4fa);             // 0x41a61a..0x41a630: "Couldn't create DirectSound primary buffer." (eax kept)
         }
         // 0x41a5c9..0x41a5dc: push 0x4a0f78; push [0x4a0f8c]; mov eax, [0x4a0f8c]; mov eax, [eax]; call [eax+0x38]
         // IDirectSoundBuffer::SetFormat(&wfx)
         const buf = G.data_4a0f8c;
         if (buf.setFormat(G.data_4a0f78) !== 0) {   // 0x41a5df..0x41a5e1: test eax, eax; jne 0x41a603
-            return sub_437280(0x478bf7, 0x4f5);             // 0x41a603..0x41a619: "Couldn't set correct output format." (eax kept)
+            return appendErrorLog(0x478bf7, 0x4f5);             // 0x41a603..0x41a619: "Couldn't set correct output format." (eax kept)
         }
         this.loadSoundSlots(0);                                 // 0x41a5e3..0x41a5e7: push 0; mov ecx, ebx; call 0x41d255 (returns none)
         // 0x41a5ec..0x41a5fb: push 0; push [0x4a0f8c]; mov eax, [0x4a0f8c]; mov eax, [eax]; call [eax+0x3c]
@@ -980,9 +980,9 @@ export class CApp {
         switch (ebx) {
         case 1: {                                           // → 0x41a803
             // 0x41a803..0x41a815: push 0x478c9b "r"; push 0x478c90 "LCData.bin"; call 0x46af58 (fopen); add esp, 8; mov ebx, eax
-            ebx = sub_46af58(0x478c90, 0x478c9b);
+            ebx = fopen(0x478c90, 0x478c9b);
             if (ebx === 0) {                                // 0x41a817..0x41a819: test ebx, ebx; jne 0x41a8ae
-                ebx = sub_46a378(0x228);                    // 0x41a81f..0x41a82c: push 0x228; call operator new; add esp, 4; mov ebx, eax
+                ebx = crtOperatorNew(0x228);                    // 0x41a81f..0x41a82c: push 0x228; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a82e..0x41a830: test ebx, ebx; je 0x41a83b
                     zeroInit(ebx, 'CLicenceScreen');        // decision X2: new memory is zero-filled (ctor sub_45c600 = CLicenceScreen)
                     ebx = ebx.initLicenceScreen();                  // 0x41a832..0x41a839: mov ecx, ebx; call 0x45c600; mov ebx, eax
@@ -992,25 +992,25 @@ export class CApp {
                 // +0x24 (C408ea0): 0x41a84e..0x41a871
                 if (this.field_0x24) {                       // 0x41a84e..0x41a858: lea ecx, [esi+0x24]; mov edx, [ecx]; test edx, edx; je 0x41a86e
                     this.field_0x24.releaseSurfaces();             // 0x41a85a..0x41a85c: mov ecx, edx; call 0x408ef5
-                    sub_46af0c(this.field_0x24);             // 0x41a861..0x41a86b: push dword [ecx]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x24);             // 0x41a861..0x41a86b: push dword [ecx]; call operator delete; add esp, 4
                 }
                 this.field_0x24 = 0;                         // 0x41a86e..0x41a871: mov dword [ecx], 0
                 const ecx = this.field_0xe8b4;               // 0x41a877: mov ecx, [esi+0xe8b4]
                 if (!ecx) {                                 // 0x41a87d..0x41a87f: test ecx, ecx; je 0x41ab11
                     // 0x41ab11..0x41ab28: push 0x576; push 0x478cc2; call 0x437280; add esp, 8; ret 0xc
-                    return sub_437280(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!" (eax kept)
+                    return appendErrorLog(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!" (eax kept)
                 }
                 eax = ecx.setupLicenceScreen(this.field_0x0);       // 0x41a885..0x41a887: push dword [esi]; call 0x45c920
                 if (eax !== 0) {                            // 0x41a88c..0x41a88e: test eax, eax; jne 0x41ab09
                     return eax;                             // 0x41ab09: ret 0xc
                 }
                 // 0x41a894..0x41a8ab: push 0x57b; push 0x478c9d; call 0x437280; add esp, 8; ret 0xc
-                return sub_437280(0x478c9d, 0x57b);         // "Licence input initialization failed!" (eax kept)
+                return appendErrorLog(0x478c9d, 0x57b);         // "Licence input initialization failed!" (eax kept)
             }
-            sub_46ae64(ebx);                                // 0x41a8ae..0x41a8b4: push ebx; call 0x46ae64 (fclose); add esp, 4
+            fclose(ebx);                                // 0x41a8ae..0x41a8b4: push ebx; call 0x46ae64 (fclose); add esp, 4
             let skipToPost: any = false;                         // paths that jump to 0x41aaaa
             if (this.field_0x64 === 0) {                     // 0x41a8b7..0x41a8bb: cmp dword [esi+0x64], 0; jne 0x41a8f8
-                ebx = sub_46a378(0x194);                    // 0x41a8bd..0x41a8ca: push 0x194; call operator new; add esp, 4; mov ebx, eax
+                ebx = crtOperatorNew(0x194);                    // 0x41a8bd..0x41a8ca: push 0x194; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a8cc..0x41a8ce: test ebx, ebx; je 0x41a8de
                     zeroInit(ebx, 'CCListCommunication');   // decision X2: new memory is zero-filled (ctor sub_440001 = CCListCommunication)
                     ebx = ebx.initListCommunication(0x31de);          // 0x41a8d0..0x41a8dc: push 0x31de; mov ecx, ebx; call 0x440001; mov ebx, eax
@@ -1026,7 +1026,7 @@ export class CApp {
                 }
             }
             if (!skipToPost) {
-                ebx = sub_46a378(0x2dc);                    // 0x41a8f8..0x41a905: push 0x2dc; call operator new; add esp, 4; mov ebx, eax
+                ebx = crtOperatorNew(0x2dc);                    // 0x41a8f8..0x41a905: push 0x2dc; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a907..0x41a909: test ebx, ebx; je 0x41a914
                     zeroInit(ebx, 'CStartNetScreen');       // decision X2: new memory is zero-filled (ctor sub_433db0 = CStartNetScreen)
                     ebx = ebx.initStartNetScreen();                  // 0x41a90b..0x41a912: mov ecx, ebx; call 0x433db0; mov ebx, eax
@@ -1036,12 +1036,12 @@ export class CApp {
                 // +0x24 (C408ea0): 0x41a924..0x41a947
                 if (this.field_0x24) {                       // 0x41a924..0x41a92e: lea ecx, [esi+0x24]; mov edx, [ecx]; test; je 0x41a944
                     this.field_0x24.releaseSurfaces();             // 0x41a930..0x41a932: mov ecx, edx; call 0x408ef5
-                    sub_46af0c(this.field_0x24);             // 0x41a937..0x41a941: push dword [ecx]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x24);             // 0x41a937..0x41a941: push dword [ecx]; call operator delete; add esp, 4
                 }
                 this.field_0x24 = 0;                         // 0x41a944..0x41a947: mov dword [ecx], 0
                 const ecx = this.field_0x38;                 // 0x41a94d: mov ecx, [esi+0x38]
                 if (ecx) {                                  // 0x41a950..0x41a952: test ecx, ecx; je 0x41aaaa
-                    eax = sub_434340(ecx, this.field_0x0);   // 0x41a958..0x41a95a: push dword [esi]; call 0x434340
+                    eax = prepareStartNetScreen(ecx, this.field_0x0);   // 0x41a958..0x41a95a: push dword [esi]; call 0x434340
                     if (eax !== 0) {                        // 0x41a95f..0x41a961: test eax, eax; jne 0x41ab09
                         return eax;                         // 0x41ab09: ret 0xc
                     }
@@ -1054,12 +1054,12 @@ export class CApp {
             // +0x24 (C408ea0): 0x41a96c..0x41a991
             if (this.field_0x24) {                           // 0x41a96c..0x41a976: lea ecx, [esi+0x24]; mov edx, [ecx]; test; je 0x41a98c
                 this.field_0x24.releaseSurfaces();                 // 0x41a978..0x41a97a: mov ecx, edx; call 0x408ef5
-                sub_46af0c(this.field_0x24);                 // 0x41a97f..0x41a989: push dword [ecx]; call operator delete; add esp, 4
+                crtOperatorDelete(this.field_0x24);                 // 0x41a97f..0x41a989: push dword [ecx]; call operator delete; add esp, 4
             }
             const ecx = 0;                                  // 0x41a98c: xor ecx, ecx
             this.field_0x24 = ecx;                           // 0x41a98e..0x41a991: mov edx, [ebp-0x20]; mov [edx], ecx
             this.clearScreen(1, ecx, ecx);                   // 0x41a993..0x41a999: push ecx; push ecx; push 1; mov ecx, esi; call 0x419c00
-            ebx = sub_46a378(0xc8);                         // 0x41a99e..0x41a9ab: push 0xc8; call operator new; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0xc8);                         // 0x41a99e..0x41a9ab: push 0xc8; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41a9ad..0x41a9af: test ebx, ebx; je 0x41a9ba
                 zeroInit(ebx, 'C4644a1');                   // decision X2: new memory is zero-filled (ctor sub_4644a1 = C4644a1)
                 ebx = ebx.initScenarioScreen();                      // 0x41a9b1..0x41a9b8: mov ecx, ebx; call 0x4644a1; mov ebx, eax
@@ -1079,10 +1079,10 @@ export class CApp {
             // +0x24 (C408ea0): 0x41a9e8..0x41aa0b
             if (this.field_0x24) {                           // 0x41a9e8..0x41a9f2: lea ecx, [esi+0x24]; mov edx, [ecx]; test; je 0x41aa08
                 this.field_0x24.releaseSurfaces();                 // 0x41a9f4..0x41a9f6: mov ecx, edx; call 0x408ef5
-                sub_46af0c(this.field_0x24);                 // 0x41a9fb..0x41aa05: push dword [ecx]; call operator delete; add esp, 4
+                crtOperatorDelete(this.field_0x24);                 // 0x41a9fb..0x41aa05: push dword [ecx]; call operator delete; add esp, 4
             }
             this.field_0x24 = 0;                             // 0x41aa08..0x41aa0b: mov dword [ecx], 0
-            ebx = sub_46a378(0x288);                        // 0x41aa11..0x41aa1e: push 0x288; call operator new; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0x288);                        // 0x41aa11..0x41aa1e: push 0x288; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41aa20..0x41aa22: test ebx, ebx; je 0x41aa2d
                 zeroInit(ebx, 'CPreferencesScreen');        // decision X2: new memory is zero-filled (ctor sub_432ee0 = CPreferencesScreen)
                 ebx = ebx.initPreferencesScreen();                      // 0x41aa24..0x41aa2b: mov ecx, ebx; call 0x432ee0; mov ebx, eax
@@ -1102,10 +1102,10 @@ export class CApp {
             // +0x24 (C408ea0): 0x41aa54..0x41aa77
             if (this.field_0x24) {                           // 0x41aa54..0x41aa5e: lea ecx, [esi+0x24]; mov edx, [ecx]; test; je 0x41aa74
                 this.field_0x24.releaseSurfaces();                 // 0x41aa60..0x41aa62: mov ecx, edx; call 0x408ef5
-                sub_46af0c(this.field_0x24);                 // 0x41aa67..0x41aa71: push dword [ecx]; call operator delete; add esp, 4
+                crtOperatorDelete(this.field_0x24);                 // 0x41aa67..0x41aa71: push dword [ecx]; call operator delete; add esp, 4
             }
             this.field_0x24 = 0;                             // 0x41aa74..0x41aa77: mov dword [ecx], 0
-            ebx = sub_46a378(0x18);                         // 0x41aa7d..0x41aa87: push 0x18; call operator new; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0x18);                         // 0x41aa7d..0x41aa87: push 0x18; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41aa89..0x41aa8b: test ebx, ebx; je 0x41aa96
                 zeroInit(ebx, 'C407300');                   // decision X2: new memory is zero-filled (ctor sub_407300 = C407300)
                 ebx = ebx.initCreditsScreen();                      // 0x41aa8d..0x41aa94: mov ecx, ebx; call 0x407300; mov ebx, eax
@@ -1126,7 +1126,7 @@ export class CApp {
                 this.field_0x64.stop();                 // 0x41aac7: call 0x441e32
                 if (this.field_0x64) {                       // 0x41aacc..0x41aad3: mov eax, [ebp-0x44]; mov ecx, [eax]; test; je 0x41aae7
                     this.field_0x64.destroyListCommunication();             // 0x41aad5: call 0x4400f6
-                    sub_46af0c(this.field_0x64);             // 0x41aada..0x41aae4: push dword [eax]; call operator delete; add esp, 4
+                    crtOperatorDelete(this.field_0x64);             // 0x41aada..0x41aae4: push dword [eax]; call operator delete; add esp, 4
                 }
                 this.field_0x64 = 0;                         // 0x41aae7..0x41aaea: mov dword [eax], 0
             }
@@ -1193,7 +1193,7 @@ export class CApp {
         }
         this.clearScreen(1, esi, esi);                       // 0x41abd4..0x41abda: push esi; push esi; push 1; mov ecx, ebx; call 0x419c00
         if (this.field_0xe0 !== esi) {                       // 0x41abdf..0x41abe5: cmp [ebx+0xe0], esi; je 0x41ac7d
-            esi = sub_46a378(0x10c);                        // 0x41abeb..0x41abf8: push 0x10c; call operator new; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x10c);                        // 0x41abeb..0x41abf8: push 0x10c; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41abfa..0x41abfc: test esi, esi; je 0x41ac07
                 zeroInit(esi, 'CPacket');                   // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
                 esi = esi.initPacket();                      // 0x41abfe..0x41ac05: mov ecx, esi; call 0x442b70; mov esi, eax
@@ -1223,11 +1223,11 @@ export class CApp {
         // +0x3c (C43c7f0): 0x41ac7d..0x41aca0
         if (this.field_0x3c) {                               // 0x41ac7d..0x41ac87: lea ecx, [ebx+0x3c]; mov edx, [ecx]; test; je 0x41ac9d
             this.field_0x3c.destroyGameEndScreen();                     // 0x41ac89..0x41ac8b: mov ecx, edx; call 0x43c891
-            sub_46af0c(this.field_0x3c);                     // 0x41ac90..0x41ac9a: push dword [ecx]; call operator delete; add esp, 4
+            crtOperatorDelete(this.field_0x3c);                     // 0x41ac90..0x41ac9a: push dword [ecx]; call operator delete; add esp, 4
         }
         this.field_0x3c = 0;                                 // 0x41ac9d..0x41aca0: mov dword [ecx], 0
         if (esi === 0) {                                    // 0x41aca6..0x41aca8: test esi, esi; je 0x41ad3c
-            esi = sub_46a378(0xc8);                         // 0x41ad3c..0x41ad49: push 0xc8; call operator new; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0xc8);                         // 0x41ad3c..0x41ad49: push 0xc8; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41ad4b..0x41ad4d: test esi, esi; je 0x41ad58
                 zeroInit(esi, 'C4644a1');                   // decision X2: new memory is zero-filled (ctor sub_4644a1 = C4644a1)
                 esi = esi.initScenarioScreen();                      // 0x41ad4f..0x41ad56: mov ecx, esi; call 0x4644a1; mov esi, eax
@@ -1246,7 +1246,7 @@ export class CApp {
         }
         let skipToPost: any = false;                             // paths that jump to 0x41ad25
         if (this.field_0x64 === 0) {                         // 0x41acae..0x41acb2: cmp dword [ebx+0x64], 0; jne 0x41ace7
-            esi = sub_46a378(0x194);                        // 0x41acb4..0x41acc1: push 0x194; call operator new; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x194);                        // 0x41acb4..0x41acc1: push 0x194; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41acc3..0x41acc5: test esi, esi; je 0x41acd5
                 zeroInit(esi, 'CCListCommunication');       // decision X2: new memory is zero-filled (ctor sub_440001 = CCListCommunication)
                 esi = esi.initListCommunication(0x31de);              // 0x41acc7..0x41acd3: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
@@ -1262,7 +1262,7 @@ export class CApp {
             }
         }
         if (!skipToPost) {
-            esi = sub_46a378(0x2dc);                        // 0x41ace7..0x41acf4: push 0x2dc; call operator new; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x2dc);                        // 0x41ace7..0x41acf4: push 0x2dc; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41acf6..0x41acf8: test esi, esi; je 0x41ad03
                 zeroInit(esi, 'CStartNetScreen');           // decision X2: new memory is zero-filled (ctor sub_433db0 = CStartNetScreen)
                 esi = esi.initStartNetScreen();                      // 0x41acfa..0x41ad01: mov ecx, esi; call 0x433db0; mov esi, eax
@@ -1271,7 +1271,7 @@ export class CApp {
             this.clearScreen(1, 0, 0);                       // 0x41ad06..0x41ad0e: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
             const ecx = this.field_0x38;                     // 0x41ad13: mov ecx, [ebx+0x38]
             if (ecx) {                                      // 0x41ad16..0x41ad18: test ecx, ecx; je 0x41ad25
-                eax = sub_434340(ecx, this.field_0x0);       // 0x41ad1a..0x41ad1c: push dword [ebx]; call 0x434340
+                eax = prepareStartNetScreen(ecx, this.field_0x0);       // 0x41ad1a..0x41ad1c: push dword [ebx]; call 0x434340
                 if (eax !== 0) {                            // 0x41ad21..0x41ad23: test eax, eax; jne 0x41ad34
                     return eax;                             // 0x41ad34: ret 0xc
                 }
@@ -1350,7 +1350,7 @@ export class CApp {
         // 0x41bbfd..0x41bc7e (WM_KEYDOWN while +0x44 is set) and 0x41bb54..0x41bb6e (msg 0x4c8): new C408ea0 at +0x24
         // then 0x41bb74; on failure 0x41bc71 (PostMessageA WM_CLOSE) first.
         const newMenu408ea0 = () => {
-            let p: any = sub_46a378(0x40);                       // push 0x40; call 0x46a378 (operator new)
+            let p: any = crtOperatorNew(0x40);                       // push 0x40; call 0x46a378 (operator new)
             // test eax, eax; mov [ebp-0x120 / -0x114], eax; je
             if (p) {
                 zeroInit(p, 'C408ea0');                     // decision X2: new memory is zero-filled
@@ -1368,7 +1368,7 @@ export class CApp {
         };
         // 0x41be0a..0x41be53 (and 0x41c20c..0x41c244): new CStartNetScreen at +0x38; failure → 0x41be41
         const newScreen433db0 = () => {
-            let p: any = sub_46a378(0x2dc);                      // 0x41be0a..0x41be17: push 0x2dc; call 0x46a378; mov ebx, eax
+            let p: any = crtOperatorNew(0x2dc);                      // 0x41be0a..0x41be17: push 0x2dc; call 0x46a378; mov ebx, eax
             if (p) {                                        // 0x41be19..0x41be1b: test ebx, ebx; je 0x41be26
                 zeroInit(p, 'CStartNetScreen');             // decision X2: new memory is zero-filled
                 p = p.initStartNetScreen();                          // 0x41be1d..0x41be24: mov ecx, ebx; call 0x433db0; mov ebx, eax
@@ -1376,7 +1376,7 @@ export class CApp {
             ebx = p;
             this.field_0x38 = p;                             // 0x41be26: mov [esi+0x38], ebx
             // 0x41be2c..0x41be3b: test ebx; je 0x41be41; push [esi]; mov ecx, ebx; call 0x434340; test eax; jne 0x41bba9
-            if (p && sub_434340(p, this.field_0x0) !== 0) {
+            if (p && prepareStartNetScreen(p, this.field_0x0) !== 0) {
                 return;
             }
             loc_41be41();                                   // 0x41be41..0x41be53
@@ -1422,10 +1422,10 @@ export class CApp {
             if (msg === 0x113) {                             // WM_TIMER → 0x41aeae
                 // 0x41aeae..0x41aeb9: lea ecx, [esi+0xd878]; cmp [ecx], ebx; mov [ebp-4], ecx; je 0x41af28
                 if (this.field_0xd878 !== ebx) {
-                    ebx = sub_408b87();                     // 0x41aebb..0x41aec0: call 0x408b87; mov ebx, eax
+                    ebx = readTickCount();                     // 0x41aebb..0x41aec0: call 0x408b87; mov ebx, eax
                     // 0x41aec2..0x41aecd: push [esi+0xe894]; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43abd0
                     this.field_0xd878.runSchedulerTick(this.field_0xe894);
-                    var_128 = (sub_408b87() - ebx) | 0;     // 0x41aed2..0x41aed9: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
+                    var_128 = (readTickCount() - ebx) | 0;     // 0x41aed2..0x41aed9: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
                     const ecx_e8a8 = this.field_0xe8a8;      // 0x41aedf..0x41aee5: mov ecx, [esi+0xe8a8]; push ecx
                     // 0x41aee6..0x41aef3: mov ecx, [[ebp-4]]; call 0x414ba0; movsx eax, al; pop ecx
                     eax = i8(this.field_0xd878.getSyncPhase());
@@ -1479,13 +1479,13 @@ export class CApp {
                         const str = G.data_4a0cc0.getString(9, 1);
                         // 0x41aff5..0x41b002: push eax; lea ecx, [esi+0xd88c]; push ecx; call 0x469210 (strcpy); add esp, 8
                         // UNVERIFIED: original can overflow field_0xd88c here (unbounded strcpy, decision X8)
-                        sub_469210(this.field_0xd88c, str);
+                        strcpy(this.field_0xd88c, str);
                         if (this.field_0xe0 !== 0) {         // 0x41b005..0x41b00c: cmp dword [esi+0xe0], 0; je 0x41b019
                             this.teardownGameSession(1);             // 0x41b00e..0x41b012: push 1; mov ecx, esi; call 0x419d00
                         } else {
                             this.teardownGameSession(0);             // 0x41b019..0x41b01d: push 0; mov ecx, esi; call 0x419d00
                         }
-                        let var_124: any = sub_46a378(0x80);     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
+                        let var_124: any = crtOperatorNew(0x80);     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
                         if (var_124) {                      // 0x41b02f..0x41b037: test eax, eax; je 0x41b047
                             zeroInit(var_124, 'C43c7f0');   // decision X2: new memory is zero-filled
                             var_124 = var_124.initGameEndScreen(ebx);  // 0x41b039..0x41b041: push ebx; mov ecx, eax; call 0x43c7f0
@@ -1500,10 +1500,10 @@ export class CApp {
                         break dflt;                         // 0x41b072: jmp 0x41bba9
                     }
                     // 0x41b0c0
-                    ebx = sub_408b87();                     // 0x41b0c0..0x41b0c5: call 0x408b87; mov ebx, eax
+                    ebx = readTickCount();                     // 0x41b0c0..0x41b0c5: call 0x408b87; mov ebx, eax
                     // 0x41b0c7..0x41b0d0: push [ebp-0x130]; mov ecx, [esi+0x4c]; call 0x410110
                     this.field_0x4c.runFrame(var_130);
-                    var_128 = (sub_408b87() - ebx) | 0;     // 0x41b0d5..0x41b0dc: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
+                    var_128 = (readTickCount() - ebx) | 0;     // 0x41b0d5..0x41b0dc: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
                     if (var_128 > 0) {                      // 0x41b0e2..0x41b0e4: test eax, eax; jle 0x41b174 (signed)
                         this.field_0xe8a4 = (this.field_0xe8a4 + var_128) | 0;  // 0x41b0ea: add [esi+0xe8a4], eax
                         this.field_0xe8b0 = (this.field_0xe8b0 + 1) | 0;        // 0x41b0f0: inc dword [esi+0xe8b0]
@@ -1543,7 +1543,7 @@ export class CApp {
                 c = this.field_0x44;                         // 0x41b14f: mov ecx, [esi+0x44]
                 if (c) {                                    // 0x41b152..0x41b154
                     // 0x41b156: call 0x468210 — ecx = +0x44 is loaded but sub_468210 takes no params (_abi.json [])
-                    sub_468210();
+                    emptyProcedure();
                 }
                 if (this.field_0x38 !== 0) {                 // 0x41b15b..0x41b15f: cmp dword [esi+0x38], 0; je 0x41b168
                     this.pollStartNetScreen();                        // 0x41b161..0x41b163: mov ecx, esi; call 0x41e893
@@ -1557,7 +1557,7 @@ export class CApp {
             }
             if (msg === 0x102 || msg === 0x103) {             // WM_CHAR / WM_DEADCHAR → 0x41b196
                 if (this.field_0x1080c !== ebx) {            // 0x41b196..0x41b19c: cmp [esi+0x1080c], ebx; je 0x41b1a9
-                    edi = sub_468370(edi);                  // 0x41b19e..0x41b1a6: push edi; call 0x468370; mov edi, eax; add esp, 4
+                    edi = translateCharCode(edi);                  // 0x41b19e..0x41b1a6: push edi; call 0x468370; mov edi, eax; add esp, 4
                 }
                 const c = this.field_0xd874;                 // 0x41b1a9: mov ecx, [esi+0xd874]
                 // 0x41b1af..0x41b1c3: test ecx, ecx; je 0x41b1c9; call 0x41ef90; test eax, eax; jne 0x41b1c9;
@@ -1592,7 +1592,7 @@ export class CApp {
                     const edx = this.field_0x44;
                     if (edx) {
                         edx.destroyVideoWindow();                    // 0x41bc09..0x41bc0b: mov ecx, edx; call 0x4681f8
-                        sub_46af0c(this.field_0x44);         // 0x41bc10..0x41bc15: push [ecx]; call 0x46af0c (operator delete)
+                        crtOperatorDelete(this.field_0x44);         // 0x41bc10..0x41bc15: push [ecx]; call 0x46af0c (operator delete)
                     }
                     this.field_0x44 = ebx;                   // 0x41bc1d..0x41bc20: mov ecx, [ebp-0x14]; mov [ecx], ebx
                     this.clearScreen(1, ebx, ebx);           // 0x41bc22..0x41bc28: push ebx; push ebx; push 1; mov ecx, esi; call 0x419c00
@@ -1778,7 +1778,7 @@ export class CApp {
                         }
                         break dflt;                         // 0x41b4a9: jmp 0x41bba9
                     }
-                    ebx = sub_46a378(0x28);                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
+                    ebx = crtOperatorNew(0x28);                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
                     if (ebx) {                              // e.g. 0x41b472..0x41b474: test ebx, ebx; je 0x41b487
                         zeroInit(ebx, 'CCommand_Id36');     // decision X2: new memory is zero-filled
                         // e.g. 0x41b476..0x41b485: push k; push [esi+0xd878]; mov ecx, ebx; call 0x447930; mov ebx, eax
@@ -1819,7 +1819,7 @@ export class CApp {
                     const edx = this.field_0xd884;           // 0x41bd3c..0x41bd42: mov ecx, [ebp-0xa4]; mov edx, [ecx]
                     if (edx) {                              // 0x41bd44..0x41bd46: test edx, edx; je 0x41bd5f
                         edx.releaseSurface();                    // 0x41bd48..0x41bd4a: mov ecx, edx; call 0x447bf4
-                        sub_46af0c(this.field_0xd884);       // 0x41bd4f..0x41bd57: push [ecx]; call 0x46af0c (operator delete)
+                        crtOperatorDelete(this.field_0xd884);       // 0x41bd4f..0x41bd57: push [ecx]; call 0x46af0c (operator delete)
                     }
                     this.field_0xd884 = ebx;                 // 0x41bd5f..0x41bd65: mov ecx, [ebp-0xa4]; mov [ecx], ebx
                     ebx = (this.field_0xd888 - 1) | 0;       // 0x41bd67..0x41bd6d: mov ebx, [esi+0xd888]; sub ebx, 1
@@ -1835,10 +1835,10 @@ export class CApp {
                             const e38 = this.field_0x38;
                             if (e38) {
                                 e38.destroyStartNetScreen();            // 0x41bd99..0x41bd9b: mov ecx, edx; call 0x434260
-                                sub_46af0c(this.field_0x38); // 0x41bda0..0x41bda5: push [ecx]; call 0x46af0c (operator delete)
+                                crtOperatorDelete(this.field_0x38); // 0x41bda0..0x41bda5: push [ecx]; call 0x46af0c (operator delete)
                             }
                             this.field_0x38 = 0;             // 0x41bdad..0x41bdb0: mov ecx, [ebp-0x6c]; mov dword [ecx], 0
-                            ebx = sub_46a378(0x40);         // 0x41bdb6..0x41bdc0: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = crtOperatorNew(0x40);         // 0x41bdb6..0x41bdc0: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41bdc2..0x41bdc4: test ebx, ebx; je 0x41bdcf
                                 zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41bdc6..0x41bdcd: mov ecx, ebx; call 0x408ea0; mov ebx, eax
@@ -1859,7 +1859,7 @@ export class CApp {
                                 break dflt;
                             }
                             // 0x41be01..0x41be05: push 1; push 1; call 0x408be2 (cdecl; add esp, 8 at 0x41be29)
-                            sub_408be2(1, 1);
+                            setCdMusicMode(1, 1);
                             newScreen433db0();
                             break dflt;
                         case 2:                             // 0x41c1e7
@@ -1880,7 +1880,7 @@ export class CApp {
                                 break dflt;
                             }
                             if (this.field_0xe0 !== 0) {     // 0x41be65..0x41be6c: cmp dword [esi+0xe0], 0; je 0x41bed9
-                                ebx = sub_46a378(0x10c);    // 0x41be6e..0x41be7b: push 0x10c; call 0x46a378; mov ebx, eax
+                                ebx = crtOperatorNew(0x10c);    // 0x41be6e..0x41be7b: push 0x10c; call 0x46a378; mov ebx, eax
                                 if (ebx) {                  // 0x41be7d..0x41be7f: test ebx, ebx; je 0x41be8a
                                     zeroInit(ebx, 'CPacket');   // decision X2: new memory is zero-filled
                                     ebx = ebx.initPacket();  // 0x41be81..0x41be88: mov ecx, ebx; call 0x442b70; mov ebx, eax
@@ -1905,7 +1905,7 @@ export class CApp {
                             }
                             // 0x41bed9
                             this.teardownGameSession(0);             // 0x41bed9..0x41bedd: push 0; mov ecx, esi; call 0x419d00
-                            ebx = sub_46a378(0x40);         // 0x41bee2..0x41beec: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = crtOperatorNew(0x40);         // 0x41bee2..0x41beec: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41beee..0x41bef0: test ebx, ebx; je 0x41befb
                                 zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41bef2..0x41bef9: mov ecx, ebx; call 0x408ea0; mov ebx, eax
@@ -1922,7 +1922,7 @@ export class CApp {
                         case 5: {                           // 0x41bf1c
                             ebx = this.field_0xd878.getStartingMoney();  // 0x41bf1c..0x41bf27: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
                             this.teardownGameSession(1);             // 0x41bf29..0x41bf2d: push 1; mov ecx, esi; call 0x419d00
-                            let var_11c: any = sub_46a378(0x80); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
+                            let var_11c: any = crtOperatorNew(0x80); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
                             if (var_11c) {                  // 0x41bf3f..0x41bf47: test eax, eax; je 0x41bf57
                                 zeroInit(var_11c, 'C43c7f0');   // decision X2: new memory is zero-filled
                                 var_11c = var_11c.initGameEndScreen(ebx);  // 0x41bf49..0x41bf51: push ebx; mov ecx, eax; call 0x43c7f0
@@ -1947,7 +1947,7 @@ export class CApp {
                             if (edx) {
                                 if (edx) {                  // 0x41bf9c..0x41bf9e: test edx, edx; je 0x41bfb7 (redundant re-test)
                                     edx.destroyStartNetScreen();        // 0x41bfa0..0x41bfa2: mov ecx, edx; call 0x434260
-                                    sub_46af0c(this.field_0x38);  // 0x41bfa7..0x41bfaf: push [ecx]; call 0x46af0c (operator delete)
+                                    crtOperatorDelete(this.field_0x38);  // 0x41bfa7..0x41bfaf: push [ecx]; call 0x46af0c (operator delete)
                                 }
                                 this.field_0x38 = 0;         // 0x41bfb7..0x41bfbf: xor ecx, ecx; mov edx, [ebp-0x94]; mov [edx], ecx
                                 // 0x41bfc1..0x41bfd4: lea edx, [esi+0x64]; mov eax, [edx]; test eax, eax; mov [ebp-0x8c], eax;
@@ -1958,13 +1958,13 @@ export class CApp {
                                     edx = this.field_0x64;   // 0x41bfdd..0x41bfe3: mov ecx, [ebp-0x88]; mov edx, [ecx]
                                     if (edx) {              // 0x41bfe5..0x41bfe7: test edx, edx; je 0x41c000
                                         edx.destroyListCommunication();    // 0x41bfe9..0x41bfeb: mov ecx, edx; call 0x4400f6
-                                        sub_46af0c(this.field_0x64);  // 0x41bff0..0x41bff8: push [ecx]; call 0x46af0c (operator delete)
+                                        crtOperatorDelete(this.field_0x64);  // 0x41bff0..0x41bff8: push [ecx]; call 0x46af0c (operator delete)
                                     }
                                     this.field_0x64 = 0;     // 0x41c000..0x41c006: mov ecx, [ebp-0x88]; mov dword [ecx], 0
                                 }
                             }
                             // 0x41c00c
-                            ebx = sub_46a378(0x40);         // 0x41c00c..0x41c016: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = crtOperatorNew(0x40);         // 0x41c00c..0x41c016: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c018..0x41c01a: test ebx, ebx; je 0x41c025
                                 zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41c01c..0x41c023: mov ecx, ebx; call 0x408ea0; mov ebx, eax
@@ -1994,7 +1994,7 @@ export class CApp {
                             const str = G.data_4a0cc0.getString(9, 0x43);
                             // 0x41c078..0x41c07d: push eax; push 1; mov ecx, esi; call 0x419c00 (pushes 0x41c068, 0x41c078, 0x41c079)
                             this.clearScreen(1, str, 0);
-                            ebx = sub_46a378(0x50c);        // 0x41c082..0x41c08f: push 0x50c; call 0x46a378; mov ebx, eax
+                            ebx = crtOperatorNew(0x50c);        // 0x41c082..0x41c08f: push 0x50c; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c091..0x41c093: test ebx, ebx; je 0x41c0a4
                                 zeroInit(ebx, 'CWorld');    // decision X2: new memory is zero-filled
                                 // 0x41c095..0x41c0a2: push 0; push 0; push 1; mov ecx, ebx; call 0x43a5a7; mov ebx, eax
@@ -2003,7 +2003,7 @@ export class CApp {
                             this.field_0xd878 = ebx;         // 0x41c0a4: mov [esi+0xd878], ebx
                             if (!ebx) {                     // 0x41c0aa..0x41c0ac: test ebx, ebx; je 0x41b077
                                 // 0x41b077..0x41b07e: push 1; push 0x478d24 ("Game world creation failed!"); call 0x437280
-                                sub_437280(0x478d24, 1);
+                                appendErrorLog(0x478d24, 1);
                                 // 0x41b083..0x41b08c: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8] PostMessageA;
                                 // 0x41b092: add esp, 8 (pops sub_437280's 2 args)
                                 PostMessageA(hwnd, 0x10, 0, 0);
@@ -2026,7 +2026,7 @@ export class CApp {
                             }
                             if (var_12c === 0) {            // 0x41c112..0x41c119: cmp dword [ebp-0x12c], 0; je 0x41b09a
                                 // 0x41b09a..0x41b0a4: push 0x8b0; push 0x478d40 ("Episode initialization failed!"); call 0x437280
-                                sub_437280(0x478d40, 0x8b0);
+                                appendErrorLog(0x478d40, 0x8b0);
                                 // 0x41b0a9..0x41b0b2: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8] PostMessageA;
                                 // 0x41b0b8: add esp, 8
                                 PostMessageA(hwnd, 0x10, 0, 0);
@@ -2044,7 +2044,7 @@ export class CApp {
                             this.teardownGameSession(1);             // 0x41c13c..0x41c140: push 1; mov ecx, esi; call 0x419d00
                             this.releaseDirectSound();                // 0x41c145..0x41c147: mov ecx, esi; call 0x41a4d0
                             Sleep(0x3e8);                   // 0x41c14c..0x41c151: push 0x3e8; call [0x401f14] Sleep
-                            ebx = sub_46a378(0x8);          // 0x41c157..0x41c161: push 8; call 0x46a378; mov ebx, eax
+                            ebx = crtOperatorNew(0x8);          // 0x41c157..0x41c161: push 8; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c163..0x41c165: test ebx, ebx; je 0x41c175
                                 zeroInit(ebx, 'C4681e0');   // decision X2: new memory is zero-filled
                                 // 0x41c167..0x41c173: push 0x478d5f ("Final.avi"); mov ecx, ebx; call 0x4681e0; mov ebx, eax
@@ -2059,7 +2059,7 @@ export class CApp {
                             }
                             // 0x41c197..0x41c1a6: push 0x8c0; push 0x478d69 ("Out of memory while allocation memory to
                             // video display!"); call 0x437280; add esp, 8
-                            sub_437280(0x478d69, 0x8c0);
+                            appendErrorLog(0x478d69, 0x8c0);
                             break dflt;                     // 0x41c1a9: jmp 0x41bba9
                         }
                     }
@@ -2078,13 +2078,13 @@ export class CApp {
                 if (edx44) {
                     if (edx44) {                            // 0x41b74b..0x41b74d: test edx, edx; je 0x41b766 (redundant re-test)
                         edx44.destroyVideoWindow();                  // 0x41b74f..0x41b751: mov ecx, edx; call 0x4681f8
-                        sub_46af0c(this.field_0x44);         // 0x41b756..0x41b75e: push [ecx]; call 0x46af0c (operator delete)
+                        crtOperatorDelete(this.field_0x44);         // 0x41b756..0x41b75e: push [ecx]; call 0x46af0c (operator delete)
                     }
                     this.field_0x44 = ebx;                   // 0x41b766..0x41b76c: mov ecx, [ebp-0xb4]; mov [ecx], ebx
                     this.initDirectSound();                        // 0x41b76e..0x41b770: mov ecx, esi; call 0x41a4f0
                     ebx = (ebx + 1) | 0;                    // 0x41b775: inc ebx (ebx = 1 from here on)
                     this.clearScreen(ebx, 0, 0);             // 0x41b776..0x41b77d: push 0; push 0; push ebx; mov ecx, esi; call 0x419c00
-                    let var_118: any = sub_46a378(0x40);         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
+                    let var_118: any = crtOperatorNew(0x40);         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
                     if (var_118) {                          // 0x41b78c..0x41b794: test eax, eax; je 0x41b7a3
                         zeroInit(var_118, 'C408ea0');       // decision X2: new memory is zero-filled
                         var_118 = var_118.initMainMenu();      // 0x41b796..0x41b79d: mov ecx, eax; call 0x408ea0; mov [ebp-0x118], eax
@@ -2261,7 +2261,7 @@ export class CApp {
                 const edx = this.field_0x44;
                 if (edx) {
                     edx.destroyVideoWindow();                        // 0x41bb02..0x41bb04: mov ecx, edx; call 0x4681f8
-                    sub_46af0c(this.field_0x44);             // 0x41bb09..0x41bb11: push [ecx]; call 0x46af0c (operator delete)
+                    crtOperatorDelete(this.field_0x44);             // 0x41bb09..0x41bb11: push [ecx]; call 0x46af0c (operator delete)
                 }
                 this.field_0x44 = ebx;                       // 0x41bb19..0x41bb1f: mov ecx, [ebp-0x108]; mov [ecx], ebx
                 this.initDirectSound();                            // 0x41bb21..0x41bb23: mov ecx, esi; call 0x41a4f0
@@ -2297,7 +2297,7 @@ export class CApp {
             this.clearScreen(1, eax, eax);                   // 0x41c27a..0x41c280: push eax; push eax; push 1; mov ecx, ebx; call 0x419c00
             let esi: any;
             if (this.shouldUseServerComm() !== 0) {                    // 0x41c285..0x41c28e: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41c2b4
-                esi = sub_46a378(0x208);                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
+                esi = crtOperatorNew(0x208);                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41c29f..0x41c2a1: test esi, esi; je 0x41c2ac
                     zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
                     esi = esi.initCUDPGameServerComm();                  // 0x41c2a3..0x41c2aa: mov ecx, esi; call 0x4651e4; mov esi, eax
@@ -2305,7 +2305,7 @@ export class CApp {
                 this.field_0xe0 = esi;                       // 0x41c2ac: mov [ebx+0xe0], esi
                 // 0x41c2b2: jmp 0x41c2d6
             } else {
-                esi = sub_46a378(0x2c8);                    // 0x41c2b4..0x41c2c1: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+                esi = crtOperatorNew(0x2c8);                    // 0x41c2b4..0x41c2c1: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41c2c3..0x41c2c5: test esi, esi; je 0x41c2d0
                     zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
                     esi = esi.initCUDPGameCommunication();                  // 0x41c2c7..0x41c2ce: mov ecx, esi; call 0x458200; mov esi, eax
@@ -2315,7 +2315,7 @@ export class CApp {
             const comm = this.field_0xe0;                    // 0x41c2d6: mov eax, [ebx+0xe0]
             if (!comm) {                                    // 0x41c2dc..0x41c2de: test eax, eax; je 0x41c604
                 // 0x41c604..0x41c610: push 1; push 0x478e24 "Game communication creation failed!"; call 0x437280; add esp, 8
-                sub_437280(0x478e24, 1);
+                appendErrorLog(0x478e24, 1);
                 return 3;                                   // 0x41c613..0x41c61e: mov eax, 3; ret 4
             }
             if (comm.openSocket() !== 0) {             // 0x41c2e4..0x41c2ed: mov ecx, eax; mov eax, [eax]; call [eax+0xc]; test eax, eax; jne 0x41c621
@@ -2362,10 +2362,10 @@ export class CApp {
             // 0x41c3eb..0x41c3f5: lea ecx, [ebx+0x38]; mov edx, [ecx]; test edx, edx; mov [ebp-0x14], ecx; je 0x41c40b
             if (this.field_0x38) {
                 this.field_0x38.destroyStartNetScreen();                 // 0x41c3f7..0x41c3f9: mov ecx, edx; call 0x434260
-                sub_46af0c(this.field_0x38);                 // 0x41c3fe..0x41c408: mov ecx, [ebp-0x14]; push [ecx]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0x38);                 // 0x41c3fe..0x41c408: mov ecx, [ebp-0x14]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.field_0x38 = 0;                             // 0x41c40b..0x41c410: xor ecx, ecx; mov edx, [ebp-0x14]; mov [edx], ecx
-            esi = sub_46a378(0x510);                        // 0x41c412..0x41c41f: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x510);                        // 0x41c412..0x41c41f: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41c421..0x41c423: test esi, esi; je 0x41c42e
                 zeroInit(esi, 'CNewGameScreen');            // decision X2: new memory is zero-filled (ctor sub_424360)
                 esi = esi.initNewGameScreen();                      // 0x41c425..0x41c42c: mov ecx, esi; call 0x424360; mov esi, eax
@@ -2374,7 +2374,7 @@ export class CApp {
             // 0x41c431..0x41c444: test esi, esi; je 0x41c62f; push [ebx]; mov ecx, esi; call 0x424950; test eax, eax; je 0x41c62f
             if (!esi || esi.loadMapListAndBitmaps(this.field_0x0) === 0) {
                 // 0x41c62f..0x41c63b: push 1; push 0x478e48 "New game display creation failed!"; call 0x437280; add esp, 8
-                sub_437280(0x478e48, 1);
+                appendErrorLog(0x478e48, 1);
                 return 6;                                   // 0x41c63e..0x41c649: mov eax, 6; ret 4
             }
             this.clearScreen(0, 0, 0);                       // 0x41c44a..0x41c452: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
@@ -2410,13 +2410,13 @@ export class CApp {
                 return 1;
             }
             edi.releaseSurface();                                // 0x41c761..0x41c763: mov ecx, edi; call 0x447bf4
-            sub_46af0c(edi);                                // 0x41c768..0x41c76e: push edi; call 0x46af0c; add esp, 4
+            crtOperatorDelete(edi);                                // 0x41c768..0x41c76e: push edi; call 0x46af0c; add esp, 4
             return 1;                                       // 0x41c771: jmp 0x41c52f; mov eax, 1; ret 4
         };
         // 0x41c49f..0x41c4ad: push esi; lea ecx, [ebx+0x10834]; call 0x464280; test eax, eax; jne 0x41c64c
         if (this.field_0x10834.isDuplicateMessage(esi) !== 0) {
             // 0x41c64c: CInfoWindow with strings (9, 9..0xd)
-            let w: any = sub_46a378(0x6c4);                      // 0x41c64c..0x41c659: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+            let w: any = crtOperatorNew(0x6c4);                      // 0x41c64c..0x41c659: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
             if (w) {                                        // 0x41c65b..0x41c65d: test esi, esi; je 0x41c679
                 zeroInit(w, 'CInfoWindow');                 // decision X2: new memory is zero-filled (ctor sub_447a41)
                 // 0x41c65f..0x41c66a: push 1; push 9; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
@@ -2440,7 +2440,7 @@ export class CApp {
         }
         // Shared block 0x41c711 (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
         const loc_41c711 = () => {
-            let w: any = sub_46a378(0x6c4);                      // 0x41c711..0x41c71e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+            let w: any = crtOperatorNew(0x6c4);                      // 0x41c711..0x41c71e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
             if (w) {                                        // 0x41c720..0x41c722: test esi, esi; je 0x41c73e
                 zeroInit(w, 'CInfoWindow');                 // decision X2: new memory is zero-filled (ctor sub_447a41)
                 // 0x41c724..0x41c72f: push 1; push 0xe; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
@@ -2465,16 +2465,16 @@ export class CApp {
             return 0;                                       // 0x41c818..0x41c820: xor eax, eax; ret 4
         };
         // 0x41c4b3..0x41c4c1: mov ecx, esi; call 0x41eff0; cmp ax, word [0x476972]; je 0x41c50f (16-bit compare)
-        if (u16(sub_41eff0(esi)) !== hi16u(G.data_476970)) {
+        if (u16(getGameRecordVersion(esi)) !== hi16u(G.data_476970)) {
             // 0x41c4c3..0x41c4d7: movsx ecx, word [0x476972]; inc ecx; push ecx; mov ecx, esi; call 0x41eff0; cwde; pop ecx;
             //                     cmp ecx, eax; jne 0x41c711
             const ecx_1 = (hi16s(G.data_476970) + 1) | 0;
-            if (ecx_1 !== i16(sub_41eff0(esi))) {
+            if (ecx_1 !== i16(getGameRecordVersion(esi))) {
                 return loc_41c711();
             }
             // 0x41c4dd..0x41c4f1: mov ecx, esi; call 0x41eff0; cwde; cdq; xor eax, edx; and eax, 1; add edx, eax;
             //                     test edx, edx; jne 0x41c711 (signed remainder v % 2)
-            const v = i16(sub_41eff0(esi));
+            const v = i16(getGameRecordVersion(esi));
             const edx = v >> 31;
             if (((edx + ((v ^ edx) & 1)) | 0) !== 0) {
                 return loc_41c711();
@@ -2485,7 +2485,7 @@ export class CApp {
             this.field_0xd8 = 1;                             // 0x41c505: mov dword [ebx+0xd8], 1
         }
         // 0x41c50f: join request packet
-        edi = sub_46a378(0x11c);                            // 0x41c50f..0x41c51c: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
+        edi = crtOperatorNew(0x11c);                            // 0x41c50f..0x41c51c: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
         if (edi) {                                          // 0x41c51e..0x41c520: test edi, edi; je 0x41c52b
             zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618)
             edi = edi.initBuffer256();                          // 0x41c522..0x41c529: mov ecx, edi; call 0x43e618; mov edi, eax
@@ -2495,10 +2495,10 @@ export class CApp {
         }
         const t_164 = this.field_0x64.getClientId();           // 0x41c53d..0x41c540: mov ecx, [ebx+0x64]; call 0x419180
         // push eax (0x41c545)
-        const t_8 = sub_4191a0(esi);                        // 0x41c546..0x41c548: mov ecx, esi; call 0x4191a0
+        const t_8 = getGameRecordId(esi);                        // 0x41c546..0x41c548: mov ecx, esi; call 0x4191a0
         // push eax (0x41c54d)
         edi.buildMsg01(t_8, t_164);                        // 0x41c54e..0x41c550: mov ecx, edi; call 0x43edc7
-        const t_f8 = sub_4191c0(esi);                       // 0x41c555..0x41c557: mov ecx, esi; call 0x4191c0
+        const t_f8 = getGameRecordAddress(esi);                       // 0x41c555..0x41c557: mov ecx, esi; call 0x4191c0
         edi.setPeerAddress(t_f8);                              // 0x41c55c..0x41c55f: push eax; mov ecx, edi; call 0x4191e0
         this.field_0x64.queueOutgoingMessage(edi);                    // 0x41c564..0x41c568: push edi; mov ecx, [ebx+0x64]; call 0x4420a5
         this.field_0x80[0] = 0;                              // 0x41c56d: mov byte [ebx+0x80], 0
@@ -2506,10 +2506,10 @@ export class CApp {
         // 0x41c581..0x41c58b: lea ecx, [ebx+0x38]; mov edx, [ecx]; test edx, edx; mov [ebp-4], ecx; je 0x41c5a1
         if (this.field_0x38) {
             this.field_0x38.destroyStartNetScreen();                     // 0x41c58d..0x41c58f: mov ecx, edx; call 0x434260
-            sub_46af0c(this.field_0x38);                     // 0x41c594..0x41c59e: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
+            crtOperatorDelete(this.field_0x38);                     // 0x41c594..0x41c59e: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.field_0x38 = 0;                                 // 0x41c5a1..0x41c5a4: mov ecx, [ebp-4]; mov dword [ecx], 0
-        let var_24: any = sub_46a378(0x29c);                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
+        let var_24: any = crtOperatorNew(0x29c);                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
         if (var_24) {                                       // 0x41c5bc: je 0x41c5c8
             zeroInit(var_24, 'CJoinGameScreen');            // decision X2: new memory is zero-filled (ctor sub_417860)
             var_24 = var_24.initJoinGameScreen();                    // 0x41c5be..0x41c5c5: mov ecx, eax; call 0x417860; mov [ebp-0x24], eax
@@ -2540,7 +2540,7 @@ export class CApp {
         this.clearScreen(1, 0, 0);                           // 0x41c871..0x41c879: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
         // 0x41c87e..0x41c889: push ebx; push 0x419310 (code pointer, cdecl callback); mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43af34
         this.field_0xd878.setNotifyCallback(0x419310, this);
-        let esi: any = sub_46a378(0xaf4);                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
+        let esi: any = crtOperatorNew(0xaf4);                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41c89d..0x41c89f: test esi, esi; je 0x41c8aa
             zeroInit(esi, 'CGameScreen');                   // decision X2: new memory is zero-filled (ctor sub_4094b0)
             esi = esi.initGameScreen();                          // 0x41c8a1..0x41c8a8: mov ecx, esi; call 0x4094b0; mov esi, eax
@@ -2551,7 +2551,7 @@ export class CApp {
             eax = esi.startScreen(this.field_0x0);           // 0x41c8b1..0x41c8b5: push [ebx]; mov ecx, esi; call 0x40a160
             if (eax !== 0) {                                // 0x41c8ba..0x41c8bc: test eax, eax; je 0x41c8fd
                 if (this.field_0xd87c !== 0) {               // 0x41c8be..0x41c8c5: cmp dword [ebx+0xd87c], 0; je 0x41c8ef
-                    esi = sub_46a378(0x10);                 // 0x41c8c7..0x41c8d1: push 0x10; call 0x46a378; add esp, 4; mov esi, eax
+                    esi = crtOperatorNew(0x10);                 // 0x41c8c7..0x41c8d1: push 0x10; call 0x46a378; add esp, 4; mov esi, eax
                     eax = esi;
                     if (esi) {                              // 0x41c8d3..0x41c8d5: test esi, esi; je 0x41c8e0
                         zeroInit(esi, 'CControl_Id03');     // decision X2: new memory is zero-filled (ctor sub_404660)
@@ -2586,14 +2586,14 @@ export class CApp {
         }
         eax = this.teardownGameSession(0);                           // 0x41c96b..0x41c96f: push 0; mov ecx, ebx; call 0x419d00
         if (eax === 0) {                                    // 0x41c974..0x41c976: test eax, eax; jne 0x41c9a8
-            let esi: any = sub_46a378(0x2dc);                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
+            let esi: any = crtOperatorNew(0x2dc);                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41c987..0x41c989: test esi, esi; je 0x41c994
                 zeroInit(esi, 'CStartNetScreen');           // decision X2: new memory is zero-filled (ctor sub_433db0)
                 esi = esi.initStartNetScreen();                      // 0x41c98b..0x41c992: mov ecx, esi; call 0x433db0; mov esi, eax
             }
             this.field_0x38 = esi;                           // 0x41c994: mov [ebx+0x38], esi
             if (esi) {                                      // 0x41c997..0x41c999: test esi, esi; je 0x41c9a8
-                eax = sub_434340(esi, this.field_0x0);       // 0x41c99b..0x41c99f: push [ebx]; mov ecx, esi; call 0x434340
+                eax = prepareStartNetScreen(esi, this.field_0x0);       // 0x41c99b..0x41c99f: push [ebx]; mov ecx, esi; call 0x434340
                 if (eax !== 0) {                            // 0x41c9a4..0x41c9a6: test eax, eax; jne 0x41c9bd
                     return eax;                             // 0x41c9bd..0x41c9c0: ret 0xc
                 }
@@ -2622,7 +2622,7 @@ export class CApp {
                 return eax;
             }
             edi.releaseSurface();                                // 0x41cc6a..0x41cc6c: mov ecx, edi; call 0x447bf4
-            sub_46af0c(edi);                                // 0x41cc71..0x41cc77: push edi; call 0x46af0c; add esp, 4
+            crtOperatorDelete(edi);                                // 0x41cc71..0x41cc77: push edi; call 0x46af0c; add esp, 4
             // 0x41cc7a: jmp 0x41cbbd. UNVERIFIED: eax is operator delete's leftover (p - 4), not representable;
             // the only caller (0x41af50) does not read it.
             return;
@@ -2630,7 +2630,7 @@ export class CApp {
         if (var_10[0] !== 0) {                              // 0x41c9d7..0x41c9dd: cmp byte [eax], 0; je 0x41cb5a
             edi = 0;                                        // 0x41c9e3: xor edi, edi
             // 0x41c9e5..0x41c9f0: push eax; call 0x469274 strlen; add esp, 4; test eax, eax; je 0x41c9fe
-            if (sub_469274(this.field_0x80) !== 0) {
+            if (strlen(this.field_0x80) !== 0) {
                 if (var_10[0] !== 0x2f) {                   // 0x41c9f2..0x41c9f8: mov ecx, [ebp-0x10]; cmp byte [ecx], 0x2f; jne 0x41cbc4
                     // 0x41cbc4..0x41cbc7: mov edi, [ebp-0x10]; mov esi, [ebp-0x10]  (esi as index into +0x80)
                     let i: any = 0;
@@ -2638,7 +2638,7 @@ export class CApp {
                         i = i + 1;                          // 0x41cbca: inc esi
                         // 0x41cbcb..0x41cbdd: push edi; call 0x469274; add esp, 4; add eax, ebx; add eax, 0x80;
                         //                     cmp eax, esi; jbe 0x41cbe4 (unsigned: &buf[len] <= &buf[i])
-                        if (ule(sub_469274(var_10), i)) {
+                        if (ule(strlen(var_10), i)) {
                             break;
                         }
                         if (var_10[i] === 0x2f) {           // 0x41cbdf..0x41cbe2: cmp byte [esi], 0x2f; jne 0x41cbca
@@ -2652,14 +2652,14 @@ export class CApp {
             // 0x41c9fe..0x41ca12: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0xc], ecx; call 0x469274; add esp, 4;
             //                     cmp eax, edi; jbe 0x41ca3e (unsigned)
             const var_c = this.field_0x80;
-            if (ugt(sub_469274(var_c), edi)) {
+            if (ugt(strlen(var_c), edi)) {
                 // 0x41ca14..0x41ca26: mov ecx, ebx; add ecx, edi; add ecx, 0x81; push ecx; lea ecx, [ebp-0x110]; push ecx; call 0x469210 strcpy
-                sub_469210(var_110, this.field_0x80.subarray(edi + 1));
+                strcpy(var_110, this.field_0x80.subarray(edi + 1));
                 // 0x41ca2b..0x41ca3b: lea ecx, [ebp-0x110]; push ecx; mov ecx, [ebp-0xc]; push ecx; call 0x469210 strcpy; add esp, 0x10
-                sub_469210(var_c, var_110);
+                strcpy(var_c, var_110);
             }
             if (this.shouldUseServerComm() !== 0) {                    // 0x41ca3e..0x41ca47: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41ca6d
-                esi = sub_46a378(0x208);                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
+                esi = crtOperatorNew(0x208);                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41ca58..0x41ca5a: test esi, esi; je 0x41ca65
                     zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
                     esi = esi.initCUDPGameServerComm();                  // 0x41ca5c..0x41ca63: mov ecx, esi; call 0x4651e4; mov esi, eax
@@ -2667,7 +2667,7 @@ export class CApp {
                 this.field_0xe0 = esi;                       // 0x41ca65: mov [ebx+0xe0], esi
                 // 0x41ca6b: jmp 0x41ca8f
             } else {
-                esi = sub_46a378(0x2c8);                    // 0x41ca6d..0x41ca7a: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+                esi = crtOperatorNew(0x2c8);                    // 0x41ca6d..0x41ca7a: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41ca7c..0x41ca7e: test esi, esi; je 0x41ca89
                     zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
                     esi = esi.initCUDPGameCommunication();                  // 0x41ca80..0x41ca87: mov ecx, esi; call 0x458200; mov esi, eax
@@ -2707,7 +2707,7 @@ export class CApp {
                 // 0x41cc0c: connect failed
                 this.field_0xd4 = 0;                         // 0x41cc0c..0x41cc0e: xor ecx, ecx; mov [ebx+0xd4], ecx
                 this.field_0xd8 = 0;                         // 0x41cc14: mov [ebx+0xd8], ecx
-                esi = sub_46a378(0x6c4);                    // 0x41cc1a..0x41cc27: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+                esi = crtOperatorNew(0x6c4);                    // 0x41cc1a..0x41cc27: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
                 eax = esi;
                 if (esi) {                                  // 0x41cc29..0x41cc2b: test esi, esi; je 0x41cc47
                     zeroInit(esi, 'CInfoWindow');           // decision X2: new memory is zero-filled (ctor sub_447a41)
@@ -2724,7 +2724,7 @@ export class CApp {
                         // 0x41ccd8..0x41ccf5: lea ecx, [ebx+0x80]; push ecx; push 0x16; push 9; mov ecx, 0x4a0cc0; call 0x467000;
                         //                     push eax; lea ecx, [ebp-0x110]; push ecx; call 0x46956c sprintf
                         //                     (3 cdecl slots, popped by `add esp, 0xc` @0x41cd2c)
-                        sub_46956c(var_110, G.data_4a0cc0.getString(9, 0x16), this.field_0x80);
+                        sprintf(var_110, G.data_4a0cc0.getString(9, 0x16), this.field_0x80);
                         esi.setBodyLine(0, var_110);        // 0x41ccfa..0x41cd05: lea ecx, [ebp-0x110]; push ecx; push 0; mov ecx, esi; call 0x4481a5
                         esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x17));  // 0x41cd0a..0x41cd1d: push 0x17; push 9; call 0x467000; push eax; push 2; call 0x4481a5
                         return this.replaceInfoWindow(esi, 3);     // 0x41cd22..0x41cd35: push 3; push esi; mov ecx, ebx; call 0x41ea00; add esp, 0xc; ret
@@ -2745,7 +2745,7 @@ export class CApp {
         }
         this.field_0xd4 = 0;                                 // 0x41cb63..0x41cb65: xor ecx, ecx; mov [ebx+0xd4], ecx
         this.field_0xd8 = 0;                                 // 0x41cb6b: mov [ebx+0xd8], ecx
-        esi = sub_46a378(0x6c4);                            // 0x41cb71..0x41cb7e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+        esi = crtOperatorNew(0x6c4);                            // 0x41cb71..0x41cb7e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
         eax = esi;
         if (esi) {                                          // 0x41cb80..0x41cb82: test esi, esi; je 0x41cb9e
             zeroInit(esi, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
@@ -2781,7 +2781,7 @@ export class CApp {
         const var_128 = new Int8Array(0x104);               // stack char [ebp-0x128..ebp-0x25] (uninitialised; written by sprintf before any read)
         let esi: any;
         if (this.field_0x64 === 0) {                         // 0x41cd43..0x41cd47: cmp dword [ebx+0x64], 0; jne 0x41cd84
-            esi = sub_46a378(0x194);                        // 0x41cd49..0x41cd56: push 0x194; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x194);                        // 0x41cd49..0x41cd56: push 0x194; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cd58..0x41cd5a: test esi, esi; je 0x41cd6a
                 zeroInit(esi, 'CCListCommunication');       // decision X2: new memory is zero-filled (ctor sub_440001)
                 esi = esi.initListCommunication(0x31de);              // 0x41cd5c..0x41cd68: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
@@ -2801,7 +2801,7 @@ export class CApp {
         }
         if (this.field_0xd87c !== 0) {                       // 0x41cda0..0x41cda7: cmp dword [ebx+0xd87c], 0; je 0x41cedb
             this.clearScreen(1, 0, 0);                       // 0x41cdad..0x41cdb5: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            esi = sub_46a378(0x2c8);                        // 0x41cdba..0x41cdc7: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x2c8);                        // 0x41cdba..0x41cdc7: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cdc9..0x41cdcb: test esi, esi; je 0x41cdd6
                 zeroInit(esi, 'CCUDPGameCommunication');    // decision X2: new memory is zero-filled (ctor sub_458200)
                 esi = esi.initCUDPGameCommunication();                      // 0x41cdcd..0x41cdd4: mov ecx, esi; call 0x458200; mov esi, eax
@@ -2812,7 +2812,7 @@ export class CApp {
                 // 0x41d031..0x41d03c: push 1; push 0x1f; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                 const str = G.data_4a0cc0.getString(9, 0x1f);
                 // 0x41d041..0x41d047: push eax; call 0x437280 (2nd slot = the leftover push 1 @0x41d031); add esp, 8
-                sub_437280(str, 1);
+                appendErrorLog(str, 1);
                 return 0;                                   // 0x41d04a..0x41d051: xor eax, eax; ret 4
             }
             if (esi.openSocket() !== 0) {               // 0x41cdec..0x41cdf5: mov ecx, esi; mov eax, [ecx]; call [eax+0xc]; test eax, eax; jne 0x41d105
@@ -2843,7 +2843,7 @@ export class CApp {
                 this.clearScreen(1, str, 1);
                 return 0;                                   // 0x41d06e..0x41d075: xor eax, eax; ret 4
             }
-            esi = sub_46a378(0x510);                        // 0x41ce91..0x41ce9e: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x510);                        // 0x41ce91..0x41ce9e: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cea0..0x41cea2: test esi, esi; je 0x41cead
                 zeroInit(esi, 'CNewGameScreen');            // decision X2: new memory is zero-filled (ctor sub_424360)
                 esi = esi.initNewGameScreen();                      // 0x41cea4..0x41ceab: mov ecx, esi; call 0x424360; mov esi, eax
@@ -2854,7 +2854,7 @@ export class CApp {
                 // 0x41d078..0x41d083: push 1; push 0x21; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                 const str = G.data_4a0cc0.getString(9, 0x21);
                 // 0x41d088..0x41d08e: push eax; call 0x437280 (2nd slot = the leftover push 1 @0x41d078); add esp, 8
-                sub_437280(str, 1);
+                appendErrorLog(str, 1);
                 return 0;                                   // 0x41d091..0x41d098: xor eax, eax; ret 4
             }
             this.clearScreen(0, 0, 0);                       // 0x41cec9..0x41ced1: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
@@ -2863,7 +2863,7 @@ export class CApp {
 
         // 0x41cedb: join path
         this.clearScreen(1, 0, 0);                           // 0x41cedb..0x41cee3: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-        esi = sub_46a378(0x29c);                            // 0x41cee8..0x41cef5: push 0x29c; call 0x46a378; add esp, 4; mov esi, eax
+        esi = crtOperatorNew(0x29c);                            // 0x41cee8..0x41cef5: push 0x29c; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41cef7..0x41cef9: test esi, esi; je 0x41cf04
             zeroInit(esi, 'CJoinGameScreen');               // decision X2: new memory is zero-filled (ctor sub_417860)
             esi = esi.initJoinGameScreen();                          // 0x41cefb..0x41cf02: mov ecx, esi; call 0x417860; mov esi, eax
@@ -2878,8 +2878,8 @@ export class CApp {
         const var_10 = this.field_0x80;                      // 0x41cf23..0x41cf2a: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0x10], ecx
         // 0x41cf20..0x41cf2d: push [ebp+8]; ...; call 0x469210 strcpy (2 cdecl slots, popped by `add esp, 8` @0x41cf4e)
         // UNVERIFIED: original can overflow +0x80 (char[0x50]) here — strcpy has no capacity check (X8).
-        sub_469210(var_10, hostAddress);
-        esi = sub_46a378(0x2c8);                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+        strcpy(var_10, hostAddress);
+        esi = crtOperatorNew(0x2c8);                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41cf41..0x41cf43: test esi, esi; je 0x41cf4e
             zeroInit(esi, 'CCUDPGameCommunication');        // decision X2: new memory is zero-filled (ctor sub_458200)
             esi = esi.initCUDPGameCommunication();                          // 0x41cf45..0x41cf4c: mov ecx, esi; call 0x458200; mov esi, eax
@@ -2920,7 +2920,7 @@ export class CApp {
         this.field_0xd4 = 0;                                 // 0x41d09b..0x41d09d: xor ecx, ecx; mov [ebx+0xd4], ecx
         this.field_0xd8 = 0;                                 // 0x41d0a3: mov [ebx+0xd8], ecx
         this.field_0xdc = 0;                                 // 0x41d0a9: mov [ebx+0xdc], ecx
-        esi = sub_46a378(0x6c4);                            // 0x41d0af..0x41d0bc: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+        esi = crtOperatorNew(0x6c4);                            // 0x41d0af..0x41d0bc: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41d0be..0x41d0c0: test esi, esi; je 0x41d0dc
             zeroInit(esi, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
             // 0x41d0c2..0x41d0cd: push 1; push 0x22; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
@@ -2933,7 +2933,7 @@ export class CApp {
             // 0x41d10f..0x41d12c: lea ecx, [ebx+0x80]; push ecx; push 0x23; push 9; mov ecx, 0x4a0cc0; call 0x467000;
             //                     push eax; lea ecx, [ebp-0x128]; push ecx; call 0x46956c sprintf
             //                     (3 cdecl slots, popped by `add esp, 0xc` @0x41d163)
-            sub_46956c(var_128, G.data_4a0cc0.getString(9, 0x23), this.field_0x80);
+            sprintf(var_128, G.data_4a0cc0.getString(9, 0x23), this.field_0x80);
             esi.setBodyLine(0, var_128);                    // 0x41d131..0x41d13c: lea ecx, [ebp-0x128]; push ecx; push 0; mov ecx, esi; call 0x4481a5
             esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x24));  // 0x41d141..0x41d154: push 0x24; push 9; call 0x467000; push eax; push 2; call 0x4481a5
             this.replaceInfoWindow(esi, 3);                        // 0x41d159..0x41d15e: push 3; push esi; mov ecx, ebx; call 0x41ea00
@@ -2942,7 +2942,7 @@ export class CApp {
         if (esi) {                                          // 0x41d0ed..0x41d0ef: test esi, esi; je 0x41d105
             if (esi) {                                      // 0x41d0f1..0x41d0f3: test esi, esi; je 0x41d105
                 esi.releaseSurface();                            // 0x41d0f5..0x41d0f7: mov ecx, esi; call 0x447bf4
-                sub_46af0c(esi);                            // 0x41d0fc..0x41d102: push esi; call 0x46af0c; add esp, 4
+                crtOperatorDelete(esi);                            // 0x41d0fc..0x41d102: push esi; call 0x46af0c; add esp, 4
             }
         }
         return 0;                                           // 0x41d105..0x41d10c: xor eax, eax; ret 4
@@ -2959,7 +2959,7 @@ export class CApp {
         }
         let toClose: any = false;                                     // target 0x41d236
         if (this.field_0x64 === 0) {                              // 0x41d193..0x41d197: cmp dword [ebx+0x64], 0; jne 0x41d1cc
-            let esi: any = sub_46a378(0x194);                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
+            let esi: any = crtOperatorNew(0x194);                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
             if (esi) {                                           // 0x41d1a8..0x41d1aa: test esi, esi; je 0x41d1ba
                 zeroInit(esi, 'CCListCommunication');            // decision X2: new memory is zero-filled
                 esi = esi.initListCommunication(0x31de);                   // 0x41d1ac..0x41d1b8: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
@@ -2973,7 +2973,7 @@ export class CApp {
         }
         if (!toClose) {
             // 0x41d1cc
-            let esi: any = sub_46a378(0x2dc);                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
+            let esi: any = crtOperatorNew(0x2dc);                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
             if (esi) {                                           // 0x41d1db..0x41d1dd: test esi, esi; je 0x41d1e8
                 zeroInit(esi, 'CStartNetScreen');                // decision X2: new memory is zero-filled
                 esi = esi.initStartNetScreen();                           // 0x41d1df..0x41d1e6: mov ecx, esi; call 0x433db0; mov esi, eax
@@ -2984,12 +2984,12 @@ export class CApp {
             const edx = this.field_0xe8b4;
             if (edx) {                                           // 0x41d205: je 0x41d21b
                 edx.destroyLicenceScreen();                                 // 0x41d207..0x41d209: mov ecx, edx; call 0x45c8b1
-                sub_46af0c(this.field_0xe8b4);                    // 0x41d20e..0x41d218: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0xe8b4);                    // 0x41d20e..0x41d218: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.field_0xe8b4 = 0;                                // 0x41d21b..0x41d21e: mov ecx, [ebp-4]; mov dword [ecx], 0
             const c = this.field_0x38;                            // 0x41d224: mov ecx, [ebx+0x38]
             if (c) {                                             // 0x41d227..0x41d229: test ecx, ecx; je 0x41d236
-                eax = sub_434340(c, this.field_0x0);              // 0x41d22b..0x41d22d: push [ebx]; call 0x434340
+                eax = prepareStartNetScreen(c, this.field_0x0);              // 0x41d22b..0x41d22d: push [ebx]; call 0x434340
                 if (eax !== 0) {                                 // 0x41d232..0x41d234: test eax, eax; jne 0x41d24d
                     return eax;                                  // 0x41d24d..0x41d252: ret 0xc
                 }
@@ -3024,8 +3024,8 @@ export class CApp {
                     if (slot.loadSound(name, this.field_0xe4) !== 0) { // 0x41d2cc..0x41d2ce: test eax, eax; je 0x41d2f8
                         // 0x41d2d0..0x41d2df: push ebx; push [edi]; push 0x478e6a ("%s (%ld) sound effect loading failed!");
                         // lea ecx, [ebp-0x11c]; push ecx; call 0x46956c (sprintf)
-                        sub_46956c(var_11c, 0x478e6a, ro_u32(edi), ebx);
-                        sub_437280(var_11c, 0xba6);              // 0x41d2e4..0x41d2f5: push 0xba6; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
+                        sprintf(var_11c, 0x478e6a, ro_u32(edi), ebx);
+                        appendErrorLog(var_11c, 0xba6);              // 0x41d2e4..0x41d2f5: push 0xba6; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
                     }
                     const vol = this.field_0xd450.getSoundVolume();    // 0x41d2f8..0x41d2fb: mov ecx, [ebp-0x14]; call 0x41ef70
                     this.field_0xe8[ebx].setVolumeLevel(vol);        // 0x41d300..0x41d306: push eax; mov ecx, esi; add ecx, [ebp-0x1c]; call 0x4089a0
@@ -3062,8 +3062,8 @@ export class CApp {
                 // 0x41d38c..0x41d398: mov ecx, [ebp-0xc]; push [ecx]; push [edi]; mov ecx, esi; add ecx, [ebp-0x10]; call 0x4085f6
                 if (this.field_0xe8[ebx].loadSound(ro_u32(edi), this.field_0xe4) !== 0) { // 0x41d39d..0x41d39f: test eax, eax; je 0x41d3c9
                     // 0x41d3a1..0x41d3b0: push ebx; push [edi]; push 0x478e6a; lea ecx, [ebp-0x11c]; push ecx; call 0x46956c (sprintf)
-                    sub_46956c(var_11c, 0x478e6a, ro_u32(edi), ebx);
-                    sub_437280(var_11c, 0xbba);                  // 0x41d3b5..0x41d3c6: push 0xbba; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
+                    sprintf(var_11c, 0x478e6a, ro_u32(edi), ebx);
+                    appendErrorLog(var_11c, 0xbba);                  // 0x41d3b5..0x41d3c6: push 0xbba; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
                 }
                 const vol = this.field_0xd450.getSoundVolume();        // 0x41d3c9..0x41d3cc: mov ecx, [ebp-8]; call 0x41ef70
                 this.field_0xe8[ebx].setVolumeLevel(vol);            // 0x41d3d1..0x41d3d7: push eax; mov ecx, esi; add ecx, [ebp-0x10]; call 0x4089a0
@@ -3097,7 +3097,7 @@ export class CApp {
             }
             this.field_0xd88c[0] = 0x20;                      // 0x41d446: mov byte [ecx+0xd88c], 0x20
             this.field_0xd88c[1] = 0;                         // 0x41d44d: mov byte [ecx+0xd88d], 0
-            let ebx: any = sub_46a378(0x6c4);                         // 0x41d454..0x41d461: push 0x6c4; call 0x46a378 (operator new); mov ebx, eax
+            let ebx: any = crtOperatorNew(0x6c4);                         // 0x41d454..0x41d461: push 0x6c4; call 0x46a378 (operator new); mov ebx, eax
             if (ebx) {                                           // 0x41d463..0x41d465: test ebx, ebx; je 0x41d481
                 zeroInit(ebx, 'CInfoWindow');                    // decision X2: new memory is zero-filled
                 // 0x41d467..0x41d472: push 1; push 0x25; push 9; mov ecx, 0x4a0cc0; call 0x467000 (ret 8: pops 9, 0x25)
@@ -3114,7 +3114,7 @@ export class CApp {
                     const p = this.field_0xd884;
                     if (p) {                                     // 0x41d50b: je 0x41d51f
                         p.releaseSurface();                           // 0x41d50d: call 0x447bf4
-                        sub_46af0c(this.field_0xd884);        // 0x41d512..0x41d51c: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
+                        crtOperatorDelete(this.field_0xd884);        // 0x41d512..0x41d51c: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
                     }
                     this.field_0xd884 = 0;                    // 0x41d51f..0x41d522: mov eax, [ebp-4]; mov dword [eax], 0
                 } else {
@@ -3128,13 +3128,13 @@ export class CApp {
                             // s1 is an image VA (e.g. a sub_467000 string) or a byte view (a caller's buffer): cadd (§12b).
                             const src = cadd(text, ebx);
                             // 0x41d566..0x41d56e: push ecx; lea ecx, [ebp-0x10c]; push ecx; call 0x419210
-                            const n = sub_419210(var_10c, src);
+                            const n = copyTextLineAlt(var_10c, src);
                             ebx = (ebx + n) | 0;                 // 0x41d573: add ebx, eax (0x41d575: add esp, 8)
                             if (cbyte(text, ebx) === 0xa) {       // 0x41d578..0x41d57c: cmp byte [ebx+esi], 0xa; jne 0x41d57f
                                 ebx = (ebx + 1) | 0;             // 0x41d57e: inc ebx
                             }
                             // 0x41d57f..0x41d58b: lea ecx, [ebp-0x10c]; push ecx; call 0x469274 (strlen); add esp, 4
-                            if (sub_469274(var_10c) !== 0) {     // 0x41d58e..0x41d590: test eax, eax; je 0x41d5a7
+                            if (strlen(var_10c) !== 0) {     // 0x41d58e..0x41d590: test eax, eax; je 0x41d5a7
                                 // 0x41d592..0x41d5a2: lea ecx, [ebp-0x10c]; push ecx; movsx ecx, di; push ecx;
                                 // mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x4481a5
                                 this.field_0xd884.setBodyLine(i16(edi), var_10c);
@@ -3194,14 +3194,14 @@ export class CApp {
         if (this.teardownGameSession(0) !== 0) {                          // 0x41d606..0x41d611: push 0; mov ecx, ebx; call 0x419d00; test eax, eax; je 0x41d622
             PostMessageA(hwnd, 0x10, 0, 0);                        // 0x41d613..0x41d61c: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
         }
-        let esi: any = sub_46a378(0x2dc);                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
+        let esi: any = crtOperatorNew(0x2dc);                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
         if (esi) {                                               // 0x41d631..0x41d633: test esi, esi; je 0x41d63e
             zeroInit(esi, 'CStartNetScreen');                    // decision X2: new memory is zero-filled
             esi = esi.initStartNetScreen();                               // 0x41d635..0x41d63c: mov ecx, esi; call 0x433db0; mov esi, eax
         }
         this.field_0x38 = esi;                                    // 0x41d63e: mov [ebx+0x38], esi
         if (esi) {                                               // 0x41d641..0x41d643: test esi, esi; je 0x41d652
-            eax = sub_434340(esi, this.field_0x0);                // 0x41d645..0x41d649: push [ebx]; mov ecx, esi; call 0x434340
+            eax = prepareStartNetScreen(esi, this.field_0x0);                // 0x41d645..0x41d649: push [ebx]; mov ecx, esi; call 0x434340
             if (eax !== 0) {                                     // 0x41d64e..0x41d650: test eax, eax; jne 0x41d600
                 return eax;                                      // 0x41d600..0x41d603: ret 0xc
             }
@@ -3296,10 +3296,10 @@ export class CApp {
                         const var_158 = pack16(0xffff, 0xffff);  // the dword [ebp-0x158] pushed below = both words
                         // 0x41d7d9..0x41d7ed: lea ecx, [ebp-0x120]; push ecx; lea edx, [ebp-0x154]; push edx;
                         // mov ecx, [ebp-0x15c]; call 0x443946
-                        sub_443946(var_15c.get(), var_154, var_120);
+                        parseChatMessage(var_15c.get(), var_154, var_120);
                         // 0x41d7f2..0x41d811: push &[ebp-0x120]; push &[ebp-0x154]; push 0x478e90 ("%s: %s");
                         // push &[ebp-0xb8]; call 0x46956c (sprintf); add esp, 0x10
-                        sub_46956c(var_b8, 0x478e90, var_154, var_120);
+                        sprintf(var_b8, 0x478e90, var_154, var_120);
                         const c4c = this.field_0x4c;              // 0x41d814: mov ecx, [esi]
                         if (c4c) {                               // 0x41d816..0x41d818: test ecx, ecx; je 0x41d82e
                             // 0x41d81a..0x41d829: push [ebp-0x158]; lea edx, [ebp-0xb8]; push edx; push 4; call 0x40ffd0
@@ -3325,7 +3325,7 @@ export class CApp {
                     if (this.field_0x48 !== 0 && this.field_0xd878 !== 0) {
                         // 0x41d8aa..0x41d8b8: lea ecx, [ebp-0x20]; push ecx; lea ecx, [ebp-0x22]; push ecx;
                         // mov ecx, [ebp-0x15c]; call 0x443230
-                        sub_443230(var_15c.get(), ref_22, ref_20);
+                        parseValuePairMessage(var_15c.get(), ref_22, ref_20);
                         // 0x41d8bd..0x41d8c8: push [ebp-0x20]; push [ebp-0x22]; mov ecx, [ebp-0x18]; mov ecx, [ecx]; call 0x43c052
                         this.field_0xd878.dropPlayerById(rd32(var_22, 0), rd32(var_22, 2));
                     }
@@ -3376,7 +3376,7 @@ export class CApp {
             // (9, 0x42); the push 0 @0x41e3d1 stays as s2 of sub_419c00 (pushes 0x41e3d1, 0x41e3e1, 0x41e3e2).
             const str = G.data_4a0cc0.getString(9, 0x42);
             this.clearScreen(1, str, 0);                     // 0x41e3e1..0x41e3e6: push eax; push 1; mov ecx, esi; call 0x419c00
-            ebx = sub_46a378(0x50c);                        // 0x41e3eb..0x41e3f8: push 0x50c; call 0x46a378; mov ebx, eax
+            ebx = crtOperatorNew(0x50c);                        // 0x41e3eb..0x41e3f8: push 0x50c; call 0x46a378; mov ebx, eax
             if (ebx) {                                      // 0x41e3fa..0x41e3fc: test ebx, ebx; je 0x41e40f
                 zeroInit(ebx, 'CWorld');                    // decision X2: new memory is zero-filled
                 // 0x41e3fe..0x41e40d: push 0; push [esi+0xe0]; mov ecx, ebx; call 0x43a365; mov ebx, eax
@@ -3394,18 +3394,18 @@ export class CApp {
             var_30 = this.field_0x34.getPlayerSlotList();            // 0x41e43d..0x41e445: mov ecx, [esi+0x34]; call 0x41f160; mov [ebp-0x30], eax
             // 0x41e448..0x41e451: lea ecx, [esi+0x10824]; mov [ebp-8], ecx; call 0x4449b0
             this.field_0x10824.clearItems();
-            ebx = sub_444cf0(var_30);                       // 0x41e456..0x41e45e: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+            ebx = popFirstPlayerItem(var_30);                       // 0x41e456..0x41e45e: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
             if (ebx) {                                      // 0x41e460..0x41e462: test ebx, ebx; jne 0x41e56e
                 // 0x41e56e: mov edi, [ebp-8]
                 do {
                     this.field_0x10824.appendItem(ebx);     // 0x41e571..0x41e574: push ebx; mov ecx, edi; call 0x444980
-                    ebx = sub_444cf0(var_30);               // 0x41e579..0x41e581: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+                    ebx = popFirstPlayerItem(var_30);               // 0x41e579..0x41e581: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
                 } while (ebx);                              // 0x41e583..0x41e585: test ebx, ebx; jne 0x41e571
             }                                               // 0x41e587: jmp 0x41e468
             // 0x41e468..0x41e472: lea eax, [esi+0x34]; mov ecx, [eax]; test ecx, ecx; mov [ebp-4], eax; je 0x41e486
             if (this.field_0x34) {
                 this.field_0x34.destroyJoinGameScreen();                 // 0x41e474: call 0x417a32
-                sub_46af0c(this.field_0x34);                 // 0x41e479..0x41e483: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0x34);                 // 0x41e479..0x41e483: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
             }
             this.field_0x34 = 0;                             // 0x41e486..0x41e48b: xor eax, eax; mov ecx, [ebp-4]; mov [ecx], eax
             this.clearScreen(0, 0, 0);                       // 0x41e48d..0x41e492: push eax x3; mov ecx, esi; call 0x419c00
@@ -3416,13 +3416,13 @@ export class CApp {
         const map = this.field_0x30.getSelectedMapName(0);
         // 0x41e16a..0x41e177: push eax; push 0x478ec0 ("Maps\%s.map"); lea ecx, [ebp-0x134]; push ecx; call 0x46956c
         // (sprintf, caller cleanup: 3 slots popped by `add esp, 0xc` @0x41e188)
-        sub_46956c(var_134, 0x478ec0, map);
+        sprintf(var_134, 0x478ec0, map);
         edi = this.field_0x30.getRegisteredPeerId();                   // 0x41e17c..0x41e186: mov ecx, [[ebp-0x24]]; call 0x41ef10; mov edi, eax
         const var_34 = this.field_0x30.getRegisteredGameKey();          // 0x41e18b..0x41e195: mov ecx, [[ebp-0x24]]; call 0x41eef0; mov [ebp-0x34], eax
         // 0x41e198..0x41e1ae: mov ecx, -1; cmp eax, ecx; je 0x41e1e7; cmp edi, ecx; je 0x41e1e7;
         // mov ecx, esi; call 0x41ef30; test eax, eax; je 0x41e1e7
         if ((var_34 | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
-            ebx = sub_46a378(0x11c);                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0x11c);                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e1bf..0x41e1c1: test ebx, ebx; je 0x41e1cc
                 zeroInit(ebx, 'CBuffer256');                // decision X2: new memory is zero-filled
                 ebx = ebx.initBuffer256();                      // 0x41e1c3..0x41e1ca: mov ecx, ebx; call 0x43e618; mov ebx, eax
@@ -3433,7 +3433,7 @@ export class CApp {
             ebx.buildMsg7b(edi, var_34);                   // 0x41e1d0..0x41e1d6: push [ebp-0x34]; push edi; mov ecx, ebx; call 0x43f328
             this.field_0x107d8.enqueuePacket(ebx);             // 0x41e1db..0x41e1e2: push ebx; lea ecx, [esi+0x107d8]; call 0x4611f3
         }
-        edi = sub_46a378(0x11c);                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
+        edi = crtOperatorNew(0x11c);                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
         if (edi) {                                          // 0x41e1f6..0x41e1f8: test edi, edi; je 0x41e203
             zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled
             edi = edi.initBuffer256();                          // 0x41e1fa..0x41e201: mov ecx, edi; call 0x43e618; mov edi, eax
@@ -3445,14 +3445,14 @@ export class CApp {
         const r0e0 = this.field_0x30.getPlayerEntryList();
         // 0x41e220..0x41e222: mov ecx, eax; call 0x419040. r0e0 = &CNewGameScreen+0x480 (CObjList444920); X5: sub_419040
         // is CList-typed (ecx straight to sub_414d80) → pass the wrapper's CList field_0x0
-        const r040 = sub_419040(r0e0.field_0x0);
+        const r040 = getListCountSigned(r0e0.field_0x0);
         edi.buildMsg66(r040);                              // 0x41e227..0x41e22a: push eax; mov ecx, edi; call 0x43ec60
         this.field_0x64.queueOutgoingMessage(edi);                    // 0x41e22f..0x41e233: push edi; mov ecx, [esi+0x64]; call 0x4420a5
         // 0x41e238..0x41e243: push 1; push 0x41; push 9; mov ecx, 0x4a0cc0; call 0x467000 — sub_467000 pops 2 slots
         // (9, 0x41); the push 1 @0x41e238 stays as s2 of sub_419c00 (pushes 0x41e238, 0x41e248, 0x41e249).
         const str = G.data_4a0cc0.getString(9, 0x41);
         this.clearScreen(1, str, 1);                         // 0x41e248..0x41e24d: push eax; push 1; mov ecx, esi; call 0x419c00
-        ebx = sub_46a378(0x10c);                            // 0x41e252..0x41e25f: push 0x10c; call 0x46a378; add esp, 4; mov ebx, eax
+        ebx = crtOperatorNew(0x10c);                            // 0x41e252..0x41e25f: push 0x10c; call 0x46a378; add esp, 4; mov ebx, eax
         if (ebx) {                                          // 0x41e261..0x41e263: test ebx, ebx; je 0x41e26e
             zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
             ebx = ebx.initPacket();                          // 0x41e265..0x41e26c: mov ecx, ebx; call 0x442b70; mov ebx, eax
@@ -3468,20 +3468,20 @@ export class CApp {
             }
             return 6;                                       // 0x41e4b3: mov eax, 6
         }
-        ebx = sub_46a378(0x50c);                            // 0x41e291..0x41e29e: push 0x50c; call 0x46a378; add esp, 4; mov ebx, eax
+        ebx = crtOperatorNew(0x50c);                            // 0x41e291..0x41e29e: push 0x50c; call 0x46a378; add esp, 4; mov ebx, eax
         if (ebx) {                                          // 0x41e2a0..0x41e2a2: test ebx, ebx; je 0x41e2b3
             zeroInit(ebx, 'CWorld');                        // decision X2: new memory is zero-filled
             ebx = ebx.initWorld(this.field_0xe0);          // 0x41e2a4..0x41e2b1: push [esi+0xe0]; mov ecx, ebx; call 0x43a100; mov ebx, eax
         }
         this.field_0xd878 = ebx;                             // 0x41e2b3: mov [esi+0xd878], ebx
         if (!ebx) {                                         // 0x41e2b9..0x41e2bb: test ebx, ebx; je 0x41e4bf
-            sub_437280(0x478d24, 1);                        // 0x41e4bf..0x41e4cb: push 1; push 0x478d24 ("Game world creation failed!"); call 0x437280; add esp, 8
+            appendErrorLog(0x478d24, 1);                        // 0x41e4bf..0x41e4cb: push 1; push 0x478d24 ("Game world creation failed!"); call 0x437280; add esp, 8
             return 2;                                       // 0x41e4ce: mov eax, 2
         }
         ebx.setNotifyCallback(0x4192f5, this);                     // 0x41e2c1..0x41e2c9: push esi; push 0x4192f5 (code pointer); mov ecx, ebx; call 0x43af34
         // 0x41e2ce..0x41e2da: mov eax, [ebp-0x20]; mov ecx, [eax]; call 0x41f100; test eax, eax; je 0x41e30f
         if (this.field_0x30.isTickBoxChecked() !== 0) {
-            ebx = sub_46a378(0x7878);                       // 0x41e2dc..0x41e2e9: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0x7878);                       // 0x41e2dc..0x41e2e9: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e2eb..0x41e2ed: test ebx, ebx; je 0x41e30b
                 zeroInit(ebx, 'CControl_Id01');             // decision X2: new memory is zero-filled
                 // 0x41e2ef..0x41e2f6: push 1; mov ecx, [ebp-0x20]; mov ecx, [ecx]; call 0x41f120
@@ -3491,7 +3491,7 @@ export class CApp {
             }
             edi = ebx;                                      // 0x41e30b: mov edi, ebx; jmp 0x41e33e
         } else {
-            ebx = sub_46a378(0x7878);                       // 0x41e30f..0x41e31c: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = crtOperatorNew(0x7878);                       // 0x41e30f..0x41e31c: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e31e..0x41e320: test ebx, ebx; je 0x41e33c
                 zeroInit(ebx, 'CControl_Id01');             // decision X2: new memory is zero-filled
                 const r120 = this.field_0x30.getStartingMoney();    // 0x41e322..0x41e327: push 0; mov ecx, [esi+0x30]; call 0x41f120
@@ -3503,24 +3503,24 @@ export class CApp {
         // 0x41e33e..0x41e356: test edi, edi; je 0x41e4da; lea ecx, [ebp-0x134]; push ecx; mov ecx, edi; mov edx, [edi];
         // call [edx+0x70]; test eax, eax; je 0x41e4da
         if (!edi || edi.loadMapFile(var_134) === 0) {
-            sub_437280(0x478ecc, 1);                        // 0x41e4da..0x41e4e6: push 1; push 0x478ecc ("World creation failed!"); call 0x437280; add esp, 8
+            appendErrorLog(0x478ecc, 1);                        // 0x41e4da..0x41e4e6: push 1; push 0x478ecc ("World creation failed!"); call 0x437280; add esp, 8
             return 3;                                       // 0x41e4e9: mov eax, 3
         }
         this.field_0xd878.issueCommand(edi);                  // 0x41e35c..0x41e363: push edi; mov ecx, [esi+0xd878]; call 0x43b297
         // 0x41e368..0x41e36a: push 1; call 0x46c310 (caller cleanup: `add esp, 4` @0x41e388, after the two register-only
         // calls below, which take no stack slots)
-        sub_46c310(1);
+        crtSleep(1);
         var_30 = this.field_0x30.getPlayerEntryList();                // 0x41e36f..0x41e377: mov ecx, [esi+0x30]; call 0x41f0e0; mov [ebp-0x30], eax
         // 0x41e37a..0x41e383: lea ecx, [esi+0x10824]; mov [ebp-0x18], ecx; call 0x4449b0
         this.field_0x10824.clearItems();
-        ebx = sub_444cf0(var_30);                           // 0x41e38b..0x41e393: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+        ebx = popFirstPlayerItem(var_30);                           // 0x41e38b..0x41e393: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
         if (ebx) {                                          // 0x41e395..0x41e397: test ebx, ebx; jne 0x41e4f5
             // 0x41e4f5..0x41e501: [ebp-0x2c] = &esi[0xd878]; [ebp-0x28] = [ebp-0x18] (= &esi[0x10824])
             do {
-                edi = sub_46a378(0x78);                     // 0x41e504..0x41e50e: push 0x78; call 0x46a378; add esp, 4; mov edi, eax
+                edi = crtOperatorNew(0x78);                     // 0x41e504..0x41e50e: push 0x78; call 0x46a378; add esp, 4; mov edi, eax
                 if (edi) {                                  // 0x41e510..0x41e512: test edi, edi; je 0x41e52f
                     zeroInit(edi, 'CControl_Id02');         // decision X2: new memory is zero-filled
-                    const r0a0 = sub_4190a0(ebx);           // 0x41e514..0x41e516: mov ecx, ebx; call 0x4190a0
+                    const r0a0 = getPlayerEntryName(ebx);           // 0x41e514..0x41e516: mov ecx, ebx; call 0x4190a0
                     // 0x41e51b..0x41e520: push eax; push 0; mov ecx, ebx; call 0x419080
                     const r080 = ebx.getPlayerId();
                     // 0x41e525..0x41e52d: push eax; mov ecx, edi; call 0x404352; mov edi, eax
@@ -3528,13 +3528,13 @@ export class CApp {
                 }
                 this.field_0xd878.issueCommand(edi);          // 0x41e52f..0x41e535: push edi; mov ecx, [[ebp-0x2c]]; call 0x43b297
                 this.field_0x10824.appendItem(ebx);         // 0x41e53a..0x41e53e: push ebx; mov ecx, [ebp-0x28]; call 0x444980
-                ebx = sub_444cf0(var_30);                   // 0x41e543..0x41e54b: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+                ebx = popFirstPlayerItem(var_30);                   // 0x41e543..0x41e54b: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
             } while (ebx);                                  // 0x41e54d..0x41e54f: test ebx, ebx; jne 0x41e504
         }                                                   // 0x41e551: jmp 0x41e39d
         // 0x41e39d..0x41e3a7: lea eax, [esi+0x30]; mov ecx, [eax]; test ecx, ecx; mov [ebp-0x14], eax; je 0x41e3bb
         if (this.field_0x30) {
             this.field_0x30.destroyNewGameScreen();                     // 0x41e3a9: call 0x424880
-            sub_46af0c(this.field_0x30);                     // 0x41e3ae..0x41e3b8: mov eax, [ebp-0x14]; push [eax]; call 0x46af0c; add esp, 4
+            crtOperatorDelete(this.field_0x30);                     // 0x41e3ae..0x41e3b8: mov eax, [ebp-0x14]; push [eax]; call 0x46af0c; add esp, 4
         }
         this.field_0x30 = 0;                                 // 0x41e3bb..0x41e3c0: xor eax, eax; mov ecx, [ebp-0x14]; mov [ecx], eax
         this.clearScreen(0, 0, 0);                           // 0x41e3c2..0x41e3c7: push eax x3; mov ecx, esi; call 0x419c00
@@ -3556,18 +3556,18 @@ export class CApp {
             const name = this.field_0x40.getSelectedMapText(0);
             // 0x41e5e2..0x41e5ee: push eax; push 0x478ec0 ("Maps\%s.map"); mov ecx, 0x4a0e78; push ecx; call 0x46956c
             // (sprintf, caller cleanup: its 3 slots are popped by `add esp, 0xc` @0x41e655)
-            sub_46956c(G.data_4a0e78, 0x478ec0, name);
+            sprintf(G.data_4a0e78, 0x478ec0, name);
             const edx = this.field_0x40;                     // 0x41e5f3..0x41e5f6: mov ecx, [ebp-4]; mov edx, [ecx]
             if (edx) {                                      // 0x41e5f8..0x41e5fa: test edx, edx; je 0x41e610
                 edx.destroyScenarioScreen();                            // 0x41e5fc..0x41e5fe: mov ecx, edx; call 0x464848
-                sub_46af0c(this.field_0x40);                 // 0x41e603..0x41e60d: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0x40);                 // 0x41e603..0x41e60d: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.field_0x40 = 0;                             // 0x41e610..0x41e613: mov ecx, [ebp-4]; mov dword [ecx], 0
             // 0x41e619..0x41e624: push 0; push 0x43; push 9; mov ecx, 0x4a0cc0; call 0x467000 — sub_467000 pops 2 slots
             // (9, 0x43); the push 0 @0x41e619 stays as s2 of sub_419c00 (pushes 0x41e619, 0x41e629, 0x41e62a).
             const str = G.data_4a0cc0.getString(9, 0x43);
             this.clearScreen(1, str, 0);                     // 0x41e629..0x41e62e: push eax; push 1; mov ecx, ebx; call 0x419c00
-            esi = sub_46a378(0x50c);                        // 0x41e633..0x41e640: push 0x50c; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x50c);                        // 0x41e633..0x41e640: push 0x50c; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e642..0x41e644: test esi, esi; je 0x41e655
                 zeroInit(esi, 'CWorld');                    // decision X2: new memory is zero-filled
                 // 0x41e646..0x41e653: push 0; push 0; push 1; mov ecx, esi; call 0x43a5a7; mov esi, eax
@@ -3577,7 +3577,7 @@ export class CApp {
             this.field_0xd878 = esi;                         // 0x41e658: mov [ebx+0xd878], esi
             if (!esi) {                                     // 0x41e65e..0x41e660: test esi, esi; je 0x41e6d5
                 // 0x41e6d5..0x41e6dc: push 1; push 0x478d24 ("Game world creation failed!"); call 0x437280
-                sub_437280(0x478d24, 1);
+                appendErrorLog(0x478d24, 1);
                 // 0x41e6e1..0x41e6e8: push 0; push 0; push 0x10 (WM_CLOSE); push edi; call [0x401fb8] PostMessageA;
                 // 0x41e6ee: add esp, 8 (pops sub_437280's 2 args)
                 eax = PostMessageA(hwnd, 0x10, 0, 0);
@@ -3597,7 +3597,7 @@ export class CApp {
             }
             if (esi === 0) {                                // 0x41e6bb..0x41e6bd: test esi, esi; je 0x41e6f3
                 // 0x41e6f3..0x41e6fd: push 0xe0f; push 0x478d40 ("Episode initialization failed!"); call 0x437280
-                sub_437280(0x478d40, 0xe0f);
+                appendErrorLog(0x478d40, 0xe0f);
                 // 0x41e702..0x41e709: push 0; push 0; push 0x10; push edi; call [0x401fb8] PostMessageA; 0x41e70f: add esp, 8
                 eax = PostMessageA(hwnd, 0x10, 0, 0);
                 return eax;                                 // 0x41e712: jmp 0x41e6cc; ret 0xc
@@ -3610,10 +3610,10 @@ export class CApp {
             const edx = this.field_0x40;                     // 0x41e721..0x41e724: mov ecx, [ebp-0x10]; mov edx, [ecx]
             if (edx) {                                      // 0x41e726..0x41e728: test edx, edx; je 0x41e73e
                 edx.destroyScenarioScreen();                            // 0x41e72a..0x41e72c: mov ecx, edx; call 0x464848
-                sub_46af0c(this.field_0x40);                 // 0x41e731..0x41e73b: mov ecx, [ebp-0x10]; push [ecx]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0x40);                 // 0x41e731..0x41e73b: mov ecx, [ebp-0x10]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.field_0x40 = 0;                             // 0x41e73e..0x41e741: mov ecx, [ebp-0x10]; mov dword [ecx], 0
-            esi = sub_46a378(0x40);                         // 0x41e747..0x41e751: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+            esi = crtOperatorNew(0x40);                         // 0x41e747..0x41e751: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e753..0x41e755: test esi, esi; je 0x41e760
                 zeroInit(esi, 'C408ea0');                   // decision X2: new memory is zero-filled
                 esi = esi.initMainMenu();                      // 0x41e757..0x41e75e: mov ecx, esi; call 0x408ea0; mov esi, eax
@@ -3657,10 +3657,10 @@ export class CApp {
         const edx = this.field_0x2c;                         // 0x41e814..0x41e817: mov ecx, [ebp-8]; mov edx, [ecx]
         if (edx) {                                          // 0x41e819..0x41e81b: test edx, edx; je 0x41e831
             edx.destroyPreferencesScreen();                                // 0x41e81d..0x41e81f: mov ecx, edx; call 0x433250
-            sub_46af0c(this.field_0x2c);                     // 0x41e824..0x41e82e: mov ecx, [ebp-8]; push [ecx]; call 0x46af0c; add esp, 4
+            crtOperatorDelete(this.field_0x2c);                     // 0x41e824..0x41e82e: mov ecx, [ebp-8]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.field_0x2c = 0;                                 // 0x41e831..0x41e834: mov ecx, [ebp-8]; mov dword [ecx], 0
-        let esi: any = sub_46a378(0x40);                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+        let esi: any = crtOperatorNew(0x40);                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41e846..0x41e848: test esi, esi; je 0x41e853
             zeroInit(esi, 'C408ea0');                       // decision X2: new memory is zero-filled
             esi = esi.initMainMenu();                          // 0x41e84a..0x41e851: mov ecx, esi; call 0x408ea0; mov esi, eax
@@ -3704,10 +3704,10 @@ export class CApp {
             const edx = this.field_0x38;                     // 0x41e8fa..0x41e8fd: mov ecx, [ebp-4]; mov edx, [ecx]
             if (edx) {                                      // 0x41e8ff..0x41e901: test edx, edx; je 0x41e917
                 edx.destroyStartNetScreen();                            // 0x41e903..0x41e905: mov ecx, edx; call 0x434260
-                sub_46af0c(this.field_0x38);                 // 0x41e90a..0x41e914: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0x38);                 // 0x41e90a..0x41e914: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.field_0x38 = 0;                             // 0x41e917..0x41e91a: mov ecx, [ebp-4]; mov dword [ecx], 0
-            let esi: any = sub_46a378(0x40);                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+            let esi: any = crtOperatorNew(0x40);                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e92c..0x41e92e: test esi, esi; je 0x41e939
                 zeroInit(esi, 'C408ea0');                   // decision X2: new memory is zero-filled
                 esi = esi.initMainMenu();                      // 0x41e930..0x41e937: mov ecx, esi; call 0x408ea0; mov esi, eax
@@ -3771,7 +3771,7 @@ export class CApp {
         if (c) {
             if (c) {                                        // 0x41ea16..0x41ea18: test ecx, ecx; je 0x41ea2c
                 c.releaseSurface();                              // 0x41ea1a: call 0x447bf4
-                sub_46af0c(this.field_0xd884);               // 0x41ea1f..0x41ea29: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
+                crtOperatorDelete(this.field_0xd884);               // 0x41ea1f..0x41ea29: mov eax, [ebp-4]; push [eax]; call 0x46af0c; add esp, 4
             }
             this.field_0xd884 = 0;                           // 0x41ea2c..0x41ea2f: mov eax, [ebp-4]; mov dword [eax], 0
         }
@@ -3797,7 +3797,7 @@ export class CApp {
                 return ebx;
             }
             if ((ebx >>> 0) === 0x887601c2) {               // 0x41ea79..0x41ea7f: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x41ea8c
-                ebx = sub_419290();                         // 0x41ea81..0x41ea86: call 0x419290; mov ebx, eax
+                ebx = restoreAppSurfaces();                         // 0x41ea81..0x41ea86: call 0x419290; mov ebx, eax
                 if (ebx !== 0) {                            // 0x41ea88..0x41ea8a: test ebx, ebx; jne 0x41ea94
                     return ebx;
                 }
@@ -3868,7 +3868,7 @@ export class CApp {
     // thiscall (this), plain ret (0x419bf9). Per-tick update of the menu screens and the comm keep-alive / 5-second work.
     /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
     tickMenusAndNetwork(): any {
-        const edi = sub_408b87() | 0;                       // 0x419a9d..0x419aa2: call 0x408b87 (GetTickCount); mov edi, eax
+        const edi = readTickCount() | 0;                       // 0x419a9d..0x419aa2: call 0x408b87 (GetTickCount); mov edi, eax
         if (this.field_0x30) {                               // 0x419aa4..0x419aa9: mov ecx, [ebx+0x30]; test; je 0x419ab0
             this.field_0x30.updateNetworkAnnouncements();                     // 0x419aab: call 0x426325
         }
@@ -3881,15 +3881,15 @@ export class CApp {
             // 0x419acb..0x419ad4: lea ecx, [ebx+0x107d8]; mov [ebp-8], ecx; call 0x41ee70
             // 0x419ad9..0x419adb: test eax, eax; jne 0x419b85
             if (this.field_0x107d8.isConnected() === 0) {
-                const eax_2 = sub_408b87() | 0;             // 0x419ae1: call 0x408b87 (GetTickCount)
+                const eax_2 = readTickCount() | 0;             // 0x419ae1: call 0x408b87 (GetTickCount)
                 const ecx_2 = (this.field_0x10808 + 0x7d0) | 0; // 0x419ae6..0x419aec: mov ecx, [ebx+0x10808]; add ecx, 0x7d0
                 if (eax_2 > ecx_2) {                        // 0x419af2..0x419af4: cmp eax, ecx; jle 0x419b85 (signed)
                     const eax_3 = this.field_0x64.findFirstActivePeerAddress(); // 0x419afa..0x419aff: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x440c40
                     if (eax_3) {                            // 0x419b04..0x419b06: test eax, eax; je 0x419b85
                         // 0x419b08..0x419b14: push 0x10; push eax; mov ecx, [ebp-8]; call 0x41ee90; push eax; call memmove
                         // (cdecl; the 3 slots are popped at 0x419b35)
-                        sub_469380(this.field_0x107d8.getServerAddress(), eax_3, 0x10);
-                        let esi: any = sub_46a378(0x11c);        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                        memmove(this.field_0x107d8.getServerAddress(), eax_3, 0x10);
+                        let esi: any = crtOperatorNew(0x11c);        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
                         if (esi) {                          // 0x419b28..0x419b2a: test esi, esi; je 0x419b35
                             zeroInit(esi, 'CBuffer256');    // decision X2: new memory is zero-filled
                             esi = esi.initBuffer256();          // 0x419b2c..0x419b33: mov ecx, esi; call 0x43e618; mov esi, eax
@@ -3905,7 +3905,7 @@ export class CApp {
                             const eax_10 = this.field_0x64.getLicenceId();
                             esi.buildMsg78(eax_10, eax_9, eax_8, eax_7); // 0x419b6a..0x419b6c: mov ecx, esi; call 0x43f386 (ret 0x10)
                             this.field_0x107d8.enqueuePacket(esi); // 0x419b71..0x419b75: push esi; mov ecx, [ebp-8]; call 0x4611f3 (ret 4)
-                            this.field_0x10808 = sub_408b87() | 0; // 0x419b7a..0x419b7f: call 0x408b87; mov [ebx+0x10808], eax
+                            this.field_0x10808 = readTickCount() | 0; // 0x419b7a..0x419b7f: call 0x408b87; mov [ebx+0x10808], eax
                         }
                     }
                 }
@@ -3976,7 +3976,7 @@ export class CApp {
             if (var_84 !== 0) {                                  // 0x41dee7..0x41deee: cmp dword [ebp-0x84], 0; je 0x41dd67
                 if (var_84 !== 0) {                              // 0x41def4..0x41defb: cmp dword [ebp-0x84], 0; je 0x41dd67
                     var_84.releaseSurface();                          // 0x41df01..0x41df07: mov ecx, [ebp-0x84]; call 0x447bf4
-                    sub_46af0c(var_84);                          // 0x41df0c..0x41df17: push [ebp-0x84]; call 0x46af0c; add esp, 4
+                    crtOperatorDelete(var_84);                          // 0x41df0c..0x41df17: push [ebp-0x84]; call 0x46af0c; add esp, 4
                 }
             }
         };
@@ -3987,7 +3987,7 @@ export class CApp {
             if (c) {                                             // test ecx, ecx; je
                 if (c) {                                         // test ecx, ecx; je
                     this.field_0xd884.releaseSurface();                // mov ecx, [ebx+0xd884]; call 0x447bf4
-                    sub_46af0c(this.field_0xd884);                // push [ebx+0xd884]; call 0x46af0c; add esp, 4
+                    crtOperatorDelete(this.field_0xd884);                // push [ebx+0xd884]; call 0x46af0c; add esp, 4
                 }
             }
             this.field_0xd884 = 0;                                // mov dword [edi], 0
@@ -3997,7 +3997,7 @@ export class CApp {
         // push eax; mov ecx, esi; call 0x447a41. Stack sharing (§7a): the `push 1` left by sub_467000 (ret 8) is the
         // second argument of sub_447a41.
         const newInfoWindow = (strId: any) => {
-            let esi: any = sub_46a378(0x6c4);                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
+            let esi: any = crtOperatorNew(0x6c4);                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
             if (esi) {                                           // test esi, esi; je
                 zeroInit(esi, 'CInfoWindow');                    // decision X2: new memory is zero-filled
                 const str = G.data_4a0cc0.getString(9, strId);
@@ -4049,7 +4049,7 @@ export class CApp {
                         // slots are freed by `add esp, 0xc` @0x41e076. 0x47696c is a read-only pointer (→ 0x47695d,
                         // _globals.md 0x47696c).
                         const fmt = G.data_4a0cc0.getString(9, 0x2c);
-                        sub_46956c(var_80, fmt, ro_u32(0x47696c));
+                        sprintf(var_80, fmt, ro_u32(0x47696c));
                         esi.setBodyLine(1, var_80);              // 0x41e017..0x41e01f: lea ecx, [ebp-0x80]; push ecx; push 1; mov ecx, esi; call 0x4481a5
                         esi.setBodyLine(3, G.data_4a0cc0.getString(9, 0x2d)); // 0x41e024..0x41e037
                         esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x2e)); // 0x41e03c..0x41e04f
@@ -4061,7 +4061,7 @@ export class CApp {
                         if (esi) {
                             if (esi) {
                                 esi.releaseSurface();                 // 0x41db02..0x41db04: mov ecx, esi; call 0x447bf4
-                                sub_46af0c(esi);                 // 0x41db09..0x41db0f: push esi; call 0x46af0c; add esp, 4
+                                crtOperatorDelete(esi);                 // 0x41db09..0x41db0f: push esi; call 0x46af0c; add esp, 4
                             }
                         }
                         // 0x41db12: jmp 0x41dd52
@@ -4156,7 +4156,7 @@ export class CApp {
                             this.field_0x107d8.markConnected();
                             // 0x41dd23..0x41dd32: mov ecx, [ebp-0x1c]; call 0x41ee90; push eax; mov ecx, [ebp-0x88]; call 0x41f0b0
                             const blk = this.field_0x107d8.getServerAddress();
-                            sub_41f0b0(var_88.get(), blk);
+                            copyPacketPeerAddress(var_88.get(), blk);
                         }
                         // 0x41dd37: jmp 0x41df94
                     }
@@ -4167,7 +4167,7 @@ export class CApp {
                 // 0x41dd3c..0x41dd42: mov ecx, [ebp-0x24]; cmp dword [ecx], 0; je 0x41dd67; 0x41dd44: jmp 0x41dfaf
                 if (this.field_0x30 !== 0) {
                     // 0x41dfaf..0x41dfba: push [ebp-0x88]; mov ecx, [ebp-0x24]; mov ecx, [ecx]; call 0x4262e0
-                    sub_4262e0(this.field_0x30, var_88.get());
+                    handleNewGameScreenMessage(this.field_0x30, var_88.get());
                 }
             } else if (eax === 0x7e) {                           // 0x41d9dc..0x41d9df: cmp eax, 0x7e; je 0x41df94
                 // 0x41df94..0x41df9d: push [ebp-0x88]; mov ecx, [ebp-0x1c]; call 0x461288
@@ -4176,7 +4176,7 @@ export class CApp {
                 // 0x41dfa7..0x41dfad: mov ecx, [ebp-0x24]; cmp dword [ecx], 0; je 0x41dfc4
                 if (this.field_0x30 !== 0) {
                     // 0x41dfaf..0x41dfba: push [ebp-0x88]; mov ecx, [ebp-0x24]; mov ecx, [ecx]; call 0x4262e0
-                    sub_4262e0(this.field_0x30, var_88.get());
+                    handleNewGameScreenMessage(this.field_0x30, var_88.get());
                 } else {
                     const c38 = this.field_0x38;                  // 0x41dfc4..0x41dfc7: mov ecx, [ebp-0x20]; mov ecx, [ecx]
                     if (c38) {                                   // 0x41dfc9..0x41dfcb: test ecx, ecx; je 0x41dd52

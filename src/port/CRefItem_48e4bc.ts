@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { sub_469210, sub_469274, sub_46af0c } from "./crt.js";
+import { strcpy, strlen, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4bc
@@ -19,7 +19,7 @@ export class CRefItem_48e4bc extends CRefItem {
             setClass(this, CRefItem_48e4bc);                         // 0x45f98a: mov dword [ebx], 0x48e4bc
             this.destructRefItem();                                // 0x45f990..0x45f992: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {                         // 0x45f997..0x45f99b: test byte [ebp+0x8], 0x1; je 0x45f9a6
-                sub_46af0c(this);                            // 0x45f99d..0x45f9a3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+                crtOperatorDelete(this);                            // 0x45f99d..0x45f9a3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x45f9a6: mov eax, ebx; 0x45f9aa: ret 0x4
     }
@@ -33,7 +33,7 @@ export class CRefItem_48e4bc extends CRefItem {
     initRefItem48e4bc(s0: any, s1: any, s2: any): any {
         this.initRefItem(0x1);                               // 0x45f5ab..0x45f5af: push 0x1; mov ecx, esi; call sub_4176c0 (CRefItem tag 1)
         setClass(this, CRefItem_48e4bc);                             // 0x45f5b4: mov dword [esi], 0x48e4bc
-        const var_28 = sub_469274(s0);                      // 0x45f5ba..0x45f5c2: push [ebp+0x8]; call strlen; mov [ebp-0x28], eax (add esp, 4 @0x45f5e8)
+        const var_28 = strlen(s0);                      // 0x45f5ba..0x45f5c2: push [ebp+0x8]; call strlen; mov [ebp-0x28], eax (add esp, 4 @0x45f5e8)
         let var_24: any = -1;                                    // 0x45f5c5: mov dword [ebp-0x24], 0xffffffff
         let var_20: any = 0x209;                                 // 0x45f5cc: mov dword [ebp-0x20], 0x209
         this.field_0x134 = s2 | 0;                           // 0x45f5d3..0x45f5d6: mov ecx, [ebp+0x10]; mov [esi+0x134], ecx
@@ -52,7 +52,7 @@ export class CRefItem_48e4bc extends CRefItem {
         } while (edi_end > ebx);                            // 0x45f5f2..0x45f5f4: cmp edi, ebx; ja 0x45f5eb (unsigned; both offsets small)
         // 0x45f5f6..0x45f5fd: push [ebp+0x8]; lea eax, [esi+0x8]; push eax; call strcpy (add esp, 8 @0x45f626)
         // UNVERIFIED (X8): original can overflow field_0x8 (char[0x100]) here; no length check.
-        sub_469210(this.field_0x8, s0);
+        strcpy(this.field_0x8, s0);
         const eax_font = G.data_477994.getFont(0x1);    // 0x45f602..0x45f60a: push 0x1; mov ecx, [0x477994]; call sub_41ab73
         const var_1c = SelectObject(s1, eax_font);          // 0x45f60f..0x45f619: push eax; push [ebp+0xc]; call [0x401f70] SelectObject; mov [ebp-0x1c], eax
         const eax = 0;                                      // 0x45f61c: xor eax, eax
@@ -65,7 +65,7 @@ export class CRefItem_48e4bc extends CRefItem {
                 const ecx_1 = (var_24 + 1) | 0;
                 this.field_0x108[this.field_0x130] = ecx_1;
                 // 0x45f669..0x45f67d: mov ecx, [esi+4*ecx+0x108]; add ecx, esi; add ecx, 0x8; push ecx; call strlen; mov edi, eax
-                let edi: any = sub_469274(this.field_0x8.subarray(this.field_0x108[this.field_0x130]));
+                let edi: any = strlen(this.field_0x8.subarray(this.field_0x108[this.field_0x130]));
                 const ecx_2 = 0x258;                        // 0x45f67f: mov ecx, 0x258
                 var_18.field_0x0 = ecx_2;                   // 0x45f684: mov [ebp-0x18], ecx
                 let var_10: any = 0x1;                           // 0x45f687: mov dword [ebp-0x10], 0x1

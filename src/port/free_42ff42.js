@@ -128,7 +128,8 @@ export const sub_4301d0 = unported('sub_4301d0'); // fragment of sub_42fe20 (epi
 // cdecl, no params, plain ret. Fills the tag pointers (+0x0) of entries 0..2 of the {char* tag; fn} table
 // G.data_485858 (_globals.md 0x485858) with the read-only image pointers at 0x475764 ("BUIL"),
 // 0x488990 ("ROAD") and 0x476ae0 ("FRPL") (_globals.md: ptr file fixups, mutable: false).
-export function sub_4301d6() {
+/** Fills the BUIL/ROAD/FRPL tag pointers of the map object tag table. */
+export function initMapObjectTagTable() {
     let eax = ro_i32(0x475764);                          // 0x4301d9: mov eax, dword [0x475764]
     G.data_485858[0].field_0x0 = eax;                    // 0x4301de: mov dword [0x485858], eax
     eax = ro_i32(0x488990);                              // 0x4301e3: mov eax, dword [0x488990]
@@ -143,15 +144,16 @@ export function sub_4301d6() {
 // e.g. 0x4881cc / 0x4881f4 pushed at 0x430d60 / 0x430d82; s1 = int32 lookup value), plain ret, returns st0.
 // Step-table lookup: starts with entry 0's value, then walks entries 1.. while key <= s1 (signed jg exit),
 // taking each entry's value. Entry 0's key is never read.
-export function sub_430be8(s0, s1) {
-    const eax = s1 | 0;                                  // 0x430bf1: mov eax, dword [ebp+0xc] (int32, signed jg below)
+/** Returns the float of the last {key, value} step-table entry whose key is <= value. */
+export function lookupStepTable(tableAddr, value) {
+    const eax = value | 0;                                  // 0x430bf1: mov eax, dword [ebp+0xc] (int32, signed jg below)
     let bx = 1;                                          // 0x430bf4: mov ebx, 0x1 (used as 16-bit bx)
     // 0x430bf9..0x430bfc: fld dword [esi+0x4]; fstp dword [ebp-0x4]
-    let var_4 = toFloat32(fromDouble(ro_f32(s0 + 4)));
-    if (ro_i32(s0 + 8) !== -1) {                         // 0x430bff: cmp dword [esi+0x8], -0x1; jne 0x430c0e
+    let var_4 = toFloat32(fromDouble(ro_f32(tableAddr + 4)));
+    if (ro_i32(tableAddr + 8) !== -1) {                         // 0x430bff: cmp dword [esi+0x8], -0x1; jne 0x430c0e
         for (;;) {
             // 0x430c0e..0x430c14: movsx ecx, bx; lea ecx, [esi + 8*ecx]; mov edx, dword [ecx]
-            const ecx = (s0 + Math.imul(bx, 8)) | 0;
+            const ecx = (tableAddr + Math.imul(bx, 8)) | 0;
             const edx = ro_i32(ecx);
             if (edx > eax) {                             // 0x430c16: cmp edx, eax; jg 0x430c05 (signed)
                 break;
@@ -159,7 +161,7 @@ export function sub_430be8(s0, s1) {
             var_4 = toFloat32(fromDouble(ro_f32(ecx + 4))); // 0x430c1a..0x430c1d: fld dword [ecx+0x4]; fstp dword [ebp-0x4]
             bx = i16(bx + 1);                            // 0x430c20: inc bx
             // 0x430c22..0x430c25: movsx ecx, bx; cmp dword [esi + 8*ecx], -0x1; jne 0x430c0e
-            if (ro_i32((s0 + Math.imul(bx, 8)) | 0) === -1) {
+            if (ro_i32((tableAddr + Math.imul(bx, 8)) | 0) === -1) {
                 break;                                   // 0x430c2b: jmp 0x430c05
             }
         }
@@ -169,9 +171,10 @@ export function sub_430be8(s0, s1) {
 
 // Port of sub_432dc0 — PseudoC-result/sub_432dc0.c; ghidra fcn.00432dc0.c; disasm 0x432dc0
 // cdecl (s0, s1 = two dwords compared for equality), plain ret. Returns 1 if equal, else 0.
-export function sub_432dc0(s0, s1) {
+/** Returns 1 if the two time dwords are equal, else 0. */
+export function isGameTimeEqual(firstTime, secondTime) {
     // 0x432dc3..0x432dce: mov eax, [ebp+0x8]; cmp eax, [ebp+0xc]; mov eax, 0x1; je 0x432dd2
-    if (s0 === s1) {
+    if (firstTime === secondTime) {
         return 1;                                        // 0x432dd2: ret (eax = 1)
     }
     return 0;                                            // 0x432dd0: xor eax, eax
@@ -181,14 +184,15 @@ export function sub_432dc0(s0, s1) {
 // cdecl (s0 = SOCKET), plain ret. Sets the socket non-blocking: ioctlsocket(s0, FIONBIO = 0x8004667e, &1)
 // through the WSOCK32 ordinal 12 thunk sub_472c56 (crt-library.json sub_472c56). Returns s0, or -1 if the
 // call's result is negative (js).
-export function sub_433af0(s0) {
+/** Puts a socket into non-blocking mode; returns the socket or -1 on error. */
+export function setSocketNonBlocking(socket) {
     const var_4 = localRef(1);                           // 0x433af4: mov dword [ebp-0x4], 0x1
     // 0x433afb..0x433b07: lea eax, [ebp-0x4]; push eax; push 0x8004667e; push dword [ebp+0x8]; call 0x472c56
-    let eax = Ordinal_WSOCK32_12(s0, 0x8004667e, var_4);
+    let eax = Ordinal_WSOCK32_12(socket, 0x8004667e, var_4);
     if ((eax | 0) < 0) {                                 // 0x433b0c: test eax, eax; 0x433b13: js 0x433b18
         eax = -1;                                        // 0x433b0e: mov eax, 0xffffffff
         return eax;                                      // 0x433b18: ret
     }
-    eax = s0;                                            // 0x433b15: mov eax, dword [ebp+0x8]
+    eax = socket;                                            // 0x433b15: mov eax, dword [ebp+0x8]
     return eax;                                          // 0x433b1b: ret
 }

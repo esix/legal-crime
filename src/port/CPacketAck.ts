@@ -17,8 +17,8 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
 import { CPacket, setClass } from "./classes.ts";
-import { sub_469274, sub_469380, sub_46956c, sub_46a404, sub_46af0c, sub_46b37c } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
+import { strlen, memmove, sprintf, sscanf, crtOperatorDelete, memset } from "./crt.js";
+import { readTickCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x48df48
@@ -29,7 +29,7 @@ export class CPacketAck extends CPacket {
     destroy(flags: any): any {
             this.destructPacketAck();                                      // 0x45b41a..0x45b41c: mov ecx, ebx; call sub_45a0b0 (CPacketAck dtor)
             if ((flags & 0x1) !== 0) {                               // 0x45b421..0x45b425: test byte [ebp+0x8], 1; je 0x45b430
-                sub_46af0c(this);                                  // 0x45b427..0x45b42d: push ebx; call sub_46af0c (operator delete); add esp, 4
+                crtOperatorDelete(this);                                  // 0x45b427..0x45b42d: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                                               // 0x45b430: mov eax, ebx
     }
@@ -44,7 +44,7 @@ export class CPacketAck extends CPacket {
         this.field_0x10c = eax;                                   // 0x45a015: mov [ebx+0x10c], eax
         this.field_0x110 = eax;                                   // 0x45a01b..0x45a01d: mov cl, al; mov byte [ebx+0x110], cl
         this.field_0x114 = eax;                                   // 0x45a023: mov [ebx+0x114], eax
-        this.field_0x12c = sub_408b87() | 0;                      // 0x45a029..0x45a02e: call sub_408b87; mov [ebx+0x12c], eax
+        this.field_0x12c = readTickCount() | 0;                      // 0x45a029..0x45a02e: call sub_408b87; mov [ebx+0x12c], eax
         this.field_0x118 = 0;                                     // 0x45a034: mov byte [ebx+0x118], 0x0
         this.field_0x130 = 0;                                     // 0x45a03b: mov dword [ebx+0x130], 0x0
         return this;                                              // 0x45a045: mov eax, ebx
@@ -68,7 +68,7 @@ export class CPacketAck extends CPacket {
         edi.field_0x4 = s1 >>> 0;                                // 0x45a085: movsd → +0x120 sin_addr
         wr32(edi.field_0x8, 0, s2);                              // 0x45a086: movsd → +0x124 sin_zero[0..3]
         wr32(edi.field_0x8, 4, s3);                              // 0x45a087: movsd → +0x128 sin_zero[4..7]
-        this.field_0x12c = sub_408b87() | 0;                      // 0x45a088..0x45a08d: call sub_408b87; mov [ebx+0x12c], eax
+        this.field_0x12c = readTickCount() | 0;                      // 0x45a088..0x45a08d: call sub_408b87; mov [ebx+0x12c], eax
         this.field_0x118 = 0;                                     // 0x45a093: mov byte [ebx+0x118], 0x0
         this.field_0x130 = 0;                                     // 0x45a09a: mov dword [ebx+0x130], 0x0
         return this;                                              // 0x45a0a4: mov eax, ebx
@@ -86,12 +86,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xb, (short)s0, s1.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
     buildPingRequest(playerId: any, sendTick: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x442dda..0x442de5: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x442dda..0x442de5: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x442df9/0x442dfd: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x442dea: push [ebp+0xc]; 0x442ded..0x442df1: movsx eax, word [ebp+8]; push eax; 0x442df2: push 0xb;
         // 0x442df4: push 0x48d76a ("-1 %ld %d %ld\n"); 0x442dfc: push this+9
-        sub_46956c(var_4, 0x48d76a, 0xb, (playerId << 16) >> 16, sendTick);  // 0x442e00: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x442e05..0x442e09: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48d76a, 0xb, (playerId << 16) >> 16, sendTick);  // 0x442e00: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x442e05..0x442e09: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x442e0e: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x442e11..0x442e14: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x442e15: mov [ebx+0x108], eax
@@ -103,12 +103,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xc, (short)s0, s1.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
     buildPingReply(playerId: any, echoedTick: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x442e2c..0x442e37: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x442e2c..0x442e37: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x442e4b/0x442e4f: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x442e3c: push [ebp+0xc]; 0x442e3f..0x442e43: movsx eax, word [ebp+8]; push eax; 0x442e44: push 0xc;
         // 0x442e46: push 0x48d76a ("-1 %ld %d %ld\n"); 0x442e4e: push this+9
-        sub_46956c(var_4, 0x48d76a, 0xc, (playerId << 16) >> 16, echoedTick);  // 0x442e52: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x442e57..0x442e5b: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48d76a, 0xc, (playerId << 16) >> 16, echoedTick);  // 0x442e52: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x442e57..0x442e5b: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x442e60: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x442e63..0x442e66: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x442e67: mov [ebx+0x108], eax
@@ -120,10 +120,10 @@ export class CPacketAck extends CPacket {
     // Refreshes +0x12c with the tick; sets +0x130 only while it is <= 0 (signed jg @0x45a0e8). Returns the last tick read.
     /** Records the current tick as last-send time and as first-send time if not yet set. */
     stampSendTimes(): any {
-        let eax: any = sub_408b87() | 0;                              // 0x45a0d6: call sub_408b87
+        let eax: any = readTickCount() | 0;                              // 0x45a0d6: call sub_408b87
         this.field_0x12c = eax;                                   // 0x45a0db: mov [ebx+0x12c], eax
         if (!((this.field_0x130 | 0) > 0)) {                      // 0x45a0e1..0x45a0e8: cmp dword [ebx+0x130], 0; jg 0x45a0f5
-            eax = sub_408b87() | 0;                              // 0x45a0ea: call sub_408b87
+            eax = readTickCount() | 0;                              // 0x45a0ea: call sub_408b87
             this.field_0x130 = eax;                               // 0x45a0ef: mov [ebx+0x130], eax
         }
         return eax;                                              // 0x45a0f5..0x45a0f7: pop ebx; pop ebp; ret
@@ -154,11 +154,11 @@ export class CPacketAck extends CPacket {
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xa.
     /** Formats a "-2" type-10 join request control message into the payload. */
     buildJoinRequest(): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a13a..0x45a145: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a13a..0x45a145: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a151/0x45a155: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a14a: push 0xa; 0x45a14c: push 0x48de31 ("-2 %ld\n"); 0x45a154: push this+9
-        sub_46956c(var_4, 0x48de31, 0xa);                        // 0x45a158: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a15d..0x45a161: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de31, 0xa);                        // 0x45a158: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a15d..0x45a161: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a166: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a169..0x45a16c: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a16d: mov [ebx+0x108], eax
@@ -170,12 +170,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 4. Builds "-2 %ld %u\n" (0x48de39) with type 0xb, (unsigned char)s0.
     /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
     buildJoinAccepted(assignedPlayerId: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a187..0x45a192: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a187..0x45a192: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a1a4/0x45a1a8: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a197..0x45a19c: xor eax,eax; mov al, byte [ebp+8]; push eax; 0x45a19d: push 0xb;
         // 0x45a19f: push 0x48de39 ("-2 %ld %u\n"); 0x45a1a7: push this+9
-        sub_46956c(var_4, 0x48de39, 0xb, assignedPlayerId & 0xff);             // 0x45a1ab: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a1b0..0x45a1b4: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de39, 0xb, assignedPlayerId & 0xff);             // 0x45a1ab: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a1b0..0x45a1b4: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a1b9: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a1bc..0x45a1bf: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a1c0: mov [ebx+0x108], eax
@@ -187,13 +187,13 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 0xc. Builds "-2 %ld %u %u %d\n" (0x48de44) with type 0xe, (uchar)s0, (schar)s1, (short)s2.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a1d7..0x45a1e2: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a1d7..0x45a1e2: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a1fe/0x45a202: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a1e7..0x45a1eb: movsx eax, word [ebp+0x10]; push; 0x45a1ec..0x45a1f0: movsx eax, byte [ebp+0xc]; push;
         // 0x45a1f1..0x45a1f6: xor eax,eax; mov al, byte [ebp+8]; push; 0x45a1f7: push 0xe;
         // 0x45a1f9: push 0x48de44 ("-2 %ld %u %u %d\n"); 0x45a201: push this+9
-        sub_46956c(var_4, 0x48de44, 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16); // 0x45a205: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a20a..0x45a20e: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de44, 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16); // 0x45a205: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a20a..0x45a20e: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a213: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a216..0x45a219: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a21a: mov [ebx+0x108], eax
@@ -206,12 +206,12 @@ export class CPacketAck extends CPacket {
     // after the text's NUL a length byte and the payload of packet s2 (sub_405230 = its +0x108, sub_405250 = &its+8).
     /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
     buildRelayedPacket(senderId: any, targetId: any, innerPacket: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a28c..0x45a297: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a28c..0x45a297: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a2af/0x45a2b3: lea ecx,[ebx+9]; mov [ebp-4], ecx
         // 0x45a29c..0x45a2a1: xor ecx,ecx; mov cl, byte [ebp+0xc]; push; 0x45a2a2..0x45a2a7: xor ecx,ecx;
         // mov cl, byte [ebp+8]; push; 0x45a2a8: push 0xf; 0x45a2aa: push 0x48de67 ("-2 %ld %u %u\n"); 0x45a2b2: push this+9
-        sub_46956c(var_4, 0x48de67, 0xf, senderId & 0xff, targetId & 0xff);  // 0x45a2b6: call sub_46956c (sprintf)
-        const edi = sub_469274(var_4);                           // 0x45a2bb..0x45a2c4: push [ebp-4]; call sub_469274; mov edi, eax
+        sprintf(var_4, 0x48de67, 0xf, senderId & 0xff, targetId & 0xff);  // 0x45a2b6: call sub_46956c (sprintf)
+        const edi = strlen(var_4);                           // 0x45a2bb..0x45a2c4: push [ebp-4]; call sub_469274; mov edi, eax
         let eax: any = innerPacket.getPayloadLength();                               // 0x45a2c6..0x45a2c8: mov ecx, esi; call sub_405230
         const edx = (edi << 16) >> 16;                           // 0x45a2cd..0x45a2d0: movsx edx, di; add edx, ebx (offset from this)
         this.field_0x8[edx + 2] = eax & 0xff;                     // 0x45a2d2: mov byte [edx+0xa], al (this+8 index edx+2)
@@ -220,10 +220,10 @@ export class CPacketAck extends CPacket {
         eax = innerPacket.getPayloadBuffer();                                   // 0x45a2db: call sub_405250 (ecx = esi) → &esi+8
         // 0x45a2e0: push eax (src); 0x45a2e1..0x45a2e4: add edx, 0xb; push edx (dst = this+8 index edx+3)
         // UNVERIFIED: original can overflow field_0x8 here (n = s2's +0x108 is not checked against the space left; X8)
-        sub_469380(this.field_0x8.subarray(edx + 3), eax, eax_1); // 0x45a2e5: call sub_469380 (memcpy)
+        memmove(this.field_0x8.subarray(edx + 3), eax, eax_1); // 0x45a2e5: call sub_469380 (memcpy)
         eax = innerPacket.getPayloadLength();                                   // 0x45a2ea..0x45a2ec: mov ecx, esi; call sub_405230
         // 0x45a2f1: push eax; 0x45a2f2..0x45a2f5: mov ecx, [ebp-4]; push ecx
-        const ecx_2 = sub_469274(var_4);                         // 0x45a2f6..0x45a2fb: call sub_469274; mov ecx, eax
+        const ecx_2 = strlen(var_4);                         // 0x45a2f6..0x45a2fb: call sub_469274; mov ecx, eax
         // 0x45a2fd: add esp, 4; 0x45a300: pop eax (= the sub_405230 result pushed at 0x45a2f1)
         let al: any = (eax + ecx_2) & 0xff;                           // 0x45a301: add al, cl
         al = (al + 2) & 0xff;                                    // 0x45a303: add al, 0x2
@@ -238,11 +238,11 @@ export class CPacketAck extends CPacket {
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xd.
     /** Formats a "-2" type-13 reply telling a joining client the game is full. */
     buildGameFullReply(): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a3ab..0x45a3b6: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a3ab..0x45a3b6: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a3c2/0x45a3c6: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a3bb: push 0xd; 0x45a3bd: push 0x48de31 ("-2 %ld\n"); 0x45a3c5: push this+9
-        sub_46956c(var_4, 0x48de31, 0xd);                        // 0x45a3c9: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a3ce..0x45a3d2: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de31, 0xd);                        // 0x45a3c9: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a3ce..0x45a3d2: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a3d7: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a3da..0x45a3dd: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a3de: mov [ebx+0x108], eax
@@ -254,12 +254,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 7, (short)s0.
     /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
     buildHostPlayerQuitMessage(playerId: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a3f7..0x45a402: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a3f7..0x45a402: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a413/0x45a417: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a407..0x45a40b: movsx eax, word [ebp+8]; push; 0x45a40c: push 0x7; 0x45a40e: push 0x48de84 ("%d 0 %d\n");
         // 0x45a416: push this+9
-        sub_46956c(var_4, 0x48de84, 0x7, (playerId << 16) >> 16);      // 0x45a41a: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a41f..0x45a423: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de84, 0x7, (playerId << 16) >> 16);      // 0x45a41a: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a41f..0x45a423: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a428: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a42b..0x45a42e: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a42f: mov [ebx+0x108], eax
@@ -271,12 +271,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 0x13, (short)s0.
     /** Formats a host "%d 0 %d" type-19 message for the given player id. */
     buildHostType19Message(playerId: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a497..0x45a4a2: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a497..0x45a4a2: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a4b3/0x45a4b7: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a4a7..0x45a4ab: movsx eax, word [ebp+8]; push; 0x45a4ac: push 0x13; 0x45a4ae: push 0x48de84 ("%d 0 %d\n");
         // 0x45a4b6: push this+9
-        sub_46956c(var_4, 0x48de84, 0x13, (playerId << 16) >> 16);     // 0x45a4ba: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a4bf..0x45a4c3: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de84, 0x13, (playerId << 16) >> 16);     // 0x45a4ba: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a4bf..0x45a4c3: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a4c8: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a4cb..0x45a4ce: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a4cf: mov [ebx+0x108], eax
@@ -288,12 +288,12 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 8. s0 ([ebp+8]) is never read. Builds "%d %d\n" (0x48de97) with 5, (signed char)s1.
     /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
     buildTurnSequenceMessage(unused1: any, nextSequence: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a4e7..0x45a4f2: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a4e7..0x45a4f2: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a504/0x45a508: lea eax,[ebx+9]; mov [ebp-4], eax
         // 0x45a4f7..0x45a4fc: movsx eax, byte [ebp+0xc]; cwde (no change); push; 0x45a4fd: push 0x5;
         // 0x45a4ff: push 0x48de97 ("%d %d\n"); 0x45a507: push this+9
-        sub_46956c(var_4, 0x48de97, 0x5, (nextSequence << 24) >> 24);      // 0x45a50b: call sub_46956c (sprintf)
-        const al = sub_469274(var_4) & 0xff;                     // 0x45a510..0x45a514: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de97, 0x5, (nextSequence << 24) >> 24);      // 0x45a50b: call sub_46956c (sprintf)
+        const al = strlen(var_4) & 0xff;                     // 0x45a510..0x45a514: push [ebp-4]; call sub_469274 (strlen)
         this.field_0x8[0] = al;                                   // 0x45a519: mov byte [ebx+8], al
         const eax = (((al << 24) >> 24) + 1) | 0;                // 0x45a51c..0x45a51f: movsx eax, al; inc eax
         this.field_0x108 = eax;                                   // 0x45a520: mov [ebx+0x108], eax
@@ -308,11 +308,11 @@ export class CPacketAck extends CPacket {
     // 16-byte SOCKADDR_IN (vt+0x3c = sub_45b218 returns &item+0x78).
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
     buildPlayerTable(unused1: any, slotList: any): any {
-        sub_46b37c(this.field_0x8, 0, 0x100);                     // 0x45a609..0x45a614: memset(this+8, 0, 0x100)
+        memset(this.field_0x8, 0, 0x100);                     // 0x45a609..0x45a614: memset(this+8, 0, 0x100)
         const var_4 = this.field_0x8.subarray(1);                 // 0x45a620/0x45a624: lea ecx,[edi+9]; mov [ebp-4], ecx
         // 0x45a619: push 0xc; 0x45a61b: push 0x48de31 ("-2 %ld\n"); 0x45a623: push this+9
-        sub_46956c(var_4, 0x48de31, 0xc);                        // 0x45a627: call sub_46956c (sprintf)
-        let eax: any = sub_469274(var_4);                             // 0x45a62c..0x45a630: push [ebp-4]; call sub_469274 (strlen)
+        sprintf(var_4, 0x48de31, 0xc);                        // 0x45a627: call sub_46956c (sprintf)
+        let eax: any = strlen(var_4);                             // 0x45a62c..0x45a630: push [ebp-4]; call sub_469274 (strlen)
         // only bx / bl of ebx are used from here on, so ebx is tracked as its low 16 bits
         let bx: any = (eax + 2) & 0xffff;                             // 0x45a635..0x45a637: mov ebx, eax; add ebx, 0x2
         eax = slotList.getCount();                                    // 0x45a63a..0x45a63d: mov ecx, [ebp+0xc]; call sub_414d80
@@ -335,7 +335,7 @@ export class CPacketAck extends CPacket {
             // 0x45a68d: push eax (src); 0x45a68e..0x45a696: movsx ecx, bx; add ecx, edi; add ecx, 8; push ecx (dst)
             // src is the item's nested SOCKADDR_IN struct object (&item+0x78) and dst a byte view: the sub_469380
             // struct<->bytes rule serializes its 16 bytes little-endian (_conventions.md §12b).
-            sub_469380(this.field_0x8.subarray((bx << 16) >> 16), eax, 0x10); // 0x45a697: call sub_469380 (memcpy)
+            memmove(this.field_0x8.subarray((bx << 16) >> 16), eax, 0x10); // 0x45a697: call sub_469380 (memcpy)
             bx = (bx + 0x10) & 0xffff;                           // 0x45a69c: add bx, 0x10
             // 0x45a6a0: add esp, 0xc
             eax = slotList.navigate(5);                             // 0x45a6a3..0x45a6a8: push 5; mov ecx, [ebp+0xc]; call sub_41f3c2
@@ -355,7 +355,7 @@ export class CPacketAck extends CPacket {
         // UNVERIFIED: [ebp-0x4] is stack-uninitialised in the original; it stays 0 here if sscanf assigns nothing
         const var_4 = localRef(0);
         // 0x45a6be..0x45a6c1: lea eax,[ebp-4]; push; 0x45a6c2: push 0x48deac; 0x45a6c7..0x45a6cd: eax = [ebp-8] + 9; push
-        sub_46a404(this.field_0x8.subarray(1), 0x48deac, var_4); // 0x45a6ce: call sub_46a404 (sscanf)
+        sscanf(this.field_0x8.subarray(1), 0x48deac, var_4); // 0x45a6ce: call sub_46a404 (sscanf)
         // 0x45a6d3: add esp, 0xc
         return var_4.get();                                      // 0x45a6d6: mov eax, [ebp-4]
     }

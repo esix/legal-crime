@@ -7,8 +7,8 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef } from "../runtime/mem.js";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
-import { sub_46956c } from "./crt.js";
-import { sub_437280 } from "./free_433b20.js";
+import { sprintf } from "./crt.js";
+import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // C4681e0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4681e0') gives an object its prototype.
@@ -51,7 +51,7 @@ export class C4681e0 {
       //                     push 0x80000002 (HKEY_LOCAL_MACHINE); call [0x401e18] (RegOpenKeyA — reko Capone_idata.asm l.457)
       if (RegOpenKeyA(0x80000002, 0x49ef1c, var_c) !== 0) {   // 0x468246..0x468248: test eax, eax; je 0x46825b
         // 0x46824a..0x468256: push 0x72; push 0x49ef49 ("Couldn't open registry key ..."); call sub_437280; add esp, 8
-        sub_437280(0x49ef49, 0x72);
+        appendErrorLog(0x49ef49, 0x72);
         // 0x468259: jmp 0x468298
       } else {
         var_210.set(0xff);                                // 0x46825b: mov dword [ebp-0x210], 0xff
@@ -59,7 +59,7 @@ export class C4681e0 {
         //                     call [0x401e1c] (RegQueryValueExA — reko Capone_idata.asm l.459)
         if (RegQueryValueExA(var_c.get(), 0x49ef68, 0, 0, var_20c, var_210) !== 0) {   // 0x468285..0x468287: test eax, eax; je 0x468298
           // 0x468289..0x468295: push 0x78; push 0x49ef71 ("Couldn't find video path."); call sub_437280; add esp, 8
-          sub_437280(0x49ef71, 0x78);
+          appendErrorLog(0x49ef71, 0x78);
         }
       }
       // 0x468298
@@ -67,7 +67,7 @@ export class C4681e0 {
       const var_10c = new Int8Array(0x100);               // stack char[0x100]; fully written by sprintf below
       // 0x468298..0x4682ae: push [ebx+0x4]; push data; push 0x49ef8b ("%s%s"); push szFile; call sub_46956c (sprintf)
       // UNVERIFIED: original can overflow szFile here (X8: unbounded sprintf of registry path + file name)
-      sub_46956c(var_10c, 0x49ef8b, var_20c, this.field_0x4);
+      sprintf(var_10c, 0x49ef8b, var_20c, this.field_0x4);
       // 0x4682b3..0x4682c5: push szFile; push 0x10a; push [ebp+0xc]; push [ebp+0x8]; call sub_472c9e (thunk → MCIWndCreateA)
       let eax: any = MCIWndCreateA(parentHwnd, hInstance, 0x10a, var_10c);
       this.field_0x0 = eax;                                // 0x4682ca: mov [ebx], eax
