@@ -42,7 +42,7 @@ export class CCadillac extends CCharacter {
         return 0;                             // 0x42ee81: xor eax, eax; ret 4
       }
       // 0x42ee50..0x42ee5d: ecx = esi; call [vt+0x18c]; cmp eax, 5; je 0x42ee81
-      if (passenger.vt18c() === 0x5) {
+      if (passenger.getUnitType() === 0x5) {
         return 0;                             // 0x42ee81: xor eax, eax; ret 4
       }
       // 0x42ee5f..0x42ee7f: for (dx = 0; dx < 4 (jb); dx++) if (dword [ebx + 4*dx + 0xfc] == 0) return 1
@@ -68,9 +68,9 @@ export class CCadillac extends CCharacter {
         if (this.field_0xfc[bx] === 0) {
           // 0x42eec1..0x42eec6: push edi; ecx = edi; call [vt+0x12c] (GetHost, pops nothing: the pushed edi stays on
           // the stack as the argument of the following vt+0x84 call)
-          const eax = passenger.vt12c();
-          eax.vt84(passenger);         // 0x42eecc..0x42eed0: ecx = eax; call [vt+0x84] (detach edi)
-          passenger.vt130(this);        // 0x42eed6..0x42eedb: push esi; ecx = edi; call [vt+0x130] (SetHost)
+          const eax = passenger.getHostObject();
+          eax.removeOccupant(passenger);         // 0x42eecc..0x42eed0: ecx = eax; call [vt+0x84] (detach edi)
+          passenger.setHostObject(this);        // 0x42eed6..0x42eedb: push esi; ecx = edi; call [vt+0x130] (SetHost)
           this.field_0xfc[bx] = passenger;           // 0x42eee1..0x42eee4: ecx = [ebp-4]; mov [ecx], edi
           return 1;                           // 0x42eee6: mov eax, 1; ret 4
         }

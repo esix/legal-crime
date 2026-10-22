@@ -72,18 +72,18 @@ export class CCommand extends CFactoryObject {
     writeToStream(stream: any): any {
       let eax: any;
       // 0x426b5f..0x426b6b: movzx eax, word [this+0x10]; push eax; ecx = esi; call [vt+0x10]
-      eax = stream.vt10(this.field_0x10 & 0xffff);
+      eax = stream.writeInt32(this.field_0x10 & 0xffff);
       if (this.field_0x14 !== 0) {          // 0x426b6e..0x426b75: cmp dword [eax+0x14], 0; je 0x426bb0
         const di = this.field_0x20;         // 0x426b77: di = word [eax+0x20]
         // 0x426b7b..0x426b80: push edi (stream +0x0c reads only the low word: `movsx word` 0x405457); call [vt+0xc]
-        eax = stream.vtc(di);
+        eax = stream.writeInt16(di);
         let bx: any = 0;                           // 0x426b83: xor ebx, ebx
         if (di > bx) {                        // 0x426b85..0x426b88: cmp di, bx; jle 0x426bb9 (signed)
           // 0x426b8a..0x426b90: [ebp-0xc] = &this->field_0x14 (buffer pointer re-read every iteration)
           for (;;) {
             // 0x426b93..0x426b9b: movsx ecx, bx; edx = [[ebp-0xc]]; movzx ecx, word [edx+2*ecx]
             const ecx = this.field_0x14[(bx << 16) >> 16] & 0xffff;
-            eax = stream.vt10(ecx); // 0x426b9f..0x426ba4: push ecx; ecx = esi; call [vt+0x10]
+            eax = stream.writeInt32(ecx); // 0x426b9f..0x426ba4: push ecx; ecx = esi; call [vt+0x10]
             bx = ((bx + 1) << 16) >> 16;      // 0x426ba7: inc bx
             if (bx >= di) {                   // 0x426ba9..0x426bac: cmp bx, di; jge 0x426bb9 (signed)
               break;
@@ -91,21 +91,21 @@ export class CCommand extends CFactoryObject {
           }                                   // 0x426bae: jmp 0x426b93
         }
       } else {
-        eax = stream.vt10(0);       // 0x426bb0..0x426bb6: push 0; ecx = esi; call [vt+0x10]
+        eax = stream.writeInt32(0);       // 0x426bb0..0x426bb6: push 0; ecx = esi; call [vt+0x10]
       }
       // 0x426bb9..0x426bc0: cmp dword [this+0x18], 0; jne 0x426be6
       if (this.field_0x18 === 0) {
-        eax = stream.vt10(0);       // 0x426bc2..0x426bc8: push 0; ecx = esi; call [vt+0x10]
+        eax = stream.writeInt32(0);       // 0x426bc2..0x426bc8: push 0; ecx = esi; call [vt+0x10]
       } else {
         const di = this.field_0x22;         // 0x426be6..0x426be9: di = word [ecx+0x22]
-        eax = stream.vtc(di);       // 0x426bed..0x426bf2: push edi; ecx = esi; call [vt+0xc]
+        eax = stream.writeInt16(di);       // 0x426bed..0x426bf2: push edi; ecx = esi; call [vt+0xc]
         let bx: any = 0;                           // 0x426bf5: xor ebx, ebx
         if (di > bx) {                        // 0x426bf7..0x426bfa: cmp di, bx; jle 0x426bcb (signed)
           // 0x426bfc..0x426c02: [ebp-0x8] = &this->field_0x18
           for (;;) {
             // 0x426c05..0x426c0d: movsx ecx, bx; edx = [[ebp-0x8]]; movzx ecx, word [edx+2*ecx]
             const ecx = this.field_0x18[(bx << 16) >> 16] & 0xffff;
-            eax = stream.vt10(ecx); // 0x426c11..0x426c16: push ecx; ecx = esi; call [vt+0x10]
+            eax = stream.writeInt32(ecx); // 0x426c11..0x426c16: push ecx; ecx = esi; call [vt+0x10]
             bx = ((bx + 1) << 16) >> 16;      // 0x426c19: inc bx
             if (bx >= di) {                   // 0x426c1b..0x426c1e: cmp bx, di; jge 0x426bcb (signed)
               break;
@@ -115,17 +115,17 @@ export class CCommand extends CFactoryObject {
       }
       // 0x426bcb..0x426bd2: cmp dword [this+0x1c], 0; jne 0x426c22
       if (this.field_0x1c === 0) {
-        eax = stream.vt10(0);       // 0x426bd4..0x426bda: push 0; ecx = esi; call [vt+0x10]
+        eax = stream.writeInt32(0);       // 0x426bd4..0x426bda: push 0; ecx = esi; call [vt+0x10]
         return eax;                           // 0x426bdd..0x426be3: ret 4
       }
       const di = this.field_0x24;           // 0x426c22..0x426c25: di = word [ecx+0x24]
-      eax = stream.vtc(di);         // 0x426c29..0x426c2e: push edi; ecx = esi; call [vt+0xc]
+      eax = stream.writeInt16(di);         // 0x426c29..0x426c2e: push edi; ecx = esi; call [vt+0xc]
       let bx: any = 0;                             // 0x426c31: xor ebx, ebx
       if (di > bx) {                          // 0x426c33..0x426c36: cmp di, bx; jle 0x426bdd (signed)
         // 0x426c38..0x426c3e: [ebp-0x4] = &this->field_0x1c
         for (;;) {
           // 0x426c41..0x426c49: movsx ecx, bx; edx = [[ebp-4]]; push dword [edx+4*ecx]
-          eax = stream.vt10(this.field_0x1c[(bx << 16) >> 16] | 0);   // 0x426c4c..0x426c50: call [vt+0x10]
+          eax = stream.writeInt32(this.field_0x1c[(bx << 16) >> 16] | 0);   // 0x426c4c..0x426c50: call [vt+0x10]
           bx = ((bx + 1) << 16) >> 16;        // 0x426c53: inc bx
           if (bx >= di) {                     // 0x426c55..0x426c58: cmp bx, di; jge 0x426bdd (signed)
             break;

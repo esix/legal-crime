@@ -469,13 +469,13 @@ export class CControl_Id01 extends CControl {
     // Stream slot +0x0c writes an int16, slot +0x10 an int32 (ControlsCommands.md §2.1 +0x7870/+0x7874).
     writeToStream(stream: any): any {
       // Argument-widening pushes of int16 fields (layout tags i32-arg) — X1 narrow values.
-      stream.vtc(this.field_0x14);   // 0x403c2a..0x403c31: push dword [esi+0x14]; call [vt+0xc]
-      stream.vtc(this.field_0x12);   // 0x403c34..0x403c3b: push dword [esi+0x12]; call [vt+0xc]
-      stream.vtc(this.field_0x10);   // 0x403c3e..0x403c45: push dword [esi+0x10]; call [vt+0xc]
-      stream.vtc(this.field_0x16);   // 0x403c48..0x403c4f: push dword [esi+0x16]; call [vt+0xc]
-      stream.vtc(this.field_0x1a);   // 0x403c52..0x403c59: push dword [esi+0x1a]; call [vt+0xc]
-      stream.vtc(this.field_0x7870); // 0x403c5c..0x403c66: push dword [esi+0x7870]; call [vt+0xc]
-      stream.vt10(this.field_0x7874); // 0x403c69..0x403c73: push dword [esi+0x7874]; call [vt+0x10]
+      stream.writeInt16(this.field_0x14);   // 0x403c2a..0x403c31: push dword [esi+0x14]; call [vt+0xc]
+      stream.writeInt16(this.field_0x12);   // 0x403c34..0x403c3b: push dword [esi+0x12]; call [vt+0xc]
+      stream.writeInt16(this.field_0x10);   // 0x403c3e..0x403c45: push dword [esi+0x10]; call [vt+0xc]
+      stream.writeInt16(this.field_0x16);   // 0x403c48..0x403c4f: push dword [esi+0x16]; call [vt+0xc]
+      stream.writeInt16(this.field_0x1a);   // 0x403c52..0x403c59: push dword [esi+0x1a]; call [vt+0xc]
+      stream.writeInt16(this.field_0x7870); // 0x403c5c..0x403c66: push dword [esi+0x7870]; call [vt+0xc]
+      stream.writeInt32(this.field_0x7874); // 0x403c69..0x403c73: push dword [esi+0x7874]; call [vt+0x10]
       // 0x403c76..0x403c79: eax not set by this function (holds the last stream call's eax): original returns stale eax
       return;
     }

@@ -134,12 +134,12 @@ export class CControl_Id02 extends CControl {
     writeToStream(stream: any): any {
       // 0x4042d0..0x4042d7: push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
       //                     @0x405457); ecx = ebx; call [vt+0xc]
-      stream.vtc(this.field_0x10);
+      stream.writeInt16(this.field_0x10);
       // 0x4042da..0x4042e1: push dword [esi+0x12] (int8 widened push; stream +0x08 reads `movsx byte [ebp+8]`
       //                     @0x405407); ecx = ebx; call [vt+8]
-      stream.vt8(this.field_0x12);
+      stream.writeInt8(this.field_0x12);
       // 0x4042e4..0x4042ec: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+4] (string)
-      return stream.vt4(this.field_0x13);   // eax = its result at 0x4042f2
+      return stream.writeString(this.field_0x13);   // eax = its result at 0x4042f2
     }
 
     // Port of sub_4042f5 — PseudoC-result/sub_4042f5.c; ghidra fcn.004042f5.c (absent); disasm 0x4042f5

@@ -24,7 +24,7 @@ export class CCommandEx_480b1c extends CCommandEx {
         this.field_0x28.setCurrentCommand(this);
       }
       // 0x423f1a..0x423f1f: ecx = [ebx+0x2c] (dest); call [vt+0x54]
-      if (this.field_0x2c.vt54()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
+      if (this.field_0x2c.isAlive()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
         // 0x423f26..0x423f2b: push dword [ebp+8]; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
         return super.onTimerEvent(eventCode);
       }

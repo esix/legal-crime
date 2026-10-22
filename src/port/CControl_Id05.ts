@@ -34,7 +34,7 @@ export class CControl_Id05 extends CControl {
     writeToStream(stream: any): any {
       // 0x40478f..0x40479a: push dword [this+0x10] (int8 field, widened push; stream slot +0x08 reads
       //                     `movsx byte [ebp+8]` @0x405407 — decision X1); ecx = [ebp+0x8]; call [vt+0x8]
-      return stream.vt8(this.field_0x10); // eax = result of the call (0x40479d..0x4047a0)
+      return stream.writeInt8(this.field_0x10); // eax = result of the call (0x40479d..0x4047a0)
     }
 
     // Port of sub_4047a3 — PseudoC-result/sub_4047a3.c; ghidra fcn.004047a3.c (absent); disasm 0x4047a3

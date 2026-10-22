@@ -1030,7 +1030,6 @@ export class CAIPlayer extends CPlayer {
       return this;                               // 0x461652: mov eax, ebx; ret 0xc
     }
 
-    vt12c(...args: any[]): any { return (this as any).recruitBestUnit(...args); }   // call sites not yet resolved
 
     vt130(...args: any[]): any { return (this as any).orderIdleUnits(...args); }   // call sites not yet resolved
 

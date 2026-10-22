@@ -45,7 +45,7 @@ export class CControl_Id32 extends CControl {
     // Returns eax of the last stream call (eax is not set after it).
     writeToStream(stream: any): any {
         // 0x404012..0x404021: ecx = edi+0x88; push dword [ecx]; [ebp-8] = ecx; ecx = ebx; call [edx+0xc]
-        let eax: any = stream.vtc(this.field_0x88);
+        let eax: any = stream.writeInt16(this.field_0x88);
         let esi: any = 0;                                    // 0x404024: xor esi, esi (si = int16 counter)
         // 0x404026..0x40402c: cmp word [ecx], si; jle 0x40405e (signed 16-bit)
         if (i16(this.field_0x88) > i16(esi)) {
@@ -53,8 +53,8 @@ export class CControl_Id32 extends CControl {
                 // 0x404031..0x404034: movsx ecx, si; lea ecx, [edi+4*ecx]  -> element i of field_0x10
                 // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (§7b).
                 const ecx = this.field_0x10[i16(esi)];
-                stream.vtc(ecx.field_0x0);           // 0x404037..0x404041: push dword [ecx+0x10]; call [edx+0xc]
-                eax = stream.vtc(ecx.field_0x2);     // 0x404044..0x40404e: push dword [ecx+0x12]; call [edx+0xc]
+                stream.writeInt16(ecx.field_0x0);           // 0x404037..0x404041: push dword [ecx+0x10]; call [edx+0xc]
+                eax = stream.writeInt16(ecx.field_0x2);     // 0x404044..0x40404e: push dword [ecx+0x12]; call [edx+0xc]
                 esi = i16(esi + 1);                     // 0x404051: inc si
                 // 0x404053..0x40405c: cx = word [this+0x88]; cmp cx, si; jg 0x404031 (signed 16-bit)
             } while (i16(this.field_0x88) > i16(esi));

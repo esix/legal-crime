@@ -32,10 +32,10 @@ export class CControl_Id04 extends CControl {
     writeToStream(stream: any): any {
       // 0x4046b0..0x4046ba: push dword [this+0x10] (int16 field, widened push; stream slot +0x0c writes int16
       //                     — ControlsCommands.md "Write side"); ecx = ebx; call [vt+0xc]
-      stream.vtc(this.field_0x10);
+      stream.writeInt16(this.field_0x10);
       // 0x4046bd..0x4046c7: push dword [this+0x12] (int8 field, widened push reading 2 bytes past the object end;
       //                     stream slot +0x08 reads only `movsx byte [ebp+8]` @0x405407 — decision X1); call [vt+0x8]
-      return stream.vt8(this.field_0x12); // eax = result of the last call (0x4046ca..0x4046ce: no eax write)
+      return stream.writeInt8(this.field_0x12); // eax = result of the last call (0x4046ca..0x4046ce: no eax write)
     }
 
     // Port of sub_4046d1 — PseudoC-result/sub_4046d1.c; ghidra fcn.004046d1.c (absent); disasm 0x4046d1
