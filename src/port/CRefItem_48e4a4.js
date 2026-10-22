@@ -15,7 +15,7 @@ import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
-import { VT_48e4a4 } from "./registry.js";
+import { setClass, CRefItem_48e4a4 } from "./classes.ts";
 // </imports>
 
 // Port of sub_45f2c0 — PseudoC-result/sub_45f2c0.c; ghidra fcn.0045f2c0.c; disasm 0x45f2c0
@@ -23,7 +23,7 @@ import { VT_48e4a4 } from "./registry.js";
 export function sub_45f2c0(ecx, s0, s1) {
     const ebx = ecx;                                    // 0x45f2c4: mov ebx, ecx
     sub_4176c0(ebx, 0x1);                               // 0x45f2c6..0x45f2ca: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
-    ebx.vtable = VT_48e4a4;                             // 0x45f2cf: mov dword [ebx], 0x48e4a4
+    setClass(ebx, CRefItem_48e4a4);                             // 0x45f2cf: mov dword [ebx], 0x48e4a4
     ebx.field_0x8 = 0xffffec78 | 0;                     // 0x45f2d5: mov dword [ebx+0x8], 0xffffec78 (-5000)
     ebx.field_0xc = s0;                                 // 0x45f2dc..0x45f2df: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
     ebx.field_0x10 = s1 | 0;                            // 0x45f2e2..0x45f2e5: mov eax, [ebp+0xc]; mov [ebx+0x10], eax
@@ -35,10 +35,10 @@ export function sub_45f2c0(ecx, s0, s1) {
 // Returns the base dtor's eax.
 export function sub_45f2f0(ecx) {
     const ebx = ecx;                                    // 0x45f2f4: mov ebx, ecx
-    ebx.vtable = VT_48e4a4;                             // 0x45f2f6: mov dword [ebx], 0x48e4a4
+    setClass(ebx, CRefItem_48e4a4);                             // 0x45f2f6: mov dword [ebx], 0x48e4a4
     const eax = ebx.field_0xc;                          // 0x45f2fc: mov eax, [ebx+0xc]
     if (eax !== 0) {                                    // 0x45f2ff..0x45f301: test eax, eax; je 0x45f30b
-        eax.vtable[0x0](eax, 0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+        eax.vt0(0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
     }
     return sub_417710(ebx);                             // 0x45f30b..0x45f30d: mov ecx, ebx; call sub_417710; 0x45f314: ret
 }
@@ -94,7 +94,7 @@ export function sub_45f350(ecx) {
     if (eax === 0) {                                    // 0x45f3db..0x45f3dd: test eax, eax; jne 0x45f3ed
         if (ebx !== 0) {                                // 0x45f3df..0x45f3e1: test ebx, ebx; je 0x45f3f5
             // 0x45f3e3..0x45f3e9: push 0x1; mov ecx, ebx; mov eax, [ebx]; call [eax] (deleting dtor)
-            eax = ebx.vtable[0x0](ebx, 0x1);
+            eax = ebx.vt0(0x1);
         }
         return eax;                                     // 0x45f3eb: jmp 0x45f3f5; 0x45f3fb: ret
     }

@@ -150,7 +150,7 @@ export function sub_426280(arg1, s0) {
   }
   // 0x4262a1: jmp 0x4262b3
   if (ebx !== 0) {                                    // 0x4262b3..0x4262b5: test ebx, ebx; je 0x4262bf
-    eax = ebx.vtable[0x0](ebx, 1);                    // 0x4262b7..0x4262bd: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    eax = ebx.vt0(1);                    // 0x4262b7..0x4262bd: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
   }
   return eax;                                         // 0x4262bf..0x4262c3: pop ebx; ret 0x4
 }
@@ -169,7 +169,7 @@ export function sub_4262e0(arg1, s0) {
     eax = sub_43fe85(ebx, ref(var_4, 'field_0x494'), ref(var_4, 'field_0x498'));
   }
   if (ebx !== 0) {                                    // 0x426312..0x426314: test ebx, ebx; je 0x42631e
-    eax = ebx.vtable[0x0](ebx, 1);                    // 0x426316..0x42631c: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    eax = ebx.vt0(1);                    // 0x426316..0x42631c: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
   }
   return eax;                                         // 0x42631e..0x426322: pop ebx; ret 0x4
 }
@@ -322,14 +322,14 @@ export function sub_426325(arg1) {
       if (ebx.field_0x50c === 0) {                    // 0x4266d4..0x4266db: cmp dword [ebx+0x50c], 0x0; je 0x426454
         sub_443068(esi);                              // 0x426454..0x426456: mov ecx, esi; call sub_443068
         // 0x42645b..0x426461: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-        eax = var_1c.vtable[0x28](var_1c, esi);
+        eax = var_1c.vt28(esi);
         if (eax !== 0) {                              // 0x426464..0x426466: test eax, eax; je 0x4266e1
           ebx.field_0x50c = 1;                        // 0x42646c: mov dword [ebx+0x50c], 0x1
           break L4266e1;                              // 0x426476: jmp 0x426824
         }
       }
       if (esi !== 0) {                                // 0x4266e1..0x4266e3: test esi, esi; je 0x426824
-        eax = esi.vtable[0x0](esi, 1);                // 0x4266e9..0x4266ef: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                // 0x4266e9..0x4266ef: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
       // 0x4266f1: jmp 0x426824
     }
@@ -344,10 +344,10 @@ export function sub_426325(arg1) {
     // _layouts.json 0x47c "i32-arg16"), so the int16 field is passed.
     sub_442ce0(esi, ebx.field_0x47c, b1, 0, b3, 1, b5); // 0x42671e..0x426720: mov ecx, esi; call sub_442ce0
     // 0x426725..0x42672b: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-    eax = var_1c.vtable[0x28](var_1c, esi);
+    eax = var_1c.vt28(esi);
     if (eax === 0) {                                  // 0x42672e..0x426730: test eax, eax; jne 0x42673e
       if (esi !== 0) {                                // 0x426732..0x426734: test esi, esi; je 0x42673e
-        eax = esi.vtable[0x0](esi, 1);                // 0x426736..0x42673c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                // 0x426736..0x42673c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
     }
     // 0x42673e..0x42674b: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
@@ -381,10 +381,10 @@ export function sub_426325(arg1) {
       sub_442f34(esi, c0, c1, c2, c3, c4, c5);        // 0x4267f1..0x4267f3: mov ecx, esi; call sub_442f34
     }
     // 0x4267f8..0x4267fe: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-    eax = var_1c.vtable[0x28](var_1c, esi);
+    eax = var_1c.vt28(esi);
     if (eax === 0) {                                  // 0x426801..0x426803: test eax, eax; jne 0x426811
       if (esi !== 0) {                                // 0x426805..0x426807: test esi, esi; je 0x426811
-        eax = esi.vtable[0x0](esi, 1);                // 0x426809..0x42680f: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                // 0x426809..0x42680f: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
     }
     if (ebx.field_0x490 > 0xf) {                      // 0x426811..0x426818: cmp dword [ebx+0x490], 0xf; jg 0x42647b (signed)
@@ -428,11 +428,11 @@ export function sub_426894(arg1) {
   const ebx = arg1;                                   // 0x426899: mov ebx, ecx
   let ecx = ebx.field_0x0;                            // 0x42689b: mov ecx, [ebx]
   // 0x42689d..0x4268a0: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi = ecx.vtable[0x6c](ecx);                    // 0x4268a3: mov esi, eax
+  let esi = ecx.vt6c();                    // 0x4268a3: mov esi, eax
   if (esi === 0) {                                    // 0x4268a5..0x4268a7: test esi, esi; jne 0x4268bf
     ecx = ebx.field_0x4;                              // 0x4268a9: mov ecx, [ebx+0x4]
     // 0x4268ac..0x4268af: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-    esi = ecx.vtable[0x6c](ecx);                      // 0x4268b2: mov esi, eax
+    esi = ecx.vt6c();                      // 0x4268b2: mov esi, eax
     if (esi === 0) {                                  // 0x4268b4..0x4268b6: test esi, esi; jne 0x4268bf
       sub_424ab6(ebx);                                // 0x4268b8..0x4268ba: mov ecx, ebx; call sub_424ab6
     }

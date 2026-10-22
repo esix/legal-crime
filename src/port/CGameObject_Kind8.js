@@ -14,7 +14,7 @@ import { sub_43c150, sub_43c184 } from "./CWorld_part3.js";
 import { sub_43c1b2 } from "./CWorld_part4.js";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408cd4 } from "./free_407e51.js";
-import { VT_488cbc } from "./registry.js";
+import { setClass, CGameObject_Kind8 } from "./classes.ts";
 // </imports>
 
 // Port of sub_436f80 — PseudoC-result/sub_436f80.c; ghidra fcn.00436f80.c; disasm 0x436f80
@@ -22,7 +22,7 @@ import { VT_488cbc } from "./registry.js";
 export function sub_436f80(arg1, s0) {
   const ebx = arg1;                       // 0x436f84: mov ebx, ecx
   sub_404bc0(ebx);                        // 0x436f86..0x436f88: mov ecx, ebx; call sub_404bc0 (CGameObject base ctor)
-  ebx.vtable = VT_488cbc;                 // 0x436f8d: mov dword ptr [ebx], 0x488cbc
+  setClass(ebx, CGameObject_Kind8);                 // 0x436f8d: mov dword ptr [ebx], 0x488cbc
   ebx.field_0x8 = s0;                     // 0x436f93..0x436f96: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
   ebx.field_0x10 = 0;                     // 0x436f99: mov dword ptr [ebx+0x10], 0x0
   return ebx;                             // 0x436fa0: mov eax, ebx
@@ -159,11 +159,11 @@ export function sub_437000(arg1, s0) {
       // 0x4371df..0x4371e8: push 0x0; push 0x4; push 0xf; mov ecx, [ebx+0x8]; call sub_43aef0 (ret 4: pops only the
       // 0xf). The dwords 4 and 0 stay on the stack and are the stack args of [edx] (_abi.md §8 0x4371f3).
       const esi = sub_43aef0(ebx.field_0x8, 0xf); // 0x4371ed: mov esi, eax
-      const edi = esi.vtable[0x0](esi, 4, 0);     // 0x4371ef..0x4371f5: mov ecx, esi; mov edx, [esi]; call [edx]; mov edi, eax
+      const edi = esi.vt0(4, 0);     // 0x4371ef..0x4371f5: mov ecx, esi; mov edx, [esi]; call [edx]; mov edi, eax
       if (edi) {                          // 0x4371f7..0x4371f9: test edi, edi; je 0x43722b
-        esi.vtable[0xc](esi);             // 0x4371fb..0x4371ff: mov ecx, esi; mov edx, [esi]; call [edx+0xc]; result unused
+        esi.vtc();             // 0x4371fb..0x4371ff: mov ecx, esi; mov edx, [esi]; call [edx+0xc]; result unused
         // 0x437202..0x43720b: mov ecx, edi; mov edx, [edi]; call [edx+0x58]; test eax, eax; je 0x43722b
-        if (edi.vtable[0x58](edi) !== 0) {
+        if (edi.vt58() !== 0) {
           sub_46af0c(edi);                // 0x43720d..0x437213: push edi; call sub_46af0c (operator delete); add esp, 0x4
         }
       }

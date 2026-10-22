@@ -10,7 +10,7 @@ import { sub_43f643 } from "./CBuffer256_part2.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_469210, sub_46af0c } from "./crt.js";
-import { VT_48e4c4 } from "./registry.js";
+import { setClass, CRefItem_48e4c4 } from "./classes.ts";
 // </imports>
 
 // Port of sub_436db0 — PseudoC-result/sub_436db0.c; ghidra fcn.00436db0.c; disasm 0x436db0
@@ -30,7 +30,7 @@ export function sub_45f9d0(ecx, s0) {
     const ebx = ecx;                                    // 0x45f9d6: mov ebx, ecx
     const esi = s0;                                     // 0x45f9d8: mov esi, [ebp+0x8]
     sub_4176c0(ebx, 0);                                 // 0x45f9db..0x45f9df: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    ebx.vtable = VT_48e4c4;                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
+    setClass(ebx, CRefItem_48e4c4);                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
     ebx.field_0x70 = 0x1;                               // 0x45f9ea: mov dword [ebx+0x70], 0x1
     // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
     const eax = sub_467000(G.data_4a0cc0, 0x2, 0);
@@ -44,7 +44,7 @@ export function sub_45f9d0(ecx, s0) {
     // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
     ebx.field_0x74 = sub_43f643(esi, ref(ebx, 'field_0x6c'), ref(ebx, 'field_0x68'), var_4, ebx.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
     if (esi !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
-        esi.vtable[0x0](esi, 0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        esi.vt0(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
     }
     return ebx;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
 }
@@ -54,7 +54,7 @@ export function sub_45f9d0(ecx, s0) {
 export function sub_45fce0(ecx, s0) {
     const ebx = ecx;                                    // 0x45fce4: mov ebx, ecx
     if (ebx !== 0) {                                    // 0x45fce6..0x45fce8: test ebx, ebx; je 0x45fd06
-        ebx.vtable = VT_48e4c4;                         // 0x45fcea: mov dword [ebx], 0x48e4c4
+        setClass(ebx, CRefItem_48e4c4);                         // 0x45fcea: mov dword [ebx], 0x48e4c4
         sub_417710(ebx);                                // 0x45fcf0..0x45fcf2: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {                         // 0x45fcf7..0x45fcfb: test byte [ebp+0x8], 0x1; je 0x45fd06
             sub_46af0c(ebx);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4

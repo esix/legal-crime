@@ -169,6 +169,11 @@ function crtTrunc(t, v) {
 // copy one member (layout descriptor df <- sf, same width) between holders
 function crtCopyMember(dh, df, sh, sf) {
     if (df.width !== sf.width) throw new Error('UNVERIFIED memmove: member width mismatch ' + df.key + '/' + sf.key);
+    if (df.key === 'vtable' || sf.key === 'vtable') {          // the vtable pointer is the object's class
+        if (df.key !== sf.key) throw new Error('memmove: vtable copied to or from another member');
+        Object.setPrototypeOf(dh, Object.getPrototypeOf(sh));
+        return;
+    }
     const st = sf.type, dt = df.type;
     if (st === 'struct' || dt === 'struct') {
         if (st !== dt) throw new Error('UNVERIFIED memmove: struct <-> non-struct member ' + df.key);
@@ -282,6 +287,7 @@ function crtElemsCopy(D, S, count) {
 }
 // zero one member (memset(.., 0, ..) of a whole field)
 function crtZeroMember(h, f) {
+    if (f.key === 'vtable') { Object.setPrototypeOf(h, Object.prototype); return; }   // NULL vtable: no class
     if (f.type === 'struct') { crtStructZero({ obj: h[f.key], fields: LAYOUT_FIELDS[f.nested], off: 0 }, f.width); return; }
     if (f.type === 'array') {
         const a = h[f.key];

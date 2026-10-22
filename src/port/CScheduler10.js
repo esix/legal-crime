@@ -18,14 +18,14 @@ import { sub_402cb0 } from "./CPtr.js";
 import { sub_416a97 } from "./CScheduler.js";
 import { sub_46af0c, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
-import { VT_477844 } from "./registry.js";
+import { setClass, CScheduler10 } from "./classes.ts";
 // </imports>
 
 // Port of sub_416f10 — PseudoC-result/sub_416f10.c; ghidra fcn.00416f10.c; reko 0x416f10
 // CScheduler10 ctor (fastcall, ecx = this). Returns this.
 export function sub_416f10(arg1) {
     sub_416a97(arg1);                   // 0x416f1c..0x416f1f: base ctor (CScheduler)
-    arg1.vtable = VT_477844;            // 0x416f27: mov dword [eax], 0x477844
+    setClass(arg1, CScheduler10);            // 0x416f27: mov dword [eax], 0x477844
     let i = 0;                          // 0x416f2d: mov word [ebp-8], 0
     do {
         // 0x416f38..0x416f41: push (*(this+4))[movsx i]; call sub_46af0c (operator delete)
@@ -61,7 +61,7 @@ export function sub_416fc8(arg1) {
     // 0x416fe0..0x416fe8: ecx += (*(this+0x28))[0][field_0xc]
     const ecx = arg1.field_0x28[0][arg1.field_0xc][idx];
     // 0x416fce/0x416fd0: push 0; push 4;  0x416feb..0x416fed: call [vt+0xc]
-    return ecx.vtable[0xc](ecx, 4, 0);
+    return ecx.vtc(4, 0);
 }
 
 // Port of sub_416ff3 — PseudoC-result/sub_416ff3.c; ghidra fcn.00416ff3.c (absent); reko 0x416ff3
@@ -172,10 +172,10 @@ export function sub_417202(arg1) {
     const idx = (Math.imul(arg1.field_0x10, 6) + arg1.field_0x2c) | 0;
     const esi_1 = arg1.field_0x28[0][arg1.field_0xc][idx];
     // 0x417209/0x41720b: push 0; push 4;  0x417226..0x41722a: call [vt+8]
-    if (esi_1.vtable[0x8](esi_1, 4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
-        esi_1.vtable[0x18](esi_1);                  // 0x417231..0x417235: call [vt+0x18]
+    if (esi_1.vt8(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
+        esi_1.vt18();                  // 0x417231..0x417235: call [vt+0x18]
     }
-    return arg1.vtable[0x0](arg1);                  // 0x417238..0x41723c: call [vt+0]
+    return arg1.vt0();                  // 0x417238..0x41723c: call [vt+0]
 }
 
 // Port of sub_417242 — PseudoC-result/sub_417242.c; ghidra fcn.00417242.c (absent); reko 0x417242
@@ -192,7 +192,7 @@ export function sub_417242(arg1, arg2) {
                     // 0x417291..0x41729f: ecx = movsx(bx)*0x14 + (*(this+0x28))[i][j]  (re-read every iteration)
                     const ecx = arg1.field_0x28[i][j][k];
                     // 0x41728e: push dword [ebp+8];  0x4172a2..0x4172a4: call [vt+0x14]
-                    ecx.vtable[0x14](ecx, arg2);
+                    ecx.vt14(arg2);
                     k = i16(k + 1);                 // 0x4172a7: inc bx
                 } while (u16(k) < 0x90);            // 0x4172a9..0x4172ae: cmp bx, 0x90; jb
             }
@@ -200,7 +200,7 @@ export function sub_417242(arg1, arg2) {
         } while (u16(j) < 0x174);                   // 0x4172b4..0x4172ba: cmp word [ebp-0xe], 0x174; jb
         i = i16(i + 1);                             // 0x4172bc: inc word [ebp-0x10]
     } while (u16(i) < 5);                           // 0x4172c0..0x4172c5: cmp word [ebp-0x10], 5; jb
-    return arg1.vtable[0x0](arg1);                  // 0x4172c7..0x4172cc: call [vt+0]
+    return arg1.vt0();                  // 0x4172c7..0x4172cc: call [vt+0]
 }
 
 // Port of sub_4172d7 — PseudoC-result/sub_4172d7.c; ghidra fcn.004172d7.c (absent); reko 0x4172d7
@@ -245,13 +245,13 @@ export function sub_4172d7(arg1, arg2, arg3, arg4) {
     const ecx = arg1.field_0x28[0][si][idx];        // 0x41738d..0x417395: + (*(this+0x28))[0][movsx si]
     // 0x417374..0x417379: push dword [eax] (CPtr value); push [ebp+0xc] (arg3); push [ebp+8] (arg2)
     // 0x417398..0x41739a: call [vt+0x10]
-    return ecx.vtable[0x10](ecx, arg2, arg3, eax_2.field_0x0);
+    return ecx.vt10(arg2, arg3, eax_2.field_0x0);
 }
 
 // Port of sub_4173a6 — PseudoC-result/sub_4173a6.c; ghidra fcn.004173a6.c (absent); reko 0x4173a6
 // Slot +0x04: this->vt[0]().
 export function sub_4173a6(arg1) {
-    return arg1.vtable[0x0](arg1);                  // 0x4173ad..0x4173b2: call [vt+0]
+    return arg1.vt0();                  // 0x4173ad..0x4173b2: call [vt+0]
 }
 
 // Port of sub_4177e0 — PseudoC-result/sub_4177e0.c; ghidra fcn.004177e0.c; reko 0x4177e0

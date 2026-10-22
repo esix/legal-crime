@@ -74,7 +74,7 @@ export function sub_411f84(arg1, s0, s1) {
     // 0x412ef0..0x412efc: push [ebp-0x150]; ecx = this->+0x8b4; call sub_43ab00
     const eax = sub_43ab00(edi.field_0x8b4, var_150);
     // 0x412f01..0x412f0d: push eax; ecx = this->+0x8b4; call [vt+0x4]; mov [edi+0xa28], eax
-    edi.field_0xa28 = edi.field_0x8b4.vtable[0x4](edi.field_0x8b4, eax);
+    edi.field_0xa28 = edi.field_0x8b4.vt4(eax);
     edi.field_0xa24 = 0;                                              // 0x412f13: mov dword [edi+0xa24], 0x0
     return 0;                                                         // 0x412f1d: jmp 0x412007
   };
@@ -369,7 +369,7 @@ export function sub_411f84(arg1, s0, s1) {
             return 0;
           }
           // 0x41292d..0x41293d: ecx = [ebp-0x14c]; call [vt+0x8c]; test eax, eax; je 0x412007
-          if (var_14c.vtable[0x8c](var_14c) === 0) {
+          if (var_14c.vt8c() === 0) {
             return 0;
           }
           edi.field_0x930 = -1;                                       // 0x412943..0x412948: ecx = 0xffffffff; mov [edi+0x930], ecx
@@ -377,7 +377,7 @@ export function sub_411f84(arg1, s0, s1) {
           let ebx = zeroInit(sub_46a378(0x28), 'CCommand_Id24');      // 0x412954..0x41295e: push 0x28; call sub_46a378 (X2)
           if (ebx) {                                                  // 0x412960..0x412962: test ebx, ebx; je 0x412984
             // 0x412964..0x41296e: push 0xd; ecx = [ebp-0x14c]; call [vt+0x8c] (takes no stack arg: the 0xd stays)
-            const eax_8c = var_14c.vtable[0x8c](var_14c);
+            const eax_8c = var_14c.vt8c();
             // 0x412974..0x412982: push eax; push [edi+0x8b4]; ecx = ebx; call sub_428752 — its s2 is the 0xd pushed
             // at 0x412964 (_abi.md §8 stack-sharing list)
             ebx = sub_428752(ebx, edi.field_0x8b4, eax_8c, 0xd);
@@ -410,7 +410,7 @@ export function sub_411f84(arg1, s0, s1) {
             const eax = sub_414dc0(edi.field_0x20[6 + k]);
             // sub_414dc0 sets only ax; the pushed upper word (half of the button pointer) is never read: the callee is
             // the local player's vt+0xf4 = sub_4323f0 (CPlayer/CLocalPlayer/CAIPlayer), which reads only movsx word [ebp+8] @0x432425.
-            var_14c.vtable[0xf4](var_14c, eax);                       // 0x4129cf..0x4129d8: push eax; ecx = [ebp-0x14c]; call [vt+0xf4]
+            var_14c.vtf4(eax);                       // 0x4129cf..0x4129d8: push eax; ecx = [ebp-0x14c]; call [vt+0xf4]
             edi.field_0xa2c = sub_408b87() >>> 0;                     // 0x4129de..0x4129e9: call sub_408b87; mov [ecx], eax (+0xa2c)
           }
           sub_408a92(0, 0);                                           // 0x4129eb..0x4129ef: push 0; push 0; call sub_408a92
@@ -462,7 +462,7 @@ export function sub_411f84(arg1, s0, s1) {
         // 0x4125f5..0x412621: push 0; push [ebp-0x11c]; push [ebp-0x118]; push [edi+0x1c]; call sub_402306; jne 0x412a07
         if (sub_402306(var_70, edi.field_0x1c, var_118, var_11c, 0) !== 0) {
           // 0x412a07..0x412a19: push 0; push 4; ecx = &+0x8b8; call [vt+0x0]; mov ebx, eax; test ebx, ebx; je 0x412007
-          let ebx = edi.field_0x8b8.vtable[0x0](edi.field_0x8b8, 4, 0);
+          let ebx = edi.field_0x8b8.vt0(4, 0);
           if (!ebx) {
             return 0;
           }
@@ -476,7 +476,7 @@ export function sub_411f84(arg1, s0, s1) {
           // dword @0x432cf4) is unreachable: players are only in world list 2 (sub_430980 0x430989) and their vt+0xc
           // (sub_404ab0) returns 0, so sub_43a990 never puts them in the grid; +0x8b8 is filled (sub_4146e0/sub_409b84)
           // only from world lists 3/4, grid hits and the +0x948 groups, which are copied from +0x8b8.
-          if (ebx.vtable[0xac](ebx, eax) !== 0) {
+          if (ebx.vtac(eax) !== 0) {
             sub_408a92(0, 0);                                         // 0x412a42..0x412a46: push 0; push 0; call sub_408a92
             sub_414d60(var_6c, 1);                                    // 0x412a4b..0x412a50: push 1; ecx = [ebp-0x6c]; call sub_414d60
             const ax = sub_414dc0(var_6c);                            // 0x412a55..0x412a58: ecx = [ebp-0x6c]; call sub_414dc0
@@ -511,8 +511,8 @@ export function sub_411f84(arg1, s0, s1) {
                 // sub_42f0e0 @0x42f0e8 (word), sub_415d24 (movsx word @0x415d45; forwards the dword to sub_428752 which reads
                 // movsx word [ebp+0x10] @0x428783). The players' sub_4310f6 (dword @0x4310fd) is unreachable: players are
                 // never in +0x8b8 (see the vt+0xac note at 0x412a30).
-                ebx.vtable[0xbc](ebx, sub_414dc0(var_120));
-                ebx = esi.vtable[0x0](esi, 5, 0);                     // 0x412b13..0x412b1d: push 0; push 5; ecx = esi; call [vt+0x0]
+                ebx.vtbc(sub_414dc0(var_120));
+                ebx = esi.vt0(5, 0);                     // 0x412b13..0x412b1d: push 0; push 5; ecx = esi; call [vt+0x0]
               } while (ebx);                                          // 0x412b1f..0x412b21: test ebx, ebx; jne 0x412afd
               // 0x412b23: jmp 0x412a9d
             }
@@ -631,13 +631,13 @@ export function sub_411f84(arg1, s0, s1) {
       sub_41e970(G.data_477994, 0);                                   // 0x412eb0..0x412eb8: push 0; ecx = [0x477994]; call sub_41e970
       // 0x412ebd..0x412ece: push 0; push 4; ecx = &this->+0x8b8; call [vt+0x0]; mov ebx, eax
       const esi_list = edi.field_0x8b8;                               // 0x412ec9 / 0x412edc: [ebp-0x7c] = esi = &this->+0x8b8
-      let ebx_obj = esi_list.vtable[0x0](esi_list, 4, 0);
+      let ebx_obj = esi_list.vt0(4, 0);
       // 0x412ed0..0x412ed6: [ebp-0x12c] = &this->+0x8e0
       while (ebx_obj) {                                               // 0x412edf..0x412ee1: test ebx, ebx; jne 0x41266c
         // 0x41266c..0x41267e: push [ebp-0x150]; push dword [+0x8e0] (i32-arg16 per _layouts.json overlap: the
         // low word is the int16 field; decision X1); ecx = ebx; call [vt+0xc0]
-        ebx_obj.vtable[0xc0](ebx_obj, edi.field_0x8e0, var_150);
-        ebx_obj = esi_list.vtable[0x0](esi_list, 5, 0);               // 0x412684..0x41268e: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
+        ebx_obj.vtc0(edi.field_0x8e0, var_150);
+        ebx_obj = esi_list.vt0(5, 0);               // 0x412684..0x41268e: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
       }                                                               // 0x412690: jmp 0x412edf
       return tail_412ee7(var_150);                                    // 0x412ee7
     }
@@ -719,7 +719,7 @@ export function sub_411f84(arg1, s0, s1) {
     sub_41e970(G.data_477994, 0);                                     // 0x4128a2..0x4128aa: push 0; ecx = [0x477994]; call sub_41e970
     // 0x4128af..0x4128c4: push 0; push 4; ecx = &this->+0x8b8; [ebp-0x74] = ecx; call [vt+0x0]; mov ebx, eax; je 0x412ee7
     const esi_list = edi.field_0x8b8;                                 // 0x4128df: esi = [ebp-0x74]
-    let ebx_obj = esi_list.vtable[0x0](esi_list, 4, 0);
+    let ebx_obj = esi_list.vt0(4, 0);
     if (!ebx_obj) {
       return tail_412ee7(var_150);
     }
@@ -735,8 +735,8 @@ export function sub_411f84(arg1, s0, s1) {
       // object's vt+0xc0: sub_402a50 (no read), sub_42c1f6 (movsx word @0x42c244; dword forwarded to vt+0x1c0 =
       // sub_42caf0, word @0x42caf8), sub_42f138 (movsx word @0x42f16f; dword forwarded to vt+0x1c0 = sub_42f1d3, word).
       // The players' sub_432d20 (dword @0x432d34) is unreachable: players are never in +0x8b8 (vt+0xac note at 0x412a30).
-      ebx_obj.vtable[0xc0](ebx_obj, eax, var_150);                    // 0x4128ff..0x412904: push eax; ecx = ebx; call [vt+0xc0]
-      ebx_obj = esi_list.vtable[0x0](esi_list, 5, 0);                 // 0x41290a..0x412914: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
+      ebx_obj.vtc0(eax, var_150);                    // 0x4128ff..0x412904: push eax; ecx = ebx; call [vt+0xc0]
+      ebx_obj = esi_list.vt0(5, 0);                 // 0x41290a..0x412914: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
     } while (ebx_obj);                                                // 0x412916..0x41291e: test ebx, ebx; je 0x412ee7; jmp 0x4128e2
     return tail_412ee7(var_150);                                      // 0x412ee7
   }
@@ -755,7 +755,7 @@ export function sub_411f84(arg1, s0, s1) {
       // 0x413210..0x41321c: push [ebp-0x134]; ecx = this->+0x8b4; call sub_43ab00
       const eax2 = sub_43ab00(edi.field_0x8b4, var_134);
       // 0x413221..0x41322a: push eax; ecx = this->+0x8b4; call [vt+0x4]
-      const eax3 = edi.field_0x8b4.vtable[0x4](edi.field_0x8b4, eax2);
+      const eax3 = edi.field_0x8b4.vt4(eax2);
       sub_4146e0(edi, eax3);                                          // 0x41322d..0x413230: push eax; ecx = edi; call sub_4146e0
       return 0;                                                       // 0x413235: xor eax, eax
     }
@@ -788,10 +788,10 @@ export function sub_411f84(arg1, s0, s1) {
     return 0;
   }
   sub_41e970(G.data_477994, 0);                                       // 0x4132d2..0x4132da: push 0; ecx = [0x477994]; call sub_41e970
-  const var_150 = ebx.vtable[0x60](ebx);                              // 0x4132df..0x4132e6: ecx = ebx; call [vt+0x60]; mov [ebp-0x150], eax
+  const var_150 = ebx.vt60();                              // 0x4132df..0x4132e6: ecx = ebx; call [vt+0x60]; mov [ebp-0x150], eax
   // 0x4132ec..0x413304: push 0; push 4; ecx = &this->+0x8b8; [ebp-0x98] = ecx; call [vt+0x0]; mov ebx, eax; je 0x412ee7
   const esi_list = edi.field_0x8b8;                                   // 0x413316: esi = [ebp-0x98]
-  let ebx_obj = esi_list.vtable[0x0](esi_list, 4, 0);
+  let ebx_obj = esi_list.vt0(4, 0);
   if (!ebx_obj) {
     return tail_412ee7(var_150);
   }
@@ -799,8 +799,8 @@ export function sub_411f84(arg1, s0, s1) {
   do {
     // 0x41331c..0x41332e: push [ebp-0x150]; push dword [+0x8e0] (i32-arg16 per _layouts.json overlap: the low word
     // is the int16 field; decision X1); ecx = ebx; call [vt+0xc0]
-    ebx_obj.vtable[0xc0](ebx_obj, edi.field_0x8e0, var_150);
-    ebx_obj = esi_list.vtable[0x0](esi_list, 5, 0);                   // 0x413334..0x41333e: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
+    ebx_obj.vtc0(edi.field_0x8e0, var_150);
+    ebx_obj = esi_list.vt0(5, 0);                   // 0x413334..0x41333e: push 0; push 5; ecx = esi; call [vt+0x0]; mov ebx, eax
   } while (ebx_obj);                                                  // 0x413340..0x413348: test ebx, ebx; je 0x412ee7; jmp 0x41331c
   return tail_412ee7(var_150);                                        // 0x412ee7
 }

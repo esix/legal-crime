@@ -7,7 +7,7 @@ import { sub_437780 } from "./C437693.js";
 import { sub_438630 } from "./CMapObject_part2.js";
 import { sub_4023d0 } from "./CResidentialBuilding.js";
 import { sub_437760 } from "./free_433b20.js";
-import { VT_475a90 } from "./registry.js";
+import { setClass, CResidentialBuilding2 } from "./classes.ts";
 // </imports>
 
 // Port of sub_402740 — PseudoC-result/sub_402740.c; ghidra fcn.00402740.c (absent); disasm 0x402740
@@ -22,7 +22,7 @@ export function sub_402740(arg1) {
 export function sub_402753(arg1, arg2, arg3, arg4) {
   // 0x402759..0x402764: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4023d0 (CResidentialBuilding ctor)
   sub_4023d0(arg1, arg2, arg3, arg4);
-  arg1.vtable = VT_475a90;        // 0x402769: mov dword [ebx], 0x475a90
+  setClass(arg1, CResidentialBuilding2);        // 0x402769: mov dword [ebx], 0x475a90
   return arg1;                    // 0x40276f: mov eax, ebx
 }
 
@@ -49,7 +49,7 @@ export function sub_402795(arg1, arg2, arg3) {
   // 0x40262c, 0x402635, 0x40263e), so the three pushed dwords stay on the stack and become
   // sub_437780's stack args 2..4 (sub_437780 ret 0x10 at 0x4378e3).
   // sub_4025f0's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
-  const eax = arg1.vtable[0x68](arg1);
+  const eax = arg1.vt68();
   // 0x4027c5..0x4027c9: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned)
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1);
 }

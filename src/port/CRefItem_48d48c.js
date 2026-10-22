@@ -9,7 +9,7 @@ import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469210, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
-import { VT_48d48c } from "./registry.js";
+import { setClass, CRefItem_48d48c } from "./classes.ts";
 // </imports>
 
 // Port of sub_43c4b0 — PseudoC-result/sub_43c4b0.c; ghidra fcn.0043c4b0.c; disasm 0x43c4b0
@@ -19,7 +19,7 @@ import { VT_48d48c } from "./registry.js";
 export function sub_43c4b0(arg1, s0, s1, s2) {
     const ebx = arg1;                                         // 0x43c4b4: mov ebx, ecx
     sub_4176c0(ebx, 1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
-    ebx.vtable = VT_48d48c;                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
+    setClass(ebx, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
     // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
     // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
     sub_469210(ebx.field_0x8, s0);
@@ -37,7 +37,7 @@ export function sub_43c4b0(arg1, s0, s1, s2) {
 export function sub_43c740(arg1, s0) {
     const ebx = arg1;                                         // 0x43c744: mov ebx, ecx
     if (ebx !== 0) {                                          // 0x43c746..0x43c748: test ebx, ebx; je 0x43c766
-        ebx.vtable = VT_48d48c;                               // 0x43c74a: mov dword [ebx], 0x48d48c
+        setClass(ebx, CRefItem_48d48c);                               // 0x43c74a: mov dword [ebx], 0x48d48c
         sub_417710(ebx);                                      // 0x43c750..0x43c752: mov ecx, ebx; call sub_417710 (CRefItem dtor)
         if ((s0 & 0x1) !== 0) {                               // 0x43c757..0x43c75b: test byte [ebp+0x8], 1; je 0x43c766
             sub_46af0c(ebx);                                  // 0x43c75d..0x43c763: push ebx; call sub_46af0c (operator delete); add esp, 4

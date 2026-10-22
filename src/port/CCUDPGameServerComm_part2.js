@@ -114,7 +114,7 @@ export function sub_465fb0(arg1, s0) {
 export function sub_465fd8(arg1, s0) {
   const var_4 = arg1;                                 // 0x465fdc: mov [ebp-0x4], ecx
   // s0 is not read (ret 0x4 @0x465fea).
-  return var_4.vtable[0x58](var_4);                   // 0x465fdf..0x465fe4: mov ecx, [ebp-4]; mov eax, [ecx]; call [eax+0x58]
+  return var_4.vt58();                   // 0x465fdf..0x465fe4: mov ecx, [ebp-4]; mov eax, [ecx]; call [eax+0x58]
 }
 
 // Port of sub_465ff0 — PseudoC-result/sub_465ff0.c; ghidra fcn.00465ff0.c; disasm 0x465ff0
@@ -134,7 +134,7 @@ export function sub_465ff0(arg1, s0) {
       // 0x466014..0x46601f: lea eax,[ebp-0x14]; push eax; lea eax,[ebp-0x10]; push eax; mov ecx,[ebp+8]; call sub_443814
       sub_443814(s0, var_10, var_14);
       // 0x466024..0x46602b: push dword [ebp-0x14]; mov ecx, edi; mov eax, [edi]; call [eax+0x54]
-      return edi.vtable[0x54](edi, var_14.get());    // 0x46602e..0x466034: ret 4
+      return edi.vt54(var_14.get());    // 0x46602e..0x466034: ret 4
     }
   }
   const var_20 = localRef(0);                         // [ebp-0x20]: dword (sequence)
@@ -205,7 +205,7 @@ export function sub_465ff0(arg1, s0) {
     }
   }
   if (s0 !== 0) {                                     // 0x46615a..0x46615e: cmp dword [ebp+8], 0; je 0x466169
-    eax = s0.vtable[0x0](s0, 1);                      // 0x466160..0x466167: push 1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
+    eax = s0.vt0(1);                      // 0x466160..0x466167: push 1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
   }
   return eax;                                         // 0x466169..0x46616f: ret 4
 }

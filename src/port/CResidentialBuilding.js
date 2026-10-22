@@ -24,7 +24,7 @@ import { sub_469380, sub_46956c } from "./crt.js";
 import { sub_402ca0, sub_402ce0, sub_402d30 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_437760 } from "./free_433b20.js";
-import { VT_475790 } from "./registry.js";
+import { setClass, CResidentialBuilding } from "./classes.ts";
 // </imports>
 
 // Port of sub_4023d0 — PseudoC-result/sub_4023d0.c; ghidra fcn.004023d0.c; disasm 0x4023d0
@@ -32,7 +32,7 @@ import { VT_475790 } from "./registry.js";
 export function sub_4023d0(arg1, arg2, arg3, arg4) {
   // 0x4023d6..0x4023de: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (base CStaticObject ctor, ret 8)
   sub_4027e0(arg1, arg2, arg3);
-  arg1.vtable = VT_475790;          // 0x4023e3: mov dword [ebx], 0x475790
+  setClass(arg1, CResidentialBuilding);          // 0x4023e3: mov dword [ebx], 0x475790
   arg1.field_0x44 = arg4 >>> 0;     // 0x4023e9..0x4023ec: mov eax, [ebp+0x10]; mov dword [ebx+0x44], eax (u32)
   return arg1;                      // 0x4023ef: mov eax, ebx
 }
@@ -88,7 +88,7 @@ export function sub_402490(arg1, arg2) {
   // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
   sub_43c150(ebx.field_0x8, var_10);
   // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
-  ebx.vtable[0x170](ebx);
+  ebx.vt170();
   // 0x4024af..0x4024ba: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
   // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
   const s1 = sub_4023f6(ebx, var_8).field_0x0;
@@ -133,14 +133,14 @@ export function sub_4024f4(arg1) {
   // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
   // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
   const var_c = sub_43aef0(esi.field_0x8, 0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
-  let ebx = var_c.vtable[0x0](var_c, 4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
+  let ebx = var_c.vt0(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
   if (ebx !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
     do {
       // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
       // 0x402563..0x402572: push dword [esi+0x28]; ecx = ebx; call [ebx.vt+0x170]; test eax, eax; je 0x4025a2
-      if (esi.vtable[0x178](esi, ebx) && ebx.vtable[0x170](ebx, esi.field_0x28)) {
+      if (esi.vt178(ebx) && ebx.vt170(esi.field_0x28)) {
         // 0x402574..0x40257e: ecx = ebx; call [ebx.vt+0x180] (no pushes); mov [ebp-4], eax
-        var_4 = ebx.vtable[0x180](ebx);
+        var_4 = ebx.vt180();
         // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
         // 0x402585..0x402593: cmp eax, edi; jne 0x4025a2; ecx = [esi+8]; call sub_43ad83 (reads no ecx); test eax, eax; je
         if ((var_4 | 0) < (edi | 0) || ((var_4 | 0) === (edi | 0) && sub_43ad83())) {
@@ -150,7 +150,7 @@ export function sub_4024f4(arg1) {
         }
       }
       // 0x4025a2..0x4025ad: push 0; push 5; ecx = [ebp-0xc]; call [edx] (list next); mov ebx, eax
-      ebx = var_c.vtable[0x0](var_c, 5, 0);
+      ebx = var_c.vt0(5, 0);
     } while (ebx !== 0);                        // 0x4025af..0x4025b1: test ebx, ebx; jne 0x402554
   }
   // 0x402524..0x402528: cmp dword [ebp-0x10], 0; je 0x40254d
@@ -158,14 +158,14 @@ export function sub_4024f4(arg1) {
     return ebx;                                 // 0x40254d: eax = ebx = 0 (last list result)
   }
   // 0x40252a..0x402530: push edi; ecx = [ebp-8]; call [vt+0x184]
-  const eax_1 = var_8.vtable[0x184](var_8, edi);
+  const eax_1 = var_8.vt184(edi);
   // 0x402536..0x40253b: push eax; ecx = esi; call [vt+0x174] (for this class sub_4025b8, ret 8).
   // sub_4025b8 pops 2 slots (ret 8 @0x4025cb); the 2nd is the edi pushed at 0x40252a, because [ebp-8] can only be
   // a CBusinessBuilding here (the only list-0 class whose +0x170/+0x180 are code, see above) and its +0x184
   // sub_422224 is a plain `ret` (0x422243). sub_4025b8 never reads either slot.
-  const eax_2 = esi.vtable[0x174](esi, eax_1, edi);
+  const eax_2 = esi.vt174(eax_1, edi);
   // 0x402541..0x402547: push eax; ecx = [ebp-8]; call [vt+0x174]; its eax is returned
-  return var_8.vtable[0x174](var_8, eax_2);
+  return var_8.vt174(eax_2);
 }
 
 // Port of sub_4025b8 — PseudoC-result/sub_4025b8.c; ghidra fcn.004025b8.c (absent); disasm 0x4025b8
@@ -185,7 +185,7 @@ export function sub_4025f0(arg1) {
   }
   // 0x402600..0x402605: ecx = [eax+0x40]; call [vt+0x16c]
   const p = arg1.field_0x40;
-  const eax = p.vtable[0x16c](p);
+  const eax = p.vt16c();
   if (eax === 0) {                            // 0x40260b..0x40260d: test eax, eax; je 0x40261b
     return 0xc1e;                             // 0x40261b: mov eax, 0xc1e
   }
@@ -203,7 +203,7 @@ export function sub_4025f0(arg1) {
 export function sub_402640(arg1) {
   const ebx = arg1;                           // 0x402644: mov ebx, ecx
   // 0x402646..0x40264e: push 0; push 0; ecx = ebx; call [vt+0x174] (for this class sub_4025b8, ret 8: balanced)
-  const eax = ebx.vtable[0x174](ebx, 0, 0);
+  const eax = ebx.vt174(0, 0);
   // 0x402654..0x402663: push eax; push dword [ebx+0x44]; push 0x47576a; push 0x4a0bbc; call sub_46956c (sprintf)
   // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
   sub_46956c(G.data_4a0bbc, 0x47576a, ebx.field_0x44, eax);
@@ -225,7 +225,7 @@ export function sub_402680(arg1, arg2, arg3) {
   // 0x40269c..0x4026ad: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; call [vt+0x68].
   // vt+0x68 = sub_4025f0 (plain ret, no stack slots; _vtables.json: only 0x475790 has sub_402680 at +0x10),
   // so these three dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
-  const eax = var_4.vtable[0x68](var_4);
+  const eax = var_4.vt68();
   // 0x4026b0..0x4026b4: cwde; push eax; ecx = esi; call sub_437780; its eax is returned
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1);
 }
@@ -293,6 +293,6 @@ export function sub_402c50(arg1) {
 // default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set field_0x44 (slot +0x40 loads it).
 export function sub_430200(arg1) {
   sub_430220(arg1);                           // 0x430206..0x430208: ecx = ebx; call sub_430220 (CStaticObject default ctor)
-  arg1.vtable = VT_475790;                    // 0x43020d: mov dword [ebx], 0x475790
+  setClass(arg1, CResidentialBuilding);                    // 0x43020d: mov dword [ebx], 0x475790
   return arg1;                                // 0x430213: mov eax, ebx
 }

@@ -72,25 +72,25 @@ export function sub_43c891(arg1) {
   sub_4072c0(G.data_477994, 0);                       // 0x43c8a5..0x43c8ad: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x43c8b2: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x43c8b4..0x43c8b6: test ecx, ecx; je 0x43c8c4
-    ecx.vtable[0x8](ecx);                             // 0x43c8b8..0x43c8bb: push ecx; call [[ecx]+0x8] (Release)
+    ecx.vt8();                             // 0x43c8b8..0x43c8bb: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x43c8be: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x43c8c4: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x43c8c7..0x43c8c9: test ecx, ecx; je 0x43c8d8
-    ecx.vtable[0x8](ecx);                             // 0x43c8cb..0x43c8ce: push ecx; call [[ecx]+0x8] (Release)
+    ecx.vt8();                             // 0x43c8cb..0x43c8ce: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x43c8d1: mov dword [ebx+0x4], 0x0
   }
   ecx = ebx.field_0x8;                                // 0x43c8d8: mov ecx, [ebx+0x8]
   if (ecx !== 0) {                                    // 0x43c8db..0x43c8dd: test ecx, ecx; je 0x43c8ec
-    ecx.vtable[0x8](ecx);                             // 0x43c8df..0x43c8e2: push ecx; call [[ecx]+0x8] (Release)
+    ecx.vt8();                             // 0x43c8df..0x43c8e2: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x43c8e5: mov dword [ebx+0x8], 0x0
   }
   if (ebx.field_0xc !== 0) {                          // 0x43c8ec..0x43c8f0: cmp dword [ebx+0xc], 0x0; je 0x43c90e
     if (esi !== 0) {                                  // 0x43c8f2..0x43c8f4: test esi, esi; je 0x43c8fe
-      esi.vtable[0x7c](esi, 0);                       // 0x43c8f6..0x43c8fb: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.vt7c(0);                       // 0x43c8f6..0x43c8fb: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0xc;                        // 0x43c8fe: mov eax, [ebx+0xc]
-    eax.vtable[0x8](eax);                             // 0x43c901..0x43c904: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x43c901..0x43c904: push eax; call [[eax]+0x8] (Release)
     ebx.field_0xc = 0;                                // 0x43c907: mov dword [ebx+0xc], 0x0
   }
   sub_408be2(1, 1);                                   // 0x43c90e..0x43c912: push 0x1; push 0x1; call sub_408be2 (popped @0x43c927)
@@ -170,9 +170,9 @@ export function sub_43ca14(arg1, s0) {
           const eax_7 = sub_414e20(sub_414b40(G.data_477994));
           sub_442ec6(ebx, eax_7, eax_5);              // 0x43ca80..0x43ca82: mov ecx, ebx; call sub_442ec6 (ret 8)
           // 0x43ca87..0x43ca8c: push ebx; mov ecx, esi; edx = [esi]; call [edx+0x28] (comm send)
-          if (esi.vtable[0x28](esi, ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
+          if (esi.vt28(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
             if (ebx !== 0) {                          // 0x43ca93..0x43ca95: test ebx, ebx; je 0x43ca9f
-              ebx.vtable[0x0](ebx, 1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+              ebx.vt0(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
             }
           }
         }
@@ -200,7 +200,7 @@ export function sub_43cab5(arg1) {
   const esi = sub_407820(G.data_477994);              // 0x43cae6..0x43caf1: ecx = [0x477994]; call sub_407820; mov esi, eax
   const ecx = ebx.field_0xc;                          // 0x43caf3: mov ecx, [ebx+0xc]
   if (ecx !== 0) {                                    // 0x43caf6..0x43caf8: test ecx, ecx; je 0x43cb89
-    var_8.vtable[0x7c](var_8, ecx);                   // 0x43cafe..0x43cb07: push ecx; push [ebp-0x8]; call [[ecx]+0x7c] (SetPalette)
+    var_8.vt7c(ecx);                   // 0x43cafe..0x43cb07: push ecx; push [ebp-0x8]; call [[ecx]+0x7c] (SetPalette)
     // 0x43cb0a..0x43cb17: push 0x408; call sub_46a378 (operator new); add esp, 4; mov edi, eax
     // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
     // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
@@ -216,7 +216,7 @@ export function sub_43cab5(arg1) {
     const ecx_12 = ebx.field_0xc;                     // 0x43cb56: mov ecx, [ebx+0xc]
     // 0x43cb49..0x43cb5c: lea ecx, [edi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
     // lpEntries = &edi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
-    ecx_12.vtable[0x10](ecx_12, 0, 0, 0x100, elemPtr(edi.field_0x4, 0, 4));
+    ecx_12.vt10(0, 0, 0x100, elemPtr(edi.field_0x4, 0, 4));
     const var_4 = CreatePalette(edi);                 // 0x43cb5f..0x43cb66: push edi; call [0x401f50] CreatePalette; mov [ebp-0x4], eax
     sub_46af0c(edi);                                  // 0x43cb69..0x43cb6a: push edi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_4, 0x24a374f);         // 0x43cb6f..0x43cb77: push 0x24a374f; push [ebp-0x4]; call [0x401f54] (result unused)

@@ -11,7 +11,7 @@ import { sub_405230, sub_405250 } from "./CPacket_part1.js";
 import { sub_469380, sub_46956c, sub_46a404 } from "./crt.js";
 import { sub_404fd8 } from "./free_402000.js";
 import { sub_437280 } from "./free_433b20.js";
-import { VT_476514 } from "./registry.js";
+import { setClass, CGameInput_Packet } from "./classes.ts";
 // </imports>
 
 // Port of sub_404f58 — PseudoC-result/sub_404f58.c; ghidra fcn.00404f58.c (absent); disasm 0x404f58
@@ -24,7 +24,7 @@ export function sub_404f58(arg1) {
     const var_4 = localRef(0);                          // [ebp-4]; 0x404f60..0x404f63: lea ecx,[ebp-4]; push ecx
     const esi = ebx.field_0x8;                          // 0x404f64: mov esi, [ebx+0x8]
     // 0x404f67..0x404f6b: mov ecx, esi; mov edx, [esi]; call [edx+0x1c] (receive packet into &var_4)
-    const eax = esi.vtable[0x1c](esi, var_4);
+    const eax = esi.vt1c(var_4);
     if (eax === 0) {                                    // 0x404f6e..0x404f70: test eax,eax; je 0x404fb1
         return 0;                                       // 0x404fb1: xor eax, eax
     }
@@ -36,7 +36,7 @@ export function sub_404f58(arg1) {
     const esi_2 = sub_405230(var_4.get()) | 0;          // 0x404f8d..0x404f95: mov ecx,[ebp-4]; call sub_405230; mov esi, eax
     if (var_4.get() !== 0) {                            // 0x404f97..0x404f9b: cmp dword [ebp-4], 0; je 0x404fa6
         const ecx = var_4.get();                        // 0x404f9f: mov ecx, [ebp-4]
-        ecx.vtable[0x0](ecx, 1);                        // 0x404f9d..0x404fa4: push 1; mov edx,[ecx]; call [edx] (deleting dtor)
+        ecx.vt0(1);                        // 0x404f9d..0x404fa4: push 1; mov edx,[ecx]; call [edx] (deleting dtor)
     }
     // 0x404fa6: add esp, 0xc
     if (esi_2 < 0) {                                    // 0x404fa9..0x404fab: test esi,esi; js 0x404fb1 (signed)
@@ -153,7 +153,7 @@ export function sub_405101(arg1, arg2) {
 export function sub_405176(arg1, arg2, arg3) {
     const ebx = arg1;                                   // 0x40517a: mov ebx, ecx
     sub_404ca0(ebx, arg2);                              // 0x40517c..0x405181: push [ebp+8]; mov ecx, ebx; call sub_404ca0
-    ebx.vtable = VT_476514;                             // 0x405186: mov dword [ebx], 0x476514
+    setClass(ebx, CGameInput_Packet);                             // 0x405186: mov dword [ebx], 0x476514
     ebx.field_0x8 = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
     return arg1;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
 }

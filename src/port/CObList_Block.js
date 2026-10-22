@@ -42,7 +42,7 @@ export function sub_41f906(arg1, arg2) {
     const ebx = arg1;                   // 0x41f90c: mov ebx, ecx
     const di = arg2 & 0xffff;           // 0x41f90e: mov di, word [ebp+8]
     // 0x41f912..0x41f91a: push 0; push 4; mov ecx, ebx; mov edx, [ebx]; call [edx]
-    let esi = ebx.vtable[0x0](ebx, 4, 0);   // 0x41f91c: mov esi, eax
+    let esi = ebx.vt0(4, 0);   // 0x41f91c: mov esi, eax
     if (esi === 0) {                    // 0x41f91e..0x41f920: test esi, esi; jne 0x41f92b
         return 0;                       // 0x41f922..0x41f928: xor eax, eax; ret 4
     }
@@ -52,7 +52,7 @@ export function sub_41f906(arg1, arg2) {
             return 1;                   // 0x41f934..0x41f93d: mov eax, 1; ret 4
         }
         // 0x41f940..0x41f948: push 0; push 5; mov ecx, ebx; mov edx, [ebx]; call [edx]
-        esi = ebx.vtable[0x0](ebx, 5, 0);   // 0x41f94a: mov esi, eax
+        esi = ebx.vt0(5, 0);   // 0x41f94a: mov esi, eax
         if (esi === 0) {                // 0x41f94c..0x41f950: test esi, esi; jne 0x41f92b; jmp 0x41f922
             return 0;                   // 0x41f922: xor eax, eax; ret 4
         }

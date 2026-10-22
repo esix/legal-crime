@@ -499,15 +499,15 @@ export function sub_43af56(s0, s1) {
     const esi = s0;                                     // 0x43af5c: mov esi, dword [ebp+0x8]
     let edi = 0;                                        // 0x43af5f: xor edi, edi
     // 0x43af61..0x43af68: push edi (0); push 4; mov ecx, esi; mov edx, [esi]; call [edx]
-    let ebx = esi.vtable[0x0](esi, 4, edi);
+    let ebx = esi.vt0(4, edi);
     while (ebx) {                                       // 0x43af6c: test ebx, ebx; jne 0x43af77 (0x43afa1: jne 0x43af77)
-        const eax = ebx.vtable[0x18](ebx);              // 0x43af77..0x43af7b: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18]
+        const eax = ebx.vt18();              // 0x43af77..0x43af7b: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18]
         // 0x43af7e..0x43af82: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
         if (sub_4691c0(s1, eax) === 0) {                // 0x43af8a: test eax, eax; jne 0x43af93
             edi = 1;                                    // 0x43af8e: mov edi, 1
         }
         // 0x43af93..0x43af9b: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]
-        ebx = esi.vtable[0x0](esi, 5, 0);               // 0x43af9d: mov ebx, eax
+        ebx = esi.vt0(5, 0);               // 0x43af9d: mov ebx, eax
     }
     return edi;                                         // 0x43af70: mov eax, edi
 }
@@ -521,20 +521,20 @@ export function sub_43afa5(s0, s1, s2) {
     const esi = s0;                                     // 0x43afab: mov esi, dword [ebp+0x8]
     let edi = 0;                                        // 0x43afae: xor edi, edi
     // 0x43afb0..0x43afb7: push edi (0); push 4; mov ecx, esi; mov edx, [esi]; call [edx]
-    let ebx = esi.vtable[0x0](esi, 4, edi);
+    let ebx = esi.vt0(4, edi);
     while (ebx) {                                       // 0x43afbb: test ebx, ebx; jne 0x43afc6 (0x43affc: jne 0x43afc6)
-        const eax = ebx.vtable[0x78](ebx);              // 0x43afc6..0x43afca: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]
+        const eax = ebx.vt78();              // 0x43afc6..0x43afca: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]
         // 0x43afcd: cmp eax, [ebp+0x10]; jne 0x43afee — owner pointer compare (§4: pointer equality is ===;
         // s2 is the owner object passed to sub_43b000 by sub_42a150 @0x42a276 / sub_420c90 @0x420cd1, or 0)
         if (eax === s2) {
-            const name = ebx.vtable[0x1c](ebx);         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
+            const name = ebx.vt1c();         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
             // 0x43afd9..0x43afdd: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
             if (sub_4691c0(s1, name) === 0) {           // 0x43afe5: test eax, eax; jne 0x43afee
                 edi = 1;                                // 0x43afe9: mov edi, 1
             }
         }
         // 0x43afee..0x43aff6: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]
-        ebx = esi.vtable[0x0](esi, 5, 0);               // 0x43aff8: mov ebx, eax
+        ebx = esi.vt0(5, 0);               // 0x43aff8: mov ebx, eax
     }
     return edi;                                         // 0x43afbf: mov eax, edi
 }

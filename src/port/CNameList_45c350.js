@@ -40,7 +40,7 @@ export function sub_45c400(arg1) {
     do {
       sub_41f670(esi.field_0x0);                     // 0x45c416..0x45c418: call 0x41f670
       if (ebx !== 0) {                               // 0x45c41d: test ebx,ebx; je 0x45c429
-        ebx.vtable[0x0](ebx, 1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
+        ebx.vt0(1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
       }
       ebx = sub_41f3c2(esi.field_0x0, 4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
     } while (ebx !== 0);                             // 0x45c434: test ebx,ebx; jne 0x45c416
@@ -113,7 +113,7 @@ export function sub_45c4e4(arg1, arg2) {
       return eax;                                    // 0x45c52f..0x45c533
     }
     if (esi !== 0) {                                 // 0x45c523: test esi,esi; je 0x45c52f
-      eax = esi.vtable[0x0](esi, 1);                 // 0x45c527..0x45c52d: push 1; ecx = esi; call [[esi]]
+      eax = esi.vt0(1);                 // 0x45c527..0x45c52d: push 1; ecx = esi; call [[esi]]
     }
     return eax;                                      // 0x45c52f..0x45c533: ret 0x4
   }

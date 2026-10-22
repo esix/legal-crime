@@ -38,11 +38,7 @@ import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
 import { sub_467000 } from '../port/CStringTable.js';
 import { sub_420a90 } from '../port/CPtr.js';
 import { sub_4175e0 } from '../port/CRefItem_4777f0.js';
-import {
-    VT_477644, VT_483948, VT_4839d4, VT_483c98,
-    VT_49137c, VT_491394, VT_4913ac, VT_4913b8, VT_4913c4, VT_4913d0, VT_4913dc, VT_4913e8,
-    VT_491400, VT_49140c, VT_491418, VT_491424,
-} from '../port/registry.js';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
 
 const TAG = '[cheat]';
 const log = (...a) => console.log(TAG, ...a);
@@ -62,7 +58,7 @@ function game(needAliveLocal = true) {
     const local = sub_43c184(world);
     if (!local) { err('no local player in this world (CWorld +0x162 is NULL)'); return null; }
     // Player slot +0x54 = sub_432b60 (alive flag +0x88, Players.md slot table).
-    if (needAliveLocal && !local.vtable[0x54](local)) { err('the local player has been eliminated'); return null; }
+    if (needAliveLocal && !local.vt54()) { err('the local player has been eliminated'); return null; }
     return { app, world, local };
 }
 
@@ -71,7 +67,7 @@ function game(needAliveLocal = true) {
 function worldList(world, k) {
     const list = sub_43aef0(world, k);
     const out = [];
-    for (let o = list.vtable[0x0](list, 4, 0); o; o = list.vtable[0x0](list, 5, 0)) out.push(o);
+    for (let o = list.vt0(4, 0); o; o = list.vt0(5, 0)) out.push(o);
     return out;
 }
 
@@ -149,11 +145,11 @@ function troopAnchor(g) {
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
         const sel = scr.field_0x8b8;
-        for (let o = sel.vtable[0x0](sel, 4, 0); o; o = sel.vtable[0x0](sel, 5, 0)) {
-            if (o.vtable[0x78](o) === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
+        for (let o = sel.vt0(4, 0); o; o = sel.vt0(5, 0)) {
+            if (o.vt78() === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
         }
     }
-    const hq = g.local.vtable[0x8c](g.local);
+    const hq = g.local.vt8c();
     return hq ? { obj: hq, what: 'HQ' } : null;
 }
 
@@ -193,19 +189,19 @@ function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
-    const rivals = worldList(world, 2).filter((p) => p !== local && p.vtable[0x54](p));   // list 2 = players
+    const rivals = worldList(world, 2).filter((p) => p !== local && p.vt54());   // list 2 = players
     for (const p of rivals) {
-        const hq = p.vtable[0x8c](p);                    // CPlayer slot +0x8c sub_431e63: find the player's HQ
-        if (hq && hq.vtable === VT_477644 && hq.vtable[0x54](hq)) {
+        const hq = p.vt8c();                    // CPlayer slot +0x8c sub_431e63: find the player's HQ
+        if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.vt54()) {
             // CHotelHQ slot +0xec = sub_438710 (HP += int16 delta, clamped); at 0 HP it calls slot +0xfc =
             // sub_415f20 (HQ destroyed: messages, then sub_43b677(world, owner) @0x415fae).
             let guard = 4;
-            while (hq.vtable[0x54](hq) && guard--) {
-                const hp = hq.vtable[0xf4](hq);              // slot +0xf4 sub_4387c0: current HP (uint16)
-                hq.vtable[0xec](hq, -Math.min(hp, 0x7fff), 0);   // s0 is read as a word (0x438717)
+            while (hq.vt54() && guard--) {
+                const hp = hq.vtf4();              // slot +0xf4 sub_4387c0: current HP (uint16)
+                hq.vtec(-Math.min(hp, 0x7fff), 0);   // s0 is read as a word (0x438717)
             }
         }
-        if (p.vtable[0x54](p)) {
+        if (p.vt54()) {
             // No CHotelHQ (or it did not eliminate the owner): the elimination the game applies on bankruptcy,
             // CPlayer slot +0x6c sub_430860 @0x4308d6: sub_43b677(world, player).
             sub_43b677(world, p);
@@ -231,7 +227,7 @@ function win() {
 
 // Characters/cars (list 1, GetKind 5 = CCharacter/CCadillac, Mobiles.md §1) owned by a player.
 function ownedUnits(world, pred) {
-    return worldList(world, 1).filter((u) => u.vtable[0x0](u) === 5 && u.vtable[0x54](u) && pred(u.vtable[0x78](u)));
+    return worldList(world, 1).filter((u) => u.vt0() === 5 && u.vt54() && pred(u.vt78()));
 }
 
 function killEnemyUnits() {
@@ -241,7 +237,7 @@ function killEnemyUnits() {
         // Unit slot +0xec = sub_42bc00 (take damage -> sub_438710; at 0 HP slot +0xfc sub_42b8a3 = death, killer 0
         // handled there @0x42b8df / 0x42b96e).
         let guard = 4;
-        while (u.vtable[0x54](u) && guard--) u.vtable[0xec](u, -Math.min(u.vtable[0xf4](u), 0x7fff), 0);
+        while (u.vt54() && guard--) u.vtec(-Math.min(u.vtf4(), 0x7fff), 0);
     }
     log('killed ' + victims.length + ' enemy unit(s)');
     return victims.length;
@@ -252,8 +248,8 @@ function heal() {
     const units = ownedUnits(g.world, (owner) => owner === g.local);
     let n = 0;
     for (const u of units) {
-        const max = u.vtable[0xf8](u);                       // slot +0xf8 sub_42ca90: max HP
-        if (u.vtable[0xf4](u) >= max) continue;
+        const max = u.vtf8();                       // slot +0xf8 sub_42ca90: max HP
+        if (u.vtf4() >= max) continue;
         // Same call as the unit's own regeneration in sub_42a535 @0x42a690: sub_438710(unit, +delta, 0)
         // (adds and clamps to slot +0xf8).
         sub_438710(u, Math.min(max, 0x7fff), 0);
@@ -276,16 +272,16 @@ function revealPass(quiet) {
     const world = app && app.field_0xd878;
     if (!world || !sub_43c184(world)) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
-    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtable[0xd8](o); o.vtable[0xe0](o); };
+    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtd8(); o.vte0(); };
     const W = i16(world.field_0x6), H = i16(world.field_0x8);   // map bounds used by sub_43bfb0
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
             if (!sub_43bfb0(world, pos)) continue;                              // 0x42ac9f..0x42acaf
-            const obj = world.vtable[0x4](world, sub_43ab00(world, pos));       // 0x42acb5..0x42acd0
+            const obj = world.vt4(sub_43ab00(world, pos));       // 0x42acb5..0x42acd0
             if (!obj) continue;
             touch(obj);                                                         // 0x42acf1..0x42acff
-            touch(obj.vtable[0x130](obj));                                      // 0x42ad4f..0x42ad88
+            touch(obj.vt130());                                      // 0x42ad4f..0x42ad88
         }
     }
     return true;
@@ -313,7 +309,7 @@ function revealMap(on = true) {
 // run their own checks (e.g. recruit cost, sub_427505 @0x427578), so nothing is free.
 let buildTimer = 0;
 const rushed = new WeakMap();   // command -> time it was moved to
-const TIMED = new Map([[VT_4839d4, 0x3e8], [VT_483948, 0x3e8], [VT_483c98, 0x3eb]]);
+const TIMED = new Map([[CCommand_Id22.prototype, 0x3e8], [CCommand_Id21.prototype, 0x3e8], [CCommand_Id30.prototype, 0x3eb]]);
 function buildPass(quiet) {
     const app = G.data_477994;
     const world = app && app.field_0xd878;
@@ -322,17 +318,17 @@ function buildPass(quiet) {
     const sched = world.field_0x15a;                                            // CScheduler (WorldScheduler.md)
     let n = 0;
     for (const obj of worldList(world, 0)) {
-        if (obj.vtable[0x78](obj) !== local) continue;                          // owner
-        const cmd = obj.vtable[0xa0](obj);                                      // running command or 0
-        if (!cmd || !TIMED.has(cmd.vtable)) continue;
+        if (obj.vt78() !== local) continue;                          // owner
+        const cmd = obj.vta0();                                      // running command or 0
+        if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
         const now = sub_43c170(world);                                          // CWorld +0x166 game time
         if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
-        sched.vtable[0x18](sched, cmd);                                         // drop its pending event(s)
-        const head = sched.vtable[0x8](sched);                                  // first record of the due bucket
+        sched.vt18(cmd);                                         // drop its pending event(s)
+        const head = sched.vt8();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
         const when = sub_4175e0(head, zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
-        if (cmd.vtable !== VT_483c98) sub_420a90(cmd.field_0x34, zeroInit({}, 'CPtr'), when);   // end stamp
-        sub_43af10(world, cmd, TIMED.get(cmd.vtable), when);
+        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) sub_420a90(cmd.field_0x34, zeroInit({}, 'CPtr'), when);   // end stamp
+        sub_43af10(world, cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;
     }
@@ -353,20 +349,20 @@ function instantBuild(on = true) {
 // result check sub_43c1b2 ends the episode at the first goal whose slot +0 (world) is non-zero; its slot +4
 // (local player) then picks SUCCESSTEXT (1) or FAILURETEXT (0). Descriptions from the src/port class headers.
 const GOAL_DESC = new Map([
-    [VT_49137c, 'first player (list 2) vt+0x64 > value'], [VT_4913c4, 'VCOND 2: player owns >= N businesses of a kind'],
-    [VT_4913d0, 'VCOND 3: no living unit of a type'], [VT_491394, 'VCOND 4: a unit of a type exists'],
-    [VT_4913b8, 'VCOND 5: first player category value > f'], [VT_4913ac, 'VCOND 6: player owns a business of a kind'],
-    [VT_4913dc, 'VCOND 7: player unit near a map position'], [VT_4913e8, 'player businesses inside a map box >= N'],
-    [VT_491400, 'player has no units left'], [VT_49140c, 'last player standing'],
-    [VT_491418, 'fewer than N living units of a type'], [VT_491424, 'local player eliminated'],
+    [CNetMsg_49137c.prototype, 'first player (list 2) vt+0x64 > value'], [CNetMsg_4913c4.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
+    [CNetMsg_4913d0.prototype, 'VCOND 3: no living unit of a type'], [CNetMsg_491394.prototype, 'VCOND 4: a unit of a type exists'],
+    [CNetMsg_4913b8.prototype, 'VCOND 5: first player category value > f'], [CNetMsg_4913ac.prototype, 'VCOND 6: player owns a business of a kind'],
+    [CNetMsg_4913dc.prototype, 'VCOND 7: player unit near a map position'], [CNetMsg_4913e8.prototype, 'player businesses inside a map box >= N'],
+    [CNetMsg_491400.prototype, 'player has no units left'], [CNetMsg_49140c.prototype, 'last player standing'],
+    [CNetMsg_491418.prototype, 'fewer than N living units of a type'], [CNetMsg_491424.prototype, 'local player eliminated'],
 ]);
 function goals() {
     const g = game(false); if (!g) return false;
     const rows = worldList(g.world, 0xe).map((c) => ({
-        vtable: '0x' + c.vtable.va.toString(16),
-        goal: GOAL_DESC.get(c.vtable) || '?',
-        reachedNow: c.vtable[0x0](c, g.world),       // slot +0 (as sub_43c1b2 @0x43c1df)
-        localWins: c.vtable[0x4](c, g.local),        // slot +4 (as sub_43c1b2 @0x43c20d)
+        class: Object.getPrototypeOf(c).constructor.name,
+        goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
+        reachedNow: c.vt0(g.world),       // slot +0 (as sub_43c1b2 @0x43c1df)
+        localWins: c.vt4(g.local),        // slot +4 (as sub_43c1b2 @0x43c20d)
     }));
     console.table(rows);
     return rows;

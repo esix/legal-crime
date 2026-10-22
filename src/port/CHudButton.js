@@ -55,7 +55,7 @@ export function sub_4020b2(arg1) {
   const var_2c = sub_41ab62(G.data_477994);                       // 0x4020d9: mov [ebp-0x2c], eax
   // 0x4020dc: push eax; 0x4020dd: mov eax,[eax]; 0x4020df: call [eax+0x44]
   // (stack-sharing, §7a: the &hdc pushed at 0x4020cd is the second argument of this call)
-  let eax = var_2c.vtable[0x44](var_2c, hdcRef);
+  let eax = var_2c.vt44(hdcRef);
   if (eax !== 0) {                 // 0x4020e2: test eax, eax; jne 0x402293
     return eax;                    // 0x402293..0x402299
   }
@@ -134,7 +134,7 @@ export function sub_4020b2(arg1) {
   SetBkMode(hdcRef.get(), var_1c);                                // 0x40226d..0x402273
   SelectObject(hdcRef.get(), var_18);                             // 0x402279..0x40227f
   // 0x402285..0x402290: surface->vtable[0x68](surface, hdc)
-  return var_2c.vtable[0x68](var_2c, hdcRef.get());
+  return var_2c.vt68(hdcRef.get());
 }
 
 // Port of sub_4022e0 — PseudoC-result/sub_4022e0.c; ghidra fcn.004022e0.c; disasm 0x4022e0

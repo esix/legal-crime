@@ -22,7 +22,7 @@ export function sub_432793(arg1) {
   const esi = ro_u32(0x488844);           // 0x4327a0: mov esi, dword [0x488844] (read-only, = 0xffffffff)
   const var_104 = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5]
   const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-  const name = ebx.vtable[0x74](ebx);     // 0x4327a6..0x4327aa: ecx = ebx; call [vt+0x74] (name pointer)
+  const name = ebx.vt74();     // 0x4327a6..0x4327aa: ecx = ebx; call [vt+0x74] (name pointer)
   // 0x4327ad..0x4327b7: push eax (name); push 0x1b; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1b);
   // 0x4327bc..0x4327c4: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, 3 slots)
@@ -44,7 +44,7 @@ export function sub_432800(arg1) {
   const esi = arg1;                       // 0x43280c: mov esi, ecx
   const var_108 = ro_u32(0x488848);       // 0x43280e..0x432814: ecx = dword [0x488848] (read-only, = 0xffffffff); [ebp-0x108] = ecx
   const var_104 = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5] ([ebp-4] = &world, 0x432873)
-  const name = esi.vtable[0x74](esi);     // 0x43281a..0x43281e: ecx = esi; call [vt+0x74]
+  const name = esi.vt74();     // 0x43281a..0x43281e: ecx = esi; call [vt+0x74]
   // 0x432821..0x43282b: push eax (name); push 0x1c; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1c);
   // 0x432830..0x432838: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, 3 slots)
@@ -55,14 +55,14 @@ export function sub_432800(arg1) {
   // 0x432854..0x43285d: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4: pops only the 1).
   // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
   const edi = sub_43aef0(esi.field_0x8, 1);   // 0x432862: mov edi, eax
-  let ebx = edi.vtable[0x0](edi, 4, 0);       // 0x432864..0x43286a: ecx = edi; call [edx]; mov ebx, eax
+  let ebx = edi.vt0(4, 0);       // 0x432864..0x43286a: ecx = edi; call [edx]; mov ebx, eax
   if (ebx !== 0) {                            // 0x43286c..0x43286e: test ebx, ebx; je 0x4328e0
     // 0x432870..0x432873: lea ecx, [esi+8]; mov [ebp-4], ecx (register-local &this->world)
     do {
       // 0x432876..0x43287f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4328d0
       // 0x432881..0x43288e: call [vt+0x18c]; cmp eax, 7; je 0x4328d0
       // 0x432890..0x432899: call [vt+0x78]; cmp eax, esi; jne 0x4328d0
-      if (ebx.vtable[0x54](ebx) !== 0 && ebx.vtable[0x18c](ebx) !== 7 && ebx.vtable[0x78](ebx) === esi) {
+      if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 && ebx.vt78() === esi) {
         // 0x43289b..0x4328a2: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
         // 0x4328a7..0x4328ab: cmp ax, 0x1e; jge 0x4328d0 (signed 16-bit)
         if (lo16s(sub_43b187(0x64)) < 0x1e) {
@@ -70,10 +70,10 @@ export function sub_432800(arg1) {
           if (sub_43c184(esi.field_0x8) === esi) {
             sub_408a92(0x2c, 0);          // 0x4328bb..0x4328c4: push 0; push 0x2c; call sub_408a92; add esp, 8
           }
-          ebx.vtable[0x74](ebx, 0);       // 0x4328c7..0x4328cd: push 0; ecx = ebx; call [vt+0x74]
+          ebx.vt74(0);       // 0x4328c7..0x4328cd: push 0; ecx = ebx; call [vt+0x74]
         }
       }
-      ebx = edi.vtable[0x0](edi, 5, 0);   // 0x4328d0..0x4328da: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+      ebx = edi.vt0(5, 0);   // 0x4328d0..0x4328da: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
     } while (ebx !== 0);                  // 0x4328dc..0x4328de: test ebx, ebx; jne 0x432876
   }
   return ebx;                             // 0x4328e0..0x4328e6: eax = last list result (0)
@@ -87,7 +87,7 @@ export function sub_4328e7(arg1) {
   const esi = arg1;                       // 0x4328f3: mov esi, ecx
   const var_10c = ro_u32(0x48884c);       // 0x4328f5..0x4328fb: ecx = dword [0x48884c] (read-only, = 0xffffffff); [ebp-0x10c] = ecx
   const var_108 = new Int8Array(0x100);   // stack char buffer at [ebp-0x108..ebp-0x9]
-  const name = esi.vtable[0x74](esi);     // 0x432901..0x432905: ecx = esi; call [vt+0x74]
+  const name = esi.vt74();     // 0x432901..0x432905: ecx = esi; call [vt+0x74]
   // 0x432908..0x432912: push eax (name); push 0x1d; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1d);
   // 0x432917..0x43291f: push eax (fmt); lea ecx, [ebp-0x108]; push ecx; call sub_46956c (sprintf, 3 slots)
@@ -97,14 +97,14 @@ export function sub_4328e7(arg1) {
   // 0x432938: add esp, 0x18
   // 0x43293b..0x432944: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
   let edi = sub_43aef0(esi.field_0x8, 1);     // 0x432949: mov edi, eax
-  let ebx = edi.vtable[0x0](edi, 4, 0);       // 0x43294b..0x432951: ecx = edi; call [edx]; mov ebx, eax
+  let ebx = edi.vt0(4, 0);       // 0x43294b..0x432951: ecx = edi; call [edx]; mov ebx, eax
   if (ebx !== 0) {                            // 0x432953..0x432955: test ebx, ebx; jne 0x4329c0
     // 0x4329c0..0x4329c3: lea ecx, [esi+8]; mov [ebp-8], ecx (register-local &this->world)
     do {
       // 0x4329c6..0x4329cf: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432a20
       // 0x4329d1..0x4329de: call [vt+0x18c]; cmp eax, 7; je 0x432a20
       // 0x4329e0..0x4329e9: call [vt+0x78]; cmp eax, esi; jne 0x432a20
-      if (ebx.vtable[0x54](ebx) !== 0 && ebx.vtable[0x18c](ebx) !== 7 && ebx.vtable[0x78](ebx) === esi) {
+      if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 && ebx.vt78() === esi) {
         // 0x4329eb..0x4329f2: push 0x64; ecx = [[ebp-8]] (world, not read by the callee per _abi.json); call sub_43b187
         // 0x4329f7..0x4329fb: cmp ax, 0x32; jge 0x432a20 (signed 16-bit)
         if (lo16s(sub_43b187(0x64)) < 0x32) {
@@ -112,29 +112,29 @@ export function sub_4328e7(arg1) {
           if (sub_43c184(esi.field_0x8) === esi) {
             sub_408a92(0x2d, 0);          // 0x432a0b..0x432a14: push 0; push 0x2d; call sub_408a92; add esp, 8
           }
-          ebx.vtable[0x74](ebx, 0);       // 0x432a17..0x432a1d: push 0; ecx = ebx; call [vt+0x74]
+          ebx.vt74(0);       // 0x432a17..0x432a1d: push 0; ecx = ebx; call [vt+0x74]
         }
       }
-      ebx = edi.vtable[0x0](edi, 5, 0);   // 0x432a20..0x432a2a: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+      ebx = edi.vt0(5, 0);   // 0x432a20..0x432a2a: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
     } while (ebx !== 0);                  // 0x432a2c..0x432a2e: test ebx, ebx; jne 0x4329c6
     // 0x432a30: jmp 0x432957
   }
   // 0x432957..0x432960: push 0; push 4; push 0; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
   edi = sub_43aef0(esi.field_0x8, 0);         // 0x432965: mov edi, eax
-  ebx = edi.vtable[0x0](edi, 4, 0);           // 0x432967..0x43296d: ecx = edi; call [edx]; mov ebx, eax
+  ebx = edi.vt0(4, 0);           // 0x432967..0x43296d: ecx = edi; call [edx]; mov ebx, eax
   if (ebx !== 0) {                            // 0x43296f..0x432971: test ebx, ebx; je 0x4329b9
     // 0x432973..0x432976: lea ecx, [esi+8]; mov [ebp-4], ecx (register-local &this->world)
     do {
       // 0x432979..0x432981: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x4329a9
       // 0x432983..0x43298c: call [vt+0x78]; cmp eax, esi; jne 0x4329a9
-      if (ebx.vtable[0x0](ebx) === 0 && ebx.vtable[0x78](ebx) === esi) {
+      if (ebx.vt0() === 0 && ebx.vt78() === esi) {
         // 0x43298e..0x432995: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
         // 0x43299a..0x43299e: cmp ax, 0x19; jge 0x4329a9 (signed 16-bit)
         if (lo16s(sub_43b187(0x64)) < 0x19) {
-          ebx.vtable[0x74](ebx, 0);       // 0x4329a0..0x4329a6: push 0; ecx = ebx; call [vt+0x74]
+          ebx.vt74(0);       // 0x4329a0..0x4329a6: push 0; ecx = ebx; call [vt+0x74]
         }
       }
-      ebx = edi.vtable[0x0](edi, 5, 0);   // 0x4329a9..0x4329b3: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+      ebx = edi.vt0(5, 0);   // 0x4329a9..0x4329b3: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
     } while (ebx !== 0);                  // 0x4329b5..0x4329b7: test ebx, ebx; jne 0x432979
   }
   return ebx;                             // 0x4329b9..0x4329bf: eax = last list result (0)

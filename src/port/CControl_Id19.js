@@ -6,7 +6,7 @@ import { lo16u } from "../runtime/mem.js";
 import { sub_4049b0, sub_4049e0 } from "./CControl_Id07.js";
 import { sub_404c00, sub_404c80 } from "./CWorld_part1.js";
 import { sub_43b1a0 } from "./CWorld_part2.js";
-import { VT_485964 } from "./registry.js";
+import { setClass, CControl_Id19 } from "./classes.ts";
 // </imports>
 
 // Port of sub_404a10 — PseudoC-result/sub_404a10.c; ghidra fcn.00404a10.c (absent); disasm 0x404a10
@@ -35,7 +35,7 @@ export function sub_404a17(arg1, arg2) {
 // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302b7).
 export function sub_4302a0(arg1) {
   sub_4049b0(arg1);                       // 0x4302a4..0x4302a8: ecx = this; CControl_Id07 default ctor
-  arg1.vtable = VT_485964;                // 0x4302ad: mov dword [ebx], 0x485964
+  setClass(arg1, CControl_Id19);                // 0x4302ad: mov dword [ebx], 0x485964
   return arg1;                            // 0x4302b3: mov eax, ebx
 }
 
@@ -43,6 +43,6 @@ export function sub_4302a0(arg1) {
 // ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
 export function sub_43c340(arg1, arg2, arg3) {
   sub_4049e0(arg1, arg2, arg3);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
-  arg1.vtable = VT_485964;                // 0x43c353: mov dword [ebx], 0x485964
+  setClass(arg1, CControl_Id19);                // 0x43c353: mov dword [ebx], 0x485964
   return arg1;                            // 0x43c359: mov eax, ebx
 }

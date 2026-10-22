@@ -119,7 +119,7 @@ export function sub_4376c3(arg1) {
         const esi = edi.field_0x0[ebx >> 2]; // 0x43773c..0x43773e: mov ecx, [edi]; mov esi, [ecx+ebx]
         if (esi !== 0) {              // 0x437741..0x437743: test esi, esi; je 0x43774b
           // 0x437745..0x437748: push esi; mov ecx, [esi]; call [ecx+0x8] (IDirectDrawSurface::Release)
-          eax = esi.vtable[0x8](esi);
+          eax = esi.vt8();
         }
         ebx = (ebx + 4) | 0;          // 0x43774b: add ebx, 0x4
         // 0x43774e..0x437758: mov ecx, [ebp-0x4]; mov ecx, [ecx]; shl ecx, 0x2; cmp ecx, ebx; jg 0x43773c (signed)
@@ -223,7 +223,7 @@ export function sub_437780(arg1, s0, s1, s2, s3) {
   }
   // 0x4378c5..0x4378da: push 0x11 (DDBLTFAST_SRCCOLORKEY|DDBLTFAST_WAIT); push &rect; push [ebp-0x14];
   // push [ebp+0x10]; push edi; push [ebp-0x18]; call [[ebp-0x18]+0x1c] (IDirectDrawSurface::BltFast)
-  eax = var_18.vtable[0x1c](var_18, edi, arg_y, var_14, rect, 0x11);
+  eax = var_18.vt1c(edi, arg_y, var_14, rect, 0x11);
   return eax;                         // 0x4378dd..0x4378e3: ret 0x10
 }
 
@@ -539,22 +539,22 @@ export function sub_438085(arg1, s0) {
         return 8;                     // 0x43839c: mov eax, 0x8
       }
       ebx = eax[var_4];               // 0x43821c..0x43821f: mov ecx, [ebp-0x4]; mov ebx, [ecx] (array pointer loaded @0x438120)
-      ebx.vtable[0x6c](ebx);          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+      ebx.vt6c();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
       // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
       const var_10 = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
       var_10.field_0x0 = this_.field_0x28 & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
       var_10.field_0x4 = this_.field_0x28 & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
       // 0x438235..0x43823e: push &ck; push 0x8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
-      ebx.vtable[0x74](ebx, 8, var_10);
+      ebx.vt74(8, var_10);
       const var_14 = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
       // 0x438241..0x438248: push &hdc; push ebx; call [[ebx]+0x44] (IDirectDrawSurface::GetDC)
-      if (ebx.vtable[0x44](ebx, var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
+      if (ebx.vt44(var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
         const h = sub_4084d0(var_1c); // 0x43824f..0x438252: lea ecx, [ebp-0x1c]; call 0x4084d0; 0x438257: push eax
         const w = sub_4084b0(var_1c); // 0x438258..0x43825b: lea ecx, [ebp-0x1c]; call 0x4084b0; 0x438260: push eax
         // 0x438261..0x43826b: push 0; push 0; push [ebp-0x14]; lea ecx, [ebp-0x1c]; call 0x408382 (draw DIB into hdc)
         sub_408382(var_1c, var_14.get(), 0, 0, w, h);
         // 0x438270..0x438276: push [ebp-0x14]; push ebx; call [[ebx]+0x68] (IDirectDrawSurface::ReleaseDC)
-        ebx.vtable[0x68](ebx, var_14.get());
+        ebx.vt68(var_14.get());
       }
       var_20 = (var_20 + 1) | 0;      // 0x438279: inc dword [ebp-0x20]
       var_4 = var_4 + 1;              // 0x43827c: add dword [ebp-0x4], 0x4

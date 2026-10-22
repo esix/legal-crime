@@ -4,7 +4,7 @@
 import { G } from "../runtime/globals.js";
 import { sub_4027e0, sub_430220 } from "./CStaticObject_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { VT_47d0bc } from "./registry.js";
+import { setClass, CRoad } from "./classes.ts";
 // </imports>
 
 // Port of sub_420b70 — PseudoC-result/sub_420b70.c; ghidra fcn.00420b70.c; disasm 0x420b70
@@ -12,7 +12,7 @@ import { VT_47d0bc } from "./registry.js";
 export function sub_420b70(arg1, arg2, arg3) {
   // 0x420b76..0x420b7e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
   sub_4027e0(arg1, arg2, arg3);
-  arg1.vtable = VT_47d0bc;        // 0x420b83: mov dword [ebx], 0x47d0bc
+  setClass(arg1, CRoad);        // 0x420b83: mov dword [ebx], 0x47d0bc
   return arg1;                    // 0x420b89: mov eax, ebx
 }
 
@@ -45,7 +45,7 @@ export function sub_420c50(arg1) {
 // ctor: fastcall (this), plain ret (0x430277).
 export function sub_430260(arg1) {
   sub_430220(arg1);               // 0x430266..0x430268: ecx = ebx; call sub_430220 (CStaticObject ctor)
-  arg1.vtable = VT_47d0bc;        // 0x43026d: mov dword [ebx], 0x47d0bc
+  setClass(arg1, CRoad);        // 0x43026d: mov dword [ebx], 0x47d0bc
   return arg1;                    // 0x430273: mov eax, ebx
 }
 
@@ -76,22 +76,22 @@ export function sub_432e13(arg1, arg2) {
   // pops nothing (plain `ret` at 0x402990), so the pushed 4, 0 stay on the stack and become the
   // stack args of the following call [esi.vt+0x0] (CObList sub_4169b0, ret 8).
   // sub_402980's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
-  const esi = arg1.vtable[0x88](arg1);
+  const esi = arg1.vt88();
   // 0x432e2b..0x432e31: esi = eax; ecx = esi; call [vt+0x0] (no new pushes: args are the leftover 4, 0)
-  let ebx = esi.vtable[0x0](esi, 4, 0);
+  let ebx = esi.vt0(4, 0);
   if (!ebx) {                     // 0x432e33..0x432e37: ebx = eax; test ebx, ebx; jne 0x432e46
     return 1;                     // 0x432e39: mov eax, 0x1
   }
   for (;;) {
     // 0x432e46..0x432e4f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432e69
-    if (ebx.vtable[0x54](ebx)) {
+    if (ebx.vt54()) {
       // 0x432e51..0x432e5d: ecx = ebx; call [vt+0x11c]; test eax, eax; je 0x432e69
-      if (ebx.vtable[0x11c](ebx)) {
+      if (ebx.vt11c()) {
         return 0;                 // 0x432e5f: xor eax, eax
       }
     }
     // 0x432e69..0x432e71: push 0; push 5; ecx = esi; call [vt+0x0]
-    ebx = esi.vtable[0x0](esi, 5, 0);
+    ebx = esi.vt0(5, 0);
     if (!ebx) {                   // 0x432e73..0x432e79: ebx = eax; test ebx, ebx; jne 0x432e46; jmp 0x432e39
       return 1;                   // 0x432e39: mov eax, 0x1
     }

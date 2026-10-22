@@ -5,7 +5,7 @@
 import { ref } from "../runtime/mem.js";
 import { sub_404ba0 } from "./CFactoryObject.js";
 import { sub_43b500 } from "./CWorld_part2.js";
-import { VT_475ec4, VT_4762f0 } from "./registry.js";
+import { setClass, CControl, CControl_Id06 } from "./classes.ts";
 // </imports>
 
 // Port of sub_404808 — PseudoC-result/sub_404808.c; ghidra fcn.00404808.c (absent); disasm 0x404808
@@ -30,9 +30,9 @@ export function sub_404830(arg1, arg2) {
   const ebx = arg2;                       // 0x404838: mov ebx, [ebp+0x8]
   // 0x40483b..0x404845: push dword [this+0x10] (int16 field, widened push; stream slot +0x0c writes int16
   //                     — decision X1: narrow read); ecx = ebx; call [vt+0xc]
-  ebx.vtable[0xc](ebx, arg1.field_0x10);
+  ebx.vtc(arg1.field_0x10);
   // 0x404848..0x404852: push dword [this+0x14] (int32); ecx = ebx; call [vt+0x10] (stream writes int32)
-  return ebx.vtable[0x10](ebx, arg1.field_0x14); // eax = result of the last call (0x404855..0x404859)
+  return ebx.vt10(arg1.field_0x14); // eax = result of the last call (0x404855..0x404859)
 }
 
 // Port of sub_404860 — PseudoC-result/sub_404860.c; ghidra fcn.00404860.c (absent); disasm 0x404860
@@ -40,17 +40,17 @@ export function sub_404830(arg1, arg2) {
 export function sub_404860(arg1, arg2) {
   const ebx = arg2;                       // 0x404868: mov ebx, [ebp+0x8]
   // 0x40486b..0x404876: push this+0x10 (&int16 field); ecx = ebx; call [vt+0x10] (stream reads int16*)
-  ebx.vtable[0x10](ebx, ref(arg1, 'field_0x10'));
+  ebx.vt10(ref(arg1, 'field_0x10'));
   // 0x404879..0x404884: push this+0x14 (&int32 field); ecx = ebx; call [vt+0x14] (stream reads int32*)
-  return ebx.vtable[0x14](ebx, ref(arg1, 'field_0x14')); // eax = result of the last call (0x404887..0x40488b)
+  return ebx.vt14(ref(arg1, 'field_0x14')); // eax = result of the last call (0x404887..0x40488b)
 }
 
 // Port of sub_404890 — PseudoC-result/sub_404890.c; ghidra fcn.00404890.c (absent); disasm 0x404890
 // default ctor (factory id 6, sub_42fee2): ecx = this, plain `ret` (0x4048ba).
 export function sub_404890(arg1) {
   sub_404ba0(arg1);                       // 0x404896..0x404898: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  arg1.vtable = VT_475ec4;                // 0x40489d: mov dword [ebx], 0x475ec4 (CControl)
-  arg1.vtable = VT_4762f0;                // 0x4048a3: mov dword [ebx], 0x4762f0 (CControl_Id06)
+  setClass(arg1, CControl);                // 0x40489d: mov dword [ebx], 0x475ec4 (CControl)
+  setClass(arg1, CControl_Id06);                // 0x4048a3: mov dword [ebx], 0x4762f0 (CControl_Id06)
   arg1.field_0x10 = 0;                    // 0x4048a9: mov word [ebx+0x10], 0x0
   arg1.field_0x14 = 0;                    // 0x4048af: mov dword [ebx+0x14], 0x0
   return arg1;                            // 0x4048b6: mov eax, ebx
@@ -60,8 +60,8 @@ export function sub_404890(arg1) {
 // ctor: thiscall (this, b), ret 4 (0x4048e9).
 export function sub_4048c0(arg1, arg2) {
   sub_404ba0(arg1);                       // 0x4048c6..0x4048c8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  arg1.vtable = VT_475ec4;                // 0x4048cd: mov dword [ebx], 0x475ec4 (CControl)
-  arg1.vtable = VT_4762f0;                // 0x4048d3: mov dword [ebx], 0x4762f0 (CControl_Id06)
+  setClass(arg1, CControl);                // 0x4048cd: mov dword [ebx], 0x475ec4 (CControl)
+  setClass(arg1, CControl_Id06);                // 0x4048d3: mov dword [ebx], 0x4762f0 (CControl_Id06)
   arg1.field_0x10 = 0;                    // 0x4048d9: mov word [ebx+0x10], 0x0
   arg1.field_0x14 = arg2 | 0;             // 0x4048df..0x4048e2: mov eax, [ebp+0x8]; mov dword [ebx+0x14], eax
   return arg1;                            // 0x4048e5: mov eax, ebx
@@ -71,8 +71,8 @@ export function sub_4048c0(arg1, arg2) {
 // ctor: thiscall (this, a, b), ret 8 (0x40491b).
 export function sub_4048f0(arg1, arg2, arg3) {
   sub_404ba0(arg1);                       // 0x4048f6..0x4048f8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  arg1.vtable = VT_475ec4;                // 0x4048fd: mov dword [ebx], 0x475ec4 (CControl)
-  arg1.vtable = VT_4762f0;                // 0x404903: mov dword [ebx], 0x4762f0 (CControl_Id06)
+  setClass(arg1, CControl);                // 0x4048fd: mov dword [ebx], 0x475ec4 (CControl)
+  setClass(arg1, CControl_Id06);                // 0x404903: mov dword [ebx], 0x4762f0 (CControl_Id06)
   arg1.field_0x10 = (arg2 << 16) >> 16;   // 0x404909..0x40490d: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
   arg1.field_0x14 = arg3 | 0;             // 0x404911..0x404914: mov eax, [ebp+0xc]; mov dword [ebx+0x14], eax
   return arg1;                            // 0x404917: mov eax, ebx

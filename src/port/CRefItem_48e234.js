@@ -6,7 +6,7 @@
 import { sub_43f5f0 } from "./CBuffer256_part2.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_48e234 } from "./registry.js";
+import { setClass, CRefItem_48e234 } from "./classes.ts";
 // </imports>
 
 // Port of sub_45c2c0 — PseudoC-result/sub_45c2c0.c; ghidra fcn.0045c2c0.c; disasm 0x45c2c0
@@ -15,12 +15,12 @@ export function sub_45c2c0(ecx, s0) {
     const ebx = ecx;                    // 0x45c2c5: mov ebx, ecx
     const esi = s0;                     // 0x45c2c7: mov esi, [ebp+0x8]
     sub_4176c0(ebx, 0);                 // 0x45c2ca..0x45c2ce: push 0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    ebx.vtable = VT_48e234;             // 0x45c2d3: mov dword [ebx], 0x48e234
+    setClass(ebx, CRefItem_48e234);             // 0x45c2d3: mov dword [ebx], 0x48e234
     // 0x45c2d9..0x45c2df: lea ecx, [ebx+0x8]; push ecx; mov ecx, esi; call sub_43f5f0
     // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
     sub_43f5f0(esi, ebx.field_0x8);
     if (esi !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
-        esi.vtable[0x0](esi, 0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        esi.vt0(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
     }
     return ebx;                         // 0x45c2f0: mov eax, ebx; 0x45c2f5: ret 0x4
 }
@@ -30,7 +30,7 @@ export function sub_45c2c0(ecx, s0) {
 export function sub_45c590(ecx, s0) {
     const ebx = ecx;                    // 0x45c594: mov ebx, ecx
     if (ebx !== 0) {                    // 0x45c596..0x45c598: test ebx, ebx; je 0x45c5b6
-        ebx.vtable = VT_48e234;         // 0x45c59a: mov dword [ebx], 0x48e234
+        setClass(ebx, CRefItem_48e234);         // 0x45c59a: mov dword [ebx], 0x48e234
         sub_417710(ebx);                // 0x45c5a0..0x45c5a2: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {         // 0x45c5a7..0x45c5ab: test byte [ebp+0x8], 0x1; je 0x45c5b6
             sub_46af0c(ebx);            // 0x45c5ad..0x45c5b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4

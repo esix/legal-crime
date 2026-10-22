@@ -6,7 +6,7 @@ import { i16, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_4027e0, sub_430220 } from "./CStaticObject_part1.js";
 import { sub_437760 } from "./free_433b20.js";
-import { VT_47cdb0 } from "./registry.js";
+import { setClass, CEmptyLot } from "./classes.ts";
 // </imports>
 
 // Port of sub_409430 — PseudoC-result/sub_409430.c; ghidra fcn.00409430.c (absent); disasm 0x409430
@@ -47,7 +47,7 @@ export function sub_409460(arg1, arg2, arg3) {
   // (reads ecx only, plain `ret` 0x43c4a1). Neither reads nor pops the three pushed dwords, so they stay on
   // the stack and become sub_437780's stack args s1..s3 (§7a stack-sharing; sub_437780 is thiscall, ret 0x10).
   // §7a: JS params = _abi.json params; both vt+0x68 targets are (ecx) only, so only the object is passed.
-  const eax = arg1.vtable[0x68](arg1);
+  const eax = arg1.vt68();
   // 0x409490..0x409494: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned: 0x409499..0x40949e
   // only pop esi/ebx/ebp)
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c
@@ -58,7 +58,7 @@ export function sub_409460(arg1, arg2, arg3) {
 export function sub_420940(arg1, arg2, arg3) {
   // 0x420944..0x42094e: ebx = ecx; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
   sub_4027e0(arg1, arg2, arg3);
-  arg1.vtable = VT_47cdb0;                // 0x420953: mov dword [ebx], 0x47cdb0
+  setClass(arg1, CEmptyLot);                // 0x420953: mov dword [ebx], 0x47cdb0
   return arg1;                            // 0x420959: mov eax, ebx
 }
 
@@ -79,6 +79,6 @@ export function sub_420a80(arg1) {
 // deserialise ctor (fastcall, ecx = this), plain `ret` (0x430297).
 export function sub_430280(arg1) {
   sub_430220(arg1);                       // 0x430284..0x430288: ebx = ecx; ecx = ebx; call sub_430220 (CStaticObject default ctor)
-  arg1.vtable = VT_47cdb0;                // 0x43028d: mov dword [ebx], 0x47cdb0
+  setClass(arg1, CEmptyLot);                // 0x43028d: mov dword [ebx], 0x47cdb0
   return arg1;                            // 0x430293: mov eax, ebx
 }

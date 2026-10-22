@@ -64,10 +64,10 @@ export function sub_419d00(arg1, arg2) {
         // 0x419d2d..0x419d3a: lea ecx, [ebx+0xe0]; mov edx, [ecx]; test edx, edx; je 0x419d63
         if (ebx.field_0xe0 && arg2 === 0) {             // 0x419d3c: cmp dword [ebp+8], 0; jne 0x419d63
             const edx = ebx.field_0xe0;
-            edx.vtable[0x24](edx);                      // 0x419d42..0x419d46: mov ecx, edx; mov edx, [ecx]; call [edx+0x24]
+            edx.vt24();                      // 0x419d42..0x419d46: mov ecx, edx; mov edx, [ecx]; call [edx+0x24]
             const edx_2 = ebx.field_0xe0;               // 0x419d49..0x419d4c: mov ecx, [ebp-0x40]; mov edx, [ecx]
             if (edx_2) {                                // 0x419d4e: test edx, edx; je 0x419d5a
-                edx_2.vtable[0x0](edx_2, 1);            // 0x419d52..0x419d58: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
+                edx_2.vt0(1);            // 0x419d52..0x419d58: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
             }
             ebx.field_0xe0 = 0;                         // 0x419d5a..0x419d5d: mov dword [ecx], 0
         }
@@ -110,10 +110,10 @@ export function sub_419d00(arg1, arg2) {
         // 0x419e46..0x419e53: lea eax, [ebx+0xe0]; mov ecx, [eax]; test ecx, ecx; je 0x419e78
         if (ebx.field_0xe0 && arg2 === 0) {             // 0x419e55: cmp dword [ebp+8], 0; jne 0x419e78
             const ecx = ebx.field_0xe0;
-            ecx.vtable[0x24](ecx);                      // 0x419e5b..0x419e5d: mov edx, [ecx]; call [edx+0x24]
+            ecx.vt24();                      // 0x419e5b..0x419e5d: mov edx, [ecx]; call [edx+0x24]
             const ecx_2 = ebx.field_0xe0;               // 0x419e60..0x419e63: mov eax, [ebp-0x20]; mov ecx, [eax]
             if (ecx_2) {                                // 0x419e65: test ecx, ecx; je 0x419e6f
-                ecx_2.vtable[0x0](ecx_2, 1);            // 0x419e69..0x419e6d: push 1; mov edx, [ecx]; call [edx]
+                ecx_2.vt0(1);            // 0x419e69..0x419e6d: push 1; mov edx, [ecx]; call [edx]
             }
             ebx.field_0xe0 = 0;                         // 0x419e6f..0x419e72: mov dword [eax], 0
         }
@@ -236,14 +236,14 @@ export function sub_419f10(arg1, arg2, arg3, arg4, arg5) {
     // 0x41a1ce..0x41a1d6: push 0x11; push esi; mov ecx, [ebx]; push ecx; mov ecx, [ecx]; call [ecx+0x50]
     // IDirectDraw::SetCooperativeLevel(hwnd, DDSCL_EXCLUSIVE|DDSCL_FULLSCREEN = 0x11)
     const dd = ebx.field_0x0;
-    if (dd.vtable[0x50](dd, esi, 0x11) !== 0) {         // 0x41a1d9..0x41a1db: test eax, eax; jne 0x41a41f
+    if (dd.vt50(esi, 0x11) !== 0) {         // 0x41a1d9..0x41a1db: test eax, eax; jne 0x41a41f
         sub_437280(0x478b46, 0x440);                    // 0x41a41f..0x41a42e: "Direct draw cooperation level setting failed!"
         return sub_4192e0(esi);                         // 0x41a431..0x41a43f (eax kept)
     }
     // 0x41a1e1..0x41a1f2: push 0x10; push 0x258; push 0x320; mov ecx, [ebx]; push ecx; mov ecx, [ecx]; call [ecx+0x54]
     // IDirectDraw::SetDisplayMode(800, 600, 16)
     const dd_2 = ebx.field_0x0;
-    if (dd_2.vtable[0x54](dd_2, 0x320, 0x258, 0x10) !== 0) { // 0x41a1f5..0x41a1f7: test eax, eax; jne 0x41a442
+    if (dd_2.vt54(0x320, 0x258, 0x10) !== 0) { // 0x41a1f5..0x41a1f7: test eax, eax; jne 0x41a442
         sub_437280(0x478b74, 0x44d);                    // 0x41a442..0x41a451: "Can't set display mode to 800*600*8!"
         return sub_4192e0(esi);                         // 0x41a454..0x41a462 (eax kept)
     }
@@ -258,7 +258,7 @@ export function sub_419f10(arg1, arg2, arg3, arg4, arg5) {
     // 0x41a219..0x41a228: push 0; lea ecx, [ebx+4]; push ecx; lea ecx, [ebp-0x7c]; push ecx; mov ecx, [ebx]; push ecx;
     // mov ecx, [ecx]; call [ecx+0x18] — IDirectDraw::CreateSurface(&ddsd, &this->field_0x4, NULL)
     const dd_3 = ebx.field_0x0;
-    if (dd_3.vtable[0x18](dd_3, var_7c, ref(ebx, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
+    if (dd_3.vt18(var_7c, ref(ebx, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
         sub_437280(0x478b99, 0x45b);                    // 0x41a465..0x41a474: "Primary surface creation failed!"
         return sub_4192e0(esi);                         // 0x41a477..0x41a485 (eax kept)
     }
@@ -268,7 +268,7 @@ export function sub_419f10(arg1, arg2, arg3, arg4, arg5) {
     // 0x41a23a..0x41a248: lea ecx, [ebx+8]; push ecx; lea ecx, [ebp-0x10]; push ecx; mov ecx, [ebx+4]; push ecx;
     // mov ecx, [ecx]; call [ecx+0x30] — IDirectDrawSurface::GetAttachedSurface(&caps, &this->field_0x8)
     const surf = ebx.field_0x4;
-    if (surf.vtable[0x30](surf, var_10, ref(ebx, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
+    if (surf.vt30(var_10, ref(ebx, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
         sub_437280(0x478bba, 0x463);                    // 0x41a488..0x41a497: "Back surface creation failed!"
         return sub_4192e0(esi);                         // 0x41a49a..0x41a4a8 (eax kept)
     }
@@ -309,7 +309,7 @@ export function sub_419f10(arg1, arg2, arg3, arg4, arg5) {
 export function sub_41a4d0(arg1) {
     const ebx = arg1;                                   // 0x41a4d4: mov ebx, ecx
     const eax = ebx.field_0xe4;                         // 0x41a4d6: mov eax, [ebx+0xe4]
-    const eax_2 = eax.vtable[0x8](eax);                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
+    const eax_2 = eax.vt8();                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
     ebx.field_0xe4 = 0;                                 // 0x41a4e2: mov dword [ebx+0xe4], 0
     return eax_2;                                       // 0x41a4ee: ret (eax = Release result)
 }
@@ -350,26 +350,26 @@ export function sub_41a4f0(arg1) {
     // 0x41a592..0x41a5a2: push 2; push [0x477998]; mov eax, [ebp-4]; mov ecx, [eax]; push ecx; mov ecx, [ecx];
     // call [ecx+0x18] — IDirectSound::SetCooperativeLevel(hwnd, DSSCL_PRIORITY = 2)
     const ds = ebx.field_0xe4;
-    if (ds.vtable[0x18](ds, G.data_477998, 2) !== 0) {  // 0x41a5a5..0x41a5a7: test eax, eax; jne 0x41a631
+    if (ds.vt18(G.data_477998, 2) !== 0) {  // 0x41a5a5..0x41a5a7: test eax, eax; jne 0x41a631
         return sub_437280(0x478c47, 0x501);             // 0x41a631..0x41a647: "Direct sound cooperation level setting failed!" (eax kept)
     }
     // 0x41a5ad..0x41a5c2: push 0; push 0x4a0f8c; push 0x4a0f90; mov eax, [ebp-4]; mov eax, [eax]; push eax;
     // mov eax, [eax]; call [eax+0xc] — IDirectSound::CreateSoundBuffer(&dsbd, &data_4a0f8c, NULL)
     const ds_2 = ebx.field_0xe4;
-    if (ds_2.vtable[0xc](ds_2, G.data_4a0f90, ref(G, 'data_4a0f8c'), 0) !== 0) { // 0x41a5c5..0x41a5c7: jne 0x41a61a
+    if (ds_2.vtc(G.data_4a0f90, ref(G, 'data_4a0f8c'), 0) !== 0) { // 0x41a5c5..0x41a5c7: jne 0x41a61a
         return sub_437280(0x478c1b, 0x4fa);             // 0x41a61a..0x41a630: "Couldn't create DirectSound primary buffer." (eax kept)
     }
     // 0x41a5c9..0x41a5dc: push 0x4a0f78; push [0x4a0f8c]; mov eax, [0x4a0f8c]; mov eax, [eax]; call [eax+0x38]
     // IDirectSoundBuffer::SetFormat(&wfx)
     const buf = G.data_4a0f8c;
-    if (buf.vtable[0x38](buf, G.data_4a0f78) !== 0) {   // 0x41a5df..0x41a5e1: test eax, eax; jne 0x41a603
+    if (buf.vt38(G.data_4a0f78) !== 0) {   // 0x41a5df..0x41a5e1: test eax, eax; jne 0x41a603
         return sub_437280(0x478bf7, 0x4f5);             // 0x41a603..0x41a619: "Couldn't set correct output format." (eax kept)
     }
     sub_41d255(ebx, 0);                                 // 0x41a5e3..0x41a5e7: push 0; mov ecx, ebx; call 0x41d255 (returns none)
     // 0x41a5ec..0x41a5fb: push 0; push [0x4a0f8c]; mov eax, [0x4a0f8c]; mov eax, [eax]; call [eax+0x3c]
     // IDirectSoundBuffer::SetVolume(0)
     const buf_2 = G.data_4a0f8c;
-    eax_3 = buf_2.vtable[0x3c](buf_2, 0);
+    eax_3 = buf_2.vt3c(0);
     return eax_3;                                       // 0x41a5fe..0x41a602: ret (eax = SetVolume result)
 }
 
@@ -614,18 +614,18 @@ export function sub_41abb0(arg1, arg2, arg3, arg4) {
             const eax_name = sub_414e20(ebx.field_0xd450);
             sub_442d60(esi, eax_name, ebx.field_0xd88c, 0);
             const ecx = ebx.field_0xe0;                 // 0x41ac28: mov ecx, [ebx+0xe0]
-            eax = ecx.vtable[0x28](ecx, esi);           // 0x41ac27..0x41ac30: push esi; mov edx, [ecx]; call [edx+0x28]
+            eax = ecx.vt28(esi);           // 0x41ac27..0x41ac30: push esi; mov edx, [ecx]; call [edx+0x28]
             if (eax === 0 && esi) {                     // 0x41ac33..0x41ac39: test eax, eax; jne 0x41ac43; test esi, esi; je 0x41ac43
-                esi.vtable[0x0](esi, 1);                // 0x41ac3b..0x41ac41: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+                esi.vt0(1);                // 0x41ac3b..0x41ac41: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
             }
             Sleep(0x1f4);                               // 0x41ac43..0x41ac48: push 0x1f4; call [0x401f14]
         }
         // 0x41ac4e..0x41ac5b: lea ecx, [ebx+0xe0]; mov [ebp-0xc], ecx; mov ecx, [ecx]; mov edx, [ecx]; call [edx+0x24]
         const ecx_2 = ebx.field_0xe0;
-        ecx_2.vtable[0x24](ecx_2);
+        ecx_2.vt24();
         const edx = ebx.field_0xe0;                     // 0x41ac5e..0x41ac61: mov ecx, [ebp-0xc]; mov edx, [ecx]
         if (edx) {                                      // 0x41ac63..0x41ac65: test edx, edx; je 0x41ac6f
-            edx.vtable[0x0](edx, 1);                    // 0x41ac67..0x41ac6d: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
+            edx.vt0(1);                    // 0x41ac67..0x41ac6d: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
         }
         ebx.field_0xe0 = 0;                             // 0x41ac6f..0x41ac72: mov dword [ecx], 0
         esi = 1;                                        // 0x41ac78: mov esi, 1

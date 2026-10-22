@@ -23,7 +23,7 @@ export function sub_43c1b2(ecx) {
     const esi = sub_43aef0(edi, 0xe);                   // 0x43c1d1: mov esi, eax (CObList this+0x1a+0xe*0x14)
     // 0x43c1d3..0x43c1d7: ecx = esi; call [vt+0x0] (CObList sub_4169b0, ret 8) — stack sharing (§7a,
     // _abi.md §8 proven): the `push 4` @0x43c1c6 and `push 0` @0x43c1c4 left by sub_43aef0 are its arguments.
-    let ebx = esi.vtable[0x0](esi, 4, 0);              // 0x43c1d9: mov ebx, eax
+    let ebx = esi.vt0(4, 0);              // 0x43c1d9: mov ebx, eax
     if (ebx === 0) {                                    // 0x43c1db..0x43c1dd: test ebx, ebx; je 0x43c1fa
         return ebx;                                     // 0x43c1fa..0x43c200: eax = ebx = 0
     }
@@ -34,10 +34,10 @@ export function sub_43c1b2(ecx) {
         // objects (base 0x491370: 0x49137c 0x491394 0x4913ac 0x4913b8 0x4913c4 0x4913d0 0x4913dc 0x4913e8 0x491400
         // 0x49140c 0x491418 0x491424), whose slot +0x0 and slot +0x4 all pop exactly one slot (_abi.json stack_slots 1),
         // so the one pushed slot (edi) is the whole argument.
-        const eax = ebx.vtable[0x0](ebx, edi);
+        const eax = ebx.vt0(edi);
         if (eax !== 0) break;                           // 0x43c1e6..0x43c1e8: test eax, eax; jne 0x43c201
         // 0x43c1ea..0x43c1f2: push 0; push 5; ecx = esi; call [vt+0x0] (CObList sub_4169b0, ret 8)
-        ebx = esi.vtable[0x0](esi, 5, 0);               // 0x43c1f4: mov ebx, eax
+        ebx = esi.vt0(5, 0);               // 0x43c1f4: mov ebx, eax
         if (ebx === 0) {                                // 0x43c1f6..0x43c1f8: test ebx, ebx; jne 0x43c1df
             return ebx;                                 // 0x43c1fa..0x43c200: eax = ebx = 0
         }
@@ -45,7 +45,7 @@ export function sub_43c1b2(ecx) {
     const var_200c = ro_i32(0x48d2d4);                  // 0x43c201..0x43c207: mov ecx, [0x48d2d4]; mov [ebp-0x200c], ecx (read-only, init 0xffffffff)
     // 0x43c20d..0x43c217: push dword [edi+0x162]; ecx = ebx; call [vt+0x4]
     // Same CNetMsg_49xxxx classes as above: slot +0x4 pops exactly the one pushed slot.
-    if (ebx.vtable[0x4](ebx, edi.field_0x162) !== 0) { // 0x43c21a..0x43c21c: test eax, eax; je 0x43c25b
+    if (ebx.vt4(edi.field_0x162) !== 0) { // 0x43c21a..0x43c21c: test eax, eax; je 0x43c25b
         // [ebp-0x2008] char[0x1000] stack buffer (raw byte buffer, §12b/§12c).
         // UNVERIFIED: stack-uninitialised in the original. sub_468006 leaves it unwritten when the episode file
         // cannot be opened or has no SUCCESSTEXT token (returns 0 @0x468040 / 0x4680e4; result unchecked here), and

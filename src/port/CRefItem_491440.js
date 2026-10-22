@@ -7,7 +7,7 @@
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469210, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
-import { VT_491440 } from "./registry.js";
+import { setClass, CRefItem_491440 } from "./classes.ts";
 // </imports>
 
 // Port of sub_464160 — PseudoC-result/sub_464160.c; ghidra fcn.00464160.c; disasm 0x464160
@@ -16,7 +16,7 @@ import { VT_491440 } from "./registry.js";
 export function sub_464160(ecx, s0, s1, s2) {
     const ebx = ecx;                    // 0x464165: mov ebx, ecx
     sub_4176c0(ebx, 0x0);               // 0x464167..0x46416b: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    ebx.vtable = VT_491440;             // 0x464170: mov dword [ebx], 0x491440
+    setClass(ebx, CRefItem_491440);             // 0x464170: mov dword [ebx], 0x491440
     ebx.field_0x8 = s0 | 0;             // 0x464176..0x464179: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
     const var_4 = ebx.field_0xc;        // 0x464180, 0x464184: lea eax, [ebx+0xc]; mov [ebp-0x4], eax
     // 0x46417c..0x464187: push 0x10; push 0x0; push eax; call sub_46b37c (memset)
@@ -35,7 +35,7 @@ export function sub_464160(ecx, s0, s1, s2) {
 export function sub_464370(ecx, s0) {
     const ebx = ecx;                    // 0x464374: mov ebx, ecx
     if (ebx !== 0) {                    // 0x464376..0x464378: test ebx, ebx; je 0x464396
-        ebx.vtable = VT_491440;         // 0x46437a: mov dword [ebx], 0x491440
+        setClass(ebx, CRefItem_491440);         // 0x46437a: mov dword [ebx], 0x491440
         sub_417710(ebx);                // 0x464380..0x464382: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {         // 0x464387..0x46438b: test byte [ebp+0x8], 0x1; je 0x464396
             sub_46af0c(ebx);            // 0x46438d..0x464393: push ebx; call sub_46af0c (operator delete); add esp, 0x4

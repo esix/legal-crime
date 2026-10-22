@@ -13,7 +13,7 @@ import { ro_u32 } from "../runtime/image.js";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.js";
 import { mciSendCommandA } from "../runtime/win32.js";
 import { sub_46a388 } from "./crt.js";
-import { VT_48e7c8 } from "./registry.js";
+import { setClass, CCDAudio } from "./classes.ts";
 // </imports>
 
 // Port of sub_408db0 — PseudoC-result/sub_408db0.c; ghidra fcn.00408db0.c; disasm 0x408db0
@@ -27,7 +27,7 @@ export function sub_408db0(arg1) {
 // Returns this (0x460849: mov eax, ecx). Plain ret (0x460867).
 export function sub_460846(arg1) {
   const eax = arg1;               // 0x460849: mov eax, ecx
-  eax.vtable = VT_48e7c8;         // 0x46084b: mov dword [eax], 0x48e7c8
+  setClass(eax, CCDAudio);         // 0x46084b: mov dword [eax], 0x48e7c8
   eax.field_0x14 = 0;             // 0x460851: mov dword [eax+0x14], 0x0
   eax.field_0x18 = 2;             // 0x460858: mov dword [eax+0x18], 0x2
   eax.field_0x1c = 0xe;           // 0x46085f: mov dword [eax+0x1c], 0xe
@@ -38,7 +38,7 @@ export function sub_460846(arg1) {
 // Dtor (thiscall; called by sub_41ede4 @0x41edec). _abi.json returns "none". Plain ret (0x46088e).
 export function sub_460868(arg1) {
   const ebx = arg1;               // 0x46086c: mov ebx, ecx
-  ebx.vtable = VT_48e7c8;         // 0x46086e: mov dword [ebx], 0x48e7c8
+  setClass(ebx, CCDAudio);         // 0x46086e: mov dword [ebx], 0x48e7c8
   if (ebx.field_0x14 !== 0) {     // 0x460874: cmp dword [ebx+0x14], 0x0; je 0x46088c
     // 0x46087a..0x460886: push 0; push 0; push 0x804 (MCI_CLOSE); push [ebx+0x10]; call [0x401d54] mciSendCommandA
     mciSendCommandA(ebx.field_0x10, 0x804, 0, 0);
@@ -151,12 +151,12 @@ export function sub_460a10(arg1, arg2, arg3) {
   let eax = arg2;                 // 0x460a16: mov eax, [ebp+0x8]
   ebx.field_0x4 = eax | 0;        // 0x460a19: mov [ebx+0x4], eax
   if (arg3 !== 0) {               // 0x460a1c: cmp dword [ebp+0xc], 0x0; je 0x460a3f
-    ebx.vtable[0x4](ebx);         // 0x460a22..0x460a26: mov ecx, ebx; mov eax,[ebx]; call [eax+0x4] (Stop)
+    ebx.vt4();         // 0x460a22..0x460a26: mov ecx, ebx; mov eax,[ebx]; call [eax+0x4] (Stop)
     eax = 0;                      // 0x460a29: xor eax, eax
     if (ebx.field_0x8 > eax) {    // 0x460a2b: cmp [ebx+0x8], eax; jle 0x460a3f (signed)
       sub_460950(ebx);            // 0x460a30..0x460a32: mov ecx, ebx; call sub_460950
       // 0x460a37..0x460a3d: push 0; mov ecx, ebx; mov eax,[ebx]; call [eax] (Play)
-      eax = ebx.vtable[0x0](ebx, 0);
+      eax = ebx.vt0(0);
     }
   }
   return eax;
@@ -171,12 +171,12 @@ export function sub_460a44(arg1, arg2) {
   if (edi === 0) {                // 0x460a4f: test edi, edi; jne 0x460a5f
     esi.field_0x8 = edi | 0;      // 0x460a53: mov [esi+0x8], edi
     // 0x460a56..0x460a5a: mov ecx, esi; mov edx,[esi]; call [edx+0x4] (Stop); eax = its result
-    return esi.vtable[0x4](esi);  // 0x460a5d: jmp 0x460a8a
+    return esi.vt4();  // 0x460a5d: jmp 0x460a8a
   }
   if (esi.field_0x8 === 0) {      // 0x460a5f: cmp dword [esi+0x8], 0x0; jne 0x460a72
     esi.field_0x8 = edi | 0;      // 0x460a65: mov [esi+0x8], edi
     // 0x460a68..0x460a6e: push 0; mov ecx, esi; mov edx,[esi]; call [edx] (Play); eax = its result
-    return esi.vtable[0x0](esi, 0); // 0x460a70: jmp 0x460a8a
+    return esi.vt0(0); // 0x460a70: jmp 0x460a8a
   }
   const ecx = esi.field_0x8;      // 0x460a72: mov ecx, [esi+0x8]
   if (ecx === edi) {              // 0x460a75: cmp ecx, edi; je 0x460a8a

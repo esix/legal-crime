@@ -8,7 +8,7 @@ import { sub_402cb0 } from "./CPtr.js";
 import { sub_4175e0, sub_417600, sub_417620 } from "./CRefItem_4777f0.js";
 import { sub_4175c0 } from "./CRefItem_4777f8.js";
 import { sub_46a378, sub_46af0c } from "./crt.js";
-import { VT_477864 } from "./registry.js";
+import { setClass, CObList_Sched10 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4173b8 — PseudoC-result/sub_4173b8.c; ghidra (absent); disasm 0x4173b8
@@ -84,14 +84,14 @@ export function sub_4174c0(arg1, arg2) {
     const ebx = arg1;                   // 0x4174c6: mov ebx, ecx
     let edi = 0;                        // 0x4174c8: xor edi, edi
     // 0x4174ca..0x4174d1: push edi(0); push 4; mov ecx, ebx; call [vt+8]
-    let esi = ebx.vtable[0x8](ebx, 4, edi);
+    let esi = ebx.vt8(4, edi);
     if (esi) {                          // 0x4174d6..0x4174d8: test esi, esi; jne 0x4174e3
         do {
             if (esi === arg2) {         // 0x4174e3..0x4174e6: cmp esi, [ebp+8]; jne 0x4174f1
-                ebx.vtable[0x18](ebx);  // 0x4174e8..0x4174ec: mov ecx, ebx; call [vt+0x18]
+                ebx.vt18();  // 0x4174e8..0x4174ec: mov ecx, ebx; call [vt+0x18]
                 edi = (edi + 1) & 0xffff;   // 0x4174ef: inc di (16-bit; upper half of edi stays 0)
             }
-            esi = ebx.vtable[0x8](ebx, 5, 0);  // 0x4174f1..0x4174fc: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
+            esi = ebx.vt8(5, 0);  // 0x4174f1..0x4174fc: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
         } while (esi);                  // 0x4174fe..0x417500: test esi, esi; jne 0x4174e3
     }
     return edi;                         // 0x4174da: mov eax, edi; ret 4
@@ -102,7 +102,7 @@ export function sub_4174c0(arg1, arg2) {
 // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
 export function sub_417504(arg1) {
     const esi = arg1;                   // 0x417509: mov esi, ecx
-    const ebx = esi.vtable[0xc](esi, 3, 0);  // 0x41750b..0x417516: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
+    const ebx = esi.vtc(3, 0);  // 0x41750b..0x417516: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
     // If the CList is empty, sub_41f670 takes 0x41f679..0x41f67e (cmp word [esi+0xc], 0; je 0x41f6f5) and returns at
     // 0x41f6f9 without writing eax (JS: undefined), so eax is still the vt[0xc] result (0x417516: mov ebx, eax;
     // 0x417518: lea ecx, [esi+4] leaves eax).
@@ -110,7 +110,7 @@ export function sub_417504(arg1) {
     let eax = sub_41f670(esi.field_0x4);     // 0x417518..0x41751b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
     if (listEmpty) eax = ebx;
     if (ebx) {                          // 0x417520..0x417522: test ebx, ebx; je 0x41752c
-        eax = ebx.vtable[0x0](ebx, 1);  // 0x417524..0x41752a: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        eax = ebx.vt0(1);  // 0x417524..0x41752a: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
     }
     return eax;                         // 0x41752f: ret (eax from the last call)
 }
@@ -119,7 +119,7 @@ export function sub_417504(arg1) {
 // Deleting dtor (vector-dtor callback of sub_4177e0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
 export function sub_417810(arg1, arg2) {
     if (arg1 !== 0) {                   // 0x417816..0x417818: test ebx, ebx; je 0x417837
-        arg1.vtable = VT_477864;        // 0x41781a: mov dword [ebx], 0x477864
+        setClass(arg1, CObList_Sched10);        // 0x41781a: mov dword [ebx], 0x477864
         sub_41f2c7(arg1.field_0x4);     // 0x417820..0x417823: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((arg2 & 0x1) !== 0) {       // 0x417828..0x41782c: test byte [ebp+8], 1; je 0x417837
             sub_46af0c(arg1);           // 0x41782e..0x417834: push ebx; call sub_46af0c (operator delete); add esp, 4
@@ -132,6 +132,6 @@ export function sub_417810(arg1, arg2) {
 // Ctor (vector-ctor callback of sub_4172d7). fastcall (ecx = this), plain ret. Returns this.
 export function sub_417840(arg1) {
     sub_41f2b0(arg1.field_0x4);         // 0x417846..0x417849: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
-    arg1.vtable = VT_477864;            // 0x41784e: mov dword [ebx], 0x477864
+    setClass(arg1, CObList_Sched10);            // 0x41784e: mov dword [ebx], 0x477864
     return arg1;                        // 0x417854: mov eax, ebx
 }

@@ -115,7 +115,7 @@ export function sub_45e0d0(ecx) {
   const var_4 = sub_407820(G.data_477994);            // 0x45e0f8..0x45e103: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x45e106: mov eax, [ebx+0x8]
   if (eax !== 0) {                                    // 0x45e109..0x45e10b: test eax, eax; je 0x45e193
-    var_c.vtable[0x7c](var_c, eax);                   // 0x45e111..0x45e11a: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
+    var_c.vt7c(eax);                   // 0x45e111..0x45e11a: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
     // 0x45e11d..0x45e12a: push 0x408; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax.
     // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE lists site 0x45e11d). The 4 bytes past
     // palPalEntry[255] have no SDK field and are not represented. Every field is written before CreatePalette.
@@ -130,7 +130,7 @@ export function sub_45e0d0(ecx) {
     const ecx_9 = ebx.field_0x8;                      // 0x45e160: mov ecx, [ebx+0x8]
     // 0x45e153..0x45e166: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10]
     // (GetEntries). &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    ecx_9.vtable[0x10](ecx_9, 0, 0, 0x100, fieldPtr(esi, 0x4));
+    ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
     const var_8 = CreatePalette(esi);                 // 0x45e169..0x45e170: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
     sub_46af0c(esi);                                  // 0x45e173..0x45e174: push esi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x45e179..0x45e181: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
@@ -198,7 +198,7 @@ export function sub_45e240(ecx) {
   eax = sub_45f460(ebx.field_0x13c, esi, edi);
   if (eax !== 0) {                                    // 0x45e2a9..0x45e2ab: test eax, eax; je 0x45e2c0
     if (esi !== 0) {                                  // 0x45e2ad..0x45e2af: test esi, esi; je 0x45e2b9
-      eax = esi.vtable[0x0](esi, 0x1);                // 0x45e2b1..0x45e2b7: push 0x1; ecx = esi; eax = [esi]; call [eax] (deleting dtor)
+      eax = esi.vt0(0x1);                // 0x45e2b1..0x45e2b7: push 0x1; ecx = esi; eax = [esi]; call [eax] (deleting dtor)
     }
     return eax;                                       // 0x45e2b9..0x45e2bf: ret
   }
@@ -275,7 +275,7 @@ export function sub_45e340(ecx) {
   for (;;) {
     // 0x45e3ef..0x45e406: push 0; lea eax, [ebp-0x3c]; push eax; push dword [this]; push 0; push 0; push [ebp-0x2c];
     //                     call [[ebp-0x2c]+0x1c] (IDirectDrawSurface::BltFast)
-    ebx = var_2c.vtable[0x1c](var_2c, 0, 0, var_40.field_0x0, var_3c, 0);
+    ebx = var_2c.vt1c(0, 0, var_40.field_0x0, var_3c, 0);
     if (ebx === 0) break;                             // 0x45e409..0x45e40d: mov ebx, eax; test ebx, ebx; je 0x45e42a
     if ((ebx >>> 0) === 0x887601c2) {                 // 0x45e40f..0x45e415: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45e54a
       ebx = sub_419290();                             // 0x45e41b..0x45e420: call sub_419290; mov ebx, eax
@@ -297,15 +297,15 @@ export function sub_45e340(ecx) {
     //                     push dword [eax+0x48e3ac]; push dword [eax+0x48e3a8]; push [ebp-0x2c];
     //                     call [[ebp-0x2c]+0x1c] (BltFast; 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT).
     // 0x48e3a8 / 0x48e3ac: read-only int32 table, stride 16 (_globals.json "mutable": false).
-    var_2c.vtable[0x1c](var_2c, ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx), var_40.field_0x4, var_3c, 0x11);
+    var_2c.vt1c(ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx), var_40.field_0x4, var_3c, 0x11);
   }
   // 0x45e46f..0x45e481: mov ecx, [ebp-0x40]; add ecx, 0xb0; edx = [this+0xb0]; call [edx] (CTextWidget slot 0x0)
-  var_40.field_0xb0.vtable[0x0](var_40.field_0xb0);
+  var_40.field_0xb0.vt0();
   // 0x45e483..0x45e48f: mov ecx, [ebp-0x40]; add ecx, 0x10; edx = [this+0x10]; call [edx] (CTextWidget2 slot 0x0)
-  var_40.field_0x10.vtable[0x0](var_40.field_0x10);
+  var_40.field_0x10.vt0();
   const var_28 = localRef(0);                         // [ebp-0x28] HDC (out-param of GetDC)
   // 0x45e491..0x45e49d: lea eax, [ebp-0x28]; push eax; push [ebp-0x2c]; call [[ebp-0x2c]+0x44] (IDirectDrawSurface::GetDC)
-  eax = var_2c.vtable[0x44](var_2c, var_28);
+  eax = var_2c.vt44(var_28);
   if (eax !== 0) {                                    // 0x45e4a0..0x45e4a2: test eax, eax; jne 0x45e543
     return eax;
   }
@@ -407,7 +407,7 @@ export function sub_45e340(ecx) {
     }
   }
   // 0x45e535..0x45e540: push [ebp-0x28]; push [ebp-0x2c]; call [[ebp-0x2c]+0x68] (IDirectDrawSurface::ReleaseDC)
-  eax = var_2c.vtable[0x68](var_2c, var_28.get());
+  eax = var_2c.vt68(var_28.get());
   return eax;                                         // 0x45e543..0x45e549: ret
 }
 
@@ -455,7 +455,7 @@ export function sub_45e733(ecx, s0, s1) {
   var_20.field_0xc = 0x54;                            // 0x45e82d: mov dword [ebp-0x14], 0x54 (bottom)
   // 0x45e834..0x45e851: push 0x11; lea eax, [ebp-0x20]; push eax; push [ebx+0x4]; push [0x48e3ac]; push [0x48e3a8];
   //                     push [ebp-0x10]; call [[ebp-0x10]+0x1c] (IDirectDrawSurface::BltFast)
-  var_10.vtable[0x1c](var_10, ro_i32(0x48e3a8), ro_i32(0x48e3ac), ebx.field_0x4, var_20, 0x11);
+  var_10.vt1c(ro_i32(0x48e3a8), ro_i32(0x48e3ac), ebx.field_0x4, var_20, 0x11);
   Sleep(0xfa);                                        // 0x45e854..0x45e859: push 0xfa; call [0x401f14] Sleep
   return 1;                                           // 0x45e85f: mov eax, 0x1; 0x45e86a: ret 0x8
 }
@@ -520,7 +520,7 @@ export function sub_45e906(ecx, s0) {
       // 0x45e991..0x45e99c: push esi; ecx = [ebp-0x8]; call sub_4420a5; test eax, eax; jne 0x45e9aa
       if (sub_4420a5(var_8, esi) === 0) {
         if (esi !== 0) {                              // 0x45e99e..0x45e9a0: test esi, esi; je 0x45e9aa
-          esi.vtable[0x0](esi, 0x1);                  // 0x45e9a2..0x45e9a8: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
+          esi.vt0(0x1);                  // 0x45e9a2..0x45e9a8: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
         }
       }
     }
@@ -533,7 +533,7 @@ export function sub_45e906(ecx, s0) {
     const var_104 = localRef(0);                      // [ebp-0x104] HDC (out-param of GetDC)
     // 0x45e9db..0x45e9f0: lea ecx, [ebp-0x104]; push ecx; push [ebp-0x100]; call [[ebp-0x100]+0x44]
     //                     (IDirectDrawSurface::GetDC)
-    eax = var_100.vtable[0x44](var_100, var_104);
+    eax = var_100.vt44(var_104);
     if (eax === 0) {                                  // 0x45e9f3..0x45e9f5: test eax, eax; je 0x45ea0c
       const var_c = localRef(0);                      // [ebp-0xc] int32 (out-param)
       const var_fc = new Int8Array(0x1c);             // [ebp-0xfc..-0xe1] char buffer (frame layout)
@@ -557,7 +557,7 @@ export function sub_45e906(ecx, s0) {
         }
       }
       // 0x45ea80..0x45ea94: push [ebp-0x104]; push [ebp-0x100]; call [[ebp-0x100]+0x68] (IDirectDrawSurface::ReleaseDC)
-      eax = var_100.vtable[0x68](var_100, var_104.get());
+      eax = var_100.vt68(var_104.get());
       // 0x45ea97: jmp 0x45e9f7
     }
   } else if (eax === 0x40) {                          // 0x45e9bb..0x45e9be: cmp eax, 0x40; je 0x45ea9c
@@ -566,7 +566,7 @@ export function sub_45e906(ecx, s0) {
   }
   // 0x45e9c4: jmp 0x45e9f7 (other message types)
   if (ebx !== 0) {                                    // 0x45e9f7..0x45e9f9: test ebx, ebx; je 0x45ea03
-    eax = ebx.vtable[0x0](ebx, 0x1);                  // 0x45e9fb..0x45ea01: push 0x1; ecx = ebx; eax = [ebx]; call [eax] (deleting dtor)
+    eax = ebx.vt0(0x1);                  // 0x45e9fb..0x45ea01: push 0x1; ecx = ebx; eax = [ebx]; call [eax] (deleting dtor)
   }
   return eax;                                         // 0x45ea03..0x45ea09: ret 0x4
 }
@@ -654,13 +654,13 @@ export function sub_45ec08(ecx) {
   const ebx = ecx;                                    // 0x45ec0d: mov ebx, ecx
   let esi = sub_407800(G.data_477994);                // 0x45ec0f..0x45ec1a: ecx = [0x477994]; call sub_407800; mov esi, eax
   if (esi !== 0) {                                    // 0x45ec1c..0x45ec1e: test esi, esi; je 0x45ec28
-    esi.vtable[0x7c](esi, 0x0);                       // 0x45ec20..0x45ec25: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+    esi.vt7c(0x0);                       // 0x45ec20..0x45ec25: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
   }
   const s_0 = ebx.field_0x0;                          // 0x45ec28: mov ecx, [ebx]
-  esi = s_0.vtable[0x6c](s_0);                        // 0x45ec2a..0x45ec30: push ecx; call [[ecx]+0x6c] (IDirectDrawSurface::Restore); mov esi, eax
+  esi = s_0.vt6c();                        // 0x45ec2a..0x45ec30: push ecx; call [[ecx]+0x6c] (IDirectDrawSurface::Restore); mov esi, eax
   if (esi === 0) {                                    // 0x45ec32..0x45ec34: test esi, esi; jne 0x45ec4c
     const s_4 = ebx.field_0x4;                        // 0x45ec36: mov ecx, [ebx+0x4]
-    esi = s_4.vtable[0x6c](s_4);                      // 0x45ec39..0x45ec3f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+    esi = s_4.vt6c();                      // 0x45ec39..0x45ec3f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
     if (esi === 0) {                                  // 0x45ec41..0x45ec43: test esi, esi; jne 0x45ec4c
       sub_45e0d0(ebx);                                // 0x45ec45..0x45ec47: ecx = ebx; call sub_45e0d0 (result unused)
     }
@@ -732,7 +732,7 @@ export function sub_45ee60(ecx, s0) {
     ebx.field_0xac = i16(var_18.get());               // 0x45ef00..0x45ef04: movsx ecx, word [ebp-0x18]; mov [ebx+0xac], ecx
   }
   if (esi !== 0) {                                    // 0x45ef0a..0x45ef0c: test esi, esi; je 0x45ef16
-    esi.vtable[0x0](esi, 0x1);                        // 0x45ef0e..0x45ef14: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
+    esi.vt0(0x1);                        // 0x45ef0e..0x45ef14: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
   }
   return ebx.field_0xb0;                              // 0x45ef16: mov eax, [ebx+0xb0]; 0x45ef22: ret 0x4
 }
@@ -776,7 +776,7 @@ export function sub_45f416(ecx) {
     do {
       sub_41f670(esi);                                // 0x45f42c..0x45f42e: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                                // 0x45f433..0x45f435: test ebx, ebx; je 0x45f43f
-        ebx.vtable[0x0](ebx, 0x1);                    // 0x45f437..0x45f43d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+        ebx.vt0(0x1);                    // 0x45f437..0x45f43d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
       }
       ebx = sub_41f3c2(esi, 0x4);                     // 0x45f43f..0x45f448: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                              // 0x45f44a..0x45f44c: test ebx, ebx; jne 0x45f42c

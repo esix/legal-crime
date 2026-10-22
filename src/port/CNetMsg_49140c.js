@@ -8,7 +8,7 @@ import { lo16s } from "../runtime/mem.js";
 import { sub_414d80 } from "./CList.js";
 import { sub_4635b0 } from "./CNetMsgBase.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
-import { VT_49140c } from "./registry.js";
+import { setClass, CNetMsg_49140c } from "./classes.ts";
 // </imports>
 
 // Port of sub_463f81 — PseudoC-result/sub_463f81.c; ghidra fcn.00463f81.c; disasm 0x463f81
@@ -16,7 +16,7 @@ import { VT_49140c } from "./registry.js";
 export function sub_463f81(ecx) {
   const edx = ecx;                                  // 0x463f84: mov edx, ecx
   sub_4635b0(edx);                                  // 0x463f86..0x463f88: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
-  edx.vtable = VT_49140c;                           // 0x463f8d: mov dword [edx], 0x49140c
+  setClass(edx, CNetMsg_49140c);                           // 0x463f8d: mov dword [edx], 0x49140c
   return ecx;                                       // 0x463f93: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret
 }
 
@@ -30,15 +30,15 @@ export function sub_463f97(ecx, s0) {
   // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
   // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).
   const esi = sub_43aef0(s0, 2);                    // 0x463fac: mov esi, eax
-  let ebx = esi.vtable[0x0](esi, 4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
+  let ebx = esi.vt0(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
   // 0x463fb6..0x463fb8: test ebx, ebx; jne 0x463ff0
   while (ebx !== 0) {
     // 0x463ff0..0x463ff9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x463ffd
-    if (ebx.vtable[0x54](ebx) !== 0) {
+    if (ebx.vt54() !== 0) {
       edi = ((edi + 1) << 16) >> 16;                // 0x463ffb: inc di
     }
     // 0x463ffd..0x464005: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x464007: mov ebx, eax
-    ebx = esi.vtable[0x0](esi, 5, 0);
+    ebx = esi.vt0(5, 0);
     // 0x464009..0x46400d: test ebx, ebx; jne 0x463ff0; jmp 0x463fba
   }
   // 0x463fba..0x463fbd: test di, di; je 0x463fdb
@@ -62,7 +62,7 @@ export function sub_463f97(ecx, s0) {
 // Returns 1 if s0->vt[+0x54]() != 0, else 0.
 export function sub_464010(ecx, s0) {
   // 0x464013..0x464018: mov ecx, [ebp+0x8]; mov eax, [ecx]; call [eax+0x54]
-  const eax = s0.vtable[0x54](s0);
+  const eax = s0.vt54();
   // 0x46401b..0x464020: cmp eax, 1; sbb eax, eax; inc eax  -> (eax == 0) ? 0 : 1
   return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
 }

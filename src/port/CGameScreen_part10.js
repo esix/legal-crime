@@ -54,7 +54,7 @@ export function sub_4143e8(arg1, arg2, arg3) {
         // 0x41441f..0x414439: push 0; push 4; [ebp-0x4] = ecx = [ebp-0x10]+[ebp-0xc];
         //                     [ebp-0x8] = eax = this+[ebp-0xc]+0x948 (same element, index var_c/0x14)
         const var_8 = var_14.field_0x948[(var_c / 0x14) | 0];
-        let ebx = var_8.vtable[0x0](var_8, 4, 0);     // 0x41443c..0x41443e: call [[eax]] (CObList vt+0x0); mov ebx, eax
+        let ebx = var_8.vt0(4, 0);     // 0x41443c..0x41443e: call [[eax]] (CObList vt+0x0); mov ebx, eax
         eax = ebx;
         if (ebx !== 0) {                              // 0x414440..0x414442: test ebx, ebx; je 0x41445f
           // 0x414444..0x414447: esi = [ebp-0x8]; edi = [ebp-0x4]
@@ -64,10 +64,10 @@ export function sub_4143e8(arg1, arg2, arg3) {
               const ebx_2 = (var_c / 0x14) | 0;
               // 0x4144b9..0x4144d6: ecx = this+ebx*0x14+0x948; eax = [ecx]; call [eax+0xc] (CObList vt+0xc)
               const ecx = var_14.field_0x948[ebx_2];
-              return ecx.vtable[0xc](ecx);            // 0x4144d9..0x4144df: ret 0x8 (eax = vt+0xc result)
+              return ecx.vtc();            // 0x4144d9..0x4144df: ret 0x8 (eax = vt+0xc result)
             }
             // 0x41444f..0x414459: push 0; push 5; ecx = edi; call [[esi]] (CObList vt+0x0); mov ebx, eax
-            ebx = var_8.vtable[0x0](var_8, 5, 0);
+            ebx = var_8.vt0(5, 0);
             eax = ebx;
           } while (ebx !== 0);                        // 0x41445b..0x41445d: test ebx, ebx; jne 0x41444a
         }
@@ -80,8 +80,8 @@ export function sub_4143e8(arg1, arg2, arg3) {
     eax = sub_408e80(G.data_477994);                  // 0x41447f..0x414485: ecx = [0x477994]; call sub_408e80
     const ebx = eax;                                  // 0x41448a: mov ebx, eax
     if (ebx !== 0) {                                  // 0x41448c..0x41448e: test ebx, ebx; je 0x4144a3
-      const r = arg3.vtable[0x88](arg3);              // 0x414490..0x414495: ecx = [ebp+0xc]; call [[ecx]+0x88]
-      eax = ebx.vtable[0x3c](ebx, r);                 // 0x41449b..0x4144a0: push eax; ecx = ebx; call [[ebx]+0x3c]
+      const r = arg3.vt88();              // 0x414490..0x414495: ecx = [ebp+0xc]; call [[ecx]+0x88]
+      eax = ebx.vt3c(r);                 // 0x41449b..0x4144a0: push eax; ecx = ebx; call [[ebx]+0x3c]
     }
   }
   return eax;                                         // 0x4144a3..0x4144a9: ret 0x8
@@ -94,19 +94,19 @@ export function sub_4144e2(arg1, arg2) {
   const edi = arg2;                                   // 0x4144ee: mov edi, [ebp+0x8]
   // 0x4144f1..0x414500: push 0; push 4; ecx = this+0x8b8; [ebp-0x4] = ecx
   const var_4 = var_8.field_0x8b8;
-  let ebx = var_4.vtable[0x0](var_4, 4, 0);           // 0x414503..0x414505: call [[ecx]] (CObList vt+0x0); mov ebx, eax
+  let ebx = var_4.vt0(4, 0);           // 0x414503..0x414505: call [[ecx]] (CObList vt+0x0); mov ebx, eax
   if (ebx !== 0 && edi !== ebx) {                     // 0x414507..0x41450d: test ebx, ebx; je 0x414526; cmp edi, ebx; je 0x414526
     const esi = var_4;                                // 0x41450f: mov esi, [ebp-0x4]
     do {
-      ebx = esi.vtable[0x0](esi, 5, 0);               // 0x414512..0x41451c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+      ebx = esi.vt0(5, 0);               // 0x414512..0x41451c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
     } while (ebx !== 0 && edi !== ebx);               // 0x41451e..0x414524: test ebx, ebx; je 0x414526; cmp edi, ebx; jne 0x414512
   }
   if (ebx === 0) {                                    // 0x414526..0x414528: test ebx, ebx; je 0x414575
     return 0;                                         // 0x414575..0x41457b: eax = ebx = 0 (last list call result)
   }
-  edi.vtable[0x70](edi, 0);                           // 0x41452a..0x414530: push 0; ecx = edi; call [[edi]+0x70]
+  edi.vt70(0);                           // 0x41452a..0x414530: push 0; ecx = edi; call [[edi]+0x70]
   // 0x414533..0x414545: ecx = this+0x8b8; call [[this+0x8b8]+0xc] (CObList vt+0xc)
-  var_8.field_0x8b8.vtable[0xc](var_8.field_0x8b8);
+  var_8.field_0x8b8.vtc();
   // 0x414548..0x414551: ecx = this+0x8bc (CList of +0x8b8); call sub_414d80
   const eax = sub_414d80(var_8.field_0x8b8.field_0x4);
   if (lo16s(eax) >= 1) {                              // 0x414556..0x41455a: cmp ax, 0x1; jge 0x414575 (signed 16-bit)
@@ -124,27 +124,27 @@ export function sub_414580(arg1) {
   ebx.field_0x8fc = 0;                                // 0x414589: mov dword [ebx+0x8fc], 0x0
   let eax = ebx.field_0x14;                           // 0x414593: mov eax, [ebx+0x14]
   if (eax !== 0) {                                    // 0x414596..0x414598: test eax, eax; je 0x4145a7
-    eax.vtable[0x8](eax);                             // 0x41459a..0x41459d: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x41459a..0x41459d: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x14 = 0;                               // 0x4145a0: mov dword [ebx+0x14], 0x0
   }
   eax = ebx.field_0x18;                               // 0x4145a7: mov eax, [ebx+0x18]
   if (eax !== 0) {                                    // 0x4145aa..0x4145ac: test eax, eax; je 0x4145bb
-    eax.vtable[0x8](eax);                             // 0x4145ae..0x4145b1: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x4145ae..0x4145b1: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x18 = 0;                               // 0x4145b4: mov dword [ebx+0x18], 0x0
   }
   eax = ebx.field_0x10;                               // 0x4145bb: mov eax, [ebx+0x10]
   if (eax !== 0) {                                    // 0x4145be..0x4145c0: test eax, eax; je 0x4145cf
-    eax.vtable[0x8](eax);                             // 0x4145c2..0x4145c5: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x4145c2..0x4145c5: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x10 = 0;                               // 0x4145c8: mov dword [ebx+0x10], 0x0
   }
   eax = ebx.field_0x0;                                // 0x4145cf: mov eax, [ebx]
   if (eax !== 0) {                                    // 0x4145d1..0x4145d3: test eax, eax; je 0x4145e1
-    eax.vtable[0x8](eax);                             // 0x4145d5..0x4145d8: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x4145d5..0x4145d8: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x4145db: mov dword [ebx], 0x0
   }
   eax = ebx.field_0x4;                                // 0x4145e1: mov eax, [ebx+0x4]
   if (eax !== 0) {                                    // 0x4145e4..0x4145e6: test eax, eax; je 0x4145f5
-    eax.vtable[0x8](eax);                             // 0x4145e8..0x4145eb: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x4145e8..0x4145eb: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x4145ee: mov dword [ebx+0x4], 0x0
   }
   // 0x4145f5..0x4145ff: eax = ebx+0x1c; ecx = [eax]; test ecx, ecx; [ebp-0x4] = eax; je 0x414620
@@ -208,22 +208,22 @@ export function sub_4146e0(arg1, arg2) {
   const edi = arg1;                                   // 0x4146e7: mov edi, ecx
   // 0x4146e9..0x4146f5: push 0; push 4; ecx = edi+0x8b8; [ebp-0x4] = ecx
   const var_4 = edi.field_0x8b8;
-  let eax = var_4.vtable[0x0](var_4, 4, 0);           // 0x4146f8: call [[ecx]] (CObList vt+0x0)
+  let eax = var_4.vt0(4, 0);           // 0x4146f8: call [[ecx]] (CObList vt+0x0)
   let esi = eax;                                      // 0x4146fa: mov esi, eax
   if (esi !== 0) {                                    // 0x4146fc..0x4146fe: test esi, esi; jne 0x414737
     const ebx = var_4;                                // 0x414737: mov ebx, [ebp-0x4]
     do {
-      esi.vtable[0x70](esi, 0);                       // 0x41473a..0x414740: push 0; ecx = esi; call [[esi]+0x70]
-      ebx.vtable[0xc](ebx);                           // 0x414743..0x414747: ecx = ebx; call [[ebx]+0xc] (CObList vt+0xc)
-      eax = ebx.vtable[0x0](ebx, 4, 0);               // 0x41474a..0x414752: push 0; push 4; ecx = ebx; call [[ebx]]
+      esi.vt70(0);                       // 0x41473a..0x414740: push 0; ecx = esi; call [[esi]+0x70]
+      ebx.vtc();                           // 0x414743..0x414747: ecx = ebx; call [[ebx]+0xc] (CObList vt+0xc)
+      eax = ebx.vt0(4, 0);               // 0x41474a..0x414752: push 0; push 4; ecx = ebx; call [[ebx]]
       esi = eax;                                      // 0x414754: mov esi, eax
     } while (esi !== 0);                              // 0x414756..0x414758: test esi, esi; jne 0x41473a
     // 0x41475a: jmp 0x414700
   }
   if (arg2 !== 0) {                                   // 0x414700..0x414704: cmp dword [ebp+0x8], 0x0; je 0x414724
-    arg2.vtable[0x70](arg2, 1);                       // 0x414706..0x41470d: push 1; ecx = [ebp+0x8]; call [[ecx]+0x70]
+    arg2.vt70(1);                       // 0x414706..0x41470d: push 1; ecx = [ebp+0x8]; call [[ecx]+0x70]
     // 0x414710..0x414721: push [ebp+0x8]; push 8; ecx = edi+0x8b8; call [[edi+0x8b8]+0x4] (CObList vt+0x4)
-    eax = edi.field_0x8b8.vtable[0x4](edi.field_0x8b8, 8, arg2);
+    eax = edi.field_0x8b8.vt4(8, arg2);
   }
   edi.field_0xa10 = -1;                               // 0x414724: mov dword [edi+0xa10], 0xffffffff
   return eax;                                         // 0x41472e..0x414734: ret 0x4 (eax = last call result; 0 if s0 == 0)
@@ -304,19 +304,19 @@ export function sub_414855(arg1) {
     return eax0;                                      // 0x41493d..0x414943: eax = this
   }
   // 0x414888..0x41489a: push 0; push 4; ecx = this+0x8b8; call [[this+0x8b8]] (CObList vt+0x0)
-  let var_c = eax0.field_0x8b8.vtable[0x0](eax0.field_0x8b8, 4, 0);
+  let var_c = eax0.field_0x8b8.vt0(4, 0);
   // 0x41489e: mov [ebp-0xc], eax
   if (var_c !== 0) {                                  // 0x41489c..0x4148a1: test eax, eax; je 0x4148eb
     let keep = false;
     // 0x4148a3..0x4148a7: ecx = eax; call [[eax]+0x94]
-    if (var_c.vtable[0x94](var_c) !== 0) {            // 0x4148ad..0x4148af: test eax, eax; je 0x4148db
-      const t = var_c.vtable[0x78](var_c);            // 0x4148b1..0x4148b6: ecx = [ebp-0xc]; call [[ecx]+0x78]
+    if (var_c.vt94() !== 0) {            // 0x4148ad..0x4148af: test eax, eax; je 0x4148db
+      const t = var_c.vt78();            // 0x4148b1..0x4148b6: ecx = [ebp-0xc]; call [[ecx]+0x78]
       // 0x4148b9: push eax (saved); 0x4148ba..0x4148c3: ecx = [this+0x8b4]; call sub_43c184
       const w = sub_43c184(var_10.field_0x8b4);
       // 0x4148c8..0x4148ca: mov ecx, eax; pop eax
       if (t === w) {                                  // 0x4148cb..0x4148cd: cmp eax, ecx; jne 0x4148db
         // 0x4148cf..0x4148d4: ecx = [ebp-0xc]; call [[ecx]+0x54]
-        if (var_c.vtable[0x54](var_c) !== 0) {        // 0x4148d7..0x4148d9: test eax, eax; jne 0x4148f2
+        if (var_c.vt54() !== 0) {        // 0x4148d7..0x4148d9: test eax, eax; jne 0x4148f2
           keep = true;
         }
       }
@@ -333,17 +333,17 @@ export function sub_414855(arg1) {
   const esi = sub_43aef0(var_10.field_0x8b4, 3);
   // 0x414906..0x41490c: mov esi, eax; ecx = esi; call [[esi]] — stack-sharing (§7a): its args 4 (push @0x4148f4)
   // and 0 (push @0x4148f2) are the slots left over from the sub_43aef0 call.
-  let ebx = esi.vtable[0x0](esi, 4, 0);
+  let ebx = esi.vt0(4, 0);
   // 0x41490e: mov ebx, eax
   if (ebx !== 0 && var_8 === 0) {                     // 0x414910..0x414918: test ebx, ebx; je 0x41491a; cmp [ebp-0x8], 0; je 0x414944
     for (;;) {
       if (var_c !== 0 && ebx === var_c) {             // 0x414944..0x41494d: cmp [ebp-0xc], 0; je 0x414956; cmp ebx, [ebp-0xc]; jne 0x414956
         var_8 = 1;                                    // 0x41494f: mov dword [ebp-0x8], 0x1
       }
-      ebx = esi.vtable[0x0](esi, 5, 0);               // 0x414956..0x414960: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+      ebx = esi.vt0(5, 0);               // 0x414956..0x414960: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
       if (ebx === 0 && edi === 0) {                   // 0x414962..0x414968: test ebx, ebx; jne 0x41497b; test edi, edi; jne 0x41497b
         edi = 1;                                      // 0x41496a: mov edi, 0x1
-        ebx = esi.vtable[0x0](esi, 4, 0);             // 0x41496f..0x414979: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
+        ebx = esi.vt0(4, 0);             // 0x41496f..0x414979: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
       }
       if (ebx === 0) break;                           // 0x41497b..0x41497d: test ebx, ebx; je 0x41491a
       if (var_8 !== 0) break;                         // 0x41497f..0x414985: cmp [ebp-0x8], 0; je 0x414944; jmp 0x41491a
@@ -353,26 +353,26 @@ export function sub_414855(arg1) {
   if (ebx !== 0) {                                    // 0x41491c..0x41491e: test ebx, ebx; jne 0x414987
     for (;;) {
       // 0x414987..0x41498b: ecx = ebx; call [[ebx]+0x18c]
-      if (ebx.vtable[0x18c](ebx) === 7) {             // 0x414991..0x414994: cmp eax, 0x7; jne 0x4149cf
-        ebx = esi.vtable[0x0](esi, 5, 0);             // 0x414996..0x4149a0: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+      if (ebx.vt18c() === 7) {             // 0x414991..0x414994: cmp eax, 0x7; jne 0x4149cf
+        ebx = esi.vt0(5, 0);             // 0x414996..0x4149a0: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
         if (ebx === 0 && edi === 0) {                 // 0x4149a2..0x4149a8: test ebx, ebx; jne 0x414a13; test edi, edi; jne 0x414a13
           // 0x4149aa..0x4149b4: push 0x13f3; push 0x477220 ("Next search Courier! Roll over", _globals.md); call sub_437280
           sub_437280(0x477220, 0x13f3);
           edi = 1;                                    // 0x4149b9: mov edi, 0x1
-          ebx = esi.vtable[0x0](esi, 4, 0);           // 0x4149be..0x4149c8: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
+          ebx = esi.vt0(4, 0);           // 0x4149be..0x4149c8: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
           // 0x4149ca: add esp, 0x8 (pops sub_437280's two slots); 0x4149cd: jmp 0x414a13
         }
       } else {
         // 0x4149cf..0x4149d8: ecx = ebx; call [[ebx]+0x54]; test eax, eax; je 0x4149ee
         // 0x4149da..0x4149e3: ecx = ebx; call [[ebx]+0x78]; test eax, eax; je 0x4149ee
-        if (ebx.vtable[0x54](ebx) !== 0 && ebx.vtable[0x78](ebx) !== 0) {
+        if (ebx.vt54() !== 0 && ebx.vt78() !== 0) {
           var_4 = 1;                                  // 0x4149e5: mov dword [ebp-0x4], 0x1
           // 0x4149ec: jmp 0x414a13
         } else {
-          ebx = esi.vtable[0x0](esi, 5, 0);           // 0x4149ee..0x4149f8: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+          ebx = esi.vt0(5, 0);           // 0x4149ee..0x4149f8: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
           if (ebx === 0 && edi === 0) {               // 0x4149fa..0x414a00: test ebx, ebx; jne 0x414a13; test edi, edi; jne 0x414a13
             edi = 1;                                  // 0x414a02: mov edi, 0x1
-            ebx = esi.vtable[0x0](esi, 4, 0);         // 0x414a07..0x414a11: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
+            ebx = esi.vt0(4, 0);         // 0x414a07..0x414a11: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
           }
         }
       }
@@ -384,7 +384,7 @@ export function sub_414855(arg1) {
     return 0;                                         // 0x41493d..0x414943: eax = ebx = 0 (every path here last did mov ebx, eax)
   }
   sub_4146e0(var_10, ebx);                            // 0x414924..0x414928: push ebx; ecx = [ebp-0x10]; call sub_4146e0
-  const r = ebx.vtable[0x60](ebx);                    // 0x41492d..0x414931: ecx = ebx; call [[ebx]+0x60]
+  const r = ebx.vt60();                    // 0x41492d..0x414931: ecx = ebx; call [[ebx]+0x60]
   return sub_409fe7(var_10, r);                       // 0x414934..0x414938: push eax; ecx = [ebp-0x10]; call sub_409fe7
 }
 

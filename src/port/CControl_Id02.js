@@ -16,7 +16,7 @@ import { sub_43b000, sub_43b1d8, sub_43b626 } from "./CWorld_part2.js";
 import { sub_43b955, sub_43bdb7, sub_43c184 } from "./CWorld_part3.js";
 import { sub_469210, sub_46a378 } from "./crt.js";
 import { sub_408ca0 } from "./free_407e51.js";
-import { VT_475ec4, VT_4760d0 } from "./registry.js";
+import { setClass, CControl, CControl_Id02 } from "./classes.ts";
 // </imports>
 
 // Port of sub_404091 — PseudoC-result/sub_404091.c; ghidra fcn.00404091.c (absent); disasm 0x404091
@@ -98,11 +98,11 @@ export function sub_404098(arg1, arg2) {
     sub_43b626(arg1.field_0x8, esi);      // 0x404128..0x40412c: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
   }
   if (arg1.field_0x12 === 0) {            // 0x404131..0x404135: cmp byte [ebx+0x12], 0; jne 0x404144
-    esi.vtable[0x78](esi, arg1.field_0x13);   // 0x404137..0x40413f: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
+    esi.vt78(arg1.field_0x13);   // 0x404137..0x40413f: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
     // 0x404142: jmp 0x404158
   } else {
     const eax_2 = sub_43b000(arg1.field_0x8, 6, 0);   // 0x404144..0x40414b: push 0; push 6; ecx = [ebx+8]; call sub_43b000 (ret 8)
-    esi.vtable[0x78](esi, eax_2);         // 0x404150..0x404155: push eax; ecx = esi; call [vt+0x78]
+    esi.vt78(eax_2);         // 0x404150..0x404155: push eax; ecx = esi; call [vt+0x78]
   }
   let edi = sub_46a378(0x50);             // 0x404158..0x404162: push 0x50; call operator new; add esp, 4
   if (edi) {                              // 0x404164..0x404166: test edi, edi; je 0x404178
@@ -142,12 +142,12 @@ export function sub_4042c6(arg1, arg2) {
   const ebx = arg2;                       // 0x4042cd: ebx = [ebp+8] (CGameOutput*)
   // 0x4042d0..0x4042d7: push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
   //                     @0x405457); ecx = ebx; call [vt+0xc]
-  ebx.vtable[0xc](ebx, arg1.field_0x10);
+  ebx.vtc(arg1.field_0x10);
   // 0x4042da..0x4042e1: push dword [esi+0x12] (int8 widened push; stream +0x08 reads `movsx byte [ebp+8]`
   //                     @0x405407); ecx = ebx; call [vt+8]
-  ebx.vtable[0x8](ebx, arg1.field_0x12);
+  ebx.vt8(arg1.field_0x12);
   // 0x4042e4..0x4042ec: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+4] (string)
-  return ebx.vtable[0x4](ebx, arg1.field_0x13);   // eax = its result at 0x4042f2
+  return ebx.vt4(arg1.field_0x13);   // eax = its result at 0x4042f2
 }
 
 // Port of sub_4042f5 — PseudoC-result/sub_4042f5.c; ghidra fcn.004042f5.c (absent); disasm 0x4042f5
@@ -155,19 +155,19 @@ export function sub_4042c6(arg1, arg2) {
 export function sub_4042f5(arg1, arg2) {
   const ebx = arg2;                       // 0x4042fc: ebx = [ebp+8] (CGameInput*)
   // 0x4042ff..0x404307: lea ecx,[esi+0x10]; push ecx; ecx = ebx; call [vt+0x10] (int16* out-param)
-  ebx.vtable[0x10](ebx, ref(arg1, 'field_0x10'));
+  ebx.vt10(ref(arg1, 'field_0x10'));
   // 0x40430a..0x404312: lea ecx,[esi+0x12]; push ecx; ecx = ebx; call [vt+0x18] (int8* out-param)
-  ebx.vtable[0x18](ebx, ref(arg1, 'field_0x12'));
+  ebx.vt18(ref(arg1, 'field_0x12'));
   // 0x404315..0x40431d: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+0xc] (string into char[0x65])
-  return ebx.vtable[0xc](ebx, arg1.field_0x13);   // eax = its result at 0x404323
+  return ebx.vtc(arg1.field_0x13);   // eax = its result at 0x404323
 }
 
 // Port of sub_404326 — PseudoC-result/sub_404326.c; ghidra fcn.00404326.c; disasm 0x404326
 // factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
 export function sub_404326(arg1) {
   sub_404ba0(arg1);                       // 0x40432c..0x40432e: ecx = ebx; CFactoryObject ctor
-  arg1.vtable = VT_475ec4;                // 0x404333: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  arg1.vtable = VT_4760d0;                // 0x404339: mov dword [ebx], 0x4760d0
+  setClass(arg1, CControl);                // 0x404333: mov dword [ebx], 0x475ec4 (CControl, inlined)
+  setClass(arg1, CControl_Id02);                // 0x404339: mov dword [ebx], 0x4760d0
   arg1.field_0x10 = 0;                    // 0x40433f: mov word [ebx+0x10], 0
   const al = 0;                           // 0x404345: xor eax, eax
   arg1.field_0x12 = al;                   // 0x404347: mov byte [ebx+0x12], al
@@ -179,8 +179,8 @@ export function sub_404326(arg1) {
 // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
 export function sub_404352(arg1, arg2, arg3, arg4) {
   sub_404ba0(arg1);                       // 0x404358..0x40435a: ecx = ebx; CFactoryObject ctor
-  arg1.vtable = VT_475ec4;                // 0x40435f: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  arg1.vtable = VT_4760d0;                // 0x404365: mov dword [ebx], 0x4760d0
+  setClass(arg1, CControl);                // 0x40435f: mov dword [ebx], 0x475ec4 (CControl, inlined)
+  setClass(arg1, CControl_Id02);                // 0x404365: mov dword [ebx], 0x4760d0
   arg1.field_0x10 = (arg2 << 16) >> 16;   // 0x40436b..0x40436f: ax = word [ebp+8]; mov word [ebx+0x10], ax
   arg1.field_0x12 = (arg3 << 24) >> 24;   // 0x404373..0x404376: al = byte [ebp+0xc]; mov byte [ebx+0x12], al
   // 0x404379..0x404385: push [ebp+0x10]; lea eax,[ebx+0x13]; push eax; call sub_469210 (strcpy, cdecl); add esp, 8

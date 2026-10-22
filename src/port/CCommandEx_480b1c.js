@@ -6,14 +6,14 @@ import { sub_426af5 } from "./CCommand.js";
 import { sub_4278e0, sub_4279e7 } from "./CCommandEx.js";
 import { sub_43ae61 } from "./CWorld_part2.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_480b1c, VT_480bac } from "./registry.js";
+import { setClass, CCommandEx, CCommandEx_480b1c } from "./classes.ts";
 // </imports>
 
 // Port of sub_423eb0 — PseudoC-result/sub_423eb0.c; ghidra fcn.00423eb0.c; disasm 0x423eb0
 // ctor: thiscall (this, world, dest, actor), ret 0xc (0x423ed6).
 export function sub_423eb0(arg1, arg2, arg3, arg4) {
   sub_4278e0(arg1, arg2);                 // 0x423eb6..0x423ebb: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
-  arg1.vtable = VT_480b1c;                // 0x423ec0: mov dword [ebx], 0x480b1c
+  setClass(arg1, CCommandEx_480b1c);                // 0x423ec0: mov dword [ebx], 0x480b1c
   arg1.field_0x28 = arg4;                 // 0x423ec6..0x423ec9: eax = [ebp+0x10]; mov [ebx+0x28], eax (actor)
   arg1.field_0x2c = arg3;                 // 0x423ecc..0x423ecf: eax = [ebp+0xc]; mov [ebx+0x2c], eax (dest)
   return arg1;                            // 0x423ed2: mov eax, ebx
@@ -24,22 +24,22 @@ export function sub_423eb0(arg1, arg2, arg3, arg4) {
 export function sub_423ee0(arg1, arg2) {
   if (((arg2 << 16) >> 16) === 1) {       // 0x423ee6..0x423eeb: cmp word [ebp+8], 1; jne 0x423f1a
     // 0x423eed..0x423ef2: ecx = [ebx+0x28] (actor); call [vt+0xa0] (get assigned command, no stack args)
-    if (arg1.field_0x28.vtable[0xa0](arg1.field_0x28)) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
+    if (arg1.field_0x28.vta0()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
       // 0x423efc..0x423f01: ecx = [ebx+0x28]; call [vt+0xa0] (called again)
-      const eax_1 = arg1.field_0x28.vtable[0xa0](arg1.field_0x28);
+      const eax_1 = arg1.field_0x28.vta0();
       // 0x423f07..0x423f0b: ecx = eax; call [vt+0x7c] — no argument pushed; the object is a command
       // (Mobiles.md +0xa8 / CCop +0x3c), whose slot +0x7c (sub_428470 / sub_426f24 / ...) is plain `ret`.
-      eax_1.vtable[0x7c](eax_1);
+      eax_1.vt7c();
     }
     // 0x423f0e..0x423f14: push ebx; ecx = [ebx+0x28]; call [vt+0x9c] (assign this command)
-    arg1.field_0x28.vtable[0x9c](arg1.field_0x28, arg1);
+    arg1.field_0x28.vt9c(arg1);
   }
   // 0x423f1a..0x423f1f: ecx = [ebx+0x2c] (dest); call [vt+0x54]
-  if (arg1.field_0x2c.vtable[0x54](arg1.field_0x2c)) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
+  if (arg1.field_0x2c.vt54()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
     // 0x423f26..0x423f2b: push dword [ebp+8]; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
     return sub_4279e7(arg1, arg2);
   }
-  arg1.vtable[0x88](arg1);                // 0x423f35..0x423f39: ecx = ebx; call [vt+0x88]
+  arg1.vt88();                // 0x423f35..0x423f39: ecx = ebx; call [vt+0x88]
   return 1;                               // 0x423f3f: mov eax, 1
 }
 
@@ -49,7 +49,7 @@ export function sub_423f50(arg1) {
   // 0x423f56..0x423f5c: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
   sub_43ae61(arg1.field_0x8, arg1, 0xf);
   // 0x423f61..0x423f68: push 0; ecx = [ebx+0x28] (actor); call [vt+0x9c]; eax = its result
-  return arg1.field_0x28.vtable[0x9c](arg1.field_0x28, 0);
+  return arg1.field_0x28.vt9c(0);
 }
 
 // Port of sub_424270 — PseudoC-result/sub_424270.c; ghidra fcn.00424270.c (absent); disasm 0x424270
@@ -63,8 +63,8 @@ export function sub_424270(arg1) {
 // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x4242c0).
 export function sub_424290(arg1, arg2) {
   if (arg1) {                             // 0x424296..0x424298: test ebx, ebx; je 0x4242bc
-    arg1.vtable = VT_480b1c;              // 0x42429a: mov dword [ebx], 0x480b1c
-    arg1.vtable = VT_480bac;              // 0x4242a0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
+    setClass(arg1, CCommandEx_480b1c);              // 0x42429a: mov dword [ebx], 0x480b1c
+    setClass(arg1, CCommandEx);              // 0x4242a0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
     sub_426af5(arg1);                     // 0x4242a6..0x4242a8: ecx = ebx; CCommand dtor
     if (arg2 & 0x1) {                     // 0x4242ad..0x4242b1: test byte [ebp+8], 1; je 0x4242bc
       sub_46af0c(arg1);                   // 0x4242b3..0x4242b9: push ebx; call sub_46af0c (operator delete); add esp, 4

@@ -53,7 +53,7 @@ export function sub_45f460(ecx, s0, s1) {
         return 0;                                       // 0x45f4a8: xor eax, eax
     }
     if (ebx !== 0) {                                    // 0x45f4b1..0x45f4b3: test ebx, ebx; je 0x45f4bd
-        ebx.vtable[0x0](ebx, 1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        ebx.vt0(1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
     }
     return 2;                                           // 0x45f4bd: mov eax, 0x2
 }
@@ -72,11 +72,11 @@ export function sub_45f4d0(ecx, s0) {
             eax = sub_45f315(ebx, esi);                 // 0x45f4fd..0x45f500: push esi; mov ecx, ebx; call 0x45f315
             if (eax !== 0) {                            // 0x45f505..0x45f507: test eax, eax; jne 0x45f51a
                 if (esi !== 0) {                        // 0x45f51a..0x45f51c: test esi, esi; je 0x45f526
-                    eax = esi.vtable[0x0](esi, 1);      // 0x45f51e..0x45f524: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+                    eax = esi.vt0(1);      // 0x45f51e..0x45f524: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                 }
                 eax = sub_41f670(edi);                  // 0x45f526..0x45f528: mov ecx, edi; call 0x41f670
                 if (ebx !== 0) {                        // 0x45f52d..0x45f52f: test ebx, ebx; je 0x45f539
-                    eax = ebx.vtable[0x0](ebx, 1);      // 0x45f531..0x45f537: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                    eax = ebx.vt0(1);      // 0x45f531..0x45f537: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
                 }
                 return eax;                             // 0x45f539..0x45f53d: ret 0x4 (eax = last call result)
             }
@@ -87,7 +87,7 @@ export function sub_45f4d0(ecx, s0) {
     }
     // 0x45f4ea: (eax == ebx == 0 here)
     if (esi !== 0) {                                    // 0x45f4ea..0x45f4ec: test esi, esi; je 0x45f4f6
-        eax = esi.vtable[0x0](esi, 1);                  // 0x45f4ee..0x45f4f4: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                  // 0x45f4ee..0x45f4f4: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
     return eax;                                         // 0x45f4f6..0x45f4fa: ret 0x4
 }
@@ -128,7 +128,7 @@ export function sub_45f746(ecx) {
         do {
             sub_41f670(esi);                            // 0x45f75c..0x45f75e: mov ecx, esi; call 0x41f670
             if (ebx !== 0) {                            // 0x45f763..0x45f765: test ebx, ebx; je 0x45f76f
-                ebx.vtable[0x0](ebx, 1);                // 0x45f767..0x45f76d: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                ebx.vt0(1);                // 0x45f767..0x45f76d: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
             ebx = sub_41f3c2(esi, 4);                   // 0x45f76f..0x45f778: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
         } while (ebx !== 0);                            // 0x45f77a..0x45f77c: test ebx, ebx; jne 0x45f75c
@@ -161,7 +161,7 @@ export function sub_45f790(ecx, s0, s1, s2) {
     const r = sub_41f3e0(ebx, 8, esi);                  // 0x45f7e1..0x45f7e6: push esi; push 0x8; mov ecx, ebx; call 0x41f3e0
     if ((r & 0xffff) !== 1) {                           // 0x45f7eb..0x45f7ef: cmp ax, 0x1; je 0x45f808
         if (esi !== 0) {                                // 0x45f7f1..0x45f7f3: test esi, esi; je 0x45f7fd
-            esi.vtable[0x0](esi, 1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+            esi.vt0(1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
         }
         return 2;                                       // 0x45f7fd: mov eax, 0x2
     }
@@ -172,7 +172,7 @@ export function sub_45f790(ecx, s0, s1, s2) {
             esi = sub_41f3c2(ebx, 4);                   // 0x45f828..0x45f831: push 0x4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
             sub_41f670(ebx);                            // 0x45f833..0x45f835: mov ecx, ebx; call 0x41f670
             if (esi !== 0) {                            // 0x45f83a..0x45f83c: test esi, esi; je 0x45f846
-                esi.vtable[0x0](esi, 1);                // 0x45f83e..0x45f844: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+                esi.vt0(1);                // 0x45f83e..0x45f844: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
             }
             // 0x45f846..0x45f852: push 0x0; mov ecx, ebx; call 0x45f860; cmp eax, 0xa; jg 0x45f816 (signed)
             if (!(sub_45f860(ebx, 0) > 0xa)) break;
@@ -213,7 +213,7 @@ export function sub_45f8b8(ecx) {
         do {
             sub_41f670(esi);                            // 0x45f8ce..0x45f8d0: mov ecx, esi; call 0x41f670
             if (ebx !== 0) {                            // 0x45f8d5..0x45f8d7: test ebx, ebx; je 0x45f8e1
-                ebx.vtable[0x0](ebx, 1);                // 0x45f8d9..0x45f8df: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                ebx.vt0(1);                // 0x45f8d9..0x45f8df: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
             eax = sub_41f3c2(esi, 4);                   // 0x45f8e1..0x45f8e5: push 0x4; mov ecx, esi; call 0x41f3c2
             ebx = eax;                                  // 0x45f8ea: mov ebx, eax
@@ -291,7 +291,7 @@ export function sub_45fa40(ecx, s0) {
     sub_469210(ebx.field_0x8, var_64);                  // 0x45fa78..0x45fa80: push &var_64; push &[ebx+0x8]; call 0x469210 (strcpy)
     sub_469210(ebx.field_0x59, var_14);                 // 0x45fa85..0x45fa8d: push &var_14; push &[ebx+0x59]; call 0x469210 (strcpy)
     if (esi !== 0) {                                    // 0x45fa92..0x45fa94: test esi, esi; je 0x45fa9e
-        esi.vtable[0x0](esi, 1);                        // 0x45fa96..0x45fa9c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        esi.vt0(1);                        // 0x45fa96..0x45fa9c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
     // 0x45fa9e: add esp, 0x10 (two strcpy calls)
     return 1;                                           // 0x45faa1: mov eax, 0x1
@@ -316,7 +316,7 @@ export function sub_45fad0(ecx) {
         do {
             sub_41f670(esi);                            // 0x45fae6..0x45fae8: mov ecx, esi; call 0x41f670
             if (ebx !== 0) {                            // 0x45faed..0x45faef: test ebx, ebx; je 0x45faf9
-                ebx.vtable[0x0](ebx, 1);                // 0x45faf1..0x45faf7: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                ebx.vt0(1);                // 0x45faf1..0x45faf7: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
             ebx = sub_41f3c2(esi, 4);                   // 0x45faf9..0x45fb02: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
         } while (ebx !== 0);                            // 0x45fb04..0x45fb06: test ebx, ebx; jne 0x45fae6
@@ -370,7 +370,7 @@ export function sub_45fb13(ecx, s0) {
     }
     // 0x45fba7:
     if (esi !== 0) {                                    // 0x45fba7..0x45fba9: test esi, esi; je 0x45fb45
-        eax = esi.vtable[0x0](esi, 1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
     return eax;                                         // 0x45fbb3 -> 0x45fb45..0x45fb4b: ret 0x4
 }
@@ -423,7 +423,7 @@ export function sub_45fbe2(ecx, s0) {
         return eax;                                     // 0x45fc55 -> 0x45fc2d: ret 0x4
     }
     if (esi !== 0) {                                    // 0x45fc21..0x45fc23: test esi, esi; je 0x45fc2d
-        eax = esi.vtable[0x0](esi, 1);                  // 0x45fc25..0x45fc2b: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.vt0(1);                  // 0x45fc25..0x45fc2b: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
     return eax;                                         // 0x45fc2d..0x45fc31: ret 0x4
 }
@@ -441,7 +441,7 @@ export function sub_45fc61(ecx) {
         if (eax === 0) {                                // 0x45fca7..0x45fca9: test eax, eax; jne 0x45fccb
             sub_41f670(esi);                            // 0x45fcab..0x45fcad: mov ecx, esi; call 0x41f670
             if (ebx !== 0) {                            // 0x45fcb2..0x45fcb4: test ebx, ebx; je 0x45fcbe
-                ebx.vtable[0x0](ebx, 1);                // 0x45fcb6..0x45fcbc: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                ebx.vt0(1);                // 0x45fcb6..0x45fcbc: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
             eax = sub_41f3c2(esi, 4);                   // 0x45fcbe..0x45fcc2: push 0x4; mov ecx, esi; call 0x41f3c2
             ebx = eax;                                  // 0x45fcc7: mov ebx, eax
@@ -516,7 +516,7 @@ export function sub_4610c8(ecx) {
     eax = sub_4420a5(edi, ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
     if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
         if (ebx !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
-            eax = ebx.vtable[0x0](ebx, 1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+            eax = ebx.vt0(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
         }
         return eax;                                     // 0x46116b -> 0x461178..0x46117e: ret
     }

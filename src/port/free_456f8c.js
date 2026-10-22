@@ -50,8 +50,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x456fd5..0x456fdd: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x456fe2: test eax, eax; je 0x457006
     eax = sub_43ab00(esi, var_34); // 0x456fe6..0x456feb: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x456ff0..0x456ff5: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x456ff8..0x456ffc: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x456ff0..0x456ff5: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x456ff8..0x456ffc: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457002..0x45700a: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457006: xor eax, eax
@@ -61,8 +61,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457025..0x45702d: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457032: test eax, eax; je 0x457056
     eax = sub_43ab00(esi, var_34); // 0x457036..0x45703b: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457040..0x457045: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457048..0x45704c: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457040..0x457045: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457048..0x45704c: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457052..0x45705a: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457056: xor eax, eax
@@ -72,8 +72,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457073..0x457078: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45707d: test eax, eax; je 0x4570a1
     eax = sub_43ab00(esi, var_34); // 0x457081..0x457086: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45708b..0x457090: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457093..0x457097: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45708b..0x457090: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457093..0x457097: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45709d..0x4570a5: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4570a1: xor eax, eax
@@ -83,8 +83,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4570c0..0x4570c8: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4570cd: test eax, eax; je 0x4570f1
     eax = sub_43ab00(esi, var_34); // 0x4570d1..0x4570d6: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4570db..0x4570e0: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4570e3..0x4570e7: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4570db..0x4570e0: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4570e3..0x4570e7: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4570ed..0x4570f5: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4570f1: xor eax, eax
@@ -94,8 +94,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457112..0x45711a: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45711f: test eax, eax; je 0x457143
     eax = sub_43ab00(esi, var_34); // 0x457123..0x457128: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45712d..0x457132: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457135..0x457139: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45712d..0x457132: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457135..0x457139: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45713f..0x457147: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457143: xor eax, eax
@@ -108,8 +108,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457175..0x457180: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457185: test eax, eax; je 0x4571a9
     eax = sub_43ab00(esi, var_34); // 0x457189..0x45718e: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457193..0x457198: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45719b..0x45719f: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457193..0x457198: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45719b..0x45719f: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4571a5..0x4571ad: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4571a9: xor eax, eax
@@ -119,8 +119,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4571c2..0x4571c7: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4571cc: test eax, eax; je 0x4571f0
     eax = sub_43ab00(esi, var_34); // 0x4571d0..0x4571d5: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4571da..0x4571df: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4571e2..0x4571e6: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4571da..0x4571df: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4571e2..0x4571e6: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4571ec..0x4571f4: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4571f0: xor eax, eax
@@ -130,8 +130,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x45720c..0x457211: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457216: test eax, eax; je 0x45723a
     eax = sub_43ab00(esi, var_34); // 0x45721a..0x45721f: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457224..0x457229: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45722c..0x457230: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457224..0x457229: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45722c..0x457230: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457236..0x45723e: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45723a: xor eax, eax
@@ -141,8 +141,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457257..0x45725c: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457261: test eax, eax; je 0x457285
     eax = sub_43ab00(esi, var_34); // 0x457265..0x45726a: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45726f..0x457274: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457277..0x45727b: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45726f..0x457274: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457277..0x45727b: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457281..0x457289: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457285: xor eax, eax
@@ -152,8 +152,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4572a1..0x4572a6: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4572ab: test eax, eax; je 0x4572cf
     eax = sub_43ab00(esi, var_34); // 0x4572af..0x4572b4: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4572b9..0x4572be: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4572c1..0x4572c5: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4572b9..0x4572be: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4572c1..0x4572c5: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4572cb..0x4572d3: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4572cf: xor eax, eax
@@ -163,8 +163,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4572eb..0x4572f0: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4572f5: test eax, eax; je 0x457319
     eax = sub_43ab00(esi, var_34); // 0x4572f9..0x4572fe: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457303..0x457308: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45730b..0x45730f: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457303..0x457308: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45730b..0x45730f: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457315..0x45731d: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457319: xor eax, eax
@@ -174,8 +174,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x45733a..0x457342: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457347: test eax, eax; je 0x45736b
     eax = sub_43ab00(esi, var_34); // 0x45734b..0x457350: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457355..0x45735a: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45735d..0x457361: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457355..0x45735a: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45735d..0x457361: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457367..0x45736f: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45736b: xor eax, eax
@@ -187,8 +187,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457392..0x45739a: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45739f: test eax, eax; je 0x4573c3
     eax = sub_43ab00(esi, var_34); // 0x4573a3..0x4573a8: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4573ad..0x4573b2: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4573b5..0x4573b9: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4573ad..0x4573b2: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4573b5..0x4573b9: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4573bf..0x4573c7: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4573c3: xor eax, eax
@@ -198,8 +198,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4573dc..0x4573e1: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4573e6: test eax, eax; je 0x45740a
     eax = sub_43ab00(esi, var_34); // 0x4573ea..0x4573ef: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4573f4..0x4573f9: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4573fc..0x457400: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4573f4..0x4573f9: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4573fc..0x457400: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457406..0x45740e: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45740a: xor eax, eax
@@ -209,8 +209,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457426..0x45742b: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457430: test eax, eax; je 0x457454
     eax = sub_43ab00(esi, var_34); // 0x457434..0x457439: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45743e..0x457443: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457446..0x45744a: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45743e..0x457443: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457446..0x45744a: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457450..0x457458: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457454: xor eax, eax
@@ -220,8 +220,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457471..0x457476: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45747b: test eax, eax; je 0x45749f
     eax = sub_43ab00(esi, var_34); // 0x45747f..0x457484: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457489..0x45748e: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457491..0x457495: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457489..0x45748e: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457491..0x457495: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45749b..0x4574a3: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45749f: xor eax, eax
@@ -231,8 +231,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4574bb..0x4574c0: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4574c5: test eax, eax; je 0x4574e9
     eax = sub_43ab00(esi, var_34); // 0x4574c9..0x4574ce: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4574d3..0x4574d8: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4574db..0x4574df: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4574d3..0x4574d8: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4574db..0x4574df: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4574e5..0x4574ed: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4574e9: xor eax, eax
@@ -242,8 +242,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457505..0x45750a: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45750f: test eax, eax; je 0x457533
     eax = sub_43ab00(esi, var_34); // 0x457513..0x457518: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45751d..0x457522: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457525..0x457529: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45751d..0x457522: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457525..0x457529: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45752f..0x457537: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457533: xor eax, eax
@@ -253,8 +253,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x45754f..0x457554: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457559: test eax, eax; je 0x45757d
     eax = sub_43ab00(esi, var_34); // 0x45755d..0x457562: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457567..0x45756c: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45756f..0x457573: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457567..0x45756c: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45756f..0x457573: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457579..0x457581: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45757d: xor eax, eax
@@ -266,8 +266,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4575a2..0x4575a7: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4575ac: test eax, eax; je 0x4575d0
     eax = sub_43ab00(esi, var_34); // 0x4575b0..0x4575b5: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4575ba..0x4575bf: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4575c2..0x4575c6: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4575ba..0x4575bf: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4575c2..0x4575c6: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4575cc..0x4575d4: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4575d0: xor eax, eax
@@ -277,8 +277,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4575ea..0x4575ef: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4575f4: test eax, eax; je 0x457618
     eax = sub_43ab00(esi, var_34); // 0x4575f8..0x4575fd: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457602..0x457607: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45760a..0x45760e: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457602..0x457607: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45760a..0x45760e: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457614..0x45761c: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457618: xor eax, eax
@@ -288,8 +288,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457635..0x45763a: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45763f: test eax, eax; je 0x457663
     eax = sub_43ab00(esi, var_34); // 0x457643..0x457648: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45764d..0x457652: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457655..0x457659: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45764d..0x457652: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457655..0x457659: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45765f..0x457667: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457663: xor eax, eax
@@ -299,8 +299,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457681..0x457686: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45768b: test eax, eax; je 0x4576af
     eax = sub_43ab00(esi, var_34); // 0x45768f..0x457694: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457699..0x45769e: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4576a1..0x4576a5: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457699..0x45769e: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4576a1..0x4576a5: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4576ab..0x4576b3: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4576af: xor eax, eax
@@ -310,8 +310,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4576cc..0x4576d1: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4576d6: test eax, eax; je 0x4576fa
     eax = sub_43ab00(esi, var_34); // 0x4576da..0x4576df: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4576e4..0x4576e9: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4576ec..0x4576f0: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4576e4..0x4576e9: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4576ec..0x4576f0: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4576f6..0x4576fe: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4576fa: xor eax, eax
@@ -321,8 +321,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457717..0x45771c: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457721: test eax, eax; je 0x457745
     eax = sub_43ab00(esi, var_34); // 0x457725..0x45772a: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45772f..0x457734: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457737..0x45773b: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45772f..0x457734: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457737..0x45773b: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457741..0x457749: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457745: xor eax, eax
@@ -332,8 +332,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457762..0x457767: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45776c: test eax, eax; je 0x457790
     eax = sub_43ab00(esi, var_34); // 0x457770..0x457775: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45777a..0x45777f: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457782..0x457786: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45777a..0x45777f: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457782..0x457786: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45778c..0x457794: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457790: xor eax, eax
@@ -345,8 +345,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4577b7..0x4577bf: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4577c4: test eax, eax; je 0x4577e8
     eax = sub_43ab00(esi, var_34); // 0x4577c8..0x4577cd: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4577d2..0x4577d7: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4577da..0x4577de: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4577d2..0x4577d7: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4577da..0x4577de: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4577e4..0x4577ec: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4577e8: xor eax, eax
@@ -356,8 +356,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457801..0x457806: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45780b: test eax, eax; je 0x45782f
     eax = sub_43ab00(esi, var_34); // 0x45780f..0x457814: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457819..0x45781e: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457821..0x457825: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457819..0x45781e: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457821..0x457825: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45782b..0x457833: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45782f: xor eax, eax
@@ -367,8 +367,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x45784b..0x457850: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457855: test eax, eax; je 0x457879
     eax = sub_43ab00(esi, var_34); // 0x457859..0x45785e: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457863..0x457868: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45786b..0x45786f: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457863..0x457868: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45786b..0x45786f: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457875..0x45787d: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457879: xor eax, eax
@@ -378,8 +378,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457896..0x45789b: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4578a0: test eax, eax; je 0x4578c4
     eax = sub_43ab00(esi, var_34); // 0x4578a4..0x4578a9: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4578ae..0x4578b3: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4578b6..0x4578ba: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4578ae..0x4578b3: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4578b6..0x4578ba: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4578c0..0x4578c8: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4578c4: xor eax, eax
@@ -389,8 +389,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4578e0..0x4578e5: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4578ea: test eax, eax; je 0x45790e
     eax = sub_43ab00(esi, var_34); // 0x4578ee..0x4578f3: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4578f8..0x4578fd: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457900..0x457904: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4578f8..0x4578fd: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457900..0x457904: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45790a..0x457912: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x45790e: xor eax, eax
@@ -400,8 +400,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x45792a..0x45792f: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457934: test eax, eax; je 0x457958
     eax = sub_43ab00(esi, var_34); // 0x457938..0x45793d: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457942..0x457947: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x45794a..0x45794e: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457942..0x457947: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x45794a..0x45794e: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457954..0x45795c: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457958: xor eax, eax
@@ -411,8 +411,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457974..0x457979: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x45797e: test eax, eax; je 0x4579a2
     eax = sub_43ab00(esi, var_34); // 0x457982..0x457987: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x45798c..0x457991: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457994..0x457998: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x45798c..0x457991: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457994..0x457998: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x45799e..0x4579a6: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4579a2: xor eax, eax
@@ -424,8 +424,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x4579cb..0x4579d3: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x4579d8: test eax, eax; je 0x4579fc
     eax = sub_43ab00(esi, var_34); // 0x4579dc..0x4579e1: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x4579e6..0x4579eb: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x4579ee..0x4579f2: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x4579e6..0x4579eb: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x4579ee..0x4579f2: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x4579f8..0x457a00: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x4579fc: xor eax, eax
@@ -435,8 +435,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457a15..0x457a1a: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457a1f: test eax, eax; je 0x457a43
     eax = sub_43ab00(esi, var_34); // 0x457a23..0x457a28: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457a2d..0x457a32: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457a35..0x457a39: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457a2d..0x457a32: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457a35..0x457a39: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457a3f..0x457a47: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457a43: xor eax, eax
@@ -446,8 +446,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457a5f..0x457a64: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457a69: test eax, eax; je 0x457a8d
     eax = sub_43ab00(esi, var_34); // 0x457a6d..0x457a72: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457a77..0x457a7c: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457a7f..0x457a83: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457a77..0x457a7c: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457a7f..0x457a83: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457a89..0x457a91: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457a8d: xor eax, eax
@@ -457,8 +457,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457aaa..0x457aaf: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457ab4: test eax, eax; je 0x457ad8
     eax = sub_43ab00(esi, var_34); // 0x457ab8..0x457abd: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457ac2..0x457ac7: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457aca..0x457ace: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457ac2..0x457ac7: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457aca..0x457ace: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457ad4..0x457adc: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457ad8: xor eax, eax
@@ -468,8 +468,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457af4..0x457af9: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457afe: test eax, eax; je 0x457b22
     eax = sub_43ab00(esi, var_34); // 0x457b02..0x457b07: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457b0c..0x457b11: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457b14..0x457b18: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457b0c..0x457b11: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457b14..0x457b18: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457b1e..0x457b26: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457b22: xor eax, eax
@@ -479,8 +479,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457b3e..0x457b43: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457b48: test eax, eax; je 0x457b6c
     eax = sub_43ab00(esi, var_34); // 0x457b4c..0x457b51: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457b56..0x457b5b: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457b5e..0x457b62: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457b56..0x457b5b: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457b5e..0x457b62: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457b68..0x457b70: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457b6c: xor eax, eax
@@ -490,8 +490,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457b88..0x457b8d: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457b92: test eax, eax; je 0x457bb6
     eax = sub_43ab00(esi, var_34); // 0x457b96..0x457b9b: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457ba0..0x457ba5: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457ba8..0x457bac: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457ba0..0x457ba5: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457ba8..0x457bac: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457bb2..0x457bba: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457bb6: xor eax, eax
@@ -504,8 +504,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457be0..0x457be8: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457bed: test eax, eax; je 0x457c11
     eax = sub_43ab00(esi, var_34); // 0x457bf1..0x457bf6: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457bfb..0x457c00: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457c03..0x457c07: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457bfb..0x457c00: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457c03..0x457c07: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457c0d..0x457c15: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457c11: xor eax, eax
@@ -515,8 +515,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457c2d..0x457c32: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457c37: test eax, eax; je 0x457c5b
     eax = sub_43ab00(esi, var_34); // 0x457c3b..0x457c40: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457c45..0x457c4a: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457c4d..0x457c51: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457c45..0x457c4a: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457c4d..0x457c51: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457c57..0x457c5f: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457c5b: xor eax, eax
@@ -526,8 +526,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457c78..0x457c7d: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457c82: test eax, eax; je 0x457ca6
     eax = sub_43ab00(esi, var_34); // 0x457c86..0x457c8b: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457c90..0x457c95: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457c98..0x457c9c: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457c90..0x457c95: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457c98..0x457c9c: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457ca2..0x457caa: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457ca6: xor eax, eax
@@ -537,8 +537,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457cc2..0x457cc7: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457ccc: test eax, eax; je 0x457cf0
     eax = sub_43ab00(esi, var_34); // 0x457cd0..0x457cd5: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457cda..0x457cdf: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457ce2..0x457ce6: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457cda..0x457cdf: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457ce2..0x457ce6: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457cec..0x457cf4: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457cf0: xor eax, eax
@@ -548,8 +548,8 @@ export function sub_456f8c(s0, s1, s2) {
   eax = sub_43bfb0(esi, var_34); // 0x457d0c..0x457d11: push dword [ebp-0x34]; ecx = esi; call 0x43bfb0 (ret 4)
   if (eax !== 0) { // 0x457d16: test eax, eax; je 0x457d3a
     eax = sub_43ab00(esi, var_34); // 0x457d1a..0x457d1f: push dword [ebp-0x34]; ecx = esi; call 0x43ab00 (ret 4)
-    obj = esi.vtable[0x4](esi, eax); // 0x457d24..0x457d29: push eax; ecx = esi; call [vtable + 0x4]
-    eax = obj.vtable[0x168](obj); // 0x457d2c..0x457d30: ecx = eax; call [vtable + 0x168]
+    obj = esi.vt4(eax); // 0x457d24..0x457d29: push eax; ecx = esi; call [vtable + 0x4]
+    eax = obj.vt168(); // 0x457d2c..0x457d30: ecx = eax; call [vtable + 0x168]
     eax = eax !== 0 ? 1 : 0; // 0x457d36..0x457d3e: test eax, eax; jne -> mov eax, 0x1; else xor eax, eax
   } else {
     eax = 0; // 0x457d3a: xor eax, eax

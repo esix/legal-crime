@@ -7,7 +7,7 @@ import { lo16u } from "../runtime/mem.js";
 import { sub_426af5 } from "./CCommand.js";
 import { sub_4284b0, sub_4286f0, sub_429ae0 } from "./CCommand_Id23.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_480bac, VT_483a60, VT_485514 } from "./registry.js";
+import { setClass, CCommandEx, CCommand_Id23, CCommand_Id38 } from "./classes.ts";
 // </imports>
 
 // Port of sub_42ed10 — PseudoC-result/sub_42ed10.c; ghidra fcn.0042ed10.c (absent); disasm 0x42ed10
@@ -20,24 +20,24 @@ export function sub_42ed10(arg1) {
   // 0x42ed1c..0x42ed26: eax = [ebp-8] + 0x28; ecx = [eax]; test ecx, ecx; [ebp-4] = eax
   const ecx = var_8.field_0x28;
   if (ecx) {                              // 0x42ed29: je 0x42edda
-    if (ecx.vtable[0x54](ecx)) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
+    if (ecx.vt54()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
       // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-      let ebx = var_8.field_0x28.vtable[0x12c](var_8.field_0x28);
+      let ebx = var_8.field_0x28.vt12c();
       // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda
-      if (ebx.vtable[0x0](ebx) !== 5) {
+      if (ebx.vt0() !== 5) {
         // 0x42ed5a..0x42ed67: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-        ebx = var_8.field_0x28.vtable[0x12c](var_8.field_0x28);
-        const esi = ebx.vtable[0x88](ebx);   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
+        ebx = var_8.field_0x28.vt12c();
+        const esi = ebx.vt88();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
         if (esi) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
           let edi = 0;                    // 0x42ed79: xor edi, edi
           // 0x42ed7b..0x42ed84: push edi (0); push 4; ecx = esi; call [vt+0]; ebx = eax
-          ebx = esi.vtable[0x0](esi, 4, edi);
+          ebx = esi.vt0(4, edi);
           if (ebx) {                      // 0x42ed86..0x42ed88: test ebx, ebx; je 0x42edda
             do {
               // 0x42ed8a..0x42ed97: ecx = ebx; call [vt+0]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-              if (ebx.vtable[0x0](ebx) === 5) {
+              if (ebx.vt0() === 5) {
                 // 0x42ed99..0x42edaa: ecx = ebx; call [vt+0x18c]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-                if (ebx.vtable[0x18c](ebx) === 5) {
+                if (ebx.vt18c() === 5) {
                   // 0x42edac..0x42edb6: ecx = [ebp-8]; push dword [ecx+0x28]; ecx = ebx; call [vt+0x1fc]
                   // Slot +0x1fc exists only in the CCadillac vtable 0x48563c (sub_42ee90, ret 4); +0x18c is
                   // sub_42fac0 = unit type (+0xb0). Only CCadillac reaches here: of the vtables with a slot +0x18c
@@ -48,13 +48,13 @@ export function sub_42ed10(arg1) {
                   // which is never 5 at the nine non-CCadillac call sites (0x4041b1 / 0x4044ec: 0;
                   // 0x4041f1 / 0x40452c: 1; 0x41fcc7 / 0x420097: 7; 0x467fb6: 2; 0x427609 only when the type != 5 by
                   // 0x4275c8; 0x4675da only when the word != 5 by 0x46758a); CCadillac's ctor passes 5 (0x42edfa).
-                  if (ebx.vtable[0x1fc](ebx, var_8.field_0x28)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
+                  if (ebx.vt1fc(var_8.field_0x28)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
                     edi = 1;              // 0x42edc0: mov edi, 1
                   }
                 }
               }
               // 0x42edc5..0x42edcf: push 0; push 5; ecx = esi; call [vt+0]; ebx = eax
-              ebx = esi.vtable[0x0](esi, 5, 0);
+              ebx = esi.vt0(5, 0);
               if (!ebx) {                 // 0x42edd1..0x42edd3: test ebx, ebx; je 0x42edda
                 break;
               }
@@ -74,7 +74,7 @@ export function sub_42fc30(arg1, arg2, arg3, arg4, arg5) {
   // 0x42fc36..0x42fc44: push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx;
   // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10)
   sub_4284b0(ebx, arg2, arg3, arg4, arg5);
-  ebx.vtable = VT_485514;                 // 0x42fc49: mov dword [ebx], 0x485514
+  setClass(ebx, CCommand_Id38);                 // 0x42fc49: mov dword [ebx], 0x485514
   return ebx;                             // 0x42fc4f: mov eax, ebx
 }
 
@@ -90,9 +90,9 @@ export function sub_42fc90(arg1) {
 export function sub_42fca0(arg1, arg2) {
   const ebx = arg1;                       // 0x42fca4: ebx = ecx
   if (ebx) {                              // 0x42fca6..0x42fca8: test ebx, ebx; je 0x42fcd2
-    ebx.vtable = VT_485514;               // 0x42fcaa: mov dword [ebx], 0x485514
-    ebx.vtable = VT_483a60;               // 0x42fcb0: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
-    ebx.vtable = VT_480bac;               // 0x42fcb6: mov dword [ebx], 0x480bac (CCommandEx, inlined)
+    setClass(ebx, CCommand_Id38);               // 0x42fcaa: mov dword [ebx], 0x485514
+    setClass(ebx, CCommand_Id23);               // 0x42fcb0: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
+    setClass(ebx, CCommandEx);               // 0x42fcb6: mov dword [ebx], 0x480bac (CCommandEx, inlined)
     sub_426af5(ebx);                      // 0x42fcbc..0x42fcbe: ecx = ebx; CCommand dtor
     if (arg2 & 0x1) {                     // 0x42fcc3..0x42fcc7: test byte [ebp+8], 1; je 0x42fcd2
       sub_46af0c(ebx);                    // 0x42fcc9..0x42fccf: push ebx; call sub_46af0c (operator delete); add esp, 4
@@ -106,6 +106,6 @@ export function sub_42fca0(arg1, arg2) {
 export function sub_430430(arg1) {
   const ebx = arg1;                       // 0x430434: ebx = ecx
   sub_429ae0(ebx);                        // 0x430436..0x430438: ecx = ebx; CCommand_Id23 default ctor
-  ebx.vtable = VT_485514;                 // 0x43043d: mov dword [ebx], 0x485514
+  setClass(ebx, CCommand_Id38);                 // 0x43043d: mov dword [ebx], 0x485514
   return ebx;                             // 0x430443: mov eax, ebx
 }

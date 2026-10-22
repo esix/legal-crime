@@ -7,7 +7,7 @@ import { ro_f32 } from "../runtime/image.js";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { sub_426a90, sub_426af5, sub_426ea0 } from "./CCommand.js";
 import { sub_469efb, sub_46af0c } from "./crt.js";
-import { VT_483b80 } from "./registry.js";
+import { setClass, CCommand_Id26 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4287f0 — PseudoC-result/sub_4287f0.c; ghidra fcn.004287f0.c; disasm 0x4287f0
@@ -16,7 +16,7 @@ import { VT_483b80 } from "./registry.js";
 export function sub_4287f0(arg1, arg2, arg3) {
   const edi = arg3;                       // 0x4287fa: edi = [ebp+0xc]
   sub_426a90(arg1, arg2);                 // 0x4287fd..0x428803: push [ebp+8]; ecx = [ebp-4]; CCommand ctor(world)
-  arg1.vtable = VT_483b80;                // 0x428808..0x42880b: ecx = [ebp-4]; mov dword [ecx], 0x483b80
+  setClass(arg1, CCommand_Id26);                // 0x428808..0x42880b: ecx = [ebp-4]; mov dword [ecx], 0x483b80
   sub_426ea0(arg1, 0, 0, 5);              // 0x428811..0x428817: push 5; push 0; push 0; ecx = this (AllocBuffers n14=0, n18=0, n1c=5)
   let ebx = 0;                            // 0x42881c: xor ebx, ebx (bx = loop index)
   // 0x42881e..0x428821: esi = &this->field_0x1c (re-read through [esi] each iteration)
@@ -35,7 +35,7 @@ export function sub_4287f0(arg1, arg2, arg3) {
 // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428874 / 0x4288bd). s0 is never read.
 // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
 export function sub_428851(arg1, arg2) {
-  const esi = arg1.vtable[0x78](arg1);    // 0x42885b..0x428863: ecx = [ebp-4]; call [vt+0x78] (GetPlayer); esi = eax
+  const esi = arg1.vt78();    // 0x42885b..0x428863: ecx = [ebp-4]; call [vt+0x78] (GetPlayer); esi = eax
   if (!esi) {                             // 0x428865..0x428867: test esi, esi; jne 0x428877
     return 1;                             // 0x428869: mov eax, 1
   }
@@ -48,10 +48,10 @@ export function sub_428851(arg1, arg2) {
     const st0 = div(fromInt32(arg1.field_0x1c[ecx]), fromDouble(ro_f32(0x48381c)));
     const s1 = toFloat32(st0);            // 0x42888d..0x428890: sub esp, 4; fstp dword [esp] (float32 stack slot)
     // 0x428894..0x428899: push ebx (dword, = bx zero-extended); ecx = esi; call [vt+0xb4] (player, index, value)
-    esi.vtable[0xb4](esi, ebx, s1);
+    esi.vtb4(ebx, s1);
     ebx = (ebx + 1) & 0xffff;             // 0x42889f: inc bx
   } while (ebx < 5);                      // 0x4288a1..0x4288a5: cmp bx, 5; jb 0x42887f (unsigned)
-  arg1.vtable[0x88](arg1);                // 0x4288a7..0x4288ac: ecx = [ebp-4]; call [vt+0x88]
+  arg1.vt88();                // 0x4288a7..0x4288ac: ecx = [ebp-4]; call [vt+0x88]
   return 1;                               // 0x4288b2: mov eax, 1
 }
 
@@ -66,7 +66,7 @@ export function sub_429990(arg1) {
 // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x4299ca).
 export function sub_4299a0(arg1, arg2) {
   if (arg1) {                             // 0x4299a6..0x4299a8: test ebx, ebx; je 0x4299c6
-    arg1.vtable = VT_483b80;              // 0x4299aa: mov dword [ebx], 0x483b80
+    setClass(arg1, CCommand_Id26);              // 0x4299aa: mov dword [ebx], 0x483b80
     sub_426af5(arg1);                     // 0x4299b0..0x4299b2: ecx = ebx; CCommand dtor
     if (arg2 & 0x1) {                     // 0x4299b7..0x4299bb: test byte [ebp+8], 1; je 0x4299c6
       sub_46af0c(arg1);                   // 0x4299bd..0x4299c3: push ebx; call sub_46af0c (operator delete); add esp, 4
@@ -79,6 +79,6 @@ export function sub_4299a0(arg1, arg2) {
 // factory default ctor (fastcall, ecx = this), plain `ret` (0x430379).
 export function sub_430360(arg1) {
   sub_426a90(arg1, 0);                    // 0x430366..0x43036a: push 0; ecx = ebx; CCommand ctor(world = 0)
-  arg1.vtable = VT_483b80;                // 0x43036f: mov dword [ebx], 0x483b80
+  setClass(arg1, CCommand_Id26);                // 0x43036f: mov dword [ebx], 0x483b80
   return arg1;                            // 0x430375: mov eax, ebx
 }

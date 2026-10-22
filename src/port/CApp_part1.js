@@ -246,7 +246,7 @@ export function sub_4194f5(arg1) {
     if (ebx.field_0xe0) {                               // 0x419579..0x419581: test eax, eax; je 0x419599
         if (ebx.field_0xe0) {                           // 0x419583..0x419585: test eax, eax; je 0x41958f
             const eax = ebx.field_0xe0;
-            eax.vtable[0x0](eax, 1);                    // 0x419587..0x41958d: push 1; mov ecx, eax; call [vt+0] (deleting dtor)
+            eax.vt0(1);                    // 0x419587..0x41958d: push 1; mov ecx, eax; call [vt+0] (deleting dtor)
         }
         ebx.field_0xe0 = 0;                             // 0x41958f
     }
@@ -282,7 +282,7 @@ export function sub_4194f5(arg1) {
     // +0xe4 IDirectSound: Release (vt+8)
     if (ebx.field_0xe4) {                               // 0x419630..0x419638
         const eax = ebx.field_0xe4;
-        eax.vtable[0x8](eax);                           // 0x41963a..0x41963d: push eax; mov eax, [eax]; call [eax+0x8]
+        eax.vt8();                           // 0x41963a..0x41963d: push eax; mov eax, [eax]; call [eax+0x8]
         ebx.field_0xe4 = 0;                             // 0x419640
     }
     if (ebx.field_0x0 !== 0) {                          // 0x41964a: cmp dword [ebx], 0; je 0x419851
@@ -377,12 +377,12 @@ export function sub_4194f5(arg1) {
         // +0x4 primary surface: Release (vt+8)
         if (ebx.field_0x4) {                            // 0x41982f..0x419834
             const eax = ebx.field_0x4;
-            eax.vtable[0x8](eax);                       // 0x419836..0x419839: push eax; mov eax, [eax]; call [eax+0x8]
+            eax.vt8();                       // 0x419836..0x419839: push eax; mov eax, [eax]; call [eax+0x8]
             ebx.field_0x4 = 0;                          // 0x41983c
         }
         // +0x0 IDirectDraw: Release (vt+8), no NULL test (guarded by 0x41964a)
         const eax = ebx.field_0x0;                      // 0x419843: mov eax, [ebx]
-        eax.vtable[0x8](eax);                           // 0x419845..0x419848: push eax; mov eax, [eax]; call [eax+0x8]
+        eax.vt8();                           // 0x419845..0x419848: push eax; mov eax, [eax]; call [eax+0x8]
         ebx.field_0x0 = 0;                              // 0x41984b: mov dword [ebx], 0
     }
     // Embedded member dtors, reverse construction order: 0x419851..0x419896
@@ -581,13 +581,13 @@ export function sub_419c00(arg1, arg2, arg3, arg4) {
     // 0x419c1c..0x419c31: push &fx; push 0x1000400 (DDBLT_COLORFILL|DDBLT_WAIT); push 0; push 0; push 0;
     // mov ecx, [ebx+0x8]; push ecx; call [vt+0x14] (IDirectDrawSurface::Blt)
     let ecx = ebx.field_0x8;
-    let eax = ecx.vtable[0x14](ecx, 0, 0, 0, 0x1000400, var_70);
+    let eax = ecx.vt14(0, 0, 0, 0x1000400, var_70);
     if (arg2 === 0) {                                   // 0x419c34..0x419c38: cmp dword [ebp+8], 0; je 0x419cf5
         return eax;
     }
     const var_c = localRef(0);                          // [ebp-0xc] HDC out-param
     ecx = ebx.field_0x8;                                // 0x419c3e..0x419c45: lea ecx, [ebp-0xc]; push ecx; mov ecx, [ebx+0x8]; push ecx
-    eax = ecx.vtable[0x44](ecx, var_c);                 // 0x419c46..0x419c48: call [vt+0x44] (GetDC)
+    eax = ecx.vt44(var_c);                 // 0x419c46..0x419c48: call [vt+0x44] (GetDC)
     if (eax === 0) {                                    // 0x419c4b..0x419c4d: test eax, eax; jne 0x419cc5
         if (esi) {                                      // 0x419c4f..0x419c51: test esi, esi; je 0x419cb9
             // 0x419c53..0x419c5b: push 2; mov ecx, [0x477994]; call 0x41ab73 (ret 4)
@@ -612,12 +612,12 @@ export function sub_419c00(arg1, arg2, arg3, arg4) {
         }
         // 0x419cb9..0x419cc2: push [ebp-0xc]; mov eax, [ebx+0x8]; push eax; call [vt+0x68] (ReleaseDC)
         const eax_r = ebx.field_0x8;
-        eax_r.vtable[0x68](eax_r, var_c.get());
+        eax_r.vt68(var_c.get());
     }
     sub_41ea50(ebx);                                    // 0x419cc5..0x419cc7: mov ecx, ebx; call 0x41ea50
     // 0x419ccc..0x419ce1: push &fx; push 0x1000400; push 0; push 0; push 0; push [ebx+0x8]; call [vt+0x14] (Blt)
     const eax_b = ebx.field_0x8;
-    eax = eax_b.vtable[0x14](eax_b, 0, 0, 0, 0x1000400, var_70);
+    eax = eax_b.vt14(0, 0, 0, 0x1000400, var_70);
     if (arg4 === 0) {                                   // 0x419ce4..0x419ce8: cmp dword [ebp+0x10], 0; je 0x419cf5
         return eax;
     }

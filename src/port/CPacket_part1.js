@@ -9,7 +9,7 @@ import { lo16s } from "../runtime/mem.js";
 import { sub_443fd0 } from "./CPacket_part2.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469274, sub_469380, sub_46956c, sub_46b37c } from "./crt.js";
-import { VT_48d81c } from "./registry.js";
+import { setClass, CPacket } from "./classes.ts";
 // </imports>
 
 // Port of sub_405230 — PseudoC-result/sub_405230.c; ghidra fcn.00405230.c; disasm 0x405230
@@ -29,7 +29,7 @@ export function sub_405250(arg1) {
 export function sub_442b70(arg1) {
     const ebx = arg1;                                   // 0x442b74: mov ebx, ecx
     sub_4176c0(ebx, 0);                                 // 0x442b76..0x442b7a: push 0; mov ecx,ebx; call sub_4176c0 (CRefItem ctor, tag 0)
-    ebx.vtable = VT_48d81c;                             // 0x442b7f: mov dword [ebx], 0x48d81c
+    setClass(ebx, CPacket);                             // 0x442b7f: mov dword [ebx], 0x48d81c
     ebx.field_0x108 = 0;                                // 0x442b85..0x442b87: xor eax,eax; mov [ebx+0x108], eax
     sub_46b37c(ebx.field_0x8, 0, 0x100);                // 0x442b8d..0x442b97: push 0x100; push eax(0); lea eax,[ebx+8]; push eax; call memset
     // 0x442b9c: add esp, 0xc
@@ -40,7 +40,7 @@ export function sub_442b70(arg1) {
 // CPacket dtor (non-deleting). __thiscall (ecx = this), plain ret; eax = sub_417710's result.
 export function sub_442ba4(arg1) {
     const eax = arg1;                                   // 0x442ba8..0x442bab: mov [ebp-4],ecx; mov eax,[ebp-4]
-    eax.vtable = VT_48d81c;                             // 0x442bae: mov dword [eax], 0x48d81c
+    setClass(eax, CPacket);                             // 0x442bae: mov dword [eax], 0x48d81c
     return sub_417710(eax);                             // 0x442bb4..0x442bb6: mov ecx,eax; call sub_417710 (CRefItem dtor)
 }
 

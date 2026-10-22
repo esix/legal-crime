@@ -9,7 +9,7 @@ import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { sub_4635b0 } from "./CNetMsgBase.js";
 import { sub_43ab00 } from "./CWorld_part1.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
-import { VT_4913dc } from "./registry.js";
+import { setClass, CNetMsg_4913dc } from "./classes.ts";
 // </imports>
 
 // Port of sub_463b93 — PseudoC-result/sub_463b93.c; ghidra fcn.00463b93.c; disasm 0x463b93
@@ -19,7 +19,7 @@ import { VT_4913dc } from "./registry.js";
 export function sub_463b93(arg1, s0, s1, s2, s3) {
   const edx = arg1;                                   // 0x463b96: mov edx, ecx
   sub_4635b0(edx);                                    // 0x463b98..0x463b9a: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-  edx.vtable = VT_4913dc;                             // 0x463b9f: mov dword [edx], 0x4913dc
+  setClass(edx, CNetMsg_4913dc);                             // 0x463b9f: mov dword [edx], 0x4913dc
   edx.field_0x4 = s0;                                 // 0x463ba5..0x463ba8: mov eax, [ebp+0x8]; mov [edx+0x4], eax
   edx.field_0x8 = s1 | 0;                             // 0x463bab..0x463bae: mov eax, [ebp+0xc]; mov [edx+0x8], eax
   // 0x463bb1..0x463bb4: fld dword [ebp+0x10]; fstp dword [edx+0xc] (s2 is the float32 value of the slot)
@@ -39,31 +39,31 @@ export function sub_463bc3(arg1, s0) {
   // 0x463bce..0x463bd7: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
   // The dwords 4 and 0 (pushed at 0x463bd0/0x463bce) stay on the stack as the args of [edx] (§7a stack-sharing).
   const edi = sub_43aef0(s0, 1);                      // 0x463bdc: mov edi, eax
-  let ebx = edi.vtable[0x0](edi, 4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
+  let ebx = edi.vt0(4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
   // 0x463be6..0x463bec: push [esi+0x8]; ecx = [ebp+0x8]; call sub_43ab00 (ret 4; packed x|y<<16 slot passed
   // whole; returns eax per _abi.json)
   const eax_1 = sub_43ab00(s0, esi.field_0x8);
   // 0x463bf1..0x463bfa: push eax; ecx = [ebp+0x8]; mov edx, [ecx]; call [edx+0x4]; mov [ebp-0xc], eax
-  const var_c = s0.vtable[0x4](s0, eax_1);
+  const var_c = s0.vt4(eax_1);
   if (ebx === 0) {                                    // 0x463bfd..0x463bff: test ebx, ebx; jne 0x463c0c
     return 0;                                         // 0x463c01: xor eax, eax; ret 0x4
   }
   // 0x463c0c..0x463c0f: lea ecx, [esi+0x4]; mov [ebp-0x4], ecx (var_4 = &this->+0x4)
   do {
     // 0x463c12..0x463c1e: ecx = ebx; call [[ebx]+0x78]; ecx = [ebp-0x4]; cmp eax, [ecx]; jne 0x463c6c
-    if (ebx.vtable[0x78](ebx) === esi.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+    if (ebx.vt78() === esi.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
       // 0x463c20..0x463c29: call [[ebx]+0x54]; test eax, eax; je 0x463c6c
-      if (ebx.vtable[0x54](ebx) !== 0) {
+      if (ebx.vt54() !== 0) {
         // [ebp-0x8]: float local written by the callee (slot +0x100 stores through s0 and returns s0)
         const var_8 = localRef(0);
         // 0x463c2b..0x463c36: push [ebp-0xc]; lea ecx, [ebp-0x8]; push ecx; ecx = ebx; call [[ebx]+0x100]
-        const eax_p = ebx.vtable[0x100](ebx, var_8, var_c);
+        const eax_p = ebx.vt100(var_8, var_c);
         const st1 = fromDouble(eax_p.get());          // 0x463c3c: fld dword [eax] (float32, exact)
         const st0 = fromDouble(esi.field_0xc);        // 0x463c3e: fld dword [esi+0xc]
         const sw = fcomSW(st0, st1);                  // 0x463c41..0x463c45: fcompp (st0 vs st1); fnstsw ax; sahf
         if ((sw & 0x100) === 0) {                     // 0x463c46: jb 0x463c6c (CF = C0: less or unordered)
           // 0x463c48..0x463c4c: ecx = ebx; call [[ebx]+0x18c]
-          const eax_2 = ebx.vtable[0x18c](ebx) | 0;
+          const eax_2 = ebx.vt18c() | 0;
           const ecx_1 = esi.field_0x10;               // 0x463c52: mov ecx, [esi+0x10]
           // 0x463c55..0x463c5c: cmp eax, ecx; je 0x463c5e; cmp ecx, 0xd; jne 0x463c6c
           if (eax_2 === ecx_1 || ecx_1 === 0xd) {
@@ -72,7 +72,7 @@ export function sub_463bc3(arg1, s0) {
         }
       }
     }
-    ebx = edi.vtable[0x0](edi, 5, 0);                 // 0x463c6c..0x463c76: push 0; push 5; ecx = edi; call [[edi]]; mov ebx, eax
+    ebx = edi.vt0(5, 0);                 // 0x463c6c..0x463c76: push 0; push 5; ecx = edi; call [[edi]]; mov ebx, eax
   } while (ebx !== 0);                                // 0x463c78..0x463c7a: test ebx, ebx; jne 0x463c12
   return 0;                                           // 0x463c7c: jmp 0x463c01 (xor eax, eax)
 }

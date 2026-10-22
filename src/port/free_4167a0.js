@@ -46,7 +46,7 @@ export function sub_4167a0(ecx, s0, s1) {
     const ebx = sub_41f3c2(ecx.field_0x4, s0);
     // 0x4167b6..0x4167bc: mov ebx,eax; mov ecx,ebx; mov eax,[ebx]; call dword [eax+0x8]
     // UNVERIFIED: class of the returned item unknown; slot +0x8 called with ecx = item and no stack args.
-    return ebx.vtable[0x8](ebx);                             // 0x4167bf..0x4167c3: ret 0x8 (eax = virtual call result)
+    return ebx.vt8();                             // 0x4167bf..0x4167c3: ret 0x8 (eax = virtual call result)
 }
 
 // Port of sub_41883c — PseudoC-result/sub_41883c.c; disasm 0x41883c

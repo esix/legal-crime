@@ -272,7 +272,7 @@ export function sub_408cd4() {
         if (sub_408e80(G.data_477994) !== 0) {
             const esi = sub_408e80(G.data_477994); // 0x408cf2..0x408cfd: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
             // 0x408cff..0x408d06: mov ecx, esi; mov edx, [esi]; call dword [edx+0x40]; mov ebx, eax
-            ebx = esi.vtable[0x40](esi);
+            ebx = esi.vt40();
         }
     }
     return ebx;                              // 0x408d08: mov eax, ebx
@@ -287,7 +287,7 @@ export function sub_408d10() {
         if (sub_408e80(G.data_477994) !== 0) {
             const esi = sub_408e80(G.data_477994); // 0x408d2e..0x408d39: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
             // 0x408d3b..0x408d42: mov ecx, esi; mov edx, [esi]; call dword [edx+0x44]; mov ebx, eax
-            ebx = esi.vtable[0x44](esi);
+            ebx = esi.vt44();
         }
     }
     return ebx;                              // 0x408d44: mov eax, ebx

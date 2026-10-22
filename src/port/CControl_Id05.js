@@ -5,7 +5,7 @@
 import { ref } from "../runtime/mem.js";
 import { sub_404ba0 } from "./CFactoryObject.js";
 import { sub_43b187, sub_43b460 } from "./CWorld_part2.js";
-import { VT_475ec4, VT_476284 } from "./registry.js";
+import { setClass, CControl, CControl_Id05 } from "./classes.ts";
 // </imports>
 
 // Port of sub_404756 — PseudoC-result/sub_404756.c; ghidra fcn.00404756.c (absent); disasm 0x404756
@@ -34,22 +34,22 @@ export function sub_404760(arg1, arg2) {
 export function sub_404788(arg1, arg2) {
   // 0x40478f..0x40479a: push dword [this+0x10] (int8 field, widened push; stream slot +0x08 reads
   //                     `movsx byte [ebp+8]` @0x405407 — decision X1); ecx = [ebp+0x8]; call [vt+0x8]
-  return arg2.vtable[0x8](arg2, arg1.field_0x10); // eax = result of the call (0x40479d..0x4047a0)
+  return arg2.vt8(arg1.field_0x10); // eax = result of the call (0x40479d..0x4047a0)
 }
 
 // Port of sub_4047a3 — PseudoC-result/sub_4047a3.c; ghidra fcn.004047a3.c (absent); disasm 0x4047a3
 // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x4047bc).
 export function sub_4047a3(arg1, arg2) {
   // 0x4047aa..0x4047b6: push this+0x10 (&int8 field); ecx = [ebp+0x8]; call [vt+0x18] (stream reads int8*)
-  return arg2.vtable[0x18](arg2, ref(arg1, 'field_0x10')); // eax = result of the call (0x4047b9..0x4047bc)
+  return arg2.vt18(ref(arg1, 'field_0x10')); // eax = result of the call (0x4047b9..0x4047bc)
 }
 
 // Port of sub_4047c0 — PseudoC-result/sub_4047c0.c; ghidra fcn.004047c0.c (absent); disasm 0x4047c0
 // default ctor (factory id 5, sub_42fec2): ecx = this, plain `ret` (0x4047e1).
 export function sub_4047c0(arg1) {
   sub_404ba0(arg1);                       // 0x4047c6..0x4047c8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  arg1.vtable = VT_475ec4;                // 0x4047cd: mov dword [ebx], 0x475ec4 (CControl)
-  arg1.vtable = VT_476284;                // 0x4047d3: mov dword [ebx], 0x476284 (CControl_Id05)
+  setClass(arg1, CControl);                // 0x4047cd: mov dword [ebx], 0x475ec4 (CControl)
+  setClass(arg1, CControl_Id05);                // 0x4047d3: mov dword [ebx], 0x476284 (CControl_Id05)
   arg1.field_0x10 = 0;                    // 0x4047d9: mov byte [ebx+0x10], 0x0
   return arg1;                            // 0x4047dd: mov eax, ebx
 }
@@ -58,8 +58,8 @@ export function sub_4047c0(arg1) {
 // ctor: thiscall (this, a), ret 4 (0x404805).
 export function sub_4047e2(arg1, arg2) {
   sub_404ba0(arg1);                       // 0x4047e8..0x4047ea: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  arg1.vtable = VT_475ec4;                // 0x4047ef: mov dword [ebx], 0x475ec4 (CControl)
-  arg1.vtable = VT_476284;                // 0x4047f5: mov dword [ebx], 0x476284 (CControl_Id05)
+  setClass(arg1, CControl);                // 0x4047ef: mov dword [ebx], 0x475ec4 (CControl)
+  setClass(arg1, CControl_Id05);                // 0x4047f5: mov dword [ebx], 0x476284 (CControl_Id05)
   arg1.field_0x10 = (arg2 << 24) >> 24;   // 0x4047fb..0x4047fe: mov al, byte [ebp+0x8]; mov byte [ebx+0x10], al
   return arg1;                            // 0x404801: mov eax, ebx
 }

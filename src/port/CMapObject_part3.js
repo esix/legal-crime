@@ -31,7 +31,7 @@ export function sub_438b00(arg1, s0, s1) {
   // 0x438b48: jmp 0x438b10
   // 0x438b10..0x438b17: push -1; push 0x1e8; push 0x113 (left on the stack for sub_437780)
   // 0x438b1c..0x438b21: ecx = [ebp-4]; eax = [ecx]; call [eax+0x68]
-  const eax = var_4.vtable[0x68](var_4);
+  const eax = var_4.vt68();
   // 0x438b24..0x438b28: cwde; push eax; mov ecx, esi; call sub_437780 (ret 0x10)
   return sub_437780(esi, lo16s(eax), 0x113, 0x1e8, -1);   // 0x438b2d..0x438b32: eax = its result; ret 8
 }

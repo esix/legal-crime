@@ -8,7 +8,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { sub_405297 } from "./CGameOutput.js";
 import { sub_442b70, sub_443150 } from "./CPacket_part1.js";
 import { sub_469274, sub_46956c, sub_46a378 } from "./crt.js";
-import { VT_476564 } from "./registry.js";
+import { setClass, CGameOutput_Text } from "./classes.ts";
 // </imports>
 
 // Port of sub_4053d4 — PseudoC-result/sub_4053d4.c; ghidra fcn.004053d4.c (absent); disasm 0x4053d4
@@ -17,7 +17,7 @@ import { VT_476564 } from "./registry.js";
 export function sub_4053d4(arg1, arg2) {
     const edx = arg1;                                   // 0x4053d7: mov edx, ecx
     sub_405297(edx);                                    // 0x4053d9..0x4053db: mov ecx, edx; call sub_405297
-    edx.vtable = VT_476564;                             // 0x4053e0: mov dword [edx], 0x476564
+    setClass(edx, CGameOutput_Text);                             // 0x4053e0: mov dword [edx], 0x476564
     edx.field_0x4 = arg2;                               // 0x4053e6..0x4053e9: mov eax,[ebp+8]; mov [edx+0x4], eax
     edx.field_0x10c = 1;                                // 0x4053ec: mov dword [edx+0x10c], 0x1
     return arg1;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
@@ -131,11 +131,11 @@ export function sub_405536(arg1) {
     const ecx = ((var_4[0] & 0xff) + 1) | 0;
     sub_443150(ebx, var_4, ecx);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
     // 0x4055a6: push ebx; 0x4055a7..0x4055ac: mov ecx,[ebp-0xc]; mov edx,[ecx]; call [edx+0x28] (send)
-    eax = var_c.vtable[0x28](var_c, ebx);
+    eax = var_c.vt28(ebx);
     if (eax === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
         if (ebx !== 0) {                                // 0x4055b3..0x4055b5: test ebx,ebx; je 0x4055bf
             // 0x4055b7..0x4055bd: push 1; mov ecx, ebx; mov eax,[ebx]; call [eax] (deleting dtor)
-            eax = ebx.vtable[0x0](ebx, 1);
+            eax = ebx.vt0(1);
         }
     }
     return eax;                                         // 0x4055bf..0x4055c5

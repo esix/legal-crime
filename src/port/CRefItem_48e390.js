@@ -7,7 +7,7 @@
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_48e390 } from "./registry.js";
+import { setClass, CRefItem_48e390 } from "./classes.ts";
 // </imports>
 
 // Port of sub_45d0b0 — PseudoC-result/sub_45d0b0.c; ghidra fcn.0045d0b0.c; disasm 0x45d0b0
@@ -15,7 +15,7 @@ import { VT_48e390 } from "./registry.js";
 export function sub_45d0b0(ecx, s0, s1) {
     const ebx = ecx;                    // 0x45d0b4: mov ebx, ecx
     sub_4176c0(ebx, 0);                 // 0x45d0b6..0x45d0ba: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    ebx.vtable = VT_48e390;             // 0x45d0bf: mov dword [ebx], 0x48e390
+    setClass(ebx, CRefItem_48e390);             // 0x45d0bf: mov dword [ebx], 0x48e390
     // +0x8/+0xc hold object pointers (the only caller, sub_45d146 0x45d1dd..0x45d1e0, pushes ebx = a list item whose
     // vtable +0x54 it calls, and [this+0x8]); _layouts.json types them i32, but `| 0` would turn the reference into 0,
     // so the pointer is stored as-is (§2 pointer row).
@@ -39,12 +39,12 @@ export function sub_45d0e6(ecx) {
     // and 0x45d0f4 (0) are the arguments of the following virtual call.
     const esi = sub_43aef0(edi.field_0xc, 0x2);
     // 0x45d102..0x45d108: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx] (args 4, 0 from 0x45d0f6/0x45d0f4)
-    let ebx = esi.vtable[0x0](esi, 0x4, 0x0);
+    let ebx = esi.vt0(0x4, 0x0);
     // 0x45d10a..0x45d115: mov ebx, eax; test ebx, ebx; je 0x45d12e; mov ecx, [edi+0x8]; cmp ecx, ebx; je 0x45d12e
     if (ebx !== 0 && edi.field_0x8 !== ebx) {
         do {
             // 0x45d117..0x45d11f: push 0x0; push 0x5; mov ecx, esi; mov edx, [esi]; call [edx]
-            ebx = esi.vtable[0x0](esi, 0x5, 0x0);
+            ebx = esi.vt0(0x5, 0x0);
             if (ebx === 0) {            // 0x45d121..0x45d125: mov ebx, eax; test ebx, ebx; je 0x45d12e
                 break;
             }
@@ -53,7 +53,7 @@ export function sub_45d0e6(ecx) {
     }
     const ecx2 = edi.field_0x8;         // 0x45d12e: mov ecx, [edi+0x8]
     if (ecx2 === ebx) {                 // 0x45d131..0x45d133: cmp ecx, ebx; jne 0x45d13f
-        return ecx2.vtable[0x74](ecx2); // 0x45d135..0x45d137: mov eax, [ecx]; call [eax+0x74]; 0x45d13e: ret
+        return ecx2.vt74(); // 0x45d135..0x45d137: mov eax, [ecx]; call [eax+0x74]; 0x45d13e: ret
     }
     return 0;                           // 0x45d13f: xor eax, eax; 0x45d145: ret
 }
@@ -63,7 +63,7 @@ export function sub_45d0e6(ecx) {
 export function sub_45dca0(ecx, s0) {
     const ebx = ecx;                    // 0x45dca4: mov ebx, ecx
     if (ebx !== 0) {                    // 0x45dca6..0x45dca8: test ebx, ebx; je 0x45dcc6
-        ebx.vtable = VT_48e390;         // 0x45dcaa: mov dword [ebx], 0x48e390
+        setClass(ebx, CRefItem_48e390);         // 0x45dcaa: mov dword [ebx], 0x48e390
         sub_417710(ebx);                // 0x45dcb0..0x45dcb2: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {         // 0x45dcb7..0x45dcbb: test byte [ebp+0x8], 0x1; je 0x45dcc6
             sub_46af0c(ebx);            // 0x45dcbd..0x45dcc3: push ebx; call sub_46af0c (operator delete); add esp, 0x4

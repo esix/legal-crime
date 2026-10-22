@@ -10,7 +10,7 @@ import { sub_43e670 } from "./CBuffer256_part1.js";
 import { sub_43fc66 } from "./CBuffer256_part3.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469380, sub_46af0c } from "./crt.js";
-import { VT_48d620 } from "./registry.js";
+import { setClass, CRefItem_48d620 } from "./classes.ts";
 // </imports>
 
 // Port of sub_426a70 — PseudoC-result/sub_426a70.c; ghidra fcn.00426a70.c; disasm 0x426a70
@@ -65,7 +65,7 @@ export function sub_43dee0(ecx, s0) {
   const ebx = ecx;                                  // 0x43dee7: mov ebx, ecx
   const esi = s0;                                   // 0x43dee9: mov esi, [ebp+8]
   sub_4176c0(ebx, 0);                               // 0x43deec..0x43def0: push 0; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48d620;                           // 0x43def5: mov dword [ebx], 0x48d620
+  setClass(ebx, CRefItem_48d620);                           // 0x43def5: mov dword [ebx], 0x48d620
   // 0x43defb..0x43df37: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
   // &+0x108, &+0xc, &+0x8 (last pushed = s0). 0x43df38: mov [ebp-4], ecx (ecx = &+0x108).
   // 0x43df3b..0x43df3d: mov ecx, esi; call sub_43fc66
@@ -102,7 +102,7 @@ export function sub_43dee0(ecx, s0) {
   // htons reads only the low 16 bits (decision X1; _layouts.json 0x118:i32-arg16).
   ebx.field_0xf8.field_0x2 = Ordinal_WSOCK32_9(ebx.field_0x118) & 0xffff; // 0x43dfae: mov word [ebx+0xfa], ax
   if (esi !== 0) {                                  // 0x43dfb5..0x43dfb7: test esi, esi; je 0x43dfc1
-    esi.vtable[0x0](esi, 1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+    esi.vt0(1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
   }
   ebx.field_0xf0 = 0;                               // 0x43dfc1: mov dword [ebx+0xf0], 0x0
   return ebx;                                       // 0x43dfcb: mov eax, ebx; 0x43dfd3: ret 0x4
@@ -127,7 +127,7 @@ export function sub_43e080(ecx, s0) {
 export function sub_43e510(ecx, s0) {
   const ebx = ecx;                                  // 0x43e514: mov ebx, ecx
   if (ebx !== 0) {                                  // 0x43e516..0x43e518: test ebx, ebx; je 0x43e536
-    ebx.vtable = VT_48d620;                         // 0x43e51a: mov dword [ebx], 0x48d620
+    setClass(ebx, CRefItem_48d620);                         // 0x43e51a: mov dword [ebx], 0x48d620
     sub_417710(ebx);                                // 0x43e520..0x43e522: mov ecx, ebx; call sub_417710
     if ((s0 & 0x1) !== 0) {                         // 0x43e527..0x43e52b: test byte [ebp+8], 1; je 0x43e536
       sub_46af0c(ebx);                              // 0x43e52d..0x43e533: push ebx; call sub_46af0c (operator delete); add esp, 4

@@ -13,7 +13,7 @@ import { hi16u, lo16s, rd16u, rd32, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46b37c } from "./crt.js";
-import { VT_48d6b8 } from "./registry.js";
+import { setClass, CBuffer256 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4191e0 — PseudoC-result/sub_4191e0.c; ghidra fcn.004191e0.c; disasm 0x4191e0
@@ -43,7 +43,7 @@ export function sub_41f040(ecx) {
 export function sub_43e618(ecx) {
   const ebx = ecx;                                    // 0x43e61c: mov ebx, ecx
   sub_4176c0(ebx, 0);                                 // 0x43e61e..0x43e622: push 0; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48d6b8;                             // 0x43e627: mov dword [ebx], 0x48d6b8
+  setClass(ebx, CBuffer256);                             // 0x43e627: mov dword [ebx], 0x48d6b8
   ebx.field_0x108 = 0;                                // 0x43e62d..0x43e62f: xor eax, eax; mov [ebx+0x108], eax
   sub_46b37c(ebx.field_0x8, 0, 0x100);                // 0x43e635..0x43e63f: push 0x100; push eax; lea eax, [ebx+8]; push eax; call sub_46b37c
   return ebx;                                         // 0x43e647: mov eax, ebx
@@ -53,7 +53,7 @@ export function sub_43e618(ecx) {
 // Dtor (non-deleting). __thiscall, no stack params. Restores vtable 0x48d6b8, then the CRefItem dtor; returns its eax.
 export function sub_43e650(ecx) {
   const eax = ecx;                                    // 0x43e654..0x43e657: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]
-  eax.vtable = VT_48d6b8;                             // 0x43e65a: mov dword [eax], 0x48d6b8
+  setClass(eax, CBuffer256);                             // 0x43e65a: mov dword [eax], 0x48d6b8
   return sub_417710(eax);                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
 }
 

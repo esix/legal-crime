@@ -268,7 +268,6 @@ const INIT = {
     }],
     // CCDAudio — vtable 0x48e7c8, size 0x20, base None (inferred (static instance 0x4a0e54))
     "CCDAudio": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0x10 = 0;
@@ -348,7 +347,6 @@ const INIT = {
     }],
     // CCUDPGameServerComm — vtable 0x491780, size 0x208, base None
     "CCUDPGameServerComm": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0xc = 0;
@@ -631,7 +629,6 @@ const INIT = {
     }],
     // CDSoundStream — vtable 0x49f26c, size 0x68, base None (minimum; dead code)
     "CDSoundStream": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0xc = zeroInit({}, "MMCKINFO");
@@ -652,7 +649,6 @@ const INIT = {
     }],
     // CDib — vtable 0x4768d8, size 0x8, base None (UIObjectsSmall.md §15)
     "CDib": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
     }],
     // CEmptyLot — vtable 0x47cdb0, size 0x44, base CStaticObject
@@ -680,11 +676,9 @@ const INIT = {
     }],
     // CGameCommunication — vtable 0x48d86c, size 0x4, base None (abstract; vtable only)
     "CGameCommunication": [null, (o) => {
-        o.vtable = 0;
     }],
     // CGameInput — vtable 0x4764a0, size 0x8, base None (abstract; fields end at +0x7)
     "CGameInput": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
     }],
     // CGameInput_File — vtable 0x4764c4, size None, base CGameInput (unknown (never instantiated); >= 0x30)
@@ -705,7 +699,6 @@ const INIT = {
     }],
     // CGameObject — vtable 0x475f9c, size 0x10, base None (inferred (GameObjectBase.md §1))
     "CGameObject": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0xc = 0;
@@ -719,7 +712,6 @@ const INIT = {
     }],
     // CGameOutput — vtable 0x47654c, size 0x4, base None (abstract)
     "CGameOutput": [null, (o) => {
-        o.vtable = 0;
     }],
     // CGameOutput_Text — vtable 0x476564, size 0x110, base CGameOutput
     "CGameOutput_Text": ["CGameOutput", (o) => {
@@ -895,7 +887,6 @@ const INIT = {
     }],
     // CMidiStream — vtable 0x48db1c, size 0x2c, base None (minimum; dead code)
     "CMidiStream": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0xc = 0;
@@ -948,7 +939,6 @@ const INIT = {
     }],
     // CNetMsgBase — vtable 0x491370, size 0x4, base None (abstract; vtable only)
     "CNetMsgBase": [null, (o) => {
-        o.vtable = 0;
     }],
     // CNetMsg_49137c — vtable 0x49137c, size 0xc, base CNetMsgBase
     "CNetMsg_49137c": ["CNetMsgBase", (o) => {
@@ -1087,22 +1077,18 @@ const INIT = {
     }],
     // CObList — vtable 0x475910, size 0x14, base None (WorldScheduler.md §F)
     "CObList": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = zeroInit({}, "CList");
     }],
     // CObList_Block — vtable 0x47ca98, size 0x14, base None (StaticBuildings.md:56)
     "CObList_Block": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = zeroInit({}, "CList");
     }],
     // CObList_Sched — vtable 0x477828, size 0x14, base None (embedded only)
     "CObList_Sched": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = zeroInit({}, "CList");
     }],
     // CObList_Sched10 — vtable 0x477864, size 0x14, base None (embedded only)
     "CObList_Sched10": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = zeroInit({}, "CList");
     }],
     // CObjList444920 — vtable None, size 0x10, base None
@@ -1192,7 +1178,6 @@ const INIT = {
     }],
     // CRefItem — vtable 0x477800, size 0x8, base None (root; fields end at +0x7)
     "CRefItem": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x6 = 0;
     }],
@@ -1353,7 +1338,6 @@ const INIT = {
     }],
     // CScheduler — vtable 0x477808, size 0x28, base None
     "CScheduler": [null, (o) => {
-        o.vtable = 0;
         o.field_0x4 = 0;
         o.field_0x8 = 0;
         o.field_0xc = 0;
@@ -1464,7 +1448,6 @@ const INIT = {
     }],
     // CTextWidgetBase — vtable 0x476648, size 0x14, base None (minimum; abstract)
     "CTextWidgetBase": [null, (o) => {
-        o.vtable = 0;
         o.field_0x7 = 0;
         o.field_0xb = 0;
         o.field_0xf = 0;
@@ -1481,7 +1464,6 @@ const INIT = {
     }],
     // CWorld — vtable 0x48d2f0, size 0x50c, base None
     "CWorld": [null, (o) => {
-        o.vtable = 0;
         o.field_0x6 = 0;
         o.field_0x8 = 0;
         o.field_0xa = 0;

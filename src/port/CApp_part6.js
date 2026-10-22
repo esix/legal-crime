@@ -61,9 +61,9 @@ import { sub_444cf0 } from "./free_443ae4.js";
 export function sub_41e080(ecx) {
     const ebx = ecx;                                    // 0x41e085: mov ebx, ecx
     // 0x41e087..0x41e08d: mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-    const esi = ebx.field_0x4.vtable[0x6c](ebx.field_0x4);   // 0x41e090: mov esi, eax
+    const esi = ebx.field_0x4.vt6c();   // 0x41e090: mov esi, eax
     // 0x41e092..0x41e09a: push 0; mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c] (SetPalette(NULL))
-    ebx.field_0x4.vtable[0x7c](ebx.field_0x4, 0);
+    ebx.field_0x4.vt7c(0);
     if (esi !== 0) {                                    // 0x41e09d..0x41e09f: test esi, esi; jne 0x41e137
         return esi;                                     // 0x41e137: mov eax, esi
     }
@@ -216,9 +216,9 @@ export function sub_41e140(ecx) {
     }
     sub_4430b0(ebx);                                    // 0x41e276..0x41e278: mov ecx, ebx; call 0x4430b0
     // 0x41e27d..0x41e28b: push ebx; mov ecx, [esi+0xe0]; mov edx, [ecx]; call [edx+0x28]; test eax, eax; je 0x41e4a7
-    if (esi.field_0xe0.vtable[0x28](esi.field_0xe0, ebx) === 0) {
+    if (esi.field_0xe0.vt28(ebx) === 0) {
         if (ebx) {                                      // 0x41e4a7..0x41e4a9: test ebx, ebx; je 0x41e4b3
-            ebx.vtable[0x0](ebx, 1);                    // 0x41e4ab..0x41e4b1: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
+            ebx.vt0(1);                    // 0x41e4ab..0x41e4b1: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
         }
         return 6;                                       // 0x41e4b3: mov eax, 6
     }
@@ -256,7 +256,7 @@ export function sub_41e140(ecx) {
     }
     // 0x41e33e..0x41e356: test edi, edi; je 0x41e4da; lea ecx, [ebp-0x134]; push ecx; mov ecx, edi; mov edx, [edi];
     // call [edx+0x70]; test eax, eax; je 0x41e4da
-    if (!edi || edi.vtable[0x70](edi, var_134) === 0) {
+    if (!edi || edi.vt70(var_134) === 0) {
         sub_437280(0x478ecc, 1);                        // 0x41e4da..0x41e4e6: push 1; push 0x478ecc ("World creation failed!"); call 0x437280; add esp, 8
         return 3;                                       // 0x41e4e9: mov eax, 3
     }
@@ -345,10 +345,10 @@ export function sub_41e590(ecx, s0, s1, s2) {
             // 0x41e68d..0x41e6a3: mov ecx, 0x4a0e78; push ecx; push [0x4a0e74]; mov ecx, [ebx+0xd878]; mov edx, [ecx];
             // call [edx] (CWorld vtable 0x48d2f0 slot 0x0 = sub_43c2b1); mov esi, eax
             // `push 0x4a0e78` is the ADDRESS of the char[0x100] map-path buffer, so the buffer object is passed.
-            esi = ebx.field_0xd878.vtable[0x0](ebx.field_0xd878, G.data_4a0e74, G.data_4a0e78);
+            esi = ebx.field_0xd878.vt0(G.data_4a0e74, G.data_4a0e78);
         } else {
             // 0x41e6a7..0x41e6b9: push 0; push [0x4a0e74]; mov ecx, [ebx+0xd878]; mov edx, [ecx]; call [edx]; mov esi, eax
-            esi = ebx.field_0xd878.vtable[0x0](ebx.field_0xd878, G.data_4a0e74, 0);
+            esi = ebx.field_0xd878.vt0(G.data_4a0e74, 0);
         }
         if (esi === 0) {                                // 0x41e6bb..0x41e6bd: test esi, esi; je 0x41e6f3
             // 0x41e6f3..0x41e6fd: push 0xe0f; push 0x478d40 ("Episode initialization failed!"); call 0x437280
@@ -551,7 +551,7 @@ export function sub_41ea50(ecx) {
     for (;;) {
         // 0x41ea67..0x41ea70: push 0; push 0; mov ecx, [esi]; push ecx; mov ecx, [ecx]; call [ecx+0x2c]
         // (IDirectDrawSurface::Flip(NULL, 0))
-        ebx = esi.field_0x4.vtable[0x2c](esi.field_0x4, 0, 0);   // 0x41ea73: mov ebx, eax
+        ebx = esi.field_0x4.vt2c(0, 0);   // 0x41ea73: mov ebx, eax
         if (ebx === 0) {                                // 0x41ea75..0x41ea77: test ebx, ebx; je 0x41ea94
             return ebx;
         }

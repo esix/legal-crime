@@ -6,7 +6,7 @@ import { lo16s } from "../runtime/mem.js";
 import { sub_417710 } from "./CRefItem.js";
 import { sub_417650 } from "./CRefItem_4777f8.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_4777f0, VT_4777f8 } from "./registry.js";
+import { setClass, CRefItem_4777f0, CRefItem_4777f8 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4175e0 — PseudoC-result/sub_4175e0.c; ghidra fcn.004175e0.c; disasm 0x4175e0
@@ -30,7 +30,7 @@ export function sub_417620(arg1, arg2, arg3, arg4) {
     sub_417650(arg1, arg2);             // 0x417626..0x41762b: push [ebp+8]; mov ecx, ebx; call sub_417650
     arg1.field_0xc.field_0x0 = arg4 >>> 0;  // 0x417630..0x417633: eax = [ebp+0x10]; mov [ebx+0xc], eax (CPtr u32)
     arg1.field_0x10 = lo16s(arg3);      // 0x417636..0x41763a: mov ax, word [ebp+0xc]; mov word [ebx+0x10], ax
-    arg1.vtable = VT_4777f0;            // 0x41763e: mov dword [ebx], 0x4777f0
+    setClass(arg1, CRefItem_4777f0);            // 0x41763e: mov dword [ebx], 0x4777f0
     return arg1;                        // 0x417644: mov eax, ebx
 }
 
@@ -39,8 +39,8 @@ export function sub_417620(arg1, arg2, arg3, arg4) {
 // The intermediate CRefItem_4777f8 dtor is inlined: two consecutive vtable stores.
 export function sub_417680(arg1, arg2) {
     if (arg1 !== 0) {                   // 0x417686..0x417688: test ebx, ebx; je 0x4176ac
-        arg1.vtable = VT_4777f0;        // 0x41768a: mov dword [ebx], 0x4777f0
-        arg1.vtable = VT_4777f8;        // 0x417690: mov dword [ebx], 0x4777f8
+        setClass(arg1, CRefItem_4777f0);        // 0x41768a: mov dword [ebx], 0x4777f0
+        setClass(arg1, CRefItem_4777f8);        // 0x417690: mov dword [ebx], 0x4777f8
         sub_417710(arg1);               // 0x417696..0x417698: mov ecx, ebx; call sub_417710
         if ((arg2 & 0x1) !== 0) {       // 0x41769d..0x4176a1: test byte [ebp+8], 1; je 0x4176ac
             sub_46af0c(arg1);           // 0x4176a3..0x4176a9: push ebx; call sub_46af0c (operator delete)

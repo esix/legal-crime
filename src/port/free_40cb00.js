@@ -86,7 +86,7 @@ export function sub_40d3a4(arg1) {
     var_98.field_0xc = 0x258;                              // 0x40d469: bottom = 0x258
     // 0x40d473..0x40d487: push 0x10; push &rect; push [ebp-0xbc]; push edx; push edi; push ebx;
     //                     call [[ebx]+0x1c] (IDirectDrawSurface::BltFast; DDBLTFAST_WAIT = 0x10; result unused)
-    ebx.vtable[0x1c](ebx, edi, edx, var_bc, var_98, 0x10);
+    ebx.vt1c(edi, edx, var_bc, var_98, 0x10);
     var_98.field_0x0 = arg1.field_0x900;                   // 0x40d490..0x40d496
     var_98.field_0x4 = arg1.field_0x904;                   // 0x40d49c..0x40d4a2
     var_98.field_0x8 = (arg1.field_0x900 + arg1.field_0x908) | 0;   // 0x40d4a8..0x40d4b4
@@ -171,7 +171,7 @@ export function sub_40d3a4(arg1) {
     }
     // 0x40d75f..0x40d778: push 0x10; push &rect; push [ebp-0xbc]; push esi; push [ebp-0x84]; push ebx;
     //                     call [[ebx]+0x1c] (IDirectDrawSurface::BltFast; result unused)
-    ebx.vtable[0x1c](ebx, var_84, esi, var_bc, var_98, 0x10);
+    ebx.vt1c(var_84, esi, var_bc, var_98, 0x10);
 
     // Locals shared by both redraw passes
     let var_a8;                                            // [ebp-0xa8] toggle (dword compared, low byte xor'ed)
@@ -251,10 +251,10 @@ export function sub_40d3a4(arg1) {
                             // 0x40dc53..0x40dc5b: push [ebp-0xb8]; mov ecx,[edi]; call 0x43ab00
                             eax = sub_43ab00(arg1.field_0x8b4, var_b8);
                             // 0x40dc60..0x40dc65: push eax; mov ecx,[edi]; call [[ecx]+0x4]
-                            const obj = arg1.field_0x8b4.vtable[0x4](arg1.field_0x8b4, eax);   // 0x40dc68: mov ebx,eax
+                            const obj = arg1.field_0x8b4.vt4(eax);   // 0x40dc68: mov ebx,eax
                             // 0x40dc6a..0x40dc85: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
-                            obj.vtable[0xa4](obj, arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);
+                            obj.vta4(arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);
                         }
                         // 0x40dc8b..0x40dc97: ecx = [0x476b08]; sub [ebp-0xa0],ecx; sub esi,ecx
                         var_a0.set((var_a0.get() - ro_i32(0x476b08)) | 0);
@@ -338,10 +338,10 @@ export function sub_40d3a4(arg1) {
                         if (sub_43bfb0(arg1.field_0x8b4, var_b8) !== 0) {   // 0x40dcee: test eax,eax; je 0x40dd2a
                             eax = sub_43ab00(arg1.field_0x8b4, var_b8);   // 0x40dcf2..0x40dcfa
                             // 0x40dcff..0x40dd04: push eax; mov ecx,[edi]; call [[ecx]+0x4]
-                            const obj = arg1.field_0x8b4.vtable[0x4](arg1.field_0x8b4, eax);   // 0x40dd07: mov ebx,eax
+                            const obj = arg1.field_0x8b4.vt4(eax);   // 0x40dd07: mov ebx,eax
                             // 0x40dd09..0x40dd24: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
-                            obj.vtable[0xa4](obj, arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);
+                            obj.vta4(arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);
                         }
                         // 0x40dd2a..0x40dd36: ecx = [0x476b08]; sub [ebp-0xa0],ecx; sub esi,ecx
                         var_a0.set((var_a0.get() - ro_i32(0x476b08)) | 0);

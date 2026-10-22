@@ -7,7 +7,7 @@ import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { sub_4635b0 } from "./CNetMsgBase.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
-import { VT_4913b8 } from "./registry.js";
+import { setClass, CNetMsg_4913b8 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463980 — PseudoC-result/sub_463980.c; ghidra fcn.00463980.c; disasm 0x463980
@@ -16,7 +16,7 @@ import { VT_4913b8 } from "./registry.js";
 export function sub_463980(arg1, s0, s1, s2) {
   const edx = arg1;                                   // 0x463983: mov edx, ecx
   sub_4635b0(edx);                                    // 0x463985..0x463987: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-  edx.vtable = VT_4913b8;                             // 0x46398c: mov dword [edx], 0x4913b8
+  setClass(edx, CNetMsg_4913b8);                             // 0x46398c: mov dword [edx], 0x4913b8
   edx.field_0x4 = s0;                                 // 0x463992..0x463995: mov eax, [ebp+0x8]; mov [edx+0x4], eax
   // 0x463998..0x46399b: fld dword [ebp+0xc]; fstp dword [edx+0x8] (s1 is the float32 value of the slot)
   edx.field_0x8 = toFloat32(fromDouble(s1));
@@ -33,12 +33,12 @@ export function sub_4639b0(arg1, s0) {
   // 0x4639bb..0x4639c4: push 0; push 4; push 2; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 2).
   // The dwords 4 and 0 (pushed at 0x4639bd/0x4639bb) stay on the stack as the args of [edx] (§7a stack-sharing).
   const esi = sub_43aef0(s0, 2);                      // 0x4639c9: mov esi, eax
-  const ebx = esi.vtable[0x0](esi, 4, 0);             // 0x4639cb..0x4639d1: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+  const ebx = esi.vt0(4, 0);             // 0x4639cb..0x4639d1: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
   // [ebp-0x4]: float local written by the callee (slot +0xa4 stores through s0 and returns s0)
   const var_4 = localRef(0);
   // 0x4639d3..0x4639e1: ecx = [ebp-0x8]; push [ecx+0xc]; lea edx, [ebp-0x4]; push edx; ecx = ebx; call [[ebx]+0xa4]
   // (the original does not test ebx for NULL here; an empty list 2 dereferences NULL, ported literally)
-  const eax = ebx.vtable[0xa4](ebx, var_4, var_8.field_0xc);
+  const eax = ebx.vta4(var_4, var_8.field_0xc);
   const st1 = fromDouble(eax.get());                  // 0x4639e7: fld dword [eax] (float32, exact)
   const st0 = fromDouble(var_8.field_0x8);            // 0x4639e9..0x4639ec: ecx = [ebp-0x8]; fld dword [ecx+0x8]
   const sw = fcomSW(st0, st1);                        // 0x4639ef..0x4639f3: fcompp (st0 vs st1); fnstsw ax; sahf

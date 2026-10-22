@@ -148,20 +148,20 @@ export function sub_433250(arg1) {
   sub_4072c0(G.data_477994, 0);                       // 0x433264..0x43326c: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x433271: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x433273..0x433275: test ecx, ecx; je 0x433283
-    ecx.vtable[0x8](ecx);                             // 0x433277..0x43327a: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.vt8();                             // 0x433277..0x43327a: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x43327d: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x433283: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x433286..0x433288: test ecx, ecx; je 0x433297
-    ecx.vtable[0x8](ecx);                             // 0x43328a..0x43328d: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.vt8();                             // 0x43328a..0x43328d: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x433290: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x433297..0x43329b: cmp dword [ebx+0x8], 0x0; je 0x4332b9
     if (esi !== 0) {                                  // 0x43329d..0x43329f: test esi, esi; je 0x4332a9
-      esi.vtable[0x7c](esi, 0);                       // 0x4332a1..0x4332a6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.vt7c(0);                       // 0x4332a1..0x4332a6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0x8;                        // 0x4332a9: mov eax, [ebx+0x8]
-    eax.vtable[0x8](eax);                             // 0x4332ac..0x4332af: push eax; mov eax, [eax]; call [eax+0x8] (Release)
+    eax.vt8();                             // 0x4332ac..0x4332af: push eax; mov eax, [eax]; call [eax+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x4332b2: mov dword [ebx+0x8], 0x0
   }
   sub_406a34(ebx.field_0x1e0);                        // 0x4332b9..0x4332bf: lea ecx, [ebx+0x1e0]; call sub_406a34 (CTextWidget2 dtor)
@@ -198,7 +198,7 @@ export function sub_433316(arg1) {
   const var_10 = sub_407820(G.data_477994);           // 0x43333e..0x433349: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x43334c: mov eax, [ebx+0x8]
   if (eax !== 0) {                                    // 0x43334f..0x433351: test eax, eax; je 0x4333d9
-    var_18.vtable[0x7c](var_18, eax);                 // 0x433357..0x433360: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
+    var_18.vt7c(eax);                 // 0x433357..0x433360: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
     // 0x433363..0x433370: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
     // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
     // "The 0x408-byte allocations", site 0x433368). The 4 bytes past palPalEntry[255] have no SDK field and are not
@@ -214,7 +214,7 @@ export function sub_433316(arg1) {
     const ecx_9 = ebx.field_0x8;                      // 0x4333a6: mov ecx, [ebx+0x8]
     // 0x433399..0x4333ac: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
     // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    ecx_9.vtable[0x10](ecx_9, 0, 0, 0x100, fieldPtr(esi, 0x4));
+    ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
     const var_14 = CreatePalette(esi);                // 0x4333af..0x4333b6: push esi; call [0x401f50] CreatePalette; mov [ebp-0x14], eax
     sub_46af0c(esi);                                  // 0x4333b9..0x4333ba: push esi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_14, 0x24a374f);        // 0x4333bf..0x4333c7: push 0x24a374f; push [ebp-0x14]; call [0x401f54] (result unused)
@@ -289,7 +289,7 @@ export function sub_4334b7(arg1) {
   let ebx;
   for (;;) {
     // 0x43352d..0x43353c: push 0; push &rect; push dword [edi]; push 0; push 0; push esi; call [[esi]+0x1c] (BltFast)
-    ebx = esi.vtable[0x1c](esi, 0, 0, edi.field_0x0, var_28, 0);   // 0x43353f: mov ebx, eax
+    ebx = esi.vt1c(0, 0, edi.field_0x0, var_28, 0);   // 0x43353f: mov ebx, eax
     if (ebx === 0) break;                             // 0x433541..0x433543: test ebx, ebx; je 0x433560
     // 0x433545..0x43354b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4336f4
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -327,7 +327,7 @@ export function sub_4334b7(arg1) {
     for (;;) {
       // 0x4335d0..0x4335e4: push 1; push &rect; push [[ebp-0xc]]; push [ebp-0x10]; push [ebp-0x14]; push esi;
       //                     call [[esi]+0x1c] (BltFast)
-      ebx = esi.vtable[0x1c](esi, var_14, var_10, edi.field_0x4, var_28, 1);   // 0x4335e7: mov ebx, eax
+      ebx = esi.vt1c(var_14, var_10, edi.field_0x4, var_28, 1);   // 0x4335e7: mov ebx, eax
       if (ebx === 0) break;                           // 0x4335e9..0x4335eb: test ebx, ebx; je 0x433608
       // 0x4335ed..0x4335f3: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x433600
       if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -340,15 +340,15 @@ export function sub_4334b7(arg1) {
   }
   // 0x433608
   const w_10 = edi.field_0x10;
-  w_10.vtable[0x0](w_10);                             // 0x433608..0x43360e: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget slot 0)
+  w_10.vt0();                             // 0x433608..0x43360e: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget slot 0)
   const w_58 = edi.field_0x58;
-  w_58.vtable[0x0](w_58);                             // 0x433610..0x433616: lea ecx, [edi+0x58]; call [[edi+0x58]] (CTextWidget slot 0)
+  w_58.vt0();                             // 0x433610..0x433616: lea ecx, [edi+0x58]; call [[edi+0x58]] (CTextWidget slot 0)
   const w_a0 = edi.field_0xa0;
-  w_a0.vtable[0x0](w_a0);                             // 0x433618..0x433624: lea ecx, [edi+0xa0]; call [[edi+0xa0]] (CTextWidget2 slot 0)
+  w_a0.vt0();                             // 0x433618..0x433624: lea ecx, [edi+0xa0]; call [[edi+0xa0]] (CTextWidget2 slot 0)
   const var_4 = edi.field_0x140;                      // 0x433626..0x43362e: lea ecx, [edi+0x140]; mov edx, [ecx]; mov [ebp-0x4], ecx
-  var_4.vtable[0x0](var_4);                           // 0x433631: call [edx] (CTextWidget2 slot 0)
+  var_4.vt0();                           // 0x433631: call [edx] (CTextWidget2 slot 0)
   const w_1e0 = edi.field_0x1e0;
-  w_1e0.vtable[0x0](w_1e0);                           // 0x433633..0x43363f: lea ecx, [edi+0x1e0]; call [[edi+0x1e0]] (CTextWidget2 slot 0)
+  w_1e0.vt0();                           // 0x433633..0x43363f: lea ecx, [edi+0x1e0]; call [[edi+0x1e0]] (CTextWidget2 slot 0)
   eax = sub_419060(var_4);                            // 0x433641..0x433644: ecx = [ebp-0x4]; call sub_419060
   if ((eax | 0) !== edi.field_0x280) {               // 0x433649..0x43364f: cmp eax, [edi+0x280]; je 0x433677 (32-bit)
     // 0x433651: call sub_419060 with ecx still = this+0x140 (sub_419060 @0x419060 does not modify ecx)
@@ -368,7 +368,7 @@ export function sub_4334b7(arg1) {
   if (G.data_4779b4 !== 0) {                          // 0x4336a0..0x4336a7: cmp dword [0x4779b4], 0x0; je 0x4336ed
     const var_18 = localRef(0);                       // [ebp-0x18] HDC out-param (written by GetDC before any read)
     // 0x4336a9..0x4336b0: lea eax, [ebp-0x18]; push eax; push esi; call [[esi]+0x44] (GetDC)
-    eax = esi.vtable[0x44](esi, var_18);
+    eax = esi.vt44(var_18);
     if (eax === 0) {                                  // 0x4336b3..0x4336b5: test eax, eax; jne 0x4336ed
       // Stack sharing (§7a): 0x4336b7..0x4336c9 push 2; push 3; push 0x32; push 0x91; push 0x2d0; push 0; push 0xd.
       // sub_467000 (ret 8) pops only 0xd and 0; the remaining 0x2d0, 0x91, 0x32, 3, 2 become slots s2..s6 of sub_41a648.
@@ -377,7 +377,7 @@ export function sub_4334b7(arg1) {
       sub_41a648(var_18.get(), str, 0x2d0, 0x91, 0x32, 3, 2);
       // sub_41a648 returns none (eax stale); eax is overwritten by ReleaseDC below.
       // 0x4336e4..0x4336ea: push [ebp-0x18]; push esi; call [[esi]+0x68] (ReleaseDC)
-      eax = esi.vtable[0x68](esi, var_18.get());
+      eax = esi.vt68(var_18.get());
     }
   }
   return eax;                                         // 0x4336ed: eax as left by the last call on the path
@@ -459,7 +459,7 @@ export function sub_433705(arg1, s0, s1) {
       const off = esi << 4;                           // 0x4338a2: shl ecx, 0x4
       // 0x433899..0x4338b9: push 0x11; push &rect; push [edi+0x4]; push [ecx+0x4889a8]; push [ecx+0x4889a4];
       //                     push [ebp-0x1c]; call [[ebp-0x1c]+0x1c] (BltFast; result unused)
-      var_1c.vtable[0x1c](var_1c, ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off), edi.field_0x4, var_2c, 0x11);
+      var_1c.vt1c(ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off), edi.field_0x4, var_2c, 0x11);
       Sleep(0xfa);                                    // 0x4338bc..0x4338c1: push 0xfa; call [0x401f14] Sleep
       return 1;                                       // 0x4338c7: mov eax, 0x1
     }
@@ -545,10 +545,10 @@ export function sub_433ab3(arg1) {
   const ebx = arg1;                                   // 0x433ab8: mov ebx, ecx
   let ecx = ebx.field_0x0;                            // 0x433aba: mov ecx, [ebx]
   // 0x433abc..0x433abf: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi = ecx.vtable[0x6c](ecx);                    // 0x433ac2: mov esi, eax
+  let esi = ecx.vt6c();                    // 0x433ac2: mov esi, eax
   if (esi === 0) {                                    // 0x433ac4..0x433ac6: test esi, esi; jne 0x433ade
     ecx = ebx.field_0x4;                              // 0x433ac8: mov ecx, [ebx+0x4]
-    esi = ecx.vtable[0x6c](ecx);                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+    esi = ecx.vt6c();                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
     if (esi === 0) {                                  // 0x433ad3..0x433ad5: test esi, esi; jne 0x433ade
       sub_433316(ebx);                                // 0x433ad7..0x433ad9: mov ecx, ebx; call sub_433316
     }

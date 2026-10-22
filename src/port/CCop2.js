@@ -12,7 +12,7 @@ import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
 import { sub_423f80, sub_439690 } from "./CMobileObject.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_408b92 } from "./free_407e51.js";
-import { VT_48d928 } from "./registry.js";
+import { setClass, CCop2 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4459d0 — PseudoC-result/sub_4459d0.c; ghidra fcn.004459d0.c; disasm 0x4459d0
@@ -21,14 +21,14 @@ export function sub_4459d0(arg1, arg2, arg3) {
   const ebx = arg1;                         // 0x4459d4: mov ebx, ecx
   // 0x4459d6..0x4459de: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
   sub_423f80(ebx, arg2, arg3);
-  ebx.vtable = VT_48d928;                   // 0x4459e3: mov dword [ebx], 0x48d928
+  setClass(ebx, CCop2);                   // 0x4459e3: mov dword [ebx], 0x48d928
   // 0x4459e9: xor eax, eax
   ebx.field_0x40 = 0;                       // 0x4459eb: mov [ebx+0x40], eax
   ebx.field_0x3c = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
   // 0x4459f1..0x4459f6: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-  ebx.field_0x2c = ebx.field_0x28.vtable[0x60](ebx.field_0x28) | 0;   // 0x4459f9: mov [ebx+0x2c], eax
+  ebx.field_0x2c = ebx.field_0x28.vt60() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
   // 0x4459fc..0x445a02: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-  ebx.field_0x28.vtable[0x80](ebx.field_0x28, ebx);
+  ebx.field_0x28.vt80(ebx);
   return ebx;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
 }
 
@@ -103,12 +103,12 @@ export function sub_445a10(arg1, arg2, arg3, arg4) {
       return eax;                           // 0x445b1b: jmp 0x445b73
     case 0x445b1d: {
       // 0x445b1d..0x445b22: ecx = [esi+0x28] (host); call [vt+0x8c]
-      const ebx_1 = esi.field_0x28.vtable[0x8c](esi.field_0x28);   // 0x445b28: mov ebx, eax
+      const ebx_1 = esi.field_0x28.vt8c();   // 0x445b28: mov ebx, eax
       // 0x445b2a..0x445b2e: ecx = ebx; call [vt+0x170]; 0x445b34..0x445b37: [ebp-0x18] = eax; [ebp-0x14] = edx
       // The slot +0x170 of a block (CBlockBase/CCityBlock sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json
       // returns: edx:eax, §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16,
       // y1 hi16) @0x4209da.
-      const [var_18, var_14] = ebx_1.vtable[0x170](ebx_1);
+      const [var_18, var_14] = ebx_1.vt170();
       // ebx_1 is always a CCityBlock (vtable 0x47cf28, slot +0x170 = sub_4209d0)
       // or 0: the host +0x28 (set by the ctor 0x423f93, SetHost sub_424140 @0x42414d and the move step sub_439690
       // @0x4396f3) is a map object, and in _vtables.json every map-object class's slot +0x8c is either sub_4029a0

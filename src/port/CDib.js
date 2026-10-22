@@ -25,14 +25,14 @@ import { byteN, idiv32, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { StretchDIBits } from "../runtime/win32.js";
 import { sub_469380, sub_46ae64, sub_46af58, sub_46b05c, sub_46b37c, sub_46b418, sub_46b5c0, sub_46b614, sub_46b768 } from "./crt.js";
 import { sub_407e65 } from "./free_407e51.js";
-import { VT_4768d8 } from "./registry.js";
+import { setClass, CDib } from "./classes.ts";
 // </imports>
 
 // Port of sub_407d50 — PseudoC-result/sub_407d50.c; ghidra fcn.00407d50.c; disasm 0x407d50
 // CDib ctor. __thiscall (ecx = this), plain `ret` → no stack params. Returns this.
 export function sub_407d50(arg1) {
     const ebx = arg1;                        // 0x407d54: mov ebx, ecx
-    ebx.vtable = VT_4768d8;                  // 0x407d56: mov dword [ebx], 0x4768d8
+    setClass(ebx, CDib);                  // 0x407d56: mov dword [ebx], 0x4768d8
     ebx.field_0x4 = 0;                       // 0x407d5c: mov dword [ebx+0x4], 0
     sub_408240(ebx, 0x10, 0x10);             // 0x407d63..0x407d69: push 0x10 (h); push 0x10 (w); mov ecx,ebx; call sub_408240
     return ebx;                              // 0x407d6e: mov eax, ebx
@@ -43,7 +43,7 @@ export function sub_407d50(arg1) {
 // CDib dtor. __thiscall (ecx = this), plain `ret`. eax = blob (0 when none) or free's eax.
 export function sub_407d73(arg1) {
     const ebx = arg1;                        // 0x407d77: mov ebx, ecx
-    ebx.vtable = VT_4768d8;                  // 0x407d79: mov dword [ebx], 0x4768d8
+    setClass(ebx, CDib);                  // 0x407d79: mov dword [ebx], 0x4768d8
     let eax = ebx.field_0x4;                 // 0x407d7f: mov eax, [ebx+0x4]
     if (eax) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
         // 0x407d86..0x407d8c: push eax; call sub_46b5c0 (free); add esp,4
@@ -59,7 +59,7 @@ export function sub_407d73(arg1) {
 export function sub_407d92(arg1, s0) {
     const ebx = arg1;                        // 0x407d98: mov ebx, ecx
     const esi = s0;                          // 0x407d9a: mov esi, [ebp+8]
-    ebx.vtable = VT_4768d8;                  // 0x407d9d: mov dword [ebx], 0x4768d8
+    setClass(ebx, CDib);                  // 0x407d9d: mov dword [ebx], 0x4768d8
     if (esi.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
         ebx.field_0x4 = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
     } else {

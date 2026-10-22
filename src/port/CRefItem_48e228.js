@@ -5,7 +5,7 @@
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_48e228 } from "./registry.js";
+import { setClass, CRefItem_48e228 } from "./classes.ts";
 // </imports>
 
 // Port of sub_45b700 — PseudoC-result/sub_45b700.c; ghidra fcn.0045b700.c; disasm 0x45b700
@@ -13,7 +13,7 @@ import { VT_48e228 } from "./registry.js";
 export function sub_45b700(ecx, s0, s1) {
   const ebx = ecx;                                    // 0x45b704: mov ebx, ecx
   sub_4176c0(ebx, 0x0);                               // 0x45b706..0x45b70a: push 0; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48e228;                             // 0x45b70f: mov dword [ebx], 0x48e228
+  setClass(ebx, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
   // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
   // them as `this` of sub_43aef0 and of a virtual call), kept as references.
   ebx.field_0x8 = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
@@ -36,17 +36,17 @@ export function sub_45b736(ecx) {
   // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
   // _abi.md §8).
   const esi = sub_43aef0(edi.field_0xc, 0x2);
-  let ebx = esi.vtable[0x0](esi, 0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+  let ebx = esi.vt0(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
   if (ebx !== 0 && edi.field_0x8 !== ebx) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
     do {
-      ebx = esi.vtable[0x0](esi, 0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      ebx = esi.vt0(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
     } while (ebx !== 0 && edi.field_0x8 !== ebx);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
   }
   const ecx_1 = edi.field_0x8;                        // 0x45b77e: mov ecx, [edi+0x8]
   if (ecx_1 !== ebx) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
     return 0;                                         // 0x45b78f: xor eax, eax
   }
-  return ecx_1.vtable[0x74](ecx_1);                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
+  return ecx_1.vt74();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
 }
 
 // Port of sub_45c210 — PseudoC-result/sub_45c210.c; ghidra (absent); disasm 0x45c210
@@ -54,7 +54,7 @@ export function sub_45b736(ecx) {
 export function sub_45c210(ecx, s0) {
   const ebx = ecx;                                    // 0x45c214: mov ebx, ecx
   if (ebx !== 0) {                                    // 0x45c216..0x45c218: test ebx, ebx; je 0x45c236
-    ebx.vtable = VT_48e228;                           // 0x45c21a: mov dword [ebx], 0x48e228
+    setClass(ebx, CRefItem_48e228);                           // 0x45c21a: mov dword [ebx], 0x48e228
     sub_417710(ebx);                                  // 0x45c220..0x45c222: mov ecx, ebx; call sub_417710
     if ((s0 & 0x1) !== 0) {                           // 0x45c227..0x45c22b: test byte [ebp+0x8], 1; je 0x45c236
       sub_46af0c(ebx);                                // 0x45c22d..0x45c233: push ebx; call sub_46af0c (operator delete); add esp, 4

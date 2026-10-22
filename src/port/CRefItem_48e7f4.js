@@ -7,7 +7,7 @@ import { localRef } from "../runtime/mem.js";
 import { sub_43fe40 } from "./CBuffer256_part3.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_46af0c } from "./crt.js";
-import { VT_48e7f4 } from "./registry.js";
+import { setClass, CRefItem_48e7f4 } from "./classes.ts";
 // </imports>
 
 // Port of sub_461030 — PseudoC-result/sub_461030.c; ghidra fcn.00461030.c; disasm 0x461030
@@ -15,7 +15,7 @@ import { VT_48e7f4 } from "./registry.js";
 export function sub_461030(ecx, s0) {
     const ebx = ecx;                                    // 0x461034: mov ebx, ecx
     sub_4176c0(ebx, 0x1);                               // 0x461036..0x46103a: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
-    ebx.vtable = VT_48e7f4;                             // 0x46103f: mov dword [ebx], 0x48e7f4
+    setClass(ebx, CRefItem_48e7f4);                             // 0x46103f: mov dword [ebx], 0x48e7f4
     ebx.field_0x8 = 0xffffec78 | 0;                     // 0x461045: mov dword [ebx+0x8], 0xffffec78 (-5000)
     ebx.field_0xc = s0;                                 // 0x46104c..0x46104f: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
     ebx.field_0x10 = 0;                                 // 0x461052: mov dword [ebx+0x10], 0x0
@@ -27,10 +27,10 @@ export function sub_461030(ecx, s0) {
 // Returns the base dtor's eax.
 export function sub_461060(ecx) {
     const ebx = ecx;                                    // 0x461064: mov ebx, ecx
-    ebx.vtable = VT_48e7f4;                             // 0x461066: mov dword [ebx], 0x48e7f4
+    setClass(ebx, CRefItem_48e7f4);                             // 0x461066: mov dword [ebx], 0x48e7f4
     const eax = ebx.field_0xc;                          // 0x46106c: mov eax, [ebx+0xc]
     if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
-        eax.vtable[0x0](eax, 0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+        eax.vt0(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
     }
     return sub_417710(ebx);                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
 }

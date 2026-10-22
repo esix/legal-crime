@@ -55,7 +55,7 @@ export function sub_43e0d0(arg1) {
     do {
       sub_41f670(esi.field_0x0);        // 0x43e0e6..0x43e0e8: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                  // 0x43e0ed..0x43e0ef: test ebx, ebx; je 0x43e0f9
-        ebx.vtable[0x0](ebx, 0x1);      // 0x43e0f1..0x43e0f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        ebx.vt0(0x1);      // 0x43e0f1..0x43e0f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
       }
       ebx = sub_41f3c2(esi.field_0x0, 0x4); // 0x43e0f9..0x43e102: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                // 0x43e104..0x43e106: test ebx, ebx; jne 0x43e0e6
@@ -191,7 +191,7 @@ export function sub_43e113(arg1, arg2) {
     // 0x43e2ed: jmp 0x43e1c4
   }
   if (edi !== 0) {                      // 0x43e1c4..0x43e1c6: test edi, edi; je 0x43e14a
-    eax = edi.vtable[0x0](edi, 0x1);    // 0x43e1cc..0x43e1d2: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
+    eax = edi.vt0(0x1);    // 0x43e1cc..0x43e1d2: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
   }
   return eax;                           // 0x43e1d4 → 0x43e14a..0x43e150: ret 4
 }
@@ -288,7 +288,7 @@ export function sub_43e332(arg1, arg2) {
   }
   // any other packet type: 0x43e34e: jmp 0x43e388
   if (edi !== 0) {                      // 0x43e388..0x43e38a: test edi, edi; je 0x43e394
-    eax = edi.vtable[0x0](edi, 0x1);    // 0x43e38c..0x43e392: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
+    eax = edi.vt0(0x1);    // 0x43e38c..0x43e392: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
   }
   return eax;                           // 0x43e394..0x43e398: ret 4
 }
@@ -311,7 +311,7 @@ export function sub_43e465(arg1, arg2) {
         const ax = sub_41f3e0(var_10, 0x8, ebx);
         if ((ax & 0xffff) !== 0x1) {    // 0x43e4a6..0x43e4aa: cmp ax, 1; je 0x43e4b8
           if (ebx !== 0) {              // 0x43e4ac..0x43e4ae: test ebx, ebx; je 0x43e4b8
-            ebx.vtable[0x0](ebx, 0x1);  // 0x43e4b0..0x43e4b6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.vt0(0x1);  // 0x43e4b0..0x43e4b6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
         }
         ebx = sub_41f3c2(esi.field_0x0, 0x4); // 0x43e4b8..0x43e4c1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax

@@ -165,27 +165,27 @@ export function sub_414fd0(s0, s1) {
     const esi = s1;                                          // 0x414fd9: mov esi, [ebp+0xc]
     esi.set(0);                                              // 0x414fdc..0x414fde: xor ecx,ecx; mov [esi], ecx
     // 0x414fe0..0x414fe4: mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
-    let eax = ebx.vtable[0x8](ebx);
+    let eax = ebx.vt8();
     if ((eax & 0xffff) !== 0) {                              // 0x414fe7: test ax,ax; je 0x41503c
         // 0x414fec..0x414ff4: lea ecx,[ebp-0x4]; push ecx; mov ecx,ebx; mov edx,[ebx]; call [edx+0x18]
-        ebx.vtable[0x18](ebx, var_4);
+        ebx.vt18(var_4);
         // 0x414ff7..0x414ffa: push [ebp-0x4]; call 0x42fe20 (cdecl; its slot is popped by add esp,0x4 @0x41501e)
         eax = sub_42fe20(var_4.get());
         esi.set(eax);                                        // 0x414fff: mov [esi], eax
         // 0x415001..0x415005: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        eax = ebx.vtable[0x0](ebx);
+        eax = ebx.vt0();
         // 0x415007..0x41500c: push eax; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x20]
         let ecx = esi.get();
-        ecx.vtable[0x20](ecx, eax);
+        ecx.vt20(eax);
         // 0x41500f..0x415014: push ebx; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x48]
         ecx = esi.get();
-        ecx.vtable[0x48](ecx, ebx);
+        ecx.vt48(ebx);
         // 0x415017..0x41501b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x4]
-        ebx.vtable[0x4](ebx);
+        ebx.vt4();
         // 0x41501e: add esp, 0x4 (pops the sub_42fe20 argument)
         // 0x415021..0x415025: mov ecx,[esi]; mov edx,[ecx]; call [edx+0x5c]
         ecx = esi.get();
-        eax = ecx.vtable[0x5c](ecx);
+        eax = ecx.vt5c();
         if (eax === 0) {                                     // 0x415028: test eax,eax; jne 0x41503c
             sub_46af0c(esi.get());                           // 0x41502c..0x41502e: push [esi]; call 0x46af0c (operator delete)
             esi.set(0);                                      // 0x415033: mov dword [esi], 0x0
@@ -204,20 +204,20 @@ export function sub_415044(s0, s1) {
     const ebx = s0;                                          // 0x415049: mov ebx, [ebp+0x8]
     const esi = s1;                                          // 0x41504c: mov esi, [ebp+0xc]
     // 0x41504f..0x415053: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-    let eax = esi.vtable[0x50](esi);
+    let eax = esi.vt50();
     if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
         // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        ebx.vtable[0x0](ebx);
+        ebx.vt0();
         // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-        eax = esi.vtable[0x50](esi);
+        eax = esi.vt50();
         // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
         // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
         // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
-        ebx.vtable[0x8](ebx, eax);
+        ebx.vt8(eax);
         // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
-        esi.vtable[0x4c](esi, ebx);
+        esi.vt4c(ebx);
         // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]
-        ebx.vtable[0x14](ebx);
+        ebx.vt14();
     }
     return ebx;                                              // 0x41507e: mov eax, ebx; 0x415083: ret
 }

@@ -7,7 +7,7 @@ import { sub_414d80, sub_41f2c7, sub_41f3c2, sub_41f670 } from "./CList.js";
 import { sub_417710 } from "./CRefItem.js";
 import { sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
-import { VT_48df50 } from "./registry.js";
+import { setClass, CNetPlayerSlot } from "./classes.ts";
 // </imports>
 
 // Port of sub_45b218 — PseudoC-result/sub_45b218.c; ghidra fcn.0045b218.c; disasm 0x45b218
@@ -123,7 +123,7 @@ export function sub_45b350(ecx) {
     do {
       sub_41f670(esi);                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                              // 0x45b37b..0x45b37d: test ebx, ebx; je 0x45b387
-        ebx.vtable[0x0](ebx, 0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        ebx.vt0(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
       }
       ebx = sub_41f3c2(esi, 0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                            // 0x45b392..0x45b394: test ebx, ebx; jne 0x45b374
@@ -138,7 +138,7 @@ export function sub_45b350(ecx) {
 export function sub_45b440(ecx, s0) {
   const ebx = ecx;                                  // 0x45b444: mov ebx, ecx
   if (ebx !== 0) {                                  // 0x45b446..0x45b448: test ebx, ebx; je 0x45b48e
-    ebx.vtable = VT_48df50;                         // 0x45b44a: mov dword [ebx], 0x48df50
+    setClass(ebx, CNetPlayerSlot);                         // 0x45b44a: mov dword [ebx], 0x48df50
     sub_41f2c7(ebx.field_0x48);                     // 0x45b450..0x45b453: lea ecx, [ebx+0x48]; call sub_41f2c7 (CList dtor)
     sub_41f2c7(ebx.field_0x38);                     // 0x45b458..0x45b45b: lea ecx, [ebx+0x38]; call sub_41f2c7
     sub_41f2c7(ebx.field_0x28);                     // 0x45b460..0x45b463: lea ecx, [ebx+0x28]; call sub_41f2c7

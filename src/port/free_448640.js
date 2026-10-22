@@ -26,8 +26,8 @@ function cellTest_448640(world, xy) {
         return 0;                                 // L0: xor eax, eax
     }
     const idx = sub_43ab00(world, xy);            // call 0x43ab00 (CWorld, ret 4)
-    const cell = world.vtable[0x4](world, idx);   // push eax; mov ecx, esi; call [vt+0x4] (CWorld vt 0x48d2f0+0x4 = sub_43ab22)
-    if (cell.vtable[0x168](cell) !== 0) {         // mov ecx, eax; call [vt+0x168]; test eax, eax; jne L1
+    const cell = world.vt4(idx);   // push eax; mov ecx, esi; call [vt+0x4] (CWorld vt 0x48d2f0+0x4 = sub_43ab22)
+    if (cell.vt168() !== 0) {         // mov ecx, eax; call [vt+0x168]; test eax, eax; jne L1
         return 1;                                 // L1: mov eax, 0x1
     }
     return 0;                                     // xor eax, eax

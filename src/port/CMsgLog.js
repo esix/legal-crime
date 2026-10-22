@@ -32,7 +32,7 @@ export function sub_43c520(arg1) {
     do {
       sub_41f670(esi.field_0x0);    // 0x43c536..0x43c538: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x43c53d: test ebx, ebx; je 0x43c549
-        ebx.vtable[0x0](ebx, 1);    // 0x43c541..0x43c547: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.vt0(1);    // 0x43c541..0x43c547: push 1; mov ecx, ebx; call [[ebx]]
       }
       ebx = sub_41f3c2(esi.field_0x0, 4); // 0x43c549..0x43c54d: push 4; mov ecx, esi; call 0x41f3c2
     } while (ebx !== 0);            // 0x43c554: test ebx, ebx; jne 0x43c536
@@ -64,7 +64,7 @@ export function sub_43c563(arg1, arg2, arg3, arg4) {
   // 0x43c5b4..0x43c5b9: push ebx; push 8; mov ecx, esi; call 0x41f3e0; 0x43c5be: cmp ax, 1; je 0x43c5db
   if (lo16u(sub_41f3e0(esi.field_0x0, 8, ebx)) !== 1) {
     if (ebx !== 0) {                // 0x43c5c4: test ebx, ebx; je 0x43c5d0
-      ebx.vtable[0x0](ebx, 1);      // 0x43c5c8..0x43c5ce: push 1; mov ecx, ebx; call [[ebx]]
+      ebx.vt0(1);      // 0x43c5c8..0x43c5ce: push 1; mov ecx, ebx; call [[ebx]]
     }
     return 2;                       // 0x43c5d0: mov eax, 2
   }
@@ -74,7 +74,7 @@ export function sub_43c563(arg1, arg2, arg3, arg4) {
       ebx = sub_41f3c2(esi.field_0x0, 4); // 0x43c5e8..0x43c5ec: push 4; mov ecx, esi; call 0x41f3c2
       sub_41f670(esi.field_0x0);    // 0x43c5f3..0x43c5f5: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x43c5fa: test ebx, ebx; je 0x43c606
-        ebx.vtable[0x0](ebx, 1);    // 0x43c5fe..0x43c604: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.vt0(1);    // 0x43c5fe..0x43c604: push 1; mov ecx, ebx; call [[ebx]]
       }
       // 0x43c606..0x43c608: mov ecx, esi; call 0x414d80; 0x43c60d: cmp ax, 0x14; jg 0x43c5e8 (signed 16-bit)
     } while (lo16s(sub_414d80(esi.field_0x0)) > 0x14);
@@ -145,7 +145,7 @@ export function sub_43c6e0(arg1) {
       if (eax >= (edi | 0)) break;  // 0x43c70a: cmp eax, edi; jge 0x43c730 (signed 32-bit)
       sub_41f670(esi.field_0x0);    // 0x43c70e..0x43c710: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x43c715: test ebx, ebx; je 0x43c721
-        ebx.vtable[0x0](ebx, 1);    // 0x43c719..0x43c71f: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.vt0(1);    // 0x43c719..0x43c71f: push 1; mov ecx, ebx; call [[ebx]]
       }
       eax = sub_41f3c2(esi.field_0x0, 4); // 0x43c721..0x43c725: push 4; mov ecx, esi; call 0x41f3c2
       ebx = eax;                    // 0x43c72a: mov ebx, eax

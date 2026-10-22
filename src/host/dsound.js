@@ -15,6 +15,7 @@
 // Owned H keys (src/host/state.js "Owner: audio"): H.audioCtx.
 //
 // Exports: DirectSoundCreate, Beep (Win32 imports), audioContextIfRunning (helper for other host modules).
+import { comObject } from './com.ts';
 import { H } from './state.js';
 import { hostTickMs } from '../runtime/hosttime.js';
 import { rd16u, rd32 } from '../runtime/mem.js';
@@ -398,7 +399,7 @@ function DS_CreateSoundBuffer(self, lpcDSBufferDesc, lplpDirectSoundBuffer, pUnk
     const desc = lpcDSBufferDesc;
     const flags = desc.field_0x4 >>> 0;
     if (flags & DSBCAPS_PRIMARYBUFFER) {
-        lplpDirectSoundBuffer.set({ vtable: VT_DSBUFFER_PRIMARY, primary: true, fmt: null });
+        lplpDirectSoundBuffer.set(comObject(VT_DSBUFFER_PRIMARY, { primary: true, fmt: null }));
         return DS_OK;
     }
     const lpwfx = desc.field_0x10;
@@ -411,8 +412,7 @@ function DS_CreateSoundBuffer(self, lpcDSBufferDesc, lplpDirectSoundBuffer, pUnk
     }
     const len = desc.field_0x8 >>> 0;               // dwBufferBytes (sub_4085f6 @0x408678 = wave data size)
     if (len < 4 || len > 0x0fffffff) return DSERR_INVALIDPARAM;   // dsound.h DSBSIZE_MIN 4 / DSBSIZE_MAX 0x0FFFFFFF
-    const buf = {
-        vtable: VT_DSBUFFER_SECONDARY,
+    const buf = comObject(VT_DSBUFFER_SECONDARY, {
         primary: false,
         flags,                                      // 0xe2 STATIC|CTRLFREQUENCY|CTRLPAN|CTRLVOLUME (@0x40866e)
         fmt,
@@ -426,7 +426,7 @@ function DS_CreateSoundBuffer(self, lpcDSBufferDesc, lplpDirectSoundBuffer, pUnk
         released: false,
         // WebAudio rendering state (null until the context runs)
         abuf: null, dirty: true, gain: null, src: null,
-    };
+    });
     self.buffers.push(buf);                         // released with the IDirectSound object (DS_Release)
     lplpDirectSoundBuffer.set(buf);
     return DS_OK;
@@ -461,7 +461,7 @@ const VT_DIRECTSOUND = Object.freeze({
 // DirectSoundCreate(0, ref(app, 'field_0xe4'), 0) (CApp_part2.js). §10: create the IDirectSound host object,
 // ref.set(obj), return DS_OK. No WebAudio call happens here (the context is created by the first gesture).
 export function DirectSoundCreate(lpGuid, lplpDS, pUnkOuter) {
-    lplpDS.set({ vtable: VT_DIRECTSOUND, hwnd: 0, level: 0, released: false, buffers: [] });
+    lplpDS.set(comObject(VT_DIRECTSOUND, { hwnd: 0, level: 0, released: false, buffers: [] }));
     return DS_OK;
 }
 

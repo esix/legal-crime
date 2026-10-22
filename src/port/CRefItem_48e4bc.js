@@ -10,7 +10,7 @@ import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
 import { sub_41ab73 } from "./CApp_part2.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469210, sub_469274, sub_46af0c } from "./crt.js";
-import { VT_48e4bc } from "./registry.js";
+import { setClass, CRefItem_48e4bc } from "./classes.ts";
 // </imports>
 
 // Port of sub_45f5a0 — PseudoC-result/sub_45f5a0.c; ghidra fcn.0045f5a0.c; disasm 0x45f5a0
@@ -21,7 +21,7 @@ import { VT_48e4bc } from "./registry.js";
 export function sub_45f5a0(ecx, s0, s1, s2) {
     const esi = ecx;                                    // 0x45f5a9: mov esi, ecx
     sub_4176c0(esi, 0x1);                               // 0x45f5ab..0x45f5af: push 0x1; mov ecx, esi; call sub_4176c0 (CRefItem tag 1)
-    esi.vtable = VT_48e4bc;                             // 0x45f5b4: mov dword [esi], 0x48e4bc
+    setClass(esi, CRefItem_48e4bc);                             // 0x45f5b4: mov dword [esi], 0x48e4bc
     const var_28 = sub_469274(s0);                      // 0x45f5ba..0x45f5c2: push [ebp+0x8]; call strlen; mov [ebp-0x28], eax (add esp, 4 @0x45f5e8)
     let var_24 = -1;                                    // 0x45f5c5: mov dword [ebp-0x24], 0xffffffff
     let var_20 = 0x209;                                 // 0x45f5cc: mov dword [ebp-0x20], 0x209
@@ -104,7 +104,7 @@ export function sub_45f5a0(ecx, s0, s1, s2) {
 export function sub_45f980(ecx, s0) {
     const ebx = ecx;                                    // 0x45f984: mov ebx, ecx
     if (ebx !== 0) {                                    // 0x45f986..0x45f988: test ebx, ebx; je 0x45f9a6
-        ebx.vtable = VT_48e4bc;                         // 0x45f98a: mov dword [ebx], 0x48e4bc
+        setClass(ebx, CRefItem_48e4bc);                         // 0x45f98a: mov dword [ebx], 0x48e4bc
         sub_417710(ebx);                                // 0x45f990..0x45f992: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {                         // 0x45f997..0x45f99b: test byte [ebp+0x8], 0x1; je 0x45f9a6
             sub_46af0c(ebx);                            // 0x45f99d..0x45f9a3: push ebx; call sub_46af0c (operator delete); add esp, 0x4

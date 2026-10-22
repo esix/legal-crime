@@ -74,7 +74,7 @@ export function sub_43dff1(arg1, arg2) {
     ebx.field_0x8c,                       // 0x43e01e: lea ecx, [ebx+0x8c]    (s11, char[0x36])
     ebx.field_0x64);                      // 0x43e01a: lea ecx, [ebx+0x64]    (s12, char[0x28])
   if (esi !== 0) {                        // 0x43e05b..0x43e05d: test esi, esi; je 0x43e067
-    esi.vtable[0x0](esi, 0x1);            // 0x43e05f..0x43e065: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+    esi.vt0(0x1);            // 0x43e05f..0x43e065: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
   }
   return 0x1;                             // 0x43e067..0x43e071: mov eax, 1; ret 4
 }

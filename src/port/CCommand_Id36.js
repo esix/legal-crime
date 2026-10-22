@@ -7,7 +7,7 @@ import { ro_u32 } from "../runtime/image.js";
 import { sub_426a90, sub_426af5, sub_426ea0 } from "./CCommand.js";
 import { sub_46af0c } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
-import { VT_485a64 } from "./registry.js";
+import { setClass, CCommand_Id36 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4303f0 — PseudoC-result/sub_4303f0.c; ghidra fcn.004303f0.c; disasm 0x4303f0
@@ -15,7 +15,7 @@ import { VT_485a64 } from "./registry.js";
 export function sub_4303f0(arg1) {
   const ebx = arg1;                       // 0x4303f4: ebx = ecx
   sub_426a90(ebx, 0);                     // 0x4303f6..0x4303fa: push 0; ecx = ebx; CCommand ctor(world = 0)
-  ebx.vtable = VT_485a64;                 // 0x4303ff: mov dword [ebx], 0x485a64
+  setClass(ebx, CCommand_Id36);                 // 0x4303ff: mov dword [ebx], 0x485a64
   return ebx;                             // 0x430405: mov eax, ebx
 }
 
@@ -31,7 +31,7 @@ export function sub_430520(arg1) {
 export function sub_430530(arg1, arg2) {
   const ebx = arg1;                       // 0x430534: ebx = ecx
   if (ebx) {                              // 0x430536..0x430538: test ebx, ebx; je 0x430556
-    ebx.vtable = VT_485a64;               // 0x43053a: mov dword [ebx], 0x485a64
+    setClass(ebx, CCommand_Id36);               // 0x43053a: mov dword [ebx], 0x485a64
     sub_426af5(ebx);                      // 0x430540..0x430542: ecx = ebx; CCommand dtor
     if (arg2 & 0x1) {                     // 0x430547..0x43054b: test byte [ebp+8], 1; je 0x430556
       sub_46af0c(ebx);                    // 0x43054d..0x430553: push ebx; call sub_46af0c (operator delete); add esp, 4
@@ -45,7 +45,7 @@ export function sub_430530(arg1, arg2) {
 export function sub_447930(arg1, arg2, arg3) {
   const ebx = arg1;                       // 0x447934: ebx = ecx
   sub_426a90(ebx, arg2);                  // 0x447936..0x44793b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-  ebx.vtable = VT_485a64;                 // 0x447940: mov dword [ebx], 0x485a64
+  setClass(ebx, CCommand_Id36);                 // 0x447940: mov dword [ebx], 0x485a64
   sub_426ea0(ebx, 0, 0, 1);               // 0x447946..0x44794e: push 1; push 0; push 0; ecx = ebx (n14=0, n18=0, n1c=1)
   // 0x447953..0x447959: eax = [ebp+0xc]; ecx = [ebx+0x1c]; mov dword [ecx], eax
   ebx.field_0x1c[0] = arg3 | 0;

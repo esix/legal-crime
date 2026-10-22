@@ -360,7 +360,7 @@ export function sub_441e32(ecx) {
         eax = sub_41f670(var_18);                     // 0x441f6f..0x441f72: mov ecx, [ebp-0x18]; call sub_41f670
         if (var_24.get() !== 0) {                     // 0x441f77..0x441f7b: cmp dword [ebp-0x24], 0; je 0x441f86
           // 0x441f7d..0x441f84: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-          eax = var_24.get().vtable[0x0](var_24.get(), 1);
+          eax = var_24.get().vt0(1);
         }
       }
     }
@@ -384,7 +384,7 @@ export function sub_441e32(ecx) {
         eax = sub_441d74(edi, var_24.get());          // 0x442002..0x442007: push [ebp-0x24]; mov ecx, edi; call sub_441d74
         if (var_24.get() !== 0) {                     // 0x44200c..0x442010: cmp dword [ebp-0x24], 0; je 0x441fb2
           // 0x442012..0x442019: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-          eax = var_24.get().vtable[0x0](var_24.get(), 1);
+          eax = var_24.get().vt0(1);
         }
         // 0x44201b: jmp 0x441fb2
       } else {
@@ -407,7 +407,7 @@ export function sub_441e32(ecx) {
               ebx = 1;                                // 0x442080: mov ebx, 0x1
               if (var_24.get() !== 0) {               // 0x442085..0x442089: cmp dword [ebp-0x24], 0; je 0x44201d
                 // 0x44208b..0x442091: push ebx (1); mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1))
-                eax = var_24.get().vtable[0x0](var_24.get(), ebx);
+                eax = var_24.get().vt0(ebx);
               }
               continue;                               // 0x442093: jmp 0x44201d
             }
@@ -418,7 +418,7 @@ export function sub_441e32(ecx) {
             }
             if (var_24.get() !== 0) {                 // 0x44206f..0x442073: cmp dword [ebp-0x24], 0; je 0x44201d
               // 0x442075..0x44207c: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-              eax = var_24.get().vtable[0x0](var_24.get(), 1);
+              eax = var_24.get().vt0(1);
             }
             continue;                                 // 0x44207e: jmp 0x44201d
           }

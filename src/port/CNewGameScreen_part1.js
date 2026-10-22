@@ -228,20 +228,20 @@ export function sub_424880(arg1) {
   sub_4072c0(G.data_477994, 0);                       // 0x424894..0x42489c: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x4248a1: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x4248a3..0x4248a5: test ecx, ecx; je 0x4248b3
-    ecx.vtable[0x8](ecx);                             // 0x4248a7..0x4248aa: push ecx; call [[ecx]+0x8] (Release)
+    ecx.vt8();                             // 0x4248a7..0x4248aa: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x4248ad: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x4248b3: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x4248b6..0x4248b8: test ecx, ecx; je 0x4248c7
-    ecx.vtable[0x8](ecx);                             // 0x4248ba..0x4248bd: push ecx; call [[ecx]+0x8] (Release)
+    ecx.vt8();                             // 0x4248ba..0x4248bd: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x4248c0: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x4248c7..0x4248cb: cmp dword [ebx+0x8], 0x0; je 0x4248e9
     if (esi !== 0) {                                  // 0x4248cd..0x4248cf: test esi, esi; je 0x4248d9
-      esi.vtable[0x7c](esi, 0);                       // 0x4248d1..0x4248d6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.vt7c(0);                       // 0x4248d1..0x4248d6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0x8;                        // 0x4248d9: mov eax, [ebx+0x8]
-    eax.vtable[0x8](eax);                             // 0x4248dc..0x4248df: push eax; call [[eax]+0x8] (Release)
+    eax.vt8();                             // 0x4248dc..0x4248df: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x4248e2: mov dword [ebx+0x8], 0x0
   }
   sub_406114(ebx.field_0x4c0);                        // 0x4248e9..0x4248ef: lea ecx, [ebx+0x4c0]; call sub_406114 (CTextWidget dtor)
@@ -355,7 +355,7 @@ export function sub_424ab6(arg1) {
   const var_10 = sub_407820(G.data_477994);           // 0x424ade..0x424ae9: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x424aec: mov eax, [ebx+0x8]
   if (eax !== 0) {                                    // 0x424aef..0x424af1: test eax, eax; je 0x424b79
-    var_18.vtable[0x7c](var_18, eax);                 // 0x424af7..0x424b00: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
+    var_18.vt7c(eax);                 // 0x424af7..0x424b00: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
     // 0x424b03..0x424b10: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
     // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
     // "The 0x408-byte allocations", site 0x424b08). The 4 bytes past palPalEntry[255] have no SDK field and are not
@@ -371,7 +371,7 @@ export function sub_424ab6(arg1) {
     const ecx_9 = ebx.field_0x8;                      // 0x424b46: mov ecx, [ebx+0x8]
     // 0x424b39..0x424b4c: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
     // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    ecx_9.vtable[0x10](ecx_9, 0, 0, 0x100, fieldPtr(esi, 0x4));
+    ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
     const var_14 = CreatePalette(esi);                // 0x424b4f..0x424b56: push esi; call [0x401f50] CreatePalette; mov [ebp-0x14], eax
     sub_46af0c(esi);                                  // 0x424b59..0x424b5a: push esi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_14, 0x24a374f);        // 0x424b5f..0x424b67: push 0x24a374f; push [ebp-0x14]; call [0x401f54] (result unused)

@@ -13,7 +13,7 @@ import { sub_43ab50, sub_43af10 } from "./CWorld_part2.js";
 import { sub_43c150 } from "./CWorld_part3.js";
 import { sub_46af0c } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
-import { VT_480bac, VT_483a60, VT_483d24 } from "./registry.js";
+import { setClass, CCommandEx, CCommand_Id23, CCommand_Id34 } from "./classes.ts";
 // </imports>
 
 // Port of sub_428bc8 — PseudoC-result/sub_428bc8.c; ghidra fcn.00428bc8.c; disasm 0x428bc8
@@ -22,7 +22,7 @@ export function sub_428bc8(arg1, arg2, arg3, arg4) {
   // 0x428bce..0x428bdb: push 2; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this;
   //                     call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> (world, target, actor, mode 2)
   sub_4284b0(arg1, arg2, arg3, arg4, 2);
-  arg1.vtable = VT_483d24;                // 0x428be0: mov dword [ebx], 0x483d24
+  setClass(arg1, CCommand_Id34);                // 0x428be0: mov dword [ebx], 0x483d24
   arg1.field_0x60 = 0;                    // 0x428be6: mov word [ebx+0x60], 0
   return arg1;                            // 0x428bec: mov eax, ebx
 }
@@ -31,7 +31,7 @@ export function sub_428bc8(arg1, arg2, arg3, arg4) {
 // factory default ctor (fastcall, ecx = this), plain `ret` (0x428c10).
 export function sub_428bf3(arg1) {
   sub_429ae0(arg1);                       // 0x428bf9..0x428bfb: ecx = this; CCommand_Id23 default ctor
-  arg1.vtable = VT_483d24;                // 0x428c00: mov dword [ebx], 0x483d24
+  setClass(arg1, CCommand_Id34);                // 0x428c00: mov dword [ebx], 0x483d24
   arg1.field_0x60 = 0;                    // 0x428c06: mov word [ebx+0x60], 0
   return arg1;                            // 0x428c0c: mov eax, ebx
 }
@@ -41,7 +41,7 @@ export function sub_428bf3(arg1) {
 // [ebp-4] = &this->field_0x28 (0x428c1a/0x428c21); the actor pointer is re-read through it at every use.
 export function sub_428c11(arg1) {
   // 0x428c1a..0x428c24: ecx = this->field_0x28 (actor); call [vt+0x54]
-  if (!arg1.field_0x28.vtable[0x54](arg1.field_0x28)) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
+  if (!arg1.field_0x28.vt54()) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
     return sub_4286f0(arg1);              // 0x428cc9..0x428ccb: ecx = ebx; call sub_4286f0 (eax = its result)
   }
   const eax_2 = arg1.field_0x2c;          // 0x428c2f: eax = [ebx+0x2c] (target)
@@ -52,7 +52,7 @@ export function sub_428c11(arg1) {
   // `fstp dword [eax]` with eax = [ebp+8] @0x438865..0x438868, returns that pointer).
   const var_10 = localRef(0);
   // 0x428c3a..0x428c46: push eax (target); lea eax,[ebp-0x10]; push eax; ecx = actor; call [vt+0x100]
-  const eax_4 = arg1.field_0x28.vtable[0x100](arg1.field_0x28, var_10, eax_2);
+  const eax_4 = arg1.field_0x28.vt100(var_10, eax_2);
   const st1 = fromDouble(eax_4.get());    // 0x428c4c: fld dword [eax] (float32 value, exact; §12a)
   const st0 = fromInt32(1);               // 0x428c4e: fld1
   // 0x428c50..0x428c54: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
@@ -65,14 +65,14 @@ export function sub_428c11(arg1) {
   // The +0x60 push is an argument-widening read: CBusinessBuilding sub_422fb4 reads `word [ebp+0xc]`
   // (0x422fc5). CCharacter sub_42a8e1 is `ret 4` (0x42a9c8) and CCop sub_423e80 is plain `ret` (0x423e89):
   // for those the unconsumed slot(s) stay on the stack until `mov esp, ebp` (0x428cd1) and are never read.
-  if (arg1.field_0x2c.vtable[0x164](arg1.field_0x2c, arg1.field_0x28, arg1.field_0x60)) {  // 0x428c6a..0x428c6c: test eax; jne 0x428cc9
+  if (arg1.field_0x2c.vt164(arg1.field_0x28, arg1.field_0x60)) {  // 0x428c6a..0x428c6c: test eax; jne 0x428cc9
     return sub_4286f0(arg1);              // 0x428cc9..0x428ccb
   }
   arg1.field_0x60 = ((arg1.field_0x60 + 1) << 16) >> 16;   // 0x428c6e: inc word [ebx+0x60]
   // 0x428c72..0x428c7c: push dword [ebx+0x2c]; ecx = actor; call [vt+0x104]
-  arg1.field_0x28.vtable[0x104](arg1.field_0x28, arg1.field_0x2c);
+  arg1.field_0x28.vt104(arg1.field_0x2c);
   // 0x428c82..0x428c89: ecx = actor; call [vt+0x54]
-  const eax_6 = arg1.field_0x28.vtable[0x54](arg1.field_0x28);
+  const eax_6 = arg1.field_0x28.vt54();
   if (!eax_6) {                           // 0x428c8c..0x428c8e: test eax, eax; je 0x428cd0
     return eax_6;                         // 0x428cd0..0x428cd4: eax = 0
   }
@@ -107,9 +107,9 @@ export function sub_429a50(arg1) {
 // deleting dtor; thiscall (this, flags), ret 4 (0x429a96).
 export function sub_429a60(arg1, arg2) {
   if (arg1) {                             // 0x429a66..0x429a68: test ebx, ebx; je 0x429a92
-    arg1.vtable = VT_483d24;              // 0x429a6a: mov dword [ebx], 0x483d24
-    arg1.vtable = VT_483a60;              // 0x429a70: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
-    arg1.vtable = VT_480bac;              // 0x429a76: mov dword [ebx], 0x480bac (CCommandEx, inlined)
+    setClass(arg1, CCommand_Id34);              // 0x429a6a: mov dword [ebx], 0x483d24
+    setClass(arg1, CCommand_Id23);              // 0x429a70: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
+    setClass(arg1, CCommandEx);              // 0x429a76: mov dword [ebx], 0x480bac (CCommandEx, inlined)
     sub_426af5(arg1);                     // 0x429a7c..0x429a7e: ecx = ebx; CCommand dtor
     if (arg2 & 0x1) {                     // 0x429a83..0x429a87: test byte [ebp+8], 1; je 0x429a92
       sub_46af0c(arg1);                   // 0x429a89..0x429a8f: push ebx; call sub_46af0c (operator delete); add esp, 4

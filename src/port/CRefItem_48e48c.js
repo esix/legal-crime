@@ -14,7 +14,7 @@ import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../ru
 import { sub_43f833, sub_43f8b0, sub_43fde0 } from "./CBuffer256_part3.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469210, sub_469380, sub_46af0c } from "./crt.js";
-import { VT_48e48c } from "./registry.js";
+import { setClass, CRefItem_48e48c } from "./classes.ts";
 // </imports>
 
 // Port of sub_436d30 — PseudoC-result/sub_436d30.c; ghidra fcn.00436d30.c; disasm 0x436d30
@@ -45,7 +45,7 @@ export function sub_45ec80(ecx, s0) {
     const esi = ecx;                    // 0x45ec89: mov esi, ecx
     const ebx = s0;                     // 0x45ec8b: mov ebx, [ebp+0x8]
     sub_4176c0(esi, 0);                 // 0x45ec8e..0x45ec92: push 0x0; mov ecx, esi; call sub_4176c0 (CRefItem tag 0)
-    esi.vtable = VT_48e48c;             // 0x45ec97: mov dword [esi], 0x48e48c
+    setClass(esi, CRefItem_48e48c);             // 0x45ec97: mov dword [esi], 0x48e48c
     const var_24 = localRef(0);         // 0x45ec9d: mov word [ebp-0x24], 0x0 (int16 port, out-param)
     // [ebp-0x20..-0xd]: host string buffer (0x14 bytes, frame layout; next slot is [ebp-0xc])
     // Uninitialised stack in the original, but always written before it is read: sub_43f8b0 fails (and writes
@@ -75,7 +75,7 @@ export function sub_45ec80(ecx, s0) {
     const eax2 = sub_43f8b0(ebx, var_24, var_20);
     var_4.field_0xb8 = eax2 | 0;        // 0x45ed11..0x45ed14: mov ecx, [ebp-0x4]; mov [ecx], eax
     if (ebx !== 0) {                    // 0x45ed16..0x45ed18: test ebx, ebx; je 0x45ed22
-        ebx.vtable[0x0](ebx, 0x1);      // 0x45ed1a..0x45ed20: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
+        ebx.vt0(0x1);      // 0x45ed1a..0x45ed20: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
     }
     let cl = csbyte(var_20, 0);         // 0x45ed22: mov cl, byte [ebp-0x20]
     if (cl < 0x30 || cl > 0x39) {       // 0x45ed25..0x45ed2d: cmp cl, 0x30; jl 0x45ed2f; cmp cl, 0x39; jle 0x45ed52 (signed)
@@ -166,7 +166,7 @@ export function sub_45edb6(ecx, s0) {
 export function sub_45f290(ecx, s0) {
     const ebx = ecx;                    // 0x45f294: mov ebx, ecx
     if (ebx !== 0) {                    // 0x45f296..0x45f298: test ebx, ebx; je 0x45f2b6
-        ebx.vtable = VT_48e48c;         // 0x45f29a: mov dword [ebx], 0x48e48c
+        setClass(ebx, CRefItem_48e48c);         // 0x45f29a: mov dword [ebx], 0x48e48c
         sub_417710(ebx);                // 0x45f2a0..0x45f2a2: mov ecx, ebx; call sub_417710
         if ((s0 & 0x1) !== 0) {         // 0x45f2a7..0x45f2ab: test byte [ebp+0x8], 0x1; je 0x45f2b6
             sub_46af0c(ebx);            // 0x45f2ad..0x45f2b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4

@@ -10,6 +10,7 @@
 //
 // H keys owned here (src/host/state.js "Owner: ddraw"): H.ctx2d (canvas 2D context, created lazily from H.canvas
 // at the first Flip) and H.primary (primary surface, set by CreateSurface). H.canvas is read only.
+import { comObject } from './com.ts';
 import { H } from './state.js';
 import { unported, ElemPtr, FieldPtr } from '../runtime/mem.js';
 import { createSurfaceDC } from './dc.js';
@@ -75,8 +76,7 @@ function rectInside(l, t, r, b, w, h) {
 function makeSurface(w, h, caps, isPrimary) {
     const pitch = w * 2;                   // §4.2: pitch = w*2 (host choice; the game uses the lPitch from Lock)
     const mem = new Uint8Array(pitch * h); // §4.2: initial contents zero (UNVERIFIED: real video memory is undefined)
-    return {
-        vtable: VT_IDirectDrawSurface,
+    return comObject(VT_IDirectDrawSurface, {
         w, h, pitch, mem,
         px: new Uint16Array(mem.buffer, mem.byteOffset, mem.length >> 1),
         ck: null,
@@ -86,7 +86,7 @@ function makeSurface(w, h, caps, isPrimary) {
         dcOut: 0,
         locked: false,
         palette: 0,
-    };
+    });
 }
 
 // 0x08 Release — §4.2/§4.4: no-op (X7), returns the new refcount 0; never invalidates the object.
@@ -402,7 +402,7 @@ function DD_CreatePalette(dd, flags, lpEntries, lplpPal, pUnkOuter) {
         const s = arr[i0 + k];
         entries.push({ r: s.field_0x0 & 0xff, g: s.field_0x1 & 0xff, b: s.field_0x2 & 0xff, f: s.field_0x3 & 0xff });
     }
-    lplpPal.set({ vtable: VT_IDirectDrawPalette, entries });
+    lplpPal.set(comObject(VT_IDirectDrawPalette, { entries }));
     return DD_OK;
 }
 
@@ -483,14 +483,13 @@ const VT_IDirectDraw = buildVtable('IDirectDraw', [
 // DirectDrawCreate — IAT 0x401d2c; §10: DirectDrawCreate(lpGUID=0, lplpDD=ref(CApp,'field_0x0'), pUnkOuter=0)
 // @0x41a1c1 (thunk sub_472b60; port CApp_part2.js). Create the IDirectDraw host object; lplpDD.set(obj); return 0.
 export function DirectDrawCreate(lpGUID, lplpDD, pUnkOuter) {
-    const dd = {
-        vtable: VT_IDirectDraw,
+    const dd = comObject(VT_IDirectDraw, {
         hwnd: 0,
         coopFlags: 0,
         modeW: 0,
         modeH: 0,
         modeBpp: 0,
-    };
+    });
     lplpDD.set(dd);
     return DD_OK;
 }

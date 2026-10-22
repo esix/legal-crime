@@ -14,7 +14,7 @@ import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_46af0c } from "./crt.js";
 import { sub_442c32 } from "./free_4427a0.js";
 import { sub_443271 } from "./free_4431c0.js";
-import { VT_48d8c4 } from "./registry.js";
+import { setClass, CRefItem_48d8c4 } from "./classes.ts";
 // </imports>
 
 // Port of sub_419080 — PseudoC-result/sub_419080.c; ghidra fcn.00419080.c; disasm 0x419080
@@ -42,7 +42,7 @@ export function sub_444860(ecx, s0) {
   const ebx = ecx;                                  // 0x444865: mov ebx, ecx
   const esi = s0;                                   // 0x444867: mov esi, [ebp+8]
   sub_4176c0(ebx, 0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48d8c4;                           // 0x444873: mov dword [ebx], 0x48d8c4
+  setClass(ebx, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
   wr32(ebx.field_0x24, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
   wr32(ebx.field_0x24, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
   // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
@@ -50,7 +50,7 @@ export function sub_444860(ecx, s0) {
   sub_443271(esi, ref(ebx, 'field_0x8'), ref(ebx, 'field_0xa'), ebx.field_0xc, ref(ebx, 'field_0x20'),
     ebx.field_0x24, ref(ebx, 'field_0x60'));
   if (esi !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
-    esi.vtable[0x0](esi, 1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+    esi.vt0(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
   }
   return ebx;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
 }
@@ -74,7 +74,7 @@ export function sub_4448c0(ecx, s0) {
   sub_443271(esi, ref(ebx, 'field_0x8'), ref(ebx, 'field_0xa'), ebx.field_0xc, ref(ebx, 'field_0x20'),
     ebx.field_0x24, ref(ebx, 'field_0x60'));
   if (esi !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
-    esi.vtable[0x0](esi, 1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+    esi.vt0(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
   }
   return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
 }
@@ -84,7 +84,7 @@ export function sub_4448c0(ecx, s0) {
 export function sub_444d20(ecx, s0) {
   const ebx = ecx;                                  // 0x444d24: mov ebx, ecx
   if (ebx !== 0) {                                  // 0x444d26..0x444d28: test ebx, ebx; je 0x444d46
-    ebx.vtable = VT_48d8c4;                         // 0x444d2a: mov dword [ebx], 0x48d8c4
+    setClass(ebx, CRefItem_48d8c4);                         // 0x444d2a: mov dword [ebx], 0x48d8c4
     sub_417710(ebx);                                // 0x444d30..0x444d32: mov ecx, ebx; call sub_417710
     if ((s0 & 0x1) !== 0) {                         // 0x444d37..0x444d3b: test byte [ebp+8], 1; je 0x444d46
       sub_46af0c(ebx);                              // 0x444d3d..0x444d43: push ebx; call sub_46af0c (operator delete); add esp, 4

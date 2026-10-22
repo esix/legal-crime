@@ -122,7 +122,7 @@ export function sub_4670a5(s0, s1) {
     }
     // 0x4671dc: add esp, 0xc (sprintf's slots)
     // 0x4671df..0x4671f7: test ebx, ebx; je 0x467869; push buf; call [vtable+0x70]; test eax, eax; je 0x467869
-    if (ebx === 0 || ebx.vtable[0x70](ebx, buf) === 0) {
+    if (ebx === 0 || ebx.vt70(buf) === 0) {
         sub_437280(0x49ed30, 0x49);                                  // 0x467869..0x467870: "World creation failed! Episode map!", 0x49
         sub_46ae64(var_48c);                                         // 0x467875..0x46787b: fclose(fp)
         return 0;                                                    // 0x467883
@@ -399,10 +399,10 @@ export function sub_4670a5(s0, s1) {
                 }
                 var_18 = edi;                                        // 0x467f43: mov [ebp-0x18], edi
                 if (rd16s(frame, FR - 0x11c) === 0) {                // 0x467f46: cmp word [ebp-0x11c], 0; jne 0x467f5c
-                    edi.vtable[0x174](edi, 0);                       // 0x467f50..0x467f56: push 0; call [vtable+0x174]
+                    edi.vt174(0);                       // 0x467f50..0x467f56: push 0; call [vtable+0x174]
                 }
                 // 0x467f5c..0x467f66: push dword [ebp-0x11a]; mov ecx, edi; call [vtable+0x1ec]
-                edi.vtable[0x1ec](edi, rd32(frame, FR - 0x11a));
+                edi.vt1ec(rd32(frame, FR - 0x11a));
                 sub_43a990(esi, edi);                                // 0x467f6c..0x467f6f: push edi; mov ecx, esi; call 0x43a990
                 let var_14 = 0;                                      // 0x467f74: mov word [ebp-0x14], 0 (uint16 counter)
                 do {
@@ -420,11 +420,11 @@ export function sub_4670a5(s0, s1) {
                         ebx = sub_42a150(ebx, esi, eax, 2, r467050);
                     }
                     if (rd16s(frame, FR - 0x11c) === 0) {            // 0x467fbd: cmp word [ebp-0x11c], 0; jne 0x467fd3
-                        ebx.vtable[0x174](ebx, 0);                   // 0x467fc7..0x467fcd: push 0; call [vtable+0x174]
+                        ebx.vt174(0);                   // 0x467fc7..0x467fcd: push 0; call [vtable+0x174]
                     }
-                    ebx.vtable[0x1ec](ebx, 1);                       // 0x467fd3..0x467fd9: push 1; call [vtable+0x1ec]
+                    ebx.vt1ec(1);                       // 0x467fd3..0x467fd9: push 1; call [vtable+0x1ec]
                     sub_43a990(esi, ebx);                            // 0x467fdf..0x467fe2: push ebx; mov ecx, esi; call 0x43a990
-                    edi.vtable[0x1fc](edi, ebx);                     // 0x467fe7..0x467fec: push ebx; mov ecx, edi; call [vtable+0x1fc]
+                    edi.vt1fc(ebx);                     // 0x467fe7..0x467fec: push ebx; mov ecx, edi; call [vtable+0x1fc]
                     var_14 = (var_14 + 1) & 0xffff;                  // 0x467ff2: inc word [ebp-0x14]
                     // 0x467ff6..0x468001: cmp word [ebp-0x14], 4; jae 0x467612 (unsigned); jmp 0x467f7a
                 } while (!(var_14 >= 4));
@@ -444,10 +444,10 @@ export function sub_4670a5(s0, s1) {
                 }
                 var_18 = ebx;                                        // 0x4675e1: mov [ebp-0x18], ebx
                 if (rd16s(frame, FR - 0x11c) === 0) {                // 0x4675e4: cmp word [ebp-0x11c], 0; jne 0x4675fa
-                    ebx.vtable[0x174](ebx, 0);                       // 0x4675ee..0x4675f4: push 0; call [vtable+0x174]
+                    ebx.vt174(0);                       // 0x4675ee..0x4675f4: push 0; call [vtable+0x174]
                 }
                 // 0x4675fa..0x467604: push dword [ebp-0x11a]; mov ecx, ebx; call [vtable+0x1ec]
-                ebx.vtable[0x1ec](ebx, rd32(frame, FR - 0x11a));
+                ebx.vt1ec(rd32(frame, FR - 0x11a));
                 sub_43a990(esi, ebx);                                // 0x46760a..0x46760d: push ebx; mov ecx, esi; call 0x43a990
             }
             // 0x467612..0x467629: fscanf(fp, 0x49ecd5 "%*[ ]%[^\n] \n", &[ebp-0x118]); add esp, 0xc
@@ -455,7 +455,7 @@ export function sub_4670a5(s0, s1) {
             eax = sub_46a3a4(var_48c, 0x49ecd5, frame.subarray(FR - 0x118));
             if (eax > 0) {                                           // 0x46762c: test eax, eax; jle 0x467642 (signed)
                 // 0x467630..0x46763c: push &[ebp-0x118]; mov ecx, [ebp-0x18]; call [vtable+0x178]
-                var_18.vtable[0x178](var_18, frame.subarray(FR - 0x118));
+                var_18.vt178(frame.subarray(FR - 0x118));
             }
             // 0x467642..0x467659: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
             sub_46a3a4(var_48c, 0x49ec97, buf);
@@ -485,8 +485,8 @@ export function sub_4670a5(s0, s1) {
                 sub_46ae64(var_48c);                                 // 0x467d50..0x467d56: fclose(fp)
                 return 0;                                            // 0x467d5e
             }
-            ebx.vtable[0xdc](ebx, edi, 2);                           // 0x46770d..0x467714: push 2; push edi; mov ecx, ebx; call [vtable+0xdc]
-            edi.vtable[0xdc](edi, ebx, 2);                           // 0x46771a..0x467721: push 2; push ebx; mov ecx, edi; call [vtable+0xdc]
+            ebx.vtdc(edi, 2);                           // 0x46770d..0x467714: push 2; push edi; mov ecx, ebx; call [vtable+0xdc]
+            edi.vtdc(ebx, 2);                           // 0x46771a..0x467721: push 2; push ebx; mov ecx, edi; call [vtable+0xdc]
             // 0x467727..0x46773e: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
             sub_46a3a4(var_48c, 0x49ec97, buf);
             // 0x467741..0x467757: strcmp(buf, "ALLIANCE"); jne 0x46776f
@@ -516,9 +516,9 @@ export function sub_4670a5(s0, s1) {
                 return 0;                                            // 0x467ef9
             }
             // 0x467da9..0x467db5: push dword [ebp-0x4] (float32); push movsx word [ebp-0xa]; mov ecx, ebx; call [vtable+0xc4]
-            ebx.vtable[0xc4](ebx, rd16s(frame, FR - 0xa), stackFloatRef(frame, FR - 0x4).get());
+            ebx.vtc4(rd16s(frame, FR - 0xa), stackFloatRef(frame, FR - 0x4).get());
             // 0x467dbb..0x467dc7: push dword [ebp-0x8]; push movsx word [ebp-0xa]; mov ecx, ebx; call [vtable+0xc8]
-            ebx.vtable[0xc8](ebx, rd16s(frame, FR - 0xa), rd32(frame, FR - 0x8));
+            ebx.vtc8(rd16s(frame, FR - 0xa), rd32(frame, FR - 0x8));
             // 0x467dcd..0x467de4: fscanf(fp, 0x49ee37 " %s ", buf); add esp, 0xc
             sub_46a3a4(var_48c, 0x49ee37, buf);
             // 0x467de7..0x467dfd: strcmp(buf, 0x49ec23 "BRIBEADVANCE"); jne 0x46779d

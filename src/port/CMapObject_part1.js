@@ -160,7 +160,7 @@ export function sub_402b30(arg1) {
 export function sub_402b40(arg1) {
     // 0x402b43: push eax (scratch slot); 0x402b44: [ebp-4] = ecx; 0x402b47: ecx = [ebp-4]
     // 0x402b4a: eax = [ecx] (vtable)
-    return arg1.vtable[0x68](arg1);     // 0x402b4c: call dword ptr [eax+0x68]; eax passes through
+    return arg1.vt68();     // 0x402b4c: call dword ptr [eax+0x68]; eax passes through
     // 0x402b4f: mov esp, ebp; 0x402b51: pop ebp; 0x402b52: ret
 }
 

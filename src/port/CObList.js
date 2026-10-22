@@ -6,14 +6,14 @@ import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
 import { sub_4175c0, sub_417650 } from "./CRefItem_4777f8.js";
 import { sub_46a378, sub_46af0c } from "./crt.js";
-import { VT_475910 } from "./registry.js";
+import { setClass, CObList } from "./classes.ts";
 // </imports>
 
 // Port of sub_414bc0 — PseudoC-result/sub_414bc0.c; ghidra (absent); disasm 0x414bc0
 // Ctor (fastcall, ecx = this), plain ret. Returns this.
 export function sub_414bc0(arg1) {
     sub_41f2b0(arg1.field_0x4);         // 0x414bc6..0x414bc9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
-    arg1.vtable = VT_475910;            // 0x414bce: mov dword [ebx], 0x475910
+    setClass(arg1, CObList);            // 0x414bce: mov dword [ebx], 0x475910
     return arg1;                        // 0x414bd4: mov eax, ebx
 }
 
@@ -21,7 +21,7 @@ export function sub_414bc0(arg1) {
 // Deleting dtor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
 export function sub_414c40(arg1, arg2) {
     if (arg1 !== 0) {                   // 0x414c46..0x414c48: test ebx, ebx; je 0x414c67
-        arg1.vtable = VT_475910;        // 0x414c4a: mov dword [ebx], 0x475910
+        setClass(arg1, CObList);        // 0x414c4a: mov dword [ebx], 0x475910
         sub_41f2c7(arg1.field_0x4);     // 0x414c50..0x414c53: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((arg2 & 0x1) !== 0) {       // 0x414c58..0x414c5c: test byte [ebp+8], 1; je 0x414c67
             sub_46af0c(arg1);           // 0x414c5e..0x414c64: push ebx; call sub_46af0c (operator delete); add esp, 4
@@ -64,14 +64,14 @@ export function sub_416a20(arg1, arg2) {
     const ebx = arg1;                   // 0x416a26: mov ebx, ecx
     let edi = 0;                        // 0x416a28: xor edi, edi
     // 0x416a2a..0x416a31: push edi(0); push 4; mov ecx, ebx; call [vt+0]
-    let esi = ebx.vtable[0x0](ebx, 4, edi);
+    let esi = ebx.vt0(4, edi);
     if (esi) {                          // 0x416a35..0x416a37: test esi, esi; jne 0x416a42
         do {
             if (esi === arg2) {         // 0x416a42..0x416a45: cmp esi, [ebp+8]; jne 0x416a50
-                ebx.vtable[0xc](ebx);   // 0x416a47..0x416a4b: mov ecx, ebx; call [vt+0xc]
+                ebx.vtc();   // 0x416a47..0x416a4b: mov ecx, ebx; call [vt+0xc]
                 edi = (edi + 1) & 0xffff;   // 0x416a4e: inc di (16-bit; upper half of edi stays 0)
             }
-            esi = ebx.vtable[0x0](ebx, 5, 0);  // 0x416a50..0x416a5a: push 0; push 5; mov ecx, ebx; call [vt+0]; mov esi, eax
+            esi = ebx.vt0(5, 0);  // 0x416a50..0x416a5a: push 0; push 5; mov ecx, ebx; call [vt+0]; mov esi, eax
         } while (esi);                  // 0x416a5c..0x416a5e: test esi, esi; jne 0x416a42
     }
     return edi;                         // 0x416a39: mov eax, edi; ret 4
@@ -88,7 +88,7 @@ export function sub_416a62(arg1) {
     // JS: undefined); the original's eax is then still the sub_41f3c2 result (= ebx, 0x416a7c), so when ebx == 0 the
     // original returns 0 where the port returns undefined (§7a "none" representation). Callers using this result must be marked.
     if (ebx) {                          // 0x416a86..0x416a88: test ebx, ebx; je 0x416a92
-        eax = ebx.vtable[0x0](ebx, 1);  // 0x416a8a..0x416a90: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        eax = ebx.vt0(1);  // 0x416a8a..0x416a90: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
     }
     return eax;                         // 0x416a96: ret (eax from the last call)
 }

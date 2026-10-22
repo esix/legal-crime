@@ -12,7 +12,7 @@ import { sub_43c150 } from "./CWorld_part3.js";
 import { sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
-import { VT_488f5c } from "./registry.js";
+import { setClass, CLocalPlayer } from "./classes.ts";
 // </imports>
 
 // Port of sub_4383e0 — PseudoC-result/sub_4383e0.c; ghidra fcn.004383e0.c; disasm 0x4383e0
@@ -20,7 +20,7 @@ import { VT_488f5c } from "./registry.js";
 export function sub_4383e0(arg1, arg2, arg3, arg4) {
   // 0x4383e6..0x4383f1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4305a0 (CPlayer ctor)
   sub_4305a0(arg1, arg2, arg3, arg4);
-  arg1.vtable = VT_488f5c;        // 0x4383f6: mov dword [ebx], 0x488f5c
+  setClass(arg1, CLocalPlayer);        // 0x4383f6: mov dword [ebx], 0x488f5c
   arg1.field_0xc = 1;             // 0x4383fc: mov dword [ebx+0xc], 0x1 (int32)
   return arg1;                    // 0x438403: mov eax, ebx
 }
@@ -33,10 +33,10 @@ export function sub_438410(arg1, s0, s1, s2) {
   const eax = i16(s1);            // 0x438413: movsx eax, word [ebp+0xc]
   if (eax === 1) {                // 0x438417..0x43841a: cmp eax, 1; je 0x438428
     // 0x438428..0x43842d: ecx = [ebp+0x10]; call [vt+0xe0]
-    return s2.vtable[0xe0](s2);
+    return s2.vte0();
   }
   if (eax === 2) {                // 0x43841c..0x43841f: cmp eax, 2; je 0x438428
-    return s2.vtable[0xe0](s2);   // 0x438428..0x43842d
+    return s2.vte0();   // 0x438428..0x43842d
   }
   if (eax === 3) {                // 0x438421..0x438424: cmp eax, 3; je 0x438433
     return eax;                   // 0x438433: eax = movsx(s1) is returned

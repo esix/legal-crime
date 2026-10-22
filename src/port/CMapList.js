@@ -45,7 +45,7 @@ export function sub_448350(arg1) {
     do {
       sub_41f670(esi.field_0x0);    // 0x448366..0x448368: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x44836d: test ebx, ebx; je 0x448379
-        ebx.vtable[0x0](ebx, 1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.vt0(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
       }
       ebx = sub_41f3c2(esi.field_0x0, 4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
     } while (ebx !== 0);            // 0x448384: test ebx, ebx; jne 0x448366
@@ -130,7 +130,7 @@ export function sub_4483d4(arg1) {
           state = 0x44850b; continue;
         }
         if (ebx !== 0) {            // 0x448479: test ebx, ebx; je 0x448485
-          ebx.vtable[0x0](ebx, 1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
+          ebx.vt0(1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
         }
         state = 0x448485; continue;
       case 0x448485:
@@ -186,7 +186,7 @@ export function sub_4483d4(arg1) {
         state = 0x448543; continue;
       case 0x448543:
         if (ebx !== 0) {            // 0x448543: test ebx, ebx; je 0x44854f
-          ebx.vtable[0x0](ebx, 1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
+          ebx.vt0(1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
         }
         FindClose(var_254);         // 0x44854f..0x448555: push [ebp-0x254]; call [0x401eb0] FindClose
         return 0;                   // 0x44855b: xor eax, eax

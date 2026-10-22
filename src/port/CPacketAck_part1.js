@@ -10,7 +10,7 @@ import { sub_414d80, sub_41f3c2 } from "./CList.js";
 import { sub_405230, sub_405250, sub_442b70, sub_442ba4 } from "./CPacket_part1.js";
 import { sub_469274, sub_469380, sub_46956c, sub_46a404, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
-import { VT_48df48 } from "./registry.js";
+import { setClass, CPacketAck } from "./classes.ts";
 // </imports>
 
 // Port of sub_442dd3 — PseudoC-result/sub_442dd3.c; ghidra fcn.00442dd3.c; disasm 0x442dd3
@@ -52,7 +52,7 @@ export function sub_442e25(ecx, s0, s1) {
 export function sub_45a000(ecx) {
     const ebx = ecx;                                         // 0x45a004: mov ebx, ecx
     sub_442b70(ebx);                                         // 0x45a006..0x45a008: mov ecx, ebx; call sub_442b70 (CPacket ctor)
-    ebx.vtable = VT_48df48;                                  // 0x45a00d: mov dword [ebx], 0x48df48
+    setClass(ebx, CPacketAck);                                  // 0x45a00d: mov dword [ebx], 0x48df48
     const eax = 0;                                           // 0x45a013: xor eax, eax
     ebx.field_0x10c = eax;                                   // 0x45a015: mov [ebx+0x10c], eax
     ebx.field_0x110 = eax;                                   // 0x45a01b..0x45a01d: mov cl, al; mov byte [ebx+0x110], cl
@@ -69,7 +69,7 @@ export function sub_45a000(ecx) {
 export function sub_45a050(ecx, s0, s1, s2, s3) {
     const ebx = ecx;                                         // 0x45a056: mov ebx, ecx
     sub_442b70(ebx);                                         // 0x45a058..0x45a05a: mov ecx, ebx; call sub_442b70 (CPacket ctor)
-    ebx.vtable = VT_48df48;                                  // 0x45a05f: mov dword [ebx], 0x48df48
+    setClass(ebx, CPacketAck);                                  // 0x45a05f: mov dword [ebx], 0x48df48
     const eax = 0;                                           // 0x45a065: xor eax, eax
     ebx.field_0x10c = eax;                                   // 0x45a067: mov [ebx+0x10c], eax
     ebx.field_0x110 = eax;                                   // 0x45a06d..0x45a06f: mov cl, al; mov byte [ebx+0x110], cl
@@ -91,7 +91,7 @@ export function sub_45a050(ecx, s0, s1, s2, s3) {
 // CPacketAck dtor (non-deleting): vtable store, then the CPacket dtor. Returns sub_442ba4's eax.
 export function sub_45a0b0(ecx) {
     const eax = ecx;                                         // 0x45a0b4..0x45a0b7: mov [ebp-4], ecx; mov eax, [ebp-4]
-    eax.vtable = VT_48df48;                                  // 0x45a0ba: mov dword [eax], 0x48df48
+    setClass(eax, CPacketAck);                                  // 0x45a0ba: mov dword [eax], 0x48df48
     return sub_442ba4(eax);                                  // 0x45a0c0..0x45a0c2: mov ecx, eax; call sub_442ba4
 }
 
@@ -303,14 +303,14 @@ export function sub_45a600(ecx, s0, s1) {
     let esi = eax;                                           // 0x45a658: mov esi, eax
     while (esi !== 0) {                                      // 0x45a65a..0x45a65c / 0x45a6af..0x45a6b1: test esi, esi; jne 0x45a674
         // ---- 0x45a674
-        eax = esi.vtable[0x44](esi);                         // 0x45a674..0x45a678: mov ecx, esi; mov edx, [esi]; call [edx+0x44]
+        eax = esi.vt44();                         // 0x45a674..0x45a678: mov ecx, esi; mov edx, [esi]; call [edx+0x44]
         // UNVERIFIED: original can overflow field_0x8 here (this byte store at 0x45a67e and the 0x10-byte memcpy at
         // 0x45a697): bx grows by 1 + 0x10 per list item (0x45a682 / 0x45a69c) with no bound against 0x100, so writes
         // past +0x107 would hit field_0x108 and the rest of the CPacketAck object (X8). Ported literally, no bounds check.
         edi.field_0x8[(bx << 16) >> 16] = eax & 0xff;        // 0x45a67b..0x45a67e: movsx ecx, bx; mov byte [ecx+edi+8], al
         bx = (bx + 1) & 0xffff;                              // 0x45a682: inc bx
         // 0x45a684: push 0x10 (memcpy n, pushed before the virtual call, which takes no stack argument)
-        eax = esi.vtable[0x3c](esi);                         // 0x45a686..0x45a68a: mov ecx, esi; mov edx, [esi]; call [edx+0x3c]
+        eax = esi.vt3c();                         // 0x45a686..0x45a68a: mov ecx, esi; mov edx, [esi]; call [edx+0x3c]
         // 0x45a68d: push eax (src); 0x45a68e..0x45a696: movsx ecx, bx; add ecx, edi; add ecx, 8; push ecx (dst)
         // src is the item's nested SOCKADDR_IN struct object (&item+0x78) and dst a byte view: the sub_469380
         // struct<->bytes rule serializes its 16 bytes little-endian (_conventions.md §12b).

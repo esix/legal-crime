@@ -7,7 +7,7 @@
 import { lo16s } from "../runtime/mem.js";
 import { sub_4635b0 } from "./CNetMsgBase.js";
 import { sub_43aef0 } from "./CWorld_part2.js";
-import { VT_491418 } from "./registry.js";
+import { setClass, CNetMsg_491418 } from "./classes.ts";
 // </imports>
 
 // Port of sub_464025 — PseudoC-result/sub_464025.c; ghidra fcn.00464025.c; disasm 0x464025
@@ -15,7 +15,7 @@ import { VT_491418 } from "./registry.js";
 export function sub_464025(ecx, s0, s1, s2) {
   const edx = ecx;                                  // 0x464028: mov edx, ecx
   sub_4635b0(edx);                                  // 0x46402a..0x46402c: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
-  edx.vtable = VT_491418;                           // 0x464031: mov dword [edx], 0x491418
+  setClass(edx, CNetMsg_491418);                           // 0x464031: mov dword [edx], 0x491418
   edx.field_0x4 = s0;                               // 0x464037..0x46403a: mov eax, [ebp+0x8]; mov [edx+0x4], eax
   // (s0 is a player object pointer: sub_467050 result @0x4674b8)
   edx.field_0x8 = s1 | 0;                           // 0x46403d..0x464040: mov eax, [ebp+0xc]; mov [edx+0x8], eax
@@ -34,20 +34,20 @@ export function sub_464051(ecx, s0) {
   // (ret 4: pops only the 1 pushed at 0x464062). The dwords 4 and 0 (pushed at 0x464060/0x46405f) stay on the
   // stack and are the stack args of the list call [edx] at 0x464072 (§7a stack-sharing).
   const esi = sub_43aef0(s0, 1);                    // 0x46406c: mov esi, eax
-  let ebx = esi.vtable[0x0](esi, 4, 0);             // 0x46406e..0x464072: mov ecx, esi; mov edx, [esi]; call [edx]; 0x464074: mov ebx, eax
+  let ebx = esi.vt0(4, 0);             // 0x46406e..0x464072: mov ecx, esi; mov edx, [esi]; call [edx]; 0x464074: mov ebx, eax
   // 0x464076..0x464078: test ebx, ebx; jne 0x464096
   if (ebx !== 0) {
     const var_4 = var_8;                            // 0x464096..0x46409c: mov ecx, [ebp-0x8]; add ecx, 0x8; mov [ebp-0x4], ecx (&this->field_0x8)
     do {
       // 0x46409f..0x4640ae: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18c]; mov ecx, [ebp-0x4]; cmp eax, [ecx]; jne 0x4640bd
-      if (ebx.vtable[0x18c](ebx) === var_4.field_0x8) {
+      if (ebx.vt18c() === var_4.field_0x8) {
         // 0x4640b0..0x4640b9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x4640bd
-        if (ebx.vtable[0x54](ebx) !== 0) {
+        if (ebx.vt54() !== 0) {
           edi = ((edi + 1) << 16) >> 16;            // 0x4640bb: inc di
         }
       }
       // 0x4640bd..0x4640c5: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x4640c7: mov ebx, eax
-      ebx = esi.vtable[0x0](esi, 5, 0);
+      ebx = esi.vt0(5, 0);
     } while (ebx !== 0);                            // 0x4640c9..0x4640cb: test ebx, ebx; jne 0x46409f
     // 0x4640cd: jmp 0x46407a
   }

@@ -9,7 +9,7 @@ import { sub_403cf0 } from "./CControl_Id01.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
-import { VT_48dda8 } from "./registry.js";
+import { setClass, CRefItem_48dda8 } from "./classes.ts";
 // </imports>
 
 // Port of sub_426930 — PseudoC-result/sub_426930.c; ghidra fcn.00426930.c; disasm 0x426930
@@ -34,7 +34,7 @@ export function sub_426a30(ecx, s0) {
 export function sub_448200(ecx, s0) {
   const ebx = ecx;                                    // 0x448204: mov ebx, ecx
   sub_4176c0(ebx, 0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48dda8;                             // 0x44820f: mov dword [ebx], 0x48dda8
+  setClass(ebx, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
   // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
   sub_469210(ebx.field_0x8, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
   // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
@@ -63,25 +63,25 @@ export function sub_448250(ecx) {
   // 0x448281..0x448299: push ecx; push 0x48dd90 ("Maps\%s.map"); push edx; call sprintf; add esp, 0xc
   sub_46956c(var_4, 0x48dd90, var_8);
   // 0x44829c..0x4482a4: mov ecx, [ebp-0x4]; push ecx; mov ecx, ebx; mov edx, [ebx]; call [edx+0x70]
-  if (ebx.vtable[0x70](ebx, var_4) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
+  if (ebx.vt70(var_4) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
     sub_46af0c(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
     return 0;                                         // 0x44832e: xor eax, eax
   }
   // 0x4482ab..0x4482af: mov ecx, ebx; mov edx, [ebx]; call [edx+0x84]
-  if (lo16s(ebx.vtable[0x84](ebx)) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
+  if (lo16s(ebx.vt84()) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
     sub_46af0c(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
     return 0;                                         // 0x44832e: xor eax, eax
   }
-  const a3 = lo16s(ebx.vtable[0x84](ebx));            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
-  const a2 = lo16s(ebx.vtable[0x7c](ebx));            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
-  const a1 = lo16s(ebx.vtable[0x80](ebx));            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
+  const a3 = lo16s(ebx.vt84());            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
+  const a2 = lo16s(ebx.vt7c());            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
+  const a1 = lo16s(ebx.vt80());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
   // 0x4482dc..0x4482df: mov ecx, [ebp-0x8]; push ecx
   // 0x4482e0..0x4482e9: push 0; push 0x24; mov ecx, 0x4a0cc0; call sub_467000 (string table, group 0x24, index 0)
   const fmt = sub_467000(G.data_4a0cc0, 0x24, 0x0);
   // 0x4482ee..0x4482f3: push eax; mov ecx, [ebp-0x4]; push ecx; call sprintf
   sub_46956c(var_4, fmt, var_8, a1, a2, a3);
   // 0x4482f8..0x448303: mov ecx, ebx; call [edx+0x84]; cwde; mov [esi+0x20c], eax
-  esi.field_0x20c = lo16s(ebx.vtable[0x84](ebx));
+  esi.field_0x20c = lo16s(ebx.vt84());
   sub_46af0c(ebx);                                    // 0x448309..0x44830f: push ebx; call sub_46af0c (operator delete); add esp, 0x1c
   return 0x1;                                         // 0x448312: mov eax, 1
 }
@@ -91,7 +91,7 @@ export function sub_448250(ecx) {
 export function sub_448610(ecx, s0) {
   const ebx = ecx;                                    // 0x448614: mov ebx, ecx
   if (ebx !== 0) {                                    // 0x448616..0x448618: test ebx, ebx; je 0x448636
-    ebx.vtable = VT_48dda8;                           // 0x44861a: mov dword [ebx], 0x48dda8
+    setClass(ebx, CRefItem_48dda8);                           // 0x44861a: mov dword [ebx], 0x48dda8
     sub_417710(ebx);                                  // 0x448620..0x448622: mov ecx, ebx; call sub_417710
     if ((s0 & 0x1) !== 0) {                           // 0x448627..0x44862b: test byte [ebp+0x8], 1; je 0x448636
       sub_46af0c(ebx);                                // 0x44862d..0x448633: push ebx; call sub_46af0c (operator delete); add esp, 4

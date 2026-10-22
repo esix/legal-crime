@@ -23,7 +23,7 @@ import { sub_420b90 } from "./CRoad_S.js";
 import { sub_43a990 } from "./CWorld_part1.js";
 import { sub_43b187 } from "./CWorld_part2.js";
 import { sub_46a378 } from "./crt.js";
-import { VT_47cf28 } from "./registry.js";
+import { setClass, CCityBlock } from "./classes.ts";
 // </imports>
 
 // Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0
@@ -71,7 +71,7 @@ export function sub_420312(arg1, arg2, arg3, arg4) {
     // 0x42031e..0x420327: push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, [ebp-0x30]; call sub_420b30
     sub_420b30(var_30, arg2, arg3);
     let eax = var_30;                   // 0x42032c: mov eax, [ebp-0x30]
-    eax.vtable = VT_47cf28;             // 0x42032f: mov dword [eax], 0x47cf28
+    setClass(eax, CCityBlock);             // 0x42032f: mov dword [eax], 0x47cf28
     eax.field_0x64 = i16(arg4);         // 0x420335..0x420339: mov cx, word [ebp+0x10]; mov word [eax+0x64], cx
     // 0x42033d..0x420342: push 0; lea ecx, [ebp-0x28]; call sub_402cb0
     const eax_1 = sub_402cb0(var_28, 0);
@@ -248,7 +248,7 @@ export function sub_420312(arg1, arg2, arg3, arg4) {
                     // 0x420499..0x4204a1: push dword [ebp-0x1c]; mov ecx, [ebp-0x10]; mov ecx, [ecx]; call sub_43a990
                     sub_43a990(var_10.field_0x8, var_1c);
                     // 0x4204a6..0x4204ae: push dword [ebp-0x30]; mov ecx, [ebp-0x1c]; mov edx, [ecx]; call [edx+0x13c]
-                    var_1c.vtable[0x13c](var_1c, var_30);
+                    var_1c.vt13c(var_30);
                     ebx = i16(ebx + 1);         // 0x4204b4: inc bx
                     // 0x4204b6..0x4204bf: mov ecx, [ebp-0xc]; mov cx, word [ecx]; cmp cx, bx; jg 0x4203f6 (signed)
                 } while (ro_i16(var_c) > ebx);

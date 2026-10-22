@@ -7,7 +7,7 @@ import { csbyte, fieldPtr, i16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_4176c0, sub_417710 } from "./CRefItem.js";
 import { sub_469380, sub_46af0c } from "./crt.js";
-import { VT_48d6b0 } from "./registry.js";
+import { setClass, CRefItem_48d6b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_43e580 — PseudoC-result/sub_43e580.c; ghidra fcn.0043e580.c; disasm 0x43e580
@@ -15,7 +15,7 @@ import { VT_48d6b0 } from "./registry.js";
 export function sub_43e580(ecx) {
   const ebx = ecx;                                  // 0x43e584: mov ebx, ecx
   sub_4176c0(ebx, 0);                               // 0x43e586..0x43e58a: push 0; mov ecx, ebx; call sub_4176c0
-  ebx.vtable = VT_48d6b0;                           // 0x43e58f: mov dword [ebx], 0x48d6b0
+  setClass(ebx, CRefItem_48d6b0);                           // 0x43e58f: mov dword [ebx], 0x48d6b0
   ebx.field_0x18 = 0;                               // 0x43e595: mov dword [ebx+0x18], 0x0
   return ebx;                                       // 0x43e59c: mov eax, ebx; 0x43e5a0: ret
 }
@@ -59,7 +59,7 @@ export function sub_43e5a1(ecx, s0, s1) {
 export function sub_442110(ecx, s0) {
   const ebx = ecx;                                  // 0x442114: mov ebx, ecx
   if (ebx !== 0) {                                  // 0x442116..0x442118: test ebx, ebx; je 0x442136
-    ebx.vtable = VT_48d6b0;                         // 0x44211a: mov dword [ebx], 0x48d6b0
+    setClass(ebx, CRefItem_48d6b0);                         // 0x44211a: mov dword [ebx], 0x48d6b0
     sub_417710(ebx);                                // 0x442120..0x442122: mov ecx, ebx; call sub_417710
     if ((s0 & 0x1) !== 0) {                         // 0x442127..0x44212b: test byte [ebp+8], 1; je 0x442136
       sub_46af0c(ebx);                              // 0x44212d..0x442133: push ebx; call sub_46af0c (operator delete); add esp, 4

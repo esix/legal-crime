@@ -168,7 +168,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                 break dflt;
             }
             // 0x41ae79..0x41ae80: push ebx; mov ecx, [esi+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c]
-            esi.field_0x4.vtable[0x7c](esi.field_0x4, ebx);  // IDirectDrawSurface::SetPalette(0)
+            esi.field_0x4.vt7c(ebx);  // IDirectDrawSurface::SetPalette(0)
             break dflt;                                 // 0x41ae83: jmp 0x41bba9
         }
         if (s1 === 0x1) {                               // WM_CREATE → 0x41bba9
@@ -343,7 +343,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             // UNVERIFIED: for char codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
             if (c && sub_41ef90(c) === 0 && (ro_u8(0x49f45d + edi) & 0x20) === 0) {
                 // 0x41bbec..0x41bbf8: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                esi.field_0xd874.vtable[0x4](esi.field_0xd874, edi, s3);
+                esi.field_0xd874.vt4(edi, s3);
                 break dflt;                             // 0x41bbfb: jmp 0x41bba9
             }
             // 0x41b1c9
@@ -399,7 +399,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             if (c874 && sub_41ef90(c874) === 0 &&
                 ((ro_u8(0x49f45d + edi) & 0x20) !== 0 || (s3 & 0x1000000) !== 0)) {
                 // 0x41b262..0x41b26e: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                eax = esi.field_0xd874.vtable[0x4](esi.field_0xd874, edi, s3);
+                eax = esi.field_0xd874.vt4(edi, s3);
                 if (eax !== 0) {                        // 0x41b271..0x41b273: test eax, eax; jne 0x41bba9
                     break dflt;
                 }
@@ -673,10 +673,10 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                                 // 0x41beaa..0x41bead: push eax; mov ecx, ebx; call 0x442d60 (pushes 0x41be8e, 0x41be9e, 0x41beaa)
                                 sub_442d60(ebx, r, str, 0);
                                 // 0x41beb2..0x41bebb: push ebx; mov ecx, [esi+0xe0]; mov edx, [ecx]; call [edx+0x28]
-                                eax = esi.field_0xe0.vtable[0x28](esi.field_0xe0, ebx);
+                                eax = esi.field_0xe0.vt28(ebx);
                                 // 0x41bebe..0x41bec4: test eax, eax; jne 0x41bece; test ebx, ebx; je 0x41bece
                                 if (eax === 0 && ebx) {
-                                    ebx.vtable[0x0](ebx, 1);    // 0x41bec6..0x41becc: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
+                                    ebx.vt0(1);    // 0x41bec6..0x41becc: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
                                 }
                                 Sleep(0x3e8);           // 0x41bece..0x41bed3: push 0x3e8; call [0x401f14] Sleep
                             }
@@ -796,11 +796,11 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                             // call [edx] (CWorld vtable 0x48d2f0 slot 0x0 = sub_43c2b1); mov [ebp-0x12c], eax
                             // `push 0x4a0e78` is the ADDRESS of the char[0x100] map-path buffer (_globals.md 0x4a0e78),
                             // so the buffer object G.data_4a0e78 itself is passed (not a value read from it).
-                            var_12c = esi.field_0xd878.vtable[0x0](esi.field_0xd878, G.data_4a0e74, G.data_4a0e78);
+                            var_12c = esi.field_0xd878.vt0(G.data_4a0e74, G.data_4a0e78);
                         } else {
                             // 0x41c0fa..0x41c10c: push 0; push [0x4a0e74]; mov ecx, [esi+0xd878]; mov edx, [ecx];
                             // call [edx]; mov [ebp-0x12c], eax
-                            var_12c = esi.field_0xd878.vtable[0x0](esi.field_0xd878, G.data_4a0e74, 0);
+                            var_12c = esi.field_0xd878.vt0(G.data_4a0e74, 0);
                         }
                         if (var_12c === 0) {            // 0x41c112..0x41c119: cmp dword [ebp-0x12c], 0; je 0x41b09a
                             // 0x41b09a..0x41b0a4: push 0x8b0; push 0x478d40 ("Episode initialization failed!"); call 0x437280

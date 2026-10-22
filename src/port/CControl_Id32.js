@@ -9,7 +9,7 @@ import { G } from "../runtime/globals.js";
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { sub_404ba0 } from "./CFactoryObject.js";
 import { sub_469380 } from "./crt.js";
-import { VT_475ec4, VT_476064 } from "./registry.js";
+import { setClass, CControl, CControl_Id32 } from "./classes.ts";
 // </imports>
 
 // Port of sub_403f30 — PseudoC-result/sub_403f30.c; ghidra fcn.00403f30.c; disasm 0x403f30
@@ -17,8 +17,8 @@ import { VT_475ec4, VT_476064 } from "./registry.js";
 export function sub_403f30(arg1, arg2, arg3) {
     const ebx = arg1;                               // 0x403f34: mov ebx, ecx
     sub_404ba0(ebx);                                // 0x403f36..0x403f38: ecx = ebx; call sub_404ba0 (base ctor)
-    ebx.vtable = VT_475ec4;                         // 0x403f3d: mov dword ptr [ebx], 0x475ec4 (CControl)
-    ebx.vtable = VT_476064;                         // 0x403f43: mov dword ptr [ebx], 0x476064 (CControl_Id32)
+    setClass(ebx, CControl);                         // 0x403f3d: mov dword ptr [ebx], 0x475ec4 (CControl)
+    setClass(ebx, CControl_Id32);                         // 0x403f43: mov dword ptr [ebx], 0x476064 (CControl_Id32)
     const eax = i16(arg3) << 2;                     // 0x403f49..0x403f4d: movsx eax, word [ebp+0xc]; shl eax, 0x2
     // 0x403f50..0x403f58: push eax; push [ebp+8]; push (ebx+0x10); call sub_469380 (memmove, cdecl; add esp,0xc @0x403f68)
     // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x754e + 4*i`,
@@ -34,8 +34,8 @@ export function sub_403f30(arg1, arg2, arg3) {
 export function sub_403f72(arg1) {
     const ebx = arg1;                               // 0x403f76: mov ebx, ecx
     sub_404ba0(ebx);                                // 0x403f78..0x403f7a: ecx = ebx; call sub_404ba0 (base ctor)
-    ebx.vtable = VT_475ec4;                         // 0x403f7f: mov dword ptr [ebx], 0x475ec4 (CControl)
-    ebx.vtable = VT_476064;                         // 0x403f85: mov dword ptr [ebx], 0x476064 (CControl_Id32)
+    setClass(ebx, CControl);                         // 0x403f7f: mov dword ptr [ebx], 0x475ec4 (CControl)
+    setClass(ebx, CControl_Id32);                         // 0x403f85: mov dword ptr [ebx], 0x476064 (CControl_Id32)
     ebx.field_0x88 = 0;                             // 0x403f8b: mov word ptr [ebx+0x88], 0x0
     return ebx;                                     // 0x403f94: mov eax, ebx
 }
@@ -48,7 +48,7 @@ export function sub_403fa0(arg1, arg2) {
     const edi = arg1;                               // 0x403fa9: mov edi, ecx
     const ebx = arg2;                               // 0x403fab: mov ebx, [ebp+8]
     // 0x403fae..0x403fbc: ecx = edi+0x88; push ecx; [ebp-8] = ecx; ecx = ebx; call [edx+0x10]
-    let eax = ebx.vtable[0x10](ebx, ref(edi, 'field_0x88'));
+    let eax = ebx.vt10(ref(edi, 'field_0x88'));
     let esi = 0;                                    // 0x403fbf: xor esi, esi (si = int16 counter)
     // 0x403fc1..0x403fc7: cmp word [ecx], si; jle 0x403ffb (signed 16-bit)
     if (i16(edi.field_0x88) > i16(esi)) {
@@ -57,8 +57,8 @@ export function sub_403fa0(arg1, arg2) {
             // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (stream-supplied
             // count, no clamp; element 30 aliases field_0x88 itself, later ones lie past the 0x8c-byte object) (§7b).
             const ecx = edi.field_0x10[i16(esi)];
-            ebx.vtable[0x10](ebx, ref(ecx, 'field_0x0'));        // 0x403fd5..0x403fdd: push ecx+0x10; call [edx+0x10]
-            eax = ebx.vtable[0x10](ebx, ref(ecx, 'field_0x2'));  // 0x403fe0..0x403feb: push [ebp-4]+0x12; call [edx+0x10]
+            ebx.vt10(ref(ecx, 'field_0x0'));        // 0x403fd5..0x403fdd: push ecx+0x10; call [edx+0x10]
+            eax = ebx.vt10(ref(ecx, 'field_0x2'));  // 0x403fe0..0x403feb: push [ebp-4]+0x12; call [edx+0x10]
             esi = i16(esi + 1);                     // 0x403fee: inc si
             // 0x403ff0..0x403ff9: cx = word [this+0x88]; cmp cx, si; jg 0x403fcc (signed 16-bit)
         } while (i16(edi.field_0x88) > i16(esi));
@@ -76,7 +76,7 @@ export function sub_404004(arg1, arg2) {
     const edi = arg1;                               // 0x40400d: mov edi, ecx
     const ebx = arg2;                               // 0x40400f: mov ebx, [ebp+8]
     // 0x404012..0x404021: ecx = edi+0x88; push dword [ecx]; [ebp-8] = ecx; ecx = ebx; call [edx+0xc]
-    let eax = ebx.vtable[0xc](ebx, edi.field_0x88);
+    let eax = ebx.vtc(edi.field_0x88);
     let esi = 0;                                    // 0x404024: xor esi, esi (si = int16 counter)
     // 0x404026..0x40402c: cmp word [ecx], si; jle 0x40405e (signed 16-bit)
     if (i16(edi.field_0x88) > i16(esi)) {
@@ -84,8 +84,8 @@ export function sub_404004(arg1, arg2) {
             // 0x404031..0x404034: movsx ecx, si; lea ecx, [edi+4*ecx]  -> element i of field_0x10
             // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (§7b).
             const ecx = edi.field_0x10[i16(esi)];
-            ebx.vtable[0xc](ebx, ecx.field_0x0);           // 0x404037..0x404041: push dword [ecx+0x10]; call [edx+0xc]
-            eax = ebx.vtable[0xc](ebx, ecx.field_0x2);     // 0x404044..0x40404e: push dword [ecx+0x12]; call [edx+0xc]
+            ebx.vtc(ecx.field_0x0);           // 0x404037..0x404041: push dword [ecx+0x10]; call [edx+0xc]
+            eax = ebx.vtc(ecx.field_0x2);     // 0x404044..0x40404e: push dword [ecx+0x12]; call [edx+0xc]
             esi = i16(esi + 1);                     // 0x404051: inc si
             // 0x404053..0x40405c: cx = word [this+0x88]; cmp cx, si; jg 0x404031 (signed 16-bit)
         } while (i16(edi.field_0x88) > i16(esi));
@@ -101,7 +101,7 @@ export function sub_404067(arg1, arg2) {
     const ecx = G.data_4a0cbc;                      // 0x40407b: mov ecx, [0x4a0cbc] (CControl_Id01 stored by sub_403457)
     // 0x40406e..0x404083: push dword [this+0x88] (s1; argument-widening read, X1 — callee sub_403640 reads
     // movsx word [ebp+0xc] @0x403646); push this+0x10 (s0, the field_0x10 block, §12b); call [vtable+0x78]
-    ecx.vtable[0x78](ecx, fieldPtr(var_4, 0x10), var_4.field_0x88);
+    ecx.vt78(fieldPtr(var_4, 0x10), var_4.field_0x88);
     return 1;                                       // 0x404086: mov eax, 0x1
 }
 
