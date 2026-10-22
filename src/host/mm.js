@@ -289,6 +289,7 @@ const MCIERR_INVALID_DEVICE_ID = 257;
 // MCI_PLAY 0x806 / MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array (CCDAudio.js header).
 // §10 default: MCI_OPEN of "cdaudio" returns a nonzero MCIERR and writes nothing; every other command fails
 // because no device id is ever valid.
+/** @returns {number} */
 export function mciSendCommandA(IDDevice, uMsg, fdwCommand, dwParam) {
     if (uMsg === MCI_OPEN) {
         if ((fdwCommand & MCI_OPEN_TYPE) && !(fdwCommand & MCI_OPEN_TYPE_ID)) {

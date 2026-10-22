@@ -91,17 +91,20 @@ export function GlobalHandle(pMem) {
 // ---- network synchronisation (deferred) ----
 // §1 / §10: CreateMutexA, ReleaseMutex, WaitForSingleObject, GetCurrentThread, SetThreadPriority are called only
 // by network classes (CCListCommunication etc.).
-export function CreateMutexA() { throw new Error('unported CreateMutexA'); }             // deferred: network (decision 2026-10-12)
-export function ReleaseMutex() { throw new Error('unported ReleaseMutex'); }             // deferred: network (decision 2026-10-12)
-export function WaitForSingleObject() { throw new Error('unported WaitForSingleObject'); } // deferred: network (decision 2026-10-12)
-export function GetCurrentThread() { throw new Error('unported GetCurrentThread'); }     // deferred: network (decision 2026-10-12)
-export function SetThreadPriority() { throw new Error('unported SetThreadPriority'); }   // deferred: network (decision 2026-10-12)
+/** @returns {number} */
+export function CreateMutexA(..._args) { throw new Error('unported CreateMutexA'); }             // deferred: network (decision 2026-10-12)
+/** @returns {number} */
+export function ReleaseMutex(..._args) { throw new Error('unported ReleaseMutex'); }             // deferred: network (decision 2026-10-12)
+/** @returns {number} */
+export function WaitForSingleObject(..._args) { throw new Error('unported WaitForSingleObject'); } // deferred: network (decision 2026-10-12)
+export function GetCurrentThread(..._args) { throw new Error('unported GetCurrentThread'); }     // deferred: network (decision 2026-10-12)
+export function SetThreadPriority(..._args) { throw new Error('unported SetThreadPriority'); }   // deferred: network (decision 2026-10-12)
 
 // ---- WINMM multimedia timers (dead) ----
 // §1: timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (X6 dead,
 // sub_468670 / sub_468716); InterlockedExchange likewise (sub_468670 / sub_4688a0). timeGetTime is not imported.
-export function timeSetEvent() { throw new Error('unported timeSetEvent'); }             // dead code (X6)
-export function timeKillEvent() { throw new Error('unported timeKillEvent'); }           // dead code (X6)
-export function timeBeginPeriod() { throw new Error('unported timeBeginPeriod'); }       // dead code (X6)
-export function timeEndPeriod() { throw new Error('unported timeEndPeriod'); }           // dead code (X6)
-export function InterlockedExchange() { throw new Error('unported InterlockedExchange'); } // dead code (X6)
+export function timeSetEvent(..._args) { throw new Error('unported timeSetEvent'); }             // dead code (X6)
+export function timeKillEvent(..._args) { throw new Error('unported timeKillEvent'); }           // dead code (X6)
+export function timeBeginPeriod(..._args) { throw new Error('unported timeBeginPeriod'); }       // dead code (X6)
+export function timeEndPeriod(..._args) { throw new Error('unported timeEndPeriod'); }           // dead code (X6)
+export function InterlockedExchange(..._args) { throw new Error('unported InterlockedExchange'); } // dead code (X6)

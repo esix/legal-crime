@@ -48,7 +48,7 @@ export const uge = (a, b) => (a >>> 0) >= (b >>> 0);
 
 // ---- unported-callee stub (§5, §7) ----
 export function unported(name) {
-    return function () { throw new Error('unported ' + name); };
+    return function (..._args) { throw new Error('unported ' + name); };
 }
 
 // ---- interior pointers (_conventions.md §12b) ----

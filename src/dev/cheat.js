@@ -27,18 +27,11 @@ import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { i16, pack16 } from '../runtime/mem.js';
 import { sub_46a378 } from '../port/crt.js';
-import { sub_42a150 } from '../port/CCharacter_part1.js';
-import { sub_42edf0 } from '../port/CCadillac.js';
-import { sub_438710 } from '../port/CMapObject_part2.js';
-import { sub_43a990, sub_43ab00 } from '../port/CWorld_part1.js';
-import { sub_43aef0, sub_43af10 } from '../port/CWorld_part2.js';
-import { sub_43b677, sub_43b955, sub_43ba34, sub_43bfb0, sub_43c170, sub_43c184 } from '../port/CWorld_part3.js';
 import { sub_468006 } from '../port/free_4670a5.js';
 import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
 import { sub_467000 } from '../port/CStringTable.js';
 import { sub_420a90 } from '../port/CPtr.js';
-import { sub_4175e0 } from '../port/CRefItem_4777f0.js';
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_4175e0, sub_42a150, sub_42edf0, sub_43a990, sub_43ab00, sub_43aef0, sub_43af10, sub_43b677, sub_43b955, sub_43ba34, sub_43bfb0, sub_43c170, sub_43c184 } from '../port/classes.ts';
 
 const TAG = '[cheat]';
 const log = (...a) => console.log(TAG, ...a);
@@ -252,7 +245,7 @@ function heal() {
         if (u.getHitPoints() >= max) continue;
         // Same call as the unit's own regeneration in sub_42a535 @0x42a690: sub_438710(unit, +delta, 0)
         // (adds and clamps to slot +0xf8).
-        sub_438710(u, Math.min(max, 0x7fff), 0);
+        CMapObject.prototype.adjustHitPoints.call(u, Math.min(max, 0x7fff), 0);
         n++;
     }
     log('healed ' + n + ' of ' + units.length + ' own unit(s)');

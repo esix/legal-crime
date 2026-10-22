@@ -3,7 +3,7 @@
 import { ro_u8, ro_i16, ro_i32 } from './image.js';
 import { zeroInit } from './layouts.js';
 
-export const G = {};
+export const G = /** @type {any} */ ({});
 
 export function initGlobals() {
     G.data_476744 = Array.from({ length: 32 }, (_, i) => ro_i32(0x476744 + i * 4)); // _globals.md 0x476744: array char*[32] (NULL-separated string-pointer list)
