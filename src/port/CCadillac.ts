@@ -24,6 +24,7 @@ import { CCharacter, CCommand_Id23, CCommand_Id24, CPtr, randomBelow, setClass }
 import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
 
 // vtable 0x48563c
 export class CCadillac extends CCharacter {
@@ -75,7 +76,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     // Returns sub_437780's eax.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: C437693, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
@@ -160,7 +161,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f138 at 0x42f138..0x42f1ac
     // vtable slot +0xc0 (command at cell); thiscall (this, s0 = command id, s1 = packed cell x | y<<16), ret 8.
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
-    issueCommandAtCell(commandId: any, cellPos: any) {
+    issueCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
       const w = this.world;
       const target = w.getObjectById(objectId);
@@ -193,7 +194,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f1d3 at 0x42f1d3..0x42f21c
     // vtable slot +0x1c0 (command allowed); thiscall (this, s0 = command id, read as word), ret 4. Returns 1 when the
     // car belongs to the local player, is alive (vt+0x54) and the command is 0, or 9 with passengers aboard.
-    canExecuteCommand(commandId: any) {
+    canExecuteCommand(commandId: number) {
       if (this.world.getLocalPlayer() !== this.owner) {
         return 0;
       }
@@ -214,7 +215,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f220 at 0x42f220..0x42f269
     // vtable slot +0x1c4 (command enabled); thiscall (this, s0 = command id, read as word), ret 4. Byte-identical in
     // logic to sub_42f1d3 (separate code at its own addresses).
-    hasCommandButton(commandId: any) {
+    hasCommandButton(commandId: number) {
       if (this.world.getLocalPlayer() !== this.owner) {
         return 0;
       }
@@ -349,7 +350,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f494 at 0x42f494..0x42f4d9
     // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown stepCountdown (+0x34) by 3
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame animFrame (+0x38) is reset first.
-    advanceAnimation(tileSet: any, force: any) {
+    advanceAnimation(tileSet: C437693, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
         if (this.stepCountdown < 0) {
@@ -391,7 +392,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f540 at 0x42f540..0x42f6dd
     // vtable slot +0x154 (draw offset); thiscall (this, s0 = int32* dx out, s1 = int32* dy out, s2 = flag), ret 0xc.
     // s0 / s1 are refs. Returns the eax left by the taken path (see each return).
-    getDrawOffset(outDx: any, outDy: any, flag: any) {
+    getDrawOffset(outDx: any, outDy: any, flag: number) {
       const t1 = Math.imul(this.stepCountdown, 0x14);
       const d1 = getAppTicksPerSecond();
       // The divisor is never 0 (no #DE): sub_408b92 returns 0xa (0x408bab) or sub_408d80 = 0xa when CApp+0xe89c <= 0
@@ -494,7 +495,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42edf0 at 0x42edf0..0x42ee2c
     // CCadillac ctor; thiscall (this, s0 = world, s1 = host, s2 = player), ret 0xc. Returns this.
     /** Constructor (CCadillac). */
-    initCadillac(world: any, host: any, player: any): any {
+    initCadillac(world: CWorld, host: CRoad, player: CLocalPlayer): any {
       this.initCharacter(world, host, 5, player);
       setClass(this, CCadillac);
       // for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0

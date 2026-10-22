@@ -134,7 +134,7 @@ export class CAppConfig {
     // Loads the config text file line by line; on a missing file / early EOF it rewrites it via sub_405d95.
     // Returns 1 (null/empty path), 0 (loaded), or sub_405d95's result.
     /** Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file. */
-    loadConfigFile(path: any) {
+    loadConfigFile(path: number) {
       if (!path || ro_u8(path) === 0) {
         return 1;
       }
@@ -335,7 +335,7 @@ export class CAppConfig {
     // sub_424c51 @0x425184, sub_433705 @0x433872) pass ro_u32(0x4779ac) or sub_405850's own path → image string.
     // Writes the config file. Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
     /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 fopen failure. */
-    saveConfigFile(path: any) {
+    saveConfigFile(path: number) {
       if (!path || ro_u8(path) === 0) {
         return 1;
       }
@@ -369,7 +369,7 @@ export class CAppConfig {
     // Original: sub_405f12 at 0x405f12
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of locationName (+0x340) char[0xc].
     /** Copies a non-empty location string (default "Earth") into the 9-char field. */
-    setLocationName(name: any) {
+    setLocationName(name: Int8Array) {
       if (!name || name[0] === 0) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -385,7 +385,7 @@ export class CAppConfig {
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of playerName (+0x0) char[0x14]
     // (the name buffer is at offset 0, so the original's dst pointer `this` is playerName (+0x0)).
     /** Copies a non-empty player name into the 19-char name buffer. */
-    setPlayerName(name: any) {
+    setPlayerName(name: Int8Array) {
       if (!name || name[0] === 0) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -400,7 +400,7 @@ export class CAppConfig {
     // Original: sub_406010 at 0x406010
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of currentEpisode (+0x3b8), accepted if < 0x15 (signed; no lower bound).
     /** Stores the current episode index if it is below 0x15; returns the argument. */
-    setCurrentEpisode(episode: any) {
+    setCurrentEpisode(episode: number) {
       if (episode < 0x15) {
         this.currentEpisode = episode | 0;
       }
@@ -460,7 +460,7 @@ export class CAppConfig {
     // Original: sub_43ddb0 at 0x43ddb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of highestEpisode (+0x3bc) (no range check).
     /** Stores the highest unlocked episode index (no range check); returns it. */
-    setHighestEpisode(episode: any) {
+    setHighestEpisode(episode: number) {
       this.highestEpisode = episode | 0;
       return episode;
     }
@@ -587,7 +587,7 @@ export class CAppConfig {
     }
 }
 
-function spill16Ref(loArr: any, loIdx: any, hiArr: any, hiIdx: any) {
+function spill16Ref(loArr: Int16Array, loIdx: number, hiArr: Int16Array, hiIdx: number) {
   return {
     get: () => (loArr[loIdx] & 0xffff) | (hiArr[hiIdx] << 16),
     set: (v: any) => { loArr[loIdx] = v; hiArr[hiIdx] = v >> 16; },
@@ -597,7 +597,7 @@ function spill16Ref(loArr: any, loIdx: any, hiArr: any, hiIdx: any) {
 // Helper (not an original function): a pointer to the first dword of a local char buffer (little-endian,
 // via mem.js rd32/wr32 per §12b). Used for the leftover strlen stack slot that sscanf @0x405bd1 receives as
 // its 6th "%ld" pointer.
-function bufDwordRef(buf: any) {
+function bufDwordRef(buf: Int8Array) {
   return {
     get: () => rd32(buf, 0),
     set: (v: any) => { wr32(buf, 0, v); },

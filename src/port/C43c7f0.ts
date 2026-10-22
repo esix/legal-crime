@@ -51,7 +51,7 @@ export class C43c7f0 {
     // ctor. __thiscall: ecx = this (@0x43c7f5), one stack slot s0 (ret 4 @0x43c88e) → +0x7c. The `push eax` @0x43c7f3
     // only reserves the local [ebp-0x4]; eax is not a param. Returns this.
     /** Constructs the chat text box and message log; stores starting money as money-graph maximum. */
-    initGameEndScreen(startingMoney: any): any {
+    initGameEndScreen(startingMoney: number): any {
       this.chatInput.initTextWidget();                         // CTextWidget ctor
       this.chatLog.initMsgLog();                         // CMsgLog ctor
       this.backgroundSurface = 0;
@@ -679,7 +679,7 @@ export class C43c7f0 {
     // button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa, unsigned word
     // compares) switches the graph mode +0x78 by x and plays sound 0 when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
@@ -740,7 +740,7 @@ export class C43c7f0 {
     // Sets +0x10 to 0 over the button, else -1; plays sound 9 when entering the button. Returns this.
     // The `push eax` @0x43dcc3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(x);
       if (coord >= ro_i32(0x48d4a4)) {

@@ -21,7 +21,7 @@ export class CAppStats {
     // (CApp.md §5.1). All callers (sub_43ccd0 @0x43d2c6, 0x43d4ff, 0x43d5fb, 0x43d6c5, 0x43d6d7, 0x43d98c,
     // 0x43db3c) push k = 0 or 1.
     /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
-    getCounter(index: any) {
+    getCounter(index: number) {
       switch (index) {
         case 0: return this.playerCount;   // +0x1f04
         case 1: return this.sampleColumn;   // +0x1f08
@@ -38,28 +38,28 @@ export class CAppStats {
     // Original: sub_43de10 at 0x43de10
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0xba4[i][j].
     /** Returns the recorded net-income sample for a player at a history column. */
-    getIncomeSample(playerIndex: any, sampleIndex: any) {
+    getIncomeSample(playerIndex: number, sampleIndex: number) {
       return this.incomeHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de40 at 0x43de40
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1f4[i][j].
     /** Returns the recorded cash sample for a player at a history column. */
-    getCashSample(playerIndex: any, sampleIndex: any) {
+    getCashSample(playerIndex: number, sampleIndex: number) {
       return this.cashHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de70 at 0x43de70
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1554[i][j].
     /** Returns the recorded unit-count sample for a player at a history column. */
-    getUnitCountSample(playerIndex: any, sampleIndex: any) {
+    getUnitCountSample(playerIndex: number, sampleIndex: number) {
       return this.unitCountHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43dea0 at 0x43dea0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns this + 0x15*i = &name[i] (char[0x15] row).
     /** Returns the stored name buffer of a tracked player. */
-    getPlayerName(playerIndex: any) {
+    getPlayerName(playerIndex: number) {
       return this.playerNames[playerIndex];
     }
 

@@ -15,6 +15,7 @@ import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // C45d146 has no vtable; its member functions are methods of this class (create one with new C45d146()).
 export class C45d146 {
@@ -30,7 +31,7 @@ export class C45d146 {
     // (sub_45dcd0) from the per-slot table 0x48e31c/0x48e320 and a per-slot running counter (local int32[4]).
     // Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by its message zone. */
-    initMessSend(world: any): any {
+    initMessSend(world: CWorld): any {
       this.playerItems.initList();                      // CList ctor
       this.surface = 0;
       this.hoveredButton = -1;
@@ -272,7 +273,7 @@ export class C45d146 {
     // word: di = [ebp+0x8], si = [ebp+0xc]; ret 8). Returns 2 (button 2 box), 1 (button 1 box: every list item's player
     // gets slot +0xe8 with its zone 0..3), or 0 (an item under the cursor becomes the dragged item +0xc, or none).
     /** OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0). */
-    handleMouseDown(x: any, y: any) {
+    handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
       let coord = clickY;
@@ -342,7 +343,7 @@ export class C45d146 {
     // bx = [ebp+0xc]; ret 8). If an item is being dragged (+0xc), clamps (x-0xf, y-0xf) into the drop zone that x falls
     // in, moves the item there (sub_45dcd0) and clears +0xc.
     /** Drops the dragged icon clamped into the zone under x and clears the drag. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
       if (this.draggedItem === 0) {
@@ -420,7 +421,7 @@ export class C45d146 {
     // bx = [ebp+0xc]; ret 8). Dragging (+0xc set): clamps (x-0xf, y-0xf) into the zone of x and moves the item
     // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
       let moveY = uint16(y);
       const oldHover = this.hoveredButton;

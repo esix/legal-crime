@@ -12,7 +12,7 @@ import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 export class CRefItem_48dda8 extends CRefItem {
     // Original: sub_448610 at 0x448610
     // Deleting dtor (vtable 0x48dda8 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any) {
+    destroy(flags: number) {
         setClass(this, CRefItem_48dda8);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
@@ -88,7 +88,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // Original: sub_448200 at 0x448200
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
     /** Constructor (CRefItem_48dda8). */
-    initRefItem48dda8(name: any): any {
+    initRefItem48dda8(name: Int8Array): any {
       this.initRefItem(1);
       setClass(this, CRefItem_48dda8);
       // UNVERIFIED: original can overflow mapName (+0x8) here (unbounded strcpy, X8)

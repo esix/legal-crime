@@ -4,6 +4,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 // </imports>
+import type { CRefItem_47cf20 } from "./classes.ts";
 
 // vtable 0x47ca98
 export class CObList_Block {
@@ -15,7 +16,7 @@ export class CObList_Block {
     // Slot +0x0 (iterate). __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped
     // but never read. Returns the sub_41f3c2 result (item or 0).
     /** Move cursor by CList op (3 current, 4 first, 5 next); return item or 0 */
-    seek(op: any, unused: any) {
+    seek(op: number, unused: number) {
         return this.items.navigate(op);
     }
 
@@ -23,7 +24,7 @@ export class CObList_Block {
     // Slot +0x4 (insert). __thiscall (ecx = this), 2 stack slots (ret 8): s0 = mode, s1 = item.
     // Returns the sub_41f3e0 result.
     /** Insert item into the embedded list with the given mode */
-    insert(mode: any, item: any) {
+    insert(mode: number, item: CRefItem_47cf20) {
         return this.items.insertItem(mode, item);
     }
 
@@ -41,7 +42,7 @@ export class CObList_Block {
     // mov di, word [ebp+8]). Iterates with own slot 0 (ops 4 = first, 5 = next) and compares
     // the item's word +0x8 with the key (16-bit equality). Returns 1 if found, else 0.
     /** Return 1 if any element's 16-bit object id equals objectId, else 0 */
-    containsObjectId(objectId: any) {
+    containsObjectId(objectId: number) {
         const key = objectId & 0xffff;
         let item = this.seek(4, 0);
         if (item === 0) {

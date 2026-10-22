@@ -62,7 +62,7 @@ export class CMapList {
     // Original: sub_448393 at 0x448393
     // ABI: ecx = this; s0 = first flag ([ebp+8]); ret 0x4. Returns first/next item, or 0 when empty.
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
-    iterateMaps(fromFirst: any) {
+    iterateMaps(fromFirst: number) {
       if (uint16(this.maps.getCount()) === 0) {
         return 0;
       }

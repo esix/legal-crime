@@ -58,7 +58,7 @@ export class CControl_Id32 extends CControl {
     // Original: sub_404067 at 0x404067
     // vtable slot +0x2c (Execute). thiscall: ecx = this; s0 = [ebp+8] never read (ret 4 @0x40408e). Returns 1.
     // (`push eax` @0x40406a only reserves the local [ebp-4]; eax is not a parameter.)
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
         const control01 = G.data_4a0cbc;                      // CControl_Id01 stored by sub_403457
         // push dword [this+0x88] (s1; argument-widening read, X1; callee sub_403640 reads
         // movsx word [ebp+0xc] @0x403646); push this+0x10 (s0, the startPoints (+0x10) block, §12b); call [vtable+0x78]
@@ -77,7 +77,7 @@ export class CControl_Id32 extends CControl {
     // Original: sub_403f30 at 0x403f30
     // ctor (thiscall: ecx = this; s0 = src pointer [ebp+8]; s1 = n, read as word [ebp+0xc]); ret 8 (0x403f6f). Returns this.
     /** Constructor (CControl_Id32). */
-    initControlId32(srcPoints: any, count: any): any {
+    initControlId32(srcPoints: any, count: number): any {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CControl_Id32);

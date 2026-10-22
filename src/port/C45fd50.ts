@@ -16,6 +16,7 @@ import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // C45fd50 has no vtable; its member functions are methods of this class (create one with new C45fd50()).
 export class C45fd50 {
@@ -32,7 +33,7 @@ export class C45fd50 {
     // objects with slot +0x18c != 7, the count of their list-0 objects with slot +0 == 0 and slot +0x1cc == 0, and
     // the same with slot +0x1cc != 0. Phase 2 places the local player (sub_43c184) on each range as a bar length.
     /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
-    initGameRank(world: any): any {
+    initGameRank(world: CWorld): any {
       this.surface = 0;
       this.hoveredButton = -1;
       // Local int32 pairs at [ebp-0x58..ebp-0x31]: mm[k] = dword [ebp-0x58 + 4*k], k = 0..9.
@@ -312,7 +313,7 @@ export class C45fd50 {
     // Original: sub_4603f0 at 0x4603f0
     // Hover. __thiscall: ecx = this (@0x4603f4), two stack slots s0 = x, s1 = y (each read as movzx word; ret 8 @0x46044c).
     /** Updates the hover state over the close box, playing a sound when entering it. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       let coord = uint16(y);

@@ -18,7 +18,7 @@ export class CPtr {
     // Original: sub_402cb0 at 0x402cb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.
     /** Stores value as an unsigned 32-bit value; returns this. */
-    setValue(value: any) {
+    setValue(value: number) {
         this.value = value >>> 0;
         return this;
     }
@@ -42,7 +42,7 @@ export class CPtr {
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = out CPtr ([ebp+8]), s1 = value ([ebp+0xc]).
     // *this = v; sub_402cb0(out, v); returns sub_402cb0's eax (= out).
     /** Stores value in this and in outPtr; returns outPtr. */
-    setValueAndCopyTo(outPtr: any, value: any) {
+    setValueAndCopyTo(outPtr: CPtr, value: number) {
         this.value = value >>> 0;
         return outPtr.setValue(value);
     }
@@ -51,7 +51,7 @@ export class CPtr {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr.
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
-    roundUpToNextPeriod(outPtr: any) {
+    roundUpToNextPeriod(outPtr: CPtr) {
         const periodA = getConst60Indirect();         // does not read ecx
         const curValue = this.value;
         const periodB = getConst60Indirect();

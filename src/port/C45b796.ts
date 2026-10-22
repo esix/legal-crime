@@ -16,6 +16,7 @@ import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // C45b796 has no vtable; its member functions are methods of this class (create one with new C45b796()).
 export class C45b796 {
@@ -30,7 +31,7 @@ export class C45b796 {
     // nonzero; each item gets a start position from one of four 13-entry tables chosen by the two mutual slot +0xe0
     // tests (local counters [ebp-0x14], [ebp-0x10], [ebp-0xc], [ebp-0x8], each advanced mod 13). Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by mutual alliance zone. */
-    initAllyWin(world: any): any {
+    initAllyWin(world: CWorld): any {
       this.playerItems.initList();                      // CList ctor
       this.surface = 0;
       this.hoveredButton = -1;
@@ -271,7 +272,7 @@ export class C45b796 {
     // and issues a CCommand_Id37 per item (arg 1 if the item's x < split, else 2) to CWorld; returns 1. Button 2 plays
     // sound 0 and returns 2. Otherwise starts dragging the item under the cursor (+0xc) and returns 0.
     /** OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0). */
-    handleMouseDown(x: any, y: any) {
+    handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
       const t = (ro_i32(0x48e1f0) + 0x1e - ro_i32(0x48e218)) | 0;
@@ -338,7 +339,7 @@ export class C45b796 {
     // into one of four zones (chosen by the item's current position against the zone split lines), then clears +0xc.
     // Clamp compares are `movzx ecx, reg16; cmp ecx, dword [G]` (signed jge/jle); clamp loads are `mov reg16, word [G]`.
     /** Drops the dragged icon clamped into its alliance zone and clears the drag. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
       const t_8 = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
@@ -407,7 +408,7 @@ export class C45b796 {
     // (+0xc), moves the item to (x-15, y-15) clamped to the window; otherwise sets +0x4 to the button under the cursor
     // and plays sound 9 when it changed to a button.
     /** Moves the dragged icon within the window, or updates the hovered button with a sound. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
       let moveY = uint16(y);
       const oldHover = this.hoveredButton;

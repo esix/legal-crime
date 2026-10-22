@@ -7,13 +7,14 @@ import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol, crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x483b80
 export class CCommand_Id26 extends CCommand {
     // Original: sub_428851 at 0x428851
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428874 / 0x4288bd). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
       if (!player) {
         return 1;
@@ -56,7 +57,7 @@ export class CCommand_Id26 extends CCommand {
     // ctor: thiscall (this, world, float *values), ret 8 (0x42884e). [ebp-4] = this.
     // arg3 = float[5] (callers: &CWorld.field_0x4d6 via sub_438540 @0x4384bc, local float[5] [ebp-0x14] @0x46242b).
     /** Constructor (CCommand_Id26). */
-    initCommandId26(world: any, values: any): any {
+    initCommandId26(world: CWorld, values: Float32Array): any {
       this.initCommand(world);                 // CCommand ctor(world)
       setClass(this, CCommand_Id26);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // AllocBuffers n14=0, n18=0, n1c=5

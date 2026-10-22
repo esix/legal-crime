@@ -11,6 +11,7 @@ import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
+import type { C437693, CRoad, CWorld } from "./classes.ts";
 
 // vtable 0x4809c0
 export class CMobileObject extends CMapObject {
@@ -169,7 +170,7 @@ export class CMobileObject extends CMapObject {
     // Detaches from the host, steps mobileCellPos (+0x2c) by the direction table, attaches to the map object at the new
     // position. Returns 0x3c.
     /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
-    stepInDirection(direction: any, unused: any) {
+    stepInDirection(direction: number, unused: number) {
       // [ebp-0x10..ebp-0x1]: local copy of the 4 read-only dwords at 0x48b758..0x48b764 (raw frame bytes, §12b);
       // byte offset k of `frame` is [ebp-0x10+k].
       const frame = new Uint8Array(0x10);
@@ -199,7 +200,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_439710 at 0x439710
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Draws sprite 0xad2 with frame selectionMarkerFrame (+0x24) and advances the frame until the last one.
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
+    drawSelectionMarker(tileDrawer: C437693, x: number, y: number, unused: number) {
       if (this.selected !== 0) {
         if (this.isVisible() !== 0) {
           tileDrawer.drawSprite(0xad2, x, y, this.selectionMarkerFrame);
@@ -260,7 +261,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_423f80 at 0x423f80
     // CMobileObject ctor. ABI: ecx = this, s0 = world (to CMapObject ctor), s1 = host; ret 8; returns this.
     /** Constructor (CMobileObject). */
-    initMobileObject(world: any, host: any): any {
+    initMobileObject(world: CWorld, host: CRoad): any {
       this.initMapObject(world);                            // CMapObject ctor
       this.hostObject = host;
       this.stepCountdown = 0;

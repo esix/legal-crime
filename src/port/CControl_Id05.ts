@@ -16,7 +16,7 @@ export class CControl_Id05 extends CControl {
 
     // Original: sub_404760 at 0x404760
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x404785). s0 is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       // call sub_43b187 (ret 4). sub_43b187 never reads ecx
       // (0x43b187..0x43b199: rand() % (movsx word [ebp+8])), so the world pointer is not one of its params.
       // Its result (eax) is discarded.
@@ -57,7 +57,7 @@ export class CControl_Id05 extends CControl {
     // Original: sub_4047e2 at 0x4047e2
     // ctor: thiscall (this, a), ret 4 (0x404805).
     /** Constructor (CControl_Id05). */
-    initControlId05(turn: any): any {
+    initControlId05(turn: number): any {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CControl_Id05);

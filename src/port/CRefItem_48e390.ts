@@ -6,12 +6,13 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CAIPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e390
 export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45dca0 at 0x45dca0
     // Deleting dtor (vtable 0x48e390 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CRefItem_48e390);
             this.destructRefItem();
             if ((flags & 1) !== 0) {
@@ -51,7 +52,7 @@ export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45dcd0 at 0x45dcd0
     // Setter. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0x10, s1 → +0x14. Returns s1 (last eax).
     /** Sets the message-window icon position (+0x10 x, +0x14 y); returns y. */
-    setIconPosition(x: any, y: any) {
+    setIconPosition(x: number, y: number) {
         this.iconX = x | 0;
         this.iconY = y | 0;
         return y | 0;
@@ -74,7 +75,7 @@ export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45d0b0 at 0x45d0b0
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0x8, s1 → +0xc.
     /** Constructor (CRefItem_48e390). */
-    initRefItem48e390(playerObj: any, worldObj: any): any {
+    initRefItem48e390(playerObj: CAIPlayer, worldObj: CWorld): any {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CRefItem_48e390);
         // +0x8/+0xc hold object pointers (the only caller, sub_45d146 0x45d1dd..0x45d1e0, pushes ebx = a list item whose

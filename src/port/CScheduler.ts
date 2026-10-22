@@ -17,6 +17,7 @@ import { CObList_Sched, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { CGameObject } from "./classes.ts";
 
 // vtable 0x477808
 export class CScheduler {
@@ -141,7 +142,7 @@ export class CScheduler {
     // Original: sub_416da0 at 0x416da0
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     /** Remove all events of target from every bucket, then advance to next event */
-    removeEventsFor(target: any) {
+    removeEventsFor(target: CGameObject) {
         let i = 0;
         do {
             let j = 0;
@@ -165,7 +166,7 @@ export class CScheduler {
     // Original: sub_416e35 at 0x416e35
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4).
     /** Queue an event (target, code) at the given minute time, creating day storage */
-    scheduleEvent(target: any, code: any, time: any) {
+    scheduleEvent(target: CGameObject, code: number, time: number) {
         // var_10 = arg4 * 0x3c (imul, 32-bit)
         const secondsRef = localRef(Math.imul(time, 0x3c));
         // CRT gmtime-style; returns struct tm* or 0

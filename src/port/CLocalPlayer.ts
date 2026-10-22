@@ -5,6 +5,7 @@ import { CCommand_Id26, CPlayer, CPtr, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x488f5c
 export class CLocalPlayer extends CPlayer {
@@ -48,7 +49,7 @@ export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438490 at 0x438490
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x438529 / 0x43853b). s0 is compared as a word.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (int16(eventCode) !== 0x65) {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
@@ -75,7 +76,7 @@ export class CLocalPlayer extends CPlayer {
     // Original: sub_4383e0 at 0x4383e0
     // ctor: thiscall (this, s0, s1, s2), ret 0xc (0x438407).
     /** Constructor (CLocalPlayer). */
-    initLocalPlayer(cash: any, world: any, index: any): any {
+    initLocalPlayer(cash: number, world: CWorld, index: number): any {
       // CPlayer ctor
       this.initPlayer(cash, world, index);
       setClass(this, CLocalPlayer);

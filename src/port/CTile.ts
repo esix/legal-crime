@@ -79,7 +79,7 @@ export class CTile {
     // Original: sub_437353 at 0x437353
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source X of frame (frame modulo frame count). */
-    getFrameX(frame: any) {
+    getFrameX(frame: number) {
       // idiv dword [ecx+0x8] -> edx = signed remainder
       // (sub_437450 rejects frames < 1.)
       const index = irem32(frame, this.frameCount, 0x437361);
@@ -90,7 +90,7 @@ export class CTile {
     // Original: sub_437370 at 0x437370
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source Y of frame (frame modulo frame count). */
-    getFrameY(frame: any) {
+    getFrameY(frame: number) {
       // idiv dword [ecx+0x8] -> edx = signed remainder
       const index = irem32(frame, this.frameCount, 0x43737e);
       const frames = this.frameY;
@@ -103,7 +103,7 @@ export class CTile {
     // (cdecl, returns the advanced src pointer or 0) and atoi (sub_46c9dc).
     // Returns 0 on success, or error code 1..8.
     /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
-    parseTileLine(line: any) {
+    parseTileLine(line: Int8Array) {
       const token = new Int8Array(0x100); // char [ebp-0x108..ebp-0x9] token buffer (stack, uninitialised)
       let value = strlen(line);
       if (value < 0xc) {

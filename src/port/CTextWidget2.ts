@@ -15,7 +15,7 @@ import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
-function ctorZeroGroup16(obj: any, off: any) {
+function ctorZeroGroup16(obj: CTextWidget2, off: number) {
   if (off === 0x30) {
     obj.field_0x30 = 0;
     obj.field_0x34 = 0;
@@ -155,7 +155,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // s0 = x ([ebp+0x8]), s1 = y ([ebp+0xc]), s2 = release flag ([ebp+0x10]); `ret 0xc` (0x406d0f).
     // Returns eax: 0 when +0x98 == 0, the old +0x98 when it is > 1, otherwise +0x1c as read @0x406cf9.
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
-    dragThumb(mouseX: any, mouseY: any, released: any) {
+    dragThumb(mouseX: number, mouseY: number, released: number) {
       let value = this.pressedPart;
       if (value === 0) {
         return value;
@@ -250,7 +250,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // s0..s3 = bar rect left/top/right/bottom, s4 = step mode; `ret 0x14` (0x406dac).
     // Returns eax: the last rect-60 extent computed (0x406d6c / 0x406d97).
     /** Sets the bar rect and step mode, then recomputes track origin and length. */
-    setBarRect(left: any, top: any, right: any, bottom: any, stepMode: any) {
+    setBarRect(left: number, top: number, right: number, bottom: number, stepMode: number) {
       this.stepMode = stepMode;
       this.barLeft = left;
       this.barTop = top;
@@ -288,7 +288,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set thumb source rect (+0x60). __thiscall: ecx = this (mov edx, ecx @0x406db3), four stack slots
     // s0..s3 = left/top/right/bottom; `ret 0x10` (0x406e2f). Returns eax: the last rect-60 extent computed.
     /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
-    setThumbSrcRect(left: any, top: any, right: any, bottom: any) {
+    setThumbSrcRect(left: number, top: number, right: number, bottom: number) {
       this.thumbSrcRect.field_0x0 = left;
       this.thumbSrcRect.field_0x4 = top;
       this.thumbSrcRect.field_0x8 = right;
@@ -326,7 +326,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // (mov edi, ecx @0x406e37), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406ec7). Returns eax: the last rect-60 extent computed.
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
-    setDecButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any) {
+    setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
       this.decButtonSrcRect.field_0x0 = value;
       let span = top;
@@ -372,7 +372,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // (mov edi, ecx @0x406ed5), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406f71). Returns eax: the last rect-60 extent computed.
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
-    setIncButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any) {
+    setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
       this.incButtonSrcRect.field_0x0 = value;
       let span = top;
@@ -428,7 +428,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
     // otherwise +0x98 (1 = thumb grabbed, 0 = track click that paged the value).
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
-    handleMouseDown(mouseX: any, mouseY: any) {
+    handleMouseDown(mouseX: number, mouseY: number) {
       let ecx = this.minValue;
       if (ecx === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
           this.barTop >= mouseY || !(this.barBottom > mouseY)) {
@@ -629,7 +629,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set maximum (+0x18). __thiscall: ecx = this (spilled @0x418f44), one stack slot s0; `ret 4` (0x418f53).
     // Returns eax = s0 (0x418f47). The `push eax` @0x418f43 only reserves the local [ebp-0x4].
     /** Sets the slider maximum (+0x18). */
-    setMaxValue(maxValue: any) {
+    setMaxValue(maxValue: number) {
       this.maxValue = maxValue;
       return maxValue;
     }
@@ -638,7 +638,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set current value (+0x1c). __thiscall: ecx = this (spilled @0x418f64), one stack slot s0; `ret 4` (0x418f73).
     // Returns eax = s0 (0x418f67).
     /** Sets the current slider value (+0x1c). */
-    setValue(value: any) {
+    setValue(value: number) {
       this.currentValue = value;
       return value;
     }
@@ -647,7 +647,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set step (+0x20). __thiscall: ecx = this (spilled @0x418f84), one stack slot s0; `ret 4` (0x418f93).
     // Returns eax = s0 (0x418f87).
     /** Sets the slider step size (+0x20). */
-    setStep(step: any) {
+    setStep(step: number) {
       this.stepSize = step;
       return step;
     }
@@ -656,7 +656,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set orientation (+0x24). __thiscall: ecx = this (spilled @0x418fa4), one stack slot s0; `ret 4` (0x418fb3).
     // Returns eax = s0 (0x418fa7).
     /** Sets the orientation flag (+0x24; nonzero = vertical). */
-    setVertical(vertical: any) {
+    setVertical(vertical: number) {
       this.isVertical = vertical;
       return vertical;
     }

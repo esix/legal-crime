@@ -143,7 +143,7 @@ export class CTextWidget extends CTextWidgetBase {
     // vtable 0x476650 slot +0x4 (key input). __thiscall (ecx = this), ret 8:
     //   s0 = key (word read @0x4064e1 movzx / byte read @0x406705), s1 = flags dword (test 0x1000000 @0x4064d4).
     // Returns 1 after an extended (arrow) key, else 0.
-    handleKey(keyCode: any, keyFlags: any) {
+    handleKey(keyCode: number, keyFlags: number) {
         if (G.data_477994 === 0) {
             return 0;
         }
@@ -344,7 +344,7 @@ export class CTextWidget extends CTextWidgetBase {
     //   s4 = font index ([ebp+0x18]; > 0x63 selects alternate colour and subtracts 0x64), s5 = height ([ebp+0x1c]).
     // Returns 1 if operator new failed, else 0.
     /** Sets position/size/font and allocates a zeroed text buffer; returns 1 on alloc failure. */
-    initLayout(capacity: any, x: any, y: any, width: any, fontIndex: any, height: any): any {
+    initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number): any {
         const font = fontIndex | 0;
         this.x = x | 0;
         this.y = y | 0;
@@ -377,7 +377,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_406928 at 0x406928
     // Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
     /** Returns 1 if (x, y) lies within the widget rect, else 0. */
-    containsPoint(x: any, y: any) {
+    containsPoint(x: number, y: number) {
         let inside;
         if (this.x > (x | 0)
             || ((this.x + this.width) | 0) < (x | 0)
@@ -417,7 +417,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set focus byte (+0x13, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = value (byte read @0x4072e7).
     // Returns al = the byte (upper eax bits are the caller's stale eax; no caller uses the result).
     /** Sets the focus byte (+0x13). */
-    setFocused(focused: any) {
+    setFocused(focused: number) {
         const flag = focused & 0xff;
         this.isFocused = flag;
         return flag;
@@ -434,7 +434,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set next widget in focus chain (+0xb, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the next widget in the focus chain (+0xb). */
-    setNextWidget(nextWidget: any) {
+    setNextWidget(nextWidget: CTextWidget) {
         this.nextWidget = nextWidget;
         return nextWidget;
     }
@@ -443,7 +443,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set previous widget in focus chain (+0xf, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the previous widget in the focus chain (+0xf). */
-    setPrevWidget(prevWidget: any) {
+    setPrevWidget(prevWidget: CTextWidget) {
         this.prevWidget = prevWidget;
         return prevWidget;
     }

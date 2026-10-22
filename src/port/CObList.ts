@@ -6,6 +6,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { CRefItem_4777f8, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>
+import type { CMapObject, CPlayer } from "./classes.ts";
 
 // vtable 0x475910
 export class CObList {
@@ -17,7 +18,7 @@ export class CObList {
     // Slot +0x00. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x416a2a push edi(0)). Returns the wrapped pointer (wrapper+8) or 0.
     /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
-    seek(op: any, unused: any) {
+    seek(op: number, unused: number) {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
@@ -29,7 +30,7 @@ export class CObList {
     // Slot +0x04. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = insert mode, s1 = pointer to wrap.
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
-    insert(mode: any, item: any) {
+    insert(mode: number, item: any) {
         let refItem = new CRefItem_4777f8().initRefItem4777f8(item);  // ctor sub_417650 = CRefItem_4777f8
         return this.items.insertItem(mode, refItem);
     }
@@ -39,7 +40,7 @@ export class CObList {
     // Iterates with slot +0 and removes every match with slot +0xc. Returns the count (16-bit counter di,
     // edi zeroed at 0x416a28, so the upper half of eax is 0).
     /** Remove every element equal to item; return removed count */
-    removeAll(item: any) {
+    removeAll(item: CMapObject) {
         let removedCount = 0;
         let entry = this.seek(4, removedCount);
         if (entry) {
@@ -74,7 +75,7 @@ export class CObList {
     // Original: sub_414c40 at 0x414c40
     // Deleting dtor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
-    destroyList(flags: any) {
+    destroyList(flags: number) {
         setClass(this, CObList);
         this.items.destroyList();     // CList destroy
         if ((flags & 1) !== 0) {
@@ -88,7 +89,7 @@ export class CObList {
     // Iterates the list (slot 0 with mode 4 = first, 5 = next) and returns 1 if any element has slot +0x78 == s2
     // and slot +0x1c name equal to s1 (strcmp), else 0.
     /** Returns 1 if any element has the given owner and display name, else 0. */
-    containsNamedObjectOfOwner(name_: any, owner: any) {
+    containsNamedObjectOfOwner(name_: number, owner: CPlayer | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {

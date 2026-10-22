@@ -22,6 +22,7 @@ import { clock } from "./crt.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { aiRand } from "./free_45f460.js";
 // </imports>
+import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
@@ -30,7 +31,7 @@ export class CAIPlayer extends CPlayer {
     // If the cell holds a business (vt+0 == 0) owned by another player who is not an ally (relation != 2), a 50%
     // AI roll (sub_461660) and the building's vt+0x16c != 2: posts a CCommand_Id34 (sub_428bc8) and returns 1.
     /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
-    tryTargetBusinessAt(cell: any, unit: any) {
+    tryTargetBusinessAt(cell: number, unit: CCharacter) {
       // register/stack-local &this->world, Players.md §3
       if (this.world.isCellInMapBounds(cell) === 0) {
         return 0;
@@ -70,7 +71,7 @@ export class CAIPlayer extends CPlayer {
     // radius around the unit's cell (vt+0x60 = packed x | y<<16) and calls this->vt+0x150 (sub_461690) on each
     // cell of the ring border until one returns nonzero, for at most 0x1f4 rings.
     /** Scan growing square rings around the unit for a rival business to target. */
-    searchBusinessTargetNear(unit: any) {
+    searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
       const posX = int16(pos);               // word [ebp-0x20] (low half; only 16-bit sums are used)
       const posY = highInt16(pos);               // word [ebp-0x1e] (high half; `add ecx, dword [ebp-0x1e]` low 16 bits)
@@ -131,7 +132,7 @@ export class CAIPlayer extends CPlayer {
     // (+0x1e8 → +0x1f0) — all CCommand_Id23 mode 3 — or else, by income vs param +0x220, either this->vt+0x120
     // (sub_461781, business search) or a CCommand_Id23 mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
-    assignUnitOrder(unit: any) {
+    assignUnitOrder(unit: CCharacter) {
       let cmd;
       let res = unit.isAiControlDisabled();
       if (uint16(res) !== 0) {
@@ -418,7 +419,7 @@ export class CAIPlayer extends CPlayer {
     // Over list-1 objects that are active (vt+0x54) and owned by s0 (vt+0x78): returns the sum of the read-only
     // int16 table 0x491188[vt+0x18c]; *s2 += vt+0x170; *s1 counts those with vt+0x18c == 0.
     /** Sum unit strength weights for a player's units; output thug count and salaries. */
-    measureArmyStrength(player: any, thugCountOut: any, salaryTotalOut: any) {
+    measureArmyStrength(player: CPlayer, thugCountOut: any, salaryTotalOut: any) {
       let strength = 0;
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -612,7 +613,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462460 at 0x462460
     // vtable slot +0x15c (0x4911bc). __thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x46247a).
     /** Set an AI tuning parameter (+0x210[index]). */
-    setAiParam(index: any, value: any) {
+    setAiParam(index: number, value: number) {
       // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past aiParams (+0x210) (all callers use 0..11).
       this.aiParams[index] = value | 0;
       return value;
@@ -659,7 +660,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x2c (0x4911bc, event handler). __thiscall (ecx = this, s0 = event code), ret 4.
     // Events 0x44d..0x450 run AI slots 0x130/0x134/0x138/0x148 (the first three reschedule themselves);
     // other codes go to the CPlayer base handler sub_430a58.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const timeA = new CPtr();                // [ebp-0x18] stack CPtr (decision X2 / X3)
       const dueA = new CPtr();                // [ebp-0x14]
       const timeB = new CPtr();                // [ebp-0x10]
@@ -714,7 +715,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x160 (0x4911bc). __thiscall (ecx = this, s0 = difficulty, low word read), ret 4 (0x462813).
     // Overwrites AI parameters through slot 0x15c (vt+0x15c(index, value)).
     /** Overwrite AI tuning parameters according to the difficulty level. */
-    applyDifficulty(level: any) {
+    applyDifficulty(level: number) {
       const difficulty = uint16(level);
       if (difficulty === 1) {
         this.setAiParam(5, 0x64);
@@ -780,7 +781,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461510 at 0x461510
     // CAIPlayer ctor: thiscall (ecx = this, s0..s2 forwarded to the CPlayer ctor sub_4305a0), ret 0xc (0x461657).
     /** Constructor (CAIPlayer). */
-    initAIPlayer(cash: any, world: any, playerId: any): any {
+    initAIPlayer(cash: number, world: CWorld, playerId: number): any {
       this.initPlayer(cash, world, playerId);
       setClass(this, CAIPlayer);
       this.wantsRecruitThug = 0;

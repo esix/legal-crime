@@ -221,7 +221,7 @@ export class C4644a1 {
     // Walks the map list from the first item until sub_426910(item) != 0. Returns "Panic" (0x4916e7) when no such
     // item exists, else sub_426930(item) when s0 != 0, or sub_426950(item) (the item's name buffer) when s0 == 0.
     /** Returns the selected map's display text or name, or "Panic" if nothing is selected. */
-    getSelectedMapText(wantDisplayText: any) {
+    getSelectedMapText(wantDisplayText: number) {
       const maps = this.mapList;
       let item = maps.iterateMaps(1);
       if (item !== 0) {
@@ -434,7 +434,7 @@ export class C4644a1 {
     // also stores +0x10 into the config (sub_406010) and writes "Capone.config" (sub_405d95). Then sleeps 250 ms and
     // returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);                               // edx is not touched by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
@@ -500,7 +500,7 @@ export class C4644a1 {
     // stack slots s0 = x, s1 = y (words, zero-extended); ret 8. Returns sub_406c00's result.
     // The `push eax` @0x46501b only reserves the local [ebp-0x4].
     /** Forwards a mouse button release to the scroll bar and returns its result. */
-    handleMouseRelease(x: any, y: any) {
+    handleMouseRelease(x: number, y: number) {
       return this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
@@ -510,7 +510,7 @@ export class C4644a1 {
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries at 0x491458, -1 none),
     // plays sound 9 via sub_41d670 when it changes to a button, stores it in +0xc and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
-    updateHoveredButton(x: any, y: any) {
+    updateHoveredButton(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;
       const mx = uint16(x);

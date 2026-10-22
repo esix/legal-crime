@@ -51,7 +51,7 @@ export class C437693 {
     // Original: sub_414d10 at 0x414d10
     // ABI: ecx = this; s0..s3 = clip left/top/right/bottom; ret 0x10. Returns eax = s3 (last value loaded).
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
-    setClipRect(left: any, top: any, right: any, bottom: any) {
+    setClipRect(left: number, top: number, right: number, bottom: number) {
       this.clipLeft = left | 0;
       this.clipTop = top | 0;
       this.clipRight = right | 0;
@@ -62,7 +62,7 @@ export class C437693 {
     // Original: sub_414e30 at 0x414e30
     // ABI: ecx = this; s0 = colour key index (byte read); ret 0x4; returns al-only.
     /** Sets the colour-key palette index byte used for transparency. */
-    setColorKey(colorKey: any) {
+    setColorKey(colorKey: number) {
       const keyByte = colorKey & 0xff;
       this.colorKey = keyByte;
       return keyByte;
@@ -138,7 +138,7 @@ export class C437693 {
     // sub_41ab62(APP). The CTile getters leave ecx unchanged, so every getter call without a reload of ecx
     // (0x4377d7, 0x4377e1 ... 0x437868) still receives the tile (ebx).
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
-    drawSprite(tileIndex: any, centerX: any, bottomY: any, frame: any) {
+    drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
       let destX = centerX | 0;
       let arg_y = bottomY | 0;                 // [ebp+0x10] (written below)
       let arg_frame = frame | 0;             // [ebp+0x14] (written below)
@@ -226,7 +226,7 @@ export class C437693 {
     // Original: sub_437910 at 0x437910
     // Frame count of a tile. ABI: ecx = this; s0 = tile index; ret 0x4; returns sub_437342's eax.
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
-    getTileFrameCount(tileIndex: any) {
+    getTileFrameCount(tileIndex: number) {
       let index = tileIndex | 0;
       const count = this.tileCount;
       if (!(count > index)) {
@@ -241,7 +241,7 @@ export class C437693 {
     // Load the tile file. ABI: ecx = this; s0 = file name (char*); ret 0x4. Returns 0 on success or an error code
     // (1..0xf). Error messages go to lc.err through sub_437280(text, lineNo).
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
-    loadTileFile(fileName: any) {
+    loadTileFile(fileName: number) {
       let edi: any = this;
       const dib = new CDib(); // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
       const lineBuf = new Int8Array(0x400); // char [ebp-0x530..ebp-0x131] line buffer (stack, uninitialised)

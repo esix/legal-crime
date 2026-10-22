@@ -68,7 +68,7 @@ export class CObjList444920 {
     // Find by id. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = id (only the low word is read).
     // Returns the first item whose sub_419080 low word equals id, else 0.
     /** Returns the first item whose 16-bit id equals id, or 0. */
-    findItemById(id: any) {
+    findItemById(id: number) {
       const key = id & 0xffff;
       let item = this.getFirstOrNextItem(1);
       while (item !== 0) {
@@ -83,7 +83,7 @@ export class CObjList444920 {
     // Original: sub_444a70 at 0x444a70
     // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first list item if fromStart is nonzero, else the next item. */
-    getFirstOrNextItem(fromStart: any) {
+    getFirstOrNextItem(fromStart: number) {
       if (fromStart !== 0) {
         return this.items.navigate(4);
       }

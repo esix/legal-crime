@@ -12,8 +12,9 @@ import { CCityBlock, CControl, CControl_Id31, CControl_Id32, initCityBlock, setC
 import { clock, crtOperatorDelete, fclose, feof, fopen, fscanf, memmove, srand, strcmp } from "./crt.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./free_41bf1c.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
-function stackDwordRef(frame: any, off: any) {
+function stackDwordRef(frame: Uint8Array, off: number) {
   return {
     get: () => rd32(frame, off),
     set: (v: any) => { wr32(frame, off, v | 0); },
@@ -30,7 +31,7 @@ export class CControl_Id01 extends CControl {
 
     // Original: sub_403457 at 0x403457
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x40347b). s0 is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       srand(this.randomSeed);
       G.data_4a0cbc = this;           // mov dword [0x4a0cbc], this
       return 0;
@@ -80,7 +81,7 @@ export class CControl_Id01 extends CControl {
     // Original: sub_403607 at 0x403607
     // vtable slot +0x74 (append block records); thiscall (this, s0 = src records, s1 = count read as word), ret 8 (0x40363b).
     /** Appends 6-byte block records to the block array and advances the cursor. */
-    appendBlockRecords(records: any, count: any) {
+    appendBlockRecords(records: any, count: number) {
       // eax *= 6
       // push movsx(word [this+0x18])*6 + this + 0x1e (dst)
       // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr.
@@ -96,7 +97,7 @@ export class CControl_Id01 extends CControl {
     // Original: sub_403640 at 0x403640
     // vtable slot +0x78 (append start points); thiscall (this, s0 = src points, s1 = count read as word), ret 8 (0x40368c).
     /** Appends start points; when all received, builds city and queues itself for deletion. */
-    appendStartPoints(points: any, count: any) {
+    appendStartPoints(points: any, count: number) {
       // push this + 4*movsx(word [this+0x1c]) + 0x754e (dst)
       // dst = pointer to element [this+0x1c] of the +0x754e start-point array (stride 4 @0x403655) → ElemPtr.
       // UNVERIFIED: original can overflow startPoints (+0x754e) here (no bound check against 200 elements; X8).
@@ -428,7 +429,7 @@ export class CControl_Id01 extends CControl {
     // Original: sub_403d46 at 0x403d46
     // ctor; thiscall (this, s0 = world, s1 = -> +0x7874, s2 = -> +0x7870), ret 0xc (0x403d9e).
     /** Constructor (CControl_Id01). */
-    initControlId01(world: any, x7874: any, x7870: any): any {
+    initControlId01(world: CWorld, x7874: number, x7870: number): any {
       this.initFactoryObject();                // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CControl_Id01);

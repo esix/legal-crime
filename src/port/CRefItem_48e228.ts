@@ -5,12 +5,13 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CAIPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e228
 export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c210 at 0x45c210
     // Deleting dtor (vtable 0x48e228 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any) {
+    destroy(flags: number) {
         setClass(this, CRefItem_48e228);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
@@ -48,7 +49,7 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c240 at 0x45c240
     // __thiscall (ecx = this), 2 stack slots (ret 8): +0x10 = s0, +0x14 = s1. eax = s1 on return.
     /** Sets the alliance-window icon position (+0x10 x, +0x14 y); returns y. */
-    setIconPosition(x: any, y: any) {
+    setIconPosition(x: number, y: number) {
       this.iconX = x | 0;
       this.iconY = y | 0;
       return y;
@@ -71,7 +72,7 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45b700 at 0x45b700
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
     /** Constructor (CRefItem_48e228). */
-    initRefItem48e228(playerObj: any, worldObj: any): any {
+    initRefItem48e228(playerObj: CAIPlayer, worldObj: CWorld): any {
       this.initRefItem(0);
       setClass(this, CRefItem_48e228);
       // +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences

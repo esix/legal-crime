@@ -3,6 +3,7 @@
 import { G } from "../runtime/globals.js";
 import { CStaticObject, setClass } from "./classes.ts";
 // </imports>
+import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
@@ -53,7 +54,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_432e13 at 0x432e13
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432e43 / 0x432e66); s0 = [ebp+8] is never read.
-    canBeEnteredBy(mobile: any) {
+    canBeEnteredBy(mobile: CCharacter) {
       // vt+0x88 for CRoad / CRoad_S is sub_402980 (returns this+0x2c, the embedded CObList), which
       // pops nothing (plain `ret` at 0x402990), so the pushed 4, 0 stay on the stack and become the
       // stack args of the following call [esi.vt+0x0] (CObList sub_4169b0, ret 8).
@@ -80,7 +81,7 @@ export class CRoad extends CStaticObject {
     // Original: sub_420b70 at 0x420b70
     // ctor: thiscall (this, s0, s1), ret 8 (0x420b8d).
     /** Constructor (CRoad). */
-    initRoad(world: any, packedPos: any): any {
+    initRoad(world: CWorld, packedPos: number): any {
       // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CRoad);

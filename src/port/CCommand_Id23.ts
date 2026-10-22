@@ -6,13 +6,14 @@ import { ugt } from "../runtime/mem.js";
 import { CCommand, CCommandEx, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CPtr } from "./classes.ts";
 
 // vtable 0x483a60
 export class CCommand_Id23 extends CCommandEx {
     // Original: sub_428500 at 0x428500
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428598 / 0x4286d2 / 0x4286e9).
     // Jump table 0x483808 (reko Capone_CRT_XIA_0000.asm l.4212-4213): 0x42864d, 0x428630, 0x42864d, 0x428669, 0x428686.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === 1) {
         // int16 element, argument-widening read
         this.actor = this.world.getObjectById(this.actorIds[0]);
@@ -140,7 +141,7 @@ export class CCommand_Id23 extends CCommandEx {
     // __thiscall (ecx = this, a CCommandEx-derived object; moveStartTime (+0x54) is a CPtr), ret 4: s0 = out CPtr.
     // *out = this->moveStartTime (+0x54); returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
-    getTimestamp(outTime: any) {
+    getTimestamp(outTime: CPtr) {
         const time = this.moveStartTime.value;              // CPtr dword
         outTime.value = time >>> 0;
         return outTime;

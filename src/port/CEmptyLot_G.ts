@@ -2,6 +2,7 @@
 // <imports>
 import { CEmptyLot, setClass } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x47d3a4
 export class CEmptyLot_G extends CEmptyLot {
@@ -15,7 +16,7 @@ export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420bb0 at 0x420bb0
     // ctor: thiscall (this, s0, s1), ret 8 (0x420bcd).
     /** Constructor (CEmptyLot_G). */
-    initEmptyLotG(world: any, packedPos: any): any {
+    initEmptyLotG(world: CWorld, packedPos: number): any {
       // CEmptyLot ctor
       this.initEmptyLot(world, packedPos);
       setClass(this, CEmptyLot_G);

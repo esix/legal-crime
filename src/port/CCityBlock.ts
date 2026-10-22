@@ -143,7 +143,7 @@ export class CCityBlock extends CBlockBase {
     // Original: sub_420790 at 0x420790
     // Slot +0x174. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packed cell {int16 x (lo), int16 y (hi)}.
     // sprite index of the cell
-    getCellSpriteIndex(packedCell: any) {
+    getCellSpriteIndex(packedCell: number) {
         // UNVERIFIED: the upper half of eax is the caller's stale eax; the port uses 0. Only the low 16 bits
         // of the result are fully defined (StaticBuildings.md note on sub_420790).
         let index = packedCell & 0xffff;
@@ -181,7 +181,7 @@ export class CCityBlock extends CBlockBase {
     // +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
     // (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).
     /** Draws random business-pool entries until one matches the district/size keys and is free. */
-    pickRandomBusinessType(districtKey: any, sizeKey: any) {
+    pickRandomBusinessType(districtKey: number, sizeKey: number) {
         // this; only used for &this->world (+0x8) below
         let found = 0;
         let result;                            // edi: written at 0x420303 before the only return path reads it

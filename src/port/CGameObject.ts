@@ -19,6 +19,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { int16, ult } from "../runtime/mem.js";
 import { setClass } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x475f9c
 export class CGameObject {
@@ -29,7 +30,7 @@ export class CGameObject {
     // Original: sub_402830 at 0x402830
     // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the int16 world object-table index (+0x04). */
-    setObjectId(objectId: any) {
+    setObjectId(objectId: number) {
         const id = int16(objectId);             // low word of s0
         this.objectId = id;
         // ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
@@ -56,7 +57,7 @@ export class CGameObject {
     // Original: sub_4028c0 at 0x4028c0
     // Slot +0x20: Set CGameObject +0x08 (context ptr). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the CWorld context pointer (+0x08). */
-    setWorld(world: any) {
+    setWorld(world: CWorld) {
         this.world = world;
         return world;
     }
@@ -159,7 +160,7 @@ export class CGameObject {
     // Slot +0x30: sub_43b271(ecx = this->+0x08 (CWorld), this, arg2). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     // sub_43b271 ABI: ecx + 2 stack slots (ret 8 @0x43b294; pushes [ebp+0xc], [ebp+8]).
     /** Forwards a change notification with flags to the world's UI callback. */
-    notifyChange(changeFlags: any) {
+    notifyChange(changeFlags: number) {
         return this.world.invokeNotifyCallback(this, changeFlags); // eax passes through
     }
 
@@ -212,7 +213,7 @@ export class CGameObject {
     // Original: sub_414ef0 at 0x414ef0
     // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
-    initGameObject(gameWorld: any): any {
+    initGameObject(gameWorld: CWorld): any {
         this.world = gameWorld;
         setClass(this, CGameObject);
         this.auxFlag = 0;

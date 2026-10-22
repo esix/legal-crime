@@ -247,7 +247,7 @@ export class C408ea0 {
     // word and zero-extended with movzx; compares against the int32 table are signed jle/jge; ret 8 @0x409363/0x40937d).
     // On a button: blits the pressed button, plays sound 0, sleeps 250 ms and returns button index + 1. Else 0.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const my = uint16(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
       let eax = uint16(x);
@@ -288,7 +288,7 @@ export class C408ea0 {
     // The `push eax` @0x409383 only reserves [ebp-0x4]. Sets +0xc to the last matching button index (no early exit),
     // else -1; plays sound 9 when it changes to a button. Returns this.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;
       const mx = uint16(x);

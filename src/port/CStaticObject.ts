@@ -22,6 +22,7 @@ import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
+import type { C437693, CCharacter, CCityBlock, CWorld } from "./classes.ts";
 
 // vtable 0x475920
 export class CStaticObject extends CMapObject {
@@ -55,7 +56,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_402b90 at 0x402b90
     // vtable slot +0x13c: Set(+0x40). thiscall (this, parent), ret 4 (0x402ba3).
     /** Stores the containing city block pointer (+0x40). */
-    setParentBlock(block: any) {
+    setParentBlock(block: CCityBlock | 0) {
       this.parentBlock = block;
       return block;
     }
@@ -105,7 +106,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_402c10 at 0x402c10
     // ecx not read (arg1 per Q1, §7a); ret 4 (0x402c16) → one stack slot (unused).
     /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
-    canBeEnteredBy(mobile: any) {
+    canBeEnteredBy(mobile: CCharacter) {
       return 0;
     }
 
@@ -170,7 +171,7 @@ export class CStaticObject extends CMapObject {
     // vtable slot +0xa4 (Draw): thiscall (this, ctile [ebp+8], x [ebp+0xc], y [ebp+0x10],
     // packedPos [ebp+0x14] (lo16 [ebp+0x14], hi16 [ebp+0x16]), s4 [ebp+0x18]), ret 0x14 (0x439285).
     // PseudoC's "arg2 @ edi" is phantom (edi saved at 0x438c28 then set to ecx at 0x438c29).
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
+    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Locals [ebp-0x38], [ebp-0x34], [ebp-0x30], [ebp-0x2c]: out-params of child vt+0x154.
       // UNVERIFIED: these stack slots are never initialised by this function; if a child's vt+0x154 does not
       // write them (CStaticObject's sub_439370 returns 0 without writing), the original compares stale stack
@@ -394,7 +395,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_4392f0 at 0x4392f0
     // vtable slot +0x80: remove child from the +0x2c list, then add it with key 4. thiscall (this, child), ret 4 (0x439316).
-    addOccupant(occupant: any) {
+    addOccupant(occupant: CMapObject) {
       const list = this.occupants;
       list.removeAll(occupant);            // CObList remove, ret 4
       // CObList add, ret 8
@@ -404,7 +405,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_439320 at 0x439320
     // vtable slot +0x12c: remove child from the +0x2c list, then add it with key 8. thiscall (this, child), ret 4 (0x439346).
     /** Removes occupant from the child list and re-inserts it at the back (mode 8). */
-    moveOccupantToBack(occupant: any) {
+    moveOccupantToBack(occupant: CCharacter) {
       const list = this.occupants;
       list.removeAll(occupant);
       return list.insert(8, occupant);
@@ -412,7 +413,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_439350 at 0x439350
     // vtable slot +0x84: remove child from the +0x2c list. thiscall (this, child), ret 4 (0x43936c).
-    removeOccupant(occupant: any) {
+    removeOccupant(occupant: CMapObject) {
       const list = this.occupants;
       return list.removeAll(occupant);
     }
@@ -427,7 +428,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_439380 at 0x439380
     // vtable slot +0xb4: selection marker draw. thiscall (this, ctile, x, y, s3 unused), ret 0x10 (0x4393c3).
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
+    drawSelectionMarker(tileDrawer: C437693, x: number, y: number, unused: number) {
       if (this.selected === 0) {
         return; // eax not set: original returns caller's stale eax
       }
@@ -555,7 +556,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_4027e0 at 0x4027e0
     // CStaticObject ctor: thiscall (this, world, packedPos), ret 8 (0x402829). Returns this.
     /** Constructor (CStaticObject). */
-    initStaticObject(world: any, packedPos: any): any {
+    initStaticObject(world: CWorld, packedPos: number): any {
       this.initMapObject(world);                // CMapObject ctor
       this.cellPos = packedPos | 0;
       // CList init of the embedded CObList

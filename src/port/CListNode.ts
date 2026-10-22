@@ -11,7 +11,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CListNode extends CRefItem {
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any) {
+    destroy(flags: number) {
             this.destructNode();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
@@ -31,7 +31,7 @@ export class CListNode extends CRefItem {
     // Original: sub_41f810 at 0x41f810
     // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the previous-node link (+0xc). */
-    setPrev(prevNode: any) {
+    setPrev(prevNode: CListNode | 0) {
         this.prev = prevNode;
         return prevNode;
     }
@@ -39,7 +39,7 @@ export class CListNode extends CRefItem {
     // Original: sub_41f830 at 0x41f830
     // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the next-node link (+0x8). */
-    setNext(nextNode: any) {
+    setNext(nextNode: CListNode | 0) {
         this.next = nextNode;
         return nextNode;
     }
@@ -68,7 +68,7 @@ export class CListNode extends CRefItem {
     // Original: sub_41f1a0 at 0x41f1a0
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
     /** Constructor (CListNode). */
-    initListNode(tag: any, refItem: any, key: any): any {
+    initListNode(tag: number, refItem: CRefItem, key: number): any {
         this.initRefItem(tag);              // CRefItem ctor
         setClass(this, CListNode);
         this.next = 0;

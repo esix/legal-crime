@@ -29,7 +29,7 @@ export class CInfoWindow {
     // ctor. __thiscall: ecx = this (edi @0x447a47), s0 = title char* ([ebp+0x8]), s1 = mode ([ebp+0xc]); ret 8.
     // Returns this.
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
-    initInfoWindow(title: any, buttonMode: any): any {
+    initInfoWindow(title: number, buttonMode: number): any {
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
       this.hoveredButton = 0;
@@ -54,7 +54,7 @@ export class CInfoWindow {
     // 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" section by sub_468006; empty lines are freed and
     // set to NULL.
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
-    initTipWindow(title: any, buttonMode: any, tipIndex: any): any {
+    initTipWindow(title: number, buttonMode: number, tipIndex: number): any {
       crtChkstk();
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
@@ -280,7 +280,7 @@ export class CInfoWindow {
     // unsigned 16-bit compares jbe/jae/jb; ret 8). Returns 1 (OK / first button), 2 (second button) or 0.
     // Plays sound 0 on a hit.
     /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const mode = this.buttonMode;
@@ -310,7 +310,7 @@ export class CInfoWindow {
     // compares; ret 8). Sets +0x6bc to the hovered button (0..3); plays sound 9 when it becomes a different
     // non-zero value. Returns eax: sub_41d670's result when the sound is played, else +0x6bc.
     /** Sets the hovered button (+0x6bc) from the mouse position, playing a sound when it changes. */
-    updateHoveredButton(x: any, y: any) {
+    updateHoveredButton(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       // local alias of hoveredButton (+0x6bc)
@@ -343,7 +343,7 @@ export class CInfoWindow {
     // Set body line. __thiscall: ecx = this (spilled [ebp-0x4] @0x4481a9), s0 = line index (int32, signed jge),
     // s1 = text char*; ret 8. Returns eax: strcpy's dst when copied, else s0.
     /** Copies text into body line lineIndex if it is below 10. */
-    setBodyLine(lineIndex: any, text: any) {
+    setBodyLine(lineIndex: number, text: any) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
         //                     add esp, 8 @0x4481c8

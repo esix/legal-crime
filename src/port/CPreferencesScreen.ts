@@ -346,7 +346,7 @@ export class CPreferencesScreen {
     // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
     // and saves it to "Capone.config").
     /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
-    handleMouseDown(x: any, y: any) {
+    handleMouseDown(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       const primary = G.data_477994.getPrimarySurface();
@@ -419,7 +419,7 @@ export class CPreferencesScreen {
     // @0x433991 / 0x433995, zero-extended with movzx; ret 8). Forwards (x, y, 1) to the three sliders. Returns the last
     // sub_406c00's eax.
     /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       this.viewInsetSlider.dragThumb(px, py, 1);
@@ -433,7 +433,7 @@ export class CPreferencesScreen {
     // wins), plays sound 9 when the hovered button changes to another button, stores it in +0xc and forwards (x, y, 0)
     // to the three sliders. Returns the last sub_406c00's eax.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       let hovered = -1;

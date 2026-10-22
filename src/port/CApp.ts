@@ -111,6 +111,7 @@ import { parseChatMessage, parseValuePairMessage } from "./free_4431c0.js";
 import { popFirstPlayerItem } from "./free_443ae4.js";
 import { emptyProcedure, translateCharCode } from "./free_4670a5.js";
 // </imports>
+import type { CGameObject, CTextWidget } from "./classes.ts";
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -122,7 +123,7 @@ export class CApp {
     // Original: sub_4072c0 at 0x4072c0
     // thiscall (this, s0), ret 4 (0x4072d6). Setter for +0xd874.
     /** Stores the focused text widget pointer (+0xd874) and returns it. */
-    setFocusedWidget(widget: any) {
+    setFocusedWidget(widget: CTextWidget | 0) {
         this.focusedWidget = widget;
         return widget;
     }
@@ -215,7 +216,7 @@ export class CApp {
     // cdecl (3 slots). CWorld +0x17a notification callback `fn(ctx, a, b)` (WorldScheduler.md:167; stored at
     // 0x41c0b3 / 0x41e2c2 / 0x41e42d / 0x41e663). When the low word of s2 is 0x400, calls sub_41c843(ctx).
     /** World callback: on notification code 0x400 creates the game screen. */
-    onWorldLoadNotify(unused1: any, code: any) {
+    onWorldLoadNotify(unused1: number, code: number) {
         if ((code & 0xffff) === 0x400) {
             this.createGameScreen();
         }
@@ -229,7 +230,7 @@ export class CApp {
     // Import [0x401fb8] = PostMessageA (IAT hint/name RVA 0x1c2e read from the image).
     // _abi.json returns "ax-only".
     /** World callback: posts message 0x3e9 (code, value) to the main window unless code is 0x800. */
-    forwardWorldNotify(value: any, code: any) {
+    forwardWorldNotify(value: CGameObject, code: number) {
         const code16 = code & 0xffff;
         if (code16 !== 0x800) {
             const postResult = PostMessageA(G.data_477998, 0x3e9, (code16 << 16) >> 16, value);
@@ -550,7 +551,7 @@ export class CApp {
     // thiscall (this, s0 = HWND, s1, s2), ret 0xc (0x419a87 / 0x419a8f). s1/s2 are passed on unchanged to
     // sub_4076c0, which reads them as words. Only caller sub_41adb0 @0x41b861.
     /** Forwards a click to the credits screen; on exit returns to the main menu. */
-    handleCreditsClick(hwnd: any, x: any, y: any) {
+    handleCreditsClick(hwnd: any, x: number, y: number) {
         // No NULL test of +0x28 before the call.
         let res = this.creditsScreen.handleClick(x, y);
         if (res !== 1) {
@@ -580,7 +581,7 @@ export class CApp {
     // Clears the back buffer (+0x8) with a colour-fill Blt; if s0, optionally draws s1 centred, flips (sub_41ea50),
     // clears again and optionally sleeps 1 s.
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
-    clearScreen(present: any, message: any, pause: any) {
+    clearScreen(present: number, message: number, pause: number) {
         // [ebp-0x70] DDBLTFX local (0x64 bytes): dwSize at +0x0, dwFillColor at +0x50 ([ebp-0x20]).
         // UNVERIFIED: the other DDBLTFX members are uninitialised stack in the original (never written here);
         // they are 0 in the port (§12d: keep the zero).
@@ -627,7 +628,7 @@ export class CApp {
     // thiscall (this, s0), ret 4. Tears down the current game/net screens and the world; returns 0, or 1 when the
     // CBuffer256 allocation fails.
     /** Deletes game/net screens and the world (and the comm object unless keepComm). */
-    teardownGameSession(keepComm: any) {
+    teardownGameSession(keepComm: number) {
         let gameKey = -1;
         let peerId = gameKey;
         if (this.isHost !== 0) {
@@ -717,7 +718,7 @@ export class CApp {
     // five fonts, DirectDraw (cooperative level, display mode, flipping primary + back buffer), then either the
     // network start (sub_41cd36) or the "Welcome.avi" player (C4681e0), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, DirectDraw, then intro or net start. */
-    initWindowAndDisplay(hInstance: any, nCmdShow: any, launchNetwork: any, hostAddress: any): any {
+    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: number): any {
         this.arrowCursor = LoadCursorA(hInstance, 0x478a53);
         this.gotoCursor = LoadCursorA(hInstance, 0x478a4b);       // "GotoCur"
         this.attackCursor = LoadCursorA(hInstance, 0x478a42);       // "AttackCu"
@@ -920,7 +921,7 @@ export class CApp {
     // its choice 1..5 through jump table 0x478cfc. The only caller (sub_41adb0 @0x41b842) ignores eax; every return
     // below keeps the eax of the original path.
     /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
-    handleMainMenuClick(hwnd: any, x: any, y: any) {
+    handleMainMenuClick(hwnd: any, x: number, y: number) {
         let res: any = this.mainMenu.handleClick(x, y);
         let ebx: any = (res - 1) | 0;
         if (ugt(ebx, 4)) {
@@ -1063,7 +1064,7 @@ export class CApp {
     // thiscall (this, s0 = hwnd, s1, s2), ret 0xc. Passes (s1, s2) to the game screen +0x4c (sub_411f84); on result 1
     // posts WM_CLOSE to s0.
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
-    handleGameScreenClick(hwnd: any, x: any, y: any) {
+    handleGameScreenClick(hwnd: any, x: number, y: number) {
         let res = this.gameScreen.onLeftButtonDown(x, y);
         if (res === 1) {
             res = PostMessageA(hwnd, 0x10, 0, 0);
@@ -1081,7 +1082,7 @@ export class CApp {
     // Original: sub_41ab73 at 0x41ab73
     // thiscall (this, s0), ret 4. Font getter: jump table 0x478d10 on s0 (0..4), default (s0 >u 4) → +0x54.
     /** Returns font handle 0..4 (+0x50..+0x60); out-of-range indices give font 1. */
-    getFont(fontIndex: any) {
+    getFont(fontIndex: number) {
         if (ugt(fontIndex, 4)) {
             return this.font16;
         }
@@ -1101,7 +1102,7 @@ export class CApp {
     // opens either the start-net screen (+0x38, after the comm path) or the C4644a1 screen (+0x40). Posts WM_CLOSE
     // to s0 when the new screen fails.
     /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
-    handleGameEndScreenClick(hwnd: any, x: any, y: any) {
+    handleGameEndScreenClick(hwnd: any, x: number, y: number) {
         let esi: any = 0;
         let res: any = this.gameEndScreen.handleClick(x, y);
         if (res !== 1) {
@@ -1181,14 +1182,14 @@ export class CApp {
     // Original: sub_41ad91 at 0x41ad91
     // thiscall (this, s0), ret 4. Lookup in the embedded object list +0x10824 (sub_444a21).
     /** Looks up an entry by id in the embedded player list (+0x10824). */
-    findPlayerById(playerId: any) {
+    findPlayerById(playerId: number) {
         return this.playerList.findItemById(playerId);
     }
 
     // Original: sub_41adb0 at 0x41adb0
     // thiscall (this = app, s0 = hWnd, s1 = msg, s2 = wParam, s3 = lParam), ret 0x10 (0x41aeab / 0x41bbbf).
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
-    windowProc(hwnd: any, msg: any, wParam: any, lParam: any) {
+    windowProc(hwnd: any, msg: number, wParam: any, lParam: any) {
         let keyCode = wParam;
         let ebx: any = 0;
         let phaseChanged = 0;
@@ -2624,7 +2625,7 @@ export class CApp {
     // Mode 1: (re)load every slot from the name table 0x478700; mode 2: release every slot; any other mode: load
     // from the name table 0x477a1c (slots whose name pointer is 0 are released instead).
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
-    loadSoundSlots(mode: any) {
+    loadSoundSlots(mode: number) {
         const msgBuf = new Uint8Array(0x100);                   // [ebp-0x11c..ebp-0x1d]: sprintf buffer (frame layout, §12c)
         if (this.directSound === 0) {
             return;                                              // eax not set: original returns caller's stale eax
@@ -2796,7 +2797,7 @@ export class CApp {
     // thiscall (this = app, s0 = sound slot index, s1 = passed to CSoundSlot::sub_408780), ret 8.
     // Plays slot s0 (index >= 0xcd → 0); if that fails, restores the slots one by one until one succeeds.
     /** Plays a sound slot; if that fails, restores slots until one succeeds. */
-    playSound(slotIndex: any, loop: any) {
+    playSound(slotIndex: number, loop: number) {
         let slotIdx = slotIndex;
         let res: any = this;
         if (this.directSound === 0) {
@@ -3049,7 +3050,7 @@ export class CApp {
     // Original: sub_41e590 at 0x41e590
     // thiscall (ecx = app, s0 = hWnd, s1/s2 = forwarded to sub_464e46), ret 0xc. Called from sub_41adb0 @0x41b823.
     /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
-    handleScenarioScreenClick(hwnd: any, x: any, y: any) {
+    handleScenarioScreenClick(hwnd: any, x: number, y: number) {
         let esi: any = 0;
         let res: any = this.scenarioScreen.handleClick(x, y);
         if (res === 1) {
@@ -3121,7 +3122,7 @@ export class CApp {
     // Original: sub_41e790 at 0x41e790
     // thiscall (ecx = app, s0 = hWnd, s1/s2 = forwarded to sub_433705), ret 0xc. Called from sub_41adb0 @0x41b880.
     /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
-    handlePreferencesScreenClick(hwnd: any, x: any, y: any) {
+    handlePreferencesScreenClick(hwnd: any, x: number, y: number) {
         let res = this.preferencesScreen.handleMouseDown(x, y);
         if (res !== 1) {
             return res;
@@ -3200,7 +3201,7 @@ export class CApp {
     // Original: sub_41e970 at 0x41e970
     // thiscall (ecx = app, s0 = cursor index 0..3), ret 4. Returns SetCursor's result.
     /** Records the cursor index (+0x20) and sets cursor 0..3 (arrow/goto/attack/protect). */
-    setCursor(cursorIndex: any) {
+    setCursor(cursorIndex: number) {
         this.cursorIndex = cursorIndex | 0;
         if (ugt(cursorIndex, 3)) {
             return SetCursor(this.arrowCursor);
@@ -3221,7 +3222,7 @@ export class CApp {
     // thiscall (ecx = app, s0 = volume level), ret 4: apply s0 to every CSoundSlot of the array at +0xe8
     // (stride 0x108) by a pointer loop ending at this+0xd450 (CApp.md §5 +0xe8).
     /** Applies a volume level to every sound slot. */
-    setSoundVolume(level: any) {
+    setSoundVolume(level: number) {
         let i = 0;
         do {
             this.soundSlots[i].setVolumeLevel(level);
@@ -3234,7 +3235,7 @@ export class CApp {
     // Original: sub_41ea00 at 0x41ea00
     // thiscall (ecx = app, s0 = new info window, s1 = mode), ret 8. Returns s1.
     /** Deletes the current info window and stores the new one and its mode; returns mode. */
-    replaceInfoWindow(infoWindow: any, mode: any) {
+    replaceInfoWindow(infoWindow: CInfoWindow, mode: number) {
         const c = this.infoWindow;
         if (c) {
             if (c) {
@@ -3278,7 +3279,7 @@ export class CApp {
     // Original: sub_41eaa0 at 0x41eaa0
     // thiscall (ecx = app, s0 = sound slot index), ret 4.
     /** Stops a sound slot and rewinds it to position 0. */
-    stopSound(slotIndex: any) {
+    stopSound(slotIndex: number) {
         let idx = slotIndex;
         if (this.directSound !== 0) {
             if (!((idx | 0) < 0xcd)) {

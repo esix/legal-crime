@@ -5,13 +5,14 @@
 // <imports>
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x491424
 export class CNetMsg_491424 extends CNetMsgBase {
     // Original: sub_464106 at 0x464106
     // Vtable slot +0x0 (0x491424). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       const localPlayer = world.getLocalPlayer();
       let alive = 0;
       if (localPlayer !== 0) {

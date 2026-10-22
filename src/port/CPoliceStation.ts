@@ -10,6 +10,7 @@ import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { CCommandEx_480b1c, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CWorld } from "./classes.ts";
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
@@ -123,7 +124,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429dd2 at 0x429dd2
     // vtable slot +0xa4 (Draw); thiscall, ret 0x14 (0x429dff): 5 stack args, [ebp+0x18] (arg6) is unused.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
+    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
       // PseudoC's trailing `arg1` argument is not pushed.
       const p = this.parentBlock;
       const spriteId = p.getCellSpriteIndex(blockSpriteArg, x, y, -1);
@@ -270,7 +271,7 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_420910 at 0x420910
     // ctor: thiscall (this, world, packedPos), ret 8 (0x420933).
     /** Constructor (CPoliceStation). */
-    initPoliceStation(world: any, packedPos: any): any {
+    initPoliceStation(world: CWorld, packedPos: number): any {
       this.initStaticObject(world, packedPos);   // base CStaticObject ctor (ecx = this, push [ebp+8], [ebp+0xc])
       setClass(this, CPoliceStation);
       this.isCancellingOrder = 0;            // int16; PseudoC's dword store is wrong

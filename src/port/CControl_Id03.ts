@@ -14,7 +14,7 @@ export class CControl_Id03 extends CControl {
 
     // Original: sub_404630 at 0x404630
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40464a). s0 is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       this.world.showWelcomeMessageAtLocalHq();
       return 1;
     }

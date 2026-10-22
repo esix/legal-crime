@@ -27,7 +27,7 @@ export class CCDAudio {
     // vtable slot +0x0 (Play the track at +0x18). thiscall (this, s0), ret 4; s0 is never read.
     // Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
     /** MCI-play the current CD track; close device on failure */
-    play(unused: any) {
+    play(unused: number) {
       if (this.isDeviceOpen === 0) {
         return 0;
       }
@@ -150,7 +150,7 @@ export class CCDAudio {
     // thiscall (this, mode, restart), ret 8 (0x460a41). eax at exit: mode (restart == 0), 0 (level <= 0),
     // or the result of vtable[0] (Play).
     /** Stores the music mode; if restart, stops and plays a newly picked track when music is on. */
-    setMusicMode(mode: any, restart: any) {
+    setMusicMode(mode: number, restart: number) {
       let result = mode;
       this.musicMode = result | 0;
       if (restart !== 0) {
@@ -168,7 +168,7 @@ export class CCDAudio {
     // Set CD music level (thiscall (this, level), ret 4 at 0x460a8e). Level 0 stops, 0 -> nonzero plays,
     // nonzero -> other nonzero goes through the 15-way jump table 0x48e77c whose targets are all 0x460a8a (exit).
     /** Sets the CD music level: 0 stops playback, off-to-on starts playing the current track. */
-    setMusicLevel(level: any) {
+    setMusicLevel(level: number) {
       const newLevel = level | 0;
       if (newLevel === 0) {
         this.musicLevel = newLevel;

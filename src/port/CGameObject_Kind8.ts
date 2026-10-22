@@ -7,6 +7,7 @@ import { CControl_Id04, CGameObject, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { queryCommStatus, readTickCount } from "./free_407e51.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x488cbc
 export class CGameObject_Kind8 extends CGameObject {
@@ -32,7 +33,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // vtable slot +0x2c (event handler). __thiscall: ecx = this (0x437009: mov ebx, ecx), s0 = event code read as a
     // signed word (0x437012: movsx eax, word ptr [ebp+0x8]); ret 4 (@0x437234 / 0x437247).
     // Code 2: per-tick update; code 1: sub_43b354 then return sub_43b340. Other codes return 0.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       let res = 0;
       const code = int16(eventCode);
       if (code === 2) {
@@ -121,7 +122,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // Original: sub_436f80 at 0x436f80
     // ctor. __thiscall: ecx = this (0x436f84: mov ebx, ecx), s0 = CWorld* (ret 4 @0x436fa4). Returns this.
     /** Constructor (CGameObject_Kind8). */
-    initGameObjectKind8(gameWorld: any): any {
+    initGameObjectKind8(gameWorld: CWorld): any {
       this.initGameObjectDefault();                        // CGameObject base ctor
       setClass(this, CGameObject_Kind8);
       this.world = gameWorld;

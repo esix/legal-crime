@@ -32,7 +32,7 @@ export class CTextWidgetBase {
     // Original: sub_406080 at 0x406080
     // ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
     /** Constructor (CTextWidgetBase). */
-    initTextWidgetBase(kind: any): any {
+    initTextWidgetBase(kind: number): any {
       setClass(this, CTextWidgetBase);
       this.isFocused = 0;
       this.widgetKind = kind | 0;

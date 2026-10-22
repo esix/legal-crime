@@ -35,7 +35,7 @@ export class CCommand extends CFactoryObject {
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x4242f3 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
     /** Stores the issuing player's id (word at +0x10). */
-    setIssuingPlayerId(playerId: any) {
+    setIssuingPlayerId(playerId: number) {
       const id16 = playerId & 0xffff;
       this.issuingPlayerId = id16;
       return id16;                              // ax-only result
@@ -262,7 +262,7 @@ export class CCommand extends CFactoryObject {
     // (0x426efc..0x426f01); otherwise only ax = (int16)arg4 is defined (0x426eec), the upper half being the
     // previous eax (a buffer pointer or the caller's eax). Callers that use the result need an UNVERIFIED note.
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
-    allocArgLists(actorCount: any, targetCount: any, paramCount: any) {
+    allocArgLists(actorCount: number, targetCount: number, paramCount: number) {
       const numActors = (actorCount << 16) >> 16;
       const numTargets = (targetCount << 16) >> 16;
       this.actorCount = numActors;

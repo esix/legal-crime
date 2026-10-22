@@ -16,6 +16,7 @@ import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
 import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
 // </imports>
+import type { CAIPlayer, CBusinessBuilding, CWorld } from "./classes.ts";
 
 const qwordView = new DataView(new ArrayBuffer(8));
 function qwordHalves(x: any) {
@@ -111,7 +112,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fda0 at 0x41fda0
     // vtable slot +0x180. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fdec / 0x41fe19): s0 = object (edi).
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
-    onCollectorLost(collector: any) {
+    onCollectorLost(collector: CCharacter) {
       const nowBuf = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const resultBuf = new CPtr();     // [ebp-0x8] stack CPtr
       const records = this.collectorRecords;
@@ -140,7 +141,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fe20 at 0x41fe20
     // vtable slot +0x184. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fe6c / 0x41fe7c): s0 = object (edi).
     /** Marks the record of this collector unit active (flag = 1). */
-    onCollectorStarted(collector: any) {
+    onCollectorStarted(collector: CCharacter) {
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
       let record = records.seek(4, 0);
@@ -166,7 +167,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fe80 at 0x41fe80
     // vtable slot +0x188. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = object.
     /** Collector-active flag for the building owner's record (1 when none). */
-    getCollectorStatusFor(building: any) {
+    getCollectorStatusFor(building: CBusinessBuilding) {
       const owner = building.getOwner();
       if (owner === 0) {
         return 1;
@@ -409,7 +410,7 @@ export class CBlockBase extends CStaticObject {
     // Non-slot method (thiscall-inferred). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = owner (edi).
     // Returns the first world object of kind 9 whose [vt+0x78] equals s0, else 0.
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
-    findHeadquartersOfOwner(owner: any) {
+    findHeadquartersOfOwner(owner: CAIPlayer) {
       // call sub_43aef0 (ret 4: consumes only the
       // last push 0). Stack sharing: the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
       // the two slots of the [vt+0x0] call at 0x41ff14.
@@ -436,7 +437,7 @@ export class CBlockBase extends CStaticObject {
     // Ctor (world, packedPos). __thiscall (ecx = this), 2 stack slots (ret 8 @0x420b6a).
     // Does not initialise cellRangeX (+0x44) / cellRangeY (+0x48) (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
     /** Constructor (CBlockBase). */
-    initBlockBase(world: any, packedPos: any): any {
+    initBlockBase(world: CWorld, packedPos: number): any {
       // CStaticObject ctor, ret 8
       this.initStaticObject(world, packedPos);
       const records = this.collectorRecords;             // embedded CObList_Block

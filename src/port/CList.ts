@@ -125,7 +125,7 @@ export class CList {
     // Op dispatch. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = op (callee reads the low word, movzx).
     // No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
     /** Dispatches a cursor op (3 current, 4 first, 5 next, 6 prev, 8 last) via table 0x478f30. */
-    navigate(op: any) {
+    navigate(op: number) {
         // cdecl arg = list
         const opIdx = op & 0xffff;
         return callAddr(ro_u32(0x478f30 + opIdx * 4), this);

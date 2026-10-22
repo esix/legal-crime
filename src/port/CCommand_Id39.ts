@@ -7,12 +7,13 @@ import { crtOperatorDelete } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
+import type { CBusinessBuilding, CCharacter, CRoad, CWorld } from "./classes.ts";
 
 // vtable 0x483e54
 export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_429375 at 0x429375
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4293b5 / 0x4293c4).
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === 1) {
         // push dword [[ebx+0x18]+2] (int16 element [1], widened push; world vt+4 =
         //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
@@ -88,7 +89,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_4292e0 at 0x4292e0
     // ctor: thiscall (this, world, s1, s2, s3), ret 0x10 (0x429372).
     /** Constructor (CCommand_Id39). */
-    initCommandId39(world: any, unit: any, firstPoint: any, secondPoint: any): any {
+    initCommandId39(world: CWorld, unit: CCharacter, firstPoint: CRoad, secondPoint: CBusinessBuilding): any {
       // stay on the stack as sub_4284b0's 3rd/4th slots
       // CCharacter/CCop sub_424120, plain `ret` 0x424130: no stack slot
       // s1 is always a CCharacter: the only caller (0x42c494) is sub_42c1f6 = CCharacter vt+0xc0, passing its own

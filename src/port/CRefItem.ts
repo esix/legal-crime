@@ -67,7 +67,7 @@ export class CRefItem {
     // Original: sub_4176c0 at 0x4176c0
     // CRefItem ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = tag (callee reads only the low word).
     /** Constructor (CRefItem). */
-    initRefItem(tagValue: any): any {
+    initRefItem(tagValue: number): any {
         setClass(this, CRefItem);
         this.tag = int16(tagValue);
         this.refCount = 0;

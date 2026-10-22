@@ -4,13 +4,14 @@
 // <imports>
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
+import type { CLocalPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491400
 export class CNetMsg_491400 extends CNetMsgBase {
     // Original: sub_463f00 at 0x463f00
     // Vtable slot +0x0 (0x491400). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world.
     // Returns 0 if some object of world list 1 has vt+0x78 == this+0x4, else 1.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       // (ret 4: pops only the 1 pushed at 0x463f0e). The dwords 4 and 0 (pushed at 0x463f0c/0x463f0a) stay on the
       // stack and are the stack args of the list call [edx] at 0x463f1e (§7a stack-sharing).
       const objList = world.getCategoryList(1);
@@ -39,7 +40,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
     // Original: sub_463ee0 at 0x463ee0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 -> +0x4.
     /** Constructor (CNetMsg_491400). */
-    initNetMsg491400(ownerPlayer: any): any {
+    initNetMsg491400(ownerPlayer: CLocalPlayer): any {
       this.initNetMsgBase();                                  // preserves ecx, edx
       setClass(this, CNetMsg_491400);
       this.player = ownerPlayer;

@@ -5,6 +5,7 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CAIPlayer } from "./classes.ts";
 
 // vtable 0x491358
 export class CRefItem_491358 extends CRefItem {
@@ -38,7 +39,7 @@ export class CRefItem_491358 extends CRefItem {
     // Original: sub_462960 at 0x462960
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0x8; +0xc = 0. Returns this.
     /** Constructor (CRefItem_491358). */
-    initRefItem491358(playerObj: any): any {
+    initRefItem491358(playerObj: CAIPlayer): any {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CRefItem_491358);
         // The value is an object pointer (sub_4629a6 0x462adb pushes the player esi; sub_462990 0x46299d loads its

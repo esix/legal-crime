@@ -18,7 +18,7 @@ export class CStringTable {
     // Original: sub_466db0 at 0x466db0
     // ABI: ecx = this; s0 = lang ([ebp+8]); ret 0x4; returns this (0x466ff5: mov eax, esi).
     /** Constructor: sets the language column and the 37 string group tables and counts. */
-    initStringTable(language: any): any {
+    initStringTable(language: number): any {
       this.language = language | 0;
       this.groupTables[0] = 0x49201c;
       this.groupCounts[0] = 8;
@@ -101,7 +101,7 @@ export class CStringTable {
     // ABI: ecx = this; s0 = group ([ebp+8]); s1 = idx ([ebp+0xc]); ret 0x8.
     // Returns a char* image VA: the entry, or 0x49ebd8 ("** Error: No text defined! **").
     /** Returns the localized string for group/index, or the 'No text defined' error string. */
-    getString(group: any, index: any) {
+    getString(group: number, index: number) {
       if (group >= 0x25) {
         return 0x49ebd8;
       }

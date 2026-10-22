@@ -17,7 +17,7 @@ export class CCommand_Id22 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4276b2). event is read as a word.
     // Unit table at 0x480e38 (stride 0x34, read-only, _globals.md B.1): +0 (0x480e38) int32 cost,
     // +8 (0x480e40) int16 duration.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       // int16 element, widened push; world vt+4 reads a word
       if (!this.world.getObjectById(this.actorIds[0])) {
         return 1;

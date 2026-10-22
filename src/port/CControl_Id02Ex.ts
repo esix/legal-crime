@@ -12,7 +12,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
     // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40457d). s0 is never read.
     // the world pointer is re-read through them at every use.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       // [ebp-0x18]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
       const startPosRef = localRef(0);
       if (!this.world.pickFreeStartPosition(startPosRef)) {
@@ -111,7 +111,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
     // Original: sub_404390 at 0x404390
     // ctor: thiscall (this, id, kind, name, a5, a6, a7), ret 0x18 (0x4043c6).
     /** Constructor (CControl_Id02Ex). */
-    initControlId02Ex(id: any, kind: any, name: any, a5: any, a6: any, a7: any): any {
+    initControlId02Ex(id: number, kind: number, name: Uint8Array, a5: number, a6: number, a7: number): any {
       this.initControlId02(id, kind, name);
       setClass(this, CControl_Id02Ex);
       this.spawnsStartingHq = a5 | 0;

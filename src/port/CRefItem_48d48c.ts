@@ -14,7 +14,7 @@ import { readTickCount } from "./free_407e51.js";
 export class CRefItem_48d48c extends CRefItem {
     // Original: sub_43c740 at 0x43c740
     // Deleting dtor (vtable 0x48d48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CRefItem_48d48c);
             this.destructRefItem();                                      // CRefItem dtor
             if ((flags & 1) !== 0) {
@@ -50,7 +50,7 @@ export class CRefItem_48d48c extends CRefItem {
     // (low word → word +0x10c, high word → word +0x10e; _abi.json packed_slots [1]), s2 = int32 → +0x110.
     // Returns this.
     /** Constructor (CRefItem_48d48c). */
-    initRefItem48d48c(srcText: any, packedLoc: any, kind: any): any {
+    initRefItem48d48c(srcText: any, packedLoc: number, kind: number): any {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CRefItem_48d48c);
         // strcpy; cleaned @0x43c4fb

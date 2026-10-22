@@ -6,6 +6,7 @@ import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
+import type { CLocalPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913b8
 export class CNetMsg_4913b8 extends CNetMsgBase {
@@ -13,7 +14,7 @@ export class CNetMsg_4913b8 extends CNetMsgBase {
     // vtable 0x4913b8 slot +0x0. __thiscall (ecx = this, spilled [ebp-0x8] @0x4639b8), 1 stack slot (ret 4): s0 = CWorld*.
     // Takes the FIRST object of world list 2 (no NULL check), calls its vt+0xa4(&local, this->+0xc) and returns 1 if
     // this->+0x8 < *result (ordered), else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       // The dwords 4 and 0 (pushed at 0x4639bd/0x4639bb) stay on the stack as the args of [edx] (§7a stack-sharing).
       const objList = world.getCategoryList(2);
       const playerObj = objList.seek(4, 0);
@@ -43,7 +44,7 @@ export class CNetMsg_4913b8 extends CNetMsgBase {
     // Ctor. __thiscall (ecx = this, kept in edx), 3 stack slots (ret 0xc @0x4639a7): s0 -> +0x4, s1 = float32 -> +0x8,
     // s2 -> +0xc. Returns this (0x4639a4: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_4913b8). */
-    initNetMsg4913b8(ownerPlayer: any, threshold: any, market: any): any {
+    initNetMsg4913b8(ownerPlayer: CLocalPlayer, threshold: number, market: number): any {
       this.initNetMsgBase();                                    // CNetMsgBase ctor
       setClass(this, CNetMsg_4913b8);
       this.player = ownerPlayer;

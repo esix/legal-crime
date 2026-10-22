@@ -9,6 +9,7 @@ import { int16, ult } from "../runtime/mem.js";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x475a90
 export class CResidentialBuilding2 extends CResidentialBuilding {
@@ -68,7 +69,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402753 at 0x402753
     // ctor: thiscall (this, s0, s1, s2), ret 0xc (0x402773).
     /** Constructor (CResidentialBuilding2). */
-    initResidentialBuilding2(world: any, packedPos: any, inhabitants: any): any {
+    initResidentialBuilding2(world: CWorld, packedPos: number, inhabitants: number): any {
       // CResidentialBuilding ctor
       this.initResidentialBuilding(world, packedPos, inhabitants);
       setClass(this, CResidentialBuilding2);

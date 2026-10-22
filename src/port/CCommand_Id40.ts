@@ -21,6 +21,7 @@ import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { crtOperatorDelete, sprintf } from "./crt.js";
 import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_407e51.js";
 // </imports>
+import type { CCharacter, CRoad_S, CWorld } from "./classes.ts";
 
 // vtable 0x4855a8
 export class CCommand_Id40 extends CCommand_Id23 {
@@ -180,7 +181,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
     // ctor: thiscall (this, world, target, actor, s3), ret 0x10 (0x42fc82). The 4th stack slot (s3, [ebp+0x14])
     // is popped but never read (_abi.json: 4 slots; ghidra/PseudoC show 3).
     /** Constructor (CCommand_Id40). */
-    initCommandId40(world: any, target: any, actor: any, arg5: any): any {
+    initCommandId40(world: CWorld, target: CRoad_S, actor: CCharacter, arg5: number): any {
       // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> mode 0
       this.initCommandId23(world, target, actor, 0);
       setClass(this, CCommand_Id40);

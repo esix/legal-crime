@@ -22,6 +22,7 @@ import { playGameSound, postGameMessage } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CCommand_Id22, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -53,7 +54,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415160 at 0x415160
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x4151c2); the stack arg is not read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const nextPtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const intervalPtr = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const nowPtr = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
@@ -130,7 +131,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_4152f0 at 0x4152f0
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x4156aa); [ebp+0xc] is not read.
     // [ebp-0x200] (sprintf target of the bonus lines) and [ebp-0x100] (used at 0x415c9a).
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: C437693, shiftHeld: number) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffers [ebp-0x200] / [ebp-0x100] in the
       // sprintf calls below (X8, unbounded sprintf); an overflow of [ebp-0x200] would run into [ebp-0x100].
       const lineBuf = new Int8Array(0x100); // stack char[0x100] at [ebp-0x200..ebp-0x101]
@@ -458,7 +459,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415e07 at 0x415e07
     // vtable slot +0xa4 (Draw); thiscall (this, surface, x, y, s3, s4), ret 0x14 (0x415ead); [ebp+0x18] is not read.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
+    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
       // call [vt+0x174]. That slot pops only the [ebp+0x14] dword (_abi.md §8, 0x415e2d proven), so
       // (edi, [ebp+0x10], -1) stay on the stack as sub_437780's stack args 2..4.
       const p = this.parentBlock;
@@ -813,7 +814,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4166f0 at 0x4166f0
     // Vtable slot +0x9c of 0x477644. thiscall (ecx, s0), ret 4 (0x416703).
-    setCurrentCommand(command: any) {
+    setCurrentCommand(command: CCommand_Id22 | 0) {
       this.currentCommand = command;
       return command;
     }
@@ -859,7 +860,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415090 at 0x415090
     // ctor: thiscall (this, world, packedPos, ownerPlayer), ret 0xc (0x4150cf). _abi.json: (ecx, s0, s1, s2).
     /** Constructor (CHotelHQ). */
-    initHotelHQ(world: any, packedPos: any, ownerPlayer: any): any {
+    initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): any {
       // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CHotelHQ);

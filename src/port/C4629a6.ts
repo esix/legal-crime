@@ -11,6 +11,7 @@ import { formatNumberWithSpaces } from "./free_407e51.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // C4629a6 has no vtable; its member functions are methods of this class (create one with new C4629a6()).
 export class C4629a6 {
@@ -23,7 +24,7 @@ export class C4629a6 {
     // ctor. __thiscall (ecx = this, spilled [ebp-0x10] @0x4629af), one stack slot s0 = CWorld* (ret 4 @0x462b0f/0x462b2b).
     // Returns this.
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */
-    initMoneyWin(world: any): any {
+    initMoneyWin(world: CWorld): any {
       this.amountSlider.initTextWidget2();                       // CTextWidget2 ctor
       this.recipientItems.initList();                      // CList init
       const localPlayer = world.getLocalPlayer();
@@ -281,7 +282,7 @@ export class C4629a6 {
     // unsigned 16-bit compares; ret 8). Returns 1 (OK button: sends a transfer command per checked recipient),
     // 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
-    handleMouseDown(x_: any, y: any) {
+    handleMouseDown(x_: number, y: number) {
       let my = uint16(y);
       if (this.amountSlider.handleMouseDown(uint16(x_), my) !== 0) {
         return 0;
@@ -412,7 +413,7 @@ export class C4629a6 {
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x46342a), two stack slots s0 = x, s1 = y (each read as movzx word;
     // ret 8 @0x463447). Forwards to the slider (sub_406c00 with flag 1); returns its eax.
     /** Forwards the release to the amount slider (drag with release flag); returns its result. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       return this.amountSlider.dragThumb(uint16(x), uint16(y), 1);
     }
 
@@ -421,7 +422,7 @@ export class C4629a6 {
     // unsigned 16-bit compares; ret 8 @0x4634f0). Updates the hovered button (+0x4: 0 none, 1, 2) and plays sound 9 when
     // a button becomes hovered. Returns eax: the new +0x4 value, or sub_41d670's eax when it was called.
     /** Drags the slider and updates the hovered button, playing a sound on a new hover. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const prevHovered = this.hoveredButton;

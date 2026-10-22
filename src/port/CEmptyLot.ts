@@ -5,6 +5,7 @@ import { int16, ult } from "../runtime/mem.js";
 import { CStaticObject, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x47cdb0
 export class CEmptyLot extends CStaticObject {
@@ -65,7 +66,7 @@ export class CEmptyLot extends CStaticObject {
     // Original: sub_420940 at 0x420940
     // ctor: thiscall (this, s0 = world, s1 = packedPos), ret 8 (0x42095d).
     /** Constructor (CEmptyLot). */
-    initEmptyLot(world: any, packedPos: any): any {
+    initEmptyLot(world: CWorld, packedPos: number): any {
       // CStaticObject ctor, ret 8
       this.initStaticObject(world, packedPos);
       setClass(this, CEmptyLot);

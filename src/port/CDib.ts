@@ -181,7 +181,7 @@ export class CDib {
     // CDib vtable +0x10: create a w×h 8-bit DIB with a grey-ramp palette and a vertical gradient.
     // __thiscall, ret 8: arg1 = ecx (this), s0 = width, s1 = height. Returns 1, or 0 when malloc fails.
     /** Allocate an 8-bit DIB with grey palette and vertical gradient fill */
-    createBlank(width: any, height: any) {
+    createBlank(width: number, height: number) {
         const old = this.dibBlob;
         if (old) {
             free(old);
@@ -374,7 +374,7 @@ export class CDib {
     // Pixel address. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns a byte pointer into the blob
     // bits (bottom-up DIB rows) or 0 when x >= width or y >= height (signed compares; negative x/y not tested).
     /** Returns a pointer to pixel (x, y) in the bottom-up bits, or 0 if out of range. */
-    getPixelPtr(x: any, y: any) {
+    getPixelPtr(x: number, y: number) {
         // height; ecx still this
         if (this.readBiWidth() <= x || !(this.readBiHeight() > y)) {
             return 0;

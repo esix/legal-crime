@@ -32,6 +32,7 @@ import { pow } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export class CMapObject extends CGameObject {
@@ -359,7 +360,7 @@ export class CMapObject extends CGameObject {
 
     // Original: sub_4386f5 at 0x4386f5
     // CMapObject slot +0x30: forwards to sub_414f80(this, s0). thiscall, ret 4 (0x43870a).
-    notifyChange(changeFlags: any) {
+    notifyChange(changeFlags: number) {
       // eax passes through
       return super.notifyChange(changeFlags);
     }
@@ -439,7 +440,7 @@ export class CMapObject extends CGameObject {
     // *(float*)s0 = sqrt(pow(dx, 2) + pow(dy, 2)) (x87, §11 pow / §12a) and returns s0 (eax = [ebp+8]).
     // s0 is a scalar out-param ref: the callers pass localRef(..) and read it back with .get().
     /** Writes the float cell distance to another object; returns the out pointer. */
-    getDistanceTo(outDistance: any, other: any) {
+    getDistanceTo(outDistance: any, other: CMapObject) {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       // push 0 → y = 2.0 (double)
@@ -670,7 +671,7 @@ export class CMapObject extends CGameObject {
     // CMapObject ctor (this, world): thiscall, ret 4 (0x438597). Returns this.
     // GameObjectBase.md §3: store order vtable, +0x10, +0x14, +0x18, +0x20, +0x1c, +0x24.
     /** Constructor (CMapObject). */
-    initMapObject(world: any): any {
+    initMapObject(world: CWorld): any {
       // CGameObject ctor, ret 4
       this.initGameObject(world);
       setClass(this, CMapObject);

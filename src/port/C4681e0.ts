@@ -21,7 +21,7 @@ export class C4681e0 {
     // ctor. __thiscall: ecx = this (spilled @0x4681e4), one stack slot s0 = file name (ret 4 @0x4681f5). Returns this.
     // The `push eax` @0x4681e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Constructor: stores the video file name pointer; returns this. */
-    initVideoPlayer(fileName: any): any {
+    initVideoPlayer(fileName: number): any {
       this.fileName = fileName;
       return this;
     }

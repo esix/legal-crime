@@ -7,6 +7,7 @@ import { highInt16, highUint16, int16, ref } from "../runtime/mem.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x480bac
 export class CCommandEx extends CCommand {
@@ -34,7 +35,7 @@ export class CCommandEx extends CCommand {
     // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x427b88 / 0x427ba7).
     // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
     // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const nowBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const startBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const nowBuf2 = new CPtr();     // [ebp-0xc] stack CPtr
@@ -149,7 +150,7 @@ export class CCommandEx extends CCommand {
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279a6). Shifts history entries 0..4 to 1..5 and
     // stores the new point in entry 0. Returns ax-only (last value loaded into ax = y word @0x42799d).
     /** Shifts the position history down and stores the new packed position at entry 0. */
-    pushPositionHistory(packedPos: any) {
+    pushPositionHistory(packedPos: number) {
       const h = this.positionHistory;               // +0x3c history array (6 × {int16 +0, int16 +2})
       h[5].field_0x0 = h[4].field_0x0;
       h[5].field_0x2 = h[4].field_0x2;
@@ -169,7 +170,7 @@ export class CCommandEx extends CCommand {
     // Original: sub_4279b0 at 0x4279b0
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
-    countPositionInHistory(packedPos: any) {
+    countPositionInHistory(packedPos: number) {
       let count = 0;
       let i = 0;
       do {
@@ -198,7 +199,7 @@ export class CCommandEx extends CCommand {
     // Original: sub_4278e0 at 0x4278e0
     // ctor; thiscall (this, world), ret 4 (0x427909).
     /** Constructor (CCommandEx). */
-    initCommandEx(world: any): any {
+    initCommandEx(world: CWorld): any {
       this.initCommand(world);
       this.moveStartTime.clearValue();
       setClass(this, CCommandEx);

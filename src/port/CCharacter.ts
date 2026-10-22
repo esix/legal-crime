@@ -121,6 +121,7 @@ import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
 import { getConst10080Indirect, isUnsignedGreater } from "./free_427c28.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
 
 // vtable 0x485320
 export class CCharacter extends CMobileObject {
@@ -177,7 +178,7 @@ export class CCharacter extends CMobileObject {
     // ret 4. Always returns 1 (0x42a781). The jump-table fragments sub_42a5ce, sub_42a6de, sub_42a7e7, sub_42a7fb,
     // sub_42a80f, sub_42a823, sub_42a834, sub_42a845, sub_42a859 (and 0x42a556, 0x42a5bf, 0x42a5d9, 0x42a616, 0x42a69d,
     // 0x42a729, 0x42a777, 0x42a78e, 0x42a86d) are its case bodies and are ported inline here.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const payNowPtr = new CPtr();  // [ebp-0x3c] stack CPtr (decision X2 / X3)
       const payNextPtr = new CPtr();  // [ebp-0x38]
       const unpaidNowPtr = new CPtr();  // [ebp-0x34]
@@ -356,7 +357,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42a890 at 0x42a890
     // vtable slot +0x9c (assign order target); thiscall (this, s0 = object), ret 4. Returns s0 (eax = [ebp+8]).
-    setCurrentCommand(command: any) {
+    setCurrentCommand(command: CCommand_Id23 | 0) {
       this.currentCommand = command;
       this.commandFlagB4 = 0;
       if (this.currentCommand !== 0) {
@@ -413,7 +414,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42a9d0 at 0x42a9d0
     // vtable slot +0x140 (move one step); thiscall (this, s0 = direction read as word, s1), ret 8 (0x42aa65).
-    stepInDirection(direction: any, unused: any) {
+    stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
       // Table 0x4845d8 = [0x42a9e7, 0x42a9fc, 0x42aa11, 0x42aa26]
       switch (ugt(dir, 3) ? -1 : dir) {
@@ -838,7 +839,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42b3c0 at 0x42b3c0
     // vtable slot +0x19c; thiscall (this, s0 unread), ret 4. Returns 1/0 (timer check on lastShotTime (+0xd0) / disguiseStartTime (+0xd4)).
     /** 1 unless disguised (killer: unless fired recently); observer is unused. */
-    isVisibleTo(observer: any) {
+    isVisibleTo(observer: CCharacter) {
       if (this.unitType === 9) {
         const nowPtr1 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
         const delayPtr1 = new CPtr();  // [ebp-0x18] stack CPtr
@@ -878,7 +879,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x160; thiscall (this, s0 = map object), ret 4. Iterates s0's object list (s0->vt[0x88]) and
     // returns 0 if any other object o (o != this) has o->vt[0xa0]() == 0 and o->vt[0x54]() != 0, else 1.
     /** Returns 1 unless another live idle unit (no current command) stands in the cell. */
-    isCellFreeOfIdleUnits(cell: any) {
+    isCellFreeOfIdleUnits(cell: CRoad) {
       let isFree = 1;
       // not consumed by vt[0x88] (pops nothing); they are the arguments of the
       // iterator call at 0x42b4b4 (_abi.md §8 sim: sub_42b490 0x42b4b4)
@@ -1000,7 +1001,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x168; thiscall (this, s0 = map object), ret 4. Returns 1 if any object o != this in s0's object
     // list has o->vt[0x11c]() != 0, else 0.
     /** Returns 1 if another object in the cell is in combat (vt11c). */
-    isCombatInCell(cell: any) {
+    isCombatInCell(cell: CRoad) {
       // arguments of the iterator call at 0x42b70d (vt[0x88] pops nothing;
       // _abi.md §8 sim: sub_42b6f0 0x42b70d)
       const list = cell.getOccupantList();
@@ -1221,7 +1222,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0xec (take damage); thiscall (this, s0, s1), ret 8. Calls the CMapObject handler sub_438710, resets
     // the hit counters, plays a "hurt" voice for the local player's type-7 unit when HP crosses half of vt[0xf8](),
     // and stores the current world time in lastHitTime (+0xcc). Returns sub_420a90's eax.
-    adjustHitPoints(delta: any, source: any) {
+    adjustHitPoints(delta: number, source: CCharacter) {
       const oldHp = this.hitPoints;              // u16 storage, 16-bit copy
       super.adjustHitPoints(delta, source);
       this.attackTickCount = 0;
@@ -1448,7 +1449,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x190; thiscall (this, s0 = packed cell position), ret 4. Returns 1 if the cell is a hostile
     // building (vt[0x158]() is 4 or 3 and owned by another player) or holds a car (kind 5) of another player; else 0.
     /** 1 if the cell holds a hostile-owned building (class 3/4) or enemy car. */
-    isEnemyAt(pos: any) {
+    isEnemyAt(pos: number) {
       const objId = this.world.getCellObjectId(pos);
       const w = this.world;
       const cellObj = w.getObjectById(objId);
@@ -1480,7 +1481,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0xc0 (command on a target cell); thiscall (this, s0 = command id, read as word, s1 = packed cell
     // position), ret 8. The jump-table fragments sub_42c3be, sub_42c3ec, sub_42c41a (and 0x42c258, 0x42c357, 0x42c445,
     // 0x42c470, 0x42c4ad, 0x42c4d8) are its case bodies and are ported inline here.
-    issueCommandAtCell(commandId: any, cellPos: any) {
+    issueCommandAtCell(commandId: number, cellPos: number) {
       const objId = this.world.getCellObjectId(cellPos);
       const w = this.world;
       const cellObj = w.getObjectById(objId);
@@ -1687,7 +1688,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42c760 at 0x42c760
     // vtable slot +0xc8 (order on a clicked object); thiscall (this, s0 = target object, s1 = flag), ret 8.
-    issueOrderOnTarget(target: any, modifier: any) {
+    issueOrderOnTarget(target: CStaticObject, modifier: number) {
       if (this.getUnitType() === 0xb) {
         const pos = target.getPosition();
         return this.issueCommandAtCell(0, pos);
@@ -1736,7 +1737,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42c890 at 0x42c890
     // vtable slot +0x10c; thiscall (this, s0 = other object), ret 4 (0x42c92a / 0x42c942 / 0x42c95a).
-    getMinDamage(target: any) {
+    getMinDamage(target: CMapObject) {
       const readyPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const delayPtr = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
@@ -1760,7 +1761,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42c960 at 0x42c960
     // vtable slot +0x110; thiscall (this, s0 = other object), ret 4 (0x42c9fa / 0x42ca12 / 0x42ca2a).
-    getMaxDamage(target: any) {
+    getMaxDamage(target: CMapObject) {
       const readyTmp = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const nowTmp = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const cooldownTmp = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
@@ -1784,7 +1785,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42ca30 at 0x42ca30
     // vtable slot +0x114; thiscall (this, s0 unread), ret 4 (0x42ca73 / 0x42ca8a).
-    getHitChance(distance: any) {
+    getHitChance(distance: number) {
       const host = this.getHostObject();
       if (host.getKind() === 5) {
         const tableOff = Math.imul(this.unitType, 0x34);
@@ -1823,7 +1824,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42caf0 at 0x42caf0
     // vtable slot +0x1c0 (command available?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the given command id may be executed by this unit now. */
-    canExecuteCommand(commandId: any) {
+    canExecuteCommand(commandId: number) {
       const nowTmp = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
@@ -1872,7 +1873,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42cce5 at 0x42cce5
     // vtable slot +0x1c4 (command enabled?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the command panel shows the button for this command id. */
-    hasCommandButton(commandId: any) {
+    hasCommandButton(commandId: number) {
       const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
@@ -1931,7 +1932,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42cef8 at 0x42cef8..0x42d24d
     // vtable slot +0xd0 (selection / order acknowledgement sound); thiscall (this, s0 = event read as word), ret 4.
     // Jump tables 0x4846a8, 0x4846dc, 0x48470c, 0x484740 are dispatched on the target read from the image (§ header).
-    playEventSound(eventId: any) {
+    playEventSound(eventId: number) {
       const evt = int16(eventId);
       let typeIdx;
       if (evt === 1) {
@@ -2031,7 +2032,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d2c1 at 0x42d2c1..0x42d5e3
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 = alt flag), ret 8.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: C437693, shiftHeld: number) {
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
@@ -2103,7 +2104,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d5e8 at 0x42d5e8..0x42d886
     // vtable slot +0xb0 (command panel); thiscall (this, s0 = panel object, s1 = alt flag), ret 8; returns none.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
-    drawGroupPanel(surface: any, shiftHeld: any) {
+    drawGroupPanel(surface: C437693, shiftHeld: number) {
       // s0 is only loaded into ecx for sub_437760 / sub_4383b0, which do not read it
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       if (this.world.getLocalPlayer() === this.owner) {
@@ -2163,7 +2164,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42d890 at 0x42d890
     // vtable slot +0xac; thiscall (this, s0 = command id), ret 4. Returns 0/1.
-    isCommandEnabled(commandId: any) {
+    isCommandEnabled(commandId: number) {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = int16(commandId);
       if (ugt(cmd, 8)) return 0;
@@ -2831,7 +2832,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e511 at 0x42e511
     // vtable slot +0x154 (draw offset for the walk direction); thiscall (this, s0 = int* dx, s1 = int* dy, s2 = flag),
     // ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
-    getDrawOffset(outDx: any, outDy: any, flag: any) {
+    getDrawOffset(outDx: any, outDy: any, flag: number) {
       let value = Math.imul(this.stepCountdown, 0x14);
       let tmp = getAppTicksPerSecond();
       const offX = idiv32(value, tmp, 0x42e537);
@@ -2925,7 +2926,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e660 at 0x42e660..0x42e8c5
     // vtable slot +0x150 (animation tick); thiscall (this, s0 = tile set object (ecx of sub_437910), s1 = flag), ret 8.
     // Includes the jump-table case body 0x42e712 (PseudoC fragment sub_42e712). _abi.json returns: none.
-    advanceAnimation(tileSet: any, force: any): any {
+    advanceAnimation(tileSet: C437693, force: number): any {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
@@ -3050,7 +3051,7 @@ export class CCharacter extends CMobileObject {
     // Each draw is: push frame; push y; push x; call [vt+0x68] (sub_42d8d0, pops nothing); cwde; push eax;
     // ecx = s0; call sub_437780 (ret 0x10). Stack-sharing (_abi.md §8, proven, 0x42e981..0x42eb60): the three pushes are
     // sub_437780's s1..s3.
-    drawMobile(tileSet: any, x_: any, y_: any, animate: any) {
+    drawMobile(tileSet: C437693, x_: number, y_: number, animate: number) {
       let baseY = y_;
       let result = this.getAnimationKind();
       if ((result & 0xffff) === 3) {
@@ -3301,7 +3302,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42faa0 at 0x42faa0
     // vtable slot +0x174 (salary setter); thiscall (this, s0), `ret 4` (0x42fab6).
     /** Sets the unit's salary (+0xa0). */
-    setSalary(salary: any) {
+    setSalary(salary: number) {
       this.salary = salary | 0;
       return salary;
     }
@@ -3316,7 +3317,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42fae0 at 0x42fae0
     // vtable slot +0x194; thiscall (this, s0), `ret 4` (0x42faf6).
     /** Sets the behaviour/order mode (+0xc0) used by the vision/target scan. */
-    setOrderMode(mode: any) {
+    setOrderMode(mode: number) {
       this.orderMode = mode | 0;
       return mode;
     }
@@ -3324,7 +3325,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42fb00 at 0x42fb00
     // vtable slot +0x1a4; thiscall (this, s0 = object pointer), `ret 4` (0x42fb16).
     /** Sets the order/attack target object (+0xb8). */
-    setOrderTarget(target: any) {
+    setOrderTarget(target: CStaticObject | 0) {
       this.orderTarget = target;
       return target;
     }
@@ -3334,7 +3335,7 @@ export class CCharacter extends CMobileObject {
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x42fb23 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
     /** Sets current hit points (word +0x20). */
-    setCurrentHp(hp: any) {
+    setCurrentHp(hp: number) {
       const value = hp & 0xffff;
       this.hitPoints = value;
       return value;                              // ax-only result
@@ -3357,7 +3358,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42fb80 at 0x42fb80
     // vtable slot +0x1d0 (accumulator add); thiscall (this, s0), `ret 4` (0x42fb96).
     /** Adds amount to the carried money (+0xa4). */
-    addCarriedMoney(amount: any) {
+    addCarriedMoney(amount: number) {
       this.carriedMoney = (this.carriedMoney + amount) | 0;
       return amount;
     }
@@ -3383,7 +3384,7 @@ export class CCharacter extends CMobileObject {
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x42fbe3 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
     /** Sets word +0xf8 (scenario flag; nonzero makes AI skip ordering this unit). */
-    setAiControlDisabled(flag: any) {
+    setAiControlDisabled(flag: number) {
       const value = flag & 0xffff;
       this.aiControlDisabled = (value << 16) >> 16;
       return value;                              // ax-only result
@@ -3401,7 +3402,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a150 at 0x42a150
     // ctor: thiscall (this, world, host, type, player), ret 0x10 (0x42a413). Returns this.
     /** Constructor (CCharacter). */
-    initCharacter(world: any, host: any, type: any, player: any): any {
+    initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): any {
       const hitPtr = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
       const hitOut = new CPtr();   // [ebp-0xc] stack CPtr
       const shotPtr = new CPtr();   // [ebp-0x8] stack CPtr

@@ -205,7 +205,7 @@ export class C407300 {
     // Inside the button box (0x12c < x < 0x1f4, 0x21c < y < 0x246): plays sound 0, blits the pressed button,
     // sleeps 250 ms and returns 1. Otherwise returns 0.
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const primarySurf = G.data_477994.getPrimarySurface();
       let coord = uint16(y);
       if (coord <= 0x21c) {
@@ -239,7 +239,7 @@ export class C407300 {
     // `mov ax, word`; unsigned 16-bit compares; ret 8 @0x4077b7). The `push eax` @0x407763 only reserves [ebp-0x4].
     // Sets +0xc to 0 inside the button box, else -1; plays sound 9 when it changes to the button. Returns this.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(y);
       if (coord > 0x21c && coord < 0x246) {

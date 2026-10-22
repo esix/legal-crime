@@ -2,6 +2,7 @@
 // <imports>
 import { CRoad, setClass } from "./classes.ts";
 // </imports>
+import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x47d230
 export class CRoad_S extends CRoad {
@@ -14,7 +15,7 @@ export class CRoad_S extends CRoad {
 
     // Original: sub_432e80 at 0x432e80
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432ebe / 0x432ece). s0 is an object.
-    canBeEnteredBy(mobile: any) {
+    canBeEnteredBy(mobile: CCharacter) {
       if (mobile.getKind() === 5) {
         if (mobile.getUnitType() === 5) {
           return 0;
@@ -30,7 +31,7 @@ export class CRoad_S extends CRoad {
     // Original: sub_420b90 at 0x420b90
     // ctor: thiscall (this, s0, s1), ret 8 (0x420bad).
     /** Constructor (CRoad_S). */
-    initRoadS(world: any, packedPos: any): any {
+    initRoadS(world: CWorld, packedPos: number): any {
       // CRoad ctor
       this.initRoad(world, packedPos);
       setClass(this, CRoad_S);

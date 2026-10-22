@@ -47,13 +47,14 @@ import { getBusinessValueTier, getMinutesPerDay, isUnsignedLess } from "./free_4
 import { isGameTimeEqual, lookupStepTable } from "./free_42ff42.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CWorld } from "./classes.ts";
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
     // Original: sub_430790 at 0x430790
     // vtable slot +0x68 (add income): thiscall (this, s0 = amount), ret 4 (0x430859). Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
-    addIncome(amount: any) {
+    addIncome(amount: number) {
       let arg = amount | 0;                                   // [ebp+0x8]
       const net = this.netIncome;
       if (net > 0) {
@@ -84,7 +85,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430860 at 0x430860
     // vtable slot +0x6c (spend): thiscall (this, s0 = amount), ret 4 (0x4308e8). Returns old cash - new cash.
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
-    spendMoney(amount: any) {
+    spendMoney(amount: number) {
       const oldCash = this.cash;
       const msgPos = ro_i32(0x4887a4);
       let doSub;
@@ -136,7 +137,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430951 at 0x430951
     // vtable slot +0x70 (can-afford): thiscall (this, s0 = amount), ret 4. (cash - amount) >= -200000.
     /** True if cash minus amount stays at or above -200000. */
-    canAfford(amount: any) {
+    canAfford(amount: number) {
       let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
         return 1;
@@ -186,7 +187,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430a58 at 0x430a58
     // vtable slot +0x2c (scheduled-event handler): thiscall (this, s0 = event code (word)), ret 4. Returns 1.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const code = uint16(eventCode);
       if (code === 0x66) {
         let debt = this.cash;
@@ -431,7 +432,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xb8 (requirement check): thiscall (this, s0 = requirement index), ret 4 (0x4310f3).
     // Table 0x488268: 12-byte entries {+0 int16 category, +4 int32 min level, +8 float min points}.
     /** True if bribe total and favour points for the action's body meet table 0x488268. */
-    hasFavoursFor(actionId: any) {
+    hasFavoursFor(actionId: number) {
       const rowOffset = Math.imul(actionId, 0xc);
       const minTotal = ro_i32(0x48826c + rowOffset);
       const category = ro_i16(0x488268 + rowOffset);
@@ -512,7 +513,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xe0 (get relation): thiscall (this, s0 = other player), ret 4.
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
-    getRelation(otherPlayer: any) {
+    getRelation(otherPlayer: CPlayer | 0) {
       let idx = 0;
       if (otherPlayer === 0) {
         return 3;
@@ -1014,7 +1015,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xec (UI report); thiscall (this, s0 = report object, s1 unused), ret 8 (0x432381).
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx, though the caller sets
     /** Populate HQ recruit buttons with affordable unit types and price labels. */
-    fillRecruitMenu(menu: any, reserved: any) {
+    fillRecruitMenu(menu: C437693, reserved: number) {
       // s0; only loaded into ecx before calls that do not read it
       // char[0x98] stack buffer [ebp-0x9c..ebp-0x5]
       // UNVERIFIED: original can overflow the 0x98-byte buffer [ebp-0x9c] here (X8, unbounded sprintf).
@@ -1406,7 +1407,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432bc0 at 0x432bc0
     // vtable slot +0x78; thiscall (ecx = this, s0 = src), ret 4 (0x432bde). strncpy(this+0x20, src, 0x64).
     /** Copy up to 100 chars into the player's name. */
-    setName(name: any) {
+    setName(name: Int8Array) {
       const copied = strncpy(this.playerName, name, 0x64);
       return copied;
     }
@@ -1430,7 +1431,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c20 at 0x432c20
     // vtable slot +0x94; thiscall (ecx = this, s0), ret 4 (0x432c38). Sets int16 +0x12c.
     /** Store the episode-file player id (+0x12c) used to look players up. */
-    setEpisodeId(id: any) {
+    setEpisodeId(id: number) {
       const id16 = int16(id);
       this.episodePlayerId = id16;
       return id16;                              // ax-only result; upper eax bits are the caller's stale eax
@@ -1448,7 +1449,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c60 at 0x432c60
     // vtable slot +0x9c; thiscall (ecx = this, s0), ret 4 (0x432c78). Sets int16 +0x1d2.
     /** Set flag (+0x1d2) that enables the bribery allocation panel; cleared when episode gives no HQ. */
-    setBribePanelEnabled(enabled: any) {
+    setBribePanelEnabled(enabled: number) {
       const flag = int16(enabled);
       this.bribePanelEnabled = flag;
       return flag;                              // ax-only result; upper eax bits are the caller's stale eax
@@ -1466,7 +1467,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     // vtable slot +0xa4; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cbc). *out = +0xf8[i].
     /** Write the player's market share for a business category to out; return out. */
-    getMarketShare(out: any, category: any) {
+    getMarketShare(out: any, category: number) {
       const st0 = fromDouble(this.categoryMarketShare[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1475,14 +1476,14 @@ export class CPlayer extends CGameObject {
     // Original: sub_432cc0 at 0x432cc0
     // vtable slot +0xa8; thiscall (ecx = this, s0 = index), ret 4 (0x432cd7). Returns +0xd0[i].
     /** Return the player's income for a business category. */
-    getCategoryIncome(category: any) {
+    getCategoryIncome(category: number) {
       return this.categoryIncome[category];
     }
 
     // Original: sub_432ce0 at 0x432ce0
     // vtable slot +0xac; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cfc). *out = +0x10c[i].
     /** Write the income multiplier for a business category to out; return out. */
-    getCategoryMultiplier(out: any, category: any) {
+    getCategoryMultiplier(out: any, category: number) {
       const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1491,7 +1492,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d00 at 0x432d00
     // vtable slot +0xb4; thiscall (ecx = this, s0 = index (word), s1 = float32 value), ret 8 (0x432d1b). +0x90[i] = f.
     /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
-    setBribeShare(body: any, percent: any) {
+    setBribeShare(body: number, percent: number) {
       const st0 = fromDouble(percent);           // s1 holds a float32 value; exact, §12a
       const bodyIdx = int16(body);
       this.bribeShares[bodyIdx] = toFloat32(st0);
@@ -1501,7 +1502,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d20 at 0x432d20
     // vtable slot +0xc0; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432d3c). *out = +0xb8[i].
     /** Write the favour points accumulated with a body to out; return out. */
-    getFavourPoints(out: any, body: any) {
+    getFavourPoints(out: any, body: number) {
       const st0 = fromDouble(this.favourPoints[body]);
       out.set(toFloat32(st0));
       return out;
@@ -1545,7 +1546,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4305a0 at 0x4305a0
     // CPlayer ctor: thiscall (this, s0 = cash, s1 = CWorld*, s2 = index (word)), ret 0xc (0x43075f).
     /** Constructor (CPlayer). */
-    initPlayer(cash: any, CWorld: any, index: any): any {
+    initPlayer(cash: number, CWorld: CWorld, index: number): any {
       this.initGameObjectDefault();                                    // CGameObject ctor
       this.cash = cash | 0;
       this.netIncome = 0;

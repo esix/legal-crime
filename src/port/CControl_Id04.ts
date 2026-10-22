@@ -16,7 +16,7 @@ export class CControl_Id04 extends CControl {
 
     // Original: sub_404687 at 0x404687
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x4046a2). s0 is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       // push dword [ebx+0x12] (int8 field, widened push reading +0x12..+0x15, 2 bytes past the
       //           0x14-byte object; sub_43b3e1 reads only byte [ebp+0xc] @0x43b3f8 — narrow read)
       // int16 field, widened push; sub_43b3e1 never reads [ebp+0x8]
@@ -60,7 +60,7 @@ export class CControl_Id04 extends CControl {
     // Original: sub_404728 at 0x404728
     // ctor: thiscall (this, a, b), ret 8 (0x404753).
     /** Constructor (CControl_Id04). */
-    initControlId04(playerNum: any, phase: any): any {
+    initControlId04(playerNum: number, phase: number): any {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CControl_Id04);

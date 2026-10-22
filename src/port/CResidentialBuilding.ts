@@ -21,6 +21,7 @@ import { getWeekLengthMinutes } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
@@ -272,7 +273,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_4023d0 at 0x4023d0
     // ctor: thiscall (this, world, packedPos, inhabitants), ret 0xc (0x4023f3).
     /** Constructor (CResidentialBuilding). */
-    initResidentialBuilding(world: any, packedPos: any, inhabitants: any): any {
+    initResidentialBuilding(world: CWorld, packedPos: number, inhabitants: number): any {
       // base CStaticObject ctor, ret 8
       this.initStaticObject(world, packedPos);
       setClass(this, CResidentialBuilding);

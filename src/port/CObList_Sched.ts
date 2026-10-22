@@ -6,6 +6,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { CPtr, CRefItem_4777f0, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CGameObject } from "./classes.ts";
 
 // vtable 0x477828
 export class CObList_Sched {
@@ -17,7 +18,7 @@ export class CObList_Sched {
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x41694a push edi(0)). Returns the event target (event+8) or 0.
     /** Move cursor by CList op; return the event's target object or 0 */
-    seek(op: any, unused: any) {
+    seek(op: number, unused: number) {
         const record = this.items.navigate(op);
         if (!record) {
             return 0;
@@ -56,7 +57,7 @@ export class CObList_Sched {
     // Slot +0x0c. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the raw CList item (the event record) of the op.
     /** Move cursor by CList op; return the raw event record */
-    seekRecord(op: any, unused: any) {
+    seekRecord(op: number, unused: number) {
         return this.items.navigate(op);
     }
 
@@ -64,7 +65,7 @@ export class CObList_Sched {
     // Slot +0x10. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read by
     // sub_417620), s2 = time. Appends a new event record (insert mode 8). Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
-    addEvent(target: any, code: any, time: any) {
+    addEvent(target: CGameObject, code: number, time: number) {
         const timePtr = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
         let record = new CRefItem_4777f0();  // ctor sub_417620 = CRefItem_4777f0
         const timeVal = timePtr.setValue(time);
@@ -77,7 +78,7 @@ export class CObList_Sched {
     // Iterates with slot +0x8 and removes every event of target with slot +0x18. Returns the count
     // (16-bit counter di, edi zeroed at 0x416948, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
-    removeAll(item: any) {
+    removeAll(item: CGameObject) {
         let count = 0;
         let target = this.seek(4, count);
         if (target) {
@@ -110,7 +111,7 @@ export class CObList_Sched {
     // Original: sub_417790 at 0x417790
     // Deleting dtor (vector-dtor callback of sub_417760). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
-    destroySchedList(flags: any) {
+    destroySchedList(flags: number) {
         setClass(this, CObList_Sched);
         this.items.destroyList();     // CList destroy
         if ((flags & 1) !== 0) {

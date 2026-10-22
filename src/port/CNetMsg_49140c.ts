@@ -6,6 +6,7 @@
 import { int16 } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x49140c
 export class CNetMsg_49140c extends CNetMsgBase {
@@ -13,7 +14,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Vtable slot +0x0 (0x49140c). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Counts (int16, di) the objects of world list 2 with vt+0x54 != 0. Returns 1 if the count is 0, or if it is
     // 1 and the list's CList count (sub_414d80) is > 1 (signed word); else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;                                      // only di is used afterwards
       // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
       // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).

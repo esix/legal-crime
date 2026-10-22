@@ -159,6 +159,7 @@ import { appendErrorLog } from "./free_433b20.js";
 import { parseChatPacket } from "./free_443ae4.js";
 import { handleGameRankClick } from "./free_45f460.js";
 // </imports>
+import type { CCharacter, CMapObject } from "./classes.ts";
 
 // CGameScreen has no vtable; its member functions are methods of this class (create one with new CGameScreen()).
 export class CGameScreen {
@@ -428,7 +429,7 @@ export class CGameScreen {
     // Original: sub_409b84 at 0x409b84
     // __thiscall (ecx = this, s0 = game object), ret 4 (0x409c20). Toggles s0's membership in the selection list +0x8b8.
     /** Adds the object to the selection list or removes it if already selected. */
-    toggleObjectSelection(object: any) {
+    toggleObjectSelection(object: CCharacter) {
       // CObList vt+0x0
       const selection = this.selectionList;
       let obj = selection.seek(4, 0);
@@ -658,7 +659,7 @@ export class CGameScreen {
     // Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
     // scroll to [0, (W+H)*data_476b10 - +0x908] x [-data_476b04, (W+H)*data_476b14 - +0x90c]. Returns the new scroll Y.
     /** Scrolls the view so the packed map cell is centred, clamped to the map; returns new scroll Y. */
-    centerViewOnCell(cell: any) {
+    centerViewOnCell(cell: number) {
       const screenY = localRef(0);                         // [ebp-0x10]; written by sub_414a30
       const screenX = localRef(0);                         // [ebp-0x14]; written by sub_414a30
       this.cellToScreen(cell, screenX, screenY);
@@ -706,7 +707,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = button index 0..17), ret 4 (0x40a156). Clears HUD button s0 (sub_402050), addressing
     // the 18-button array at +0x20 (§12g; UIObjectsBig.md "Quirk"). No return value (_abi.json returns "none").
     /** Clears HUD button buttonIndex (0..17) of the 18-button array. */
-    clearHudButton(buttonIndex: any) {
+    clearHudButton(buttonIndex: number) {
       const idx = buttonIndex | 0;
       if (idx < 6) {
         // UNVERIFIED: a negative index addresses memory before +0x20 in the original (not representable; the element
@@ -3006,7 +3007,7 @@ export class CGameScreen {
     // -0x16): it is passed by address to sub_414a94, which writes both words, and pushed as one dword to
     // sub_43ab00 / sub_43bfb0 / sub_414a30. It is a localRef holding the packed int32.
     /** Returns the map object under the screen point (contents too when skipContents is 0), or 0. */
-    findObjectAtScreen(screenX: any, screenY: any, skipContents: any) {
+    findObjectAtScreen(screenX: number, screenY: number, skipContents: number) {
         let cellObj = 0;
         let candidate = 0;
         let step = 0;
@@ -3314,7 +3315,7 @@ export class CGameScreen {
     // clears/blits the back buffer, prunes the selection and group lists, draws the panels, ticks the dialogs, scrolls
     // the map, updates list-1 objects, draws the sync/banner windows and handles the sync-timeout banner.
     /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
-    runFrame(clearFlag: any) {
+    runFrame(clearFlag: number) {
       const backBuffer = G.data_477994.getBackBuffer();
       if (clearFlag !== 0) {
         this.isMinimapTerrainReady = 0;
@@ -3613,7 +3614,7 @@ export class CGameScreen {
     // __thiscall (ecx = this CGameScreen, s0 = mouse x dword, s1 = mouse y dword; only the low words are read with
     // movzx), ret 8. Returns 0, or 1 when the CInfoWindow could not be created/initialised (0x412439).
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
-    onLeftButtonDown(mouseX: any, mouseY: any) {
+    onLeftButtonDown(mouseX: number, mouseY: number) {
       const localPlayer = this.world.getLocalPlayer();
       let shouldDisarm = 1;
       const menuHover = this.hoveredMenuButton;
@@ -4252,7 +4253,7 @@ export class CGameScreen {
     // Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState (+0x8cc) == 2)
     // or a click (rubberBandState (+0x8cc) == 1). Returns 0 on every path.
     /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click; returns 0. */
-    onMouseButtonUp(mouseX: any, mouseY: any, keyFlags: any) {
+    onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) {
       const mx = uint16(mouseX);
       let selectedAny = 0;
       const edx0 = this.allyWindow;
@@ -4441,7 +4442,7 @@ export class CGameScreen {
     // button (+0x890), the rubber band (+0x8cc/+0x8d8/+0x8dc) and the edge-scroll flags (+0x924/+0x928).
     // The only caller (sub_41adb0 0x41b9e7) ignores eax; the port returns the eax value the original leaves.
     /** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
-    onMouseMove(mouseX: any, mouseY: any) {
+    onMouseMove(mouseX: number, mouseY: number) {
       const mx = uint16(mouseX);
       const ecx0 = this.infoWindow;
       if (ecx0 !== 0) {
@@ -4616,7 +4617,7 @@ export class CGameScreen {
     // (an object hit in the map view, or a map cell clicked on the minimap rectangle [0x476ba8..0x476bb4]).
     // The only caller (sub_41adb0 0x41b9bb) ignores eax; the port returns the eax value the original leaves.
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
-    onRightButtonDown(mouseX: any, mouseY: any) {
+    onRightButtonDown(mouseX: number, mouseY: number) {
       let shiftHeld = 0;
       let retVal = GetKeyState(0x10);
       retVal = int16(retVal) >>> 16;
@@ -4848,7 +4849,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0, s1 = button index 0..17, s2, s3, s4), ret 0x14 (0x4146d9). Forwards s0, s2, s3, s4 to
     // sub_402374 on HUD button s1, addressing the 18-button array at +0x20 (§12g; UIObjectsBig.md "Quirk").
     /** Sets command, sprite, tooltip text and hotkey of HUD button buttonIndex (0..17). */
-    setHudButton(commandCode: any, buttonIndex: any, spriteIndex: any, text: any, hotkey: any) {
+    setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: any, hotkey: number) {
       const btnIndex = buttonIndex | 0;
       if (btnIndex < 6) {
         // UNVERIFIED: a negative index addresses memory before +0x20 in the original (not representable; the element
@@ -4866,7 +4867,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = game object or 0), ret 4 (0x414734). Empties the selection list +0x8b8 (deselecting
     // each object), then selects s0 alone if non-null; sets +0xa10 = -1.
     /** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
-    selectOnly(object: any) {
+    selectOnly(object: CMapObject | 0) {
       const selection = this.selectionList;
       let retVal = selection.seek(4, 0);           // CObList vt+0x0
       let obj = retVal;
@@ -4891,7 +4892,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = mode flag), ret 4 (0x414852). Creates the info window +0xaf0 (CInfoWindow, 0x6c4)
     // unless one exists; deletes it again if its init (sub_447c10) fails. No return value (_abi.json returns "none").
     /** Creates and initialises the info window +0xaf0 unless one exists; deletes it if init fails. */
-    openInfoWindow(mode: any) {
+    openInfoWindow(mode: number) {
       if (this.infoWindow !== 0) {
         return; // eax not set: original returns caller's stale eax (0x41484d..0x414852)
       }
@@ -4936,7 +4937,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = packed cell (x = lo16, y = hi16), s1 = out screen x, s2 = out screen y), ret 0xc
     // (0x414a91). Cell -> screen projection. s1/s2 are mem.js refs.
     /** Projects a packed map cell to screen coordinates written into outX/outY. */
-    cellToScreen(cell: any, outX: any, outY: any) {
+    cellToScreen(cell: number, outX: any, outY: any) {
       let coord = int16(this.world.getHalfMapWidth());
       coord = Math.imul(coord, ro_i32(0x476b08));             // ro int32, init 40
       const cellX = int16(cell);
@@ -4957,7 +4958,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = screen x, s1 = screen y, s2 = out packed cell), ret 0xc (0x414b0e). Screen -> cell
     // projection. s2 is a mem.js ref to a dword whose word +0 is x and word +2 is y.
     /** Projects a screen point to a packed map cell written into outCell. */
-    screenToCell(screenX: any, screenY: any, outCell: any) {
+    screenToCell(screenX: number, screenY: number, outCell: any) {
       let acc = int16(this.world.getHalfMapWidth());
       acc = Math.imul(acc, ro_i32(0x476b0c));             // ro int32, init 20
       const push1 = acc;
@@ -6374,7 +6375,7 @@ export class CGameScreen {
 }
 
 const qwordView = new DataView(new ArrayBuffer(8));
-function qwordSlots(x: any) {
+function qwordSlots(x: number) {
   qwordView.setFloat64(0, x, true);
   return [qwordView.getInt32(0, true), qwordView.getInt32(4, true)];
 }

@@ -57,6 +57,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 import { getBusinessValueTier } from "./free_41bf1c.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
+import type { C437693, CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x4803cc
 export class CBusinessBuilding extends CStaticObject {
@@ -133,7 +134,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420ed5 at 0x420ed5
     // vtable slot +0x2c (timer event); thiscall (this, s0 = event id, read as word), ret 4 (0x42101c). Returns 1.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
       if (code === 4) {
         const nowTmp = new CPtr();  // [ebp-0x38] stack CPtr (decision X2 / X3)
@@ -237,7 +238,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421370 at 0x421370
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x421825); [ebp+0xc] is not read.
     // edi = this. [ebp-0x11c..ebp-0x1d] is a char[0x100] sprintf buffer; [ebp-0x1c] a word counter.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: C437693, shiftHeld: number) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x11c] in the sprintf calls below
       // (X8, unbounded sprintf); an overflow would run into the locals at [ebp-0x1c..ebp-0x4].
       const msgBuffer = new Int8Array(0x100); // stack char[0x100] at [ebp-0x11c..ebp-0x1d]
@@ -855,7 +856,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422276 at 0x422276
     // vtable slot +0xa4 (Draw). thiscall (this, s0 = tile drawer, s1 = x, s2 = y, s3 = block-sprite arg, s4 = animate flag),
     // ret 0x14 (0x422440). Every exit goes through 0x42243c and returns the eax of the last sub_437780 call.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
+    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Stack-sharing (_abi.md §8, proven): vt+0x174 consumes only the push at 0x42228c ([ebp+0x14]); the pushes at
       // 0x422284/0x422286/0x422289 become sub_437780's s1..s3.
       const blk0 = this.parentBlock;
@@ -1042,7 +1043,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422af4 at 0x422af4
     // vtable slot +0x154. thiscall (this, s0 = business index), ret 4 (0x422bc2). Income of business s0 scaled by
     // +0xbc/100 and the multipliers of vt+0x198, vt+0x1a0 (only when table.+0x10 == 0) and the owner's vt+0xac.
-    computeIncomeForType(businessType: any) {
+    computeIncomeForType(businessType: number) {
       const baseIncome = ro_i32(0x47ddc8 + Math.imul(businessType, 0x30));
       if (baseIncome < 0) {
         return baseIncome;
@@ -1199,7 +1200,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422e57 at 0x422e57
     // vtable slot +0x15c. ecx unread; one stack slot, unread; ret 4 (0x422e5d). Returns 0.
-    canBeEnteredBy(mobile: any) {
+    canBeEnteredBy(mobile: CCharacter) {
       return 0;
     }
 
@@ -1262,7 +1263,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x1c0. thiscall (this, s0), ret 4 (0x422fad). Base by the block kind (0 → 10, 1 → 5, else 0) plus a
     // bonus from jump table 0x480378 on s0; negative (as int16) → 0.
     /** Attempt count (by district and unit type) at which a capture raises an alarm. */
-    getAttemptsBeforeAlarm(unitType: any) {
+    getAttemptsBeforeAlarm(unitType: number) {
       const blk = this.parentBlock;
       const ebx0 = blk.getDistrictClass();
       let attempts;
@@ -1294,7 +1295,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422fb4 at 0x422fb4
     // vtable slot +0x164. thiscall (this, s0 = attacking object, s1 = int16 in the low word), ret 8.
     // Returns 1 (not captured / captured by the attacker) or 0.
-    attemptCapture(attacker: any, attemptCount: any) {
+    attemptCapture(attacker: CCharacter, attemptCount: number) {
       let attempts = int16(attemptCount);
       if (attacker.getKind() !== 5) {
         return 1;
@@ -1404,7 +1405,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x1c4. ecx unread; thiscall (this, s0 = object), ret 4. Value of s0 by its vt+0x18c kind when
     // its vt+0x0 kind is 5.
     /** Capture-chance weight of a character by its unit type (0 if not a character). */
-    getUnitCaptureInfluence(unit: any) {
+    getUnitCaptureInfluence(unit: CCharacter) {
       if (unit.getKind() !== 5) {
         return 0;
       }
@@ -1431,7 +1432,7 @@ export class CBusinessBuilding extends CStaticObject {
     // subtracted when the object's vt+0x78 differs from s0's vt+0x78, added when equal. The result is in ax; the upper
     // eax half is that of the last loop compare (lo16s(cellPos (+0x28)) + 4), reproduced literally.
     /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
-    computeCaptureChance(attacker: any) {
+    computeCaptureChance(attacker: CCharacter) {
       const income = this.computeIncome();
       let tier = 0;
       if (ro_i32(0x47fcb4) < income) {
@@ -1661,7 +1662,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423800 at 0x423800
     // vtable slot +0xec (TakeDamage override). thiscall (this, s0, s1), ret 8 (0x423837).
-    adjustHitPoints(delta: any, source: any) {
+    adjustHitPoints(delta: number, source: CCharacter | 0) {
       const nowBuf = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
       const resultBuf = new CPtr();    // [ebp-0x4] stack CPtr (decision X2 / X3)
       super.adjustHitPoints(delta, source);
@@ -1731,7 +1732,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_423930 at 0x423930
     // vtable slot +0x170 (also called directly by the ctor at 0x420cdf). thiscall (this, s0 = src), ret 4.
     /** Copies up to 100 chars of name into the business name buffer. */
-    setBusinessName(name: any) {
+    setBusinessName(name: number) {
       // add esp, 0xc. eax = sub_469170's result at ret.
       return strncpy(this.businessName, name, 0x64);
     }
@@ -1816,7 +1817,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420c90 at 0x420c90
     // ctor: thiscall (this, world, packedPos, owner, businessIdx), ret 0x10 (0x420d7b). Returns this.
     /** Constructor (CBusinessBuilding). */
-    initBusinessBuilding(world: any, packedPos: any, owner: any, businessIdx: any): any {
+    initBusinessBuilding(world: CWorld, packedPos: number, owner: number, businessIdx: number): any {
       const zeroTmp = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
       const unusedCopy = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
       const damageTmp = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -1861,7 +1862,7 @@ export class CBusinessBuilding extends CStaticObject {
 
 // Code of sub_420ed5 from 0x42101f (event 1 with a nonzero table +0x08 value), split out only for readability;
 // it is part of sub_420ed5 (same frame: [ebp-0x2c..ebp-0x10] are sub_420ed5's stack CPtrs). Returns 1 (0x421011).
-function bizTimerEvent1_42101f(building: any) {
+function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const nowPtr = new CPtr();  // [ebp-0x2c] stack CPtr (decision X2 / X3)
   const wakePtr = new CPtr();  // [ebp-0x28] stack CPtr (decision X2 / X3)
   const timeBuf = new CPtr();  // [ebp-0x24] stack CPtr (decision X2 / X3)
