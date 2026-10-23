@@ -144,15 +144,6 @@ export function destroyGlobalApp() {
     return; // the original returns no value
 }
 
-// Original: sub_419290 at 0x419290
-/** Restores the global app's DirectDraw surfaces; returns 0 when there is no app. */
-export function restoreAppSurfaces() {
-    if (G.data_477994 !== 0) {
-        return G.data_477994.restoreSurfaces();
-    }
-    return 0;
-}
-
 // Original: sub_4192b0 at 0x4192b0
 // Registered as the window class's lpfnWndProc (address 0x4192b0).
 /** Main window procedure: forwards messages to the global app, else returns 0. */

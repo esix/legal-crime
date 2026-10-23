@@ -1158,23 +1158,6 @@ export class CNewGameScreen {
       return 0;
     }
 
-    // Original: sub_426894 at 0x426894
-    // Calls Restore on backgroundSurface; if it returns 0 (DD_OK), calls Restore on buttonSurface; if that also
-    // returns 0, reloads the bitmaps.
-    // Returns the last Restore result. No NULL checks on the surfaces.
-    /** Restores both lost DirectDraw surfaces and reloads the screen bitmaps. */
-    restoreSurfaces() {
-      let surface = this.backgroundSurface;
-      let hr = surface.restore();
-      if (hr === 0) {
-        surface = this.buttonSurface;
-        hr = surface.restore();
-        if (hr === 0) {
-          this.loadScreenBitmaps();
-        }
-      }
-      return hr;
-    }
 }
 
 // Original: sub_4262e0 at 0x4262e0

@@ -1118,22 +1118,6 @@ export class CStartNetScreen {
       return;
     }
 
-    // Original: sub_436674 at 0x436674
-    // Returns the last Restore result.
-    /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
-    restoreSurfaces() {
-      let surface = this.backgroundSurface;
-      let hr = surface.restore();
-      if (hr === 0) {
-        surface = this.buttonsSurface;
-        hr = surface.restore();
-        if (hr === 0) {
-          this.loadScreenSurfaces();
-        }
-      }
-      return hr;
-    }
-
     // Original: sub_4366a5 at 0x4366a5
     // packet is a CDatagram. Returns the result of the last call on the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */

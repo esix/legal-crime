@@ -446,16 +446,5 @@ export class CMessageSendWindow {
       return hover;
     }
 
-    // Original: sub_45dc74 at 0x45dc74
-    /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface() {
-      const surf = this.surface;
-      // no NULL check
-      const hr = surf.restore();
-      if (hr === 0) {
-        this.loadSurface();
-      }
-      return hr;
-    }
 }
 

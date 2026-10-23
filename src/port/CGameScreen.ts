@@ -5734,69 +5734,6 @@ export class CGameScreen {
       return; // the original returns a stale value here
     }
 
-    // Original: sub_414580 at 0x414580
-    // Releases the screen surfaces, deletes the sprite set, reloads the resources (loadScreenResources) and
-    // notifies the open dialogs. Returns 0.
-    /** Releases surfaces and sprite set, reloads screen resources and notifies the open dialogs. */
-    reloadScreenResources() {
-      this.isMinimapTerrainReady = 0;
-      let res = this.bloodSurface;
-      if (res !== 0) {
-        res.release();
-        this.bloodSurface = 0;
-      }
-      res = this.menuSurface;
-      if (res !== 0) {
-        res.release();
-        this.menuSurface = 0;
-      }
-      res = this.syncSurface;
-      if (res !== 0) {
-        res.release();
-        this.syncSurface = 0;
-      }
-      res = this.backSurface;
-      if (res !== 0) {
-        res.release();
-        this.backSurface = 0;
-      }
-      res = this.buttonSurface;
-      if (res !== 0) {
-        res.release();
-        this.buttonSurface = 0;
-      }
-      const tileSet = this.sprites;
-      if (tileSet !== 0) {
-        if (tileSet !== 0) {
-          tileSet.destroyTileSet();
-          crtOperatorDelete(this.sprites);
-        }
-        this.sprites = 0;
-      }
-      this.loadScreenResources();
-      res = this.infoWindow;
-      if (res !== 0) {
-        res.restoreSurface();
-      }
-      res = this.allyWindow;
-      if (res !== 0) {
-        res.restoreSurface();
-      }
-      res = this.messageSendWindow;
-      if (res !== 0) {
-        res.restoreSurface();
-      }
-      res = this.rankWindow;
-      if (res !== 0) {
-        res.restoreSurface();
-      }
-      res = this.moneyWindow;
-      if (res !== 0) {
-        res.restoreSurface();
-      }
-      return 0;
-    }
-
     // Original: sub_414855 at 0x414855
     // Selects the next eligible object of world list 3 after the current selection (wrapping around once), and
     // centres the view on it.

@@ -315,18 +315,6 @@ export class CInfoWindow {
       return lineIdx;
     }
 
-    // Original: sub_448183 at 0x448183
-    // No null check on the surface.
-    /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface() {
-      const surf = this.surface;
-      const hr = surf.restore();
-      if (hr === 0) {
-        this.loadWindowBitmap();
-      }
-      return hr;
-    }
-
     // Original: sub_4481d1 at 0x4481d1
     // No direct call site. The fields it writes match CInfoWindow's layout, so it is placed here. Returns strcpy's
     // result (the title buffer).

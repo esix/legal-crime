@@ -391,20 +391,5 @@ export class CPreferencesScreen {
       return this.musicVolumeSlider.dragThumb(px, py, 0);
     }
 
-    // Original: sub_433ab3 at 0x433ab3
-    // The reload result is discarded. Returns the last Restore result.
-    /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
-    restoreSurfaces() {
-      let surface = this.backgroundSurface;
-      let hr = surface.restore();
-      if (hr === 0) {
-        surface = this.buttonSurface;
-        hr = surface.restore();
-        if (hr === 0) {
-          this.loadSurfaces();
-        }
-      }
-      return hr;
-    }
 }
 

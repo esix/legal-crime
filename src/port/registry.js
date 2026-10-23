@@ -3,17 +3,17 @@
 // called through fnreg.js. initRegistry() is called once at startup, after all modules are loaded.
 // <imports>
 import { registerFns } from "../runtime/fnreg.js";
-import { clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, drawToBackBuffer, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, restoreAppSurfaces, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
+import { clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, drawToBackBuffer, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
 import { hasNonZeroByte, modularExponentiate, shiftBytesRightOneBit } from "./bigNumber.js";
 import { ddColorMatch, ddCopyBitmap, ddLoadBitmap, ddLoadPalette, ddReloadBitmap, getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
-import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, restoreChatSurfaces, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
+import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
 import { computeFileChecksum, verifyDataFileChecksums } from "./checksums.js";
 import { createCityObjectByTag, createEmptyLot, createResidentialBuilding, createRoad, getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, getBusinessValueTier, initMapObjectTagTable, stampBlockTypeGrid } from "./cityMap.js";
 import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CAllyWindowIcon, CApp, CAppConfig, CAppStats, CAssignPlayerNumberControl, CBlockBase, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBusinessBuilding, CBusinessCountCondition, CBusinessesInAreaCondition, CBuyBusinessCommand, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCaptureInDistrictCondition, CCharacter, CCityBlock, CCoarseScheduler, CCoarseSchedulerBucket, CCollectorCommand, CCollectorList, CCollectorRecord, CCommand, CControl, CCop, CCopMoveCommand, CCreditsScreen, CDatagram, CDemoTimeoutCommand, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CExtortCommand, CFactoryObject, CGameCommunication, CGameEndScreen, CGameInput, CGameInput_Packet, CGameList, CGameObject, CGameOutput, CGameOutput_Text, CGameScreen, CGameServerEntry, CGameSessionInfo, CGameSetupPlayer, CGiveMoneyCommand, CHotelHQ, CHudButton, CInfoWindow, CJoinConfirmedControl, CJoinGameScreen, CJoinRequestControl, CKickedGameEntry, CKickedGameList, CLastPlayerStandingCondition, CLicenceScreen, CList, CListNode, CListServerLink, CLobbyChatLine, CLobbyPlayer, CLobbyPlayerList, CLocalPlayer, CLocalPlayerDeadCondition, CMainMenuScreen, CMapBlockChunkControl, CMapList, CMapListEntry, CMapObject, CMapSetupControl, CMapStartPointChunkControl, CMarketShareCondition, CMessageLogEntry, CMessageSendIcon, CMessageSendWindow, CMmChunk, CMmio, CMmioInfo, CMobileObject, CMoneyRecipient, CMoneyWindow, CMovementCommand, CMsgLog, CNetAddress, CNetIncomeCondition, CNetPlayerSlot, CNewGameScreen, CNoOpControl, CObList, CObjectActionCommand, CObjectRef, CPacket, CPacketAck, CPatrolCommand, CPendingLobbyMessage, CPendingServerPacket, CPlayer, CPlayerEliminatedCondition, CPoliceArrestCommand, CPoliceCar, CPoliceRaidCommand, CPoliceStation, CPreferencesScreen, CPtr, CRankWindow, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRefItem, CRelayGame, CRelayPlayer, CRepairCommand, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScenarioScreen, CScheduledEvent, CScheduler, CSchedulerBucket, CScrollBar, CServerList, CSetAllianceCommand, CSoundSlot, CStartGameControl, CStartNetScreen, CStaticObject, CStealCommand, CStringTable, CTcpClientConnection, CTextWidget, CTextWidgetBase, CTickerText, CTickerTextList, CTile, CTileSet, CTurnAckControl, CTurnBeginControl, CTurnSyncTimer, CUnitOrderCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand, CVictoryCondition, CVideoPlayer, CVoiceMessageCommand, CWorld, clearMmioInfo, destroyCoarseSchedulerDayLists, destroyLargeHudButtons, destroySchedulerDayLists, destroySmallHudButtons, destroySoundSlotArray, destroyUnitGroupLists, destroyWorldObListArray, eliminateLocalPlayer, findEnterableFreeCellNearObject, handleNewGameScreenMessage, initCityBlock, initMmChunk, initMmioFromInfo, prepareStartNetScreen, randomBelow, randomCoinFlip, runUdpCommReceiveThread, runUdpServerCommThread } from "./classes.ts";
 import { atexit, atoi, atol, clock, crtAssert, crtBeginThread, crtChkstk, crtDoubleToUint32, crtEndThread, crtExit, crtFloor, crtFtoUint16, crtFtol, crtLdiv, crtLmul, crtLoadDouble, crtOperatorDelete, crtOperatorNew, crtPowCore, crtSleep, crtUint32ToDouble, crtVecCtor, crtVecDtor, fclose, feof, fflush, fgetc, fgets, fopen, fprintf, fread, free, fscanf, fseek, fsopen, ftell, fwrite, gmtime, malloc, memmove, memset, msize, pow, printf, rand, sprintf, srand, sscanf, strcat, strcmp, strcpy, strlen, strncpy, strstr, tolower, toupper } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getBaseTimeIntervalIndirect, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, getWeekLengthMinutes, isGameTimeEqual, readTickCount, sleepMs } from "./gameTime.js";
-import { copyTipTextLine, createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, restoreHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
+import { copyTipTextLine, createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, insertPlayerSorted, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { getMinRectCornerDistance, isCellStepInDirection, isUnsignedGreater, isUnsignedLess, lookupStepTable, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { expandMidiStreamBlock } from "./midi.js";
@@ -308,7 +308,6 @@ export function initRegistry() {
         [0x407573, method(CCreditsScreen, 'drawScreen')],
         [0x4076c0, method(CCreditsScreen, 'handleClick')],
         [0x407760, method(CCreditsScreen, 'handleMouseMove')],
-        [0x4077c0, method(CCreditsScreen, 'restoreSurfaces')],
         [0x407800, method(CApp, 'getPrimarySurface')],
         [0x407820, method(CApp, 'getDirectDraw')],
         [0x407830, ddLoadBitmap],
@@ -380,7 +379,6 @@ export function initRegistry() {
         [0x4090d0, method(CMainMenuScreen, 'drawScreen')],
         [0x4092a4, method(CMainMenuScreen, 'handleClick')],
         [0x409380, method(CMainMenuScreen, 'handleMouseMove')],
-        [0x4093f7, method(CMainMenuScreen, 'restoreSurfaces')],
         [0x409430, method(CEmptyLot, 'getKind')],
         [0x409440, method(CEmptyLot, 'getDescription')],
         [0x409450, method(CEmptyLot, 'getSaveTag')],
@@ -424,7 +422,6 @@ export function initRegistry() {
         [0x413ea2, method(CGameScreen, 'onRightButtonDown')],
         [0x4143e8, method(CGameScreen, 'handleObjectNotification')],
         [0x4144e2, method(CGameScreen, 'deselectObject')],
-        [0x414580, method(CGameScreen, 'reloadScreenResources')],
         [0x414683, method(CGameScreen, 'setHudButton')],
         [0x4146e0, method(CGameScreen, 'selectOnly')],
         [0x414760, method(CGameScreen, 'openInfoWindow')],
@@ -568,7 +565,6 @@ export function initRegistry() {
         [0x418765, method(CJoinGameScreen, 'handleMouseMove')],
         [0x4187d7, method(CJoinGameScreen, 'handleNetworkPacket')],
         [0x418b30, method(CJoinGameScreen, 'updateJoinHandshake')],
-        [0x418f07, method(CJoinGameScreen, 'restoreSurfaces')],
         [0x418f40, method(CScrollBar, 'setMaxValue')],
         [0x418f60, method(CScrollBar, 'setValue')],
         [0x418f80, method(CScrollBar, 'setStep')],
@@ -593,7 +589,6 @@ export function initRegistry() {
         [0x4191e0, method(CDatagram, 'setPeerAddress')],
         [0x419210, copyTextLineAlt],
         [0x419251, destroyGlobalApp],
-        [0x419290, restoreAppSurfaces],
         [0x4192b0, mainWindowProc],
         [0x4192e0, shutdownAppWindow],
         [0x4192f5, method(CApp, 'onWorldLoadNotify')],
@@ -629,7 +624,6 @@ export function initRegistry() {
         [0x41d670, method(CApp, 'playSound')],
         [0x41d700, method(CApp, 'processCommPackets')],
         [0x41d8f0, method(CApp, 'dispatchListCommPackets')],
-        [0x41e080, method(CApp, 'restoreSurfaces')],
         [0x41e140, method(CApp, 'createNetworkGameWorld')],
         [0x41e590, method(CApp, 'handleScenarioScreenClick')],
         [0x41e790, method(CApp, 'handlePreferencesScreenClick')],
@@ -881,7 +875,6 @@ export function initRegistry() {
         [0x426280, method(CNewGameScreen, 'handleControlMessage')],
         [0x4262e0, handleNewGameScreenMessage],
         [0x426325, method(CNewGameScreen, 'updateNetworkAnnouncements')],
-        [0x426894, method(CNewGameScreen, 'restoreSurfaces')],
         [0x4268d0, method(CAppConfig, 'getNewGameOption')],
         [0x4268f0, method(CScrollBar, 'setMinValue')],
         [0x426910, method(CMapListEntry, 'isSelected')],
@@ -1219,7 +1212,6 @@ export function initRegistry() {
         [0x433705, method(CPreferencesScreen, 'handleMouseDown')],
         [0x433986, method(CPreferencesScreen, 'handleMouseUp')],
         [0x4339e7, method(CPreferencesScreen, 'handleMouseMove')],
-        [0x433ab3, method(CPreferencesScreen, 'restoreSurfaces')],
         [0x433af0, setSocketNonBlocking],
         [0x433b20, createListenSocket],
         [0x433bf0, recvWholeMessage],
@@ -1240,7 +1232,6 @@ export function initRegistry() {
         [0x435f75, method(CStartNetScreen, 'handleMouseDown')],
         [0x436502, method(CStartNetScreen, 'handleMouseUp')],
         [0x436560, method(CStartNetScreen, 'handleMouseMove')],
-        [0x436674, method(CStartNetScreen, 'restoreSurfaces')],
         [0x4366a5, method(CStartNetScreen, 'handleNetworkPacket')],
         [0x4368a0, method(CStartNetScreen, 'updateGameConnection')],
         [0x436ae2, method(CStartNetScreen, 'checkServerReachable')],
@@ -1435,7 +1426,6 @@ export function initRegistry() {
         [0x43ccd0, method(CGameEndScreen, 'drawScreen')],
         [0x43db50, method(CGameEndScreen, 'handleClick')],
         [0x43dcc0, method(CGameEndScreen, 'handleMouseMove')],
-        [0x43dd22, method(CGameEndScreen, 'restoreSurfaces')],
         [0x43dd70, method(CApp, 'isGameWon')],
         [0x43dd90, method(CAppConfig, 'getHighestEpisode')],
         [0x43ddb0, method(CAppConfig, 'setHighestEpisode')],
@@ -1724,7 +1714,6 @@ export function initRegistry() {
         [0x447cb0, method(CInfoWindow, 'drawInfoWindow')],
         [0x448010, method(CInfoWindow, 'handleClick')],
         [0x4480c1, method(CInfoWindow, 'updateHoveredButton')],
-        [0x448183, method(CInfoWindow, 'restoreSurface')],
         [0x4481a5, method(CInfoWindow, 'setBodyLine')],
         [0x4481d1, method(CInfoWindow, 'setTitleAndButtonMode')],
         [0x448200, method(CMapListEntry, 'initMapListEntry')],
@@ -1871,7 +1860,6 @@ export function initRegistry() {
         [0x45bd30, method(CAllyWindow, 'handleMouseDown')],
         [0x45bf06, method(CAllyWindow, 'handleMouseUp')],
         [0x45c0a0, method(CAllyWindow, 'handleMouseMove')],
-        [0x45c1e3, method(CAllyWindow, 'restoreSurface')],
         [0x45c210, method(CAllyWindowIcon, 'destroy')],
         [0x45c240, method(CAllyWindowIcon, 'setIconPosition')],
         [0x45c260, method(CAllyWindowIcon, 'getIconY')],
@@ -1895,7 +1883,6 @@ export function initRegistry() {
         [0x45cab2, method(CLicenceScreen, 'drawLicenceScreen')],
         [0x45cd91, method(CLicenceScreen, 'handleClick')],
         [0x45cfb0, method(CLicenceScreen, 'handleMouseMove')],
-        [0x45d020, method(CLicenceScreen, 'restoreSurfaces')],
         [0x45d060, destroyLicenceTextWidgets],
         [0x45d080, method(CTextWidget, 'destroyArrayElement')],
         [0x45d0b0, method(CMessageSendIcon, 'initMessageSendIcon')],
@@ -1908,7 +1895,6 @@ export function initRegistry() {
         [0x45d686, method(CMessageSendWindow, 'handleMouseDown')],
         [0x45d840, method(CMessageSendWindow, 'handleMouseUp')],
         [0x45da20, method(CMessageSendWindow, 'handleMouseMove')],
-        [0x45dc74, method(CMessageSendWindow, 'restoreSurface')],
         [0x45dca0, method(CMessageSendIcon, 'destroy')],
         [0x45dcd0, method(CMessageSendIcon, 'setIconPosition')],
         [0x45dcf0, method(CMessageSendIcon, 'getIconY')],
@@ -1928,7 +1914,6 @@ export function initRegistry() {
         [0x45e894, handleChatMouseMove],
         [0x45e906, handleChatNetMessage],
         [0x45eab1, updateChatPresence],
-        [0x45ec08, restoreChatSurfaces],
         [0x45ec60, getChatPlayerId],
         [0x45ec80, method(CGameServerEntry, 'initGameServerEntry')],
         [0x45edb6, method(CRefItem, 'isPacketFromHostAddress')],
@@ -1980,7 +1965,6 @@ export function initRegistry() {
         [0x460290, method(CRankWindow, 'drawScreen')],
         [0x4603a2, handleRankWindowCloseClick],
         [0x4603f0, method(CRankWindow, 'handleMouseMove')],
-        [0x460450, method(CRankWindow, 'restoreSurface')],
         [0x460846, method(CCDAudio, 'initCDAudio')],
         [0x460868, method(CCDAudio, 'destroy')],
         [0x460890, method(CCDAudio, 'openDevice')],
@@ -2036,7 +2020,6 @@ export function initRegistry() {
         [0x4630a8, method(CMoneyWindow, 'handleMouseDown')],
         [0x463426, method(CMoneyWindow, 'handleMouseUp')],
         [0x463450, method(CMoneyWindow, 'handleMouseMove')],
-        [0x4634f3, method(CMoneyWindow, 'restoreSurface')],
         [0x463520, method(CMoneyRecipient, 'destroy')],
         [0x463550, method(CMoneyRecipient, 'isRecipientChecked')],
         [0x463570, method(CRefItem, 'getRecipientPlayer')],
@@ -2104,7 +2087,6 @@ export function initRegistry() {
         [0x464e46, method(CScenarioScreen, 'handleClick')],
         [0x465018, method(CScenarioScreen, 'handleMouseRelease')],
         [0x465040, method(CScenarioScreen, 'updateHoveredButton')],
-        [0x4650e0, method(CScenarioScreen, 'restoreScenarioSurfaces')],
         [0x465130, nextLcgRandom],
         [0x465160, isSequenceAtOrBefore],
         [0x465174, isSequenceBefore],
@@ -2158,7 +2140,6 @@ export function initRegistry() {
         [0x4666d0, drawHelpWindow],
         [0x466a74, handleHelpWindowClick],
         [0x466c21, updateHelpWindowHover],
-        [0x466d42, restoreHelpWindowSurface],
         [0x466d64, setHelpWindowTip],
         [0x466db0, method(CStringTable, 'initStringTable')],
         [0x467000, method(CStringTable, 'getString')],

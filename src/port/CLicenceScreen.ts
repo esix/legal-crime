@@ -396,21 +396,5 @@ export class CLicenceScreen {
       return; // the original returns no value
     }
 
-    // Original: sub_45d020 at 0x45d020
-    // Calls Restore on both surfaces; when both succeed (return 0) it reloads the bitmaps (result discarded).
-    // Returns the last Restore result.
-    /** Restores both lost DirectDraw surfaces and reloads their bitmaps on success. */
-    restoreSurfaces() {
-      let surf = this.backgroundSurface;
-      let hr = surf.restore();
-      if (hr === 0) {
-        surf = this.buttonSurface;
-        hr = surf.restore();
-        if (hr === 0) {
-          this.loadSurfaces();
-        }
-      }
-      return hr;
-    }
 }
 

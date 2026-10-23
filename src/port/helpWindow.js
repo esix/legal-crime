@@ -336,18 +336,6 @@ export function updateHelpWindowHover(helpWin, x, y) {
   return value;
 }
 
-// Original: sub_466d42 at 0x466d42
-// When Restore returns 0 the bitmap is reloaded (result unused). Returns Restore's result.
-/** Restores the help window surface, reloading the bitmap when Restore succeeds. */
-export function restoreHelpWindowSurface(helpWin) {
-  const surface = helpWin.field_0x0;
-  const hr = surface.restore();
-  if (hr === 0) {
-    loadHelpWindowBitmap(helpWin);
-  }
-  return hr;
-}
-
 // Original: sub_466d64 at 0x466d64
 // tipIndex <= 0 → (0, mode 0); tipIndex >= 0x15 → (0x15, mode 2); else (tipIndex, mode 1).
 // Returns 0 on the first path, 0x15 on the other two.

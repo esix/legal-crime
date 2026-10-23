@@ -299,16 +299,5 @@ export class CRankWindow {
       return hover;
     }
 
-    // Original: sub_460450 at 0x460450
-    /** Restores the screen surface and reloads its bitmap on success. */
-    restoreSurface() {
-      const surf = this.surface;
-      // IDirectDrawSurface::Restore; no NULL check
-      const hr = surf.restore();
-      if (hr === 0) {
-        this.loadSurface();
-      }
-      return hr;
-    }
 }
 

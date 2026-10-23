@@ -473,25 +473,5 @@ export class CScenarioScreen {
       return hovered;
     }
 
-    // Original: sub_4650e0 at 0x4650e0
-    // Detaches the palette from the primary surface, restores both surfaces (IDirectDrawSurface::Restore) and reloads
-    // the bitmaps (result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
-    /** Detaches the palette, restores both surfaces and reloads the bitmaps on success. */
-    restoreScenarioSurfaces() {
-      let esi = G.data_477994.getPrimarySurface();
-      if (esi !== 0) {
-        esi.setPalette(0);
-      }
-      let surf = this.backgroundSurface;
-      esi = surf.restore();
-      if (esi === 0) {
-        surf = this.buttonSurface;
-        esi = surf.restore();
-        if (esi === 0) {
-          this.loadScenarioSurfaces();
-        }
-      }
-      return esi;
-    }
 }
 

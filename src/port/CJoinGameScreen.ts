@@ -760,22 +760,6 @@ export class CJoinGameScreen {
       return res;
     }
 
-    // Original: sub_418f07 at 0x418f07
-    // No null checks on the surfaces.
-    /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
-    restoreSurfaces() {
-      let surf = this.backgroundSurface;
-      let hr = surf.restore();
-      if (hr === 0) {
-        surf = this.buttonSurface;
-        hr = surf.restore();
-        if (hr === 0) {
-          this.loadScreenSurfaces();
-        }
-      }
-      return hr;
-    }
-
     // Original: sub_41f160 at 0x41f160
     /** Returns the embedded player list object. */
     getPlayerSlotList() {

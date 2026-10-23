@@ -544,26 +544,6 @@ export function updateChatPresence(chatScreen) {
   return result;
 }
 
-// Original: sub_45ec08 at 0x45ec08
-// Returns the last restore() result.
-/** Restores the lost chat surfaces and reloads their bitmaps if both restores succeed. */
-export function restoreChatSurfaces(chatScreen) {
-  let result = G.data_477994.getPrimarySurface();
-  if (result !== 0) {
-    result.setPalette(0);
-  }
-  const s_0 = chatScreen.field_0x0;
-  result = s_0.restore();
-  if (result === 0) {
-    const s_4 = chatScreen.field_0x4;
-    result = s_4.restore();
-    if (result === 0) {
-      loadChatSurfaces(chatScreen);
-    }
-  }
-  return result;
-}
-
 // Original: sub_45ec60 at 0x45ec60
 /** Returns the chat screen's sign-extended 16-bit player id. */
 export function getChatPlayerId(chatScreen) {

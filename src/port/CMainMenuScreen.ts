@@ -261,20 +261,5 @@ export class CMainMenuScreen {
       return this;
     }
 
-    // Original: sub_4093f7 at 0x4093f7
-    // No null checks on the surfaces.
-    /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
-    restoreSurfaces() {
-      let surf = this.backgroundSurface;
-      let hr = surf.restore();
-      if (hr === 0) {
-        surf = this.buttonSurface;
-        hr = surf.restore();
-        if (hr === 0) {
-          this.loadSurfaces();
-        }
-      }
-      return hr;
-    }
 }
 

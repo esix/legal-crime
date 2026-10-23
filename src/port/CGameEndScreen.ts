@@ -185,7 +185,7 @@ export class CGameEndScreen {
             dib1.destructDib();
             // The original returns a stale, never-written stack value here. The only caller that reads the result
             // (openScreen) just tests it against 0, and on every path through openScreen that stack slot holds a
-            // nonzero value left by earlier calls; restoreSurfaces discards it. So 1 reproduces the only test made
+            // nonzero value left by earlier calls. So 1 reproduces the only test made
             // on it.
             return 1;
           }
@@ -700,26 +700,6 @@ export class CGameEndScreen {
       return this.chatLog.addMessage(text, location, 4);
     }
 
-    // Original: sub_43dd22 at 0x43dd22
-    // Calls Restore on the three surfaces in order; if all return DD_OK (0), reloads the surfaces.
-    // Returns the first non-zero Restore result, or 0.
-    /** Restores the three lost DirectDraw surfaces and reloads them when all succeed. */
-    restoreSurfaces() {
-      let surf = this.backgroundSurface;
-      let hr = surf.restore();
-      if (hr === 0) {
-        surf = this.buttonSurface;
-        hr = surf.restore();
-        if (hr === 0) {
-          surf = this.animSurface;
-          hr = surf.restore();
-          if (hr === 0) {
-            this.loadSurfaces();
-          }
-        }
-      }
-      return hr;
-    }
 }
 
 

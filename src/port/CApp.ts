@@ -3272,64 +3272,6 @@ export class CApp {
         return this.tickMenusAndNetwork();
     }
 
-    // Original: sub_41e080 at 0x41e080
-    /** Restores the primary surface and asks the active screens and info window to restore theirs. */
-    restoreSurfaces() {
-        const hr = this.primarySurface.restore();
-        this.primarySurface.setPalette(0);
-        if (hr !== 0) {
-            return hr;
-        }
-        if (this.isInGame !== 0) {
-            const c4c = this.gameScreen;
-            if (c4c) {
-                c4c.reloadScreenResources();
-            }
-        } else {
-            const c40 = this.scenarioScreen;
-            if (c40) {
-                c40.restoreScenarioSurfaces();
-            }
-            const ce8b4 = this.licenceScreen;
-            if (ce8b4) {
-                ce8b4.restoreSurfaces();
-            }
-            const c24 = this.mainMenu;
-            if (c24) {
-                c24.restoreSurfaces();
-            }
-            const c28 = this.creditsScreen;
-            if (c28) {
-                c28.restoreSurfaces();
-            }
-            const c2c = this.preferencesScreen;
-            if (c2c) {
-                c2c.restoreSurfaces();
-            }
-            const c30 = this.newGameScreen;
-            if (c30) {
-                c30.restoreSurfaces();
-            }
-            const c34 = this.joinGameScreen;
-            if (c34) {
-                c34.restoreSurfaces();
-            }
-            const c38 = this.startNetScreen;
-            if (c38) {
-                c38.restoreSurfaces();
-            }
-            const c3c = this.gameEndScreen;
-            if (c3c) {
-                c3c.restoreSurfaces();
-            }
-        }
-        const cd884 = this.infoWindow;
-        if (cd884) {
-            cd884.restoreSurface();
-        }
-        return hr;
-    }
-
     // Original: sub_41ef30 at 0x41ef30
     /** Returns the packet queue's server-reply flag (set by a 0x79 reply). */
     hasServerReply() {
