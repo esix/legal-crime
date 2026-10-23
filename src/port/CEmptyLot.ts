@@ -1,10 +1,10 @@
 // An empty city lot, a CStaticObject with no fields of its own.
 // Original: vtable 0x47cdb0, size 0x44.
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { int16, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CStaticObject, setClass } from "./classes.ts";
+import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -22,9 +22,9 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_409450 at 0x409450
-    // 0x476ae0 is a read-only pointer in the image, so it is an image read.
+    // Pointer to the "FRPL" tag.
     getSaveTag() {
-      return ro_u32(0x476ae0);
+      return MAP_OBJECT_TAG_FREE_LOT;
     }
 
     // Original: sub_409460 at 0x409460

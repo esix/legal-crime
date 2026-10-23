@@ -3,11 +3,13 @@
 // Original: vtable 0x483f74, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete, sprintf } from "./crt.js";
 // </imports>
+
+// Message position "none".
+const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
@@ -16,7 +18,7 @@ export class CDemoTimeoutCommand extends CCommand {
     onTimerEvent(eventCode: any) {
       const loser = this.world.getObjectById(this.targetIds[0]);
       if (loser) {
-        const msgPos = ro_u32(0x48382c);
+        const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, 0x1000);
         if (this.world.getLocalPlayer() === loser) {
           postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 5));

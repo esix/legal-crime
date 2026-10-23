@@ -5,13 +5,18 @@
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.data_4a0e54).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.js";
 import { mciSendCommandA } from "../runtime/win32.js";
 import { setClass } from "./classes.ts";
 import { clock } from "./crt.js";
 // </imports>
+
+// Jump table of the music level switch (code addresses of the case blocks), indexed by level 0..14.
+const MUSIC_LEVEL_JUMP_TABLE = [
+    0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a,
+    0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a,
+];
 
 export class CCDAudio {
     [key: string]: any;   // fields are not declared yet
@@ -177,9 +182,8 @@ export class CCDAudio {
       if ((newLevel >>> 0) > 0xe) {
         return;                       // the original returns no value
       }
-      // jump table read from the image
-      switch (ro_u32(0x48e77c + newLevel * 4)) {
-        case 0x460a8a:                // every one of the 15 entries at 0x48e77c..0x48e7b4 is 0x460a8a (exit)
+      switch (MUSIC_LEVEL_JUMP_TABLE[newLevel]) {
+        case 0x460a8a:                // every one of the 15 entries is 0x460a8a (exit)
           return;                     // the original returns no value
         default:
           throw new Error('sub_460a44: unexpected jump target in table 0x48e77c');

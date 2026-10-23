@@ -269,13 +269,13 @@ export class CTcpClientConnection extends CRefItem {
       const curState = this.state;
       if (curState === 0) {
         const edi = getServerBroadcastList(this.server);
-        let ebx = edi.navigate(4);
+        let ebx = edi.moveFirst();
         if (ebx !== 0) {
           do {
             const len = ebx.getPayloadLength();
             const buf = ebx.getPayloadBuffer();
             sendSocketBytes(this.socket, buf, len);
-            ebx = edi.navigate(5);
+            ebx = edi.moveNext();
           } while (ebx !== 0);
         }
 

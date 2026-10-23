@@ -7,7 +7,6 @@
 // <imports>
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
@@ -15,6 +14,7 @@ import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./ap
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
 import { EPISODE_FRAME_SIZE, readEpisodeSection, stackDwordRef, stackFloatRef } from "./episode.js";
+import { EPISODE_FILE_NAMES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { appendErrorLog } from "./textLog.js";
@@ -22,6 +22,58 @@ import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRa
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
+
+// Initial contents of findDetourWaypoint's first 16 frame bytes (4 dwords, all zero).
+const DETOUR_FRAME_INIT = [0, 0, 0, 0];
+// Random name tables of pickUniqueRandomName (image addresses of the names; char* tables at 0x48c590, 0x48c95c,
+// 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
+const NAME_TABLES = {
+    // kind 1: gangsters ("Джон Гамбино", "Боб Джиновечи", ...)
+    gangsters: [
+        4766528, 4766541, 4766555, 4766567, 4766579, 4766593, 4766608, 4766621, 4766635, 4766647, 4766659, 4766673,
+        4766685, 4766700, 4766715, 4766729, 4766742, 4766756, 4766770, 4766782, 4766794, 4766809, 4766820, 4766835,
+        4766847, 4766862, 4766877, 4766891, 4766905, 4766919, 4766933, 4766948, 4766961, 4766976, 4766990, 4767002,
+        4767013, 4767026, 4767038, 4767051, 4767065, 4767077, 4767091, 4767105, 4767116, 4767130, 4767138, 4767151,
+        4767165, 4767180, 4767194, 4767207, 4767221, 4767235, 4767248, 4767261, 4767274, 4767289, 4767303, 4767318,
+        4767332, 4767345, 4767358, 4767373, 4767387, 4767401, 4767413, 4767427, 4767436, 4767451, 4767465, 4767479,
+        4767493, 4767505, 4767517, 4767529, 4767543, 4767555, 4767567, 4767581, 4767595, 4767610, 4767622, 4767637,
+        4767652, 4767667, 4767680, 4767691, 4767705, 4767718, 4767731, 4767745, 4767760, 4767772, 4767781, 4767795,
+        4767808, 4767820, 4767833, 4767848, 4767862, 4767876, 4767887, 4767898, 4767912, 4767926, 4767940, 4767953,
+        4767967, 4767980, 4767993, 4768008, 4768021, 4768031, 4768045, 4768058, 4768071, 4768084, 4768097, 4768111,
+        4768123, 4768136, 4768149, 4768164, 4768178, 4768192, 4768207, 4768220, 4768235, 4768250, 4768264, 4768279,
+        4768293, 4768306, 4768319, 4768334, 4768348, 4768362, 4768377, 4768389, 4768401, 4768413, 4768428, 4768440,
+        4768452, 4768467, 4768481, 4768495, 4768510, 4768522, 4768533, 4768544, 4768555, 4768565, 4768578, 4768591,
+        4768605, 4768617, 4768627, 4768640, 4768654, 4768667, 4768678, 4768692, 4768705, 4768717, 4768731, 4768744,
+        4768759, 4768774, 4768786, 4768799, 4768813, 4768825, 4768840, 4768853, 4768864, 4768879, 4768893, 4768907,
+        4768921, 4768936, 4768951, 4768966, 4768981, 4768994, 4769009, 4769021, 4769036, 4769047, 4769060, 4769073,
+        4769087, 4769101, 4769116, 4769131, 4769144, 4769156
+    ],
+    // kind 2 ("Лавка Джека", "Клуб Драго", ...)
+    kind2: [4770048, 4770060, 4770071, 4770082, 4770095, 4770108, 4770122, 4770131],
+    // kind 3 ("Ваш выбор", "Подкова", ...)
+    kind3: [4770172, 4770182, 4770190, 4770202, 4770215, 4770221, 4770234, 4770246, 4770258, 4770273],
+    // kind 4 ("Две комнаты", "Эксклюзив", ...)
+    kind4: [
+        4770328, 4770340, 4770350, 4770363, 4770376, 4770386, 4770395, 4770406, 4770411, 4770423, 4770433, 4770445,
+        4770469, 4770478, 4770487, 4770498, 4770513, 4770523, 4770539, 4770552, 4770568, 4770583, 4770597, 4770605,
+        4770615, 4770630, 4770640, 4770649
+    ],
+    // kind 5 ("Карусель", "Джеймс Бонд", ...)
+    kind5: [
+        4770776, 4770785, 4770797, 4770804, 4770816, 4770830, 4770840, 4770849, 4770862, 4770875, 4770885, 4770895,
+        4770903, 4770915, 4770922, 4770932
+    ],
+    // kind 6: bosses ("Витто Грандо", "Дон Лучано", ...)
+    bosses: [4769960, 4769973, 4769984, 4769999, 4770014],
+};
+// Jump table of pickUniqueRandomName's switch (code addresses of the case blocks), indexed by name kind - 1 (0..5).
+const NAME_KIND_JUMP_TABLE = [0x43b027, 0x43b064, 0x43b0a1, 0x43b0de, 0x43b117, 0x43b14c];
+// Message position "none".
+const NO_MESSAGE_POS = -1;
+// Initial HQ position of the local player before the scan (0).
+const NO_HQ_POS = 0;
+// categoryFactorTable[0] (float32 100).
+const CATEGORY0_FACTOR = 100;
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -40,13 +92,13 @@ export class CWorld {
     }
 
     // Original: sub_43c2b1 at 0x43c2b1
-    // The second argument is never read. The episode file names are a char* table at 0x48d1f4.
+    // The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
     /** Store episode index and load its episode\epN.epi file */
     loadEpisode(episode: number, unused: number) {
         this.isRandomStart = 0;
         const epIndex = int16(episode);
         this.episodeIndex = epIndex;
-        return this.parseEpisodeFile(ro_u32(0x48d1f4 + epIndex * 4));
+        return this.parseEpisodeFile(EPISODE_FILE_NAMES[epIndex]);
     }
 
     // Original: sub_404b50 at 0x404b50
@@ -324,11 +376,10 @@ export class CWorld {
     /** Searches a detour step around an obstacle from start toward goal; stores waypoint, returns 1 or 0 */
     findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, outWaypoint: Ref, historyOwner: any) {
       const fr = new Uint8Array(0x20);
-      // initialised from read-only data (all zero)
-      wr32(fr, 0, ro_u32(0x4837f8));
-      wr32(fr, 4, ro_u32(0x4837fc));
-      wr32(fr, 8, ro_u32(0x483800));
-      wr32(fr, 0xc, ro_u32(0x483804));
+      wr32(fr, 0, DETOUR_FRAME_INIT[0]);
+      wr32(fr, 4, DETOUR_FRAME_INIT[1]);
+      wr32(fr, 8, DETOUR_FRAME_INIT[2]);
+      wr32(fr, 0xc, DETOUR_FRAME_INIT[3]);
       let radius = 0;
       let i = 0;
       do {
@@ -728,7 +779,7 @@ export class CWorld {
     }
 
     // Original: sub_43b000 at 0x43b000
-    // The names come from char* tables in the original image. The 5th pick is returned untested. Returns the
+    // The names come from NAME_TABLES. The 5th pick is returned untested. Returns the
     // string address (0 for a kind outside 1..6).
     /** Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries) */
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) {
@@ -736,11 +787,10 @@ export class CWorld {
         let tries = 5;
         const kindIdx = int16(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
-            // jump table of 6 entries in the original image
-            switch (ro_u32(0x48d294 + (kindIdx * 4))) {
+            switch (NAME_KIND_JUMP_TABLE[kindIdx]) {
                 case 0x43b027:
                     for (;;) {
-                        name = ro_u32(0x48c590 + Math.imul((rand() % 0xc6) | 0, 4));
+                        name = NAME_TABLES.gangsters[(rand() % 0xc6) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(1).containsNamedObjectOfOwner(name, owner);
@@ -749,7 +799,7 @@ export class CWorld {
                     break;
                 case 0x43b064:
                     for (;;) {
-                        name = ro_u32(0x48c95c + Math.imul((rand() % 8) | 0, 4));
+                        name = NAME_TABLES.kind2[(rand() % 8) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
@@ -758,7 +808,7 @@ export class CWorld {
                     break;
                 case 0x43b0a1:
                     for (;;) {
-                        name = ro_u32(0x48c9f0 + Math.imul((rand() % 0xa) | 0, 4));
+                        name = NAME_TABLES.kind3[(rand() % 0xa) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
@@ -767,7 +817,7 @@ export class CWorld {
                     break;
                 case 0x43b0de:
                     for (;;) {
-                        name = ro_u32(0x48cb68 + Math.imul((rand() % 0x1c) | 0, 4));
+                        name = NAME_TABLES.kind4[(rand() % 0x1c) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
@@ -776,7 +826,7 @@ export class CWorld {
                     break;
                 case 0x43b117:
                     for (;;) {
-                        name = ro_u32(0x48cc84 + Math.imul((rand() % 0x10) | 0, 4));
+                        name = NAME_TABLES.kind5[(rand() % 0x10) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
@@ -785,7 +835,7 @@ export class CWorld {
                     break;
                 case 0x43b14c:
                     for (;;) {
-                        name = ro_u32(0x48c8ec + Math.imul((rand() % 5) | 0, 4));
+                        name = NAME_TABLES.bosses[(rand() % 5) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(2).containsTypeName(name);
@@ -957,7 +1007,7 @@ export class CWorld {
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CAIPlayer) {
         const msgBuffer = new Int8Array(0x100);
-        const msgPos = ro_i32(0x48d2c0);       // read-only, -1
+        const msgPos = NO_MESSAGE_POS;
         this.invokeNotifyCallback(player, 0x1000);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
@@ -977,7 +1027,7 @@ export class CWorld {
     // 0x13/4).
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
     removePlayerAndCheckVictory(player: CAIPlayer) {
-        const msgPos = ro_i32(0x48d2c4);
+        const msgPos = NO_MESSAGE_POS;
         const timeTmp = new CPtr();
         this.unregisterObject(player);
         if (this.isRelayMode === 0) {
@@ -1270,8 +1320,7 @@ export class CWorld {
     showWelcomeMessageAtLocalHq() {
         const msgBuffer = new Int8Array(0x100);
         this.gameRunning = 1;
-        // read-only, 0
-        let hqPos = ro_i32(0x48d2cc);
+        let hqPos = NO_HQ_POS;
         if (this.getLocalPlayer() !== 0) {
             const list = this.getCategoryList(0);
             let object = list.seek(4, 0);
@@ -1369,20 +1418,20 @@ export class CWorld {
                 return cond;
             }
         }
-        const msgParam = ro_i32(0x48d2d4);                  // read-only, 0xffffffff
+        const msgParam = NO_MESSAGE_POS;
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
             // UNVERIFIED: uninitialised in the original. readEpisodeSection leaves it unwritten when the episode file
             // cannot be opened or has no SUCCESSTEXT token (the result is unchecked), and the message then shows stack
             // garbage; zero-filled here.
             const successText = new Uint8Array(0x1000);
-            const fileName = ro_u32(0x48d1f4 + int16(this.episodeIndex) * 4);
+            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
             readEpisodeSection(0x48d2d8, fileName, successText, 0x1000);
             // the extra arguments are the previous call's arguments, still on the stack in the original
             postGameMessage(3, msgParam, successText, 0x48d2d8, fileName, successText, 0x1000);
         } else {
             // UNVERIFIED: uninitialised in the original (see above); zero-filled here.
             const failureText = new Uint8Array(0x1000);
-            const fileName = ro_u32(0x48d1f4 + int16(this.episodeIndex) * 4);
+            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
             readEpisodeSection(0x48d2e4, fileName, failureText, 0x1000);
             postGameMessage(2, msgParam, failureText, 0x48d2e4, fileName, failureText, 0x1000);
         }
@@ -7208,8 +7257,7 @@ export class CWorld {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = int16(i + 1);
         } while (uint16(i) < 5);
-        // 100.0f
-        this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
+        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
@@ -7280,8 +7328,7 @@ export class CWorld {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = int16(i + 1);
         } while (uint16(i) < 5);
-        // 100.0f
-        this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
+        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
@@ -7351,8 +7398,7 @@ export class CWorld {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = int16(i + 1);
         } while (uint16(i) < 5);
-        // 100.0f
-        this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
+        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
@@ -7485,7 +7531,7 @@ export class CWorld {
         const kickMsg = new Int8Array(0x100);
         const leaveMsg = new Int8Array(0x100);
         const player = this.findPlayerById(playerId);
-        const msgParam = ro_i32(0x48d2d0);       // read-only, -1
+        const msgParam = NO_MESSAGE_POS;
         if (player === 0) {
             return player;
         }
@@ -7563,7 +7609,7 @@ export function randomBelow(limit: number) {
 // No direct call site.
 /** Notifies, posts the local defeat message and removes the local player, checking victory. */
 export function eliminateLocalPlayer(world: any) {
-    const noPos = ro_i32(0x48d2bc);       // read-only, 0xffffffff
+    const noPos = NO_MESSAGE_POS;
     const player = world.getLocalPlayer();
     world.invokeNotifyCallback(player, 0x1000);
     const message = G.data_4a0cc0.getString(0x13, 0);

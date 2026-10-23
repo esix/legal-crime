@@ -3,7 +3,6 @@
 // <imports>
 import { DispatchMessageA, MessageBoxA, TranslateMessage } from "../host/user32.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, int16 } from "../runtime/mem.js";
 import { DestroyWindow, GetMessageA } from "../runtime/win32.js";
@@ -345,17 +344,20 @@ export function setGameHudButton(commandCode, buttonIndex, spriteIndex, text, ho
     return; // the original returns no value
 }
 
+// The game-rank window's close box (exclusive bounds; RECT at 0x48e4dc).
+const RANK_CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
+
 // Original: sub_4603a2 at 0x4603a2
-// Only the low 16 bits of x and y are used. If the point lies strictly inside the rectangle
-// (350, 468)-(450, 493) (read-only int32 table at 0x48e4dc), plays sound 0 and returns 1; else returns 0.
+// Only the low 16 bits of x and y are used. If the point lies strictly inside RANK_CLOSE_BOX, plays sound 0 and
+// returns 1; else returns 0.
 /** If the point is inside the game-rank window's close box, plays a click and returns 1. */
 export function handleRankWindowCloseClick(x, y) {
     let coord = y & 0xffff;
-    if (coord <= ro_i32(0x48e4e0)) return 0;
-    if (coord >= ro_i32(0x48e4e8)) return 0;
+    if (coord <= RANK_CLOSE_BOX.top) return 0;
+    if (coord >= RANK_CLOSE_BOX.bottom) return 0;
     coord = x & 0xffff;
-    if (coord <= ro_i32(0x48e4dc)) return 0;
-    if (coord >= ro_i32(0x48e4e4)) return 0;
+    if (coord <= RANK_CLOSE_BOX.left) return 0;
+    if (coord >= RANK_CLOSE_BOX.right) return 0;
     G.data_477994.playSound(0, 0);
     return 1;
 }

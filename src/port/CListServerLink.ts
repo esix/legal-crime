@@ -32,14 +32,14 @@ export class CListServerLink {
     // Original: sub_4611b0 at 0x4611b0
     /** Destructor: deletes every pending packet, then destroys the list. */
     destroyPacketQueue() {
-      let entry = this.pendingPackets.navigate(4);
+      let entry = this.pendingPackets.moveFirst();
       if (entry !== 0) {
         do {
           this.pendingPackets.removeCurrent();
           if (entry !== 0) {
             entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(4);
+          entry = this.pendingPackets.moveFirst();
         } while (entry !== 0);
       }
       this.pendingPackets.destroyList();
@@ -102,7 +102,7 @@ export class CListServerLink {
       const valueRef = localRef(0);
       let result = packet.getMessageType();
       if (result === 0x7e) {
-        let entry = this.pendingPackets.navigate(4);
+        let entry = this.pendingPackets.moveFirst();
         result = entry;
         while (entry !== 0) {
           result = entry.matchesPendingPacketSequence(packet);
@@ -116,7 +116,7 @@ export class CListServerLink {
             }
             return result;
           }
-          entry = this.pendingPackets.navigate(5);
+          entry = this.pendingPackets.moveNext();
           result = entry;
         }
       } else if (result === 0x79) {
@@ -145,14 +145,14 @@ export class CListServerLink {
       let rc = G.data_477994.getListCommunication();
       let entry;
       if (rc === 0) {
-        entry = this.pendingPackets.navigate(4);
+        entry = this.pendingPackets.moveFirst();
         rc = entry;
         while (entry !== 0) {
           this.pendingPackets.removeCurrent();
           if (entry !== 0) {
             entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(4);
+          entry = this.pendingPackets.moveFirst();
           rc = entry;
         }
         return rc;
@@ -170,12 +170,12 @@ export class CListServerLink {
           }
         }
       }
-      entry = this.pendingPackets.navigate(4);
+      entry = this.pendingPackets.moveFirst();
       while (entry !== 0) {
         entry.resendPendingPacketIfDue();
-        entry = this.pendingPackets.navigate(5);
+        entry = this.pendingPackets.moveNext();
       }
-      entry = this.pendingPackets.navigate(4);
+      entry = this.pendingPackets.moveFirst();
       rc = entry;
       if (entry === 0) {
         return rc;
@@ -187,18 +187,18 @@ export class CListServerLink {
           if (entry !== 0) {
             entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(4);
+          entry = this.pendingPackets.moveFirst();
           rc = entry;
           while (entry !== 0) {
             this.pendingPackets.removeCurrent();
             if (entry !== 0) {
               entry.destroy(1);
             }
-            entry = this.pendingPackets.navigate(4);
+            entry = this.pendingPackets.moveFirst();
             rc = entry;
           }
         } else {
-          entry = this.pendingPackets.navigate(5);
+          entry = this.pendingPackets.moveNext();
           rc = entry;
         }
 

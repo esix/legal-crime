@@ -6,7 +6,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -15,6 +14,13 @@ import { copyLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
+
+// char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
+// tip table (one row per file). Table at 0x48dcf4.
+const EPISODE_FILE_NAME_PTRS = [
+  0x48db84, 0x48db94, 0x48dba4, 0x48dbb4, 0x48dbc4, 0x48dbd4, 0x48dbe4, 0x48dbf4, 0x48dc04, 0x48dc14, 0x48dc25,
+  0x48dc36, 0x48dc47, 0x48dc58, 0x48dc69, 0x48dc7a, 0x48dc8b, 0x48dc9c, 0x48dcad, 0x48dcbe, 0x48dccf,
+];
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
@@ -60,7 +66,7 @@ export class CInfoWindow {
         const sectionBuf = new Int8Array(0x1000);
         let rowOff = 0;                                   // row byte offset
         let rowBase = 0;                                      // row byte offset r*0x48
-        let keyPtr = 0x48dcf4;                             // key char* table, read-only
+        let fileIdx = 0;                                      // index into EPISODE_FILE_NAME_PTRS
         do {
           let pos = 0;
           do {
@@ -70,7 +76,7 @@ export class CInfoWindow {
             pos = (pos + 4) | 0;
           } while (ult(pos, 0x48));
           sectionBuf[0] = 0;
-          readEpisodeSection(0x48dd4e, ro_u32(keyPtr), sectionBuf, 0x1000);
+          readEpisodeSection(0x48dd4e, EPISODE_FILE_NAME_PTRS[fileIdx], sectionBuf, 0x1000);
           pos = 0;
           let cellOff = rowOff;
           const rowEnd = rowOff + 0x48;
@@ -94,8 +100,8 @@ export class CInfoWindow {
           } while (ult(pos, 0x48));
           rowOff = rowOff + 0x48;
           rowBase = rowBase + 0x48;
-          keyPtr = keyPtr + 4;
-        } while (ult(keyPtr, 0x48dd48));
+          fileIdx = fileIdx + 1;
+        } while (fileIdx < EPISODE_FILE_NAME_PTRS.length);
         G.data_48dd4c = 1;
       }
       return this;

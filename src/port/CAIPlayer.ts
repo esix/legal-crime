@@ -4,16 +4,27 @@
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
 import { highInt16, int16, localRef, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
+import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.js";
 import { getBaseTimeInterval } from "./gameTime.js";
 import { aiRand } from "./random.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
+
+// A unit closer than this to the HQ triggers the response (float32).
+const HQ_ALERT_DISTANCE = 10;
+// Initial "nearest so far" distance of openBusinessNearHq (float32).
+const FAR_DISTANCE = 10000000;
+// Intruder search radius around the HQ (float32).
+const INTRUDER_DISTANCE = 30;
+// aiParams[3] is a percentage (float32 100).
+const PERCENT = 100;
+// Army strength value per unit type 0..12 (int16 table at 0x491188).
+const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
@@ -184,7 +195,7 @@ export class CAIPlayer extends CPlayer {
       const distOut = localRef(0);
       const distPtr = hq.getDistanceTo(distOut, unit);
       const st0 = fromDouble(distPtr.get());
-      const sw = fcomSW(st0, fromDouble(ro_f32(0x491180)));
+      const sw = fcomSW(st0, fromDouble(HQ_ALERT_DISTANCE));
       if ((sw & 0x400) === 0) {                 // PF = C2, unordered → create
         if ((sw & 0x100) !== 0) {               // CF = C0: value < 10.0
           // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
@@ -279,10 +290,10 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461d40 at 0x461d40
-    // Scans the 0xa1-entry, 0x30-stride business table at 0x48ef3c and returns the index of the most expensive
-    // entry (+0x0 price) that matches the building (+0x20 district == 3 or == the building's district class; +0x8
-    // equal to the building's current entry +0x8), this AI's businessPreference (+0xc), passes canOpenBusiness and
-    // is affordable (cash + 100000 > price, unsigned); else 0.
+    // Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
+    // building (districtClass == 3 or == the building's district class; tier equal to the building's current
+    // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
+    // (cash + 100000 > price, unsigned); else 0.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
     chooseBusinessType(building: any) {
       const curType = building.getBusinessType();
@@ -290,23 +301,23 @@ export class CAIPlayer extends CPlayer {
       let bestType = 0;
       let bizType = 0;
       do {
-        const entryOff = int16(bizType) * 0x30;
-        const districtPtr = entryOff + 0x48ef5c;
+        const bizEntry = BUSINESS_TYPES[int16(bizType)];
+        const districtClass = bizEntry.districtClass;
         let match = true;
-        if (ro_i32(districtPtr) !== 3) {
-          if (building.getDistrictClass() !== ro_i32(districtPtr)) {
+        if (districtClass !== 3) {
+          if (building.getDistrictClass() !== districtClass) {
             match = false;
           }
         }
         if (match) {
-          if (ro_i32(0x48ef44 + entryOff) === ro_i32(0x48ef44 + Math.imul(curType, 0x30)) &&
-              ro_i32(0x48ef48 + entryOff) === this.businessPreference &&
+          if (bizEntry.tier === BUSINESS_TYPES[curType].tier &&
+              bizEntry.illegalKind === this.businessPreference &&
               this.canOpenBusiness(int16(bizType)) !== 0) {
             const budget = (this.getCash() + 0x186a0) | 0;
-            const cost = ro_i32(0x48ef3c + entryOff);
+            const cost = bizEntry.price;
             if (ugt(budget, cost) && ugt(cost, bestCost)) {
               bestType = int16(bizType);
-              bestCost = ro_i32(0x48ef3c + entryOff);
+              bestCost = bizEntry.price;
             }
           }
         }
@@ -322,7 +333,7 @@ export class CAIPlayer extends CPlayer {
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq() {
       let bestBuilding = 0;
-      let bestDist = toFloat32(fromDouble(ro_f32(0x491184)));
+      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let bestType = 0;
       const hq = this.findHeadquarters();
       if (hq === 0) {
@@ -396,7 +407,7 @@ export class CAIPlayer extends CPlayer {
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() === player) {
           const unitType = unit.getUnitType();
-          strength = (strength + ro_i16(0x491188 + 2 * unitType)) | 0;
+          strength = (strength + UNIT_STRENGTH[unitType]) | 0;
           const salary = unit.getSalary();
           salaryTotalOut.set((salaryTotalOut.get() + salary) | 0);
           if (unit.getUnitType() === 0) {
@@ -425,7 +436,7 @@ export class CAIPlayer extends CPlayer {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
           const distPtr = hq.getDistanceTo(distOut, unit);
           const st0 = fromDouble(distPtr.get());
-          const sw = fcomSW(st0, fromDouble(ro_f32(0x4911a4)));
+          const sw = fcomSW(st0, fromDouble(INTRUDER_DISTANCE));
           // C0 set (less than) and C2 clear (ordered)
           if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
             intruder = unit;
@@ -486,17 +497,16 @@ export class CAIPlayer extends CPlayer {
           if ((minCash | 0) < (esi | 0) || ((esi | 0) > -60000 && this.intruderTarget !== 0)) {
             this.wantsRecruitBest = 1;
             res = this.chooseRecruitType();
-            // unit cost, unit table stride 0x34
-            esi = (esi - ro_i32(0x490ef0 + Math.imul(res, 0x34))) | 0;
+            esi = (esi - UNIT_TYPES[res].cost) | 0;
           }
         }
       }
       if (int16(thugCount.get()) < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
-        esi = (esi - ro_i32(0x490ef0)) | 0;
+        esi = (esi - UNIT_TYPES[0].cost) | 0;
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (esi | 0)) {
-        const st1 = div(fromInt32(this.aiParams[3]), fromDouble(ro_f32(0x4911a8)));
+        const st1 = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
         const st0p = mul(st1, fromInt32(this.grossIncome));
         // salaryTotal vs product
         const sw = fcomSW(fromInt32(salaryTotal.get() | 0), st0p);
@@ -506,7 +516,7 @@ export class CAIPlayer extends CPlayer {
         if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
           this.wantsRecruitBest = 1;
           res = this.chooseRecruitType();
-          esi = (esi - ro_i32(0x490ef0 + Math.imul(res, 0x34))) | 0;
+          esi = (esi - UNIT_TYPES[res].cost) | 0;
         }
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
@@ -516,7 +526,7 @@ export class CAIPlayer extends CPlayer {
           if (res > (salaryTotal.get() | 0)) {
             this.wantsRecruitBest = 1;
             res = this.chooseRecruitType();
-            esi = (esi - ro_i32(0x490ef0 + Math.imul(res, 0x34))) | 0;
+            esi = (esi - UNIT_TYPES[res].cost) | 0;
           }
         }
       }

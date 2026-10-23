@@ -2,13 +2,14 @@
 // Cursor ops and insert modes are dispatched through tables in the read-only image (0x478f30, 0x478f5c).
 // Original: size 0x10, no vtable.
 // <imports>
-import { callAddr } from "../runtime/fnreg.js";
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, ule } from "../runtime/mem.js";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
+
+// Jump table of insert's switch (code addresses of the case blocks), indexed by mode - 4 (0..4).
+const INSERT_JUMP_TABLE = [0x41f446, 0x41f49b, 0x41f4f9, 0x41f55b, 0x41f46f];
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
 export class CList {
@@ -115,11 +116,18 @@ export class CList {
     }
 
     // Original: sub_41f3c2 at 0x41f3c2
-    // Only the low 16 bits of op are used. No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
-    /** Dispatches a cursor op (3 current, 4 first, 5 next, 6 prev, 8 last) via table 0x478f30. */
+    // Only the low 16 bits of op are used. Callers pass 3..8; the original has no handler for 7 (or anything else)
+    // and would call a null pointer.
+    /** Cursor op: 3 current item, 4 first, 5 next, 6 previous, 8 last. */
     navigate(op: number) {
-        const opIdx = op & 0xffff;
-        return callAddr(ro_u32(0x478f30 + opIdx * 4), this);
+        switch (op & 0xffff) {
+            case 3: return this.getCurrentItem();
+            case 4: return this.moveFirst();
+            case 5: return this.moveNext();
+            case 6: return this.movePrev();
+            case 8: return this.moveLast();
+            default: throw new Error('CList.navigate: no handler for op ' + op);
+        }
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
@@ -142,8 +150,7 @@ export class CList {
         }
         cur = (mode & 0xffff) - 4;
         if (ule(cur, 4)) {
-            // jump table read from the image
-            switch (ro_u32(0x478f5c + cur * 4)) {
+            switch (INSERT_JUMP_TABLE[cur]) {
                 case 0x41f446: {            // mode 4: push front
                     this.cursor = node;
                     node.setNext(this.head);
@@ -320,7 +327,7 @@ export class CList {
     // Original: sub_45f8b8 at 0x45f8b8
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
     deleteAllItems() {
-        let res = this.navigate(4);
+        let res = this.moveFirst();
         let first = res;
         if (first !== 0) {
             do {
@@ -328,7 +335,7 @@ export class CList {
                 if (first !== 0) {
                     first.destroy(1);
                 }
-                res = this.navigate(4);
+                res = this.moveFirst();
                 first = res;
             } while (first !== 0);
         }

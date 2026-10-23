@@ -277,7 +277,7 @@ export class CPacketAck extends CPacket {
         value = slotList.getCount();
         wr16(this.payload, (offset << 16) >> 16, value & 0xffff);
         offset = (offset + 2) & 0xffff;
-        value = slotList.navigate(4);
+        value = slotList.moveFirst();
         let slot: any = value;
         while (slot !== 0) {
             value = slot.getPlayerId();
@@ -291,7 +291,7 @@ export class CPacketAck extends CPacket {
             // little-endian.
             memmove(this.payload.subarray((offset << 16) >> 16), value, 0x10);
             offset = (offset + 0x10) & 0xffff;
-            value = slotList.navigate(5);
+            value = slotList.moveNext();
             slot = value;
         }
 
@@ -474,12 +474,12 @@ export class CPacketAck extends CPacket {
     applyPlayerTable(comm: any, ownPlayerId: any) {
       let retVal = comm.getSlotList();
       const slotList = retVal;
-      retVal = slotList.navigate(4);
+      retVal = slotList.moveFirst();
       let slotItem = retVal;
       // first pass: unmark every slot
       while (slotItem !== 0) {
         slotItem.setListed(0);
-        retVal = slotList.navigate(5);
+        retVal = slotList.moveNext();
         slotItem = retVal;
       }
       retVal = strlen(this.payload.subarray(1));
@@ -524,7 +524,7 @@ export class CPacketAck extends CPacket {
         }
       }
       // second pass: delete the slots that stayed unmarked
-      retVal = slotList.navigate(4);
+      retVal = slotList.moveFirst();
       slotItem = retVal;
       if (slotItem !== 0) {
         do {
@@ -534,9 +534,9 @@ export class CPacketAck extends CPacket {
             if (slotItem !== 0) {
               retVal = slotItem.destroy(1);
             }
-            retVal = slotList.navigate(4);
+            retVal = slotList.moveFirst();
           }
-          retVal = slotList.navigate(5);
+          retVal = slotList.moveNext();
           slotItem = retVal;
         } while (slotItem !== 0);
       }

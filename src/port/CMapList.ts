@@ -32,14 +32,14 @@ export class CMapList {
     // Original: sub_448350 at 0x448350
     /** Removes and deletes every map item, then resets the list. */
     clearMaps() {
-      let mapItem = this.maps.navigate(4);
+      let mapItem = this.maps.moveFirst();
       if (mapItem !== 0) {
         do {
           this.maps.removeCurrent();
           if (mapItem !== 0) {
             mapItem.destroy(1);
           }
-          mapItem = this.maps.navigate(4);
+          mapItem = this.maps.moveFirst();
         } while (mapItem !== 0);
       }
       return this.maps.destroyList();
@@ -53,9 +53,9 @@ export class CMapList {
       }
       let mapItem;
       if (fromFirst !== 0) {
-        mapItem = this.maps.navigate(4);
+        mapItem = this.maps.moveFirst();
       } else {
-        mapItem = this.maps.navigate(5);
+        mapItem = this.maps.moveNext();
       }
       return mapItem;
     }
@@ -125,7 +125,7 @@ export class CMapList {
             if (!(int16(this.maps.getCount()) >= 1)) {
               return 0;
             }
-            eax = this.maps.navigate(4);
+            eax = this.maps.moveFirst();
             eax.setSelected(1);
             return 1;
           case 0x4484ed:
@@ -145,7 +145,7 @@ export class CMapList {
           case 0x44850b:
             nameLen = 0;
             atFirst = 1;
-            eax = this.maps.navigate(4);
+            eax = this.maps.moveFirst();
             cursorItem = eax;
             if (eax !== 0) {
               state = 0x448588; continue;
@@ -190,7 +190,7 @@ export class CMapList {
           }
           case 0x4485da:
             atFirst = 0;
-            eax = this.maps.navigate(5);
+            eax = this.maps.moveNext();
             cursorItem = eax;
             if (eax === 0) {
               state = 0x448527; continue;

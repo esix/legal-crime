@@ -26,8 +26,9 @@
 import { playGameSound, postGameMessage } from '../port/app.js';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.js';
+import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.js';
 import { G } from '../runtime/globals.js';
-import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
+import { ro_cstr } from '../runtime/image.js';
 import { int16, pack16 } from '../runtime/mem.js';
 // </imports>
 
@@ -67,20 +68,24 @@ function isInt(v) { return typeof v === 'number' && Number.isInteger(v); }
 // Unit types
 // ---------------------------------------------------------------------------------------------------------------
 
-// Unit stats rows: 0x34-byte table, salary at 0x484050 + type*0x34, HP at 0x48403e + type*0x34. Rows exist for
-// unit types 0..12 (row 13 is not a unit).
+// Unit stats: UNIT_TYPES (gameData.js) has rows for unit types 0..12.
 const UNIT_TYPE_MAX = 12;
-// Recruit cost: dword 0x480e38 + type*0x34 (read by the recruit command, sub_427505).
-const unitCost = (t) => ro_i32(0x480e38 + t * 0x34);
+// Recruit cost (read by the recruit command, sub_427505).
+const unitCost = (t) => UNIT_TYPES[t].cost;
 
-// Type -> display name: the unit info panel (CGameScreen) switches on the unit type through jump table 0x476dc4
+// Type -> display name: the unit info panel (CGameScreen) switches on the unit type through the jump table below
 // (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5 at this index for each case target:
 const NAME_CASE_TO_INDEX = {
     0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
     0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
 };
+// The info panel's jump table (at 0x476dc4), indexed by unit type 0..12.
+const UNIT_NAME_JUMP_TABLE = [
+    0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d, 0x40b24d, 0x40b2ad, 0x40b26d,
+    0x40b28d,
+];
 function unitTypeName(t) {
-    const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);
+    const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
     const idx = NAME_CASE_TO_INDEX[target];
     return ro_cstr(G.data_4a0cc0.getString(5, idx));             // string VA in the current language column
 }
@@ -94,7 +99,7 @@ function parseType(type) {
     return isInt(type) && type >= 0 && type <= UNIT_TYPE_MAX ? type : -1;
 }
 
-// Recruit voice (local player only), as in sub_427505: jump table 0x4837c0 for type <= 9, else 0x42767d.
+// Recruit voice (local player only), as in sub_427505: RECRUIT_VOICE_JUMP_TABLE for type <= 9, else 0x42767d.
 const RECRUIT_SOUND = {
     0x42767d: 0xc1, 0x4277c9: 0x38, 0x4277da: 0x7c, 0x4277eb: 0x91, 0x4277ff: 0x70, 0x427810: 0x9d, 0x427824: 0xb5,
     0x427838: 0x5c,
@@ -122,7 +127,7 @@ function troopTypes() {
     if (!G.data_4a0cc0) return err('the string table is not loaded yet');
     const rows = [];
     for (let t = 0; t <= UNIT_TYPE_MAX; t++) {
-        rows.push({ type: t, name: unitTypeName(t), cost: unitCost(t), hp: ro_i32(0x48403e + t * 0x34) & 0xffff });
+        rows.push({ type: t, name: unitTypeName(t), cost: unitCost(t), hp: UNIT_TYPES[t].maxHitPoints });
     }
     console.table(rows);
     log('recruitable at the HQ: 0,1,2,3,4,8,9,5,11 (sub_4323f0 table 0x48881c); 7 = courier; 6/10 have no name in the game');
@@ -167,11 +172,14 @@ function addTroop(type, count = 1) {
         world.registerObject(unit);                             // insert into the world
     }
     // recruit voice for the local player (played once per call here).
-    const target = t > 9 ? 0x42767d : ro_u32(0x4837c0 + 4 * t);
+    const target = t > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[t];
     playGameSound(RECRUIT_SOUND[target], 0);
     log('added ' + count + ' x ' + unitTypeName(t) + ' (type ' + t + ') next to the ' + anchor.what);
     return true;
 }
+
+// Message position "none" of the episode result message.
+const NO_MESSAGE_POS = -1;
 
 // Win: destroy every rival's HQ through the game's own damage path, which eliminates the owner; the last
 // elimination makes the game post its own victory message.
@@ -202,9 +210,9 @@ function win() {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check (sub_43c1b2).
         const buf = new Uint8Array(0x1000);                                  // char[0x1000]
-        const fileName = ro_u32(0x48d1f4 + int16(world.field_0x50a) * 4);
+        const fileName = EPISODE_FILE_NAMES[int16(world.field_0x50a)];
         readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
-        postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);
+        postGameMessage(3, NO_MESSAGE_POS, buf, 0x48d2d8, fileName, buf, 0x1000);
         world.field_0x16e = 0;
         world.field_0x17a = 0;
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');
@@ -363,19 +371,17 @@ function goals() {
 //   +0xb8[i] float  favour points: the action cost is subtracted after the minimum-level check.
 //                   The HUD shows floor(points) with "<Faction> own %1.0f points worth of favour".
 // Income is split by the slider weights +0x90[i] (%) in the player's income method: +0xa4[i] += share and
-// +0xb8[i] += share / int32[0x488254+4i] (= 5000 $ per point). The game applies NO cap to either value.
+// +0xb8[i] += share / FAVOUR_POINT_PRICE[i] (= 5000 $ per point). The game applies NO cap to either value.
 const FACTIONS = [
     { cat: 1, keys: ['army'], many: 0x41, one: 0x42 },
     { cat: 2, keys: ['fbi'], many: 0x44, one: 0x45 },
     { cat: 3, keys: ['politician', 'mayor', 'politics', 'cityhall'], many: 0x47, one: 0x48 },
     { cat: 4, keys: ['police', 'cops'], many: 0x4a, one: 0x4b },
 ];
-const FAVOUR_ROWS = 0x36;   // rows 0..0x35 of 0x488268 hold categories 1..4
 function favourRows(cat) {
     const out = [];
-    for (let r = 0; r < FAVOUR_ROWS; r++) {
-        const a = 0x488268 + r * 0xc;
-        if ((ro_i32(a) << 16 >> 16) === cat) out.push({ minLevel: ro_i32(a + 4), points: ro_f32(a + 8) });
+    for (const row of FAVOUR_ACTIONS) {                                 // rows 0..0x35 hold categories 1..4
+        if (row.category === cat) out.push({ minLevel: row.minTotal, points: row.points });
     }
     return out;
 }
@@ -406,7 +412,7 @@ function influence() {
 }
 
 // Adds `amount` favour points to a faction exactly as if that much had been bribed through the income split:
-// points += amount (float store) and level += amount * int32[0x488254+4*cat] (int32 store).
+// points += amount (float store) and level += amount * FAVOUR_POINT_PRICE[cat] (int32 store).
 // Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
 // minimum-level check, decay is x0.75).
 function addInfluence(faction, amount) {
@@ -415,7 +421,7 @@ function addInfluence(faction, amount) {
     if (typeof amount !== 'number' || !Number.isFinite(amount)) return err('addInfluence: amount (favour points) must be a number');
     const g = game(); if (!g) return false;
     const p = g.local;
-    const perPoint = ro_i32(0x488254 + 4 * fac.cat);                    // 5000 $ per point for categories 1..4
+    const perPoint = FAVOUR_POINT_PRICE[fac.cat];                    // 5000 $ per point for categories 1..4
     const level = Math.max(0, Math.min(0x7fffffff, Math.trunc(p.field_0xa4[fac.cat] + amount * perPoint)));
     const points = Math.max(0, p.field_0xb8[fac.cat] + amount);
     p.field_0xa4[fac.cat] = level | 0;
@@ -425,7 +431,7 @@ function addInfluence(faction, amount) {
 }
 
 // The game has no maximum, so "max" = everything the game ever checks is satisfied: level >= the highest minimum of
-// that faction's actions in 0x488268 (police: also >= 19 500 000, the last breakpoint of the 0x48817c curve), and
+// that faction's actions in FAVOUR_ACTIONS (police: also >= 19 500 000, the last breakpoint of POLICE_RELIEF_CURVE), and
 // points >= the sum of all its action costs (every favour affordable once). Values already higher are kept.
 function maxInfluence() {
     const g = game(); if (!g) return false;
@@ -433,7 +439,7 @@ function maxInfluence() {
     for (const fac of FACTIONS) {
         const rows = favourRows(fac.cat);
         let level = Math.max(...rows.map((r) => r.minLevel));
-        if (fac.cat === 4) level = Math.max(level, ro_i32(0x48817c + 8 * 3));   // 19 500 000
+        if (fac.cat === 4) level = Math.max(level, POLICE_RELIEF_CURVE[3].key);   // 19 500 000
         const points = rows.reduce((s, r) => s + r.points, 0);
         if (p.field_0xa4[fac.cat] < level) p.field_0xa4[fac.cat] = level | 0;
         if (p.field_0xb8[fac.cat] < points) p.field_0xb8[fac.cat] = Math.fround(points);

@@ -1,19 +1,27 @@
 // Creates control and command objects from their type id (used when reading saved or network streams).
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { ugt } from "../runtime/mem.js";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBuyBusinessCommand, CDemoTimeoutCommand, CExtortCommand, CGiveMoneyCommand, CJoinConfirmedControl, CJoinRequestControl, CMapBlockChunkControl, CMapSetupControl, CMapStartPointChunkControl, CNoOpControl, CObjectActionCommand, CPatrolCommand, CPoliceRaidCommand, CRecruitCommand, CRepairCommand, CSetAllianceCommand, CStartGameControl, CStealCommand, CTurnAckControl, CTurnBeginControl, CUnitOrderCommand, CUpgradeBusinessCommand, CVoiceMessageCommand } from "./classes.ts";
 import { crtAssert } from "./crt.js";
 // </imports>
 
+// Jump table of createObjectByTypeId's switch (code addresses of the case blocks), indexed by type id - 1 (0..49).
+const TYPE_ID_JUMP_TABLE = [
+    0x42fe3f, 0x42fe62, 0x42fe82, 0x42fea2, 0x42fec2, 0x42fee2, 0x42ff02, 0x4301bc, 0x4301bc, 0x4301bc,
+    0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x42ff22, 0x42ff42,
+    0x42ff62, 0x42ff82, 0x42ffa2, 0x42ffc2, 0x4301bc, 0x42ffe2, 0x430002, 0x4301bc, 0x4301bc, 0x430022,
+    0x430042, 0x430065, 0x430088, 0x4300a8, 0x4301bc, 0x4300c8, 0x4300e8, 0x430108, 0x430128, 0x430148,
+    0x430165, 0x430182, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x4301bc, 0x43019f,
+];
+
 // Original: sub_42fe20 at 0x42fe20
 // Only the low byte of typeId is used. The switch dispatches on the targets of the original's 50-entry jump
-// table (index id-1), read from the exe image. Unknown ids hit assert("0", "World\\OBJCREAT.CPP", 0x103).
+// table (TYPE_ID_JUMP_TABLE, index id-1). Unknown ids hit assert("0", "World\\OBJCREAT.CPP", 0x103).
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
 export function createObjectByTypeId(typeId) {
     let obj = 0;
     const caseIndex = (typeId & 0xff) - 1;
-    const target = ugt(caseIndex, 0x31) ? 0x4301bc : ro_u32(0x485890 + (caseIndex * 4));
+    const target = ugt(caseIndex, 0x31) ? 0x4301bc : TYPE_ID_JUMP_TABLE[caseIndex];
     let p;
     switch (target) {
         case 0x42fe3f:                                   // id 1

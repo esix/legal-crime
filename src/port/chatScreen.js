@@ -2,7 +2,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
@@ -13,6 +12,12 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, co
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// Screen rectangles { x, y, x2, y2 } (16-byte rows at 0x48e3a8).
+const BUTTON = { x: 301, y: 523, x2: 501, y2: 565 };        // the button (hover / press image)
+const CHAT_TEXT = { x: 38, y: 90, x2: 414, y2: 442 };       // chat lines
+const PLAYER_LIST = { x: 454, y: 90, x2: 745, y2: 442 };    // player names and info
+const TEXT_BOX = { x: 145, y: 473, x2: 770, y2: 498 };      // text input box
 
 // Original: sub_45dd50 at 0x45dd50
 // `address` is a SOCKADDR_IN or 0. Returns chat.
@@ -42,11 +47,10 @@ export function initChatDisplay(chat, address) {
   slider.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
   slider.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
   slider.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
-  // Text box rectangle (left, top, right, bottom) at 0x48e3e8: 0x91, 0x1d9, 0x302, 0x1f2.
-  const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;
-  const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;
+  const h = (TEXT_BOX.y2 - TEXT_BOX.y) | 0;
+  const w = (TEXT_BOX.x2 - TEXT_BOX.x) | 0;
   const textBox = chat.field_0xb0;
-  textBox.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
+  textBox.initLayout(0x4f, TEXT_BOX.x, TEXT_BOX.y, w, 2, h);
   textBox.setScrollWhenFull(0);
   textBox.setText(0x48e408);                       // empty string
   textBox.setFocused(1);
@@ -241,16 +245,15 @@ export function drawChatScreen(chatScreen) {
     rect.top = 0;
     rect.right = 0xc8;
     rect.bottom = 0x2a;
-    const idx = result.field_0xc << 4;
-    // 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT; button positions are a read-only table, stride 16
-    backBuffer.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx));
+    // hovered button (field_0xc is 0 here, so the original's field_0xc * 16 table offset is always row 0)
+    backBuffer.drawSurface(chatScreen.field_0x4, rect, BUTTON.x, BUTTON.y);
   }
   chatScreen.field_0xb0.draw();
   chatScreen.field_0x10.draw();
   const lineList = chatScreen.field_0x108;
   const totalLines = sumChatLineCounts(lineList, 0);
   row = 0;
-  y = ro_i32(0x48e3bc);
+  y = CHAT_TEXT.y;
   let line;
   let entry;
   if ((totalLines | 0) > 0x17) {
@@ -260,8 +263,8 @@ export function drawChatScreen(chatScreen) {
     if ((result | 0) > row) {
       do {
         entry = line.getLineText(row);
-        const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-        drawShadowedTextAligned(backBuffer, entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
+        const textX = (CHAT_TEXT.x + 0x14) | 0;
+        drawShadowedTextAligned(backBuffer, entry, textX, y, (CHAT_TEXT.x2 - textX) | 0, 1, 0);
         row = (row + 1) | 0;
         y = (y + 0xf) | 0;
         result = line.getLineCount();
@@ -278,10 +281,10 @@ export function drawChatScreen(chatScreen) {
       do {
         entry = line.getLineText(wrapIdx);
         if (wrapIdx !== 0) {
-          const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-          drawShadowedTextAligned(backBuffer, entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
+          const textX = (CHAT_TEXT.x + 0x14) | 0;
+          drawShadowedTextAligned(backBuffer, entry, textX, y, (CHAT_TEXT.x2 - textX) | 0, 1, 0);
         } else {
-          drawShadowedTextAligned(backBuffer, entry, ro_i32(0x48e3b8), y, (ro_i32(0x48e3c0) - ro_i32(0x48e3b8)) | 0, 1, 0);
+          drawShadowedTextAligned(backBuffer, entry, CHAT_TEXT.x, y, (CHAT_TEXT.x2 - CHAT_TEXT.x) | 0, 1, 0);
         }
         row = (row + 1) | 0;
         wrapIdx = (wrapIdx + 1) | 0;
@@ -304,20 +307,20 @@ export function drawChatScreen(chatScreen) {
       if ((result | 0) <= row) break;
     } while (entry !== 0);
   }
-  y = ro_i32(0x48e3cc);
-  if (entry !== 0 && ((ro_i32(0x48e3d4) + -0xe) | 0) > ro_i32(0x48e3cc)) {
+  y = PLAYER_LIST.y;
+  if (entry !== 0 && ((PLAYER_LIST.y2 + -0xe) | 0) > PLAYER_LIST.y) {
     const players = chatScreen.field_0x128;
     for (;;) {
-      const nameWidth = (ro_i32(0x48e3d0) - ((ro_i32(0x48e3c8) + 0x69) | 0)) | 0;
+      const nameWidth = (PLAYER_LIST.x2 - ((PLAYER_LIST.x + 0x69) | 0)) | 0;
       const s_1 = entry.getName();
-      drawShadowedTextAligned(backBuffer, s_1, ro_i32(0x48e3c8), y, nameWidth, 3, 0);
-      const infoX = (ro_i32(0x48e3d0) + -0x64) | 0;
+      drawShadowedTextAligned(backBuffer, s_1, PLAYER_LIST.x, y, nameWidth, 3, 0);
+      const infoX = (PLAYER_LIST.x2 + -0x64) | 0;
       const s_2 = entry.getInfoText();
       drawShadowedTextAligned(backBuffer, s_2, infoX, y, 0x64, 3, 0);
       y = (y + 0xf) | 0;
       entry = iteratePlayerList(players, 0);
       if (entry === 0) break;
-      if (!(((ro_i32(0x48e3d4) + -0xe) | 0) > y)) break;
+      if (!(((PLAYER_LIST.y2 + -0xe) | 0) > y)) break;
     }
   }
   return 0;
@@ -347,9 +350,9 @@ export function handleChatMouseDown(chatScreen, x, y) {
   if (hit !== 0) {
     return 0;
   }
-  // button rectangle at 0x48e3a8 (signed compares)
-  if (mx < ro_i32(0x48e3a8) || mx > ro_i32(0x48e3b0)
-      || my < ro_i32(0x48e3ac) || my > ro_i32(0x48e3b4)) {
+  // button rectangle (signed compares)
+  if (mx < BUTTON.x || mx > BUTTON.x2
+      || my < BUTTON.y || my > BUTTON.y2) {
     return 0;
   }
   G.data_477994.playSound(0, 0);
@@ -358,7 +361,7 @@ export function handleChatMouseDown(chatScreen, x, y) {
   rect.top = 0x2a;
   rect.right = 0xc8;
   rect.bottom = 0x54;
-  primary.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8), ro_i32(0x48e3ac));
+  primary.drawSurface(chatScreen.field_0x4, rect, BUTTON.x, BUTTON.y);
   Sleep(0xfa);
   return 1;
 }
@@ -370,13 +373,13 @@ export function handleChatMouseUp(chatScreen, x, y) {
 }
 
 // Original: sub_45e894 at 0x45e894
-// field_0xc = 0 inside the button rectangle at 0x48e3a8, else -1 (sound 9 on entering).
+// field_0xc = 0 inside the button rectangle, else -1 (sound 9 on entering).
 /** Updates the chat button hover state (with sound) and forwards the move to the scroll bar. */
 export function handleChatMouseMove(chatScreen, x, y) {
   const mx = x & 0xffff;
   let hover = -1;
-  if (mx >= ro_i32(0x48e3a8) && mx <= ro_i32(0x48e3b0)
-      && (y & 0xffff) >= ro_i32(0x48e3ac) && (y & 0xffff) <= ro_i32(0x48e3b4)) {
+  if (mx >= BUTTON.x && mx <= BUTTON.x2
+      && (y & 0xffff) >= BUTTON.y && (y & 0xffff) <= BUTTON.y2) {
     hover = 0;
   }
   if (hover !== -1) {

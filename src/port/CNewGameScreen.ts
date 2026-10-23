@@ -5,7 +5,6 @@
 import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -15,6 +14,48 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// VA of the config file name string "Capone.config".
+const CONFIG_FILE_PATH = 0x47799c;
+
+// The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
+// source rectangles in the buttons picture: hoverSrc / pressedSrc (table at 0x480cec, 2 RECTs per button).
+const NG_BUTTONS = [
+    {
+        left: 35, top: 535, right: 235, bottom: 577,
+        hoverSrc: { left: 0, top: 0, right: 200, bottom: 42 },
+        pressedSrc: { left: 0, top: 42, right: 200, bottom: 84 },
+    },
+    {
+        left: 301, top: 535, right: 501, bottom: 577,
+        hoverSrc: { left: 0, top: 84, right: 200, bottom: 126 },
+        pressedSrc: { left: 0, top: 126, right: 200, bottom: 168 },
+    },
+    {
+        left: 569, top: 535, right: 769, bottom: 577,
+        hoverSrc: { left: 0, top: 168, right: 200, bottom: 210 },
+        pressedSrc: { left: 0, top: 210, right: 200, bottom: 252 },
+    },
+];
+
+// Source rectangles of buttons 0 and 1 drawn while the button is usable and not hovered (RECT[2] at 0x480d4c).
+const NG_BUTTON_ENABLED_SRC = [
+    { left: 0, top: 252, right: 200, bottom: 294 },
+    { left: 0, top: 294, right: 200, bottom: 336 },
+];
+
+// Other new-game screen rectangles (same table, inclusive hit-test bounds).
+const NG_LAYOUT = {
+    nameColumn: { left: 74, top: 115, right: 298, bottom: 143 },     // player names; pings at right + 3
+    mapList: { left: 409, top: 341, right: 749, bottom: 461 },       // 15-pixel rows
+    maxPlayersBar: { left: 25, top: 382, right: 315, bottom: 402 },
+    infoInput: { left: 406, top: 115, right: 764, bottom: 143 },     // also the info-text column of the player list
+    playerList: { left: 37, top: 150, right: 749, bottom: 270 },     // 15-pixel rows; ready marks at left + 0xc
+    optionBar: { left: 25, top: 325, right: 155, bottom: 345 },
+    readyMarkSrc: { left: 179, top: 358, right: 187, bottom: 373 },  // source rect in the buttons picture
+    moneyBar: { left: 174, top: 415, right: 281, bottom: 435 },
+    tickBox: { left: 28, top: 447, right: 50, bottom: 470 },         // tick drawn at left + 4
+};
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen {
@@ -82,7 +123,7 @@ export class CNewGameScreen {
         optSpinOn.setValue(option);
       }
       const optSpin = this.newGameOptionSpinner;
-      optSpin.setBarRect(ro_i32(0x480cdc), ro_i32(0x480ce0), ro_i32(0x480ce4), ro_i32(0x480ce8), 0);
+      optSpin.setBarRect(NG_LAYOUT.optionBar.left, NG_LAYOUT.optionBar.top, NG_LAYOUT.optionBar.right, NG_LAYOUT.optionBar.bottom, 0);
       optSpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
       optSpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
       optSpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
@@ -91,7 +132,7 @@ export class CNewGameScreen {
       playersSpin.setMaxValue(0x14);
       playersSpin.setValue(0x14);
       playersSpin.setMinValue(2);
-      playersSpin.setBarRect(ro_i32(0x480c9c), ro_i32(0x480ca0), ro_i32(0x480ca4), ro_i32(0x480ca8), 0);
+      playersSpin.setBarRect(NG_LAYOUT.maxPlayersBar.left, NG_LAYOUT.maxPlayersBar.top, NG_LAYOUT.maxPlayersBar.right, NG_LAYOUT.maxPlayersBar.bottom, 0);
       playersSpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
       playersSpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
       playersSpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
@@ -119,14 +160,14 @@ export class CNewGameScreen {
       const moneySpin = this.startingMoneySpinner;
       moneySpin.setMaxValue(0x14);
       moneySpin.setValue(4);
-      moneySpin.setBarRect(ro_i32(0x480d7c), ro_i32(0x480d80), ro_i32(0x480d84), ro_i32(0x480d88), 0);
+      moneySpin.setBarRect(NG_LAYOUT.moneyBar.left, NG_LAYOUT.moneyBar.top, NG_LAYOUT.moneyBar.right, NG_LAYOUT.moneyBar.bottom, 0);
       moneySpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
       moneySpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
       moneySpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
 
       const infoInput = this.playerInfoTextInput;
-      infoInput.initLayout(0x28, ro_i32(0x480cac), ro_i32(0x480cb0), (ro_i32(0x480cb4) - ro_i32(0x480cac)) | 0, 0x66,
-        (ro_i32(0x480cb8) - ro_i32(0x480cb0)) | 0);
+      infoInput.initLayout(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
+        (NG_LAYOUT.infoInput.bottom - NG_LAYOUT.infoInput.top) | 0);
       infoInput.setScrollWhenFull(1);
       infoInput.setText(0x480d9c);
       infoInput.setFocused(1);
@@ -398,26 +439,26 @@ export class CNewGameScreen {
       }
       item = backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hasSelectedPlayer !== 0 && this.hoveredButton !== 0) {
-        srcRect.left = ro_i32(0x480d4c);
-        srcRect.top = ro_i32(0x480d50);
-        srcRect.right = ro_i32(0x480d54);
-        srcRect.bottom = ro_i32(0x480d58);
-        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c), ro_i32(0x480c50));
+        srcRect.left = NG_BUTTON_ENABLED_SRC[0].left;
+        srcRect.top = NG_BUTTON_ENABLED_SRC[0].top;
+        srcRect.right = NG_BUTTON_ENABLED_SRC[0].right;
+        srcRect.bottom = NG_BUTTON_ENABLED_SRC[0].bottom;
+        backBuf.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[0].left, NG_BUTTONS[0].top);
       }
       if (this.canStartGame !== 0 && this.hoveredButton !== 1) {
-        srcRect.left = ro_i32(0x480d5c);
-        srcRect.top = ro_i32(0x480d60);
-        srcRect.right = ro_i32(0x480d64);
-        srcRect.bottom = ro_i32(0x480d68);
-        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c5c), ro_i32(0x480c60));
+        srcRect.left = NG_BUTTON_ENABLED_SRC[1].left;
+        srcRect.top = NG_BUTTON_ENABLED_SRC[1].top;
+        srcRect.right = NG_BUTTON_ENABLED_SRC[1].right;
+        srcRect.bottom = NG_BUTTON_ENABLED_SRC[1].bottom;
+        backBuf.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[1].left, NG_BUTTONS[1].top);
       }
       if (this.hoveredButton >= 0) {
-        srcRect.left = ro_i32(0x480cec + (this.hoveredButton << 5));
-        srcRect.top = ro_i32(0x480cf0 + (this.hoveredButton << 5));
-        srcRect.right = ro_i32(0x480cf4 + (this.hoveredButton << 5));
-        srcRect.bottom = ro_i32(0x480cf8 + (this.hoveredButton << 5));
-        const off = this.hoveredButton << 4;
-        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off), ro_i32(0x480c50 + off));
+        const btn = NG_BUTTONS[this.hoveredButton];
+        srcRect.left = btn.hoverSrc.left;
+        srcRect.top = btn.hoverSrc.top;
+        srcRect.right = btn.hoverSrc.right;
+        srcRect.bottom = btn.hoverSrc.bottom;
+        backBuf.drawSurface(this.buttonSurface, srcRect, btn.left, btn.top);
       }
       const optSpin = this.newGameOptionSpinner;
       optSpin.draw();
@@ -435,16 +476,16 @@ export class CNewGameScreen {
       w_2d8.draw();
       // The original's stack text buffer is 0x54 bytes.
       const textBuf = new Int8Array(0x54);
-      const w_c = (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0;
+      const w_c = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
       const playerName = config.getPlayerName();
-      drawShadowedTextAligned(backBuf, playerName, ro_i32(0x480c7c), ro_i32(0x480c80), w_c, 2, 2);
+      drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, w_c, 2, 2);
       const savedOpt = config.getNewGameOption();
       const curOpt = optSpin.getValue();
       if (savedOpt !== curOpt) {
         const value = optSpin.getValue();
         config.setNewGameOption(value);
         // config file name pointer
-        config.saveConfigFile(ro_u32(0x4779ac));
+        config.saveConfigFile(CONFIG_FILE_PATH);
       }
       if (uint16(G.data_476970) !== 0) {
         drawShadowedTextAligned(backBuf, G.data_488c10[5], 0xa9, 0x142, 0xd2, 2, 2);
@@ -457,7 +498,7 @@ export class CNewGameScreen {
       const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
       sprintf(textBuf, 0x480e03, moneyText);
       drawShadowedTextAligned(backBuf, textBuf, 0x125, 0x19c, 0x64, 2, 2);
-      let rowY = ro_i32(0x480cc0);
+      let rowY = NG_LAYOUT.playerList.top;
       const rowEntries = this.playerEntries;
       item = rowEntries.getFirstOrNextItem(1);
       count = 0;
@@ -469,12 +510,12 @@ export class CNewGameScreen {
           if ((playerBar2.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
-      if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
+      if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
         const rowEntries2 = this.playerEntries;
         for (;;) {
           if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
             sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
-            drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
+            drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
           } else {
             let textColor;
             if (item.isStatusNegative() !== 0) {
@@ -483,7 +524,7 @@ export class CNewGameScreen {
               textColor = 2;
             }
             if (item.isSelected() !== 0) {
-              fillRect(backBuf, ro_i32(0x480cbc), rowY, ro_i32(0x480cc4), (rowY + 0xf) | 0, 0x000000);
+              fillRect(backBuf, NG_LAYOUT.playerList.left, rowY, NG_LAYOUT.playerList.right, (rowY + 0xf) | 0, 0x000000);
             }
             if (cbyte(item.getPlayerName(), 0) !== 0) {
               if (item.isStatusNegative() !== 0) {
@@ -498,7 +539,7 @@ export class CNewGameScreen {
             } else {
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
             }
-            drawShadowedTextAligned(backBuf, textBuf, ro_i32(0x480c7c), rowY, (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0, 1, textColor);
+            drawShadowedTextAligned(backBuf, textBuf, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, 1, textColor);
             let ping = 0;
             if (comm === 0) {
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 4));
@@ -508,22 +549,22 @@ export class CNewGameScreen {
               sprintf(textBuf, 0x480e06, ping);
             }
             if ((ping | 0) <= 0x3e8) {
-              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 0);
+              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 0);
             } else if ((ping | 0) <= 0x5dc) {
-              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 2);
+              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 2);
             } else {
-              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
+              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 1);
             }
             if (cbyte(item.getInfoText(), 0) !== 0) {
               // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
               sprintf(textBuf, 0x480e03, item.getInfoText());
-              drawShadowedTextAligned(backBuf, textBuf, ro_i32(0x480cac), rowY, 0x154, 1, 2);
+              drawShadowedTextAligned(backBuf, textBuf, NG_LAYOUT.infoInput.left, rowY, 0x154, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;
           }
           item = rowEntries2.getFirstOrNextItem(0);
           if (item === 0) break;
-          if (!(((ro_i32(0x480cc8) + -0xe) | 0) > rowY)) break;
+          if (!(((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
         }
       }
       const rowMaps = this.mapList;
@@ -537,25 +578,25 @@ export class CNewGameScreen {
           if ((mapBar2.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
-      rowY = ro_i32(0x480c90);
-      if (item !== 0 && ((ro_i32(0x480c98) + -0xe) | 0) > ro_i32(0x480c90)) {
+      rowY = NG_LAYOUT.mapList.top;
+      if (item !== 0 && ((NG_LAYOUT.mapList.bottom + -0xe) | 0) > NG_LAYOUT.mapList.top) {
         const rowMaps2 = this.mapList;
         do {
           if (item.isSelected() !== 0) {
-            fillRect(backBuf, ro_i32(0x480c8c), rowY, ro_i32(0x480c94), (rowY + 0xf) | 0, 0x000000);
+            fillRect(backBuf, NG_LAYOUT.mapList.left, rowY, NG_LAYOUT.mapList.right, (rowY + 0xf) | 0, 0x000000);
           }
-          const w_r = (ro_i32(0x480c94) - ro_i32(0x480c8c)) | 0;
+          const w_r = (NG_LAYOUT.mapList.right - NG_LAYOUT.mapList.left) | 0;
           const mapText = item.getDisplayText();
-          drawShadowedTextAligned(backBuf, mapText, ro_i32(0x480c8c), rowY, w_r, 3, 2);
+          drawShadowedTextAligned(backBuf, mapText, NG_LAYOUT.mapList.left, rowY, w_r, 3, 2);
           rowY = (rowY + 0xf) | 0;
           item = rowMaps2.iterateMaps(0);
           if (item === 0) break;
-        } while (((ro_i32(0x480c98) + -0xe) | 0) > rowY);
+        } while (((NG_LAYOUT.mapList.bottom + -0xe) | 0) > rowY);
       }
       const markEntries = this.playerEntries;
       item = markEntries.getFirstOrNextItem(1);
       count = 0;
-      rowY = ro_i32(0x480cc0);
+      rowY = NG_LAYOUT.playerList.top;
       if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
         const playerBar3 = this.playerListScrollBar;
         do {
@@ -564,29 +605,29 @@ export class CNewGameScreen {
           if ((playerBar3.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
-      if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
+      if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
         const markEntries2 = this.playerEntries;
         do {
           if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
             if (uint16(item.getReadyFlag()) !== 0) {
-              srcRect.left = ro_i32(0x480d6c);
-              srcRect.top = ro_i32(0x480d70);
-              srcRect.right = ro_i32(0x480d74);
-              srcRect.bottom = ro_i32(0x480d78);
-              backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480cbc) + 0xc) | 0, rowY);
+              srcRect.left = NG_LAYOUT.readyMarkSrc.left;
+              srcRect.top = NG_LAYOUT.readyMarkSrc.top;
+              srcRect.right = NG_LAYOUT.readyMarkSrc.right;
+              srcRect.bottom = NG_LAYOUT.readyMarkSrc.bottom;
+              backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.playerList.left + 0xc) | 0, rowY);
             }
             rowY = (rowY + 0xf) | 0;
           }
           item = markEntries2.getFirstOrNextItem(0);
           if (item === 0) break;
-        } while (((ro_i32(0x480cc8) + -0xe) | 0) > rowY);
+        } while (((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
       }
       if (this.tickBoxState !== 0) {
         srcRect.left = 0xbb;
         srcRect.top = 0x166;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x17c;
-        backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90));
+        backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.tickBox.left + 4) | 0, NG_LAYOUT.tickBox.top);
       }
       const pruneEntries = this.playerEntries;
       item = pruneEntries.getFirstOrNextItem(1);
@@ -659,15 +700,14 @@ export class CNewGameScreen {
         G.data_477994.playSound(0, 0);
         return 0;
       }
-      // Button RECT table (3 entries × 16 bytes: left, top, right, bottom); rectPtr points at each entry's bottom.
-      let rectPtr = 0x480c58;
+      let index = 0;
       for (;;) {
         hit: {
-          if (ro_i32(rectPtr - 0xc) > xPos) break hit;
-          if (uint16(x) > ro_i32(rectPtr - 4)) break hit;
-          if (clickY < ro_i32(rectPtr - 8)) break hit;
-          if (clickY > ro_i32(rectPtr)) break hit;
-          const index = ((rectPtr - 0x480c58) >>> 0) >>> 4;
+          const btn = NG_BUTTONS[index];
+          if (btn.left > xPos) break hit;
+          if (uint16(x) > btn.right) break hit;
+          if (clickY < btn.top) break hit;
+          if (clickY > btn.bottom) break hit;
           if (index === 1) {
             if (this.canStartGame === 0) {
               return 0;
@@ -701,13 +741,12 @@ export class CNewGameScreen {
                 item = entryList.getFirstOrNextItem(0);
               } while (item !== 0);
             }
-            const off32 = index << 5;
-            srcRect.left = ro_i32(0x480cfc + off32);
-            srcRect.top = ro_i32(0x480d00 + off32);
-            srcRect.right = ro_i32(0x480d04 + off32);
-            srcRect.bottom = ro_i32(0x480d08 + off32);
-            const off16 = index << 4;
-            primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
+            const pressedSrc = NG_BUTTONS[index].pressedSrc;
+            srcRect.left = pressedSrc.left;
+            srcRect.top = pressedSrc.top;
+            srcRect.right = pressedSrc.right;
+            srcRect.bottom = pressedSrc.bottom;
+            primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
             this.hoveredButton = -1;
             Sleep(0xfa);
             return 0;
@@ -745,23 +784,22 @@ export class CNewGameScreen {
               }
             }
           }
-          const off32 = index << 5;
-          srcRect.left = ro_i32(0x480cfc + off32);
-          srcRect.top = ro_i32(0x480d00 + off32);
-          srcRect.right = ro_i32(0x480d04 + off32);
-          srcRect.bottom = ro_i32(0x480d08 + off32);
-          const off16 = index << 4;
-          primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
+          const pressedSrc = NG_BUTTONS[index].pressedSrc;
+          srcRect.left = pressedSrc.left;
+          srcRect.top = pressedSrc.top;
+          srcRect.right = pressedSrc.right;
+          srcRect.bottom = pressedSrc.bottom;
+          primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
           Sleep(0x1f4);
           return index + 1;
         }
-        rectPtr = (rectPtr + 0x10) | 0;
-        if (!ult(rectPtr, 0x480c88)) break;
+        index = index + 1;
+        if (index >= 3) break;
       }
       const clickX = uint16(x);
-      if (clickX >= ro_i32(0x480c8c) && clickX <= ro_i32(0x480c94) && clickY >= ro_i32(0x480c90) && clickY <= ro_i32(0x480c98)) {
+      if (clickX >= NG_LAYOUT.mapList.left && clickX <= NG_LAYOUT.mapList.right && clickY >= NG_LAYOUT.mapList.top && clickY <= NG_LAYOUT.mapList.bottom) {
         const scrollPos = this.mapListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - ro_i32(0x480c90)) | 0) / 0xf) | 0)) | 0;
+        const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / 0xf) | 0)) | 0;
         const maps = this.mapList;
         if ((maps.getMapCount() | 0) <= index) {
           return 0;
@@ -793,9 +831,9 @@ export class CNewGameScreen {
           }
         }
       }
-      if (clickX >= ro_i32(0x480cbc) && clickX <= ro_i32(0x480cc4) && clickY >= ro_i32(0x480cc0) && clickY <= ro_i32(0x480cc8)) {
+      if (clickX >= NG_LAYOUT.playerList.left && clickX <= NG_LAYOUT.playerList.right && clickY >= NG_LAYOUT.playerList.top && clickY <= NG_LAYOUT.playerList.bottom) {
         const scrollPos = this.playerListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - ro_i32(0x480cc0)) | 0) / 0xf) | 0)) | 0;
+        const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;
         if (((entries3.field_0x0.getSignedCount() - 1) | 0) <= index) {
           return 0;
@@ -826,10 +864,10 @@ export class CNewGameScreen {
           }
         }
       }
-      if (clickX < ro_i32(0x480d8c) || clickX > ro_i32(0x480d94)) {
+      if (clickX < NG_LAYOUT.tickBox.left || clickX > NG_LAYOUT.tickBox.right) {
         return 0;
       }
-      if (clickY < ro_i32(0x480d90) || clickY > ro_i32(0x480d98)) {
+      if (clickY < NG_LAYOUT.tickBox.top || clickY > NG_LAYOUT.tickBox.bottom) {
         return 0;
       }
       this.tickBoxState = (1 - this.tickBoxState) | 0;
@@ -864,10 +902,10 @@ export class CNewGameScreen {
       const py = uint16(y);
       let hit = -1;
       let i = 0;
-      let rectPtr = 0x480c58;
       do {
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) &&
-            !(py < ro_i32(rectPtr - 8)) && !(py > ro_i32(rectPtr))) {
+        const btn = NG_BUTTONS[i];
+        if (!(btn.left > px) && !(px > btn.right) &&
+            !(py < btn.top) && !(py > btn.bottom)) {
           if (i === 0) {
             if (this.hasSelectedPlayer !== 0) {
               hit = i;
@@ -880,7 +918,6 @@ export class CNewGameScreen {
             hit = i;
           }
         }
-        rectPtr = rectPtr + 0x10;
         i = i + 1;
       } while (ult(i, 3));
       if (hit !== -1) {

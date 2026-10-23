@@ -3,7 +3,6 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
@@ -11,6 +10,9 @@ import { playGameSound } from "./app.js";
 import { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
+
+// Jump table of the sort switch (code addresses of the case blocks), indexed by sort mode 0..5.
+const SORT_JUMP_TABLE = [0x43e16d, 0x43e1f9, 0x43e21a, 0x43e25c, 0x43e27e, 0x43e2a0];
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList {
@@ -30,14 +32,14 @@ export class CGameList {
     // Original: sub_43e0d0 at 0x43e0d0
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.gameRecords.navigate(4);
+      let record = this.gameRecords.moveFirst();
       if (record !== 0) {
         do {
           this.gameRecords.removeCurrent();
           if (record !== 0) {
             record.destroy(1);
           }
-          record = this.gameRecords.navigate(4);
+          record = this.gameRecords.moveFirst();
         } while (record !== 0);
       }
       this.gameRecords.destroyList();
@@ -64,7 +66,7 @@ export class CGameList {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x43e139 (insert mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
-      let cur = this.gameRecords.navigate(4);
+      let cur = this.gameRecords.moveFirst();
       if (cur === 0) {
         target = 0x43e139;
       } else {
@@ -72,8 +74,8 @@ export class CGameList {
           const sortKind = this.sortMode;
           let greater = false;              // true: item sorts before cur
           if (!ugt(sortKind, 5)) {
-            // The original dispatches through the 6-entry jump table at 0x48d608.
-            switch (ro_u32(0x48d608 + Math.imul(sortKind, 4))) {
+            // The original dispatches through a 6-entry jump table.
+            switch (SORT_JUMP_TABLE[sortKind]) {
               case 0x43e16d: {
                 const itemKey = item.getHostLocation();
                 const curKey = cur.getHostLocation();
@@ -135,7 +137,7 @@ export class CGameList {
             break;
           }
           atHead = 0;
-          cur = this.gameRecords.navigate(5);
+          cur = this.gameRecords.moveNext();
           if (cur === 0) {
             target = 0x43e139;
             break;
@@ -175,9 +177,9 @@ export class CGameList {
     /** Returns the first record when first is nonzero, otherwise the next record. */
     getFirstOrNextItem(first: any) {
       if (first !== 0) {
-        return this.gameRecords.navigate(4);
+        return this.gameRecords.moveFirst();
       }
-      return this.gameRecords.navigate(5);
+      return this.gameRecords.moveNext();
     }
 
     // Original: sub_43e332 at 0x43e332
@@ -189,7 +191,7 @@ export class CGameList {
       let record;
       let result = pkt.getMessageType();
       if (result === 0x7a) {
-        record = this.gameRecords.navigate(4);
+        record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {
           result = record.refreshSessionFromPacket(pkt);
@@ -197,7 +199,7 @@ export class CGameList {
             pkt = 0;
             record = 0;
           } else {
-            record = this.gameRecords.navigate(5);
+            record = this.gameRecords.moveNext();
             result = record;
           }
         }
@@ -228,7 +230,7 @@ export class CGameList {
         }
 
       } else if (result === 0x7b) {
-        record = this.gameRecords.navigate(4);
+        record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {
           result = record.matchesSessionPacket(pkt);
@@ -236,7 +238,7 @@ export class CGameList {
             result = this.removeCurrentItem();
             record = 0;
           } else {
-            record = this.gameRecords.navigate(5);
+            record = this.gameRecords.moveNext();
             result = record;
           }
         }
@@ -256,7 +258,7 @@ export class CGameList {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record = this.gameRecords.navigate(4);
+        let record = this.gameRecords.moveFirst();
         if (record !== 0) {
           do {
             this.gameRecords.removeCurrent();
@@ -266,15 +268,15 @@ export class CGameList {
                 record.destroy(1);
               }
             }
-            record = this.gameRecords.navigate(4);
+            record = this.gameRecords.moveFirst();
           } while (record !== 0);
         }
-        record = tmpList.navigate(4);
+        record = tmpList.moveFirst();
         if (record !== 0) {
           do {
             tmpList.removeCurrent();
             this.insertSorted(record);
-            record = tmpList.navigate(4);
+            record = tmpList.moveFirst();
           } while (record !== 0);
         }
       }

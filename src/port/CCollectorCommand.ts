@@ -3,15 +3,18 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { ro_f32, ro_i32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import { BUSINESS_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";
 import { isUnsignedGreater } from "./math.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
+
+// Initial "nearest so far" distance of findNearestCashDepot (float32).
+const FAR_DISTANCE = 10000;
 
 // vtable 0x483dc0
 export class CCollectorCommand extends CUnitOrderCommand {
@@ -234,7 +237,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
           continue;
         }
         const bizType = obj.getBusinessType();
-        if (ro_i32(0x4817f4 + Math.imul(bizType, 0x30)) === 0) {
+        if (BUSINESS_TYPES[bizType].income === 0) {
           continue;
         }
         return obj;
@@ -246,8 +249,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // whose kind is 9, or kind 0 with business category 3. Returns 0 if none is nearer than 10000.0.
     /** Returns the owner's HQ or category-3 business nearest the actor (under 10000), or 0. */
     findNearestCashDepot() {
-      // read-only float32 10000.0
-      let bestDist = toFloat32(fromDouble(ro_f32(0x483820)));
+      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let best = 0;
       const list = this.world.getCategoryList(0);
       let obj = list.seek(4, 0);

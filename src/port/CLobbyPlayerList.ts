@@ -26,14 +26,14 @@ export class CLobbyPlayerList {
     // Original: sub_444936 at 0x444936
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroyObjList() {
-      let item = this.items.navigate(4);
+      let item = this.items.moveFirst();
       if (item !== 0) {
         do {
           this.items.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = this.items.navigate(4);
+          item = this.items.moveFirst();
         } while (item !== 0);
       }
       this.items.destroyList();
@@ -44,7 +44,7 @@ export class CLobbyPlayerList {
     // Returns the last list-call result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems() {
-      let item = this.items.navigate(4);
+      let item = this.items.moveFirst();
       let result = item;
       if (item !== 0) {
         do {
@@ -52,7 +52,7 @@ export class CLobbyPlayerList {
           if (item !== 0) {
             item.destroy(1);
           }
-          item = this.items.navigate(4);
+          item = this.items.moveFirst();
           result = item;
         } while (item !== 0);
       }
@@ -78,9 +78,9 @@ export class CLobbyPlayerList {
     /** Returns the first list item if fromStart is nonzero, else the next item. */
     getFirstOrNextItem(fromStart: number) {
       if (fromStart !== 0) {
-        return this.items.navigate(4);
+        return this.items.moveFirst();
       }
-      return this.items.navigate(5);
+      return this.items.moveNext();
     }
 
     // Original: sub_444980 at 0x444980
@@ -100,7 +100,7 @@ export class CLobbyPlayerList {
     // Returns the result of the last call made.
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem() {
-      let result = this.items.navigate(4);
+      let result = this.items.moveFirst();
       const item = result;
       if (item !== 0) {
         result = this.items.removeCurrent();
@@ -141,7 +141,7 @@ export class CLobbyPlayerList {
             break b64;
           }
         }
-        res = this.items.navigate(4);
+        res = this.items.moveFirst();
         item = res;
         for (;;) {
           if (item === 0) {
@@ -205,7 +205,7 @@ export class CLobbyPlayerList {
               return res;
             }
           }
-          res = this.items.navigate(5);
+          res = this.items.moveNext();
           item = res;
         }
       }
@@ -225,14 +225,14 @@ export class CLobbyPlayerList {
       if (int16(result) < allReady) {
         return 0;
       }
-      result = this.items.navigate(4);
+      result = this.items.moveFirst();
       let item = result;
       while (item !== 0) {
         result = item.getReadyFlag();
         if ((result & 0xffff) === 0) {
           allReady = 0;
         }
-        result = this.items.navigate(5);
+        result = this.items.moveNext();
         item = result;
       }
       return allReady;
@@ -242,16 +242,16 @@ export class CLobbyPlayerList {
     // Restarts from the first item after each removal. Returns the final list-call result (0).
     /** Deletes player items not marked present, then clears the present flag on the rest. */
     pruneStaleItems() {
-      let result = this.items.navigate(4);
+      let result = this.items.moveFirst();
       let item = result;
       for (;;) {
         if (item === 0) {
-          result = this.items.navigate(4);
+          result = this.items.moveFirst();
           item = result;
           if (item !== 0) {
             do {
               item.clearPresent();
-              result = this.items.navigate(5);
+              result = this.items.moveNext();
               item = result;
             } while (item !== 0);
           }
@@ -263,10 +263,10 @@ export class CLobbyPlayerList {
           if (item !== 0) {
             item.destroy(1);
           }
-          result = this.items.navigate(4);
+          result = this.items.moveFirst();
           item = result;
         } else {
-          result = this.items.navigate(5);
+          result = this.items.moveNext();
           item = result;
         }
       }
@@ -275,7 +275,7 @@ export class CLobbyPlayerList {
     // Original: sub_444cf0 at 0x444cf0
     /** Unlinks and returns the first item of the player list (not deleted), or 0. */
     popFirstItem() {
-      const item = this.items.navigate(4);
+      const item = this.items.moveFirst();
       this.items.removeCurrent();
       return item;
     }

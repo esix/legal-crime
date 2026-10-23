@@ -1,11 +1,10 @@
 // The send-message window ("CMessSend"): the other living players appear as icons (CMessageSendIcon) that are
 // dragged into one of four zones; OK gives each player the message group of the zone its icon is in.
-// Button boxes, zone origins (16-byte stride, indexed by message group) and zone bounds are read-only image tables.
+// Button boxes and the zone rectangles (indexed by message group) are the constant tables below.
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uint16, ult } from "../runtime/mem.js";
 import { CMessageSendIcon } from "./classes.ts";
@@ -14,6 +13,18 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { DirectDraw } from "../host/ddraw.js";
+
+// OK / Cancel button boxes { x, y, x2, y2 } (compared exclusively).
+const OK_BUTTON = { x: 250, y: 468, x2: 350, y2: 493 };
+const CANCEL_BUTTON = { x: 450, y: 468, x2: 550, y2: 493 };
+// The four message zones { x, y, x2, y2 }, indexed by message group 0..3 (table at 0x48e31c, 16-byte rows).
+// x2 of a zone is the x of the next one.
+const ZONES = [
+  { x: 106, y: 150, x2: 251, y2: 400 },
+  { x: 251, y: 150, x2: 396, y2: 400 },
+  { x: 396, y: 150, x2: 541, y2: 400 },
+  { x: 541, y: 150, x2: 686, y2: 400 },
+];
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow {
@@ -54,13 +65,13 @@ export class CMessageSendWindow {
                 // two columns per zone: row = (t / 2) % 6, column = t % 2 (signed, truncating)
                 let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
                 group = int16(otherPlayer.getMessageGroup());
-                const var_y = (pos + ro_i32(0x48e320 + (group << 4))) | 0;
+                const var_y = (pos + ZONES[group].y) | 0;
                 group = int16(otherPlayer.getMessageGroup());
                 t = zoneCounters[group];
                 const sgn = t >> 31;
                 pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
                 group = int16(otherPlayer.getMessageGroup());
-                pos = (((pos + ro_i32(0x48e31c + (group << 4))) | 0) + 0x16) | 0;
+                pos = (((pos + ZONES[group].x) | 0) + 0x16) | 0;
                 item.setIconPosition(pos, var_y);
                 group = int16(otherPlayer.getMessageGroup());
                 const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
@@ -81,14 +92,14 @@ export class CMessageSendWindow {
     /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyMessSend() {
       const items = this.playerItems;
-      let item = items.navigate(4);
+      let item = items.moveFirst();
       if (item !== 0) {
         do {
           items.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = items.navigate(4);
+          item = items.moveFirst();
         } while (item !== 0);
       }
       this.surface = 0;
@@ -157,17 +168,17 @@ export class CMessageSendWindow {
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1d4);
       }
       const pruneList = obj.playerItems;
-      value = pruneList.navigate(4);
+      value = pruneList.moveFirst();
       if (value !== 0) {
         do {
           if (value.getPlayerNameIfPresent() !== 0) {
-            value = pruneList.navigate(5);
+            value = pruneList.moveNext();
           } else {
             pruneList.removeCurrent();
             if (value !== 0) {
               value.destroy(1);
             }
-            value = pruneList.navigate(4);
+            value = pruneList.moveFirst();
           }
         } while (value !== 0);
       }
@@ -176,7 +187,7 @@ export class CMessageSendWindow {
       srcRect.right = 0xe6;
       srcRect.bottom = 0x1ae;
       const iconList = obj.playerItems;
-      value = iconList.navigate(4);
+      value = iconList.moveFirst();
       if (value !== 0) {
         do {
           if (obj.draggedItem === value) {
@@ -192,11 +203,11 @@ export class CMessageSendWindow {
             const x_2 = value.getIconX();
             backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
           }
-          value = iconList.navigate(5);
+          value = iconList.moveNext();
         } while (value !== 0);
       }
       const nameList = obj.playerItems;
-      value = nameList.navigate(4);
+      value = nameList.moveFirst();
       if (value !== 0) {
         do {
           obj = value.getPlayerNameIfPresent();
@@ -205,7 +216,7 @@ export class CMessageSendWindow {
             const nameX = (value.getIconX() + 0xf) | 0;
             drawShadowedTextAligned(backBuffer, obj, nameX, nameY, 0x96, 0x65, 0);
           }
-          value = nameList.navigate(5);
+          value = nameList.moveNext();
         } while (value !== 0);
       }
       return 0;
@@ -220,11 +231,11 @@ export class CMessageSendWindow {
       const clickY = uint16(y);
       let coord = clickY;
       let box1 = false;
-      if (coord > ro_i32(0x48e300) && coord < ro_i32(0x48e308)) {
+      if (coord > OK_BUTTON.y && coord < OK_BUTTON.y2) {
         coord = clickX;
-        if (coord > ro_i32(0x48e2fc) && coord < ro_i32(0x48e304)) {
+        if (coord > OK_BUTTON.x && coord < OK_BUTTON.x2) {
           box1 = true;
-        } else if (coord > ro_i32(0x48e30c) && coord < ro_i32(0x48e314)) {
+        } else if (coord > CANCEL_BUTTON.x && coord < CANCEL_BUTTON.x2) {
           G.data_477994.playSound(0, 0);
           return 2;
         }
@@ -232,30 +243,30 @@ export class CMessageSendWindow {
       if (box1) {
         G.data_477994.playSound(0, 0);
         const okList = this.playerItems;
-        let item = okList.navigate(4);
+        let item = okList.moveFirst();
         if (item !== 0) {
           do {
             let recipient;
-            if ((item.getIconX() | 0) < ro_i32(0x48e324)) {
+            if ((item.getIconX() | 0) < ZONES[0].x2) {
               recipient = item.getDraggedRecipientPlayer();
               recipient.setMessageGroup(0);
-            } else if ((item.getIconX() | 0) < ro_i32(0x48e334)) {
+            } else if ((item.getIconX() | 0) < ZONES[1].x2) {
               recipient = item.getDraggedRecipientPlayer();
               recipient.setMessageGroup(1);
-            } else if ((item.getIconX() | 0) < ro_i32(0x48e344)) {
+            } else if ((item.getIconX() | 0) < ZONES[2].x2) {
               recipient = item.getDraggedRecipientPlayer();
               recipient.setMessageGroup(2);
             } else {
               recipient = item.getDraggedRecipientPlayer();
               recipient.setMessageGroup(3);
             }
-            item = okList.navigate(5);
+            item = okList.moveNext();
           } while (item !== 0);
         }
         return 1;
       }
       const hitList = this.playerItems;
-      let item = hitList.navigate(4);
+      let item = hitList.moveFirst();
       if (item !== 0) {
         do {
           if ((item.getIconX() | 0) < clickX
@@ -265,7 +276,7 @@ export class CMessageSendWindow {
             this.draggedItem = item;
             return 0;
           }
-          item = hitList.navigate(5);
+          item = hitList.moveNext();
         } while (item !== 0);
       }
       return 0;
@@ -285,61 +296,61 @@ export class CMessageSendWindow {
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
       const zoneX = dropX;
-      if (zoneX < ro_i32(0x48e324)) {
+      if (zoneX < ZONES[0].x2) {
         // zone 0
-        if (dropY < ro_i32(0x48e320)) {
-          dropY = ro_u16(0x48e320);
+        if (dropY < ZONES[0].y) {
+          dropY = ZONES[0].y;
         }
-        if (dropY > ro_i32(0x48e328)) {
-          dropY = ro_u16(0x48e328);
+        if (dropY > ZONES[0].y2) {
+          dropY = ZONES[0].y2;
         }
-        if (((ro_i32(0x48e31c) + 0x16) | 0) > dropX) {
-          dropX = (ro_u16(0x48e31c) + 0x16) & 0xffff;
+        if (((ZONES[0].x + 0x16) | 0) > dropX) {
+          dropX = (ZONES[0].x + 0x16) & 0xffff;
         }
-        if (((ro_i32(0x48e324) - 0x34) | 0) < dropX) {
-          dropX = (ro_u16(0x48e324) - 0x34) & 0xffff;
+        if (((ZONES[0].x2 - 0x34) | 0) < dropX) {
+          dropX = (ZONES[0].x2 - 0x34) & 0xffff;
         }
-      } else if (zoneX < ro_i32(0x48e334)) {
+      } else if (zoneX < ZONES[1].x2) {
         // zone 1
-        if (dropY < ro_i32(0x48e320)) {
-          dropY = ro_u16(0x48e320);
+        if (dropY < ZONES[0].y) {
+          dropY = ZONES[0].y;
         }
-        if (dropY > ro_i32(0x48e328)) {
-          dropY = ro_u16(0x48e328);
+        if (dropY > ZONES[0].y2) {
+          dropY = ZONES[0].y2;
         }
-        if (((ro_i32(0x48e32c) + 0x16) | 0) > dropX) {
-          dropX = (ro_u16(0x48e32c) + 0x16) & 0xffff;
+        if (((ZONES[1].x + 0x16) | 0) > dropX) {
+          dropX = (ZONES[1].x + 0x16) & 0xffff;
         }
-        if (((ro_i32(0x48e334) - 0x34) | 0) < dropX) {
-          dropX = (ro_u16(0x48e334) - 0x34) & 0xffff;
+        if (((ZONES[1].x2 - 0x34) | 0) < dropX) {
+          dropX = (ZONES[1].x2 - 0x34) & 0xffff;
         }
-      } else if (zoneX < ro_i32(0x48e344)) {
+      } else if (zoneX < ZONES[2].x2) {
         // zone 2
-        if (dropY < ro_i32(0x48e320)) {
-          dropY = ro_u16(0x48e320);
+        if (dropY < ZONES[0].y) {
+          dropY = ZONES[0].y;
         }
-        if (dropY > ro_i32(0x48e328)) {
-          dropY = ro_u16(0x48e328);
+        if (dropY > ZONES[0].y2) {
+          dropY = ZONES[0].y2;
         }
-        if (((ro_i32(0x48e33c) + 0x16) | 0) > dropX) {
-          dropX = (ro_u16(0x48e33c) + 0x16) & 0xffff;
+        if (((ZONES[2].x + 0x16) | 0) > dropX) {
+          dropX = (ZONES[2].x + 0x16) & 0xffff;
         }
-        if (((ro_i32(0x48e344) - 0x34) | 0) < dropX) {
-          dropX = (ro_u16(0x48e344) - 0x34) & 0xffff;
+        if (((ZONES[2].x2 - 0x34) | 0) < dropX) {
+          dropX = (ZONES[2].x2 - 0x34) & 0xffff;
         }
       } else {
         // zone 3
-        if (dropY < ro_i32(0x48e320)) {
-          dropY = ro_u16(0x48e320);
+        if (dropY < ZONES[0].y) {
+          dropY = ZONES[0].y;
         }
-        if (dropY > ro_i32(0x48e328)) {
-          dropY = ro_u16(0x48e328);
+        if (dropY > ZONES[0].y2) {
+          dropY = ZONES[0].y2;
         }
-        if (((ro_i32(0x48e34c) + 0x16) | 0) > dropX) {
-          dropX = (ro_u16(0x48e34c) + 0x16) & 0xffff;
+        if (((ZONES[3].x + 0x16) | 0) > dropX) {
+          dropX = (ZONES[3].x + 0x16) & 0xffff;
         }
-        if (((ro_i32(0x48e354) - 0x34) | 0) < dropX) {
-          dropX = (ro_u16(0x48e354) - 0x34) & 0xffff;
+        if (((ZONES[3].x2 - 0x34) | 0) < dropX) {
+          dropX = (ZONES[3].x2 - 0x34) & 0xffff;
         }
       }
       this.draggedItem.setIconPosition(dropX, dropY);
@@ -361,73 +372,73 @@ export class CMessageSendWindow {
         moveX = (moveX - 0xf) & 0xffff;
         moveY = (moveY - 0xf) & 0xffff;
         const zoneX = moveX;
-        if (zoneX < ro_i32(0x48e324)) {
+        if (zoneX < ZONES[0].x2) {
           // zone 0
-          if (moveY < ro_i32(0x48e320)) {
-            moveY = ro_u16(0x48e320);
+          if (moveY < ZONES[0].y) {
+            moveY = ZONES[0].y;
           }
-          if (moveY > ro_i32(0x48e328)) {
-            moveY = ro_u16(0x48e328);
+          if (moveY > ZONES[0].y2) {
+            moveY = ZONES[0].y2;
           }
-          if (((ro_i32(0x48e31c) + 0x16) | 0) > moveX) {
-            moveX = (ro_u16(0x48e31c) + 0x16) & 0xffff;
+          if (((ZONES[0].x + 0x16) | 0) > moveX) {
+            moveX = (ZONES[0].x + 0x16) & 0xffff;
           }
-          if (((ro_i32(0x48e324) - 0x34) | 0) < moveX) {
-            moveX = (ro_u16(0x48e324) - 0x34) & 0xffff;
+          if (((ZONES[0].x2 - 0x34) | 0) < moveX) {
+            moveX = (ZONES[0].x2 - 0x34) & 0xffff;
           }
-        } else if (zoneX < ro_i32(0x48e334)) {
+        } else if (zoneX < ZONES[1].x2) {
           // zone 1
-          if (moveY < ro_i32(0x48e320)) {
-            moveY = ro_u16(0x48e320);
+          if (moveY < ZONES[0].y) {
+            moveY = ZONES[0].y;
           }
-          if (moveY > ro_i32(0x48e328)) {
-            moveY = ro_u16(0x48e328);
+          if (moveY > ZONES[0].y2) {
+            moveY = ZONES[0].y2;
           }
-          if (((ro_i32(0x48e32c) + 0x16) | 0) > moveX) {
-            moveX = (ro_u16(0x48e32c) + 0x16) & 0xffff;
+          if (((ZONES[1].x + 0x16) | 0) > moveX) {
+            moveX = (ZONES[1].x + 0x16) & 0xffff;
           }
-          if (((ro_i32(0x48e334) - 0x34) | 0) < moveX) {
-            moveX = (ro_u16(0x48e334) - 0x34) & 0xffff;
+          if (((ZONES[1].x2 - 0x34) | 0) < moveX) {
+            moveX = (ZONES[1].x2 - 0x34) & 0xffff;
           }
-        } else if (zoneX < ro_i32(0x48e344)) {
+        } else if (zoneX < ZONES[2].x2) {
           // zone 2
-          if (moveY < ro_i32(0x48e320)) {
-            moveY = ro_u16(0x48e320);
+          if (moveY < ZONES[0].y) {
+            moveY = ZONES[0].y;
           }
-          if (moveY > ro_i32(0x48e328)) {
-            moveY = ro_u16(0x48e328);
+          if (moveY > ZONES[0].y2) {
+            moveY = ZONES[0].y2;
           }
-          if (((ro_i32(0x48e33c) + 0x16) | 0) > moveX) {
-            moveX = (ro_u16(0x48e33c) + 0x16) & 0xffff;
+          if (((ZONES[2].x + 0x16) | 0) > moveX) {
+            moveX = (ZONES[2].x + 0x16) & 0xffff;
           }
-          if (((ro_i32(0x48e344) - 0x34) | 0) < moveX) {
-            moveX = (ro_u16(0x48e344) - 0x34) & 0xffff;
+          if (((ZONES[2].x2 - 0x34) | 0) < moveX) {
+            moveX = (ZONES[2].x2 - 0x34) & 0xffff;
           }
         } else {
           // zone 3
-          if (moveY < ro_i32(0x48e320)) {
-            moveY = ro_u16(0x48e320);
+          if (moveY < ZONES[0].y) {
+            moveY = ZONES[0].y;
           }
-          if (moveY > ro_i32(0x48e328)) {
-            moveY = ro_u16(0x48e328);
+          if (moveY > ZONES[0].y2) {
+            moveY = ZONES[0].y2;
           }
-          if (((ro_i32(0x48e34c) + 0x16) | 0) > moveX) {
-            moveX = (ro_u16(0x48e34c) + 0x16) & 0xffff;
+          if (((ZONES[3].x + 0x16) | 0) > moveX) {
+            moveX = (ZONES[3].x + 0x16) & 0xffff;
           }
-          if (((ro_i32(0x48e354) - 0x34) | 0) < moveX) {
-            moveX = (ro_u16(0x48e354) - 0x34) & 0xffff;
+          if (((ZONES[3].x2 - 0x34) | 0) < moveX) {
+            moveX = (ZONES[3].x2 - 0x34) & 0xffff;
           }
         }
         return this.draggedItem.setIconPosition(moveX, moveY);
       }
       let coordY = moveY;
-      if (coordY > ro_i32(0x48e300) && coordY < ro_i32(0x48e308)) {
+      if (coordY > OK_BUTTON.y && coordY < OK_BUTTON.y2) {
         let coordX = moveX;
-        if (coordX > ro_i32(0x48e2fc) && coordX < ro_i32(0x48e304)) {
+        if (coordX > OK_BUTTON.x && coordX < OK_BUTTON.x2) {
           this.hoveredButton = 0;
         }
         coordX = moveX;
-        if (coordX > ro_i32(0x48e30c) && coordX < ro_i32(0x48e314)) {
+        if (coordX > CANCEL_BUTTON.x && coordX < CANCEL_BUTTON.x2) {
           this.hoveredButton = 1;
         }
       }

@@ -3,7 +3,6 @@
 // cellRangeX / cellRangeY are packed ranges: low 16 bits min, high 16 bits max.
 // Original: vtable 0x47caa8, size 0x64.
 // <imports>
-import { ro_f64 } from "../runtime/image.js";
 import { int16 } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
@@ -12,6 +11,9 @@ import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js"
 import { isUnsignedLess } from "./math.js";
 // </imports>
 import type { CAIPlayer, CBusinessBuilding, CWorld } from "./classes.ts";
+
+// Favour cooldown after favour action 0x15, in days (double 3.5).
+const FAVOUR_15_COOLDOWN_DAYS = 3.5;
 
 // The two dwords [lo, hi] of a double, as the original reloads a stored qword.
 const qwordView = new DataView(new ArrayBuffer(8));
@@ -300,8 +302,7 @@ export class CBlockBase extends CStaticObject {
         const dayMinutes = getMinutesPerDay();
         // (double)(uint32) dayMinutes, loaded as an X87 value
         const st0 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
-        // read-only float64 3.5
-        const scaled = toDouble(mul(st0, fromDouble(ro_f64(0x47b654))));
+        const scaled = toDouble(mul(st0, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
         const [lo, hi] = qwordHalves(scaled);
         const eax_2 = crtDoubleToUint32(hi, lo);
         const duration = durPtr3.setValue(eax_2).field_0x0;

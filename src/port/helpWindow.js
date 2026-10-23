@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, uint16, ule, ult } from "../runtime/mem.js";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -13,6 +12,13 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep22.epi" whose TIPTEXT sections fill
+// G.data_4e4068 (one row per file). Table at 0x49198c.
+const EPISODE_FILE_NAME_PTRS = [
+  0x4917ec, 0x4917fc, 0x49180c, 0x49181c, 0x49182c, 0x49183c, 0x49184c, 0x49185c, 0x49186c, 0x49187c, 0x49188d,
+  0x49189e, 0x4918af, 0x4918c0, 0x4918d1, 0x4918e2, 0x4918f3, 0x491904, 0x491915, 0x491926, 0x491937, 0x491948,
+];
 
 // Original: sub_466450 at 0x466450
 // The original has a byte-identical twin, sub_464460.
@@ -52,7 +58,7 @@ export function initHelpWindow(helpWin, title, tipIndex) {
     // the callee fill it.
     const buf = new Uint8Array(0x1000);
     let rowOffs = 0;                                      // byte offset of the row, stride 0x48
-    let namePtr = 0x49198c;                             // image char*[22] file names
+    let fileIdx = 0;                                      // index into EPISODE_FILE_NAME_PTRS
     do {
       const row = G.data_4e4068[(rowOffs / 0x48) | 0];
       let pos = 0;
@@ -63,7 +69,7 @@ export function initHelpWindow(helpWin, title, tipIndex) {
         pos = (pos + 4) | 0;
       } while (ult(pos, 0x48));
       buf[0] = 0;
-      readEpisodeSection(0x4919f2, ro_u32(namePtr), buf, 0x1000);
+      readEpisodeSection(0x4919f2, EPISODE_FILE_NAME_PTRS[fileIdx], buf, 0x1000);
       pos = 0;                                        // offset into buf
       let lineIdx = 0;                                    // index into row
       const lineCount = 18;                               // 0x48 / 4
@@ -84,8 +90,8 @@ export function initHelpWindow(helpWin, title, tipIndex) {
         pos = (pos + 4) | 0;
       } while (ult(pos, 0x48));
       rowOffs = (rowOffs + 0x48) | 0;
-      namePtr = (namePtr + 4) | 0;
-    } while (ult(namePtr, 0x4919e4));
+      fileIdx = fileIdx + 1;
+    } while (fileIdx < EPISODE_FILE_NAME_PTRS.length);
     G.data_4919f0 = 1;
   }
   helpWin.field_0x0 = 0;
@@ -168,21 +174,21 @@ export function drawHelpWindow(helpWin) {
   rect.bottom = 0x18b;
   ebx = (helpWin.field_0x108 - 1) | 0;
   if (ule(ebx, 4)) {
-    // Dispatches on the original's jump table (one entry per hovered button 1..5).
-    switch (ro_u32(0x491a34 + Math.imul(ebx, 4))) {
-      case 0x4667b6:
+    // One case per hovered button 1..5 (the original dispatches through a jump table).
+    switch (ebx) {
+      case 0:
         backBuffer.drawSurface(helpWin.field_0x0, rect, 0xe1, 0x1b1);
         break;
-      case 0x4667d0:
+      case 1:
         backBuffer.drawSurface(helpWin.field_0x0, rect, 0xfa, 0x1b1);
         break;
-      case 0x4667ea:
+      case 2:
         backBuffer.drawSurface(helpWin.field_0x0, rect, 0x15e, 0x1b1);
         break;
-      case 0x466804:
+      case 3:
         backBuffer.drawSurface(helpWin.field_0x0, rect, 0x1c2, 0x1b1);
         break;
-      case 0x46681e:
+      case 4:
         backBuffer.drawSurface(helpWin.field_0x0, rect, 0x1db, 0x1b1);
         break;
     }

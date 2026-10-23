@@ -8,7 +8,6 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, setLo16, ugt, uint8, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
@@ -18,6 +17,10 @@ import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// Jump table of dispatchControlPacket's switch (code addresses of the case blocks), indexed by control type - 10
+// (0..5).
+const CONTROL_PACKET_JUMP_TABLE = [0x458d08, 0x458e4f, 0x458ec8, 0x458edc, 0x458f34, 0x45906c];
 
 // Original: sub_4584a0 at 0x4584a0
 /** Receive thread entry: runs the communication object's loop, then ends the thread. */
@@ -199,7 +202,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;
       }
       const queue = this.gamePacketQueue;
-      const queued = queue.navigate(4);
+      const queued = queue.moveFirst();
       if (queued === 0) {
         this.unlock();
         return 0;
@@ -225,7 +228,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;
       }
       const queue = this.messagePacketQueue;
-      const queued = queue.navigate(4);
+      const queued = queue.moveFirst();
       if (queued === 0) {
         this.unlock();
         return 0;
@@ -252,7 +255,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         result = this.lock();
       } while (result === 0);
       const slots = this.playerSlots;
-      let slot = slots.navigate(4);
+      let slot = slots.moveFirst();
       if (slot !== 0) {
         const id = int16(playerId);
         do {
@@ -261,7 +264,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if (result === id) {
             slot.setInGame(0);
           }
-          slot = slots.navigate(5);
+          slot = slots.moveNext();
         } while (slot !== 0);
       }
       result = this.unlock();
@@ -272,7 +275,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Return player slot whose SOCKADDR_IN address/port match, else 0. */
     findSlotByAddress(address: any) {
       const slots = this.playerSlots;
-      let slot = slots.navigate(4);
+      let slot = slots.moveFirst();
       if (slot === 0) {
         return 0;
       }
@@ -283,7 +286,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             return slot;
           }
         }
-        slot = slots.navigate(5);
+        slot = slots.moveNext();
       } while (slot !== 0);
       return 0;
     }
@@ -293,7 +296,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Return player slot with the given id byte, else 0. */
     findSlotById(playerId: any) {
       const slots = this.playerSlots;
-      let slot = slots.navigate(4);
+      let slot = slots.moveFirst();
       if (slot === 0) {
         return 0;
       }
@@ -302,7 +305,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         if ((id & 0xff) === (playerId & 0xff)) {
           return slot;
         }
-        slot = slots.navigate(5);
+        slot = slots.moveNext();
       } while (slot !== 0);
       return 0;
     }
@@ -341,12 +344,12 @@ export class CCUDPGameCommunication extends CGameCommunication {
             pingPkt = new CPacketAck().initPacketAck();
             if (pingPkt !== 0) {
               this.lastPingTick = readTickCount() | 0;
-              slot = this.playerSlots.navigate(4);
+              slot = this.playerSlots.moveFirst();
               if (slot !== 0) {
                 slots = this.playerSlots;
                 do {
                   slot.recordPingSent(this.lastPingTick);
-                  slot = slots.navigate(5);
+                  slot = slots.moveNext();
                 } while (slot !== 0);
               }
               pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
@@ -378,7 +381,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           slots = this.playerSlots;
           do {
             esi = 0;
-            slot = this.playerSlots.navigate(4);
+            slot = this.playerSlots.moveFirst();
             if (slot !== 0) {
               do {
                 pktRef.set(slot.popReceivedPacket());
@@ -392,14 +395,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
                     this.routeGamePacket(slot, pktRef.get());
                   }
                 }
-                slot = slots.navigate(5);
+                slot = slots.moveNext();
               } while (slot !== 0);
             }
           } while ((esi & 0xffff) !== 0);
           slots = this.playerSlots;
           do {
             esi = 0;
-            slot = this.playerSlots.navigate(4);
+            slot = this.playerSlots.moveFirst();
             while (slot !== 0) {
               pktRef.set(slot.peekOutgoingPacket());
               if (pktRef.get() !== 0) {
@@ -410,11 +413,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 }
                 slot.markHeadSent();
               }
-              slot = slots.navigate(5);
+              slot = slots.moveNext();
             }
           } while ((esi & 0xffff) !== 0);
           activeCount = 0;
-          slot = this.playerSlots.navigate(4);
+          slot = this.playerSlots.moveFirst();
           if (slot !== 0) {
             do {
               if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
@@ -453,11 +456,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   pktRef.get().destroy(1);
                 }
               }
-              slot = this.playerSlots.navigate(5);
+              slot = this.playerSlots.moveNext();
             } while (slot !== 0);
           }
           this.advanceTurnIfAllReady();
-          slot = this.playerSlots.navigate(4);
+          slot = this.playerSlots.moveFirst();
           if (slot !== 0) {
             dropQuorum = activeCount - 1;
             slots = this.playerSlots;
@@ -468,13 +471,13 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 if ((t | 0) > lim) {
                   slot.setDropTurn(this.turnSequence);
                   this.dropPlayer(slot, 0);
-                  slot = slots.navigate(5);
+                  slot = slots.moveNext();
                   continue;
                 }
               }
               if ((slot.isConnected() & 0xffff) !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
                   (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
-                slot = slots.navigate(5);
+                slot = slots.moveNext();
               } else {
                 esi = new CPacket().initPacket();
                 const a80 = slot.getDropReason();
@@ -485,7 +488,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 if (slot !== 0) {
                   slot.destroy(1);
                 }
-                slot = slots.navigate(4);
+                slot = slots.moveFirst();
               }
             } while (slot !== 0);
           }
@@ -725,7 +728,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       let ebx: any = (result - 0xa) | 0;
       let edi: any;
       if (!ugt(ebx, 5)) {
-        switch (ro_u32(0x48ddf0 + ebx * 4)) {
+        switch (CONTROL_PACKET_JUMP_TABLE[ebx]) {
           case 0x458d08: {
             // ---- message 10
             const senderAddr = zeroInit({}, 'SOCKADDR_IN');
@@ -777,7 +780,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const idRef = localRef(0);
             packet.readControlPlayerId(idRef);
             const slots2 = this.playerSlots;
-            result = slots2.navigate(4);
+            result = slots2.moveFirst();
             // Called on the first list item even when the list is empty (NULL), as in the original.
             result.setSenderId(idRef.get());
             edi = new CNetPlayerSlot();
@@ -926,7 +929,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (result === 0 && (this.localPlayerId & 0xff) === 1) {
         // ---- host, message 0
         const slots = this.playerSlots;
-        result = slots.navigate(4);
+        result = slots.moveFirst();
         slot = result;
         if (slot !== 0) {
           for (;;) {
@@ -940,7 +943,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             result = result & 0xff;
             type19Pkt.buildHostType19Message(result);
             slot.sendPacket(type19Pkt);
-            result = slots.navigate(5);
+            result = slots.moveNext();
             slot = result;
             if (slot === 0) break;
           }
@@ -1010,29 +1013,29 @@ export class CCUDPGameCommunication extends CGameCommunication {
       // UNVERIFIED: if no turn-end packet was found, the original reads an uninitialised local here; the port uses 0.
       const seqRef = localRef(0);
       const slots = this.playerSlots;
-      let item: any = slots.navigate(4);
+      let item: any = slots.moveFirst();
       if (item !== 0) {
         do {
           if ((item.isTurnReady() & 0xffff) === 0) {
             esi = 0;
           }
-          item = slots.navigate(5);
+          item = slots.moveNext();
         } while (item !== 0);
       }
       if ((esi & 0xffff) === 0) {
         return 0;
       }
       const slots2 = this.playerSlots;
-      item = slots2.navigate(4);
+      item = slots2.moveFirst();
       if (item !== 0) {
         esi = slots2;
         do {
           item.clearTurnHistory();
-          item = esi.navigate(5);
+          item = esi.moveNext();
         } while (item !== 0);
       }
       const slots3 = this.playerSlots;
-      item = slots3.navigate(4);
+      item = slots3.moveFirst();
       if (item !== 0) {
         const queue = this.gamePacketQueue;
         do {
@@ -1049,7 +1052,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               esi.destroy(1);
             }
           }
-          item = slots3.navigate(5);
+          item = slots3.moveNext();
         } while (item !== 0);
       }
       this.turnSequence = int8(seqRef.get());
@@ -1151,7 +1154,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       let queue;
       // ---- unusedPacketList
       const unusedList = this.unusedPacketList;
-      let item = unusedList.navigate(4);
+      let item = unusedList.moveFirst();
       if (item !== 0) {
         queue = unusedList;
         do {
@@ -1159,12 +1162,12 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.navigate(4);
+          item = queue.moveFirst();
         } while (item !== 0);
       }
       // ---- gamePacketQueue
       const gameQueue = this.gamePacketQueue;
-      item = gameQueue.navigate(4);
+      item = gameQueue.moveFirst();
       if (item !== 0) {
         queue = gameQueue;
         do {
@@ -1172,12 +1175,12 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.navigate(4);
+          item = queue.moveFirst();
         } while (item !== 0);
       }
       // ---- messagePacketQueue
       const msgQueue = this.messagePacketQueue;
-      item = msgQueue.navigate(4);
+      item = msgQueue.moveFirst();
       if (item !== 0) {
         queue = msgQueue;
         do {
@@ -1185,7 +1188,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.navigate(4);
+          item = queue.moveFirst();
         } while (item !== 0);
       }
       let retVal = this.socket;
@@ -1211,14 +1214,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Queues a copy of the packet to every player slot, then deletes the original. */
     broadcastPacket(packet: any) {
       const slots = this.playerSlots;
-      let slot = slots.navigate(4);
+      let slot = slots.moveFirst();
       let result = slot;
       if (slot !== 0) {
         do {
           let copy = new CPacketAck().initPacketAck();
           copy.assignFromPacketAck(packet);
           slot.sendPacket(copy);
-          slot = slots.navigate(5);
+          slot = slots.moveNext();
           result = slot;
         } while (slot !== 0);
       }

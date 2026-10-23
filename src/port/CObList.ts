@@ -56,7 +56,7 @@ export class CObList {
     /** Unlink the cursor element and delete its wrapper */
     removeCurrent() {
         const list = this.items;
-        const current = list.navigate(3);
+        const current = list.getCurrentItem();
         let result = list.removeCurrent();
         // UNVERIFIED: if the list is empty, the original CList removeCurrent returns without setting a result,
         // so the original returns 0 (the navigate result) where the port returns undefined.

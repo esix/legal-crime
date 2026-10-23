@@ -3,11 +3,15 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>
+
+// Jump tables of the original's switches (code addresses of the case blocks), indexed by direction 0..3.
+const DRAW_OFFSET_JUMP_TABLE = [0x445afa, 0x445aca, 0x445a99, 0x445a6a];
+const SPRITE_JUMP_TABLE = [0x445be2, 0x445bec, 0x445bd8, 0x445bce];
+const STEP_JUMP_TABLE = [0x445c0d, 0x445c1f, 0x445c31, 0x445c43];
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
@@ -26,7 +30,7 @@ export class CPoliceCar extends CMobileObject {
       result = stepY;                             // case 0x445afa uses this value as is
       const dir = this.facing;
       // switch on facing through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445b1d : ro_u32(0x48d8ec + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445b1d : DRAW_OFFSET_JUMP_TABLE[dir];
       switch (tgt) {
         case 0x445a6a:
           outDx.set((stepX + -0xc) | 0);
@@ -113,7 +117,7 @@ export class CPoliceCar extends CMobileObject {
     getSpriteId() {
       const dir = this.facing;
       // switch on facing through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445bec : ro_u32(0x48d8fc + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445bec : SPRITE_JUMP_TABLE[dir];
       switch (tgt) {
         case 0x445bce:
           return 0xace;
@@ -133,7 +137,7 @@ export class CPoliceCar extends CMobileObject {
     stepInDirection(direction: any, unused: any) {
       const dir = int16(direction);
       // switch on direction through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445c55 : STEP_JUMP_TABLE[dir];
       switch (tgt) {
         case 0x445c0d:
           this.facing = 3;

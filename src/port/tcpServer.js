@@ -41,7 +41,7 @@ export function initTcpServer(server) {
 export function destroyTcpServer(server) {
   let list;
   const firstList = server.field_0x4;
-  let item = firstList.navigate(4);
+  let item = firstList.moveFirst();
   if (item !== 0) {
     list = firstList;
     do {
@@ -49,11 +49,11 @@ export function destroyTcpServer(server) {
       if (item !== 0) {
         item.destroy(1);
       }
-      item = list.navigate(4);
+      item = list.moveFirst();
     } while (item !== 0);
   }
   const secondList = server.field_0x14;
-  item = secondList.navigate(4);
+  item = secondList.moveFirst();
   if (item !== 0) {
     list = secondList;
     do {
@@ -61,7 +61,7 @@ export function destroyTcpServer(server) {
       if (item !== 0) {
         item.destroy(1);
       }
-      item = list.navigate(4);
+      item = list.moveFirst();
     } while (item !== 0);
   }
   const sock = server.field_0x0;
@@ -150,21 +150,21 @@ export function runTcpServerLoop(server) {
   const deadList = server.field_0x14;
   do {
     acceptServerConnection(server);
-    conn = connList.navigate(4);
+    conn = connList.moveFirst();
     if (conn !== 0) {
       do {
         conn.processReceive();
-        conn = connList.navigate(5);
+        conn = connList.moveNext();
       } while (conn !== 0);
     }
-    conn = connList.navigate(4);
+    conn = connList.moveFirst();
     if (conn !== 0) {
       do {
         conn.processSend();
-        conn = connList.navigate(5);
+        conn = connList.moveNext();
       } while (conn !== 0);
     }
-    conn = connList.navigate(4);
+    conn = connList.moveFirst();
     if (conn === 0) {
       server.field_0x24 = 0;
     }
@@ -175,20 +175,20 @@ export function runTcpServerLoop(server) {
           if (conn !== 0) {
             conn.destroy(1);
           }
-          conn = connList.navigate(4);
+          conn = connList.moveFirst();
         } else {
-          conn = connList.navigate(5);
+          conn = connList.moveNext();
         }
       } while (conn !== 0);
     }
-    conn = deadList.navigate(4);
+    conn = deadList.moveFirst();
     if (conn !== 0) {
       do {
         deadList.removeCurrent();
         if (conn !== 0) {
           conn.destroy(1);
         }
-        conn = deadList.navigate(4);
+        conn = deadList.moveFirst();
       } while (conn !== 0);
     }
     const zero = 0;
@@ -200,7 +200,7 @@ export function runTcpServerLoop(server) {
       fdSet[0] = (fdSet[0] + 1) | 0;
       fdSet[1 + slot] = server.field_0x0 | 0;
     }
-    conn = connList.navigate(4);
+    conn = connList.moveFirst();
     if (conn !== 0) {
       // The loop never advances conn (original behaviour): it re-adds the first item's socket until nfds reaches 0x40.
       do {

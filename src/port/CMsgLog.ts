@@ -26,14 +26,14 @@ export class CMsgLog {
     // Original: sub_43c520 at 0x43c520
     /** Removes and deletes every message, then resets the list. */
     clearMessages() {
-      let msgItem = this.messages.navigate(4);
+      let msgItem = this.messages.moveFirst();
       if (msgItem !== 0) {
         do {
           this.messages.removeCurrent();
           if (msgItem !== 0) {
             msgItem.destroy(1);
           }
-          msgItem = this.messages.navigate(4);
+          msgItem = this.messages.moveFirst();
         } while (msgItem !== 0);
       }
       return this.messages.destroyList();
@@ -62,7 +62,7 @@ export class CMsgLog {
       }
       if (int16(this.messages.getCount()) > 0x14) {
         do {
-          msgItem = this.messages.navigate(4);
+          msgItem = this.messages.moveFirst();
           this.messages.removeCurrent();
           if (msgItem !== 0) {
             msgItem.destroy(1);
@@ -80,9 +80,9 @@ export class CMsgLog {
       }
       let msgItem;
       if (fromFirst !== 0) {
-        msgItem = this.messages.navigate(4);
+        msgItem = this.messages.moveFirst();
       } else {
-        msgItem = this.messages.navigate(5);
+        msgItem = this.messages.moveNext();
       }
       if (msgItem === 0) {
         return 0;
@@ -96,7 +96,7 @@ export class CMsgLog {
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages() {
       const now = readTickCount();
-      let value = this.messages.navigate(4);
+      let value = this.messages.moveFirst();
       let msgItem = value;
       if (msgItem !== 0) {
         do {
@@ -106,7 +106,7 @@ export class CMsgLog {
           if (msgItem !== 0) {
             msgItem.destroy(1);
           }
-          value = this.messages.navigate(4);
+          value = this.messages.moveFirst();
           msgItem = value;
         } while (msgItem !== 0);
       }
@@ -119,10 +119,10 @@ export class CMsgLog {
       let location = -1;
       if (int16(this.messages.getCount()) > index) {
         let i = 0;
-        let msgItem = this.messages.navigate(4);
+        let msgItem = this.messages.moveFirst();
         if (index > i && msgItem !== 0) {
           do {
-            msgItem = this.messages.navigate(5);
+            msgItem = this.messages.moveNext();
             i = (i + 1) | 0;
             if (i >= index) break;
           } while (msgItem !== 0);

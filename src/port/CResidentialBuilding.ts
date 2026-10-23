@@ -6,11 +6,11 @@
 // Original: vtable 0x475790, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, int16, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { memmove, sprintf } from "./crt.js";
+import { MAP_OBJECT_TAG_BUILDING } from "./gameData.js";
 import { addGameTime, getWeekLengthMinutes } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
@@ -141,7 +141,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_4026c1 at 0x4026c1
     getSaveTag() {
       // pointer to the "BUIL" tag
-      return ro_u32(0x475764);
+      return MAP_OBJECT_TAG_BUILDING;
     }
 
     // Original: sub_4026d0 at 0x4026d0

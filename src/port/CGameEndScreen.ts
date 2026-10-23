@@ -5,7 +5,6 @@
 import { loadPictureSurface } from "../host/ddraw.js";
 import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -18,6 +17,43 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
+
+// VA of the config file name string "Capone.config".
+const CONFIG_FILE_PATH = 0x47799c;
+
+// Rectangles (RECT table at 0x48d4a4, stride 0x10): [0] the exit button (inclusive hit-test bounds; its picture is
+// blitted at left, top), [1] and [2] not referenced directly, [3..5] the positions (left, top) of the three win
+// animations. The win animation is looked up as GAME_END_RECTS[3 + animId]; animId comes from a signed tick % 3, so
+// in theory it can reach -2 and read entries 1 and 2, as the original does.
+const GAME_END_RECTS = [
+    { left: 259, top: 527, right: 542, bottom: 569 },
+    { left: 292, top: 468, right: 493, bottom: 546 },
+    { left: 552, top: 468, right: 753, bottom: 546 },
+    { left: 599, top: 420, right: 699, bottom: 520 },
+    { left: 559, top: 340, right: 659, bottom: 440 },
+    { left: 548, top: 410, right: 648, bottom: 510 },
+];
+const EXIT_BUTTON = GAME_END_RECTS[0];
+// When the exit button is clicked with hoveredButton == -1, the original reads its blit position 0x10 bytes before
+// the table (the float constants 1.0f and 0.75f as int32), i.e. far off screen.
+const EXIT_BUTTON_UNHOVERED_POS = { left: 1065353216, top: 1061158912 };
+
+// History graph geometry (doubles): the plot spans y = GRAPH.top (max value) .. GRAPH.bottom (min value).
+const GRAPH = {
+    zeroLabelBaseY: 457,   // y of the "0" label is zeroLabelBaseY - (-min * height) / (max - min)
+    height: 280,
+    bottom: 465,
+    top: 185,
+    incomeStartValue: -90000,   // start value of every income line (graph mode 0)
+    unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
+};
+
+// Code addresses of two switch jump tables of the original drawScreen: the message-log text colour by
+// message kind - 2 (table at 0x48d5bc), and the graph line colour by player index % 11 (table at 0x48d5cc).
+const LOG_COLOR_JUMP_TABLE = [0x43d57d, 0x43d57d, 0x43d558, 0x43d57d];
+const LINE_COLOR_JUMP_TABLE = [
+    0x43d795, 0x43d7b0, 0x43d7cb, 0x43d7e6, 0x43d801, 0x43d819, 0x43d879, 0x43d831, 0x43d849, 0x43d861, 0x43d879,
+];
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen {
@@ -85,8 +121,7 @@ export class CGameEndScreen {
           if ((highest | 0) < (current | 0)) {
             config.setHighestEpisode(config.getCurrentEpisode());
           }
-          // config file name pointer
-          config.saveConfigFile(ro_u32(0x4779ac));
+          config.saveConfigFile(CONFIG_FILE_PATH);
         }
       } else {
         setCdMusicMode(4, 1);
@@ -189,8 +224,7 @@ export class CGameEndScreen {
         srcRect.top = 0;
         srcRect.right = 0x11b;
         srcRect.bottom = 0x2a;
-        const btnOfs = this.hoveredButton << 4;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
+        backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
       }
       if (this.animId === -1) {
         if (G.data_477994.isGameWon() !== 0) {
@@ -201,8 +235,8 @@ export class CGameEndScreen {
             srcRect.top = Math.imul(this.animId, 0x64);
             srcRect.right = 0x64;
             srcRect.bottom = (srcRect.top + 0x64) | 0;
-            const animOfs = this.animId << 4;
-            backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs), ro_i32(0x48d4d8 + animOfs));
+            const animPos = GAME_END_RECTS[3 + this.animId];
+            backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
             this.lastAnimTick = readTickCount() >>> 0;
             this.animFrame = 0;
           }
@@ -239,8 +273,8 @@ export class CGameEndScreen {
             srcRect.top = Math.imul(this.animId, 0x64);
             srcRect.right = (srcRect.left + 0x64) | 0;
             srcRect.bottom = (srcRect.top + 0x64) | 0;
-            const animOfs2 = this.animId << 4;
-            backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs2), ro_i32(0x48d4d8 + animOfs2));
+            const animPos2 = GAME_END_RECTS[3 + this.animId];
+            backBuffer.drawSurface(this.animSurface, srcRect, animPos2.left, animPos2.top);
           } else {
             srcRect.left = Math.imul(this.animFrame, 0x1e);
             srcRect.top = 0;
@@ -278,8 +312,8 @@ export class CGameEndScreen {
       if (cur !== 0) {
         do {
           value = (msgKindRef.get() - 2) | 0;
-          const tgt = ugt(value, 3) ? 0x43d5a2 : ro_u32(0x48d5bc + 4 * value);
-          // Jump table 0x48d5bc picks the text colour by message kind.
+          const tgt = ugt(value, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[value];
+          // The jump table picks the text colour by message kind.
           switch (tgt) {
             case 0x43d558:                                // entry 2 (kind 4)
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 0);
@@ -293,7 +327,7 @@ export class CGameEndScreen {
             default:
               // Unreachable: the 4 table entries are 0x43d57d, 0x43d57d, 0x43d558, 0x43d57d (all handled above),
               // and an index > 3 goes to 0x43d5a2.
-              throw new Error('sub_43ccd0: jump table 0x48d5bc target ' + tgt);
+              throw new Error('sub_43ccd0: log colour jump table target ' + tgt);
           }
           logY = (logY + 0x10) | 0;
           cur = msgLog.iterateMessages(msgKindRef, 0);
@@ -385,13 +419,13 @@ export class CGameEndScreen {
       let lineY = 0;
       if (graphMin < 0 && graphMax > 0) {
         // 457.0 - (-min * 280.0) / (max - min)
-        const st_0 = sub(fromDouble(ro_f64(0x48d58c)),
-          div(mul(neg(fromDouble(minD)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(maxD), fromDouble(minD))));
+        const st_0 = sub(fromDouble(GRAPH.zeroLabelBaseY),
+          div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         const zeroLabelY = crtFtol(st_0);
         drawShadowedTextAligned(backBuffer, 0x48d589, 0xee, zeroLabelY, 0x50, 0xc8, 2);
         // 465.0 - (-min * 280.0) / (max - min)
-        const st_1 = sub(fromDouble(ro_f64(0x48d59c)),
-          div(mul(neg(fromDouble(minD)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(maxD), fromDouble(minD))));
+        const st_1 = sub(fromDouble(GRAPH.bottom),
+          div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         lineY = toDouble(st_1);
         const zeroLineY = crtFtol(st_1);
         const zeroLineY2 = crtFtol(fromDouble(lineY));
@@ -406,10 +440,10 @@ export class CGameEndScreen {
       }
       cur = (stats.getCounter(0) - 1) | 0;
       if (cur >= 0) {
-        const incomeRefY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),
-          div(mul(sub(fromDouble(ro_f64(0x48d5a4)), fromDouble(minD)), fromDouble(ro_f64(0x48d594))), fromDouble(rangeD))));
-        const unitRefY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),
-          div(mul(sub(fromDouble(ro_f64(0x48d5ac)), fromDouble(minD)), fromDouble(ro_f64(0x48d594))), fromDouble(rangeD))));
+        const incomeRefY = toDouble(sub(fromDouble(GRAPH.bottom),
+          div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+        const unitRefY = toDouble(sub(fromDouble(GRAPH.bottom),
+          div(mul(sub(fromDouble(GRAPH.unitStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
         const hasComm = (commObj === 0) ? 0 : 1;
         // legend row y
         let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
@@ -427,9 +461,9 @@ export class CGameEndScreen {
             lineStyle = 'dash';
           }
           value = cur % 0xb;
-          // Jump table 0x48d5cc picks the line colour by player index % 11.
+          // The jump table picks the line colour by player index % 11.
           if (!ugt(value, 0xa)) {
-            const tgt = ro_u32(0x48d5cc + 4 * value);
+            const tgt = LINE_COLOR_JUMP_TABLE[value];
             switch (tgt) {
               case 0x43d795: lineColor = 0x00ff00; break;
               case 0x43d7b0: lineColor = 0x0000ff; break;
@@ -444,7 +478,7 @@ export class CGameEndScreen {
               default:
 
 
-                throw new Error('sub_43ccd0: jump table 0x48d5cc target ' + tgt);
+                throw new Error('sub_43ccd0: line colour jump table target ' + tgt);
             }
           }
           const legendName = stats.getPlayerName(cur);
@@ -454,19 +488,19 @@ export class CGameEndScreen {
             lineY = incomeRefY;
           }
           if (this.graphMode === 1) {
-            lineY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),
-              div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(ro_f64(0x48d594))), fromDouble(rangeD))));
+            lineY = toDouble(sub(fromDouble(GRAPH.bottom),
+              div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
           }
           if (this.graphMode === 2) {
             lineY = unitRefY;
           }
-          let sw = fcomSW(fromDouble(lineY), fromDouble(ro_f64(0x48d5b4)));
+          let sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.top));
           if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
-            lineY = ro_f64(0x48d5b4);
+            lineY = GRAPH.top;
           }
-          sw = fcomSW(fromDouble(lineY), fromDouble(ro_f64(0x48d59c)));
+          sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.bottom));
           if ((sw & 0x4100) === 0) {
-            lineY = ro_f64(0x48d59c);
+            lineY = GRAPH.bottom;
           }
           const startY = crtFtol(fromDouble(lineY));
           // The graph is a polyline starting at (0xf2, startY).
@@ -479,7 +513,7 @@ export class CGameEndScreen {
               // switch 0 / 1 / 2 (else nothing)
               const plotMode = this.graphMode;
               if (plotMode === 0 || plotMode === 1 || plotMode === 2) {
-                const baseY = fromDouble(ro_f64(0x48d59c));  // kept as an 80-bit x87 value
+                const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
                 let sampleVal;
                 if (plotMode === 0) {
                   sampleVal = stats.getIncomeSample(cur, value);
@@ -490,16 +524,16 @@ export class CGameEndScreen {
                 }
                 // 465.0 - (v - min) * 280.0 / range
                 const st_2 = sub(baseY,
-                  div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(ro_f64(0x48d594))), fromDouble(rangeD)));
+                  div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
                 lineY = toDouble(st_2);
                 // compared with 185.0 before rounding
-                sw = fcomSW(st_2, fromDouble(ro_f64(0x48d5b4)));
+                sw = fcomSW(st_2, fromDouble(GRAPH.top));
                 if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
-                  lineY = ro_f64(0x48d5b4);
+                  lineY = GRAPH.top;
                 }
-                sw = fcomSW(fromDouble(lineY), fromDouble(ro_f64(0x48d59c)));
+                sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.bottom));
                 if ((sw & 0x4100) === 0) {
-                  lineY = ro_f64(0x48d59c);
+                  lineY = GRAPH.bottom;
                 }
                 const sampleY = crtFtol(fromDouble(lineY));
                 drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
@@ -526,7 +560,7 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43db50 at 0x43db50
-    // x and y are used as unsigned 16-bit values. On the button (table 0x48d4a4, signed compares): plays sound 0,
+    // x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays sound 0,
     // blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
     // switches the graph mode by x and plays sound 0 when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
@@ -535,15 +569,16 @@ export class CGameEndScreen {
       const clickY = uint16(y);
       const primarySurf = G.data_477994.getPrimarySurface();
       const oldMode = this.graphMode;
-      if (clickX >= ro_i32(0x48d4a4) && clickX <= ro_i32(0x48d4ac) && clickY >= ro_i32(0x48d4a8) && clickY <= ro_i32(0x48d4b0)) {
+      if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
         G.data_477994.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');
         srcRect.left = 0;
         srcRect.top = 0x2a;
         srcRect.right = 0x11b;
         srcRect.bottom = (srcRect.top + 0x2a) | 0;
-        const btnOfs = this.hoveredButton << 4;
-        primarySurf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
+        // hoveredButton is only ever 0 or -1
+        const pressedPos = this.hoveredButton === 0 ? EXIT_BUTTON : EXIT_BUTTON_UNHOVERED_POS;
+        primarySurf.drawSurface(this.buttonSurface, srcRect, pressedPos.left, pressedPos.top);
         Sleep(0xfa);
         return 1;
       }
@@ -589,11 +624,11 @@ export class CGameEndScreen {
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(x);
-      if (coord >= ro_i32(0x48d4a4)) {
-        if (coord <= ro_i32(0x48d4ac)) {
+      if (coord >= EXIT_BUTTON.left) {
+        if (coord <= EXIT_BUTTON.right) {
           coord = uint16(y);
-          if (coord >= ro_i32(0x48d4a8)) {
-            if (coord <= ro_i32(0x48d4b0)) {
+          if (coord >= EXIT_BUTTON.top) {
+            if (coord <= EXIT_BUTTON.bottom) {
               hovered = 0;
             }
           }

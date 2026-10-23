@@ -2,12 +2,14 @@
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CCop, CCopMoveCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
+
+// Jump table of the patrol destination switch (code addresses of the case blocks), indexed by direction 0..3.
+const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
@@ -122,7 +124,7 @@ export class CPoliceStation extends CStaticObject {
         do {
           const ebx = int16(randomBelow(4));
           if (!ugt(ebx, 3)) {
-            const target = ro_u32(0x484010 + (ebx * 4));
+            const target = PATROL_DIRECTION_JUMP_TABLE[ebx];
             switch (target) {
               case 0x429e63:
                 destX = int16(int16(this.cellPos) + -0x19);

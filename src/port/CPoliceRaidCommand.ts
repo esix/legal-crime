@@ -4,7 +4,6 @@
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32 } from "../runtime/image.js";
 import { localRef, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
@@ -13,6 +12,9 @@ import { CCommand, CMovementCommand, CPoliceCar, CPtr, setClass } from "./classe
 import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>
+
+// Initial "nearest so far" distance of the police station search (float32).
+const FAR_DISTANCE = 10000;
 
 // vtable 0x4859d0
 export class CPoliceRaidCommand extends CMovementCommand {
@@ -41,7 +43,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
     findNearestPoliceStation() {
       let best = 0;
-      let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
+      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       // float out-parameter; getDistanceTo stores into it and returns it
       const distBuf = localRef(0);
       const list = this.world.getCategoryList(0xd);

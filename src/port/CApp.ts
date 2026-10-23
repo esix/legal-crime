@@ -5,7 +5,7 @@
 // <imports>
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_u32, ro_u8 } from "../runtime/image.js";
+import { ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
@@ -18,6 +18,54 @@ import { appendErrorLog } from "./textLog.js";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
+
+// VA of the config file name string "Capone.config".
+const CONFIG_FILE_PATH = 0x47799c;
+// VA of a read-only string used in the message-9 info window (": Дон Капоне»" in the image).
+const MSG9_NAME_STRING = 0x47695d;
+
+// Sound file names (VAs of C strings, 0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
+// 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
+const GAME_SOUND_FILES = [
+    0x477d50, 0x477d5a, 0, 0x477d64, 0x477d6d, 0x477d7a, 0x477d82, 0x477d8a,
+    0x477d96, 0x477da3, 0x477dae, 0x477dbb, 0x477dc8, 0x477dd5, 0x477de2, 0x477def,
+    0x477dfc, 0, 0, 0, 0, 0x477e09, 0x477e18, 0,
+    0x477e25, 0, 0x477e34, 0x477e43, 0x477e55, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0x477e67, 0x477e7b, 0x477e8f, 0x477ea3, 0x477eb7, 0x477ecb, 0x477eda, 0x477ee7,
+    0x477ef1, 0x477efc, 0x477f0c, 0x477f21, 0x477f33, 0x477f40, 0x477f54, 0x477f60,
+    0x477f6b, 0x477f75, 0x477f80, 0x477f8c, 0x477f93, 0x477fa5, 0x477fb6, 0x477fc7,
+    0x477fd8, 0x477fe9, 0x477ffa, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0x47800b, 0x47801d, 0x47802e, 0x478044,
+    0x478053, 0x478064, 0x478075, 0x478086, 0x478097, 0x4780a8, 0x4780b9, 0x4780ca,
+    0x4780e0, 0x4780f2, 0x478104, 0x478116, 0x478128, 0x47813b, 0x478153, 0x478164,
+    0x478177, 0x478188, 0x478198, 0x4781ad, 0x4781bb, 0x4781cb, 0x4781db, 0x4781eb,
+    0x4781fb, 0x47820b, 0x47821b, 0x478230, 0x478241, 0x478252, 0x478262, 0x478277,
+    0x478285, 0x478295, 0x4782a5, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0x4782b5, 0x4782c5, 0x4782d5, 0x4782e5,
+    0x4782fa, 0x47830b, 0x47831d, 0x47832e, 0x478344, 0x478353, 0x478364, 0x478375,
+    0x478386, 0x478397, 0x4783a8, 0x4783b9, 0x4783cf, 0x4783e1, 0x4783f2, 0x478402,
+    0x478417, 0x478425, 0x478435, 0x478445, 0x478455, 0x478465, 0x478475, 0x478485,
+    0x47849a, 0x4784ab, 0x4784bb, 0x4784ca, 0x4784de, 0x4784eb, 0x4784fa, 0x478509,
+    0x478518, 0x478527, 0x478536, 0x478545, 0x478559, 0x478569, 0x47857c, 0x47858e,
+    0x4785a5, 0x4785b5, 0x4785c7, 0x4785d9, 0x4785eb, 0x4785fd, 0x47860f, 0x478621,
+    0x478638, 0x47864b, 0x47865a, 0x478668, 0x47867b, 0x478687, 0x478695, 0x4786a3,
+    0x4786b1, 0x4786bf, 0x4786cd, 0x4786db, 0x4786ee,
+];
+// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (any mode other than 1/2); only 7 slots used.
+const MENU_SOUND_FILES = (() => {
+    const t = new Array(0xcd).fill(0);
+    t[0] = 0x4779b8;        // "ButtonClick.wav"
+    t[9] = 0x4779c8;        // "OverButton.wav"
+    t[10] = 0x4779d7;       // "Welcome.wav"
+    t[22] = 0x4779e3;       // "NewGame.wav"
+    t[23] = 0x4779ef;       // "NewGamer.wav"
+    t[24] = 0x4779fc;       // "WinEffect.wav"
+    t[25] = 0x477a0a;       // "LoseEffect.wav"
+    return t;
+})();
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -535,8 +583,7 @@ export class CApp {
         this.gotoCursor = LoadCursorA(hInstance, 0x478a4b);       // "GotoCur"
         this.attackCursor = LoadCursorA(hInstance, 0x478a42);       // "AttackCu"
         this.protectCursor = LoadCursorA(hInstance, 0x478a38);       // "ProtectCu"
-        // "Capone.config"
-        let esi = this.config.loadConfigFile(ro_u32(0x4779ac));
+        let esi = this.config.loadConfigFile(CONFIG_FILE_PATH);
         if (G.data_4779b4 !== 0) {
             this.config.setPlayerName(G.data_4e4dcc);
         }
@@ -2341,8 +2388,8 @@ export class CApp {
     }
 
     // Original: sub_41d255 at 0x41d255
-    // mode is read as a signed 16-bit value. Mode 1: (re)load every slot from the name table 0x478700; mode 2:
-    // release every slot; any other mode: load from the name table 0x477a1c (slots whose name pointer is 0 are
+    // mode is read as a signed 16-bit value. Mode 1: (re)load every slot from GAME_SOUND_FILES; mode 2:
+    // release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are
     // released instead).
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
     loadSoundSlots(mode: number) {
@@ -2353,21 +2400,19 @@ export class CApp {
         const kind = int16(mode);
         if (kind === 1) {
             let i = 0;
-            let namePtr = 0x478700;
             for (;;) {
                 const slot = this.soundSlots[i];
                 slot.unloadSound();
-                const name = ro_u32(namePtr);                        // read-only pointer table
+                const name = GAME_SOUND_FILES[i];
                 if (name !== 0) {
                     if (slot.loadSound(name, this.directSound) !== 0) {
                         // "%s (%ld) sound effect loading failed!"
-                        sprintf(msgBuf, 0x478e6a, ro_u32(namePtr), i);
+                        sprintf(msgBuf, 0x478e6a, GAME_SOUND_FILES[i], i);
                         appendErrorLog(msgBuf, 0xba6);
                     }
                     const vol = this.config.getSoundVolume();
                     this.soundSlots[i].setVolumeLevel(vol);
                 }
-                namePtr = namePtr + 4;
                 i = i + 1;
                 if (uge(i, 0xcd)) {
                     break;
@@ -2389,11 +2434,10 @@ export class CApp {
         }
         // every other mode
         let i = 0;
-        let namePtr = 0x477a1c;
         for (;;) {
-            if (ro_u32(namePtr) !== 0) {                             // read-only pointer table
-                if (this.soundSlots[i].loadSound(ro_u32(namePtr), this.directSound) !== 0) {
-                    sprintf(msgBuf, 0x478e6a, ro_u32(namePtr), i);
+            if (MENU_SOUND_FILES[i] !== 0) {
+                if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i], this.directSound) !== 0) {
+                    sprintf(msgBuf, 0x478e6a, MENU_SOUND_FILES[i], i);
                     appendErrorLog(msgBuf, 0xbba);
                 }
                 const vol = this.config.getSoundVolume();
@@ -2401,7 +2445,6 @@ export class CApp {
             } else {                                             // the branch above rejoins after the release
                 this.soundSlots[i].unloadSound();
             }
-            namePtr = namePtr + 4;
             i = i + 1;
             if (!ult(i, 0xcd)) {
                 break;
@@ -3133,9 +3176,8 @@ export class CApp {
                     const win = newInfoWindow(0x2a);             // string 9/0x2a
                     if (win && win.openInfoWindow(this.directDraw) !== 0) {
                         win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x2b));
-                        // 0x47696c holds a read-only string pointer
                         const fmt = G.data_4a0cc0.getString(9, 0x2c);
-                        sprintf(textBuf, fmt, ro_u32(0x47696c));
+                        sprintf(textBuf, fmt, MSG9_NAME_STRING);
                         win.setBodyLine(1, textBuf);
                         win.setBodyLine(3, G.data_4a0cc0.getString(9, 0x2d));
                         win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x2e));

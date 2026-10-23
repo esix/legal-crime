@@ -24,14 +24,14 @@ export class CServerList {
     // Original: sub_45ef70 at 0x45ef70
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.records.navigate(4);
+      let record = this.records.moveFirst();
       if (record !== 0) {
         do {
           this.records.removeCurrent();
           if (record !== 0) {
             record.destroy(1);
           }
-          record = this.records.navigate(4);
+          record = this.records.moveFirst();
         } while (record !== 0);
       }
       this.records.destroyList();
@@ -45,7 +45,7 @@ export class CServerList {
       let atHead = 1;
       let result;
       let target;                           // insert to make, labelled by original address: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
-      let cur = this.records.navigate(4);
+      let cur = this.records.moveFirst();
       if (cur === 0) {
         target = 0x45efd7;
       } else {
@@ -74,7 +74,7 @@ export class CServerList {
             break;
           }
           atHead = 0;
-          cur = this.records.navigate(5);
+          cur = this.records.moveNext();
           if (cur === 0) {
             target = 0x45efd7;
             break;
@@ -111,7 +111,7 @@ export class CServerList {
       let record;
       const msgType = pkt.getMessageType();
       if (msgType !== 0x7a) {
-        record = this.records.navigate(4);
+        record = this.records.moveFirst();
         while (record !== 0) {
           if (record.isPacketFromHostAddress(pkt) !== 0) {
             this.records.removeCurrent();
@@ -121,18 +121,18 @@ export class CServerList {
             }
             record = 0;
           } else {
-            record = this.records.navigate(5);
+            record = this.records.moveNext();
           }
         }
         return; // the original returns a stale value here
       }
-      record = this.records.navigate(4);
+      record = this.records.moveFirst();
       while (record !== 0) {
         if (record.refreshHostFromPacket(pkt) !== 0) {
           pkt = 0;
           record = 0;
         } else {
-          record = this.records.navigate(5);
+          record = this.records.moveNext();
         }
 
       }
@@ -162,7 +162,7 @@ export class CServerList {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record = this.records.navigate(4);
+        let record = this.records.moveFirst();
         if (record !== 0) {
           do {
             this.records.removeCurrent();
@@ -172,15 +172,15 @@ export class CServerList {
                 record.destroy(1);
               }
             }
-            record = this.records.navigate(4);
+            record = this.records.moveFirst();
           } while (record !== 0);
         }
-        record = tmpList.navigate(4);
+        record = tmpList.moveFirst();
         if (record !== 0) {
           do {
             tmpList.removeCurrent();
             this.insertSorted(record);
-            record = tmpList.navigate(4);
+            record = tmpList.moveFirst();
           } while (record !== 0);
         }
       }
@@ -192,15 +192,15 @@ export class CServerList {
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
     iterateEntries(restart: any) {
       if (restart !== 0) {
-        return this.records.navigate(4);
+        return this.records.moveFirst();
       }
-      return this.records.navigate(5);
+      return this.records.moveNext();
     }
 
     // Original: sub_45f0e3 at 0x45f0e3
     /** Moves the list cursor to the last entry and returns it. */
     getLastEntry() {
-      return this.records.navigate(8);
+      return this.records.moveLast();
     }
 }
 

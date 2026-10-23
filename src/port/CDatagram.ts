@@ -4,20 +4,22 @@
 // type and copy the fields out through refs and byte buffers.
 // Offsets in the comments (+0xa, ...) are object offsets: the payload starts at +0x8, so +N is payload[N - 8].
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
-// The version word is the high half of the int32 global G.data_476970; 0x47696c is a read-only pointer to the
+// The version word is the high half of the int32 global G.data_476970; VERSION_STRING is the image address of the
 // version string.
 // strcpy into the payload or into the caller's buffers is unbounded in the original; an overflow past the end of a
 // JS byte array cannot reproduce the corruption of neighbouring memory.
 // Original: vtable 0x48d6b8, size 0x11c.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { highUint16, int16, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } from "./crt.js";
 import { htonl, htons, ntohl, ntohs } from "./winsock.js";
 // </imports>
+
+// Image address of the version string (char* at 0x47696c).
+const VERSION_STRING = 4680029;
 
 // vtable 0x48d6b8
 export class CDatagram extends CRefItem {
@@ -373,7 +375,7 @@ export class CDatagram extends CRefItem {
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
       wr16(this.payload, 0x60, htons(word2));
-      strcpy(this.payload.subarray(0x62), ro_u32(0x47696c));
+      strcpy(this.payload.subarray(0x62), VERSION_STRING);
       this.payload[0x6b] = 0;
       let len = strlen(longText);
       const maxLongLen = 0x36;
@@ -439,7 +441,7 @@ export class CDatagram extends CRefItem {
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
       wr16(this.payload, 0x72, htons(word2));
-      strcpy(this.payload.subarray(0x74), ro_u32(0x47696c));
+      strcpy(this.payload.subarray(0x74), VERSION_STRING);
       this.payload[0x7d] = 0;
       let len = strlen(longText);
       const maxLongLen = 0x36;
@@ -1007,7 +1009,7 @@ export class CDatagram extends CRefItem {
       this.payload[0x1d] = 0;
       wr16(this.payload, 0x1e, htons(word0));
       wr16(this.payload, 0x20, htons(word1));
-      strcpy(this.payload.subarray(0x22), ro_u32(0x47696c));
+      strcpy(this.payload.subarray(0x22), VERSION_STRING);
       this.payload[0x2b] = 0;
       wr16(this.payload, 0x2c, htons(0));
       strcpy(this.payload.subarray(0x2e), locationName);
@@ -1054,7 +1056,7 @@ export class CDatagram extends CRefItem {
       this.payload[0x19] = 0;
       wr16(this.payload, 0x1a, htons(1));
       wr16(this.payload, 0x1c, htons(word0));
-      strcpy(this.payload.subarray(0x1e), ro_u32(0x47696c));
+      strcpy(this.payload.subarray(0x1e), VERSION_STRING);
       this.payload[0x27] = 0;
       wr16(this.payload, 0x28, htons(0));
       strcpy(this.payload.subarray(0x2a), locationName);

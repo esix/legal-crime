@@ -33,14 +33,14 @@ export class CTickerTextList {
     // Original: sub_45c400 at 0x45c400
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyTickerTextList() {
-      let nameItem = this.names.navigate(4);
+      let nameItem = this.names.moveFirst();
       if (nameItem !== 0) {
         do {
           this.names.removeCurrent();
           if (nameItem !== 0) {
             nameItem.destroy(1);
           }
-          nameItem = this.names.navigate(4);
+          nameItem = this.names.moveFirst();
         } while (nameItem !== 0);
       }
       return this.names.destroyList();
@@ -50,11 +50,11 @@ export class CTickerTextList {
     /** Returns the selected entry name, or a round-robin default name if none. */
     getCurrentName() {
       let index = 0;
-      let nameItem = this.names.navigate(4);
+      let nameItem = this.names.moveFirst();
       if (nameItem !== 0 && this.selectedIndex > index) {
         for (;;) {
           index = (index + 1) | 0;
-          nameItem = this.names.navigate(5);
+          nameItem = this.names.moveNext();
           if (nameItem === 0) break;
           if (!(this.selectedIndex > index)) break;
         }
@@ -72,14 +72,14 @@ export class CTickerTextList {
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any) {
       let record = item;
-      let value = this.names.navigate(4);
+      let value = this.names.moveFirst();
       let nameItem = value;
       let state = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
       for (;;) {
         if (state === 0x45c536) {
           value = nameItem.matchesRecord(record);
           if (value === 0) {
-            value = this.names.navigate(5);
+            value = this.names.moveNext();
             nameItem = value;
           } else {
             record = 0;

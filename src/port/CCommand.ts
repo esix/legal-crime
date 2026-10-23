@@ -3,12 +3,14 @@
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
 // Original: vtable 0x483830, size 0x28.
 // <imports>
-import { ro_f32 } from "../runtime/image.js";
 import { localRef, ref, setLo16 } from "../runtime/mem.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+
+// Progress reported by commands without a duration (float32).
+const NO_PROGRESS = -1;
 
 // vtable 0x483830
 export class CCommand extends CFactoryObject {
@@ -21,7 +23,7 @@ export class CCommand extends CFactoryObject {
     // Returns the out-param it was given.
     /** Writes elapsed fraction (now-start)/(end-start) to out float; base writes -1.0. */
     getProgress(outProgress: any) {
-      const st0 = fromDouble(ro_f32(0x480854)); // float32 constant -1.0
+      const st0 = fromDouble(NO_PROGRESS);
       outProgress.set(toFloat32(st0));
       return outProgress;
     }

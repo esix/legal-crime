@@ -4,7 +4,6 @@
 // which sits at offset 0.
 // Original: size 0x108, no vtable.
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, rd16u, ref, wr16 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, mmioAscend, mmioClose, mmioDescend, mmioOpenA, mmioRead } from "../runtime/win32.js";
@@ -12,6 +11,12 @@ import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf } from "./crt.j
 import { waveReadFile, waveStartDataRead } from "./wave.js";
 // </imports>
 import type { Ref } from "../runtime/types.ts";
+
+// Jump table of setVolumeLevel's switch (code addresses of the case blocks), indexed by level 0..14.
+const VOLUME_JUMP_TABLE = [
+    0x4089c5, 0x4089cc, 0x4089d3, 0x4089da, 0x4089e1, 0x4089e8, 0x4089ef, 0x4089f6, 0x4089fd, 0x408a04, 0x408a0b,
+    0x408a12, 0x408a19, 0x408a20, 0x408a27,
+];
 
 export class CSoundSlot {
     [key: string]: any;   // fields are not declared yet
@@ -169,7 +174,7 @@ export class CSoundSlot {
             return; // the original returns a stale value here
         }
         if (!((level >>> 0) > 0xe)) {
-            switch (ro_u32(0x476904 + Math.imul(level, 4))) {
+            switch (VOLUME_JUMP_TABLE[level]) {
                 case 0x4089c5: volume = 0xffffd8f0 | 0; break;
                 case 0x4089cc: volume = 0xffffdae4 | 0; break;
                 case 0x4089d3: volume = 0xffffdcd8 | 0; break;

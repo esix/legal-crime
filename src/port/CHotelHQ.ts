@@ -3,15 +3,25 @@
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CObjectActionCommand, CPtr, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
+import { FAVOUR_ACTIONS } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRecruitCommand, CPlayer, CWorld } from "./classes.ts";
+
+// Image addresses of the 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
+const HOTEL_NAMES = [
+    4683020, 4683035, 4683047, 4683059, 4683069, 4683082, 4683092, 4683105, 4683116, 4683125, 4683139, 4683153,
+    4683166, 4683180, 4683193, 4683204,
+];
+// Maximum distance for an action at a cell (double 2.1).
+const ACTION_RANGE = 2.1;
+// Message position "none".
+const NO_MESSAGE_POS = -1;
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -102,8 +112,7 @@ export class CHotelHQ extends CStaticObject {
     // Returns a char* (image address).
     getTypeName() {
       if (this.isNameRevealed !== 0) {
-        // read-only table of hotel-name char* entries
-        return ro_u32(0x4775d0 + (4 * ((this.hotelNameIndex << 16) >> 16)));
+        return HOTEL_NAMES[(this.hotelNameIndex << 16) >> 16];
       }
       return G.data_4a0cc0.getString(0x11, 2);
     }
@@ -122,8 +131,8 @@ export class CHotelHQ extends CStaticObject {
         // ---- the local player owns this HQ and no command is pending ----
         const plrFav17 = this.world.getLocalPlayer();
         if (plrFav17.hasFavoursFor(0x17)) {
-          // read-only float32, truncated to int32
-          const n_4156ad = crtFtol(fromDouble(ro_f32(0x4773a0)));
+          // favour cost, truncated to int32
+          const n_4156ad = crtFtol(fromDouble(FAVOUR_ACTIONS[0x17].points));
           if (n_4156ad > 1) {
             sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 3), n_4156ad);
           } else {
@@ -134,8 +143,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv0 = this.world.getLocalPlayer();
         if (plrCat1Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(1)) === 0) {
-            // read-only float32, truncated to int32
-            const n_415731 = crtFtol(fromDouble(ro_f32(0x4773d0)));
+            // favour cost, truncated to int32
+            const n_415731 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_415731 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 5), n_415731);
             } else {
@@ -147,8 +156,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv1 = this.world.getLocalPlayer();
         if (plrCat1Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(1)) === 1) {
-            // read-only float32, truncated to int32
-            const n_4157c4 = crtFtol(fromDouble(ro_f32(0x4773f4)));
+            // favour cost, truncated to int32
+            const n_4157c4 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_4157c4 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 7), n_4157c4);
             } else {
@@ -160,8 +169,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv2 = this.world.getLocalPlayer();
         if (plrCat1Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(1)) === 2) {
-            // read-only float32, truncated to int32
-            const n_415858 = crtFtol(fromDouble(ro_f32(0x477418)));
+            // favour cost, truncated to int32
+            const n_415858 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415858 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 9), n_415858);
             } else {
@@ -173,8 +182,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv0 = this.world.getLocalPlayer();
         if (plrCat2Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(2)) === 0) {
-            // read-only float32, truncated to int32
-            const n_4158ec = crtFtol(fromDouble(ro_f32(0x4773d0)));
+            // favour cost, truncated to int32
+            const n_4158ec = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_4158ec > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
             } else {
@@ -186,8 +195,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv1 = this.world.getLocalPlayer();
         if (plrCat2Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(2)) === 1) {
-            // read-only float32, truncated to int32
-            const n_41597f = crtFtol(fromDouble(ro_f32(0x4773f4)));
+            // favour cost, truncated to int32
+            const n_41597f = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_41597f > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
             } else {
@@ -199,8 +208,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv2 = this.world.getLocalPlayer();
         if (plrCat2Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(2)) === 2) {
-            // read-only float32, truncated to int32
-            const n_415a13 = crtFtol(fromDouble(ro_f32(0x477418)));
+            // favour cost, truncated to int32
+            const n_415a13 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415a13 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
             } else {
@@ -212,8 +221,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv0 = this.world.getLocalPlayer();
         if (plrCat3Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(3)) === 0) {
-            // read-only float32, truncated to int32
-            const n_415aa7 = crtFtol(fromDouble(ro_f32(0x4773d0)));
+            // favour cost, truncated to int32
+            const n_415aa7 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_415aa7 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
             } else {
@@ -225,8 +234,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv1 = this.world.getLocalPlayer();
         if (plrCat3Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(3)) === 1) {
-            // read-only float32, truncated to int32
-            const n_415b3a = crtFtol(fromDouble(ro_f32(0x4773f4)));
+            // favour cost, truncated to int32
+            const n_415b3a = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_415b3a > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
             } else {
@@ -238,8 +247,8 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv2 = this.world.getLocalPlayer();
         if (plrCat3Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(3)) === 2) {
-            // read-only float32, truncated to int32
-            const n_415bce = crtFtol(fromDouble(ro_f32(0x477418)));
+            // favour cost, truncated to int32
+            const n_415bce = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415bce > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
             } else {
@@ -276,8 +285,8 @@ export class CHotelHQ extends CStaticObject {
           const plrFbiRaid = this.world.getLocalPlayer();
           if (plrFbiRaid.hasFavoursFor(0x11)) {
             if (!this.owner.isFbiRaidActive()) {
-              // read-only float32, truncated to int32
-              const n_415343 = crtFtol(fromDouble(ro_f32(0x477358)));
+              // favour cost, truncated to int32
+              const n_415343 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x11].points));
               if (n_415343 > 1) {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x19), n_415343);
               } else {
@@ -289,8 +298,8 @@ export class CHotelHQ extends CStaticObject {
           const plrInvestig = this.world.getLocalPlayer();
           if (plrInvestig.hasFavoursFor(0x16)) {
             if (!this.owner.isInvestigationActive()) {
-              // read-only float32, truncated to int32
-              const n_4153d6 = crtFtol(fromDouble(ro_f32(0x477394)));
+              // favour cost, truncated to int32
+              const n_4153d6 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x16].points));
               if (n_4153d6 > 1) {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
               } else {
@@ -302,8 +311,8 @@ export class CHotelHQ extends CStaticObject {
           const plrRumour = this.world.getLocalPlayer();
           if (plrRumour.hasFavoursFor(0x1a)) {
             if (!this.owner.isRumourActive()) {
-              // read-only float32, truncated to int32
-              const n_415469 = crtFtol(fromDouble(ro_f32(0x4773c4)));
+              // favour cost, truncated to int32
+              const n_415469 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1a].points));
               if (n_415469 > 1) {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
               } else {
@@ -314,8 +323,8 @@ export class CHotelHQ extends CStaticObject {
           }
           const plrFav20 = this.world.getLocalPlayer();
           if (plrFav20.hasFavoursFor(0x20)) {
-            // read-only float32, truncated to int32
-            const n_4154fc = crtFtol(fromDouble(ro_f32(0x47740c)));
+            // favour cost, truncated to int32
+            const n_4154fc = crtFtol(fromDouble(FAVOUR_ACTIONS[0x20].points));
             if (n_4154fc > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
             } else {
@@ -325,8 +334,8 @@ export class CHotelHQ extends CStaticObject {
           }
           const plrFav22 = this.world.getLocalPlayer();
           if (plrFav22.hasFavoursFor(0x22)) {
-            // read-only float32, truncated to int32
-            const n_415580 = crtFtol(fromDouble(ro_f32(0x477424)));
+            // favour cost, truncated to int32
+            const n_415580 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x22].points));
             if (n_415580 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x21), n_415580);
             } else {
@@ -336,8 +345,8 @@ export class CHotelHQ extends CStaticObject {
           }
           const plrFavE = this.world.getLocalPlayer();
           if (plrFavE.hasFavoursFor(0xe)) {
-            // read-only float32, truncated to int32
-            const n_415604 = crtFtol(fromDouble(ro_f32(0x477334)));
+            // favour cost, truncated to int32
+            const n_415604 = crtFtol(fromDouble(FAVOUR_ACTIONS[0xe].points));
             if (n_415604 > 1) {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x23), n_415604);
             } else {
@@ -419,8 +428,7 @@ export class CHotelHQ extends CStaticObject {
       const target = this.world.getObjectById(objectId);
       const distPtr = this.getDistanceTo(distOut, target);
       const st0 = fromDouble(distPtr.get());  // float32 value, exact
-      // read-only float64 2.1
-      const sw = fcomSW(st0, fromDouble(ro_f64(0x477614)));
+      const sw = fcomSW(st0, fromDouble(ACTION_RANGE));
       let inRange = 1;
       if ((sw & 0x400) !== 0) {             // C2: unordered
         inRange = 0;
@@ -533,7 +541,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 0) {
           retVal = obj.spendFavoursFor(0x1b);
           if (retVal !== 0) {
-            var_data = ro_i32(0x47761c);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(1, 1);
             str = G.data_4a0cc0.getString(0x11, 0x27);
             postGameMessage(0, var_data, str);
@@ -544,7 +552,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 1) {
           retVal = obj.spendFavoursFor(0x1e);
           if (retVal !== 0) {
-            var_data = ro_i32(0x477620);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(1, 2);
             str = G.data_4a0cc0.getString(0x11, 0x28);
             postGameMessage(0, var_data, str);
@@ -555,7 +563,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) !== 2) return retVal;
         retVal = obj.spendFavoursFor(0x21);
         if (retVal === 0) return retVal;
-        var_data = ro_i32(0x477624);
+        var_data = NO_MESSAGE_POS;
         this.world.setCategoryLevel(1, 3);
         str = G.data_4a0cc0.getString(0x11, 0x29);
         postGameMessage(0, var_data, str);
@@ -566,7 +574,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 0) {
           retVal = obj.spendFavoursFor(0x1b);
           if (retVal !== 0) {
-            var_data = ro_i32(0x477628);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(2, 1);
             str = G.data_4a0cc0.getString(0x11, 0x2a);
             postGameMessage(0, var_data, str);
@@ -577,7 +585,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 1) {
           retVal = obj.spendFavoursFor(0x1e);
           if (retVal !== 0) {
-            var_data = ro_i32(0x47762c);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(2, 2);
             str = G.data_4a0cc0.getString(0x11, 0x2b);
             postGameMessage(0, var_data, str);
@@ -588,7 +596,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) !== 2) return retVal;
         retVal = obj.spendFavoursFor(0x21);
         if (retVal === 0) return retVal;
-        var_data = ro_i32(0x477630);
+        var_data = NO_MESSAGE_POS;
         this.world.setCategoryLevel(2, 3);
         str = G.data_4a0cc0.getString(0x11, 0x2c);
         postGameMessage(0, var_data, str);
@@ -599,7 +607,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 0) {
           retVal = obj.spendFavoursFor(0x1b);
           if (retVal !== 0) {
-            var_data = ro_i32(0x477634);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(3, 1);
             str = G.data_4a0cc0.getString(0x11, 0x2d);
             postGameMessage(0, var_data, str);
@@ -610,7 +618,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) === 1) {
           retVal = obj.spendFavoursFor(0x1e);
           if (retVal !== 0) {
-            var_data = ro_i32(0x477638);
+            var_data = NO_MESSAGE_POS;
             this.world.setCategoryLevel(3, 2);
             str = G.data_4a0cc0.getString(0x11, 0x2e);
             postGameMessage(0, var_data, str);
@@ -621,7 +629,7 @@ export class CHotelHQ extends CStaticObject {
         if ((retVal & 0xffff) !== 2) return retVal;
         retVal = obj.spendFavoursFor(0x21);
         if (retVal === 0) return retVal;
-        var_data = ro_i32(0x47763c);
+        var_data = NO_MESSAGE_POS;
         this.world.setCategoryLevel(3, 3);
         str = G.data_4a0cc0.getString(0x11, 0x2f);
         postGameMessage(0, var_data, str);
@@ -630,7 +638,7 @@ export class CHotelHQ extends CStaticObject {
       if (code === 0x19) {
         retVal = obj.spendFavoursFor(0x17);
         if (retVal === 0) return retVal;
-        var_data = ro_i32(0x477640);
+        var_data = NO_MESSAGE_POS;
         str = G.data_4a0cc0.getString(0x11, 0x30);
         postGameMessage(1, var_data, str);
         objList = this.world.getCategoryList(2);

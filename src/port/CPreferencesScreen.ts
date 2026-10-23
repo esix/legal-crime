@@ -1,12 +1,10 @@
 // The Preferences screen: player and location name text boxes, view-inset / sound / music sliders, and the
 // OK / Cancel buttons (OK saves the settings to "Capone.config").
-// 0x4889a4 is a read-only RECT[2] table (left, top, right, bottom; stride 0x10) of the two buttons; the hit-test
-// loops walk it with a pointer to the `bottom` member (start 0x4889b0, end bound 0x4889d0).
+// The two buttons' rectangles are PREFS_BUTTONS below.
 // Original: size 0x288, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -14,6 +12,16 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
+
+// VA of the config file name string "Capone.config".
+const CONFIG_FILE_PATH = 0x47799c;
+
+// OK / Cancel button rectangles (inclusive bounds; RECT[2] table at 0x4889a4). The button picture is blitted at
+// (left, top).
+const PREFS_BUTTONS = [
+    { left: 102, top: 535, right: 302, bottom: 577 },   // OK
+    { left: 502, top: 535, right: 702, bottom: 577 },   // Cancel
+];
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
@@ -185,15 +193,15 @@ export class CPreferencesScreen {
           srcRect.top = 0;
           srcRect.right = 0xc8;
           srcRect.bottom = 0x2a;
-          dstX = ro_i32(0x4889a4);
-          dstY = ro_i32(0x4889a8);
+          dstX = PREFS_BUTTONS[0].left;
+          dstY = PREFS_BUTTONS[0].top;
         } else if (hovered === 1) {
           srcRect.left = 0;
           srcRect.top = 0x54;
           srcRect.right = 0xc8;
           srcRect.bottom = 0x7e;
-          dstX = ro_i32(0x4889b4);
-          dstY = ro_i32(0x4889b8);
+          dstX = PREFS_BUTTONS[1].left;
+          dstY = PREFS_BUTTONS[1].top;
         }
         // buttonSurface is re-read every pass
         hr = backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
@@ -230,7 +238,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433705 at 0x433705
-    // x and y are read as 16-bit values and compared signed against the int32 RECT table 0x4889a4.
+    // x and y are read as 16-bit values and compared signed against PREFS_BUTTONS.
     // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
     // and saves it to "Capone.config").
     /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
@@ -260,13 +268,11 @@ export class CPreferencesScreen {
         G.data_477994.playSound(0, 0);
         return 0;
       }
-      // rectPtr points at RECT[i].bottom of the RECT[2] table 0x4889a4 (stride 0x10)
-      let rectPtr = 0x4889b0;
+      let button = 0;
       do {
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
-          !(py > ro_i32(rectPtr))) {
+        const r = PREFS_BUTTONS[button];
+        if (!(r.left > px) && !(px > r.right) && !(py < r.top) && !(py > r.bottom)) {
           G.data_477994.setFocusedWidget(0);
-          const button = (rectPtr - 0x4889b0) >>> 4;
           if (button === 0) {
             const cfg = G.data_477994.getConfig();
             cfg.setPlayerName(this.playerNameInput.getText());
@@ -274,21 +280,19 @@ export class CPreferencesScreen {
             cfg.setSoundVolume(this.soundVolumeSlider.getValue());
             cfg.setMusicVolume(this.musicVolumeSlider.getValue());
             cfg.setLocationName(this.locationNameInput.getText());
-            // read-only ptr → 0x47799c "Capone.config"
-            cfg.saveConfigFile(ro_u32(0x4779ac));
+            cfg.saveConfigFile(CONFIG_FILE_PATH);
           }
           const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           srcRect.left = 0;
           srcRect.top = (Math.imul(button, 0x54) + 0x2a) | 0;
           srcRect.right = 0xc8;
           srcRect.bottom = (srcRect.top + 0x2a) | 0;
-          const off = button << 4;
-          primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off));
+          primary.drawSurface(this.buttonSurface, srcRect, PREFS_BUTTONS[button].left, PREFS_BUTTONS[button].top);
           Sleep(0xfa);
           return 1;
         }
-        rectPtr = (rectPtr + 0x10) | 0;
-      } while (ult(rectPtr, 0x4889d0));
+        button = button + 1;
+      } while (button < 2);
       if (this.viewInsetSlider.handleMouseDown(px, py) === 0) {
         if (this.soundVolumeSlider.handleMouseDown(px, py) === 0) {
           this.musicVolumeSlider.handleMouseDown(px, py);
@@ -309,7 +313,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4339e7 at 0x4339e7
-    // x and y are read as 16-bit values. Hit-tests the 2 button RECTs at 0x4889a4 (the last hit wins), plays sound 9
+    // x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays sound 9
     // when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
     // Returns the last slider's result.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
@@ -318,13 +322,11 @@ export class CPreferencesScreen {
       const py = uint16(y);
       let hovered = -1;
       let i = 0;
-      let rectPtr = 0x4889b0;                                 // RECT[0].bottom of table 0x4889a4
       do {
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
-          !(py > ro_i32(rectPtr))) {
+        const r = PREFS_BUTTONS[i];
+        if (!(r.left > px) && !(px > r.right) && !(py < r.top) && !(py > r.bottom)) {
           hovered = i;
         }
-        rectPtr = (rectPtr + 0x10) | 0;
         i = (i + 1) | 0;
       } while (ult(i, 2));
       if (hovered !== -1 && this.hoveredButton !== hovered) {

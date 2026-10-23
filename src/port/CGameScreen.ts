@@ -13,7 +13,6 @@ import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
 import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
@@ -28,6 +27,119 @@ import { appendErrorLog } from "./textLog.js";
 import type { CCharacter, CMapObject } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
 import type { DirectDraw, PixelRect } from "../host/ddraw.js";
+
+// ---- HUD layout and constants (read-only data of the original executable) ----
+
+// Isometric tile geometry of the map view, in pixels.
+const TILE = {
+  width: 40,        // full tile width (half of it is the column phase of the draw walk)
+  overhang: 101,    // how far tall objects reach above their cell: scroll Y may go this far above 0 and rows this
+                    // far below the view are still drawn
+  stepX: 40,        // x step between two cells drawn along one row of the draw walk
+  height: 20,       // full tile height
+  halfWidth: 20,    // screen x per map cell step
+  halfHeight: 10,   // screen y per map cell step
+};
+
+// HUD rectangles {left, top, right, bottom} (inclusive bounds in the hit tests).
+const HUD = {
+  minimap: { left: 10, top: 390, right: 210, bottom: 590 },
+  selectionPanel: { left: 230, top: 390, right: 486, bottom: 553 },   // info panel and the large command buttons
+  budgetPanel: { left: 507, top: 390, right: 707, bottom: 589 },      // the five budget sliders
+  recruitPanel: { left: 728, top: 390, right: 789, bottom: 589 },     // blood meter and the small recruit buttons
+  menuButton: { left: 5, top: 0, right: 55, bottom: 13 },             // the menu opens (and the message log starts) below it
+};
+
+// Top-left corners of the 6 large command buttons (hudButtons 0..5). Table at 0x476b18.
+const LARGE_BUTTONS = [
+  { x: 230, y: 504 }, { x: 273, y: 504 }, { x: 316, y: 504 }, { x: 359, y: 504 }, { x: 402, y: 504 }, { x: 445, y: 504 },
+];
+
+// Top-left corners of the 12 small recruit buttons (hudButtons 6..17), indexed by recruit slot. Table at 0x476b48.
+const SMALL_BUTTONS = [
+  { x: 730, y: 392 }, { x: 730, y: 425 }, { x: 730, y: 458 }, { x: 730, y: 491 }, { x: 730, y: 524 }, { x: 730, y: 557 },
+  { x: 760, y: 392 }, { x: 760, y: 425 }, { x: 760, y: 458 }, { x: 760, y: 491 }, { x: 760, y: 524 }, { x: 760, y: 557 },
+];
+
+// The five budget sliders {left, top, right, bottom}; a slider value is a pixel offset from left. Table at 0x476bf8.
+const SLIDERS = [
+  { left: 546, top: 447, right: 680, bottom: 471 },
+  { left: 546, top: 472, right: 680, bottom: 498 },
+  { left: 546, top: 499, right: 680, bottom: 525 },
+  { left: 546, top: 526, right: 680, bottom: 553 },
+  { left: 546, top: 554, right: 680, bottom: 580 },
+];
+
+// Items of the drop-down game menu {left, top, right, bottom}, with the hoveredMenuButton value of each.
+// Table at 0x476c48 (in this order: restart, allies, message, rank, money, help, quit).
+const MENU_ITEMS = {
+  restart: { left: 5, top: 93, right: 96, bottom: 107 },    // hover 6: restart the episode (single player only)
+  allies: { left: 5, top: 18, right: 96, bottom: 32 },      // hover 1: ally window
+  message: { left: 5, top: 33, right: 96, bottom: 47 },     // hover 2: message window
+  rank: { left: 5, top: 48, right: 96, bottom: 62 },        // hover 3: rank window
+  money: { left: 5, top: 63, right: 96, bottom: 77 },       // hover 4: money window
+  help: { left: 5, top: 78, right: 96, bottom: 92 },        // hover 5: episode tip window
+  quit: { left: 5, top: 108, right: 96, bottom: 122 },      // hover 7: quit to the game end screen
+};
+
+// The slider hit test runs over six table entries: the original's loop goes one entry past the slider table into
+// the first menu item (unreachable from inside the budget panel).
+const SLIDER_HIT_RECTS = [...SLIDERS, MENU_ITEMS.restart];
+
+// TIPTEXT row shown by the help menu item, per episode 0..20. Table at 0x476cb8.
+const EPISODE_TIP_INDEX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+// Piecewise-linear mapping between a slider's pixel value and its budget percentage: five segments of 20%
+// each, segment k covering pixels [startPx[k], startPx[k] + widthPx[k]).
+const SLIDER_CURVE = {
+  startPx: [0, 49, 88, 108, 122],
+  widthPx: [49, 39, 20, 14, 12],
+  segmentPercent: 20,
+  startPercent: [0, 20, 40, 60, 80],
+  percentBreaks: [21, 41, 61, 81],   // a percentage below percentBreaks[k] maps back into segment k
+  totalPercent: 100,
+  otherSliders: 4,                   // the sliders that share what the changed one leaves
+};
+
+// Divisors of the four favour (green) bars under sliders 1..4: the bar is full at sqrt(points) / scale = 1.
+const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
+const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the second hover text
+const BLOOD_METER_SCALE = 210;              // recruit progress (0..1) to blood meter pixels
+const FBI_RAID_METER_SCALE = 210;           // FBI raid progress (0..1) to meter pixels
+const PERCENT_SCALE = 100;                  // fraction to percent in the info texts
+const NO_PROGRESS = -1;                     // command progress value meaning "none"
+const DEFAULT_PROGRESS = 50;                // progress shown instead of NO_PROGRESS
+const PROGRESS_BAR_WIDTH = 252;             // command progress bar width in pixels at progress 1
+
+// Jump tables of the original's goto-heavy code (block addresses, used as state-machine states).
+// drawSelectionInfo: by relation (0..4), table at 0x476db0.
+const INFO_NAME_BY_RELATION = [0x40b07f, 0x40b0ab, 0x40b0d7, 0x40aa98, 0x40b07f];
+// drawSelectionInfo: by unit type (0..12), table at 0x476dc4.
+const INFO_BY_UNIT_TYPE = [
+  0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d, 0x40b24d, 0x40b2ad,
+  0x40b26d, 0x40b28d,
+];
+// drawSelectionInfo: status line by relation (0..4), table at 0x476df8.
+const INFO_STATUS_BY_RELATION = [0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8];
+// drawSelectionInfo: market share line by illegal kind - 1 (0..3), table at 0x476e0c.
+const INFO_SHARE_BY_ILLEGAL_KIND = [0x40b482, 0x40b482, 0x40b482, 0x40b482];
+// drawSelectionInfo: building status line by relation (0..5), table at 0x476e1c.
+const INFO_BUILDING_STATUS_BY_RELATION = [0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8, 0x40ad3e];
+// drawSelectionInfo: detail lines by illegal kind (0..5), table at 0x476e34.
+const INFO_DETAIL_BY_ILLEGAL_KIND = [0x40b764, 0x40b816, 0x40b839, 0x40b85c, 0x40b87f, 0x40b8a2];
+// Mouse click on a large button: cursor by command id - 1 (0..5), table at 0x4771e8.
+const CURSOR_BY_COMMAND = [0x412acd, 0x412adc, 0x412a7d, 0x412acd, 0x412a7d, 0x412acd];
+// Key handler by key code - 0x30 ('0'..'t'), table at 0x4770d4.
+const KEY_HANDLERS = [
+  0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, // '0'..'9'
+  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                               // ':'..'@'
+  0x411594, 0x41120e, 0x4113a6, 0x4117ce, 0x411660, 0x411b54, 0x4114cb, 0x410f60, 0x41142e, 0x411b54, // 'A'..'J'
+  0x411296, 0x41131e, 0x4110e9, 0x411b54, 0x411717, 0x411060, 0x411b54, 0x411883, 0x411186, 0x410fd7, // 'K'..'T'
+  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                                         // 'U'..'Z'
+  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                                         // '['..'`'
+  0x411594, 0x41120e, 0x4113a6, 0x4117ce, 0x411660, 0x411b54, 0x4114cb, 0x410f60, 0x41142e, 0x411b54, // 'a'..'j'
+  0x411296, 0x41131e, 0x4110e9, 0x411b54, 0x411717, 0x411060, 0x411b54, 0x411883, 0x411186, 0x410fd7, // 'k'..'t'
+];
 
 export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
@@ -64,23 +176,19 @@ export class CGameScreen {
       this.menuSurface = 0;
       this.sprites = 0;
       this.tooltipButtonIndex = -1;
-      // Large buttons, positioned from a table of {int32 x, int32 y}.
+      // Large buttons.
       let i = 0;
-      let posTable = 0x476b18;
       do {
-        this.hudButtons[i].setIdAndRect(i, ro_i32(posTable), ro_i32(posTable + 4), 0x2b, 0x2b);
-        posTable = posTable + 8;
+        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 0x2b, 0x2b);
         i = i + 1;
       } while (ult(i, 6));
       i = 6;
       // Small buttons.
-      posTable = 0x476b48;                                     // table of {int32 x, int32 y}
       do {
-        this.hudButtons[i].setIdAndRect(i, ro_i32(posTable), ro_i32(posTable + 4), 0x1e, 0x1e);
-        posTable = posTable + 8;
+        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 0x1e, 0x1e);
         i = i + 1;
       } while (ult(i, 0x12));
-      this.sliderValues[0] = (ro_i32(0x476c00) - ro_i32(0x476bf8)) | 0;
+      this.sliderValues[0] = (SLIDERS[0].right - SLIDERS[0].left) | 0;
       this.sliderValues[1] = 0;
       this.sliderValues[2] = 0;
       this.sliderValues[3] = 0;
@@ -285,7 +393,7 @@ export class CGameScreen {
 
     // Original: sub_409c60 at 0x409c60
     // changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
-    // tables 0x476d0c.. / 0x476d1c..), rescales the other four so the total is 100, converts them back, and (if
+    // SLIDER_CURVE), rescales the other four so the total is 100, converts them back, and (if
     // pushToWorld) stores the percentages in the world.
     // UNVERIFIED: changedIndex outside 0..4 makes the original read/write other stack locals; that cannot be
     // represented here (callers pass activeSlider).
@@ -302,39 +410,39 @@ export class CGameScreen {
       let i = 0;
       do {
         retVal = this.sliderValues[i] | 0;
-        if (retVal < ro_i32(0x476d0c)) {
+        if (retVal < SLIDER_CURVE.startPx[1]) {
           st = fromInt32(this.sliderValues[i] | 0);
-          st = mul(st, fromDouble(ro_f32(0x476d40)));
-          st = div(st, fromDouble(ro_f32(0x476d1c)));
+          st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+          st = div(st, fromDouble(SLIDER_CURVE.widthPx[0]));
           percents[i] = toFloat32(st);
-        } else if (retVal < ro_i32(0x476d10)) {
+        } else if (retVal < SLIDER_CURVE.startPx[2]) {
           st = fromInt32(this.sliderValues[i] | 0);
-          st = sub(st, fromDouble(ro_f32(0x476d30)));
-          st = mul(st, fromDouble(ro_f32(0x476d40)));
-          st = div(st, fromDouble(ro_f32(0x476d20)));
-          st = add(st, fromDouble(ro_f32(0x476d40)));
+          st = sub(st, fromDouble(SLIDER_CURVE.startPx[1]));
+          st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+          st = div(st, fromDouble(SLIDER_CURVE.widthPx[1]));
+          st = add(st, fromDouble(SLIDER_CURVE.startPercent[1]));
           percents[i] = toFloat32(st);
-        } else if (retVal < ro_i32(0x476d14)) {
+        } else if (retVal < SLIDER_CURVE.startPx[3]) {
           st = fromInt32(this.sliderValues[i] | 0);
-          st = sub(st, fromDouble(ro_f32(0x476d34)));
-          st = mul(st, fromDouble(ro_f32(0x476d40)));
-          st = div(st, fromDouble(ro_f32(0x476d24)));
-          st = add(st, fromDouble(ro_f32(0x476d4c)));
+          st = sub(st, fromDouble(SLIDER_CURVE.startPx[2]));
+          st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+          st = div(st, fromDouble(SLIDER_CURVE.widthPx[2]));
+          st = add(st, fromDouble(SLIDER_CURVE.startPercent[2]));
           percents[i] = toFloat32(st);
-        } else if (retVal < ro_i32(0x476d18)) {
+        } else if (retVal < SLIDER_CURVE.startPx[4]) {
           const rawValue = retVal;
           st = fromInt32(rawValue);
-          st = sub(st, fromDouble(ro_f32(0x476d38)));
-          st = mul(st, fromDouble(ro_f32(0x476d40)));
-          st = div(st, fromDouble(ro_f32(0x476d28)));
-          st = add(st, fromDouble(ro_f32(0x476d44)));
+          st = sub(st, fromDouble(SLIDER_CURVE.startPx[3]));
+          st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+          st = div(st, fromDouble(SLIDER_CURVE.widthPx[3]));
+          st = add(st, fromDouble(SLIDER_CURVE.startPercent[3]));
           percents[i] = toFloat32(st);
         } else {
           st = fromInt32(this.sliderValues[i] | 0);
-          st = sub(st, fromDouble(ro_f32(0x476d3c)));
-          st = mul(st, fromDouble(ro_f32(0x476d40)));
-          st = div(st, fromDouble(ro_f32(0x476d2c)));
-          st = add(st, fromDouble(ro_f32(0x476d48)));
+          st = sub(st, fromDouble(SLIDER_CURVE.startPx[4]));
+          st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+          st = div(st, fromDouble(SLIDER_CURVE.widthPx[4]));
+          st = add(st, fromDouble(SLIDER_CURVE.startPercent[4]));
           percents[i] = toFloat32(st);
         }
         if (i !== (changedIndex | 0)) {
@@ -344,7 +452,7 @@ export class CGameScreen {
         i = i + 1;
       } while (ult(i, 5));
       retVal = changedIndex | 0;
-      remaining = toFloat32(sub(fromDouble(ro_f32(0x476d50)), fromDouble(percents[retVal])));
+      remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[retVal])));
       sw = fcomSW(fromDouble(total), fromInt32(0));
       if ((sw & 0x4100) === 0) {                          // total > 0
         i = 0;
@@ -368,7 +476,7 @@ export class CGameScreen {
       } else {
         i = 0;
         if ((changedIndex | 0) > i) {
-          shareBefore = toFloat32(div(fromDouble(remaining), fromDouble(ro_f32(0x476d54))));
+          shareBefore = toFloat32(div(fromDouble(remaining), fromDouble(SLIDER_CURVE.otherSliders)));
           do {
             percents[i] = shareBefore;
             i = i + 1;
@@ -376,7 +484,7 @@ export class CGameScreen {
         }
         i = ((changedIndex | 0) + 1) | 0;
         if (i < 5) {
-          shareAfter = toFloat32(div(fromDouble(remaining), fromDouble(ro_f32(0x476d54))));
+          shareAfter = toFloat32(div(fromDouble(remaining), fromDouble(SLIDER_CURVE.otherSliders)));
           do {
             percents[i] = shareAfter;
             i = i + 1;
@@ -388,15 +496,15 @@ export class CGameScreen {
         total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
       }
       retVal = 4;
-      sw = fcomSW(fromDouble(total), fromDouble(ro_f32(0x476d50)));
+      sw = fcomSW(fromDouble(total), fromDouble(SLIDER_CURVE.totalPercent));
       if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {     // total < 100 and ordered
         retVal = changedIndex | 0;
         if (retVal < 4) {
-          st = sub(fromDouble(ro_f32(0x476d50)), fromDouble(total));
+          st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
           st = add(st, fromDouble(percents[retVal + 1]));
           percents[retVal + 1] = toFloat32(st);
         } else {
-          st = sub(fromDouble(ro_f32(0x476d50)), fromDouble(total));
+          st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
           st = add(st, fromDouble(percents[0]));
           percents[0] = toFloat32(st);
         }
@@ -405,49 +513,49 @@ export class CGameScreen {
       i = 0;
       do {
         if (i !== (changedIndex | 0)) {
-          sw = fcomSW(fromDouble(percents[i]), fromDouble(ro_f32(0x476d58)));
+          sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[0]));
           if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
             st = fromDouble(percents[i]);
-            st = mul(st, fromDouble(ro_f32(0x476d1c)));
-            st = div(st, fromDouble(ro_f32(0x476d40)));
+            st = mul(st, fromDouble(SLIDER_CURVE.widthPx[0]));
+            st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
             retVal = crtFtol(st);                         // truncate to int32
             values[i] = retVal | 0;
           } else {
-            sw = fcomSW(fromDouble(percents[i]), fromDouble(ro_f32(0x476d5c)));
+            sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[1]));
             if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
               st = fromDouble(percents[i]);
-              st = sub(st, fromDouble(ro_f32(0x476d40)));
-              st = mul(st, fromDouble(ro_f32(0x476d20)));
-              st = div(st, fromDouble(ro_f32(0x476d40)));
-              st = add(st, fromDouble(ro_f32(0x476d30)));
+              st = sub(st, fromDouble(SLIDER_CURVE.startPercent[1]));
+              st = mul(st, fromDouble(SLIDER_CURVE.widthPx[1]));
+              st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
+              st = add(st, fromDouble(SLIDER_CURVE.startPx[1]));
               retVal = crtFtol(st);
               values[i] = retVal | 0;
             } else {
-              sw = fcomSW(fromDouble(percents[i]), fromDouble(ro_f32(0x476d60)));
+              sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[2]));
               if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
                 st = fromDouble(percents[i]);
-                st = sub(st, fromDouble(ro_f32(0x476d4c)));
-                st = mul(st, fromDouble(ro_f32(0x476d24)));
-                st = div(st, fromDouble(ro_f32(0x476d40)));
-                st = add(st, fromDouble(ro_f32(0x476d34)));
+                st = sub(st, fromDouble(SLIDER_CURVE.startPercent[2]));
+                st = mul(st, fromDouble(SLIDER_CURVE.widthPx[2]));
+                st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
+                st = add(st, fromDouble(SLIDER_CURVE.startPx[2]));
                 retVal = crtFtol(st);
                 values[i] = retVal | 0;
               } else {
-                sw = fcomSW(fromDouble(percents[i]), fromDouble(ro_f32(0x476d64)));
+                sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[3]));
                 if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
                   st = fromDouble(percents[i]);
-                  st = sub(st, fromDouble(ro_f32(0x476d44)));
-                  st = mul(st, fromDouble(ro_f32(0x476d28)));
-                  st = div(st, fromDouble(ro_f32(0x476d40)));
-                  st = add(st, fromDouble(ro_f32(0x476d38)));
+                  st = sub(st, fromDouble(SLIDER_CURVE.startPercent[3]));
+                  st = mul(st, fromDouble(SLIDER_CURVE.widthPx[3]));
+                  st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
+                  st = add(st, fromDouble(SLIDER_CURVE.startPx[3]));
                   retVal = crtFtol(st);
                   values[i] = retVal | 0;
                 } else {
                   st = fromDouble(percents[i]);
-                  st = sub(st, fromDouble(ro_f32(0x476d48)));
-                  st = mul(st, fromDouble(ro_f32(0x476d2c)));
-                  st = div(st, fromDouble(ro_f32(0x476d40)));
-                  st = add(st, fromDouble(ro_f32(0x476d3c)));
+                  st = sub(st, fromDouble(SLIDER_CURVE.startPercent[4]));
+                  st = mul(st, fromDouble(SLIDER_CURVE.widthPx[4]));
+                  st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
+                  st = add(st, fromDouble(SLIDER_CURVE.startPx[4]));
                   retVal = crtFtol(st);
                   values[i] = retVal | 0;
                 }
@@ -471,7 +579,7 @@ export class CGameScreen {
     // Original: sub_409fe7 at 0x409fe7
     // cell is packed (low 16 bits x, high 16 bits y).
     // Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
-    // scroll to [0, (W+H)*data_476b10 - mapViewWidth] x [-data_476b04, (W+H)*data_476b14 - mapViewHeight]. Returns the
+    // scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight]. Returns the
     // new scroll Y.
     /** Scrolls the view so the packed map cell is centred, clamped to the map; returns new scroll Y. */
     centerViewOnCell(cell: number) {
@@ -485,28 +593,28 @@ export class CGameScreen {
       }
       let limit = int16(this.world.getMapWidth());
       limit = (limit + int16(this.world.getMapHeight())) | 0;
-      limit = Math.imul(limit, ro_i32(0x476b10));
+      limit = Math.imul(limit, TILE.halfWidth);
       limit = (limit - this.mapViewWidth) | 0;
       if (limit < screenX.get()) {
         // the same expression is recomputed (both getters called again)
         limit = int16(this.world.getMapWidth());
         limit = (limit + int16(this.world.getMapHeight())) | 0;
-        limit = Math.imul(limit, ro_i32(0x476b10));
+        limit = Math.imul(limit, TILE.halfWidth);
         limit = (limit - this.mapViewWidth) | 0;
         screenX.set(limit);
       }
-      limit = (-ro_i32(0x476b04)) | 0;
+      limit = (-TILE.overhang) | 0;
       if (limit > screenY.get()) {
         screenY.set(limit);
       }
       limit = int16(this.world.getMapWidth());
       limit = (limit + int16(this.world.getMapHeight())) | 0;
-      limit = Math.imul(limit, ro_i32(0x476b14));
+      limit = Math.imul(limit, TILE.halfHeight);
       limit = (limit - this.mapViewHeight) | 0;
       if (limit < screenY.get()) {
         limit = int16(this.world.getMapWidth());
         limit = (limit + int16(this.world.getMapHeight())) | 0;
-        limit = Math.imul(limit, ro_i32(0x476b14));
+        limit = Math.imul(limit, TILE.halfHeight);
         limit = (limit - this.mapViewHeight) | 0;
         screenY.set(limit);
       }
@@ -583,14 +691,14 @@ export class CGameScreen {
       barRect.right = 0x94;
       barRect.left = 0x10;
       barRect.bottom = 0x3f;
-      this.sprites.setClipRect(ro_i32(0x476bc8), ro_i32(0x476bcc), ro_i32(0x476bd0), ro_i32(0x476bd4));
+      this.sprites.setClipRect(HUD.budgetPanel.left, HUD.budgetPanel.top, HUD.budgetPanel.right, HUD.budgetPanel.bottom);
       let barWidth = this.sliderValues[0];
       if (barWidth > 0) {
         barRect.right = (barRect.left + barWidth) | 0;
         if (barRect.right > 0x94) {
           barRect.right = 0x94;
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476bf8), ro_i32(0x476bfc));
+        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[0].left, SLIDERS[0].top);
       }
       barWidth = this.sliderValues[1];
       if (barWidth > 0) {
@@ -598,7 +706,7 @@ export class CGameScreen {
         if (barRect.right > 0x94) {
           barRect.right = 0x94;
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c08), ro_i32(0x476c0c));
+        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[1].left, SLIDERS[1].top);
       }
       barWidth = this.sliderValues[2];
       if (barWidth > 0) {
@@ -606,7 +714,7 @@ export class CGameScreen {
         if (barRect.right > 0x94) {
           barRect.right = 0x94;
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c18), ro_i32(0x476c1c));
+        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[2].left, SLIDERS[2].top);
       }
       barWidth = this.sliderValues[3];
       if (barWidth > 0) {
@@ -614,7 +722,7 @@ export class CGameScreen {
         if (barRect.right > 0x94) {
           barRect.right = 0x94;
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c28), ro_i32(0x476c2c));
+        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[3].left, SLIDERS[3].top);
       }
       barWidth = this.sliderValues[4];
       if (barWidth > 0) {
@@ -622,7 +730,7 @@ export class CGameScreen {
         if (barRect.right > 0x94) {
           barRect.right = 0x94;
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c38), ro_i32(0x476c3c));
+        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[4].left, SLIDERS[4].top);
       }
       const textBuf = new Int8Array(0x54);                 // written by sprintf
       let res = formatNumberWithSpaces(netIncome);
@@ -637,23 +745,23 @@ export class CGameScreen {
         sprintf(textBuf, 0x476d90, res);
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
-      let i = 1;
-      tmp = 0x476c14;                                     // +0xc dword of slider table entry 1
-      let scalePtr = 0x476d70;
+      let i = 1;                                            // slider index 1..4
       const favourOut = localRef(0);                         // float out-param of getFavourPoints
       const favourOut2 = localRef(0);                          // float out-param of getFavourPoints
       let excess = 0;
       let maxWidth;                                         // int32 bar width
       do {
-        barRect.left = (ro_i32(tmp - 0xc) + 1) | 0;
-        barRect.top = (ro_i32(tmp) + -3) | 0;
-        maxWidth = ((ro_i32(tmp - 4) - ro_i32(tmp - 0xc)) + -0x16) | 0;
+        const slider = SLIDERS[i];
+        const scale = FAVOUR_BAR_SCALES[i - 1];
+        barRect.left = (slider.left + 1) | 0;
+        barRect.top = (slider.bottom + -3) | 0;
+        maxWidth = ((slider.right - slider.left) + -0x16) | 0;
         let r = localPlayer.getFavourPoints(favourOut, i);
-        let st0 = mul(div(sqrt(fromDouble(r.get())), fromDouble(ro_f64(scalePtr))), fromInt32(maxWidth));
+        let st0 = mul(div(sqrt(fromDouble(r.get())), fromDouble(scale)), fromInt32(maxWidth));
         barWidth = crtFtol(st0);                            // truncate to int32
         if (barWidth > maxWidth) {
           r = localPlayer.getFavourPoints(favourOut2, i);
-          st0 = sub(fromDouble(r.get()), mul(fromDouble(ro_f64(scalePtr)), fromDouble(ro_f64(scalePtr))));
+          st0 = sub(fromDouble(r.get()), mul(fromDouble(scale), fromDouble(scale)));
           excess = toDouble(st0);
           // compare 1 with the value: 1 > value?
           const sw = fcomSW(fromInt32(1), st0);
@@ -670,10 +778,8 @@ export class CGameScreen {
           }
         }
         barRect.right = (barRect.left + barWidth) | 0;
-        barRect.bottom = (ro_i32(tmp) - 1) | 0;
+        barRect.bottom = (slider.bottom - 1) | 0;
         fillRect(backBuffer, barRect.left, barRect.top, barRect.right, barRect.bottom, 0x00ff00);
-        tmp = (tmp + 0x10) | 0;
-        scalePtr = (scalePtr + 8) | 0;
         i = (i + 1) | 0;
       } while (ult(i, 5));
       return 0;
@@ -693,7 +799,7 @@ export class CGameScreen {
       if (uint16(res) !== 0) {
         shiftHeld = 1;
       }
-      this.sprites.setClipRect(ro_i32(0x476bd8), ro_i32(0x476bdc), ro_i32(0x476be0), ro_i32(0x476be4));
+      this.sprites.setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
       if (tmp !== 0) {
         tmp.fillRecruitMenu(this.sprites, shiftHeld);
         const progressOut = localRef(0);                        // float out-param of getRecruitProgress
@@ -706,7 +812,7 @@ export class CGameScreen {
           const srcRect = zeroInit({}, 'W32_RECT');        // Win32 RECT {left, top, right, bottom}
           srcRect.left = Math.imul(this.bloodAnimFrame, 0x3c);
           srcRect.right = (srcRect.left + 0x3c) | 0;
-          tmp = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476d98))));
+          tmp = crtFtol(mul(fromDouble(progress), fromDouble(BLOOD_METER_SCALE)));
           if (tmp > 0xc8) {
             tmp = (tmp - 0xc8) | 0;
             srcRect.top = tmp;
@@ -717,12 +823,12 @@ export class CGameScreen {
             srcRect.bottom = tmp;
             tmp = (0xc8 - tmp) | 0;
           }
-          backBuffer.drawSurface(this.bloodSurface, srcRect, (ro_i32(0x476bd8) + 2) | 0, (ro_i32(0x476bdc) + tmp) | 0);
+          backBuffer.drawSurface(this.bloodSurface, srcRect, (HUD.recruitPanel.left + 2) | 0, (HUD.recruitPanel.top + tmp) | 0);
           if (this.recruitIconSprite > -1 && this.recruitButtonSlot > -1) {
             this.isRecruitInProgress = 1;
-            const iconOff = this.recruitButtonSlot << 3;
-            this.sprites.drawSprite(this.recruitIconSprite, (ro_i32(iconOff + 0x476b48) + 0xf) | 0,
-              (ro_i32(iconOff + 0x476b4c) + 0x1e) | 0, -1);
+            const iconPos = SMALL_BUTTONS[this.recruitButtonSlot];
+            this.sprites.drawSprite(this.recruitIconSprite, (iconPos.x + 0xf) | 0,
+              (iconPos.y + 0x1e) | 0, -1);
           }
         } else {
           if (this.isRecruitInProgress !== 0) {
@@ -731,8 +837,8 @@ export class CGameScreen {
           }
           res = this.recruitIconSprite;
           if (res > -1 && this.recruitButtonSlot > -1) {
-            const slotOff = this.recruitButtonSlot << 3;
-            this.sprites.drawSprite(res, (ro_i32(slotOff + 0x476b48) + 0xf) | 0, (ro_i32(slotOff + 0x476b4c) + 0x1e) | 0, -1);
+            const slotPos = SMALL_BUTTONS[this.recruitButtonSlot];
+            this.sprites.drawSprite(res, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
             if (this.isRecruitInProgress === 0) {
               if ((readTickCount() | 0) > ((this.recruitOrderTick + 0x2710) | 0)) {
                 this.recruitButtonSlot = -1;
@@ -768,7 +874,7 @@ export class CGameScreen {
       if (uint16(res) === 0) {
         return res;
       }
-      this.sprites.setClipRect(ro_i32(0x476bb8), (ro_i32(0x476bc4) + -0x35) | 0, ro_i32(0x476bc0), ro_i32(0x476bc4));
+      this.sprites.setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
       // the 6 large buttons
       k = 0;
       do {
@@ -800,7 +906,7 @@ export class CGameScreen {
     // object's group panel; otherwise portrait, name and status lines, a health bar and, for the local player's own
     // objects, the per-kind detail lines and the GameButt.bmp gauge.
     // The original's goto-heavy flow (shared tails and six jump tables) is mirrored as a state machine whose states
-    // are the original block addresses; jump-table targets are read from the image with ro_u32.
+    // are the original block addresses; jump-table targets come from the INFO_* tables.
     /** Draws the info panel (portrait, name, status, health, details) of the first selected object. */
     drawSelectionInfo() {
       const backBuf = G.data_477994.getBackBuffer();
@@ -817,7 +923,7 @@ export class CGameScreen {
         ebx = 1;
       }
       const obj = this.selectionList.seek(4, 0);
-      this.sprites.setClipRect(ro_i32(0x476bb8), ro_i32(0x476bbc), ro_i32(0x476bc0), ro_i32(0x476bc4));
+      this.sprites.setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
       eax = this.selectionList.items.getCount();
       if (int16(eax) > 1) {
         this.sprites.drawSprite(0xdba, 0x113, 0x1e8, -1);
@@ -841,7 +947,7 @@ export class CGameScreen {
       let fmt = 0;
       let r: any = 0;
       let d: any = 0;
-      let pc = ugt(ebx, 4) ? 0x40aa98 : ro_u32(0x476db0 + Math.imul(ebx, 4));
+      let pc = ugt(ebx, 4) ? 0x40aa98 : INFO_NAME_BY_RELATION[ebx];
       for (;;) {
         switch (pc) {
           case 0x40aa98:
@@ -885,23 +991,23 @@ export class CGameScreen {
             eax = G.data_4a0cc0.getString(5, 0x19);
             drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 0);
             r = localPlayer.getMarketShare(shareOut1, 1);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
+            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1b);
             // sprintf(buf, fmt, double)
             sprintf(textBuf, fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut2, 2);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
+            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1c);
             sprintf(textBuf, fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut3, 3);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
+            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1d);
             sprintf(textBuf, fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut4, 4);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
+            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1e);
             sprintf(textBuf, fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
@@ -996,26 +1102,26 @@ export class CGameScreen {
             r = ebx.getProgress(progressOut);
             const st0 = fromDouble(r.get());
             progress = toFloat32(st0);
-            const sw = fcomSW(fromDouble(ro_f32(0x476da4)), st0);
+            const sw = fcomSW(fromDouble(NO_PROGRESS), st0);
             if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
-              progress = toFloat32(fromDouble(ro_f32(0x476da8)));
+              progress = toFloat32(fromDouble(DEFAULT_PROGRESS));
             }
             boxRect.left = 0;
             boxRect.top = 0;
             boxRect.right = 0x102;
             boxRect.bottom = 0x2b;
-            backBuf.drawSurface(this.buttonSurface, boxRect, ro_i32(0x476bb8), (ro_i32(0x476bc4) + -0x31) | 0);
+            backBuf.drawSurface(this.buttonSurface, boxRect, HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x31) | 0);
             boxRect.left = 0;
             boxRect.top = 0x3f;
-            boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476dac))));
+            boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(PROGRESS_BAR_WIDTH)));
             boxRect.bottom = 0x64;
-            return backBuf.drawSurface(this.buttonSurface, boxRect, (ro_i32(0x476bb8) + 3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0);
+            return backBuf.drawSurface(this.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom + -0x2e) | 0);
           }
           case 0x40b103:
             eax = obj.getKind();
             if (eax === 5) {
               ebx = obj.getUnitType();
-              pc = ugt(ebx, 0xc) ? 0x40b2ad : ro_u32(0x476dc4 + Math.imul(ebx, 4));
+              pc = ugt(ebx, 0xc) ? 0x40b2ad : INFO_BY_UNIT_TYPE[ebx];
               continue;
             }
             if (eax === 0xc) {
@@ -1105,7 +1211,7 @@ export class CGameScreen {
             continue;
           case 0x40b337:
             ebx = obj.getRelation();
-            pc = ugt(ebx, 4) ? 0x40b34f : ro_u32(0x476df8 + Math.imul(ebx, 4));
+            pc = ugt(ebx, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[ebx];
             continue;
           case 0x40b34f:
             drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
@@ -1146,12 +1252,12 @@ export class CGameScreen {
               pc = 0x40b4f0;
               continue;
             }
-            pc = ro_u32(0x476e0c + Math.imul(ebx, 4));
+            pc = INFO_SHARE_BY_ILLEGAL_KIND[ebx];
             continue;
           case 0x40b482:
             eax = obj.getIllegalKind();
             r = localPlayer.getMarketShare(shareOut, eax);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
+            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x24);
             sprintf(textBuf, fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
@@ -1221,7 +1327,7 @@ export class CGameScreen {
             continue;
           case 0x40b664:
             ebx = obj.getRelation();
-            pc = ugt(ebx, 5) ? 0x40b34f : ro_u32(0x476e1c + Math.imul(ebx, 4));
+            pc = ugt(ebx, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[ebx];
             continue;
           case 0x40b680:
             drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
@@ -1246,7 +1352,7 @@ export class CGameScreen {
             continue;
           case 0x40b748:
             ebx = obj.getIllegalKind();
-            pc = ugt(ebx, 5) ? 0x40b8c5 : ro_u32(0x476e34 + Math.imul(ebx, 4));
+            pc = ugt(ebx, 5) ? 0x40b8c5 : INFO_DETAIL_BY_ILLEGAL_KIND[ebx];
             continue;
           case 0x40b764:
             ebx = obj.getParentBlock();
@@ -1325,26 +1431,26 @@ export class CGameScreen {
       edx = this.scrollY;
       const viewTopY = edx;
       edx = (edx + this.mapViewHeight) | 0;
-      let eax = (ro_i32(0x476b14) - irem32(edx, ro_i32(0x476b14), 0x40b996)) | 0;
+      let eax = (TILE.halfHeight - irem32(edx, TILE.halfHeight, 0x40b996)) | 0;
       edx = (edx + eax) | 0;
-      edx = (edx + ro_i32(0x476b04)) | 0;
+      edx = (edx + TILE.overhang) | 0;
       const endY = edx;
       let esi = this.scrollX;
       const viewLeftX = esi;
       esi = (esi + this.mapViewWidth) | 0;
-      eax = ro_i32(0x476b00);
+      eax = TILE.width;
       eax = (eax - (eax >> 31)) >> 1;
       const halfTileW = eax;
       eax = (halfTileW - irem32(esi, halfTileW, 0x40b9d1)) | 0;
       esi = (esi + eax) | 0;
       edx = viewLeftX;
-      eax = irem32(edx, ro_i32(0x476b08), 0x40b9df);
+      eax = irem32(edx, TILE.stepX, 0x40b9df);
       edx = (edx - eax) | 0;
-      edx = (edx - ro_i32(0x476b08)) | 0;
+      edx = (edx - TILE.stepX) | 0;
       const endX = edx;
       let edi = viewTopY;
-      edi = (edi - irem32(edi, ro_i32(0x476b14), 0x40b9fc)) | 0;
-      edi = (edi - ro_i32(0x476b0c)) | 0;
+      edi = (edi - irem32(edi, TILE.halfHeight, 0x40b9fc)) | 0;
+      edi = (edi - TILE.height) | 0;
       const posY = localRef(edi);
       const posX = localRef(0);   // always written by cellToScreen before it is read
       // packed map cell (x | y<<16); both halves are written by screenToCell before any read.
@@ -1372,14 +1478,14 @@ export class CGameScreen {
                 const obj = world.getObjectById(eax);
                 obj.draw(this.sprites, edi, drawY, cell, this.isAnimFrameDue);
               }
-              const tileStepX = ro_i32(0x476b08);
+              const tileStepX = TILE.stepX;
               posX.set((posX.get() - tileStepX) | 0);
               edi = (edi - tileStepX) | 0;
               cell = setLo16(cell, uint16(cell) - 1);
               cell = setHi16(cell, highUint16(cell) + 1);
             } while (posX.get() >= endX);
           }
-          posY.set((posY.get() + ro_i32(0x476b14)) | 0);
+          posY.set((posY.get() + TILE.halfHeight) | 0);
         } while (posY.get() <= endY);
       }
       // seek: 4 = first
@@ -1497,13 +1603,13 @@ export class CGameScreen {
         srcRect.top = 0x2b;
         srcRect.right = 0xd0;
         srcRect.bottom = 0x38;
-        return backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
+        return backBuf.drawSurface(this.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
       }
       srcRect.left = 0xd0;
       srcRect.top = 0x2b;
       srcRect.right = 0x102;
       srcRect.bottom = 0x38;
-      backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
+      backBuf.drawSurface(this.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
       const buttonIdx = this.hoveredMenuButton;
       if (!ugt(buttonIdx, 7)) {
         switch (buttonIdx) {
@@ -1557,7 +1663,7 @@ export class CGameScreen {
             break;
         }
       }
-      return backBuf.drawSurface(this.menuSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bf4));
+      return backBuf.drawSurface(this.menuSurface, srcRect, HUD.menuButton.left, HUD.menuButton.bottom);
     }
 
     // Original: sub_40c2c2 at 0x40c2c2
@@ -1567,7 +1673,7 @@ export class CGameScreen {
     /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
     drawMessagesAndTooltips() {
       const backBuf = G.data_477994.getBackBuffer();
-      let edi: any = ro_i32(0x476bf4);
+      let edi: any = HUD.menuButton.bottom;
       const msgCursor = localRef(0);
       const textBuf = new Int8Array(0x54);
       let eax: any = 0;
@@ -1872,17 +1978,17 @@ export class CGameScreen {
         if (this.tooltipButtonIndex !== -1) break L_c7e5;
         edi = this.world.getLocalPlayer();
         let category = 5;
-        let rectPtr = 0x476c04;
         // float out-params of getCategoryFactor / getFavourPoints
         const factorOut0 = localRef(0), factorOut1 = localRef(0), favourOut1 = localRef(0), factorOut2 = localRef(0);
         const favourOut2 = localRef(0), factorOut3 = localRef(0), favourOut3 = localRef(0), factorOut4 = localRef(0);
         const favourOut4 = localRef(0);
         do {
-          // HUD value rectangles: read-only table of 16-byte records {left, top, right, bottom} from 0x476bf8
-          if (ro_i32(rectPtr - 0xc) < cursor.x &&
-              ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.x &&
-              ro_i32(rectPtr - 8) < cursor.y &&
-              ro_i32(rectPtr) > cursor.y) {
+          // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
+          const slider = SLIDERS[category - 5];
+          if (slider.left < cursor.x &&
+              ((slider.right + 0x28) | 0) > cursor.x &&
+              slider.top < cursor.y &&
+              slider.bottom > cursor.y) {
             const ebx = (category - 5) | 0;
             if (!ugt(ebx, 4)) {
               // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
@@ -1907,7 +2013,7 @@ export class CGameScreen {
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
                     sprintf(textBuf, G.data_4a0cc0.getString(5, 0x41), favour);
                   } else {
@@ -1926,7 +2032,7 @@ export class CGameScreen {
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
                     sprintf(textBuf, G.data_4a0cc0.getString(5, 0x44), favour);
                   } else {
@@ -1944,7 +2050,7 @@ export class CGameScreen {
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
                     sprintf(textBuf, G.data_4a0cc0.getString(5, 0x47), favour);
                   } else {
@@ -1962,7 +2068,7 @@ export class CGameScreen {
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
                     sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4a), favour);
                   } else {
@@ -1974,7 +2080,6 @@ export class CGameScreen {
               }
             }
           }
-          rectPtr = (rectPtr + 0x10) | 0;
           category = (category + 1) | 0;
         } while (ult(category, 0xa));
       }
@@ -1990,9 +2095,9 @@ export class CGameScreen {
         } else if (eax === 0xc) {
           sprintf(textBuf, G.data_4a0cc0.getString(5, 0x50));
         }
-        drawShadowedText(backBuf, textBuf, 5, (ro_i32(0x476bac) + -0x1e) | 0, 0x60, 3, 2);
+        drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
-      edi = ro_i32(0x476bf4);
+      edi = HUD.menuButton.bottom;
       const iconRect = zeroInit({}, 'W32_RECT');
       iconRect.left = 0;
       iconRect.top = 0x2b;
@@ -2024,7 +2129,7 @@ export class CGameScreen {
     /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
     drawMinimap() {
       const backBuf = G.data_477994.getBackBuffer();
-      this.sprites.setClipRect(ro_i32(0x476ba8), ro_i32(0x476bac), ro_i32(0x476bb0), ro_i32(0x476bb4));
+      this.sprites.setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
       const mapSpan = mapWidth + mapHeight;
@@ -2046,11 +2151,11 @@ export class CGameScreen {
       srcRect.top = 0;
       srcRect.right = 0xc8;
       srcRect.bottom = 0xc8;
-      backBuf.drawSurface(this.minimapSurface, srcRect, ro_i32(0x476ba8), ro_i32(0x476bac));
-      // the minimap area of the back buffer: RECT {0x476ba8, 0x476bac, 0x476bb0, 0x476bb4}
-      const left = ro_i32(0x476ba8);
-      const top = ro_i32(0x476bac);
-      const live = backBuf.readPixels(left, top, (ro_i32(0x476bb0) - left) | 0, (ro_i32(0x476bb4) - top) | 0);
+      backBuf.drawSurface(this.minimapSurface, srcRect, HUD.minimap.left, HUD.minimap.top);
+      // the minimap area of the back buffer
+      const left = HUD.minimap.left;
+      const top = HUD.minimap.top;
+      const live = backBuf.readPixels(left, top, (HUD.minimap.right - left) | 0, (HUD.minimap.bottom - top) | 0);
       if (live.width < mapSpan || live.height < mapSpan) {
         if (halfMapSpan <= live.width && halfMapSpan <= live.height) {
           this.plotMinimapObjectsHalfScale(live);
@@ -2201,7 +2306,7 @@ export class CGameScreen {
 
     // Original: sub_40e665 at 0x40e665
     // Plots one pixel per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at half scale,
-    // then draws the viewport frame (scroll position and view size divided by the tile steps 0x476b08, 0x476b0c)
+    // then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
     // in colour G.data_4e4dca.
     /** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
     plotMinimapObjectsHalfScale(pixels: PixelRect) {
@@ -2225,17 +2330,17 @@ export class CGameScreen {
         }
       }
       // viewport rectangle: scroll position and view size divided by the tile step (signed division)
-      const left = (idiv32(this.scrollX, ro_i32(0x476b08), 0x40e71a) + originX) | 0;
-      const top = (idiv32(this.scrollY, ro_i32(0x476b0c), 0x40e732) + originY) | 0;
-      const right = (idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40e74a) + left) | 0;
-      const bottom = (idiv32(this.mapViewHeight, ro_i32(0x476b0c), 0x40e762) + top) | 0;
+      const left = (idiv32(this.scrollX, TILE.stepX, 0x40e71a) + originX) | 0;
+      const top = (idiv32(this.scrollY, TILE.height, 0x40e732) + originY) | 0;
+      const right = (idiv32(this.mapViewWidth, TILE.stepX, 0x40e74a) + left) | 0;
+      const bottom = (idiv32(this.mapViewHeight, TILE.height, 0x40e762) + top) | 0;
       drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
     }
 
     // Original: sub_40ebd0 at 0x40ebd0
     // Plots two horizontal pixels per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at
-    // full scale, then draws the viewport frame (scroll position and view size divided by the tile steps 0x476b08,
-    // 0x476b14; the horizontal ones doubled) in colour G.data_4e4dca.
+    // full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
+    // TILE.halfHeight; the horizontal ones doubled) in colour G.data_4e4dca.
     /** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
     plotMinimapObjects(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
@@ -2261,10 +2366,10 @@ export class CGameScreen {
         }
       }
       // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
-      const left = (originX + 2 * idiv32(this.scrollX, ro_i32(0x476b08), 0x40ec80)) | 0;
-      const top = (idiv32(this.scrollY, ro_i32(0x476b14), 0x40ec9b) + originY) | 0;
-      const right = (left + 2 * idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40ecb3)) | 0;
-      const bottom = (idiv32(this.mapViewHeight, ro_i32(0x476b14), 0x40ecce) + top) | 0;
+      const left = (originX + 2 * idiv32(this.scrollX, TILE.stepX, 0x40ec80)) | 0;
+      const top = (idiv32(this.scrollY, TILE.halfHeight, 0x40ec9b) + originY) | 0;
+      const right = (left + 2 * idiv32(this.mapViewWidth, TILE.stepX, 0x40ecb3)) | 0;
+      const bottom = (idiv32(this.mapViewHeight, TILE.halfHeight, 0x40ecce) + top) | 0;
       drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
     }
 
@@ -2348,7 +2453,7 @@ export class CGameScreen {
             if (this.world.isCellInMapBounds(cell.get()) !== 0) {
                 obj = this.world.getObjectById(this.world.getCellObjectId(cell.get()));
                 this.cellToScreen(cell.get(), cellScreenX, cellScreenY);
-                if ((obj.getPickHeight() | 0) > ((Math.imul(step, ro_i32(0x476b14)) + yOffset) | 0)) {
+                if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
                     if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5 && candidate === 0) {
                         candidate = obj;
                     }
@@ -2361,7 +2466,7 @@ export class CGameScreen {
                     const occupants = obj.getOccupantList();
                     obj = occupants.seek(4, 0);
                     while (obj !== 0) {
-                        if ((obj.getPickHeight() | 0) > ((Math.imul(step, ro_i32(0x476b14)) + yOffset) | 0)
+                        if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
                             && (obj.getRelation() | 0) !== 5
                             && edi2.isVisible() !== 0) {
                             if ((obj.getKind() | 0) !== 5) {
@@ -2619,17 +2724,17 @@ export class CGameScreen {
         this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
         let t0 = int16(this.world.getMapWidth());
         let t1 = int16(this.world.getMapHeight());
-        retVal = (Math.imul(t0 + t1, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+        retVal = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
         if (!(retVal >= this.scrollX)) {
           t0 = int16(this.world.getMapWidth());
           t1 = int16(this.world.getMapHeight());
-          this.scrollX = (Math.imul(t0 + t1, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+          this.scrollX = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
         }
       }
       ecx = this.edgeScrollDirY;
       if (ecx === 0) {
         this.scrollY = (this.scrollY - this.edgeScrollSpeed) | 0;
-        const minScrollY = (-ro_i32(0x476b04)) | 0;
+        const minScrollY = (-TILE.overhang) | 0;
         if (this.scrollY < minScrollY) {
           this.scrollY = minScrollY;
         }
@@ -2637,11 +2742,11 @@ export class CGameScreen {
         this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
         let t0 = int16(this.world.getMapWidth());
         let t1 = int16(this.world.getMapHeight());
-        retVal = (Math.imul(t0 + t1, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+        retVal = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
         if (!(retVal >= this.scrollY)) {
           t0 = int16(this.world.getMapWidth());
           t1 = int16(this.world.getMapHeight());
-          this.scrollY = (Math.imul(t0 + t1, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+          this.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
         }
       }
       const chars = this.world.getCategoryList(1);
@@ -2711,7 +2816,7 @@ export class CGameScreen {
           const progressOut = localRef(0);
           const plr = this.world.getLocalPlayer();
           const p = plr.getFbiRaidProgress(progressOut);
-          const st0 = mul(fromDouble(p.get()), fromDouble(ro_f64(0x4770cc)));
+          const st0 = mul(fromDouble(p.get()), fromDouble(FBI_RAID_METER_SCALE));
           retVal = crtFtol(st0);                          // truncate to int32
           let barTop = retVal;
           ecx = Math.imul(this.bloodAnimFrame, 0x3c);
@@ -2833,8 +2938,8 @@ export class CGameScreen {
 
       const x = uint16(mouseX);
       const y = uint16(mouseY);
-      // box 0x476be8 {5, 0, 55, 13} (signed compares)
-      if (x >= ro_i32(0x476be8) && x <= ro_i32(0x476bf0) && y >= ro_i32(0x476bec) && y <= ro_i32(0x476bf4)) {
+      // the menu button (signed compares)
+      if (x >= HUD.menuButton.left && x <= HUD.menuButton.right && y >= HUD.menuButton.top && y <= HUD.menuButton.bottom) {
         if (menuHover >= 0) {
           return 0;
         }
@@ -2844,8 +2949,8 @@ export class CGameScreen {
 
       const noButton = -1;
       const menuOpen = (menuHover > noButton) ? 1 : 0;
-      // box 0x476c58 {5, 18, 96, 32}
-      if (menuHover > noButton && x >= ro_i32(0x476c58) && x <= ro_i32(0x476c60) && y >= ro_i32(0x476c5c) && y <= ro_i32(0x476c64)) {
+      // menu item: allies
+      if (menuHover > noButton && x >= MENU_ITEMS.allies.left && x <= MENU_ITEMS.allies.right && y >= MENU_ITEMS.allies.top && y <= MENU_ITEMS.allies.bottom) {
         this.hoveredMenuButton = noButton;
         if (this.allyWindow) {
           if (this.allyWindow) {
@@ -2870,8 +2975,8 @@ export class CGameScreen {
         this.allyWindow = 0;
         return 0;
       }
-      // box 0x476c78 {5, 48, 96, 62}
-      if (menuOpen !== 0 && x >= ro_i32(0x476c78) && x <= ro_i32(0x476c80) && y >= ro_i32(0x476c7c) && y <= ro_i32(0x476c84)) {
+      // menu item: rank
+      if (menuOpen !== 0 && x >= MENU_ITEMS.rank.left && x <= MENU_ITEMS.rank.right && y >= MENU_ITEMS.rank.top && y <= MENU_ITEMS.rank.bottom) {
         this.hoveredMenuButton = noButton;
         if (this.rankWindow) {
           if (this.rankWindow) {
@@ -2896,8 +3001,8 @@ export class CGameScreen {
         this.rankWindow = 0;
         return 0;
       }
-      // box 0x476c68 {5, 33, 96, 47}
-      if (menuOpen !== 0 && x >= ro_i32(0x476c68) && x <= ro_i32(0x476c70) && y >= ro_i32(0x476c6c) && y <= ro_i32(0x476c74)) {
+      // menu item: message
+      if (menuOpen !== 0 && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
         this.hoveredMenuButton = noButton;
         if (this.messageSendWindow) {
           if (this.messageSendWindow) {
@@ -2922,8 +3027,8 @@ export class CGameScreen {
         this.messageSendWindow = 0;
         return 0;
       }
-      // box 0x476c88 {5, 63, 96, 77}
-      if (menuOpen !== 0 && x >= ro_i32(0x476c88) && x <= ro_i32(0x476c90) && y >= ro_i32(0x476c8c) && y <= ro_i32(0x476c94)) {
+      // menu item: money
+      if (menuOpen !== 0 && x >= MENU_ITEMS.money.left && x <= MENU_ITEMS.money.right && y >= MENU_ITEMS.money.top && y <= MENU_ITEMS.money.bottom) {
         this.hoveredMenuButton = noButton;
         if (this.moneyWindow) {
           if (this.moneyWindow) {
@@ -2948,14 +3053,14 @@ export class CGameScreen {
         this.moneyWindow = 0;
         return 0;
       }
-      // box 0x476c98 {5, 78, 96, 92}
-      if (menuOpen !== 0 && x >= ro_i32(0x476c98) && x <= ro_i32(0x476ca0) && y >= ro_i32(0x476c9c) && y <= ro_i32(0x476ca4)) {
+      // menu item: help
+      if (menuOpen !== 0 && x >= MENU_ITEMS.help.left && x <= MENU_ITEMS.help.right && y >= MENU_ITEMS.help.top && y <= MENU_ITEMS.help.bottom) {
         this.hoveredMenuButton = noButton;
         this.openInfoWindow(1);
         return 0;
       }
-      // box 0x476c48 {5, 93, 96, 107}
-      if (menuOpen !== 0 && x >= ro_i32(0x476c48) && x <= ro_i32(0x476c50) && y >= ro_i32(0x476c4c) && y <= ro_i32(0x476c54)) {
+      // menu item: restart
+      if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
         if (this.world.isCommandRelayEnabled() === 0) {
           this.hoveredMenuButton = noButton;
           let ebx = new CInfoWindow();
@@ -2975,8 +3080,8 @@ export class CGameScreen {
           return 0;
         }
       }
-      // box 0x476ca8 {5, 108, 96, 122}
-      if (menuHover > noButton && x >= ro_i32(0x476ca8) && x <= ro_i32(0x476cb0) && y >= ro_i32(0x476cac) && y <= ro_i32(0x476cb4)) {
+      // menu item: quit
+      if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
         this.hoveredMenuButton = noButton;
         let ebx = new CInfoWindow();
         const eax = G.data_4a0cc0.getString(5, 0x52);
@@ -3002,10 +3107,10 @@ export class CGameScreen {
       }
       this.hoveredMenuButton = noButton;
 
-      if (y > ro_i32(0x476bac)) {
+      if (y > HUD.minimap.top) {
         // ---- lower HUD panel / minimap ----
-        // box 0x476bd8 {728, 390, 789, 589}: the small (recruit) buttons
-        if (x >= ro_i32(0x476bd8) && x <= ro_i32(0x476be0) && y >= ro_i32(0x476bdc) && y <= ro_i32(0x476be4)) {
+        // the recruit panel: the small (recruit) buttons
+        if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
           const eax = this.recruitButtonSlot;
           if (!(eax < 0)) {
             if (this.hudButtons[6 + eax].containsPoint(this.sprites, x, y, 1) !== 0) {
@@ -3050,29 +3155,29 @@ export class CGameScreen {
           } while (!uge(slot, 0xc));
           return 0;
         }
-        // box 0x476bc8 {507, 390, 707, 589}: the sliders
-        if (x >= ro_i32(0x476bc8) && x <= ro_i32(0x476bd0) && y >= ro_i32(0x476bcc) && y <= ro_i32(0x476bd4)) {
-          let ebx = 0x476c04;                                             // slider table 0x476bf8, entry 0 +0xc
+        // the budget panel: the sliders
+        if (x >= HUD.budgetPanel.left && x <= HUD.budgetPanel.right && y >= HUD.budgetPanel.top && y <= HUD.budgetPanel.bottom) {
+          let ecx = 0;                                                    // index into SLIDER_HIT_RECTS
           for (;;) {
             // hit test against slider entry {left, top, right, bottom} (signed)
-            if (!(ro_i32(ebx - 0xc) > x) && !(x > ro_i32(ebx - 4)) && !(y < ro_i32(ebx - 8)) && !(y > ro_i32(ebx))) {
-              const ecx = (ebx - 0x476c04) >>> 4;
+            const rect = SLIDER_HIT_RECTS[ecx];
+            if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
               this.activeSlider = ecx;
-              const edx2 = (x - ro_i32((ecx << 4) + 0x476bf8)) | 0;
+              const edx2 = (x - rect.left) | 0;
               // UNVERIFIED: the original writes past the end of sliderValues (int32[5]) for table entry 5
-              // (0x476c48 {5, 93, 96, 107}). Not reachable from box 0x476bc8 (x >= 507).
+              // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
               this.sliderValues[ecx] = edx2;
               this.rebalanceSliders(this.activeSlider, 1);
               return 0;
             }
-            ebx = ebx + 0x10;
-            if (uge(ebx, 0x476c64)) {
+            ecx = ecx + 1;
+            if (ecx >= SLIDER_HIT_RECTS.length) {
               return 0;
             }
           }
         }
-        // box 0x476bb8 {230, 390, 486, 553}: the large command buttons
-        if (x >= ro_i32(0x476bb8) && x <= ro_i32(0x476bc0) && y >= ro_i32(0x476bbc) && y <= ro_i32(0x476bc4)) {
+        // the selection panel: the large command buttons
+        if (x >= HUD.selectionPanel.left && x <= HUD.selectionPanel.right && y >= HUD.selectionPanel.top && y <= HUD.selectionPanel.bottom) {
           const esi = this.selectionList;
           let btnOffset = 0;                                                // byte offset k*0x78
           let k = 0;
@@ -3093,7 +3198,7 @@ export class CGameScreen {
                 const ax = btn.getCommandCode();
                 this.armedButtonIndex = int16(ax);
                 ebx = int16(ax) - 1;
-                const target = ugt(ebx, 5) ? 0x412a7d : ro_u32(0x4771e8 + 4 * ebx);
+                const target = ugt(ebx, 5) ? 0x412a7d : CURSOR_BY_COMMAND[ebx];
                 switch (target) {
                   case 0x412a7d:                                          // ids 3, 5 and default
                     G.data_477994.setCursor(1);
@@ -3105,7 +3210,7 @@ export class CGameScreen {
                     G.data_477994.setCursor(3);
                     break;
                   default:
-                    throw new Error('sub_411f84: unexpected jump-table target 0x' + target.toString(16) + ' (table 0x4771e8)');
+                    throw new Error('sub_411f84: unexpected jump-table target 0x' + target.toString(16) + ' (CURSOR_BY_COMMAND)');
                 }
                 shouldDisarm = 0;
               } else {
@@ -3135,23 +3240,23 @@ export class CGameScreen {
           G.data_477994.setCursor(0);
           return 0;
         }
-        // box 0x476ba8 {10, 390, 210, 590}: the minimap
-        if (x < ro_i32(0x476ba8)) {
+        // the minimap
+        if (x < HUD.minimap.left) {
           return 0;
         }
-        if (x > ro_i32(0x476bb0)) {
+        if (x > HUD.minimap.right) {
           return 0;
         }
-        if (y < ro_i32(0x476bac)) {
+        if (y < HUD.minimap.top) {
           return 0;
         }
-        if (y > ro_i32(0x476bb4)) {
+        if (y > HUD.minimap.bottom) {
           return 0;
         }
-        const minimapLeft = ro_i32(0x476ba8);
-        const minimapTop = ro_i32(0x476bac);
-        const minimapRight = ro_i32(0x476bb0);
-        const minimapBottom = ro_i32(0x476bb4);
+        const minimapLeft = HUD.minimap.left;
+        const minimapTop = HUD.minimap.top;
+        const minimapRight = HUD.minimap.right;
+        const minimapBottom = HUD.minimap.bottom;
         let clickCell = 0;                                                  // both halves are written below before any read
         if (!(int16(this.world.getMapWidth()) > 0x64)) {
           // ---- map width <= 100 ----
@@ -3305,8 +3410,8 @@ export class CGameScreen {
       }
 
       // click on a message icon
-      if (!(x <= 5) && !(x >= 0x15) && !(y <= ro_i32(0x476bf4))) {
-        const q = (((y - ro_i32(0x476bf4)) | 0) / 0x10) | 0;
+      if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
+        const q = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
         const eax = this.messageLog.getMessageCell(q);
         if (!(int16(eax) < 0) && !(highInt16(eax) < 0)) {
           this.centerViewOnCell(eax);
@@ -3390,11 +3495,11 @@ export class CGameScreen {
         return 0;
       }
       if (this.activeSlider > -1) {
-        let ebx = (mx - ro_i32(0x476bf8)) | 0;
+        let ebx = (mx - SLIDERS[0].left) | 0;
         if (ebx < 0) {
           ebx = 0;
         }
-        const sliderMax = (ro_i32(0x476c00) - ro_i32(0x476bf8)) | 0;
+        const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
         if (sliderMax < ebx) {
           ebx = sliderMax;
         }
@@ -3564,39 +3669,39 @@ export class CGameScreen {
       if (this.hoveredMenuButton > -1) {
         this.hoveredMenuButton = 0;
         const y = uint16(mouseY);
-        // zone 1 = rect {x1, y1, x2, y2} at 0x476c58 (inclusive bounds, signed)
-        if (!(mx < ro_i32(0x476c58)) && !(mx > ro_i32(0x476c60))
-            && !(y < ro_i32(0x476c5c)) && !(y > ro_i32(0x476c64))) {
+        // zone 1 = allies (inclusive bounds, signed)
+        if (!(mx < MENU_ITEMS.allies.left) && !(mx > MENU_ITEMS.allies.right)
+            && !(y < MENU_ITEMS.allies.top) && !(y > MENU_ITEMS.allies.bottom)) {
           this.hoveredMenuButton = 1;
         }
-        // zone 2 = rect at 0x476c68
-        if (!(mx < ro_i32(0x476c68)) && !(mx > ro_i32(0x476c70))
-            && !(y < ro_i32(0x476c6c)) && !(y > ro_i32(0x476c74))) {
+        // zone 2 = message
+        if (!(mx < MENU_ITEMS.message.left) && !(mx > MENU_ITEMS.message.right)
+            && !(y < MENU_ITEMS.message.top) && !(y > MENU_ITEMS.message.bottom)) {
           this.hoveredMenuButton = 2;
         }
-        // zone 3 = rect at 0x476c78
-        if (!(mx < ro_i32(0x476c78)) && !(mx > ro_i32(0x476c80))
-            && !(y < ro_i32(0x476c7c)) && !(y > ro_i32(0x476c84))) {
+        // zone 3 = rank
+        if (!(mx < MENU_ITEMS.rank.left) && !(mx > MENU_ITEMS.rank.right)
+            && !(y < MENU_ITEMS.rank.top) && !(y > MENU_ITEMS.rank.bottom)) {
           this.hoveredMenuButton = 3;
         }
-        // zone 4 = rect at 0x476c88
-        if (!(mx < ro_i32(0x476c88)) && !(mx > ro_i32(0x476c90))
-            && !(y < ro_i32(0x476c8c)) && !(y > ro_i32(0x476c94))) {
+        // zone 4 = money
+        if (!(mx < MENU_ITEMS.money.left) && !(mx > MENU_ITEMS.money.right)
+            && !(y < MENU_ITEMS.money.top) && !(y > MENU_ITEMS.money.bottom)) {
           this.hoveredMenuButton = 4;
         }
-        // zone 5 = rect at 0x476c98
-        if (!(mx < ro_i32(0x476c98)) && !(mx > ro_i32(0x476ca0))
-            && !(y < ro_i32(0x476c9c)) && !(y > ro_i32(0x476ca4))) {
+        // zone 5 = help
+        if (!(mx < MENU_ITEMS.help.left) && !(mx > MENU_ITEMS.help.right)
+            && !(y < MENU_ITEMS.help.top) && !(y > MENU_ITEMS.help.bottom)) {
           this.hoveredMenuButton = 5;
         }
-        // zone 6 = rect at 0x476c48
-        if (!(mx < ro_i32(0x476c48)) && !(mx > ro_i32(0x476c50))
-            && !(y < ro_i32(0x476c4c)) && !(y > ro_i32(0x476c54))) {
+        // zone 6 = restart
+        if (!(mx < MENU_ITEMS.restart.left) && !(mx > MENU_ITEMS.restart.right)
+            && !(y < MENU_ITEMS.restart.top) && !(y > MENU_ITEMS.restart.bottom)) {
           this.hoveredMenuButton = 6;
         }
-        // zone 7 = rect at 0x476ca8
-        if (!(mx < ro_i32(0x476ca8)) && !(mx > ro_i32(0x476cb0))
-            && !(y < ro_i32(0x476cac)) && !(y > ro_i32(0x476cb4))) {
+        // zone 7 = quit
+        if (!(mx < MENU_ITEMS.quit.left) && !(mx > MENU_ITEMS.quit.right)
+            && !(y < MENU_ITEMS.quit.top) && !(y > MENU_ITEMS.quit.bottom)) {
           this.hoveredMenuButton = 7;
         }
       }
@@ -3625,11 +3730,11 @@ export class CGameScreen {
         ebx = (ebx + 1) | 0;
       } while (ult(ebx, 0x12));
       if (this.activeSlider > -1) {
-        ebx = (mx - ro_i32(0x476bf8)) | 0;
+        ebx = (mx - SLIDERS[0].left) | 0;
         if (ebx < 0) {
           ebx = 0;
         }
-        const c = (ro_i32(0x476c00) - ro_i32(0x476bf8)) | 0;
+        const c = (SLIDERS[0].right - SLIDERS[0].left) | 0;
         if (c < ebx) {
           ebx = c;
         }
@@ -3714,7 +3819,7 @@ export class CGameScreen {
     // Original: sub_413ea2 at 0x413ea2
     // Only the low 16 bits of mouseX/mouseY are used.
     // Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
-    // hit in the map view, or a map cell clicked on the minimap rectangle at 0x476ba8).
+    // hit in the map view, or a map cell clicked on the minimap rectangle).
     // The only caller ignores the result; the port returns what the original leaves.
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
     onRightButtonDown(mouseX: number, mouseY: number) {
@@ -3733,13 +3838,13 @@ export class CGameScreen {
       if (this.isBannerShown !== 0) return retVal;
       if (this.moneyWindow !== 0) return retVal;
       retVal = uint16(mouseX);
-      if (!(retVal < ro_i32(0x476ba8)) && !(retVal > ro_i32(0x476bb0))
-          && !(uint16(mouseY) < ro_i32(0x476bac)) && uint16(mouseY) <= ro_i32(0x476bb4)) {
-        // click on the minimap rectangle {left, top, right, bottom} at 0x476ba8
-        const rectLeft = ro_i32(0x476ba8);
-        const rectTop = ro_i32(0x476bac);
-        const rectRight = ro_i32(0x476bb0);
-        const rectBottom = ro_i32(0x476bb4);
+      if (!(retVal < HUD.minimap.left) && !(retVal > HUD.minimap.right)
+          && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
+        // click on the minimap rectangle
+        const rectLeft = HUD.minimap.left;
+        const rectTop = HUD.minimap.top;
+        const rectRight = HUD.minimap.right;
+        const rectBottom = HUD.minimap.bottom;
         const big = int16(this.world.getMapWidth()) > 0x64;
         let cellX;                                         // target cell x
         let cellY;                                         // target cell y
@@ -3975,8 +4080,7 @@ export class CGameScreen {
         let wnd = new CInfoWindow();
         const t = G.data_477994.getConfig();
         const episode = t.getCurrentEpisode();
-        // read-only int32 table indexed by episode
-        const s_a0 = ro_i32((0x476cb8 + Math.imul(episode, 4)) | 0);
+        const s_a0 = EPISODE_TIP_INDEX[episode];
         const str = G.data_4a0cc0.getString(5, 0x55);
         wnd = wnd.initTipWindow(str, 1, s_a0);
         this.infoWindow = wnd;
@@ -4008,17 +4112,17 @@ export class CGameScreen {
     /** Projects a packed map cell to screen coordinates written into outX/outY. */
     cellToScreen(cell: number, outX: Ref, outY: Ref) {
       let coord = int16(this.world.getHalfMapWidth());
-      coord = Math.imul(coord, ro_i32(0x476b08));
+      coord = Math.imul(coord, TILE.stepX);
       const cellX = int16(cell);
-      let term = Math.imul(cellX, ro_i32(0x476b10));
+      let term = Math.imul(cellX, TILE.halfWidth);
       coord = (coord + term) | 0;
       const cellY = highInt16(cell);
-      term = Math.imul(cellY, ro_i32(0x476b10));
+      term = Math.imul(cellY, TILE.halfWidth);
       coord = (coord - term) | 0;
       outX.set(coord);
       coord = cellX + cellY;
-      coord = Math.imul(coord, ro_i32(0x476b14));
-      coord = (coord + ro_i32(0x476b0c)) | 0;
+      coord = Math.imul(coord, TILE.halfHeight);
+      coord = (coord + TILE.height) | 0;
       outY.set(coord);
       return coord;
     }
@@ -4028,7 +4132,7 @@ export class CGameScreen {
     /** Projects a screen point to a packed map cell written into outCell. */
     screenToCell(screenX: number, screenY: number, outCell: Ref) {
       let acc = int16(this.world.getHalfMapWidth());
-      acc = Math.imul(acc, ro_i32(0x476b0c));
+      acc = Math.imul(acc, TILE.height);
       const push1 = acc;
       let diff = screenY;
       acc = screenX;
@@ -4037,19 +4141,19 @@ export class CGameScreen {
       diff = (diff - acc) | 0;
       acc = push1;
       acc = (acc + diff) | 0;
-      acc = idiv32(acc, ro_i32(0x476b0c), 0x414ac7);
+      acc = idiv32(acc, TILE.height, 0x414ac7);
       outCell.set(setHi16(outCell.get(), acc));
       acc = int16(acc);
-      acc = Math.imul(acc, ro_i32(0x476b0c));
+      acc = Math.imul(acc, TILE.height);
       const push2 = acc;
       acc = int16(this.world.getHalfMapWidth());
-      acc = Math.imul(acc, ro_i32(0x476b08));
+      acc = Math.imul(acc, TILE.stepX);
       diff = screenX;
       diff = (diff - acc) | 0;
       acc = push2;
       acc = (acc + diff) | 0;
-      acc = (acc + ro_i32(0x476b14)) | 0;
-      acc = idiv32(acc, ro_i32(0x476b0c), 0x414b01);
+      acc = (acc + TILE.halfHeight) | 0;
+      acc = idiv32(acc, TILE.height, 0x414b01);
       outCell.set(setLo16(outCell.get(), acc));
       return acc;
     }
@@ -4083,7 +4187,7 @@ export class CGameScreen {
             if (ebx === 0) {
                 return fieldPtr(this, 0x93c);
             }
-            ebx.initLayout(0x65, 0x56, (ro_i32(0x476bac) - 0x1e) | 0, 0x26c, 3, 0xa);
+            ebx.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
             this.textEntryWidget.setFocused(1);
             G.data_477994.setFocusedWidget(this.textEntryWidget);
             this.textEntryMode = 0;
@@ -4290,7 +4394,7 @@ export class CGameScreen {
           return retVal;                                       // operator new / ctor result
         }
 
-        obj.initLayout(0x5f, 0x64, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+        obj.initLayout(0x5f, 0x64, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
         retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 9;
@@ -4349,7 +4453,7 @@ export class CGameScreen {
           return retVal;                                       // operator new / ctor result
         }
 
-        obj.initLayout(0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+        obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
         retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xb;
@@ -4408,7 +4512,7 @@ export class CGameScreen {
           return retVal;                                       // operator new / ctor result
         }
 
-        obj.initLayout(0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+        obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
         retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xc;
@@ -4453,7 +4557,7 @@ export class CGameScreen {
       if (ugt(ebx, 0x44)) {
         return eax;
       }
-      switch (ro_u32(0x4770d4 + Math.imul(ebx, 4))) {
+      switch (KEY_HANDLERS[ebx]) {
         case 0x410f60: {                                    // 'H' / 'h'
           // world list 4
           ebx = this.world.getCategoryList(4);
@@ -5116,7 +5220,7 @@ export class CGameScreen {
         case 0: {
           const halfPage = (this.mapViewHeight / 2) | 0;
           this.scrollY = (this.scrollY - halfPage) | 0;
-          const minY = (-ro_i32(0x476b04)) | 0;
+          const minY = (-TILE.overhang) | 0;
           if (this.scrollY < minY) {
             this.scrollY = minY;
           }
@@ -5127,11 +5231,11 @@ export class CGameScreen {
           this.scrollX = (this.scrollX + halfPage) | 0;
           let w = int16(this.world.getMapWidth());
           let h = int16(this.world.getMapHeight());
-          let lim = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+          let lim = (Math.imul(w + h, TILE.halfWidth) - this.mapViewWidth) | 0;
           if (lim < this.scrollX) {
             w = int16(this.world.getMapWidth());
             h = int16(this.world.getMapHeight());
-            lim = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+            lim = (Math.imul(w + h, TILE.halfWidth) - this.mapViewWidth) | 0;
             this.scrollX = lim;
           }
           break;
@@ -5141,11 +5245,11 @@ export class CGameScreen {
           this.scrollY = (this.scrollY + halfPage) | 0;
           let w = int16(this.world.getMapWidth());
           let h = int16(this.world.getMapHeight());
-          let lim = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+          let lim = (Math.imul(w + h, TILE.halfHeight) - this.mapViewHeight) | 0;
           if (lim < this.scrollY) {
             w = int16(this.world.getMapWidth());
             h = int16(this.world.getMapHeight());
-            lim = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+            lim = (Math.imul(w + h, TILE.halfHeight) - this.mapViewHeight) | 0;
             this.scrollY = lim;
           }
           break;
@@ -5362,15 +5466,15 @@ export class CGameScreen {
             blitX = (this.mapViewLeft + this.edgeScrollSpeed) | 0;
         } else if (edx === 1) {
             this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
-            // max scrollX = (map width + map height) * data_476b10 - mapViewWidth
+            // max scrollX = (map width + map height) * TILE.halfWidth - mapViewWidth
             eax = int16(this.world.getMapWidth());
             eax = (eax + int16(this.world.getMapHeight())) | 0;
-            eax = Math.imul(eax, ro_i32(0x476b10));
+            eax = Math.imul(eax, TILE.halfWidth);
             eax = (eax - this.mapViewWidth) | 0;
             if (eax < this.scrollX) {
                 eax = int16(this.world.getMapWidth());
                 eax = (eax + int16(this.world.getMapHeight())) | 0;
-                eax = Math.imul(eax, ro_i32(0x476b10));
+                eax = Math.imul(eax, TILE.halfWidth);
                 eax = (eax - this.mapViewWidth) | 0;
                 this.scrollX = eax;
             }
@@ -5386,7 +5490,7 @@ export class CGameScreen {
         edx = this.edgeScrollDirY;
         if (edx === 0) {
             this.scrollY = (this.scrollY - this.edgeScrollSpeed) | 0;
-            eax = (-ro_i32(0x476b04)) | 0;
+            eax = (-TILE.overhang) | 0;
             if (this.scrollY < eax) {
                 this.scrollY = eax;
             }
@@ -5402,12 +5506,12 @@ export class CGameScreen {
             this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
             eax = int16(this.world.getMapWidth());
             eax = (eax + int16(this.world.getMapHeight())) | 0;
-            eax = Math.imul(eax, ro_i32(0x476b14));
+            eax = Math.imul(eax, TILE.halfHeight);
             eax = (eax - this.mapViewHeight) | 0;
             if (eax < this.scrollY) {
                 eax = int16(this.world.getMapWidth());
                 eax = (eax + int16(this.world.getMapHeight())) | 0;
-                eax = Math.imul(eax, ro_i32(0x476b14));
+                eax = Math.imul(eax, TILE.halfHeight);
                 eax = (eax - this.mapViewHeight) | 0;
                 this.scrollY = eax;
             }
@@ -5438,32 +5542,32 @@ export class CGameScreen {
             toggle = 0;
             esi = this.scrollY;
             const colScrollY = esi;
-            esi = ((esi - irem32(esi, ro_i32(0x476b14), 0x40d7ce)) | 0) - ro_i32(0x476b0c) | 0;
+            esi = ((esi - irem32(esi, TILE.halfHeight, 0x40d7ce)) | 0) - TILE.height | 0;
             edx = (colScrollY + this.mapViewHeight) | 0;
-            eax = (ro_i32(0x476b14) - irem32(edx, ro_i32(0x476b14), 0x40d7f2)) | 0;
+            eax = (TILE.halfHeight - irem32(edx, TILE.halfHeight, 0x40d7f2)) | 0;
             edx = (edx + eax) | 0;
-            edx = (edx + ro_i32(0x476b04)) | 0;
+            edx = (edx + TILE.overhang) | 0;
             rowLimit = edx;
             if (this.edgeScrollDirX === 1) {
                 edi = this.scrollX;
                 const rScrollX = edi;
                 edi = (edi + this.mapViewWidth) | 0;
-                // signed data_476b00 / 2
-                const rHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+                // signed TILE.width / 2
+                const rHalfW = (TILE.width - (TILE.width < 0 ? -1 : 0)) >> 1;
                 const rRight = edi;
                 edi = (edi + ((rHalfW - irem32(edi, rHalfW, 0x40d836)) | 0)) | 0;
                 edx = (rRight - this.edgeScrollSpeed) | 0;
-                edx = ((edx - irem32(rScrollX, ro_i32(0x476b08), 0x40d84e)) | 0) - ro_i32(0x476b08) | 0;
+                edx = ((edx - irem32(rScrollX, TILE.stepX, 0x40d84e)) | 0) - TILE.stepX | 0;
                 colLimit = edx;
             } else {
                 edi = this.scrollX;
                 const lScrollX = edi;
                 edi = (edi + this.edgeScrollSpeed) | 0;
-                // signed data_476b00 / 2
-                const lHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+                // signed TILE.width / 2
+                const lHalfW = (TILE.width - (TILE.width < 0 ? -1 : 0)) >> 1;
                 eax = (lScrollX + this.mapViewWidth) | 0;
                 edi = (edi + ((lHalfW - irem32(eax, lHalfW, 0x40d897)) | 0)) | 0;
-                colLimit = ((lScrollX - irem32(lScrollX, ro_i32(0x476b08), 0x40d8a4)) | 0) - ro_i32(0x476b08) | 0;
+                colLimit = ((lScrollX - irem32(lScrollX, TILE.stepX, 0x40d8a4)) | 0) - TILE.stepX | 0;
             }
             cellScreenY.set(esi);
             this.screenToCell(edi, esi, nextCell);
@@ -5486,13 +5590,13 @@ export class CGameScreen {
                                 const obj = this.world.getObjectById(eax);
                                 obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
                             }
-                            cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
-                            esi = (esi - ro_i32(0x476b08)) | 0;
+                            cellScreenX.set((cellScreenX.get() - TILE.stepX) | 0);
+                            esi = (esi - TILE.stepX) | 0;
                             cell = setLo16(cell, int16(cell) - 1);
                             cell = setHi16(cell, highInt16(cell) + 1);
                         } while (cellScreenX.get() >= colLimit);
                     }
-                    cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);
+                    cellScreenY.set((cellScreenY.get() + TILE.halfHeight) | 0);
                     if (!(cellScreenY.get() <= rowLimit)) break;
                 }
             }
@@ -5506,11 +5610,11 @@ export class CGameScreen {
             if (this.edgeScrollDirY === 0) {
                 esi = this.scrollY;
                 const upScrollY = esi;
-                esi = ((esi - irem32(esi, ro_i32(0x476b14), 0x40da21)) | 0) - ro_i32(0x476b0c) | 0;
+                esi = ((esi - irem32(esi, TILE.halfHeight, 0x40da21)) | 0) - TILE.height | 0;
                 eax = (upScrollY + this.edgeScrollSpeed) | 0;
-                edx = (ro_i32(0x476b14) - irem32((upScrollY + this.mapViewHeight) | 0, ro_i32(0x476b14), 0x40da53)) | 0;
+                edx = (TILE.halfHeight - irem32((upScrollY + this.mapViewHeight) | 0, TILE.halfHeight, 0x40da53)) | 0;
                 eax = (eax + edx) | 0;
-                eax = (eax + ro_i32(0x476b04)) | 0;
+                eax = (eax + TILE.overhang) | 0;
                 rowLimit = eax;
             } else {
                 esi = this.scrollY;
@@ -5518,19 +5622,19 @@ export class CGameScreen {
                 esi = (esi + this.mapViewHeight) | 0;
                 const downBottom = esi;
                 esi = (esi - this.edgeScrollSpeed) | 0;
-                esi = (esi - irem32(downScrollY, ro_i32(0x476b14), 0x40da91)) | 0;
-                esi = (esi - ro_i32(0x476b0c)) | 0;
-                eax = (downBottom + ((ro_i32(0x476b14) - irem32(downBottom, ro_i32(0x476b14), 0x40daaa)) | 0)) | 0;
-                eax = (eax + ro_i32(0x476b04)) | 0;
+                esi = (esi - irem32(downScrollY, TILE.halfHeight, 0x40da91)) | 0;
+                esi = (esi - TILE.height) | 0;
+                eax = (downBottom + ((TILE.halfHeight - irem32(downBottom, TILE.halfHeight, 0x40daaa)) | 0)) | 0;
+                eax = (eax + TILE.overhang) | 0;
                 rowLimit = eax;
             }
             edi = this.scrollX;
             const rowScrollX = edi;
             edi = (edi + this.mapViewWidth) | 0;
-            // signed data_476b00 / 2
-            const rowHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+            // signed TILE.width / 2
+            const rowHalfW = (TILE.width - (TILE.width < 0 ? -1 : 0)) >> 1;
             edi = (edi + ((rowHalfW - irem32(edi, rowHalfW, 0x40dae6)) | 0)) | 0;
-            colLimit = ((rowScrollX - irem32(rowScrollX, ro_i32(0x476b08), 0x40daf4)) | 0) - ro_i32(0x476b08) | 0;
+            colLimit = ((rowScrollX - irem32(rowScrollX, TILE.stepX, 0x40daf4)) | 0) - TILE.stepX | 0;
             cellScreenY.set(esi);
             this.screenToCell(edi, esi, nextCell);
             if (!(cellScreenY.get() > rowLimit)) {
@@ -5552,13 +5656,13 @@ export class CGameScreen {
                                 const obj = this.world.getObjectById(eax);
                                 obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
                             }
-                            cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
-                            esi = (esi - ro_i32(0x476b08)) | 0;
+                            cellScreenX.set((cellScreenX.get() - TILE.stepX) | 0);
+                            esi = (esi - TILE.stepX) | 0;
                             cell = setLo16(cell, int16(cell) - 1);
                             cell = setHi16(cell, highInt16(cell) + 1);
                         } while (cellScreenX.get() >= colLimit);
                     }
-                    cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);
+                    cellScreenY.set((cellScreenY.get() + TILE.halfHeight) | 0);
                     if (!(cellScreenY.get() <= rowLimit)) break;
                 }
             }

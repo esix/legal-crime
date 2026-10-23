@@ -135,7 +135,7 @@ export class CMoneyWindow {
       checkRect.bottom = 0x13e;
       let count = 0;
       const boxList = this.recipientItems;
-      item = boxList.navigate(4);
+      item = boxList.moveFirst();
       if (item !== 0) {
         let boxY = 0xbd;
         do {
@@ -143,7 +143,7 @@ export class CMoneyWindow {
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0xe0, boxY);
           }
-          item = boxList.navigate(5);
+          item = boxList.moveNext();
           boxY = (boxY + 0x1e) | 0;
           if (uge(boxY, 0x171)) break;
         } while (item !== 0);
@@ -157,7 +157,7 @@ export class CMoneyWindow {
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0x158, boxY2);
           }
-          item = boxList2.navigate(5);
+          item = boxList2.moveNext();
           boxY2 = (boxY2 + 0x1e) | 0;
           count = (count + 1) | 0;
           if (count >= 0xc) break;
@@ -171,7 +171,7 @@ export class CMoneyWindow {
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0x1d0, boxY3);
           }
-          item = boxList3.navigate(5);
+          item = boxList3.moveNext();
           boxY3 = (boxY3 + 0x1e) | 0;
           count = (count + 1) | 0;
           if (count >= 0x12) break;
@@ -179,7 +179,7 @@ export class CMoneyWindow {
       }
       count = 0;
       const nameList = this.recipientItems;
-      item = nameList.navigate(4);
+      item = nameList.moveFirst();
       if (item !== 0) {
         let nameY = 0xc1;
         do {
@@ -187,7 +187,7 @@ export class CMoneyWindow {
           if (playerName !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, 3, 2);
           }
-          item = nameList.navigate(5);
+          item = nameList.moveNext();
           nameY = (nameY + 0x1e) | 0;
           if (uge(nameY, 0x175)) break;
         } while (item !== 0);
@@ -201,7 +201,7 @@ export class CMoneyWindow {
           if (playerName !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, 3, 2);
           }
-          item = nameList2.navigate(5);
+          item = nameList2.moveNext();
           nameY2 = (nameY2 + 0x1e) | 0;
           if (nameY2 >= 0x175) break;
         } while (item !== 0);
@@ -215,7 +215,7 @@ export class CMoneyWindow {
           if (playerName !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, 3, 2);
           }
-          item = nameList3.navigate(5);
+          item = nameList3.moveNext();
           nameY3 = (nameY3 + 0x1e) | 0;
           if (nameY3 >= 0x175) break;
         } while (item !== 0);
@@ -238,7 +238,7 @@ export class CMoneyWindow {
       // OK button
       if (x > 0xfa && x < 0x15e && my > 0x1a2 && my < 0x1bb) {
         const okList = this.recipientItems;
-        let recipItem = okList.navigate(4);
+        let recipItem = okList.moveFirst();
         if (recipItem !== 0) {
           do {
             if (recipItem.isRecipientChecked() !== 0) {
@@ -248,7 +248,7 @@ export class CMoneyWindow {
               esi = esi.initGiveMoneyCommand(this.world, recipient, amount);
               this.world.issueCommand(esi);
             }
-            recipItem = okList.navigate(5);
+            recipItem = okList.moveNext();
           } while (recipItem !== 0);
         }
         G.data_477994.playSound(0, 0);
@@ -269,11 +269,11 @@ export class CMoneyWindow {
           if ((edi - 0x18) < my && my < edi && int16(col1List.getCount()) > esi) {
             edi = 0;
             const col1Scan = this.recipientItems;
-            recipItem = col1Scan.navigate(4);
+            recipItem = col1Scan.moveFirst();
             if (recipItem !== 0 && esi !== 0) {
               do {
                 edi = (edi + 1) | 0;
-                recipItem = col1Scan.navigate(5);
+                recipItem = col1Scan.moveNext();
                 if (recipItem === 0) break;
               } while (edi < esi);
             }
@@ -300,9 +300,9 @@ export class CMoneyWindow {
             esi = (row2 + -6) | 0;
             let edi = 0;
             const col2Scan = this.recipientItems;
-            recipItem = col2Scan.navigate(4);
+            recipItem = col2Scan.moveFirst();
             while (recipItem !== 0 && ((esi + 6) | 0) > edi) {
-              recipItem = col2Scan.navigate(5);
+              recipItem = col2Scan.moveNext();
               edi = (edi + 1) | 0;
             }
             found = true;
@@ -327,9 +327,9 @@ export class CMoneyWindow {
             esi = (row3 + -0xc) | 0;
             let edi = 0;
             const col3Scan = this.recipientItems;
-            recipItem = col3Scan.navigate(4);
+            recipItem = col3Scan.moveFirst();
             while (recipItem !== 0 && ((esi + 0xc) | 0) > edi) {
-              recipItem = col3Scan.navigate(5);
+              recipItem = col3Scan.moveNext();
               edi = (edi + 1) | 0;
             }
             break;                                        // to the common tail

@@ -1,15 +1,15 @@
 // Command that converts a business building to another business type (extends CCommand, factory id 0x15).
 // Checks money and favours, pays, then finishes when the conversion time has elapsed. Business types index
-// the read-only 0x30-byte-per-row table at 0x4817f4.
+// BUSINESS_TYPES.
 // Original: vtable 0x483948, size 0x38.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { postGameMessage } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import { BUSINESS_TYPES } from "./gameData.js";
 // </imports>
 
 export class CUpgradeBusinessCommand extends CCommand {
@@ -41,7 +41,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         const endPtr = new CPtr();
         const copyPtr2 = new CPtr();
         const now = this.world.copyGameTimeTo(nowPtr2).getValue();
-        const endValue = (now + ro_i32(0x481808 + Math.imul(this.newBusinessType, 0x30))) | 0;
+        const endValue = (now + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
         this.endTime.setValueAndCopyTo(copyPtr2, endPtr.setValue(endValue).field_0x0);
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
@@ -52,51 +52,51 @@ export class CUpgradeBusinessCommand extends CCommand {
           return 1;
         }
         let take = false;                     // true: the favour requirement is met
-        if (ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 0 && getBusinessValueTier(this.newBusinessType) === 0) {
+        if (BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 0) {
           take = true;
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 0 && getBusinessValueTier(this.newBusinessType) === 1) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 1) {
           if (player.spendFavoursFor(0x23)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 0 && getBusinessValueTier(this.newBusinessType) === 2) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 2) {
           if (player.spendFavoursFor(0x28)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 1 && getBusinessValueTier(this.newBusinessType) === 0) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 0) {
           if (player.spendFavoursFor(0x25)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 1 && getBusinessValueTier(this.newBusinessType) === 1) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 1) {
           if (player.spendFavoursFor(0x2a)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 1 && getBusinessValueTier(this.newBusinessType) === 2) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 2) {
           if (player.spendFavoursFor(0x30)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 2 && getBusinessValueTier(this.newBusinessType) === 0) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 0) {
           if (player.spendFavoursFor(0x2e)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 2 && getBusinessValueTier(this.newBusinessType) === 1) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 1) {
           if (player.spendFavoursFor(0x33)) {
             take = true;
           }
         }
-        if (!take && ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 2 && getBusinessValueTier(this.newBusinessType) === 2) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 2) {
           if (player.spendFavoursFor(0x1f)) {
             take = true;
           }
         }
         if (!take) {
-          if (ro_i32(0x4817fc + Math.imul(this.newBusinessType, 0x30)) !== 5) {
+          if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== 5) {
             if (this.world.getLocalPlayer() === player) {
               const str_0 = G.data_4a0cc0.getString(0x19, 0);
               postGameMessage(1, this.targetBuilding.getPosition(), str_0);
@@ -110,7 +110,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         const nowPtr3 = new CPtr();
         const wakePtr = new CPtr();
         const now2 = this.world.copyGameTimeTo(nowPtr3).getValue();
-        const wakeTime = (now2 + ro_i32(0x481808 + Math.imul(this.newBusinessType, 0x30))) | 0;
+        const wakeTime = (now2 + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
         this.world.scheduleEvent(this, 0x3e8, wakePtr.setValue(wakeTime).field_0x0);
         return 1;
       }
@@ -120,7 +120,7 @@ export class CUpgradeBusinessCommand extends CCommand {
       if (this.targetBuilding === 0) {
         return 1;
       }
-      if (ro_u16(0x481818 + Math.imul(this.newBusinessType, 0x30)) !== 0) {
+      if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
         const player2 = this.getIssuingPlayer();
         if (!player2.spendFavoursFor(0x1f)) {
           return 1;

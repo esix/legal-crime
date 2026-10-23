@@ -1,10 +1,12 @@
 // Small math helpers: rectangle and line distances, unsigned compares, step tables, cell direction steps.
 // <imports>
-import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.js";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { crtFtoUint16, pow } from "./crt.js";
 // </imports>
+
+// Jump table of stepCellInDirection's switch (code addresses of the case blocks), indexed by direction 0..3.
+const STEP_DIRECTION_JUMP_TABLE = [0x427c3c, 0x427c48, 0x427c42, 0x427c4e];
 
 // Original: sub_403165 at 0x403165
 // Each argument is a packed pair of int16 words (low, high). Builds 4 corner points A[] from the A ranges and B[]
@@ -61,14 +63,13 @@ export function isUnsignedLess(a, b) {
 }
 
 // Original: sub_427c28 at 0x427c28
-// packedCell is x | y<<16; direction is read as a word. The original dispatches through the 4-entry jump table
-// at 0x4837e8.
+// packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table.
 /** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
 export function stepCellInDirection(packedCell, direction) {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
     if (!ugt(dir, 3)) {
-        switch (ro_u32(0x4837e8 + (dir * 4))) {
+        switch (STEP_DIRECTION_JUMP_TABLE[dir]) {
             case 0x427c3c:
                 v = setLo16(v, int16(v) - 1);
                 break;
@@ -164,24 +165,23 @@ export function isUnsignedGreater(lhs, rhs) {
 }
 
 // Original: sub_430be8 at 0x430be8
-// tableAddr is the VA of a read-only table of {int32 key; float32 value} pairs terminated by key -1 (e.g.
-// 0x4881cc / 0x4881f4). Starts with entry 0's value, then walks entries 1.. while key <= value (signed),
+// table is an array of {key (int32), value (float32)} entries terminated by key -1 (the original takes the address
+// of such a read-only table). Starts with entry 0's value, then walks entries 1.. while key <= value (signed),
 // taking each entry's value. Entry 0's key is never read. Returns an X87 value.
 /** Returns the float of the last {key, value} step-table entry whose key is <= value. */
-export function lookupStepTable(tableAddr, value) {
+export function lookupStepTable(table, value) {
     const limit = value | 0;                                  // int32, compared signed below
     let i = 1;                                          // 16-bit counter
-    let result = toFloat32(fromDouble(ro_f32(tableAddr + 4)));
-    if (ro_i32(tableAddr + 8) !== -1) {
+    let result = toFloat32(fromDouble(table[0].value));
+    if (table[1].key !== -1) {
         for (;;) {
-            const entryAddr = (tableAddr + (i * 8)) | 0;
-            const key = ro_i32(entryAddr);
+            const key = table[i].key;
             if (key > limit) {
                 break;
             }
-            result = toFloat32(fromDouble(ro_f32(entryAddr + 4)));
+            result = toFloat32(fromDouble(table[i].value));
             i = int16(i + 1);
-            if (ro_i32((tableAddr + (i * 8)) | 0) === -1) {
+            if (table[i].key === -1) {
                 break;
             }
         }

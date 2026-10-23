@@ -1,11 +1,10 @@
 // The multiplayer "join game" lobby screen on the client side: game info sent by the host, the player list with
 // pings, a chat/name input box, and the join/leave handshake with the host.
-// The button rectangles at 0x477890 are a read-only RECT[5] table (left, top, right, bottom; stride 16).
+// The screen geometry is JOIN_LAYOUT below.
 // Original: size 0x29c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -15,6 +14,19 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
+const JOIN_LAYOUT = {
+    leaveButton: { left: 301, top: 535, right: 501, bottom: 577 },   // also the button picture's position
+    ownReadyMarkSrc: { left: 100, top: 84, right: 113, bottom: 106 },  // source rect in the buttons picture
+    peerReadyMarkSrc: { left: 113, top: 84, right: 121, bottom: 99 },  // source rect in the buttons picture
+    readyBox: { left: 35, top: 114, right: 71, bottom: 144 },          // toggles isReady; marks drawn at left + 0xc
+    textBox: { left: 406, top: 115, right: 764, bottom: 143 },         // chat/name input; also the info-text column
+    playerList: { left: 36, top: 150, right: 749, bottom: 270 },       // only top and bottom are used
+};
+
+// Code addresses of the original handleNetworkPacket switch, indexed by message type - 2 (jump table at 0x477960).
+const PACKET_JUMP_TABLE = [0x418828, 0x418853, 0x41883c, 0x418af8, 0x4188b1, 0x41883c, 0x418af8, 0x418af8, 0x418a57];
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
@@ -43,8 +55,8 @@ export class CJoinGameScreen {
       scrollBar.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
       scrollBar.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
       const input = this.nameInput;
-      input.initLayout(0x28, ro_i32(0x4778d0), ro_i32(0x4778d4), (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 2,
-        (ro_i32(0x4778dc) - ro_i32(0x4778d4)) | 0);
+      input.initLayout(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
+        (JOIN_LAYOUT.textBox.bottom - JOIN_LAYOUT.textBox.top) | 0);
       input.setScrollWhenFull(1);
       input.setText(0x4778f2);
       input.setFocused(1);
@@ -160,15 +172,14 @@ export class CJoinGameScreen {
         srcRect.top = 0;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x2a;
-        const off = this.hoveredButton << 4;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890 + off), ro_i32(0x477894 + off));
+        backBuffer.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
       }
       if (uint16(this.isReady) === 1 || this.blinkState !== 0) {
-        srcRect.left = ro_i32(0x4778a0);
-        srcRect.top = ro_i32(0x4778a4);
-        srcRect.right = ro_i32(0x4778a8);
-        srcRect.bottom = ro_i32(0x4778ac);
-        backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 4) | 0);
+        srcRect.left = JOIN_LAYOUT.ownReadyMarkSrc.left;
+        srcRect.top = JOIN_LAYOUT.ownReadyMarkSrc.top;
+        srcRect.right = JOIN_LAYOUT.ownReadyMarkSrc.right;
+        srcRect.bottom = JOIN_LAYOUT.ownReadyMarkSrc.bottom;
+        backBuffer.drawSurface(this.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, (JOIN_LAYOUT.readyBox.top + 4) | 0);
       }
       if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
         this.blinkTick = readTickCount() >>> 0;
@@ -197,7 +208,7 @@ export class CJoinGameScreen {
       drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
       const playerName = G.data_477994.getConfig().getPlayerName();
       drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, 2, 2);
-      let rowY = ro_i32(0x4778e4);
+      let rowY = JOIN_LAYOUT.playerList.top;
       count = 0;
       const skipList = this.playerList;
       entry = skipList.getFirstOrNextItem(1);
@@ -208,7 +219,7 @@ export class CJoinGameScreen {
           if (entry === 0) break;
         } while ((this.playerListScrollBar.getValue() | 0) > count);
       }
-      if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
+      if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
         const rowList = this.playerList;
         for (;;) {
           if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
@@ -254,16 +265,16 @@ export class CJoinGameScreen {
             if (cbyte(entry.getInfoText(), 0) !== 0) {
               // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
               sprintf(textBuf, 0x47795b, entry.getInfoText());
-              drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x4778d0), rowY, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
+              drawShadowedTextAligned(backBuffer, textBuf, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;
           }
           entry = rowList.getFirstOrNextItem(0);
           if (entry === 0) break;
-          if (!(((ro_i32(0x4778ec) + -0xe) | 0) > rowY)) break;
+          if (!(((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
         }
       }
-      rowY = ro_i32(0x4778e4);
+      rowY = JOIN_LAYOUT.playerList.top;
       count = 0;
       const markSkipList = this.playerList;
       entry = markSkipList.getFirstOrNextItem(1);
@@ -274,22 +285,22 @@ export class CJoinGameScreen {
           if (entry === 0) break;
         } while ((this.playerListScrollBar.getValue() | 0) > count);
       }
-      if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
+      if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
         const markList = this.playerList;
         do {
           if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
             if (uint16(entry.getReadyFlag()) !== 0) {
-              srcRect.left = ro_i32(0x4778b0);
-              srcRect.top = ro_i32(0x4778b4);
-              srcRect.right = ro_i32(0x4778b8);
-              srcRect.bottom = ro_i32(0x4778bc);
-              backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, rowY);
+              srcRect.left = JOIN_LAYOUT.peerReadyMarkSrc.left;
+              srcRect.top = JOIN_LAYOUT.peerReadyMarkSrc.top;
+              srcRect.right = JOIN_LAYOUT.peerReadyMarkSrc.right;
+              srcRect.bottom = JOIN_LAYOUT.peerReadyMarkSrc.bottom;
+              backBuffer.drawSurface(this.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, rowY);
             }
             rowY = (rowY + 0xf) | 0;
           }
           entry = markList.getFirstOrNextItem(0);
           if (entry === 0) break;
-        } while (((ro_i32(0x4778ec) + -0xe) | 0) > rowY);
+        } while (((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
       }
       const pruneList = this.playerList;
       entry = pruneList.getFirstOrNextItem(1);
@@ -317,7 +328,7 @@ export class CJoinGameScreen {
 
     // Original: sub_418500 at 0x418500
     // x and y are read as unsigned 16-bit values; the compares against the RECT table are signed.
-    // Returns 0, or 1 after the leave button (RECT 0x477890) was pressed.
+    // Returns 0, or 1 after the leave button (JOIN_LAYOUT.leaveButton) was pressed.
     /** Click: focuses chat, scrolls, toggles the ready flag, or leaves (sends notice, returns 1). */
     handleMouseDown(x: any, y: any) {
       const mx = uint16(x);
@@ -338,14 +349,14 @@ export class CJoinGameScreen {
       if (this.playerListScrollBar.handleMouseDown(mx, my) !== 0) {
         return 0;
       }
-      if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && my >= ro_i32(0x477894) && my <= ro_i32(0x47789c)) {
+      if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && my >= JOIN_LAYOUT.leaveButton.top && my <= JOIN_LAYOUT.leaveButton.bottom) {
         G.data_477994.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');          // left, top, right, bottom
         srcRect.left = 0;
         srcRect.top = 0x2a;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x54;
-        primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890), ro_i32(0x477894));
+        primary.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
         if (comm !== 0) {
           let packet = new CPacket().initPacket();
           if (packet !== 0) {
@@ -369,7 +380,7 @@ export class CJoinGameScreen {
         Sleep(0xfa);
         return 1;
       }
-      if (mx >= ro_i32(0x4778c0) && mx <= ro_i32(0x4778c8) && my >= ro_i32(0x4778c4) && my <= ro_i32(0x4778cc)) {
+      if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {
         G.data_477994.playSound(0, 0);
         // only the low word of the result is stored
         this.isReady = ((1 - this.isReady) << 16) >> 16;
@@ -385,13 +396,13 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_418765 at 0x418765
-    // hoveredButton = 0 inside RECT 0x477890, else -1 (sound 9 on entering).
+    // hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (sound 9 on entering).
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
     handleMouseMove(x: any, y: any) {
       const mx = uint16(x);
       let hover = -1;
-      if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && uint16(y) >= ro_i32(0x477894) &&
-          uint16(y) <= ro_i32(0x47789c)) {
+      if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && uint16(y) >= JOIN_LAYOUT.leaveButton.top &&
+          uint16(y) <= JOIN_LAYOUT.leaveButton.bottom) {
         hover = 0;
       }
       if (hover !== -1 && (this.hoveredButton | 0) !== hover) {
@@ -402,7 +413,7 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_4187d7
-    // Dispatches on the control message type through the original's jump table at 0x477960 (9 entries,
+    // Dispatches on the control message type through the original's jump table PACKET_JUMP_TABLE (9 entries,
     // index = type - 2). Except for types 4 and 7 (handed to the player list), the packet is deleted at the end.
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: any) {
@@ -414,7 +425,7 @@ export class CJoinGameScreen {
       let infoWin = 0;                                     // written before every read
       let target = 0x418af8;
       if (!ugt(obj, 8)) {
-        target = ro_u32(0x477960 + obj * 4);              // jump table
+        target = PACKET_JUMP_TABLE[obj];
       }
       switch (target) {
         case 0x418828: {                                  // type 2

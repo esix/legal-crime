@@ -3,12 +3,14 @@
 // divided by 1000 again when executed.
 // Original: vtable 0x483b80, size 0x28.
 // <imports>
-import { ro_f32 } from "../runtime/image.js";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol, crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
+
+// The bribe shares are carried in the command parameters in thousandths (float32 1000).
+const PARAM_SCALE = 1000;
 
 export class CBribeAllocationCommand extends CCommand {
     // Original: sub_428851 at 0x428851
@@ -21,7 +23,7 @@ export class CBribeAllocationCommand extends CCommand {
       let i = 0;                            // 16-bit loop index
       do {
         const idx = (i << 16) >> 16;
-        const st0 = div(fromInt32(this.params[idx]), fromDouble(ro_f32(0x48381c)));
+        const st0 = div(fromInt32(this.params[idx]), fromDouble(PARAM_SCALE));
         const share = toFloat32(st0);            // passed as float32
         player.setBribeShare(i, share);
         i = (i + 1) & 0xffff;
@@ -59,7 +61,7 @@ export class CBribeAllocationCommand extends CCommand {
       let i = 0;
       do {
         const idx = (i << 16) >> 16;
-        const st0 = mul(fromDouble(values[idx]), fromDouble(ro_f32(0x48381c)));
+        const st0 = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
         const scaled = crtFtol(st0);          // truncates
         this.params[idx] = scaled | 0;
         i = (i + 1) & 0xffff;

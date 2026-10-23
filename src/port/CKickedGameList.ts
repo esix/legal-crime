@@ -24,14 +24,14 @@ export class CKickedGameList {
     // Original: sub_4641d0 at 0x4641d0
     /** Destructor: deletes every entry, then destroys the list. */
     destroyKickedGameList() {
-      let entry = this.entries.navigate(4);
+      let entry = this.entries.moveFirst();
       if (entry !== 0) {
         do {
           this.entries.removeCurrent();
           if (entry !== 0) {
             entry.destroy(1);
           }
-          entry = this.entries.navigate(4);
+          entry = this.entries.moveFirst();
         } while (entry !== 0);
       }
       this.entries.destroyList();
@@ -64,7 +64,7 @@ export class CKickedGameList {
     // Original: sub_464280 at 0x464280
     /** Returns 1 if the session (id, host name, port) is on the kicked list, else 0. */
     isKickedFrom(session: any) {
-      let entry = this.entries.navigate(4);
+      let entry = this.entries.moveFirst();
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();
         const msgId = session.getSessionId();
@@ -79,7 +79,7 @@ export class CKickedGameList {
             }
           }
         }
-        entry = this.entries.navigate(5);
+        entry = this.entries.moveNext();
       }
       return 0;
     }
@@ -88,7 +88,7 @@ export class CKickedGameList {
     // The timestamp comparison is signed.
     /** Deletes entries older than 600000 ms (ten minutes). */
     expireOldEntries() {
-      let entry = this.entries.navigate(4);
+      let entry = this.entries.moveFirst();
       let result = entry;
       while (entry !== 0) {
         const t = readTickCount();
@@ -98,10 +98,10 @@ export class CKickedGameList {
           if (entry !== 0) {
             entry.destroy(1);
           }
-          entry = this.entries.navigate(4);
+          entry = this.entries.moveFirst();
           result = entry;
         } else {
-          entry = this.entries.navigate(5);
+          entry = this.entries.moveNext();
           result = entry;
         }
 

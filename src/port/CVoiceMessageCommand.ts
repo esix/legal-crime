@@ -2,11 +2,13 @@
 // index (0..7) is params[0].
 // Original: vtable 0x485a64, size 0x28.
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { playGameSound } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+
+// Jump table of onTimerEvent's switch (code addresses of the case blocks), indexed by sound index 0..7.
+const SOUND_JUMP_TABLE = [0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x4479c4, 0x4479d2, 0x4479e0];
 
 // vtable 0x485a64
 export class CVoiceMessageCommand extends CCommand {
@@ -34,8 +36,8 @@ export class CVoiceMessageCommand extends CCommand {
     onTimerEvent(eventCode: any) {
       const soundIndex = this.params[0];
       if (!((soundIndex >>> 0) > 7)) {
-        // The original dispatches through the 8-entry jump table at 0x48db54.
-        switch (ro_u32(0x48db54 + 4 * soundIndex)) {
+        // The original dispatches through an 8-entry jump table.
+        switch (SOUND_JUMP_TABLE[soundIndex]) {
           case 0x44797e:
             playGameSound(0xb, 0);
             break;

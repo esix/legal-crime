@@ -2,15 +2,14 @@
 // objective texts of the 21 episodes.
 // The texts live in the global table G.data_4e3a2c: 21 records { name, 14 story lines, 3 objective lines, map name },
 // filled from the episode files by the first constructor (guard G.data_49169c).
-// The image table at 0x491458 holds the 2 buttons as { left, top, right, bottom }; the rects at 0x491478 and
-// 0x491488 are the index-up and index-down click areas.
+// SCEN_BUTTONS holds the 2 buttons as { left, top, right, bottom }; SCEN_INDEX_UP / SCEN_INDEX_DOWN are the
+// index-up and index-down click areas.
 // Original: size 0xc8, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, uge, uint16, ult } from "../runtime/mem.js";
+import { cbyte, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { crtChkstk, crtOperatorDelete, strcpy, strlen } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
@@ -18,6 +17,24 @@ import { copyTextLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
+
+// VA of the config file name string "Capone.config".
+const CONFIG_FILE_PATH = 0x47799c;
+
+// VAs of the 21 episode file names "episode\ep1.epi" .. "episode\ep21.epi" (pointer table at 0x491638).
+const EPISODE_FILE_NAMES = [
+    0x491498, 0x4914a8, 0x4914b8, 0x4914c8, 0x4914d8, 0x4914e8, 0x4914f8, 0x491508, 0x491518, 0x491528, 0x491539,
+    0x49154a, 0x49155b, 0x49156c, 0x49157d, 0x49158e, 0x49159f, 0x4915b0, 0x4915c1, 0x4915d2, 0x4915e3,
+];
+
+// Scenario screen layout (RECT table at 0x491458; inclusive bounds). The buttons' pictures are blitted at
+// (left, top).
+const SCEN_BUTTONS = [
+    { left: 152, top: 523, right: 352, bottom: 565 },
+    { left: 500, top: 523, right: 700, bottom: 565 },
+];
+const SCEN_INDEX_UP = { left: 729, top: 99, right: 776, bottom: 124 };
+const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
 export class CScenarioScreen {
@@ -44,12 +61,12 @@ export class CScenarioScreen {
         // char[0x1000] stack buffer.
         // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
         const buf = new Uint8Array(0x1000);
-        let fileNamePtr = 0x491638;                            // image char*[21] episode file names
+        let episode = 0;                                     // index into EPISODE_FILE_NAMES
         let recOff = 0;                                      // byte offset of the record, stride 0x4c
         do {
           const rec = G.data_4e3a2c[(recOff / 0x4c) | 0];
           buf[0] = 0;
-          readEpisodeSection(0x49169e, ro_u32(fileNamePtr), buf, 0x1000);
+          readEpisodeSection(0x49169e, EPISODE_FILE_NAMES[episode], buf, 0x1000);
           if (buf[0] !== 0) {
             const nameBuf = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1)
             rec.field_0x0 = nameBuf;
@@ -66,7 +83,7 @@ export class CScenarioScreen {
             slotOff = (slotOff + 4) | 0;
           } while (ult(slotOff, 0x38));
           buf[0] = 0;
-          readEpisodeSection(0x4916ac, ro_u32(fileNamePtr), buf, 0x1000);
+          readEpisodeSection(0x4916ac, EPISODE_FILE_NAMES[episode], buf, 0x1000);
           let textPos = 0;                                    // offset into buf
           let line = 0;                                  // index into the story lines
           const lineCount = 14;
@@ -94,7 +111,7 @@ export class CScenarioScreen {
             slotOff = (slotOff + 4) | 0;
           } while (ult(slotOff, 0xc));
           buf[0] = 0;
-          readEpisodeSection(0x4916b6, ro_u32(fileNamePtr), buf, 0x1000);
+          readEpisodeSection(0x4916b6, EPISODE_FILE_NAMES[episode], buf, 0x1000);
           textPos = copyTextLine(rec.field_0x3c[0], buf);
           if (buf[textPos] === 0xa) {
             textPos = (textPos + 1) | 0;
@@ -113,12 +130,12 @@ export class CScenarioScreen {
             slotOff = (slotOff + 4) | 0;
           } while (ult(slotOff, 0xc));
           buf[0] = 0;
-          readEpisodeMapName(ro_u32(fileNamePtr), buf, 0x1000);
+          readEpisodeMapName(EPISODE_FILE_NAMES[episode], buf, 0x1000);
           const mapName = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1)
           rec.field_0x48 = mapName;
           strcpy(mapName, buf);
           // next record
-          fileNamePtr = (fileNamePtr + 4) | 0;
+          episode = episode + 1;
           recOff = (recOff + 0x4c) | 0;
         } while (ult(recOff, 0x63c));
         G.data_49169c = 1;
@@ -263,22 +280,20 @@ export class CScenarioScreen {
       blitRect.right = 0xc8;
       blitRect.bottom = 0xd2;
       ebx = this;
-      backBuffer.drawSurface(ebx.buttonSurface, blitRect, ro_i32(0x491458), ro_i32(0x49145c));
+      backBuffer.drawSurface(ebx.buttonSurface, blitRect, SCEN_BUTTONS[0].left, SCEN_BUTTONS[0].top);
       eax = ebx.hoveredButton;
       if (eax === 0) {
         blitRect.left = 0;
         blitRect.top = 0;
         blitRect.right = 0xc8;
         blitRect.bottom = 0x2a;
-        const off_c = this.hoveredButton << 4;
-        backBuffer.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
+        backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       } else if (eax === 1) {
         blitRect.left = 0;
         blitRect.top = 0x54;
         blitRect.right = 0xc8;
         blitRect.bottom = 0x7e;
-        const off_c = ebx.field_0xc << 4;
-        backBuffer.drawSurface(ebx.field_0x4, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
+        backBuffer.drawSurface(ebx.buttonSurface, blitRect, SCEN_BUTTONS[ebx.hoveredButton].left, SCEN_BUTTONS[ebx.hoveredButton].top);
       }
       blitRect.left = 0x2de;
       blitRect.top = 0x19c;
@@ -331,9 +346,9 @@ export class CScenarioScreen {
       const primarySurf = G.data_477994.getPrimarySurface();
       let eax = mx;
       // index-up area (signed compares)
-      if (!(eax < ro_i32(0x491478)) && !(eax > ro_i32(0x491480))) {
+      if (!(eax < SCEN_INDEX_UP.left) && !(eax > SCEN_INDEX_UP.right)) {
         eax = my;
-        if (!(eax < ro_i32(0x49147c)) && !(eax > ro_i32(0x491484))) {
+        if (!(eax < SCEN_INDEX_UP.top) && !(eax > SCEN_INDEX_UP.bottom)) {
           if ((this.selectedScenario | 0) < 0x14) {
             eax = G.data_477994.getConfig().getHighestEpisode();
             if ((eax | 0) > (this.selectedScenario | 0)) {
@@ -346,8 +361,8 @@ export class CScenarioScreen {
       }
       eax = mx;
       // index-down area (signed compares)
-      if (!(eax < ro_i32(0x491488)) && !(eax > ro_i32(0x491490))) {
-        if (!(my < ro_i32(0x49148c)) && my <= ro_i32(0x491494)) {
+      if (!(eax < SCEN_INDEX_DOWN.left) && !(eax > SCEN_INDEX_DOWN.right)) {
+        if (!(my < SCEN_INDEX_DOWN.top) && my <= SCEN_INDEX_DOWN.bottom) {
           if ((this.selectedScenario | 0) > 0) {
             this.selectedScenario = (this.selectedScenario - 1) | 0;
             G.data_477994.playSound(0, 0);
@@ -356,29 +371,28 @@ export class CScenarioScreen {
         }
       }
       const px = eax;
-      let entryPtr = 0x491464;                                 // bottom of button entry 0
+      let btnIndex = 0;
       for (;;) {
         // left <= x <= right, top <= y <= bottom (signed)
-        if (!(ro_i32(entryPtr - 0xc) > px) && !(mx > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
-            !(my > ro_i32(entryPtr))) {
+        const r = SCEN_BUTTONS[btnIndex];
+        if (!(r.left > px) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
           G.data_477994.playSound(0, 0);
           // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
           const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           blitRect.left = 0;
-          const btnIndex = (entryPtr - 0x491464) >>> 4;
           blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
           blitRect.right = 0xc8;
           blitRect.bottom = (blitRect.top + 0x2a) | 0;
-          primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + (btnIndex << 4)), ro_i32(0x49145c + (btnIndex << 4)));
+          primarySurf.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[btnIndex].left, SCEN_BUTTONS[btnIndex].top);
           if (btnIndex === 0) {
             G.data_477994.getConfig().setCurrentEpisode(this.selectedScenario);
-            G.data_477994.getConfig().saveConfigFile(ro_u32(0x4779ac));
+            G.data_477994.getConfig().saveConfigFile(CONFIG_FILE_PATH);
           }
           Sleep(0xfa);
           return btnIndex + 1;
         }
-        entryPtr = (entryPtr + 0x10) | 0;
-        if (uge(entryPtr, 0x491484)) {
+        btnIndex = btnIndex + 1;
+        if (btnIndex >= 2) {
           return 0;
         }
       }
@@ -402,14 +416,12 @@ export class CScenarioScreen {
       const mx = uint16(x);
       this.scrollBar.dragThumb(mx, my, 0);
       let i = 0;
-      let entryPtr = 0x491464;                                 // bottom of button entry 0
       do {
         // left <= x <= right, top <= y <= bottom (signed)
-        if (!(ro_i32(entryPtr - 0xc) > mx) && !(uint16(x) > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
-            !(my > ro_i32(entryPtr))) {
+        const r = SCEN_BUTTONS[i];
+        if (!(r.left > mx) && !(uint16(x) > r.right) && !(my < r.top) && !(my > r.bottom)) {
           hovered = i;
         }
-        entryPtr = (entryPtr + 0x10) | 0;
         i = (i + 1) | 0;
       } while (ult(i, 2));
       const newHover = hovered;

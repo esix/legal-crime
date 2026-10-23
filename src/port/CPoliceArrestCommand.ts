@@ -4,7 +4,6 @@
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32 } from "../runtime/image.js";
 import { int16, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
@@ -13,12 +12,17 @@ import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
 // </imports>
 
+// Initial "nearest so far" distance of the police station search (float32).
+const FAR_DISTANCE = 10000;
+// The arrest goes on while the police car is within this distance of the suspect (float32).
+const ARREST_DISTANCE = 5;
+
 export class CPoliceArrestCommand extends CMovementCommand {
     // Original: sub_446123 at 0x446123
     /** Returns the police station (world list 0xd) nearest the target, within 10000. */
     findNearestPoliceStation() {
       let nearest = 0;
-      let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
+      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       // Float out-param; getDistanceTo always writes it before it is read.
       const distRef = localRef(0);
       let dist = 0;                          // float32
@@ -102,7 +106,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       if (this.arrestPhase === 0xa) {
         const distPtr = this.policeCar.getDistanceTo(distRef, this.suspect);
         const st0 = fromDouble(distPtr.get());
-        const sw = fcomSW(st0, fromDouble(ro_f32(0x48d924)));
+        const sw = fcomSW(st0, fromDouble(ARREST_DISTANCE));
         // distance > 5.0 (C0 and C3 clear) or unordered (C2 set)
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
           stopGameSound(8);

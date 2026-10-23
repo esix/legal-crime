@@ -2,14 +2,12 @@
 // a scrolling ticker text, and the reliable message queue to the joined host.
 // serverStatus and joinedSlot are int16 fields. The ticker text is the global char[0x100] G.data_4a13b4;
 // G.data_488c10 holds 6 strings of string group 0xe.
-// The read-only image table at 0x488a48 holds 16-byte rows { x, y, x2, y2 } of screen areas; every compare on
-// it is signed.
+// AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -21,6 +19,48 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
 // </imports>
+
+// Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
+// Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
+// index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
+// 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read.
+const AREAS = [
+  { x: 35, y: 539, x2: 234, y2: 581 },    // 0: button 0
+  { x: 301, y: 539, x2: 500, y2: 581 },   // 1: button 1
+  { x: 569, y: 539, x2: 768, y2: 581 },   // 2: button 2
+  { x: 36, y: 378, x2: 747, y2: 498 },    // 3: game session list
+  { x: 402, y: 288, x2: 600, y2: 330 },   // 4: sprite, button 0 hovered
+  { x: 402, y: 330, x2: 600, y2: 372 },   // 5: sprite, button 0 pressed
+  { x: 402, y: 414, x2: 600, y2: 456 },   // 6: sprite, button 1 hovered
+  { x: 402, y: 456, x2: 600, y2: 498 },   // 7: sprite, button 1 pressed
+  { x: 402, y: 498, x2: 600, y2: 540 },   // 8: sprite, button 2 hovered
+  { x: 402, y: 540, x2: 600, y2: 582 },   // 9: sprite, button 2 pressed
+  { x: 402, y: 246, x2: 600, y2: 288 },   // 10: sprite, button 0 enabled
+  { x: 35, y: 340, x2: 141, y2: 364 },    // 11: sort header, host/location column
+  { x: 705, y: 340, x2: 753, y2: 364 },   // 12: (not read)
+  { x: 190, y: 340, x2: 243, y2: 364 },   // 13: sort header, players column
+  { x: 322, y: 340, x2: 381, y2: 364 },   // 14: sort header, game option column
+  { x: 409, y: 340, x2: 753, y2: 364 },   // 15: sort header, comment column
+  { x: 25, y: 585, x2: 775, y2: 600 },    // 16: ticker strip
+  { x: 402, y: 372, x2: 600, y2: 414 },   // 17: sprite, button 1 enabled
+  { x: 36, y: 155, x2: 747, y2: 275 },    // 18: (not read)
+  { x: 350, y: 0, x2: 600, y2: 210 },     // 19: sprite, open server list panel
+  { x: 114, y: 86, x2: 364, y2: 106 },    // 20: server selector line (click toggles the server list)
+  { x: 120, y: 109, x2: 337, y2: 313 },   // 21: server list
+  { x: 38, y: 121, x2: 211, y2: 301 },    // 22: lobby player list
+  { x: 243, y: 121, x2: 764, y2: 271 },   // 23: chat text
+];
+const PEER_LIST = AREAS[3];
+const SORT_HOST_HEADER = AREAS[11];
+const SORT_PLAYERS_HEADER = AREAS[13];
+const SORT_OPTION_HEADER = AREAS[14];
+const SORT_COMMENT_HEADER = AREAS[15];
+const TICKER_STRIP = AREAS[16];
+const SERVER_PANEL_SPRITE = AREAS[19];
+const SERVER_BUTTON = AREAS[20];
+const SERVER_LIST = AREAS[21];
+const LOBBY_LIST = AREAS[22];
+const CHAT_LIST = AREAS[23];
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
@@ -87,12 +127,12 @@ export class CStartNetScreen {
       peerBar.setValue(0);
       peerBar.setStep(7);
       peerBar.setVertical(1);
-      peerBar.setBarRect((ro_i32(0x488a80) + 5) | 0, ro_i32(0x488a7c), (ro_i32(0x488a80) + 0x19) | 0,
-        (ro_i32(0x488a84) + 8) | 0, 1);
+      peerBar.setBarRect((PEER_LIST.x2 + 5) | 0, PEER_LIST.y, (PEER_LIST.x2 + 0x19) | 0,
+        (PEER_LIST.y2 + 8) | 0, 1);
       peerBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
       peerBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
       peerBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
-      this.tickerX = ro_i32(0x488b50);
+      this.tickerX = TICKER_STRIP.x2;
       this.tickerCharIndex = 0;
       const localAddress = G.data_477994.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
@@ -109,7 +149,7 @@ export class CStartNetScreen {
       serverBar.setValue(0);
       serverBar.setStep(7);
       serverBar.setVertical(1);
-      serverBar.setBarRect((ro_i32(0x488ba0) + 3) | 0, ro_i32(0x488b9c), (ro_i32(0x488ba0) + 0x17) | 0, ro_i32(0x488ba4),
+      serverBar.setBarRect((SERVER_LIST.x2 + 3) | 0, SERVER_LIST.y, (SERVER_LIST.x2 + 0x17) | 0, SERVER_LIST.y2,
         1);
       serverBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
       serverBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
@@ -383,7 +423,7 @@ export class CStartNetScreen {
       item = backBuffer.drawSurface(this.backgroundSurface, rect, 0, 0);
 
       // ---- button highlight blits ----
-      // srcRow / dstRow: rows of the 0x488a48 table. Both are uninitialised stack slots in the original, but they are
+      // srcRow / dstRow: rows of AREAS. Both are uninitialised stack slots in the original, but they are
       // always written before they are read: hoveredButton is only ever -1 or 0..2, so whenever the hover branch below
       // is taken one of its cases sets both. The initial 0 is never read.
       let srcRow = 0;
@@ -391,20 +431,20 @@ export class CStartNetScreen {
       if (this.hasChosenSession !== 0 && this.hoveredButton !== 0) {
         srcRow = 0xa;
         dstRow = 0;
-        rect.left = ro_i32(0x488ae8);
-        rect.top = ro_i32(0x488aec);
-        rect.right = ro_i32(0x488af0);
-        rect.bottom = ro_i32(0x488af4);
-        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a48), ro_i32(0x488a4c));
+        rect.left = AREAS[10].x;
+        rect.top = AREAS[10].y;
+        rect.right = AREAS[10].x2;
+        rect.bottom = AREAS[10].y2;
+        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[0].x, AREAS[0].y);
       }
       if (this.hasServerReply !== 0) {
         srcRow = 0x11;
         dstRow = 1;
-        rect.left = ro_i32(0x488b58);
-        rect.top = ro_i32(0x488b5c);
-        rect.right = ro_i32(0x488b60);
-        rect.bottom = ro_i32(0x488b64);
-        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a58), ro_i32(0x488a5c));
+        rect.left = AREAS[17].x;
+        rect.top = AREAS[17].y;
+        rect.right = AREAS[17].x2;
+        rect.bottom = AREAS[17].y2;
+        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[1].x, AREAS[1].y);
       }
       n = 1;
       if (this.hasChosenSession !== 0) {
@@ -423,14 +463,12 @@ export class CStartNetScreen {
           dstRow = 2;
         }
         // rect = table row srcRow
-        let rowOff = srcRow << 4;
-        rect.left = ro_i32(0x488a48 + rowOff);
-        rect.top = ro_i32(0x488a4c + rowOff);
-        rect.right = ro_i32(0x488a50 + rowOff);
-        rect.bottom = ro_i32(0x488a54 + rowOff);
-        rowOff = dstRow << 4;
-        item = ro_i32(0x488a48 + rowOff);
-        const dstY = ro_i32(0x488a4c + rowOff);
+        rect.left = AREAS[srcRow].x;
+        rect.top = AREAS[srcRow].y;
+        rect.right = AREAS[srcRow].x2;
+        rect.bottom = AREAS[srcRow].y2;
+        item = AREAS[dstRow].x;
+        const dstY = AREAS[dstRow].y;
         if (this.hoveredButton !== 1 || this.hasServerReply !== 0) {
           backBuffer.drawSurface(this.buttonsSurface, rect, item, dstY);
         }
@@ -525,14 +563,14 @@ export class CStartNetScreen {
           if (item.isSelected() !== 0) {
             if (G.data_488c64 < 3) {
               sprintf(textBuf, 0x488c7b, item.getEntryName());
-              drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x488b98), (ro_i32(0x488b8c) + 1) | 0,
-                (ro_i32(0x488ba0) - ((ro_i32(0x488b98) + 0x28) | 0)) | 0, 3, 5);
+              drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
+                (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 3, 5);
               sprintf(textBuf, 0x488c85, item.getEntryNumber());
-              drawShadowedTextAligned(backBuffer, textBuf, (ro_i32(0x488ba0) + -0x14) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x28, 0x67,
+              drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, 0x67,
                 5);
             }
             sprintf(textBuf, 0x488c7b, item.getEntryComment());
-            drawShadowedTextAligned(backBuffer, textBuf, (ro_i32(0x488b90) + 8) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x190, 3, 0);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, 3, 0);
             item = 0;
           } else {
             item = this.serverList.iterateEntries(0);
@@ -551,24 +589,24 @@ export class CStartNetScreen {
           if (item === 0) break;
         }
       }
-      let textY = ro_i32(0x488bac);
-      if (item !== 0 && ((ro_i32(0x488bb4) + -0xe) | 0) > textY) {
+      let textY = LOBBY_LIST.y;
+      if (item !== 0 && ((LOBBY_LIST.y2 + -0xe) | 0) > textY) {
         for (;;) {
           const playerInfo = item.getInfoText();
           const playerName = item.getName();
           sprintf(textBuf, 0x488c68, playerName, playerInfo);
-          drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x488ba8), textY, (ro_i32(0x488bb0) - ro_i32(0x488ba8)) | 0, 3, 0);
+          drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, 3, 0);
           textY = (textY + 0xf) | 0;
           item = iteratePlayerList(this.lobbyPlayers, 0);
           if (item === 0) break;
-          if (!(((ro_i32(0x488bb4) + -0xe) | 0) > textY)) break;
+          if (!(((LOBBY_LIST.y2 + -0xe) | 0) > textY)) break;
         }
       }
 
       // ---- chat text lines (chatLines is a list of line groups) ----
       const lineTotal = sumChatLineCounts(this.chatLines, 0);
       n = 0;
-      textY = ro_i32(0x488bbc);
+      textY = CHAT_LIST.y;
       let lineGroup;                                      // current line group
       if ((lineTotal | 0) > 0xa) {
         lineGroup = iterateChatLines(this.chatLines, 1);
@@ -577,8 +615,8 @@ export class CStartNetScreen {
         if ((eax | 0) > n) {
           do {
             esi = lineGroup.getLineText(n);
-            const textX = (ro_i32(0x488bb8) + 0x14) | 0;
-            drawShadowedTextAligned(backBuffer, esi, textX, textY, (ro_i32(0x488bc0) - textX) | 0, 1, 0);
+            const textX = (CHAT_LIST.x + 0x14) | 0;
+            drawShadowedTextAligned(backBuffer, esi, textX, textY, (CHAT_LIST.x2 - textX) | 0, 1, 0);
             n = (n + 1) | 0;
             textY = (textY + 0xf) | 0;
           } while ((lineGroup.getLineCount() | 0) > n);
@@ -593,10 +631,10 @@ export class CStartNetScreen {
           do {
             esi = lineGroup.getLineText(lineIdx);
             if (lineIdx !== 0) {
-              const textX2 = (ro_i32(0x488bb8) + 0x14) | 0;
-              drawShadowedTextAligned(backBuffer, esi, textX2, textY, (ro_i32(0x488bc0) - textX2) | 0, 1, 0);
+              const textX2 = (CHAT_LIST.x + 0x14) | 0;
+              drawShadowedTextAligned(backBuffer, esi, textX2, textY, (CHAT_LIST.x2 - textX2) | 0, 1, 0);
             } else {
-              drawShadowedTextAligned(backBuffer, esi, ro_i32(0x488bb8), textY, (ro_i32(0x488bc0) - ro_i32(0x488bb8)) | 0, 1,
+              drawShadowedTextAligned(backBuffer, esi, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1,
                 0);
               let prefixLen = 0;
               if (strlen(esi) !== 0 && cbyte(esi, 0) !== 0x3a) {
@@ -615,8 +653,8 @@ export class CStartNetScreen {
               textBuf[prefixLen] = cbyte(esi, prefixLen);
               prefixLen = (prefixLen + 1) | 0;
               textBuf[prefixLen] = 0;
-              drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x488bb8), textY,
-                (ro_i32(0x488bc0) - ro_i32(0x488bb8)) | 0, 1, 2);
+              drawShadowedTextAligned(backBuffer, textBuf, CHAT_LIST.x, textY,
+                (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1, 2);
             }
             n = (n + 1) | 0;
             lineIdx = (lineIdx + 1) | 0;
@@ -627,7 +665,7 @@ export class CStartNetScreen {
       }
 
       // ---- session rows of the game list ----
-      esi = ro_i32(0x488a7c);
+      esi = PEER_LIST.y;
       item = gameList.getFirstOrNextItem(1);
       n = 0;
       if ((this.peerScrollBar.getValue() | 0) > 0 && item !== 0) {
@@ -636,10 +674,10 @@ export class CStartNetScreen {
           n = (n + 1) | 0;
         } while ((this.peerScrollBar.getValue() | 0) > n && item !== 0);
       }
-      if (item !== 0 && ((ro_i32(0x488a84) + -0xe) | 0) > esi) {
+      if (item !== 0 && ((PEER_LIST.y2 + -0xe) | 0) > esi) {
         for (;;) {
           if (item.isSessionChosen() !== 0) {
-            fillRect(backBuffer, ro_i32(0x488a78), esi, ro_i32(0x488a80), (esi + 0xf) | 0, 0x000000);
+            fillRect(backBuffer, PEER_LIST.x, esi, PEER_LIST.x2, (esi + 0xf) | 0, 0x000000);
           }
           // text colour/style for this row
           let textStyle;
@@ -702,13 +740,13 @@ export class CStartNetScreen {
           esi = (esi + 0xf) | 0;
           item = gameList.getFirstOrNextItem(0);
           if (item === 0) break;
-          if (!(((ro_i32(0x488a84) + -0xe) | 0) > esi)) break;
+          if (!(((PEER_LIST.y2 + -0xe) | 0) > esi)) break;
         }
       }
 
       // ---- scrolling ticker text (G.data_4a13b4 from tickerCharIndex, at tickerX) ----
       const startX = this.tickerX;
-      drawShadowedTextAligned(backBuffer, cadd(G.data_4a13b4, this.tickerCharIndex), startX, ro_i32(0x488b4c), (0x320 - startX) | 0, 0,
+      drawShadowedTextAligned(backBuffer, cadd(G.data_4a13b4, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, 0,
         0);
       this.tickerX = (this.tickerX + -3) | 0;
       if (this.tickerX < 0) {
@@ -717,7 +755,7 @@ export class CStartNetScreen {
         this.tickerX = (this.tickerX + charWidth) | 0;
         this.tickerCharIndex = (this.tickerCharIndex + 1) >>> 0;
         if (!ugt(strlen(G.data_4a13b4), this.tickerCharIndex)) {
-          this.tickerX = ro_i32(0x488b50);
+          this.tickerX = TICKER_STRIP.x2;
           this.tickerCharIndex = 0;
           if (cbyte(G.data_477994.getConfig().getLocalAddress(), 0) === 0) {
             this.tickerNames.advanceSelection();
@@ -757,26 +795,26 @@ export class CStartNetScreen {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
       }
       rect.left = 0;
-      rect.top = ro_i32(0x488b4c);
-      rect.right = ro_i32(0x488b48);
-      rect.bottom = ro_i32(0x488b54);
-      backBuffer.drawSurface(this.backgroundSurface, rect, 0, ro_i32(0x488b4c));
-      rect.left = ro_i32(0x488b50);
-      rect.top = ro_i32(0x488b4c);
+      rect.top = TICKER_STRIP.y;
+      rect.right = TICKER_STRIP.x;
+      rect.bottom = TICKER_STRIP.y2;
+      backBuffer.drawSurface(this.backgroundSurface, rect, 0, TICKER_STRIP.y);
+      rect.left = TICKER_STRIP.x2;
+      rect.top = TICKER_STRIP.y;
       rect.right = 0x320;
-      rect.bottom = ro_i32(0x488b54);
-      backBuffer.drawSurface(this.backgroundSurface, rect, ro_i32(0x488b50), ro_i32(0x488b4c));
+      rect.bottom = TICKER_STRIP.y2;
+      backBuffer.drawSurface(this.backgroundSurface, rect, TICKER_STRIP.x2, TICKER_STRIP.y);
 
       // ---- server list panel ----
       if (this.isServerListOpen !== 0) {
-        rect.left = ro_i32(0x488b78);
-        rect.top = ro_i32(0x488b7c);
-        rect.right = ro_i32(0x488b80);
-        rect.bottom = ro_i32(0x488b84);
-        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488b88), ro_i32(0x488b94));
+        rect.left = SERVER_PANEL_SPRITE.x;
+        rect.top = SERVER_PANEL_SPRITE.y;
+        rect.right = SERVER_PANEL_SPRITE.x2;
+        rect.bottom = SERVER_PANEL_SPRITE.y2;
+        backBuffer.drawSurface(this.buttonsSurface, rect, SERVER_BUTTON.x, SERVER_BUTTON.y2);
         const listBar = this.serverScrollBar;
         listBar.draw();
-        esi = ro_i32(0x488b9c);
+        esi = SERVER_LIST.y;
         item = this.serverList.iterateEntries(1);
         n = 0;
         if ((listBar.getValue() | 0) > 0 && item !== 0) {
@@ -785,17 +823,17 @@ export class CStartNetScreen {
             n = (n + 1) | 0;
           } while ((listBar.getValue() | 0) > n && item !== 0);
         }
-        if (item !== 0 && ((ro_i32(0x488ba4) + -0xe) | 0) > esi) {
+        if (item !== 0 && ((SERVER_LIST.y2 + -0xe) | 0) > esi) {
           for (;;) {
             sprintf(textBuf, 0x488c7b, item.getEntryName());
-            drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x488b98), esi,
-              (ro_i32(0x488ba0) - ((ro_i32(0x488b98) + 0x28) | 0)) | 0, 1, 0);
+            drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, esi,
+              (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 1, 0);
             sprintf(textBuf, 0x488c85, item.getEntryNumber());
-            drawShadowedTextAligned(backBuffer, textBuf, (ro_i32(0x488ba0) + -0x14) | 0, esi, 0x28, 0x65, 0);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, esi, 0x28, 0x65, 0);
             esi = (esi + 0xf) | 0;
             item = this.serverList.iterateEntries(0);
             if (item === 0) break;
-            if (!(((ro_i32(0x488ba4) + -0xe) | 0) > esi)) break;
+            if (!(((SERVER_LIST.y2 + -0xe) | 0) > esi)) break;
           }
         }
       }
@@ -866,9 +904,9 @@ export class CStartNetScreen {
       }
       if (this.isServerListOpen !== 0) {
         const clickX = uint16(x);
-        if (clickX >= ro_i32(0x488b98) && clickX <= ro_i32(0x488ba0) && mouseY >= ro_i32(0x488b9c) && mouseY <= ro_i32(0x488ba4)) {
+        if (clickX >= SERVER_LIST.x && clickX <= SERVER_LIST.x2 && mouseY >= SERVER_LIST.y && mouseY <= SERVER_LIST.y2) {
           let index = this.serverScrollBar.getValue();
-          const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
+          const eax = ((mouseY - SERVER_LIST.y) | 0) / 0xf | 0;
           index = (index + eax) | 0;
           // serverList points to a CServerList whose CList sits at offset 0 (field_0x0)
           if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
@@ -904,7 +942,7 @@ export class CStartNetScreen {
         }
       }
       const eax = uint16(x);
-      if (eax >= ro_i32(0x488b88) && eax <= ro_i32(0x488b90) && mouseY >= ro_i32(0x488b8c) && mouseY <= ro_i32(0x488b94) &&
+      if (eax >= SERVER_BUTTON.x && eax <= SERVER_BUTTON.x2 && mouseY >= SERVER_BUTTON.y && mouseY <= SERVER_BUTTON.y2 &&
           (this.leaveState | 0) < 0) {
         if (this.isServerListOpen === 0) {
           const now = readTickCount();
@@ -917,9 +955,9 @@ export class CStartNetScreen {
         return 0;
       }
       this.isServerListOpen = 0;
-      if (eax >= ro_i32(0x488a78) && eax <= ro_i32(0x488a80) && mouseY >= ro_i32(0x488a7c) && mouseY <= ro_i32(0x488a84)) {
+      if (eax >= PEER_LIST.x && eax <= PEER_LIST.x2 && mouseY >= PEER_LIST.y && mouseY <= PEER_LIST.y2) {
         let index = this.peerScrollBar.getValue();
-        const q = ((mouseY - ro_i32(0x488a7c)) | 0) / 0xf | 0;
+        const q = ((mouseY - PEER_LIST.y) | 0) / 0xf | 0;
         index = (index + q) | 0;
         if ((gameList.getItemCount() | 0) <= index) {
           return 0;
@@ -956,11 +994,10 @@ export class CStartNetScreen {
       let i = index;
       if (index < 3) {
         const mouseX = uint16(x);
-        // points at the y2 field of the {x, y, x2, y2} row
-        let rowPtr = (index << 4) + 0x488a54;
         do {
-          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(uint16(x) > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
-              !(mouseY > ro_i32(rowPtr))) {
+          const button = AREAS[i];
+          if (!(button.x > mouseX) && !(uint16(x) > button.x2) && !(mouseY < button.y) &&
+              !(mouseY > button.y2)) {
             let spriteRow = 9;
             if (i === 0) {
               spriteRow = 5;
@@ -974,23 +1011,22 @@ export class CStartNetScreen {
             }
             G.data_477994.playSound(0, 0);
             const srcRect = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
-            srcRect.left = ro_i32(0x488a48 + (spriteRow << 4));
-            srcRect.top = ro_i32(0x488a4c + (spriteRow << 4));
-            srcRect.right = ro_i32(0x488a50 + (spriteRow << 4));
-            srcRect.bottom = ro_i32(0x488a54 + (spriteRow << 4));
-            primary.drawSurface(this.buttonsSurface, srcRect, ro_i32(0x488a48 + (i << 4)), ro_i32(0x488a4c + (i << 4)));
+            srcRect.left = AREAS[spriteRow].x;
+            srcRect.top = AREAS[spriteRow].y;
+            srcRect.right = AREAS[spriteRow].x2;
+            srcRect.bottom = AREAS[spriteRow].y2;
+            primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].x, AREAS[i].y);
             this.leaveState = 0;
             Sleep(0xfa);
             this.chosenButton = (i + 1) | 0;
             return 0;
           }
-          rowPtr = (rowPtr + 0x10) | 0;
           i = (i + 1) | 0;
         } while (i < 3);
       }
       const eax2 = uint16(x);
       // sort mode buttons
-      if (eax2 >= ro_i32(0x488af8) && eax2 <= ro_i32(0x488b00) && mouseY >= ro_i32(0x488afc) && mouseY <= ro_i32(0x488b04)) {
+      if (eax2 >= SORT_HOST_HEADER.x && eax2 <= SORT_HOST_HEADER.x2 && mouseY >= SORT_HOST_HEADER.y && mouseY <= SORT_HOST_HEADER.y2) {
         G.data_477994.playSound(0, 0);
         if (gameList.getSortMode() !== 0) {
           gameList.setSortMode(0);
@@ -999,17 +1035,17 @@ export class CStartNetScreen {
         }
         return 0;
       }
-      if (eax2 >= ro_i32(0x488b18) && eax2 <= ro_i32(0x488b20) && mouseY >= ro_i32(0x488b1c) && mouseY <= ro_i32(0x488b24)) {
+      if (eax2 >= SORT_PLAYERS_HEADER.x && eax2 <= SORT_PLAYERS_HEADER.x2 && mouseY >= SORT_PLAYERS_HEADER.y && mouseY <= SORT_PLAYERS_HEADER.y2) {
         G.data_477994.playSound(0, 0);
         gameList.setSortMode(3);
         return 0;
       }
-      if (eax2 >= ro_i32(0x488b28) && eax2 <= ro_i32(0x488b30) && mouseY >= ro_i32(0x488b2c) && mouseY <= ro_i32(0x488b34)) {
+      if (eax2 >= SORT_OPTION_HEADER.x && eax2 <= SORT_OPTION_HEADER.x2 && mouseY >= SORT_OPTION_HEADER.y && mouseY <= SORT_OPTION_HEADER.y2) {
         G.data_477994.playSound(0, 0);
         gameList.setSortMode(5);
         return 0;
       }
-      if (eax2 < ro_i32(0x488b38) || eax2 > ro_i32(0x488b40) || mouseY < ro_i32(0x488b3c) || mouseY > ro_i32(0x488b44)) {
+      if (eax2 < SORT_COMMENT_HEADER.x || eax2 > SORT_COMMENT_HEADER.x2 || mouseY < SORT_COMMENT_HEADER.y || mouseY > SORT_COMMENT_HEADER.y2) {
         return 0;
       }
       G.data_477994.playSound(0, 0);
@@ -1044,16 +1080,14 @@ export class CStartNetScreen {
       }
       let i = firstButton;
       if (firstButton < 3) {
-        // points at the y2 field of the {x, y, x2, y2} row
-        let rowPtr = (firstButton << 4) + 0x488a54;
         do {
-          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
-              !(mouseY > ro_i32(rowPtr))) {
+          const button = AREAS[i];
+          if (!(button.x > mouseX) && !(mouseX > button.x2) && !(mouseY < button.y) &&
+              !(mouseY > button.y2)) {
             if (i !== 1 || this.hasServerReply !== 0) {
               hovered = i;
             }
           }
-          rowPtr = (rowPtr + 0x10) | 0;
           i = (i + 1) | 0;
         } while (i < 3);
       }

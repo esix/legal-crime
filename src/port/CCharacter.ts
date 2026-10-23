@@ -1,22 +1,207 @@
 // A gangster or other unit walking the city: movement, combat, orders, vision, animation and its HUD panel
 // (base CMobileObject). Cell positions are packed: low 16 bits x, high 16 bits y. Per-type stats are read
-// from the unit-type table in the exe image (0x484030, stride 0x34); many switches dispatch on the original's
-// jump-table targets, also read from the image.
+// from UNIT_TYPES (gameData.js); many switches dispatch on the original's jump-table targets (the *_JUMP_TABLE
+// arrays below).
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
+import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.js";
 import { isUnsignedGreater, isUnsignedLess } from "./math.js";
 import { tickRandomCountdown } from "./random.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
+
+// Fraction of the maximum hit points healed per heal tick (float32 0.1).
+const HEAL_FRACTION = 0.10000000149011612;
+// Initial "nearest so far" distance of the target searches (float32).
+const FAR_DISTANCE = 10000;
+// Distance up to which a unit in order mode 1 (and unit type 3 against type 5) attacks (float32).
+const CLOSE_ATTACK_DISTANCE = 5;
+// Hit chance factor when shooting from a car (float32 0.2).
+const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
+// Dying units: the vision radius shrinks by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN (float32).
+const DEATH_END_STATE = 27;
+const DEATH_STATE_SPAN = 15;
+// Direction table copied onto the stack (4 dwords; as int16: dy = 0, 1, 0, -1, then dx = -1, 0, 1, 0).
+const DIR_TABLE_DWORDS = [0x10000, 0xffff0000, 0xffff, 0x1];
+// Shot sound per unit type 0..12.
+const UNIT_SHOT_SOUNDS = [6, 5, 7, 3, 64, 55, 7, 6, 62, 63, 63, 6, 6];
+
+// Attack animation frames per unit-type group, indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
+// (CApp clamps it), animFrame 0..9.
+const ATTACK_FRAMES_TYPE0 = [
+    [], [], [],   // 0..2 never occur
+    [1, 3, 4, 0, 0, 0, 0, 0, 0, 0],   // 3
+    [0, 2, 3, 4, 0, 0, 0, 0, 0, 0],   // 4
+    [0, 1, 2, 3, 4, 0, 0, 0, 0, 0],   // 5
+    [0, 1, 2, 3, 4, 5, 0, 0, 0, 0],   // 6
+    [0, 0, 1, 2, 3, 4, 5, 0, 0, 0],   // 7
+    [0, 0, 1, 2, 3, 3, 4, 5, 0, 0],   // 8
+    [0, 0, 1, 2, 3, 3, 4, 5, 5, 0],   // 9
+    [0, 0, 1, 2, 2, 3, 3, 4, 5, 5],   // 10
+];
+const ATTACK_FRAMES_TYPE1 = [
+    [], [], [],   // 0..2 never occur
+    [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
+    [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
+    [0, 1, 1, 2, 3, 0, 0, 0, 0, 0],   // 5
+    [0, 0, 1, 1, 2, 3, 0, 0, 0, 0],   // 6
+    [0, 0, 1, 1, 1, 2, 3, 0, 0, 0],   // 7
+    [0, 0, 1, 1, 1, 2, 2, 3, 0, 0],   // 8
+    [0, 0, 0, 1, 1, 1, 2, 2, 3, 0],   // 9
+    [0, 0, 0, 1, 1, 1, 2, 2, 3, 3],   // 10
+];
+const ATTACK_FRAMES_TYPE2 = [
+    [], [], [],   // 0..2 never occur
+    [0, 4, 9, 0, 0, 0, 0, 0, 0, 0],   // 3
+    [0, 4, 7, 9, 0, 0, 0, 0, 0, 0],   // 4
+    [0, 3, 4, 7, 9, 0, 0, 0, 0, 0],   // 5
+    [0, 2, 4, 6, 7, 9, 0, 0, 0, 0],   // 6
+    [0, 2, 3, 4, 6, 7, 9, 0, 0, 0],   // 7
+    [0, 2, 3, 4, 5, 6, 7, 9, 0, 0],   // 8
+    [0, 1, 2, 3, 4, 5, 6, 7, 9, 0],   // 9
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],   // 10
+];
+const ATTACK_FRAMES_TYPE9 = [
+    [], [], [],   // 0..2 never occur
+    [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
+    [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
+    [0, 1, 2, 3, 4, 0, 0, 0, 0, 0],   // 5
+    [0, 0, 1, 2, 3, 4, 0, 0, 0, 0],   // 6
+    [0, 0, 1, 1, 2, 3, 4, 0, 0, 0],   // 7
+    [0, 0, 1, 1, 2, 2, 3, 4, 0, 0],   // 8
+    [0, 0, 1, 1, 2, 2, 3, 3, 4, 0],   // 9
+    [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],   // 10
+];
+// Death animation frames, indexed [ticksPerSecond][animFrame]; animFrame is reset to 0 at death and stays <= 4.
+const DEATH_FRAMES = [
+    [], [], [],   // 0..2 never occur
+    [0, 1, 1, 1, 1],   // 3
+    [0, 1, 1, 1, 1],   // 4
+    [0, 0, 1, 1, 1],   // 5
+    [0, 0, 1, 1, 1],   // 6
+    [0, 0, 1, 1, 1],   // 7
+    [0, 0, 0, 1, 1],   // 8
+    [0, 0, 0, 1, 1],   // 9
+    [0, 0, 0, 1, 1],   // 10
+];
+
+// Jump tables of the original's switches (code addresses of the case blocks). Each is indexed as noted; out-of-range
+// indexes are caught by the range check before the lookup.
+// Indexed by unit type 0..12.
+const DEATH_SOUND_JUMP_TABLE = [
+    0x42b94d, 0x42baca, 0x42bb25, 0x42bb14, 0x42badb, 0x42b94d, 0x42b94d, 0x42b94d, 0x42baef, 0x42bb03, 0x42b94d,
+    0x42bb4a, 0x42bb39,
+];
+// Indexed by command 0..12.
+const ISSUE_COMMAND_JUMP_TABLE = [
+    0x42c16b, 0x42c16b, 0x42c16b, 0x42c0f2, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c11b,
+    0x42c144, 0x42c144,
+];
+// Indexed by command 0..8.
+const ISSUE_COMMAND_AT_CELL_JUMP_TABLE = [
+    0x42c258, 0x42c357, 0x42c445, 0x42c4a4, 0x42c41a, 0x42c3be, 0x42c3ec, 0x42c4a4, 0x42c470,
+];
+// Indexed by unit type - 1 (unit types 1..12).
+const SELECT_VOICE_OWN_JUMP_TABLE = [
+    0x42d1b5, 0x42d1f3, 0x42d1a7, 0x42d1d4, 0x42d204, 0x42d23a, 0x42d23a, 0x42d1c3, 0x42d1e5, 0x42d23a, 0x42d226,
+    0x42d215,
+];
+// Indexed by unit type 0..12.
+const SELECT_VOICE_JUMP_TABLE = [
+    0x42cfdf, 0x42cf5c, 0x42cf95, 0x42cfa9, 0x42cf81, 0x42cfdf, 0x42cfdf, 0x42cfdf, 0x42cf6d, 0x42cfa9, 0x42cfdf,
+    0x42cfcb, 0x42cfba,
+];
+// Indexed by unit type 0..11.
+const ORDER_VOICE_QUICK_JUMP_TABLE = [
+    0x42d0a8, 0x42d06c, 0x42d058, 0x42d047, 0x42d022, 0x42d0a8, 0x42d0a8, 0x42d0a8, 0x42d080, 0x42d036, 0x42d0a8,
+    0x42d094,
+];
+// Indexed by unit type 0..12.
+const ORDER_VOICE_JUMP_TABLE = [
+    0x42d162, 0x42d0e3, 0x42d124, 0x42d0d2, 0x42d105, 0x42d135, 0x42d162, 0x42d162, 0x42d0f4, 0x42d116, 0x42d162,
+    0x42d151, 0x42d143,
+];
+// Indexed by command 0..8.
+const COMMAND_ENABLED_JUMP_TABLE = [
+    0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3,
+];
+// getSpriteId: byActionState is indexed by actionState - 1 (0..7), the others by unit type (named after the
+// dispatching block).
+const SPRITE_JUMP_TABLES = {
+    byActionState: [0x42e1ff, 0x42e249, 0x42e1f4, 0x42d901, 0x42e22c, 0x42e23a, 0x42e21b, 0x42e20a],
+    at42e280: [
+        0x42e296, 0x42e2a1, 0x42e2ac, 0x42e2b7, 0x42e2c2, 0x42e2d8, 0x42d9da, 0x42dafb, 0x42dae5, 0x42daf0, 0x42dd4f,
+        0x42dd42, 0x42e2cd,
+    ],
+    at42dd5a: [
+        0x42dd90, 0x42dd9b, 0x42dda6, 0x42ddb1, 0x42ddbc, 0x42ddc7, 0x42de1d, 0x42e1d0, 0x42df98, 0x42dfa3, 0x42dfc2,
+        0x42dfae,
+    ],
+    at42dfcd: [
+        0x42dfe3, 0x42dfee, 0x42dff9, 0x42e004, 0x42e00f, 0x42e025, 0x42ded6, 0x42e1e2, 0x42e0a8, 0x42e0b3, 0x42e0d2,
+        0x42e0be, 0x42e01a,
+    ],
+    at42d93e: [
+        0x42da06, 0x42d954, 0x42d95f, 0x42d96a, 0x42d975, 0x42d98b, 0x42d9da, 0x42da4a, 0x42d9e5, 0x42d9f0, 0x42da06,
+        0x42d9fb, 0x42d980,
+    ],
+    at42da11: [
+        0x42da3f, 0x42e0dd, 0x42e0e8, 0x42e0f3, 0x42e0fe, 0x42e109, 0x42de1d, 0x42da4a, 0x42de28, 0x42de33, 0x42da3f,
+        0x42de3e, 0x42de49,
+    ],
+    at42da4a: [
+        0x42da5c, 0x42de54, 0x42de5f, 0x42de6a, 0x42de75, 0x42de80, 0x42ded6, 0x42da67, 0x42dee1, 0x42deec, 0x42da5c,
+        0x42def7, 0x42df02,
+    ],
+    at42da86: [
+        0x42daa3, 0x42db13, 0x42db1b, 0x42db22, 0x42db2d, 0x42db38, 0x42db38, 0x42db43, 0x42e15d, 0x42e168, 0x42daa3,
+        0x42e173, 0x42db5b,
+    ],
+    at42df0d: [
+        0x42df23, 0x42df2e, 0x42df39, 0x42db22, 0x42df44, 0x42db38, 0x42db38, 0x42daa3, 0x42df4f, 0x42df5a, 0x42daa3,
+        0x42df5a,
+    ],
+    at42e332: [
+        0x42e375, 0x42dc24, 0x42dc41, 0x42dc5e, 0x42dc7b, 0x42dc98, 0x42e18b, 0x42e1b1, 0x42dce7, 0x42dd04, 0x42dd2c,
+        0x42dcae, 0x42dd21,
+    ],
+    at42db66: [
+        0x42db83, 0x42db8e, 0x42db99, 0x42dc65, 0x42dba4, 0x42e196, 0x42e196, 0x42dd37, 0x42dbaf, 0x42dbba, 0x42dd37,
+        0x42dbba,
+    ],
+    at42dbc5: [
+        0x42dbd7, 0x42dbe2, 0x42dbed, 0x42dc70, 0x42dbf8, 0x42dca3, 0x42dca3, 0x42dc19, 0x42dc03, 0x42dc0e, 0x42dc19,
+        0x42dc0e,
+    ],
+};
+const DRAW_OFFSET_JUMP_TABLE = [0x42e5d1, 0x42e5af, 0x42e590, 0x42e573];   // actionState - 1 (0..3)
+// Indexed by actionState 0..8.
+const ANIMATION_KIND_JUMP_TABLE = [
+    0x42e654, 0x42e626, 0x42e626, 0x42e626, 0x42e626, 0x42e62b, 0x42e62b, 0x42e62b, 0x42e62b,
+];
+const ADVANCE_ANIMATION_JUMP_TABLE = [0x42e6a1, 0x42e6be, 0x42e712, 0x42e8a7];   // animation kind 0..3
+// Indexed by unit type 0..11.
+const IDLE_VOICE_JUMP_TABLE = [
+    0x42e7a2, 0x42e7c8, 0x42e863, 0x42e825, 0x42e806, 0x42e7a2, 0x42e7a2, 0x42e7a2, 0x42e7e7, 0x42e844, 0x42e7a2,
+    0x42e885,
+];
+// Indexed by unit type 0..9.
+const ATTACK_DRAW_JUMP_TABLE = [
+    0x42e947, 0x42e98b, 0x42e9cf, 0x42eaea, 0x42ea13, 0x42eaea, 0x42eaea, 0x42eaea, 0x42eb14, 0x42ea65,
+];
+// Indexed by unit type 0..12.
+const PORTRAIT_JUMP_TABLE = [
+    0x42eb8d, 0x42ebbf, 0x42ebc9, 0x42eb97, 0x42ebd3, 0x42ebab, 0x42ebfb, 0x42ebe7, 0x42ebb5, 0x42ebdd, 0x42ebfb,
+    0x42eba1, 0x42ebf1,
+];
 
 export class CCharacter extends CMobileObject {
     // Original: sub_42a438 at 0x42a438
@@ -171,7 +356,7 @@ export class CCharacter extends CMobileObject {
             break;
           }
           const maxHpInt = this.getMaxHitPoints() | 0;
-          const st0 = mul(fromInt32(maxHpInt), fromDouble(ro_f32(0x48458c)));
+          const st0 = mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION));
           const healAmount = crtFtoUint16(st0);  // truncated to uint16
           super.adjustHitPoints(healAmount, 0);
           break;
@@ -313,11 +498,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42aa68 at 0x42aa68
-    /** Returns per-type movement step delay (word 0x484048 + type*0x34). */
+    /** Returns per-type movement step delay (UNIT_TYPES[type].stepDuration). */
     getStepDuration() {
       const row = Math.imul(this.unitType, 0x34);
       // The original writes only the low 16 bits of the result; the upper 16 bits stay those of type * 0x34.
-      return (row & 0xffff0000) | ro_u16((row + 0x484048) | 0);
+      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].stepDuration;
     }
 
     // Original: sub_42aa86 at 0x42aa86..0x42b3bd
@@ -360,9 +545,9 @@ export class CCharacter extends CMobileObject {
         this.visionCenterY = highInt16(this.mobileCellPos);
         this.visionMaskRadius = int16(this.getVisionRadius());
       }
-      let enemyDist = ro_f32(0x4845e8);
-      let fighterDist = ro_f32(0x4845e8);
-      let cellObjDist = ro_f32(0x4845e8);
+      let enemyDist = FAR_DISTANCE;
+      let fighterDist = FAR_DISTANCE;
+      let cellObjDist = FAR_DISTANCE;
       // The original keeps the radius in a dword with garbage upper bits; every use keeps only the low 16 bits.
       const radius = int16(this.getVisionRadius());
       const x_0 = int16(this.mobileCellPos);
@@ -652,7 +837,7 @@ export class CCharacter extends CMobileObject {
           // float out-parameter written by getDistanceTo
           const distRef3 = localRef(0);
           const distPtr3 = this.getDistanceTo(distRef3, obj);
-          const sw_5 = fcomSW(fromDouble(distPtr3.get()), fromDouble(ro_f32(0x4845ec)));
+          const sw_5 = fcomSW(fromDouble(distPtr3.get()), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
           if ((sw_5 & 0x400) === 0 && (sw_5 & 0x4100) !== 0) {
             attack = true;
@@ -671,7 +856,7 @@ export class CCharacter extends CMobileObject {
           // float out-parameter written by getDistanceTo
           const distRef4 = localRef(0);
           const distPtr4 = this.getDistanceTo(distRef4, obj);
-          const sw_6 = fcomSW(fromDouble(distPtr4.get()), fromDouble(ro_f32(0x4845ec)));
+          const sw_6 = fcomSW(fromDouble(distPtr4.get()), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
           if (!((sw_6 & 0x400) === 0 && (sw_6 & 0x4100) !== 0)) {
             break L_b2ca;
@@ -769,12 +954,12 @@ export class CCharacter extends CMobileObject {
       }
       const roll = randomBelow(4);
       const startDir = int16(roll);
-      // Direction table copied from the image. As int16: [0..3] = dy = (0, 1, 0, -1), [4..7] = dx = (-1, 0, 1, 0).
+      // Direction table copied onto the stack. As int16: [0..3] = dy = (0, 1, 0, -1), [4..7] = dx = (-1, 0, 1, 0).
       const dirTable = new Uint8Array(16);
-      wr32(dirTable, 0, ro_u32(0x484604));
-      wr32(dirTable, 4, ro_u32(0x484608));
-      wr32(dirTable, 8, ro_u32(0x48460c));
-      wr32(dirTable, 12, ro_u32(0x484610));
+      wr32(dirTable, 0, DIR_TABLE_DWORDS[0]);
+      wr32(dirTable, 4, DIR_TABLE_DWORDS[1]);
+      wr32(dirTable, 8, DIR_TABLE_DWORDS[2]);
+      wr32(dirTable, 12, DIR_TABLE_DWORDS[3]);
       let i: any = 0;
       let dir: any = 0;                            // direction index, set in the loop
       let found = false;
@@ -856,7 +1041,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b750 at 0x42b750
     // Returns 1 if the target lies inside the vision mask, is within the unit type's range (float32 at
-    // 0x484044 + type*0x34) and is alive; else 0. A unit on foot in a cell with combat never qualifies.
+    // UNIT_TYPES[type].range) and is alive; else 0. A unit on foot in a cell with combat never qualifies.
     isTargetInRange(target: any) {
       const host = this.hostObject;
       if (host.getKind() !== 5) {
@@ -896,7 +1081,7 @@ export class CCharacter extends CMobileObject {
       const distRef = localRef(0);
       const distPtr = this.getDistanceTo(distRef, target);
       const st_a = fromDouble(distPtr.get());
-      const st_b = fromDouble(ro_f32(0x484044 + Math.imul(this.unitType, 0x34)));
+      const st_b = fromDouble(UNIT_TYPES[this.unitType].range);
       const sw = fcomSW(st_b, st_a);
       if ((sw & 0x100) !== 0) {               // range < distance
         return 0;
@@ -949,7 +1134,7 @@ export class CCharacter extends CMobileObject {
             const typeId = this.unitType;
             let tgt = 0x42b94d;
             if (ule(typeId, 0xc)) {
-              tgt = ro_u32(0x484614 + 4 * typeId);
+              tgt = DEATH_SOUND_JUMP_TABLE[typeId];
             }
             switch (tgt) {
               case 0x42b94d: playGameSound(0xc4, 0); break;
@@ -1028,16 +1213,16 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42bbb0 at 0x42bbb0
-    // f = float32 [0x484030 + type*0x34]: returns 1 if 1.0 <= f (ordered), else 1.0 / f truncated to uint16.
+    // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f (ordered), else 1.0 / f truncated to uint16.
     /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
     getFireInterval() {
-      const st_f = fromDouble(ro_f32(0x484030 + Math.imul(this.unitType, 0x34)));
+      const st_f = fromDouble(UNIT_TYPES[this.unitType].fireRate);
       const sw = fcomSW(fromInt32(1), st_f);
       // 1.0 <= f and ordered (C0 or C3 set, C2 clear)
       if (!((sw & 0x4100) === 0) && !((sw & 0x400) !== 0)) {
         return 1;
       }
-      const st_q = div(fromInt32(1), fromDouble(ro_f32(0x484030 + Math.imul(this.unitType, 0x34))));
+      const st_q = div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate));
       return crtFtoUint16(st_q);
     }
 
@@ -1078,10 +1263,10 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42bcf7 at 0x42bcf7
     // The original writes only the low 16 bits of the result; the upper 16 bits stay those of type * 0x34.
-    /** Returns per-type game-time delay between shots (word 0x48405e). */
+    /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
     getReloadTime() {
       const row = Math.imul(this.unitType, 0x34);
-      return setLo16(row, ro_u16(0x48405e + row));
+      return setLo16(row, UNIT_TYPES[this.unitType].reloadTime);
     }
 
     // Original: sub_42bd15 at 0x42bd15
@@ -1167,7 +1352,7 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (visible) {
-            playGameSound(ro_i32(0x484554 + 4 * this.unitType), 0);
+            playGameSound(UNIT_SHOT_SOUNDS[this.unitType], 0);
           }
           const nowTmp3 = new CPtr();
           const copyTmp = new CPtr();
@@ -1236,7 +1421,7 @@ export class CCharacter extends CMobileObject {
       if (ugt(cmd, 0xc)) {
         return res;
       }
-      const tgt = ro_u32(0x484648 + 4 * cmd);
+      const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
       switch (tgt) {
         case 0x42c0f2:                        // command 3
         case 0x42c11b:                        // command 10
@@ -1306,7 +1491,7 @@ export class CCharacter extends CMobileObject {
       if (ugt(tmp, 8)) {
         return res;
       }
-      const tgt = ro_u32(0x48467c + 4 * tmp);
+      const tgt = ISSUE_COMMAND_AT_CELL_JUMP_TABLE[tmp];
       switch (tgt) {
         case 0x42c258: {                      // command 0
           let toC4ad = false;
@@ -1529,10 +1714,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c868 at 0x42c868
-    // Returns float32 [0x484030 + type*0x34] truncated to uint16.
+    // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
     getShotsPerAttack() {
       const row = Math.imul(this.unitType, 0x34);
-      return crtFtoUint16(fromDouble(ro_f32(0x484030 + row)));
+      return crtFtoUint16(fromDouble(UNIT_TYPES[this.unitType].fireRate));
     }
 
     // Original: sub_42c890 at 0x42c890
@@ -1553,10 +1738,10 @@ export class CCharacter extends CMobileObject {
         }
         // the original keeps the upper 16 bits of type * 0x34
         const row = Math.imul(this.unitType, 0x34);
-        return (row & 0xffff0000) | ro_u16(0x484034 + row);
+        return (row & 0xffff0000) | UNIT_TYPES[this.unitType].minDamageVsPerson;
       }
       const row2 = Math.imul(this.unitType, 0x34);
-      return (row2 & 0xffff0000) | ro_u16(0x484038 + row2);
+      return (row2 & 0xffff0000) | UNIT_TYPES[this.unitType].minDamage;
     }
 
     // Original: sub_42c960 at 0x42c960
@@ -1577,10 +1762,10 @@ export class CCharacter extends CMobileObject {
         }
         // the original keeps the upper 16 bits of type * 0x34
         const tableOff = Math.imul(this.unitType, 0x34);
-        return (tableOff & 0xffff0000) | ro_u16(0x484036 + tableOff);
+        return (tableOff & 0xffff0000) | UNIT_TYPES[this.unitType].maxDamageVsPerson;
       }
       const tableOff2 = Math.imul(this.unitType, 0x34);
-      return (tableOff2 & 0xffff0000) | ro_u16(0x48403a + tableOff2);
+      return (tableOff2 & 0xffff0000) | UNIT_TYPES[this.unitType].maxDamage;
     }
 
     // Original: sub_42ca30 at 0x42ca30
@@ -1589,33 +1774,33 @@ export class CCharacter extends CMobileObject {
       const host = this.getHostObject();
       if (host.getKind() === 5) {
         const tableOff = Math.imul(this.unitType, 0x34);
-        const v = ro_i16(0x48403c + tableOff);
+        const v = UNIT_TYPES[this.unitType].hitChance;
         // float32 0.2
-        return crtFtoUint16(mul(fromInt32(v), fromDouble(ro_f32(0x4846a4))));
+        return crtFtoUint16(mul(fromInt32(v), fromDouble(CAR_HIT_CHANCE_FACTOR)));
       }
       // the original keeps the upper 16 bits of type * 0x34
       const tableOff2 = Math.imul(this.unitType, 0x34);
-      return (tableOff2 & 0xffff0000) | ro_u16(0x48403c + tableOff2);
+      return (tableOff2 & 0xffff0000) | UNIT_TYPES[this.unitType].hitChance;
     }
 
     // Original: sub_42ca90 at 0x42ca90
     getMaxHitPoints() {
       const tableOff = Math.imul(this.unitType, 0x34);
-      return ro_i16(0x48403e + tableOff);
+      return UNIT_TYPES[this.unitType].maxHitPoints;
     }
 
     // Original: sub_42cab0 at 0x42cab0
     getAttackRadius() {
       const tableOff = Math.imul(this.unitType, 0x34);
       // the original keeps the upper 16 bits of type * 0x34
-      return (tableOff & 0xffff0000) | ro_u16(0x484056 + tableOff);
+      return (tableOff & 0xffff0000) | UNIT_TYPES[this.unitType].attackRadius;
     }
 
     // Original: sub_42cad0 at 0x42cad0
     getScatterChance() {
       const row = Math.imul(this.unitType, 0x34);
       // the original keeps the upper 16 bits of type * 0x34
-      return (row & 0xffff0000) | ro_u16(0x484058 + row);
+      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].scatterChance;
     }
 
     // Original: sub_42caf0 at 0x42caf0
@@ -1725,14 +1910,14 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42cef8 at 0x42cef8..0x42d24d
     // Selection / order acknowledgement voice for 16-bit events 1 and 2; other events go to the base class.
-    // The per-type sounds are dispatched on jump-table targets read from the image.
+    // The per-type sounds are dispatched on the original's jump-table targets.
     playEventSound(eventId: number) {
       const evt = int16(eventId);
       let typeIdx;
       if (evt === 1) {
         if (this.world.getLocalPlayer() === this.owner && this.unitType !== 7 && this.isAlive() !== 0) {
           typeIdx = (this.unitType - 1) | 0;
-          const tgt = ugt(typeIdx, 0xb) ? 0x42d23a : ro_u32(0x484740 + typeIdx * 4);
+          const tgt = ugt(typeIdx, 0xb) ? 0x42d23a : SELECT_VOICE_OWN_JUMP_TABLE[typeIdx];
           switch (tgt) {
             case 0x42d1a7: playGameSound(0x5d, 0); break;
             case 0x42d1b5: playGameSound(0x7d, 0); break;
@@ -1752,7 +1937,7 @@ export class CCharacter extends CMobileObject {
         const type = this.unitType;
         if (type === 7) return type;
         typeIdx = type;
-        const tgt = ugt(typeIdx, 0xc) ? 0x42cfdf : ro_u32(0x4846a8 + typeIdx * 4);
+        const tgt = ugt(typeIdx, 0xc) ? 0x42cfdf : SELECT_VOICE_JUMP_TABLE[typeIdx];
         switch (tgt) {
           case 0x42cf5c: playGameSound(0x7e, 0); break;
           case 0x42cf6d: playGameSound(0x93, 0); break;
@@ -1771,7 +1956,7 @@ export class CCharacter extends CMobileObject {
         const t = readTickCount();
         if ((t | 0) < ((this.lastVoiceTick + 0x3e8) | 0)) {
           typeIdx = this.unitType;
-          const tgt = ugt(typeIdx, 0xb) ? 0x42d0a8 : ro_u32(0x4846dc + typeIdx * 4);
+          const tgt = ugt(typeIdx, 0xb) ? 0x42d0a8 : ORDER_VOICE_QUICK_JUMP_TABLE[typeIdx];
           switch (tgt) {
             case 0x42d022: playGameSound(0xa7, 0); break;
             case 0x42d036: playGameSound(0x7a, 0); break;
@@ -1785,7 +1970,7 @@ export class CCharacter extends CMobileObject {
           }
         } else {
           typeIdx = this.unitType;
-          const tgt = ugt(typeIdx, 0xc) ? 0x42d162 : ro_u32(0x48470c + typeIdx * 4);
+          const tgt = ugt(typeIdx, 0xc) ? 0x42d162 : ORDER_VOICE_JUMP_TABLE[typeIdx];
           switch (tgt) {
             case 0x42d0d2: playGameSound(0x66, 0); break;
             case 0x42d0e3: playGameSound(0x8e, 0); break;
@@ -1826,54 +2011,54 @@ export class CCharacter extends CMobileObject {
     // Command panel plus portrait (a dying unit shows its death sprite). shiftHeld selects the alternate
     // buttons.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      // Button sprites come from per-type dword tables in the image.
+      // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
           } else {
-            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
+            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
           }
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.data_4a1380, COMMAND_HOTKEYS[6]);
           } else {
-            setGameHudButton(1, 1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.data_4a136c, COMMAND_HOTKEYS[1]);
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.data_4a1370, COMMAND_HOTKEYS[2]);
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.data_4a1374, COMMAND_HOTKEYS[3]);
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1390, COMMAND_HOTKEYS[10]);
         } else {
           clearGameHudButton(4);
         }
         if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
+          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.data_4a1388, COMMAND_HOTKEYS[8]);
         } else {
           clearGameHudButton(5);
         }
       } else {
         if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, 0xad8, G.data_4a1394, ro_i8(0x4842d9));
+          setGameHudButton(0xb, 0, 0xad8, G.data_4a1394, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(0xc) !== 0) {
-          setGameHudButton(0xc, 1, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1398, ro_i8(0x4842d9));
+          setGameHudButton(0xc, 1, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1398, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(1);
         }
@@ -1894,49 +2079,49 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d5e8 at 0x42d5e8..0x42d886
     // Command panel without portrait. shiftHeld selects the alternate buttons.
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
-      // Button sprites come from per-type dword tables in the image.
+      // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
           } else {
-            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
+            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
           }
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.data_4a1380, COMMAND_HOTKEYS[6]);
           } else {
-            setGameHudButton(1, 1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.data_4a136c, COMMAND_HOTKEYS[1]);
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.data_4a1370, COMMAND_HOTKEYS[2]);
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.data_4a1374, COMMAND_HOTKEYS[3]);
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1390, COMMAND_HOTKEYS[10]);
         } else {
           clearGameHudButton(4);
         }
         if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
+          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.data_4a1388, COMMAND_HOTKEYS[8]);
         } else {
           clearGameHudButton(5);
         }
       } else {
         if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
+          setGameHudButton(0xb, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(0);
         }
@@ -1955,7 +2140,7 @@ export class CCharacter extends CMobileObject {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = int16(commandId);
       if (ugt(cmd, 8)) return 0;
-      switch (ro_u32(0x484770 + cmd * 4)) {
+      switch (COMMAND_ENABLED_JUMP_TABLE[cmd]) {
         case 0x42d8c3: return 1;
         case 0x42d8ba: return 0;
         default: throw new Error('sub_42d890: unexpected jump target');   // unreachable
@@ -1965,7 +2150,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d8d0 at 0x42d8d0..0x42e380
     // Sprite index for the current state. The original is a web of jump tables and shared tails; it is
     // mirrored as a block dispatcher: `L` holds the address of the next basic block (jump-table targets are
-    // read from the image with ro_u32), each `case` is one block.
+    // looked up in SPRITE_JUMP_TABLES), each `case` is one block.
     getSpriteId() {
       let res = 0;
       let sprite = 0;
@@ -1978,7 +2163,7 @@ export class CCharacter extends CMobileObject {
       let edx;
       let L;
       idx = (this.actionState - 1) | 0;
-      L = ugt(idx, 7) ? 0x42e249 : ro_u32(0x484794 + idx * 4);
+      L = ugt(idx, 7) ? 0x42e249 : SPRITE_JUMP_TABLES.byActionState[idx];
       for (;;) {
         switch (L) {
           // entry jump table targets (by actionState)
@@ -2019,7 +2204,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42e280; continue;
           case 0x42e280:
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42dd4f : ro_u32(0x484978 + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42dd4f : SPRITE_JUMP_TABLES.at42e280[idx];
             continue;
           case 0x42e296: return 0x9fe;
           case 0x42e2a1: return 0x9ff;
@@ -2057,7 +2242,7 @@ export class CCharacter extends CMobileObject {
             res = lp.getRelation(this.owner);
             if (res !== 2) { L = 0x42dfcd; continue; }
             idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dfc2 : ro_u32(0x4848e4 + idx * 4);
+            L = ugt(idx, 0xb) ? 0x42dfc2 : SPRITE_JUMP_TABLES.at42dd5a[idx];
             continue;
           }
           case 0x42dd90: return 0xa26;
@@ -2134,7 +2319,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42dfc2; continue;
           case 0x42dfcd:
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42e0d2 : ro_u32(0x484944 + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42e0d2 : SPRITE_JUMP_TABLES.at42dfcd[idx];
             continue;
           case 0x42dfe3: return 0xa02;
           case 0x42dfee: return 0xa03;
@@ -2191,7 +2376,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42d93e; continue;
           case 0x42d93e:
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da06 : ro_u32(0x4847b4 + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42da06 : SPRITE_JUMP_TABLES.at42d93e[idx];
             continue;
           case 0x42d954: return 0xa28;
           case 0x42d95f: return 0xa49;
@@ -2222,13 +2407,13 @@ export class CCharacter extends CMobileObject {
             res = lp.getRelation(this.owner);
             if (res !== 2) { L = 0x42da4a; continue; }
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da3f : ro_u32(0x4847e8 + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42da3f : SPRITE_JUMP_TABLES.at42da11[idx];
             continue;
           }
           case 0x42da3f: return 0xa30;
           case 0x42da4a:
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da5c : ro_u32(0x48481c + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42da5c : SPRITE_JUMP_TABLES.at42da4a[idx];
             continue;
           case 0x42da5c: return 0xa2f;
           case 0x42e0dd: return 0xa2a;
@@ -2275,7 +2460,7 @@ export class CCharacter extends CMobileObject {
           case 0x42da86:
             if (altSet !== 0) { L = 0x42df0d; continue; }
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42daa3 : ro_u32(0x484850 + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42daa3 : SPRITE_JUMP_TABLES.at42da86[idx];
             continue;
           case 0x42daa3:
             sprite = ((sprite + 0x23) << 16) >> 16;
@@ -2322,7 +2507,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42df0d:
             idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42daa3 : ro_u32(0x484914 + idx * 4);
+            L = ugt(idx, 0xb) ? 0x42daa3 : SPRITE_JUMP_TABLES.at42df0d[idx];
             continue;
           case 0x42df23:
             sprite = ((sprite + 0xa31) << 16) >> 16;
@@ -2352,7 +2537,7 @@ export class CCharacter extends CMobileObject {
             }
             if (altSet !== 0) { L = 0x42db66; continue; }
             idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42dd2c : ro_u32(0x4849ac + idx * 4);
+            L = ugt(idx, 0xc) ? 0x42dd2c : SPRITE_JUMP_TABLES.at42e332[idx];
             continue;
           }
           case 0x42e375:
@@ -2452,7 +2637,7 @@ export class CCharacter extends CMobileObject {
           case 0x42db66:
             if (isAlly === 0) { L = 0x42dbc5; continue; }
             idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dd37 : ro_u32(0x484884 + idx * 4);
+            L = ugt(idx, 0xb) ? 0x42dd37 : SPRITE_JUMP_TABLES.at42db66[idx];
             continue;
           case 0x42db83:
             sprite = ((sprite + 0xa39) << 16) >> 16;
@@ -2474,7 +2659,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42dbc5:
             idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dc19 : ro_u32(0x4848b4 + idx * 4);
+            L = ugt(idx, 0xb) ? 0x42dc19 : SPRITE_JUMP_TABLES.at42dbc5[idx];
             continue;
           case 0x42dbd7:
             sprite = ((sprite + 0xa35) << 16) >> 16;
@@ -2509,19 +2694,19 @@ export class CCharacter extends CMobileObject {
       if (res === 1 || res === 3 || res === 4 || res === 2) {
         res = Math.imul(this.unitType, 0x34);
         // the original keeps the upper 16 bits of type * 0x34
-        return (res & 0xffff0000) | ro_u16(0x48405c + res);
+        return (res & 0xffff0000) | UNIT_TYPES[this.unitType].walkVisionRadius;
       }
       if (this.actionState < 0xc) {
         res = Math.imul(this.unitType, 0x34);
         // the original keeps the upper 16 bits of type * 0x34
-        return (res & 0xffff0000) | ro_u16(0x48405a + res);
+        return (res & 0xffff0000) | UNIT_TYPES[this.unitType].visionRadius;
       }
-      let st = fromDouble(ro_f32(0x4849e0));
+      let st = fromDouble(DEATH_END_STATE);
       const st_bc = fromInt32(this.actionState);
       st = sub(st, st_bc);                    // 27 - actionState
-      st = div(st, fromDouble(ro_f32(0x4849e4)));
+      st = div(st, fromDouble(DEATH_STATE_SPAN));
       res = Math.imul(this.unitType, 0x34);
-      const baseRadius = ro_i16(0x48405a + res);
+      const baseRadius = UNIT_TYPES[this.unitType].visionRadius;
       st = mul(st, fromInt32(baseRadius));
       res = crtFtoUint16(st);
       const radius = res;
@@ -2533,17 +2718,17 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e420 at 0x42e420
     // Callers use only the low 16 bits of the result.
-    /** Returns the larger of the two per-type vision radii (0x48405a/0x48405c). */
+    /** Returns the larger of the two per-type vision radii (visionRadius / walkVisionRadius). */
     getMaxVisionRadius() {
       let tableOff = Math.imul(this.unitType, 0x34);
-      const maxRadius = ro_i16(0x48405c + tableOff);
-      if (maxRadius > ro_i16(0x48405a + tableOff)) {
+      const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
+      if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
         // UNVERIFIED: the original's upper 16 bits are garbage here; only the 16-bit value is returned.
         return maxRadius & 0xffff;
       }
       tableOff = Math.imul(this.unitType, 0x34);
       // the original keeps the upper 16 bits of type * 0x34
-      return (tableOff & 0xffff0000) | ro_u16(0x48405a + tableOff);
+      return (tableOff & 0xffff0000) | UNIT_TYPES[this.unitType].visionRadius;
     }
 
     // Original: sub_42e454 at 0x42e454
@@ -2579,11 +2764,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e4f3 at 0x42e4f3
-    /** Per-type flag (word 0x484060); gates attacking while riding in a car. */
+    /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
     canFireFromCar() {
       const tableOff = Math.imul(this.unitType, 0x34);
       // the original keeps the upper 16 bits of type * 0x34
-      return (tableOff & 0xffff0000) | ro_u16(0x484060 + tableOff);
+      return (tableOff & 0xffff0000) | UNIT_TYPES[this.unitType].canFireFromCar;
     }
 
     // Original: sub_42e511 at 0x42e511
@@ -2598,7 +2783,7 @@ export class CCharacter extends CMobileObject {
       const offY = idiv32(value, tmp, 0x42e552);
       value = offY;
       const stateIdx = (this.actionState - 1) | 0;
-      const tgt = ugt(stateIdx, 3) ? 0x42e5ee : ro_u32(0x4849e8 + stateIdx * 4);
+      const tgt = ugt(stateIdx, 3) ? 0x42e5ee : DRAW_OFFSET_JUMP_TABLE[stateIdx];
       switch (tgt) {
         case 0x42e573:
           tmp = offX;
@@ -2653,7 +2838,7 @@ export class CCharacter extends CMobileObject {
     // Animation class of the current state: 0 walking/ordered, 1 attacking, 2 idle, 3 dying.
     getAnimationKind() {
       const state = this.actionState;
-      let tgt = ugt(state, 8) ? 0x42e633 : ro_u32(0x4849f8 + state * 4);
+      let tgt = ugt(state, 8) ? 0x42e633 : ANIMATION_KIND_JUMP_TABLE[state];
       if (tgt === 0x42e633) {
         const stateVal = this.actionState;
         if (stateVal >= 0xc && stateVal < 0x1b) {
@@ -2686,7 +2871,7 @@ export class CCharacter extends CMobileObject {
       }
       const spriteId = int16(this.getSpriteId());
       const animKind = int16(this.getAnimationKind());
-      let L = ugt(animKind, 3) ? 0x42e7bf : ro_u32(0x484a1c + animKind * 4);
+      let L = ugt(animKind, 3) ? 0x42e7bf : ADVANCE_ANIMATION_JUMP_TABLE[animKind];
       let value;
       let tmp;
       for (;;) {
@@ -2742,7 +2927,7 @@ export class CCharacter extends CMobileObject {
             value = 0;
             this.idleFidgetCount = (value << 16) >> 16;
             const unitKind = this.unitType;
-            L = ugt(unitKind, 0xb) ? 0x42e7a2 : ro_u32(0x484a2c + unitKind * 4);
+            L = ugt(unitKind, 0xb) ? 0x42e7a2 : IDLE_VOICE_JUMP_TABLE[unitKind];
             continue;
           }
           // Idle voice: one of 5 sounds from a per-type base (value is 0 here).
@@ -2807,7 +2992,7 @@ export class CCharacter extends CMobileObject {
       let L;
       if (result === 1) {
         const unitKind = this.unitType;
-        L = ugt(unitKind, 9) ? 0x42eaea : ro_u32(0x48527c + unitKind * 4);
+        L = ugt(unitKind, 9) ? 0x42eaea : ATTACK_DRAW_JUMP_TABLE[unitKind];
       } else {
         L = 0x42eaa6;
       }
@@ -2819,21 +3004,21 @@ export class CCharacter extends CMobileObject {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x4849e4) | 0);
+            frame = ATTACK_FRAMES_TYPE0[result][this.animFrame];
             L = 0x42eb06; continue;
           case 0x42e98b:
             if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x484b24) | 0);
+            frame = ATTACK_FRAMES_TYPE1[result][this.animFrame];
             L = 0x42eb06; continue;
           case 0x42e9cf:
             if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x484c64) | 0);
+            frame = ATTACK_FRAMES_TYPE2[result][this.animFrame];
             L = 0x42eb06; continue;
           case 0x42ea13:
             if (this.animFrame > 9) {
@@ -2852,14 +3037,14 @@ export class CCharacter extends CMobileObject {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x485024) | 0);
+            frame = ATTACK_FRAMES_TYPE9[result][this.animFrame];
             L = 0x42eb06; continue;
           case 0x42eaa6: {
             const state = this.actionState;
             if (state < 0xc) { L = 0x42eaea; continue; }
             if (state > 0x1b) { L = 0x42eaea; continue; }
             result = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(result, 0x14) + Math.imul(this.animFrame, 4) + 0x4851a0) | 0);
+            frame = DEATH_FRAMES[result][this.animFrame];
             L = 0x42eb06; continue;
           }
           case 0x42eaea:
@@ -2901,7 +3086,7 @@ export class CCharacter extends CMobileObject {
     // Portrait sprite per unit type; unknown types fall back to getSpriteId().
     getPortraitSprite() {
       const typeId = this.unitType;
-      const tgt = ugt(typeId, 0xc) ? 0x42ebfb : ro_u32(0x4852a4 + typeId * 4);
+      const tgt = ugt(typeId, 0xc) ? 0x42ebfb : PORTRAIT_JUMP_TABLE[typeId];
       switch (tgt) {
         case 0x42eb8d: return 0xdaf;
         case 0x42eb97: return 0xdb0;
@@ -3144,14 +3329,14 @@ export class CCharacter extends CMobileObject {
       }
       this.unitType = type | 0;
       // salary from the unit-type table
-      this.salary = ro_i32((Math.imul(type, 0x34) + 0x484050) | 0);
+      this.salary = UNIT_TYPES[type].salary;
       this.carriedMoney = 0;
       this.currentCommand = 0;
       this.owner = player;
       this.mobileCellPos = this.hostObject.getPosition() | 0;
       this.hostObject.addOccupant(this);
       this.monthsServed = 0;
-      this.hitPoints = ro_u16((Math.imul(this.unitType, 0x34) + 0x48403e) | 0);
+      this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
       this.commandFlagB4 = 0;
       this.orderTarget = 0;
       this.actionState = 0;

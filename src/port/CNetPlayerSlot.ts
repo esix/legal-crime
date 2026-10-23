@@ -45,7 +45,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45acc6 at 0x45acc6
     /** Return first packet of the outgoing queue (+0x8). */
     peekOutgoingPacket() {
-      return this.outgoingQueue.navigate(4);
+      return this.outgoingQueue.moveFirst();
     }
 
     // Original: sub_45ace0 at 0x45ace0
@@ -56,7 +56,7 @@ export class CNetPlayerSlot extends CRefItem {
     findPacketToResend(comm: any) {
       let walked = 0;
       const list = this.unackedList;
-      let packet = list.navigate(4);
+      let packet = list.moveFirst();
       L8d: {
         if (packet === 0) break L8d;
         {
@@ -74,7 +74,7 @@ export class CNetPlayerSlot extends CRefItem {
           if ((window | 0) <= prevWalked) break L8d;
         }
         for (;;) {
-          packet = list.navigate(5);
+          packet = list.moveNext();
           if (packet === 0) break L8d;
           const tick = readTickCount();
           const v = packet.getLastSendTick();
@@ -101,7 +101,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete awaiting-ack packets with sequence <= ackSeq. */
     acknowledgeUpTo(ackSeq: any) {
       const unacked = this.unackedList;
-      let packet = unacked.navigate(4);
+      let packet = unacked.moveFirst();
       if (packet === 0) {
         return packet;
       }
@@ -119,7 +119,7 @@ export class CNetPlayerSlot extends CRefItem {
         if (packet !== 0) {
           packet.destroy(1);
         }
-        packet = unacked.navigate(4);
+        packet = unacked.moveFirst();
         if (packet === 0) {
           return packet;
         }
@@ -147,13 +147,13 @@ export class CNetPlayerSlot extends CRefItem {
       L86: {
         if ((result & 0xffff) !== 0) break L86;
         const scanList = this.receivedList;
-        let item = scanList.navigate(4);
+        let item = scanList.moveFirst();
         L03: {
           if (item === 0) break L03;
           let seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
           if ((seqCmp & 0xffff) === 0) break L03;
           for (;;) {
-            item = scanList.navigate(5);
+            item = scanList.moveNext();
             if (item === 0) break L03;
             seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
             if ((seqCmp & 0xffff) === 0) break L03;
@@ -167,7 +167,7 @@ export class CNetPlayerSlot extends CRefItem {
           this.receivedList.insertItem(6, packet);
         }
         const runList = this.receivedList;
-        item = runList.navigate(4);
+        item = runList.moveFirst();
         if (item !== 0) {
           do {
             const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
@@ -175,7 +175,7 @@ export class CNetPlayerSlot extends CRefItem {
               const t = (this.lastInOrderSeq + 1) >>> 0;
               this.lastInOrderSeq = (t % 0xffffffff) | 0;
             }
-            item = runList.navigate(5);
+            item = runList.moveNext();
           } while (item !== 0);
         }
         result = packet.getControlMessageType();
@@ -211,7 +211,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Pop head of received list if in sequence, else 0. */
     popReceivedPacket() {
       const list = this.receivedList;
-      const packet = list.navigate(4);
+      const packet = list.moveFirst();
       if (packet === 0) {
         return 0;
       }
@@ -248,7 +248,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Returns 0 if the list is empty.
     /** Pop head of turn packet list, uncounting end-of-turn packets. */
     popTurnPacket() {
-      const packet = this.turnPacketList.navigate(4);
+      const packet = this.turnPacketList.moveFirst();
       if (packet === 0) {
         return 0;
       }
@@ -266,9 +266,9 @@ export class CNetPlayerSlot extends CRefItem {
     nextArchivedPacket(restart: any) {
       let packet;
       if ((restart & 0xffff) !== 0) {
-        packet = this.archivedTurnList.navigate(4);
+        packet = this.archivedTurnList.moveFirst();
       } else {
-        packet = this.archivedTurnList.navigate(5);
+        packet = this.archivedTurnList.moveNext();
       }
       if (packet === 0) {
         return 0;
@@ -319,7 +319,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
     markHeadSent() {
       const queue = this.outgoingQueue;
-      const packet = queue.navigate(4);
+      const packet = queue.moveFirst();
       queue.removeCurrent();
       this.unackedList.insertItem(8, packet);
       const tick = readTickCount();
@@ -419,14 +419,14 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory() {
       const archive = this.archivedTurnList;
-      let packet = archive.navigate(4);
+      let packet = archive.moveFirst();
       if (packet !== 0) {
         do {
           archive.removeCurrent();
           if (packet !== 0) {
             packet.destroy(1);
           }
-          packet = archive.navigate(4);
+          packet = archive.moveFirst();
         } while (packet !== 0);
       }
       return packet;

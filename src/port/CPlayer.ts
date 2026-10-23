@@ -4,19 +4,54 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
 import { int16, localRef, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";
 import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.js";
 import { isUnsignedLess, lookupStepTable } from "./math.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
+
+// 100 (float32): bribe shares and market shares are percentages.
+const PERCENT = 100;
+// A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
+const DEBT_PAYMENT_DIVISOR = 10;
+// Category income multipliers while a rumour / an investigation runs against the player (float32 0.7 / 0.85).
+const RUMOUR_INCOME_FACTOR = 0.699999988079071;
+const INVESTIGATION_INCOME_FACTOR = 0.8500000238418579;
+// Income multiplier per category level 0..3 (float32 table at 0x485b7c).
+const CATEGORY_LEVEL_INCOME_FACTOR = [1, 0.75, 0.5, 0.25];
+// Income multiplier by number of buildings in a category, and by market share percent: {key, value} step tables
+// (keys ascending, terminated by key -1; tables at 0x4881cc and 0x4881f4).
+const BUILDING_COUNT_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 3, value: 1 }, { key: 10, value: 1 }, { key: 20, value: 1 }, { key: -1, value: -1 }];
+const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.1100000143051147 }, { key: 20, value: 1.149999976158142 }, { key: 30, value: 1.3300000429153442 }, { key: 40, value: 1.3700000047683716 }, { key: 50, value: 1.559999942779541 }, { key: 60, value: 1.6100000143051147 }, { key: 70, value: 1.6399999856948853 }, { key: 80, value: 1.850000023841858 }, { key: 90, value: 1.909999966621399 }, { key: 100, value: 2.25 }, { key: -1, value: -1 }];
+// Recruit progress reported when no recruit command runs (float32).
+const NO_RECRUIT_PROGRESS = -1;
+// Bribe totals are cut to this fraction (double).
+const BRIBE_CUT_FACTOR = 0.75;
+// Message position of the bankruptcy message.
+const BANKRUPTCY_MESSAGE_POS = 0;
+// Message position "none" (read as int32 / as uint32 by different routines).
+const NO_MESSAGE_POS = -1;
+const NO_MESSAGE_POS_U32 = 0xffffffff;
+// Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
+const TIMED_EFFECT_ACTIONS = [7, 8, 9, 10, 11, 12, 13, 15];
+const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
+// Jump tables of the original's switches (code addresses of the case blocks).
+// Indexed by event code - 7 (0..8).
+const TIMED_EFFECT_JUMP_TABLE = [
+    0x431652, 0x431744, 0x4317ec, 0x431894, 0x431989, 0x431c00, 0x431a73, 0x431c00, 0x431b80,
+];
+// Indexed by recruit menu slot 0..8.
+const RECRUIT_SLOT_JUMP_TABLE = [
+    0x432439, 0x432466, 0x432493, 0x4324c0, 0x4324ed, 0x43251a, 0x432544, 0x43256e, 0x432598,
+];
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
@@ -35,11 +70,11 @@ export class CPlayer extends CGameObject {
         do {
           const i = int16(category);
           this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
-            fromDouble(ro_f32(0x48879c))), fromInt32(this.bribeTotals[i])));
+            fromDouble(PERCENT)), fromInt32(this.bribeTotals[i])));
           this.favourPoints[i] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
-            fromDouble(ro_f32(0x48879c))), fromInt32(ro_i32(0x488254 + (i << 2)))), fromDouble(this.favourPoints[i])));
+            fromDouble(PERCENT)), fromInt32(FAVOUR_POINT_PRICE[i])), fromDouble(this.favourPoints[i])));
           leftover = crtFtol(sub(fromInt32(remaining), div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
-            fromDouble(ro_f32(0x48879c)))));
+            fromDouble(PERCENT))));
           remaining = leftover;
           category = (category + 1) & 0xffff;
         } while (category < 5);
@@ -55,7 +90,7 @@ export class CPlayer extends CGameObject {
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
     spendMoney(amount: number) {
       const oldCash = this.cash;
-      const msgPos = ro_i32(0x4887a4);
+      const msgPos = BANKRUPTCY_MESSAGE_POS;
       let doSub;
       if (this.canAfford(amount) !== 0) {
         doSub = 1;
@@ -155,7 +190,7 @@ export class CPlayer extends CGameObject {
         let debt = this.cash;
         if (debt < 0) {
           debt = (-debt) | 0;
-          const payment = crtFtol(div(fromInt32(debt), fromDouble(ro_f32(0x4887a8))));
+          const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
           this.spendMoney(payment);
         }
         const intervalPtr = new CPtr();
@@ -311,10 +346,10 @@ export class CPlayer extends CGameObject {
         } else {
           this.categoryMarketShare[int16(idx)] = toFloat32(fromInt32(0));
         }
-        const st0_a = lookupStepTable(0x4881cc, this.categoryBuildingCount[i]);
-        const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(ro_f32(0x48879c))));
+        const st0_a = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, this.categoryBuildingCount[i]);
+        const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(PERCENT)));
         // st0_a is kept at full x87 precision
-        const st0_b = lookupStepTable(0x4881f4, sharePct);
+        const st0_b = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
         this.categoryIncomeMultiplier[i] = toFloat32(mul(st0_b, st0_a));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
@@ -324,67 +359,63 @@ export class CPlayer extends CGameObject {
       let level = 0;
       do {
         if (this.isRumourActive() !== 0) {
-          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887ac)), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
+          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
         }
         if (this.isInvestigationActive() !== 0) {
-          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887b0)), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
+          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
         }
         const catIdx = int16(idx);
         level = int16(this.world.getCategoryLevel(catIdx));
-        this.categoryIncomeMultiplier[catIdx] = toFloat32(mul(fromDouble(ro_f32(0x485b7c + (level << 2))), fromDouble(this.categoryIncomeMultiplier[catIdx])));
+        this.categoryIncomeMultiplier[catIdx] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(this.categoryIncomeMultiplier[catIdx])));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       return level;
     }
 
     // Original: sub_430fc6 at 0x430fc6
-    // Two piecewise lookups: table 0x48814c (8-byte {int32, float}) on grossIncome, table 0x48817c on
-    // bribeTotals[4]. Both outputs are float out-params (refs). Returns the last table base value.
+    // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on bribeTotals[4]. Both
+    // outputs are float out-params (refs). Returns the last table base value.
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
     getHeatFactors(incomeHeatOut: any, policeReliefOut: any) {
       let tier = 0;
       let ecx = this.grossIncome;
-      if (ecx > ro_i32(0x488154)) {
+      if (ecx > INCOME_HEAT_CURVE[1].key) {
         do {
           tier = int16(tier + 1);
-          ecx = ro_i32(0x488154 + (tier << 3));
+          ecx = INCOME_HEAT_CURVE[tier + 1].key;
         } while (ecx < this.grossIncome);
       }
-      ecx = tier << 3;
-      let tierBase = ro_i32(0x48814c + ecx);
+      let tierBase = INCOME_HEAT_CURVE[tier].key;
       let diff = (this.grossIncome - tierBase) | 0;
-      let st0 = mul(fromDouble(ro_f32(0x488158 + ecx)), fromInt32(diff));
-      diff = (ro_i32(0x488154 + ecx) - tierBase) | 0;
+      let st0 = mul(fromDouble(INCOME_HEAT_CURVE[tier + 1].value), fromInt32(diff));
+      diff = (INCOME_HEAT_CURVE[tier + 1].key - tierBase) | 0;
       st0 = div(st0, fromInt32(diff));
-      st0 = add(st0, fromDouble(ro_f32(0x488150 + ecx)));
+      st0 = add(st0, fromDouble(INCOME_HEAT_CURVE[tier].value));
       incomeHeatOut.set(toFloat32(st0));
       tier = 0;
       ecx = this.bribeTotals[4];
-      if (ecx > ro_i32(0x488184)) {
+      if (ecx > POLICE_RELIEF_CURVE[1].key) {
         do {
           tier = int16(tier + 1);
-          ecx = ro_i32(0x488184 + (tier << 3));
+          ecx = POLICE_RELIEF_CURVE[tier + 1].key;
         } while (ecx < this.bribeTotals[4]);
       }
-      ecx = tier << 3;
-      tierBase = ro_i32(0x48817c + ecx);
+      tierBase = POLICE_RELIEF_CURVE[tier].key;
       diff = (this.bribeTotals[4] - tierBase) | 0;
-      st0 = mul(fromDouble(ro_f32(0x488188 + ecx)), fromInt32(diff));
-      diff = (ro_i32(0x488184 + ecx) - tierBase) | 0;
+      st0 = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
+      diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
       st0 = div(st0, fromInt32(diff));
-      st0 = add(st0, fromDouble(ro_f32(0x488180 + ecx)));
+      st0 = add(st0, fromDouble(POLICE_RELIEF_CURVE[tier].value));
       policeReliefOut.set(toFloat32(st0));
       return tierBase;
     }
 
     // Original: sub_4310a0 at 0x4310a0
-    // Table 0x488268: 12-byte entries {+0 int16 category, +4 int32 min level, +8 float min points}.
-    /** True if bribe total and favour points for the action's body meet table 0x488268. */
+    /** True if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
     hasFavoursFor(actionId: number) {
-      const rowOffset = Math.imul(actionId, 0xc);
-      const minTotal = ro_i32(0x48826c + rowOffset);
-      const category = ro_i16(0x488268 + rowOffset);
-      // UNVERIFIED: no range check in the original. Rows 0..0x35 of 0x488268 all hold category 1..4, inside the
+      const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
+      const category = FAVOUR_ACTIONS[actionId].category;
+      // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold category 1..4, inside the
       // 5-element arrays; only an actionId > 0x35 (the bytes after the table are other data) would index past
       // bribeTotals / favourPoints.
       let result;
@@ -392,7 +423,7 @@ export class CPlayer extends CGameObject {
         result = 0;
       } else {
         // favour points >= table minimum (C0 clear)
-        const sw = fcomSW(fromDouble(this.favourPoints[category]), fromDouble(ro_f32(0x488270 + rowOffset)));
+        const sw = fcomSW(fromDouble(this.favourPoints[category]), fromDouble(FAVOUR_ACTIONS[actionId].points));
         if ((sw & 0x100) === 0) {
           result = 1;
         } else {
@@ -408,10 +439,9 @@ export class CPlayer extends CGameObject {
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
     spendFavoursFor(actionId: any) {
       if (this.hasFavoursFor(actionId) !== 0) {
-        const rowOff = Math.imul(actionId, 0xc);
-        const st0 = fromDouble(ro_f32(0x488270 + rowOff));
-        const catIdx = ro_i16(0x488268 + rowOff);
-        // UNVERIFIED: no range check in the original. Rows 0..0x35 of 0x488268 all hold category
+        const st0 = fromDouble(FAVOUR_ACTIONS[actionId].points);
+        const catIdx = FAVOUR_ACTIONS[actionId].category;
+        // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold category
         // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
         this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), st0));
         return 1;
@@ -487,22 +517,21 @@ export class CPlayer extends CGameObject {
     // Original: sub_431244 at 0x431244
     /** True if the player's favours allow opening this business type at its wealth level. */
     canOpenBusiness(businessType: any) {
-      const rowOffset = Math.imul(businessType, 0x30);
-      const rowAddr = (rowOffset + 0x4862dc) | 0;     // address of the read-only business-table dword
+      const districtClass = BUSINESS_TYPES[businessType].districtClass;
       let allowed;
       L: {
-        if (ro_i32(rowAddr) === 0) {
+        if (districtClass === 0) {
           if (getBusinessValueTier(businessType) === 0) { allowed = 1; break L; }
         }
-        if (ro_i32(rowAddr) === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break L; }
-        if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break L; }
-        if (ro_i32(0x4862c8 + rowOffset) === 5) { allowed = 1; break L; }
+        if (districtClass === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break L; }
+        if (districtClass === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break L; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break L; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break L; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break L; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break L; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break L; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break L; }
+        if (BUSINESS_TYPES[businessType].illegalKind === 5) { allowed = 1; break L; }
         allowed = 0;
       }
       return (allowed < 1) ? 0 : 1;
@@ -511,37 +540,36 @@ export class CPlayer extends CGameObject {
     // Original: sub_4313c6 at 0x4313c6
     /** Return the favour-point constant required for a business type and level. */
     getBusinessPolicePoints(businessType: any) {
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 0 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(ro_f32(0x488414)));
+      if (BUSINESS_TYPES[businessType].districtClass === 0 && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x23].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 0 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x488450)));
+      if (BUSINESS_TYPES[businessType].districtClass === 0 && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x28].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(ro_f32(0x48842c)));
+      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 0) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x25].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(ro_f32(0x488468)));
+      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x2a].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x4884b0)));
+      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x30].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(ro_f32(0x488498)));
+      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 0) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x2e].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(ro_f32(0x4884d4)));
+      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x33].points));
       }
-      if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x4883e4)));
+      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x1f].points));
       }
       return 0;
     }
 
     // Original: sub_431542
-    // Slot i fires event code int32[8] 0x4887b4 = [7, 8, 9, 10, 11, 12, 13, 15] every int16[8] 0x4887d4 =
-    // [28, 7, 7, 7, 7, 7, 7, 7] days, if the player has the favours for it. The case bodies of the original's
-    // jump table (0x4887f4, indexed by code - 7) are ported inline.
+    // Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
+    // for it. The case bodies of the original's jump table (indexed by code - 7) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects() {
       // stack CPtr temporaries
@@ -566,9 +594,7 @@ export class CPlayer extends CGameObject {
       let slot = 7;
       do {
         const slotIdx = slot;
-        const byteOff = slotIdx << 2;
-        const codeAddr = 0x4887b4 + byteOff;     // address of the event-code entry
-        if (this.hasFavoursFor(ro_i32(codeAddr)) !== 0) {
+        if (this.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
           let fire;
           const never = neverTime.setValue(-1).field_0x0;
           const lastTime = this.skillEffectTimes[slotIdx];
@@ -577,7 +603,7 @@ export class CPlayer extends CGameObject {
           } else {
             const now = this.world.copyGameTimeTo(nowTime).field_0x0;
             let t = getMinutesPerDay();
-            const days = ro_i16(0x4887d4 + 2 * slotIdx);
+            const days = TIMED_EFFECT_DAYS[slotIdx];
             t = Math.imul(t, days) >>> 0;  // low dword of the unsigned product
             const delay = delayTime.setValue(t).field_0x0;
             t = addGameTime(lastTime.field_0x0, delay);
@@ -587,12 +613,12 @@ export class CPlayer extends CGameObject {
           if (fire) {
             const nowVal = this.world.copyGameTimeTo(nowTime2).field_0x0;
             this.skillEffectTimes[slotIdx].setValueAndCopyTo(storedTime, nowVal);
-            const caseIdx = (ro_i32(codeAddr) - 7) | 0;
+            const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - 7) | 0;
             if (ugt(caseIdx, 8)) {
               return;                       // the original returns a stale value here
             }
             // read-only jump table indexed by code - 7
-            switch (ro_u32(0x4887f4 + 4 * caseIdx)) {
+            switch (TIMED_EFFECT_JUMP_TABLE[caseIdx]) {
               case 0x431652: {
                 // ---- code 7: update the relation of an illegal business of a random rival and report it ----
                 const players = this.world.getCategoryList(2);
@@ -656,7 +682,7 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
-                    const noPos8 = ro_i32(0x4887e4);
+                    const noPos8 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getCash());
                     const name = item.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xa);
@@ -681,7 +707,7 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
-                    const noPos9 = ro_i32(0x4887e8);
+                    const noPos9 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getNetIncome());
                     const name = item.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xb);
@@ -719,7 +745,7 @@ export class CPlayer extends CGameObject {
                       } while (item !== 0);
                     }
                     // read-only dword 0xffffffff
-                    const noPos10 = ro_i32(0x4887ec);
+                    const noPos10 = NO_MESSAGE_POS;
                     const gangCount = gangSize;
                     const name = rival.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xc);
@@ -746,9 +772,9 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
-                    const noPos11 = ro_i32(0x4887f0);
+                    const noPos11 = NO_MESSAGE_POS;
                     const p = item.getMarketShare(shareOut, category);
-                    const dbl = toDouble(mul(fromDouble(p.get()), fromDouble(ro_f32(0x48879c))));
+                    const dbl = toDouble(mul(fromDouble(p.get()), fromDouble(PERCENT)));
                     const name = item.getName();
                     const str = G.data_4a139c[catNameIdx];
                     const fmt = G.data_4a0cc0.getString(0x14, 0xd);
@@ -944,62 +970,62 @@ export class CPlayer extends CGameObject {
       if ((sw & 0x400) !== 0) {             // C2 set: unordered
         return;                             // the original returns a stale value here
       }
-      let priceText = formatNumberWithSpaces(ro_i32(0x48850c));
+      let priceText = formatNumberWithSpaces(UNIT_TYPES[0].cost);
       let fmt = G.data_4a0cc0.getString(0x14, 0x11);
       sprintf(msgBuffer, fmt, priceText);
       setGameHudButton(0, 6, 0x3a, msgBuffer, 0x62);
       if (this.hasFavoursFor(0) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x488270)));
-        priceText = formatNumberWithSpaces(ro_i32(0x488540));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[1].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x12);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(1, 7, 0x3c, msgBuffer, 0x67);
       }
       if (this.hasFavoursFor(6) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x4882b8)));
-        priceText = formatNumberWithSpaces(ro_i32(0x488574));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[6].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[2].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x13);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(2, 8, 0x3e, msgBuffer, 0x74);
       }
       if (this.hasFavoursFor(4) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x4882a0)));
-        priceText = formatNumberWithSpaces(ro_i32(0x4885a8));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[4].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[3].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x14);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(3, 9, 0x34, msgBuffer, 0x72);
       }
       if (this.hasFavoursFor(1) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x48827c)));
-        priceText = formatNumberWithSpaces(ro_i32(0x4885dc));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[1].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[4].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x15);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(4, 0xa, 0x40, msgBuffer, 0x73);
       }
       if (this.hasFavoursFor(2) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x488288)));
-        priceText = formatNumberWithSpaces(ro_i32(0x4886ac));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[2].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[8].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x16);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(5, 0xb, 0x9b6, msgBuffer, 0x6c);
       }
       if (this.hasFavoursFor(3) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x488294)));
-        priceText = formatNumberWithSpaces(ro_i32(0x4886e0));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[3].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[9].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x17);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(6, 0xc, 0xab2, msgBuffer, 0x6b);
       }
       if (this.hasFavoursFor(5) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x4882ac)));
-        priceText = formatNumberWithSpaces(ro_i32(0x488610));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[5].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[5].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x18);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(7, 0xd, 0xae7, msgBuffer, 0x63);
       }
       if (this.hasFavoursFor(0x13) !== 0) {
-        const dbl = toDouble(fromDouble(ro_f32(0x488354)));
-        priceText = formatNumberWithSpaces(ro_i32(0x488748));
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0x13].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[0xb].cost);
         fmt = G.data_4a0cc0.getString(0x14, 0x19);
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(8, 0xe, 0xd8b, msgBuffer, 0x69);
@@ -1008,7 +1034,6 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432384 at 0x432384
-    // -1.0f is the read-only float at 0x488818.
     /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
     getRecruitProgress(out: Ref) {
       const progressRef = localRef(0);            // float out-param of getProgress
@@ -1023,12 +1048,12 @@ export class CPlayer extends CGameObject {
           }
         }
       }
-      out.set(toFloat32(fromDouble(ro_f32(0x488818))));
+      out.set(toFloat32(fromDouble(NO_RECRUIT_PROGRESS)));
       return out;
     }
 
     // Original: sub_4323f0
-    // slot is read as int16. The case bodies of the original's jump table (0x48881c) are ported inline.
+    // slot is read as int16. The case bodies of the original's jump table are ported inline.
     /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
     orderRecruit(slot: any) {
       let res = this.isAlive();
@@ -1046,7 +1071,7 @@ export class CPlayer extends CGameObject {
       }
       // read-only jump table; every case issues a CRecruitCommand for one unit type id
       let id;
-      switch (ro_u32(0x48881c + 4 * slotIdx)) {
+      switch (RECRUIT_SLOT_JUMP_TABLE[slotIdx]) {
         case 0x432439: id = 0; break;
         case 0x432466: id = 1; break;
         case 0x432493: id = 2; break;
@@ -1135,7 +1160,7 @@ export class CPlayer extends CGameObject {
       const msgBuf = new Int8Array(0x100);
       const nowPtr = new CPtr();
       playGameSound(0x15, 0);
-      const msgPos = ro_i32(0x488840);         // read-only dword 0xffffffff
+      const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1a);
       sprintf(msgBuf, fmt, name);
@@ -1152,7 +1177,7 @@ export class CPlayer extends CGameObject {
     // Posts message 0x14/0x1b, then investigationStartTime = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation() {
-      const msgPos = ro_u32(0x488844);
+      const msgPos = NO_MESSAGE_POS_U32;
       const msgBuf = new Int8Array(0x100);   // stack char buffer
       const nowPtr = new CPtr();
       const name = this.getName();
@@ -1170,7 +1195,7 @@ export class CPlayer extends CGameObject {
     // (sound 0x2c first if this is the local player).
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {
-      const msgParam = ro_u32(0x488848);
+      const msgParam = NO_MESSAGE_POS_U32;
       const msgBuffer = new Int8Array(0x100);   // stack char buffer
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1c);
@@ -1199,7 +1224,7 @@ export class CPlayer extends CGameObject {
     // business (getKind() == 0) of this player loses its owner with a 25% roll.
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
     announceDeath() {
-      const msgParam = ro_u32(0x48884c);
+      const msgParam = NO_MESSAGE_POS_U32;
       const msgBuffer = new Int8Array(0x100);   // stack char buffer
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1d);
@@ -1255,7 +1280,7 @@ export class CPlayer extends CGameObject {
       do {
         if (int16(category) !== 3) {
           const idx = int16(category);
-          result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(ro_f64(0x488850))));
+          result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(BRIBE_CUT_FACTOR)));
           totals[idx] = result;
         }
         category = (category + 1) & 0xffff;
@@ -1442,7 +1467,7 @@ export class CPlayer extends CGameObject {
         this.favourPoints[int16(i)] = toFloat32(fromInt32(0));
         i = (i + 1) & 0xffff;
       } while (i < 5);
-      this.bribeShares[0] = toFloat32(fromDouble(ro_f32(0x48879c)));
+      this.bribeShares[0] = toFloat32(fromDouble(PERCENT));
       i = 0;
       do {
         this.relationTable[int16(i)].field_0x0 = 0;

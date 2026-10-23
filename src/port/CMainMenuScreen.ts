@@ -1,9 +1,7 @@
 // The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
-// button geometry is read from the original image: five {top y, bottom y} int32 pairs at 0x47698c, the buttons' left
-// x at 0x4769b4 and right x at 0x4769b8. Original: size 0x40, no vtable. <imports>
+// button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -11,6 +9,20 @@ import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
+
+// Main menu button geometry (table at 0x47698c): the five buttons share one left/right x (exclusive bounds) and each
+// has its own {top, bottom} y (exclusive bounds); the button picture is blitted at (left, top).
+const MENU_BUTTONS = {
+    left: 257,
+    right: 540,
+    rows: [
+        { top: 152, bottom: 194 },
+        { top: 237, bottom: 269 },
+        { top: 321, bottom: 363 },
+        { top: 407, bottom: 449 },
+        { top: 491, bottom: 533 },
+    ],
+};
 
 export class CMainMenuScreen {
     [key: string]: any;   // fields are not declared yet
@@ -111,7 +123,7 @@ export class CMainMenuScreen {
         blitRect.right = 0x11b;
         blitRect.bottom = (blitRect.top + 0x2a) | 0;
         // hoveredButton is re-read on every pass.
-        hr = backBuffer.drawSurface(esi.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)));
+        hr = backBuffer.drawSurface(esi.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[esi.hoveredButton].top);
       }
       if ((readTickCount() | 0) > ((esi.lastAnimTick + 0xc8) | 0)) {
         esi.lastAnimTick = readTickCount() >>> 0;
@@ -154,33 +166,32 @@ export class CMainMenuScreen {
       const my = uint16(y);
       const primarySurf = G.data_477994.getPrimarySurface();
       let eax = uint16(x);
-      if (eax <= ro_i32(0x4769b4)) {
+      if (eax <= MENU_BUTTONS.left) {
         return 0;
       }
-      if (eax >= ro_i32(0x4769b8)) {
+      if (eax >= MENU_BUTTONS.right) {
         return 0;
       }
-      let entryPtr = 0x476990;                                 // bottom y of button 0
+      let btnIndex = 0;
       do {
-        eax = ro_i32(entryPtr - 4);
+        eax = MENU_BUTTONS.rows[btnIndex].top;
         if (eax < my) {
           eax = my;
-          if (eax < ro_i32(entryPtr)) {
+          if (eax < MENU_BUTTONS.rows[btnIndex].bottom) {
             // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
             const blitRect = zeroInit({}, 'W32_RECT');
             blitRect.left = 0;
-            const btnIndex = (entryPtr - 0x476990) >>> 3;
             blitRect.top = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
             blitRect.right = 0x11b;
             blitRect.bottom = (blitRect.top + 0x2a) | 0;
-            primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)));
+            primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
             G.data_477994.playSound(0, 0);
             Sleep(0xfa);
             return btnIndex + 1;
           }
         }
-        entryPtr = entryPtr + 8;
-      } while (ult(entryPtr, 0x4769b8));
+        btnIndex = btnIndex + 1;
+      } while (btnIndex < 5);
       return 0;
     }
 
@@ -192,14 +203,12 @@ export class CMainMenuScreen {
       const my = uint16(y);
       let hovered = -1;
       const mx = uint16(x);
-      if (mx > ro_i32(0x4769b4) && mx < ro_i32(0x4769b8)) {
+      if (mx > MENU_BUTTONS.left && mx < MENU_BUTTONS.right) {
         let i = 0;
-        let entryPtr = 0x476990;                               // bottom y of button 0
         do {
-          if (ro_i32(entryPtr - 4) < my && my < ro_i32(entryPtr)) {
+          if (MENU_BUTTONS.rows[i].top < my && my < MENU_BUTTONS.rows[i].bottom) {
             hovered = i;
           }
-          entryPtr = entryPtr + 8;
           i = (i + 1) | 0;
         } while (ult(i, 5));
       }

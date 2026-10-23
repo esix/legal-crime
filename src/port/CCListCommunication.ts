@@ -68,25 +68,25 @@ export class CCListCommunication {
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
     destroyListCommunication() {
       const outQueue = this.outgoingQueue;
-      let item = outQueue.navigate(4);
+      let item = outQueue.moveFirst();
       if (item !== 0) {
         do {
           outQueue.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = outQueue.navigate(4);
+          item = outQueue.moveFirst();
         } while (item !== 0);
       }
       const inQueue = this.incomingQueue;
-      item = inQueue.navigate(4);
+      item = inQueue.moveFirst();
       if (item !== 0) {
         do {
           inQueue.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = inQueue.navigate(4);
+          item = inQueue.moveFirst();
         } while (item !== 0);
       }
       const sock = this.socket;
@@ -141,7 +141,7 @@ export class CCListCommunication {
             return result;
           case 0x440254: {
             const list = this.serverAddressList;
-            result = list.navigate(4);
+            result = list.moveFirst();
             item = result;
             if (item !== 0) {
               let found = false;
@@ -150,7 +150,7 @@ export class CCListCommunication {
                   found = true;
                   break;
                 }
-                result = list.navigate(5);
+                result = list.moveNext();
                 item = result;
               } while (item !== 0);
               if (found) { pc = 0x440284; break; }
@@ -207,7 +207,7 @@ export class CCListCommunication {
             return result;
           case 0x440357: {
             const list = this.peerList;
-            result = list.navigate(4);
+            result = list.moveFirst();
             item = result;
             if (item !== 0) {
               let found = false;
@@ -216,7 +216,7 @@ export class CCListCommunication {
                   found = true;
                   break;
                 }
-                result = list.navigate(5);
+                result = list.moveNext();
                 item = result;
               } while (item !== 0);
               if (found) { pc = 0x440387; break; }
@@ -264,7 +264,7 @@ export class CCListCommunication {
       let r: any;
       esi = fopen(0x48d649, 0x48d654);
       if (esi === 0) {
-        result = this.serverAddressList.navigate(4);
+        result = this.serverAddressList.moveFirst();
         addrItem = result;
         if (result !== 0) {
           // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
@@ -336,7 +336,7 @@ export class CCListCommunication {
             }
             pc = 0x440b59; break;
           case 0x4407d2:
-            result = addrList.navigate(5);
+            result = addrList.moveNext();
             addrItem = result;
             if (result === 0) { pc = 0x440b91; break; }
             esi = new CDatagram().initDatagram();
@@ -362,7 +362,7 @@ export class CCListCommunication {
             result = this.unlockQueues();
             return result;
           case 0x44088d:
-            result = this.serverAddressList.navigate(4);
+            result = this.serverAddressList.moveFirst();
             addrItem = result;
             if (result === 0) { pc = 0x44083e; break; }
             addrList = this.serverAddressList;
@@ -533,7 +533,7 @@ export class CCListCommunication {
     /** Returns the socket address of the first flagged peer in the peer list, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
-      let item = list.navigate(4);
+      let item = list.moveFirst();
       if (item === 0) {
         return 0;
       }
@@ -541,7 +541,7 @@ export class CCListCommunication {
         if (item.field_0x18 !== 0) {
           return fieldPtr(item, 8);
         }
-        item = list.navigate(5);
+        item = list.moveNext();
       } while (item !== 0);
       return 0;
     }
@@ -696,7 +696,7 @@ export class CCListCommunication {
         return 0;
       }
       const queue = this.incomingQueue;
-      result = queue.navigate(4);
+      result = queue.moveFirst();
       outMessage.set(result);
       if (result === 0) {
         this.unlockQueues();
@@ -784,7 +784,7 @@ export class CCListCommunication {
             pc = 0x441417; break;
           case 0x441417:
             if (this.lockQueues() === 0) { pc = 0x4414ba; break; }
-            msgRef.set(this.outgoingQueue.navigate(4));
+            msgRef.set(this.outgoingQueue.moveFirst());
             if (msgRef.get() === 0) { pc = 0x4414a0; break; }
             pc = 0x441443; break;
           case 0x441443:
@@ -814,7 +814,7 @@ export class CCListCommunication {
             Sleep(0x64);
             const t = readTickCount();
             if ((t | 0) <= ((lastKeepAlive + 0x1d4c0) | 0)) { pc = 0x441552; break; }
-            esi = this.peerList.navigate(4);
+            esi = this.peerList.moveFirst();
             if (esi !== 0) { pc = 0x44176a; break; }
             pc = 0x4414e8; break;
           }
@@ -909,7 +909,7 @@ export class CCListCommunication {
           case 0x44176a:
             do {
               esi.field_0x18 = 0;
-              esi = this.peerList.navigate(5);
+              esi = this.peerList.moveNext();
             } while (esi !== 0);
             pc = 0x4414e8; break;
           case 0x441786:
@@ -1033,7 +1033,7 @@ export class CCListCommunication {
             if (msgRef.get() !== 0) {
               msgRef.get().destroy(1);
             }
-            msgRef.set(this.outgoingQueue.navigate(4));
+            msgRef.set(this.outgoingQueue.moveFirst());
             pc = 0x44149a; break;
         }
       }
@@ -1102,7 +1102,7 @@ export class CCListCommunication {
           }
           case 0x441bc4:
             list = this.peerList;
-            peer = list.navigate(4);
+            peer = list.moveFirst();
             if (peer === 0) { pc = 0x441b38; break; }
             cursor = list;
             pc = 0x441be4;
@@ -1121,7 +1121,7 @@ export class CCListCommunication {
             return 0;
           case 0x441c1b:
             if (firstPeerOnly !== 0) { pc = 0x441b38; break; }
-            peer = cursor.navigate(5);
+            peer = cursor.moveNext();
             if (peer === 0) { pc = 0x441b38; break; }
             pc = 0x441be4;
             break;
@@ -1287,7 +1287,7 @@ export class CCListCommunication {
       const outQueue = this.outgoingQueue;
       const licenceAddr = this.licenceServerAddress;
       do {
-        result = outQueue.navigate(4);
+        result = outQueue.moveFirst();
         msgRef.set(result);
         if (result !== 0) {
           result = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
@@ -1427,14 +1427,14 @@ export class CCListCommunication {
         return 1;
       }
       const peers = this.peerList;
-      ebx = peers.navigate(4);
+      ebx = peers.moveFirst();
       if (ebx === 0) return 1;
       esi = peers;
       for (;;) {
         if ((ebx.field_0xa & 0xffff) === (fromAddr.field_0x2 & 0xffff) && (ebx.field_0xc | 0) === (fromAddr.field_0x4 | 0)) {
           break;
         }
-        ebx = esi.navigate(5);
+        ebx = esi.moveNext();
         if (ebx === 0) return 1;
       }
       outBuffer.get().readMsg65Words(flagRef, levelRef);
@@ -1445,10 +1445,10 @@ export class CCListCommunication {
       ebx.field_0x18 = 1;
       const peers2 = this.peerList;
       peers2.removeCurrent();
-      esi = peers2.navigate(4);
+      esi = peers2.moveFirst();
       if (esi !== 0 && esi.field_0x18 !== 0) {
         do {
-          esi = peers2.navigate(5);
+          esi = peers2.moveNext();
           if (esi === 0) break;
         } while (esi.field_0x18 !== 0);
       }

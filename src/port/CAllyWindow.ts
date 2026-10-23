@@ -1,12 +1,10 @@
 // The alliance window ("CAllyWin"): one draggable icon per other living player, dropped into zones to set
 // alliances; OK issues a CSetAllianceCommand per player.
-// Read-only image data used here: four {x, y} start-position tables of 13 entries at 0x48e010 / 0x48e078 /
-// 0x48e0e0 / 0x48e148 (stride 8) and the drop-zone bounds 0x48e1e8..0x48e224.
+// The icon start positions (ICON_SLOTS) and the drop-zone bounds (ZONES) are the constant tables below.
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { CAllyWindowIcon, CSetAllianceCommand } from "./classes.ts";
@@ -15,6 +13,38 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { DirectDraw } from "../host/ddraw.js";
+
+// The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows): top row = the player allies us, bottom row = it
+// does not; left column = we ally it (OK sends relation 1), right column = we do not (relation 2).
+const ZONES = [
+  { x: 228, y: 197, x2: 356, y2: 304 },   // 0: top left
+  { x: 403, y: 197, x2: 531, y2: 304 },   // 1: top right
+  { x: 228, y: 345, x2: 356, y2: 452 },   // 2: bottom left
+  { x: 403, y: 345, x2: 531, y2: 452 },   // 3: bottom right
+];
+// Start positions { x, y } of the icons, 13 per zone, used in turn (table at 0x48e010, 4 x 13 entries of 8 bytes).
+const ICON_SLOTS = [
+  [ // 0: both allied (top left)
+    { x: 238, y: 197 }, { x: 238, y: 247 }, { x: 238, y: 297 }, { x: 288, y: 197 }, { x: 288, y: 247 },
+    { x: 288, y: 297 }, { x: 338, y: 197 }, { x: 338, y: 247 }, { x: 338, y: 297 }, { x: 263, y: 223 },
+    { x: 263, y: 273 }, { x: 313, y: 223 }, { x: 313, y: 273 },
+  ],
+  [ // 1: they ally us only (top right)
+    { x: 413, y: 197 }, { x: 413, y: 247 }, { x: 413, y: 297 }, { x: 463, y: 197 }, { x: 463, y: 247 },
+    { x: 463, y: 297 }, { x: 513, y: 197 }, { x: 513, y: 247 }, { x: 513, y: 297 }, { x: 438, y: 223 },
+    { x: 438, y: 273 }, { x: 488, y: 223 }, { x: 488, y: 273 },
+  ],
+  [ // 2: we ally them only (bottom left)
+    { x: 238, y: 345 }, { x: 238, y: 395 }, { x: 238, y: 445 }, { x: 288, y: 345 }, { x: 288, y: 395 },
+    { x: 288, y: 445 }, { x: 338, y: 345 }, { x: 338, y: 395 }, { x: 338, y: 445 }, { x: 263, y: 370 },
+    { x: 263, y: 420 }, { x: 313, y: 370 }, { x: 313, y: 420 },
+  ],
+  [ // 3: neither (bottom right)
+    { x: 413, y: 345 }, { x: 413, y: 395 }, { x: 413, y: 445 }, { x: 463, y: 345 }, { x: 463, y: 395 },
+    { x: 463, y: 445 }, { x: 513, y: 345 }, { x: 513, y: 395 }, { x: 513, y: 445 }, { x: 438, y: 370 },
+    { x: 438, y: 420 }, { x: 488, y: 370 }, { x: 488, y: 420 },
+  ],
+];
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow {
@@ -54,18 +84,18 @@ export class CAllyWindow {
               if (uint16(items.insertItem(8, item)) === 1) {
                 if (player.getRelation(localPlayer) === 1) {
                   if (localPlayer.getRelation(player) === 1) {
-                    item.setIconPosition(ro_i32(0x48e010 + Math.imul(zoneCounters[0], 8)), ro_i32(0x48e014 + Math.imul(zoneCounters[0], 8)));
+                    item.setIconPosition(ICON_SLOTS[0][zoneCounters[0]].x, ICON_SLOTS[0][zoneCounters[0]].y);
                     zoneCounters[0] = ((zoneCounters[0] + 1) | 0) % 0xd;
                   } else {
-                    item.setIconPosition(ro_i32(0x48e078 + Math.imul(zoneCounters[1], 8)), ro_i32(0x48e07c + Math.imul(zoneCounters[1], 8)));
+                    item.setIconPosition(ICON_SLOTS[1][zoneCounters[1]].x, ICON_SLOTS[1][zoneCounters[1]].y);
                     zoneCounters[1] = ((zoneCounters[1] + 1) | 0) % 0xd;
                   }
                 } else {
                   if (localPlayer.getRelation(player) === 1) {
-                    item.setIconPosition(ro_i32(0x48e0e0 + Math.imul(zoneCounters[2], 8)), ro_i32(0x48e0e4 + Math.imul(zoneCounters[2], 8)));
+                    item.setIconPosition(ICON_SLOTS[2][zoneCounters[2]].x, ICON_SLOTS[2][zoneCounters[2]].y);
                     zoneCounters[2] = ((zoneCounters[2] + 1) | 0) % 0xd;
                   } else {
-                    item.setIconPosition(ro_i32(0x48e148 + Math.imul(zoneCounters[3], 8)), ro_i32(0x48e14c + Math.imul(zoneCounters[3], 8)));
+                    item.setIconPosition(ICON_SLOTS[3][zoneCounters[3]].x, ICON_SLOTS[3][zoneCounters[3]].y);
                     zoneCounters[3] = ((zoneCounters[3] + 1) | 0) % 0xd;
                   }
                 }
@@ -86,14 +116,14 @@ export class CAllyWindow {
     /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyAllyWin() {
       const items = this.playerItems;
-      let item = items.navigate(4);
+      let item = items.moveFirst();
       if (item !== 0) {
         do {
           items.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = items.navigate(4);
+          item = items.moveFirst();
         } while (item !== 0);
       }
       this.surface = 0;
@@ -162,7 +192,7 @@ export class CAllyWindow {
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1f2);
       }
       const pruneList = obj.playerItems;
-      value = pruneList.navigate(4);
+      value = pruneList.moveFirst();
       if (value !== 0) {
         do {
           if (value.getPlayerNameIfPresent() === 0) {
@@ -170,9 +200,9 @@ export class CAllyWindow {
             if (value !== 0) {
               value.destroy(1);
             }
-            value = pruneList.navigate(4);
+            value = pruneList.moveFirst();
           } else {
-            value = pruneList.navigate(5);
+            value = pruneList.moveNext();
           }
         } while (value !== 0);
       }
@@ -181,7 +211,7 @@ export class CAllyWindow {
       srcRect.right = 0xf0;
       srcRect.bottom = 0x19a;
       const iconList = obj.playerItems;
-      value = iconList.navigate(4);
+      value = iconList.moveFirst();
       if (value !== 0) {
         // draggedItem is re-read per pass
         const self = obj;
@@ -199,11 +229,11 @@ export class CAllyWindow {
             const x_2 = value.getIconX();
             backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
           }
-          value = iconList.navigate(5);
+          value = iconList.moveNext();
         } while (value !== 0);
       }
       const nameList = obj.playerItems;
-      value = nameList.navigate(4);
+      value = nameList.moveFirst();
       if (value !== 0) {
         do {
           // obj no longer holds `this` from here on
@@ -213,7 +243,7 @@ export class CAllyWindow {
             const x_3 = (value.getIconX() + 0xf) | 0;
             drawShadowedTextAligned(backBuffer, obj, x_3, y_3, 0x96, 0x65, 0);
           }
-          value = nameList.navigate(5);
+          value = nameList.moveNext();
         } while (value !== 0);
       }
       return 0;
@@ -227,13 +257,13 @@ export class CAllyWindow {
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
-      const t = (ro_i32(0x48e1f0) + 0x1e - ro_i32(0x48e218)) | 0;
-      const splitX = (((t / 2) | 0) + ro_i32(0x48e1f0) + 0x1e) | 0;
+      const t = (ZONES[0].x2 + 0x1e - ZONES[3].x) | 0;
+      const splitX = (((t / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
       if (clickY > 0x1f2 && clickY < 0x20b) {
         if (clickX > 0xfa && clickX < 0x15e) {
           G.data_477994.playSound(0, 0);
           const okList = this.playerItems;
-          let item = okList.navigate(4);
+          let item = okList.moveFirst();
           if (item === 0) {
             return 1;
           }
@@ -253,7 +283,7 @@ export class CAllyWindow {
             if (cmd !== 0) {
               this.world.issueCommand(cmd);
             }
-            item = okList.navigate(5);
+            item = okList.moveNext();
           } while (item !== 0);
           return 1;
         }
@@ -263,7 +293,7 @@ export class CAllyWindow {
         }
       }
       const hitList = this.playerItems;
-      let item = hitList.navigate(4);
+      let item = hitList.moveFirst();
       if (item === 0) {
         return 0;
       }
@@ -278,7 +308,7 @@ export class CAllyWindow {
             }
           }
         }
-        item = hitList.navigate(5);
+        item = hitList.moveNext();
       } while (item !== 0);
       return 0;
     }
@@ -291,10 +321,10 @@ export class CAllyWindow {
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
-      const t_8 = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
-      const splitY = (((t_8 / 2) | 0) + ro_i32(0x48e1f4) + 0x1e) | 0;
-      const t_4 = (ro_i32(0x48e1f0) + 0x1e - ro_i32(0x48e218)) | 0;
-      const splitX = (((t_4 / 2) | 0) + ro_i32(0x48e1f0) + 0x1e) | 0;
+      const t_8 = (ZONES[0].y2 + 0x1e - ZONES[3].y) | 0;
+      const splitY = (((t_8 / 2) | 0) + ZONES[0].y2 + 0x1e) | 0;
+      const t_4 = (ZONES[0].x2 + 0x1e - ZONES[3].x) | 0;
+      const splitX = (((t_4 / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
       const dragged = this.draggedItem;
       if (dragged === 0) {
         return splitX;                                     // the last value computed
@@ -302,47 +332,47 @@ export class CAllyWindow {
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
       if ((dragged.getIconY() | 0) > splitY) {
-        if (dropY < ro_i32(0x48e21c)) {
-          dropY = ro_u16(0x48e21c);
+        if (dropY < ZONES[3].y) {
+          dropY = ZONES[3].y;
         }
-        if (dropY > ro_i32(0x48e224)) {
-          dropY = ro_u16(0x48e224);
+        if (dropY > ZONES[3].y2) {
+          dropY = ZONES[3].y2;
         }
         if ((this.draggedItem.getIconX() | 0) > splitX) {
-          if (dropX < ro_i32(0x48e218)) {
-            dropX = ro_u16(0x48e218);
+          if (dropX < ZONES[3].x) {
+            dropX = ZONES[3].x;
           }
-          if (dropX > ro_i32(0x48e220)) {
-            dropX = ro_u16(0x48e220);
+          if (dropX > ZONES[3].x2) {
+            dropX = ZONES[3].x2;
           }
         } else {
-          if (dropX < ro_i32(0x48e208)) {
-            dropX = ro_u16(0x48e208);
+          if (dropX < ZONES[2].x) {
+            dropX = ZONES[2].x;
           }
-          if (dropX > ro_i32(0x48e210)) {
-            dropX = ro_u16(0x48e210);
+          if (dropX > ZONES[2].x2) {
+            dropX = ZONES[2].x2;
           }
         }
       } else {
-        if (dropY < ro_i32(0x48e1ec)) {
-          dropY = ro_u16(0x48e1ec);
+        if (dropY < ZONES[0].y) {
+          dropY = ZONES[0].y;
         }
-        if (dropY > ro_i32(0x48e1f4)) {
-          dropY = ro_u16(0x48e1f4);
+        if (dropY > ZONES[0].y2) {
+          dropY = ZONES[0].y2;
         }
         if ((this.draggedItem.getIconX() | 0) > splitX) {
-          if (dropX < ro_i32(0x48e1f8)) {
-            dropX = ro_u16(0x48e1f8);
+          if (dropX < ZONES[1].x) {
+            dropX = ZONES[1].x;
           }
-          if (dropX > ro_i32(0x48e200)) {
-            dropX = ro_u16(0x48e200);
+          if (dropX > ZONES[1].x2) {
+            dropX = ZONES[1].x2;
           }
         } else {
-          if (dropX < ro_i32(0x48e1e8)) {
-            dropX = ro_u16(0x48e1e8);
+          if (dropX < ZONES[0].x) {
+            dropX = ZONES[0].x;
           }
-          if (dropX > ro_i32(0x48e1f0)) {
-            dropX = ro_u16(0x48e1f0);
+          if (dropX > ZONES[0].x2) {
+            dropX = ZONES[0].x2;
           }
         }
       }
@@ -360,33 +390,33 @@ export class CAllyWindow {
       let moveX = uint16(x);
       let moveY = uint16(y);
       const oldHover = this.hoveredButton;
-      const t = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
-      const splitY = (((t / 2) | 0) + ro_i32(0x48e1f4) + 0x1e) | 0;
+      const t = (ZONES[0].y2 + 0x1e - ZONES[3].y) | 0;
+      const splitY = (((t / 2) | 0) + ZONES[0].y2 + 0x1e) | 0;
       this.hoveredButton = -1;
       const dragged = this.draggedItem;
       if (dragged !== 0) {
         moveX = (moveX - 0xf) & 0xffff;
         moveY = (moveY - 0xf) & 0xffff;
         if ((dragged.getIconY() | 0) > splitY) {
-          if (moveY < ro_i32(0x48e21c)) {
-            moveY = ro_u16(0x48e21c);
+          if (moveY < ZONES[3].y) {
+            moveY = ZONES[3].y;
           }
-          if (moveY > ro_i32(0x48e224)) {
-            moveY = ro_u16(0x48e224);
+          if (moveY > ZONES[3].y2) {
+            moveY = ZONES[3].y2;
           }
         } else {
-          if (moveY < ro_i32(0x48e1ec)) {
-            moveY = ro_u16(0x48e1ec);
+          if (moveY < ZONES[0].y) {
+            moveY = ZONES[0].y;
           }
-          if (moveY > ro_i32(0x48e1f4)) {
-            moveY = ro_u16(0x48e1f4);
+          if (moveY > ZONES[0].y2) {
+            moveY = ZONES[0].y2;
           }
         }
-        if (moveX > ro_i32(0x48e220)) {
-          moveX = ro_u16(0x48e220);
+        if (moveX > ZONES[3].x2) {
+          moveX = ZONES[3].x2;
         }
-        if (moveX < ro_i32(0x48e1e8)) {
-          moveX = ro_u16(0x48e1e8);
+        if (moveX < ZONES[0].x) {
+          moveX = ZONES[0].x;
         }
         return this.draggedItem.setIconPosition(moveX, moveY);
       }

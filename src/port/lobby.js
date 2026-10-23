@@ -28,14 +28,14 @@ export function initReliableMessageList(list) {
 // Original: sub_45f416 at 0x45f416
 /** Deletes every pending reliable message in the list, then destroys the list. */
 export function destroyReliableMessageList(list) {
-  let item = list.navigate(4);
+  let item = list.moveFirst();
   if (item !== 0) {
     do {
       list.removeCurrent();
       if (item !== 0) {
         item.destroy(1);
       }
-      item = list.navigate(4);
+      item = list.moveFirst();
     } while (item !== 0);
   }
   list.destroyList();
@@ -63,7 +63,7 @@ export function addPendingPacket(pendingList, packet, sequenceId) {
 // Original: sub_45f4d0 at 0x45f4d0
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
 export function removeAckedPacket(pendingList, ackPacket) {
-    let result = pendingList.navigate(4);
+    let result = pendingList.moveFirst();
     let item = result;
     if (item !== 0) {
         for (;;) {
@@ -78,7 +78,7 @@ export function removeAckedPacket(pendingList, ackPacket) {
                 }
                 return result;
             }
-            result = pendingList.navigate(5);
+            result = pendingList.moveNext();
             item = result;
             if (item === 0) break;
         }
@@ -93,12 +93,12 @@ export function removeAckedPacket(pendingList, ackPacket) {
 // Original: sub_45f540 at 0x45f540
 /** Resends every pending packet whose retry timeout has elapsed. */
 export function resendDuePackets(pendingList) {
-    let result = pendingList.navigate(4);
+    let result = pendingList.moveFirst();
     let item = result;
     if (item !== 0) {
         do {
             item.resendIfDue();
-            result = pendingList.navigate(5);
+            result = pendingList.moveNext();
             item = result;
         } while (item !== 0);
     }
@@ -115,14 +115,14 @@ export function initChatLineList(chatList) {
 // Original: sub_45f746 at 0x45f746
 /** Deletes every chat-line item and destroys the list. */
 export function destroyChatLineList(chatList) {
-    let item = chatList.navigate(4);
+    let item = chatList.moveFirst();
     if (item !== 0) {
         do {
             chatList.removeCurrent();
             if (item !== 0) {
                 item.destroy(1);
             }
-            item = chatList.navigate(4);
+            item = chatList.moveFirst();
         } while (item !== 0);
     }
     chatList.destroyList();
@@ -154,7 +154,7 @@ export function addChatLine(chatList, text, messageId) {
     if (sumChatLineCounts(chatList, 0) > 0xa) {
         for (;;) {
             if (!(sumChatLineCounts(chatList, 1) > 0xa)) break;
-            item = chatList.navigate(4);
+            item = chatList.moveFirst();
             chatList.removeCurrent();
             if (item !== 0) {
                 item.destroy(1);
@@ -191,9 +191,9 @@ export function iterateChatLines(chatList, first) {
     }
     let item;
     if (first !== 0) {
-        item = chatList.navigate(4);
+        item = chatList.moveFirst();
     } else {
-        item = chatList.navigate(5);
+        item = chatList.moveNext();
     }
     return item;
 }
@@ -221,14 +221,14 @@ export function initPlayerList(playerList) {
 // Original: sub_45fad0 at 0x45fad0
 /** Deletes every lobby player item and destroys the list. */
 export function destroyPlayerList(playerList) {
-    let item = playerList.navigate(4);
+    let item = playerList.moveFirst();
     if (item !== 0) {
         do {
             playerList.removeCurrent();
             if (item !== 0) {
                 item.destroy(1);
             }
-            item = playerList.navigate(4);
+            item = playerList.moveFirst();
         } while (item !== 0);
     }
     playerList.destroyList();
@@ -241,7 +241,7 @@ export function destroyPlayerList(playerList) {
 /** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
 export function insertPlayerSorted(playerList, player) {
     let atHead = 1;
-    let result = playerList.navigate(4);
+    let result = playerList.moveFirst();
     let item = result;
     let found = false;
     while (item !== 0) {
@@ -253,7 +253,7 @@ export function insertPlayerSorted(playerList, player) {
             break;
         }
         atHead = 0;
-        result = playerList.navigate(5);
+        result = playerList.moveNext();
         item = result;
     }
     if (!found) {
@@ -282,9 +282,9 @@ export function insertPlayerSorted(playerList, player) {
 /** Returns the head lobby player when first is set, else the next one. */
 export function iteratePlayerList(playerList, first) {
     if (first !== 0) {
-        return playerList.navigate(4);
+        return playerList.moveFirst();
     }
-    return playerList.navigate(5);
+    return playerList.moveNext();
 }
 
 // Original: sub_45fbe2 at 0x45fbe2
@@ -293,7 +293,7 @@ export function iteratePlayerList(playerList, first) {
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
 export function addOrUpdatePlayer(playerList, packet) {
     let msg = packet;
-    let result = playerList.navigate(4);
+    let result = playerList.moveFirst();
     let item = result;
     while (item !== 0) {
         result = item.updateFromPacket(msg);
@@ -301,7 +301,7 @@ export function addOrUpdatePlayer(playerList, packet) {
             msg = 0;
             item = 0;
         } else {
-            result = playerList.navigate(5);
+            result = playerList.moveNext();
             item = result;
         }
     }
@@ -325,7 +325,7 @@ export function addOrUpdatePlayer(playerList, packet) {
 // Original: sub_45fc61 at 0x45fc61
 /** Deletes lobby players not marked present, then clears the mark on the rest. */
 export function pruneAbsentPlayers(playerList) {
-    let result = playerList.navigate(4);
+    let result = playerList.moveFirst();
     let item = result;
     while (item !== 0) {
         result = item.isMarkedPresent();
@@ -334,19 +334,19 @@ export function pruneAbsentPlayers(playerList) {
             if (item !== 0) {
                 item.destroy(1);
             }
-            result = playerList.navigate(4);
+            result = playerList.moveFirst();
             item = result;
         } else {
-            result = playerList.navigate(5);
+            result = playerList.moveNext();
             item = result;
         }
     }
-    result = playerList.navigate(4);
+    result = playerList.moveFirst();
     item = result;
     if (item !== 0) {
         do {
             item.clearPresentMark();
-            result = playerList.navigate(5);
+            result = playerList.moveNext();
             item = result;
         } while (item !== 0);
     }

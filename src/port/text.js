@@ -2,7 +2,7 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32, ro_u8 } from "../runtime/image.js";
+import { ro_u8 } from "../runtime/image.js";
 import { cadd, cbyte, csbyte } from "../runtime/mem.js";
 import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
@@ -154,10 +154,24 @@ export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex
     drawText(surface, text, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
 }
 
-// CRT ctype flags byte (_ctype + 1 at 0x49f45d) for a sign-extended char c. Negative c reads before the table;
+// CRT ctype flags for characters 0..127 (byte table _ctype + 1 at 0x49f45d): 0x01 upper, 0x02 lower, 0x04 digit,
+// 0x08 space, 0x10 punctuation, 0x20 control, 0x40 blank, 0x80 hex digit.
+const CTYPE_FLAGS = [
+    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x28, 0x28, 0x28, 0x28, 0x28, 0x20, 0x20,
+    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
+    0x48, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
+    0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
+    0x10, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x10, 0x10, 0x10, 0x10, 0x10,
+    0x10, 0x82, 0x82, 0x82, 0x82, 0x82, 0x82, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
+    0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x10, 0x10, 0x10, 0x10, 0x20,
+];
+
+// CRT ctype flags byte for a sign-extended char c. Negative c reads before the table (unrelated image data);
 // the bytes 0x49f424..0x49f427 there are the live rand seed G.data_49f424, the rest is read-only image data.
 // Same read as the private ctype lookup in crt.js.
 export function ctypeFlags(c) {
+    if (c >= 0 && c < 128) return CTYPE_FLAGS[c];
     const va = (0x49f45d + c) | 0;
     if (va >= 0x49f424 && va < 0x49f428) return (G.data_49f424 >>> ((va - 0x49f424) * 8)) & 0xff;
     return ro_u8(va);
@@ -270,13 +284,23 @@ export function copyTextLine(dest, src) {
   return len;
 }
 
+// Latin -> cp1251 Cyrillic keyboard layout map for character codes 0x20..0x7e (int32 table at 0x49ef90, entry
+// charCode - 0x20).
+const CHAR_TRANSLATION = [
+    32, 33, 221, 185, 59, 37, 63, 253, 40, 41, 42, 43, 225, 45, 254, 46,
+    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 198, 230, 193, 61, 222, 44,
+    34, 212, 200, 209, 194, 211, 192, 207, 208, 216, 206, 203, 196, 220, 210, 217,
+    199, 201, 202, 219, 197, 195, 204, 214, 215, 205, 223, 245, 92, 250, 58, 95,
+    184, 244, 232, 241, 226, 243, 224, 239, 240, 248, 238, 235, 228, 252, 242, 249,
+    231, 233, 234, 251, 229, 227, 236, 246, 247, 237, 255, 213, 47, 218, 168,
+];
+
 // Original: sub_468370 at 0x468370
-// For 0x20..0x7e returns the dword at 0x49ef10 + 4 * charCode (read-only table), otherwise returns charCode
-// unchanged.
-/** Maps a printable character code through the 0x49ef10 table; others pass through. */
+// For 0x20..0x7e returns CHAR_TRANSLATION[charCode - 0x20], otherwise returns charCode unchanged.
+/** Maps a printable character code through the keyboard layout table; others pass through. */
 export function translateCharCode(charCode) {
     if (charCode > 0x7e || charCode < 0x20) {
         return charCode;
     }
-    return ro_i32(0x49ef10 + Math.imul(charCode, 4));
+    return CHAR_TRANSLATION[charCode - 0x20];
 }

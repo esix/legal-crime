@@ -180,7 +180,7 @@ export class CCUDPGameServerComm {
       if (result === 0) {
         return 0;
       }
-      const inPacket = this.gamePacketInbox.navigate(4);
+      const inPacket = this.gamePacketInbox.moveFirst();
       if (inPacket === 0) {
         this.unlock();
         return 0;
@@ -211,7 +211,7 @@ export class CCUDPGameServerComm {
         return 0;
       }
       const inbox = this.messagePacketInbox;
-      const inPacket = inbox.navigate(4);
+      const inPacket = inbox.moveFirst();
       if (inPacket === 0) {
         this.unlock();
         return 0;
@@ -696,13 +696,13 @@ export class CCUDPGameServerComm {
         let queued;
         let list = this.receiveQueue;
         const queue = list;
-        queued = list.navigate(4);
+        queued = list.moveFirst();
         result = queued;
         if (queued !== 0) {
           result = isSequenceBefore(queued.getSequence(), seqRef.get());
           if ((result & 0xffff) !== 0) {
             for (;;) {
-              queued = queue.navigate(5);
+              queued = queue.moveNext();
               result = queued;
               if (queued === 0) break;
               result = isSequenceBefore(queued.getSequence(), seqRef.get());
@@ -724,7 +724,7 @@ export class CCUDPGameServerComm {
         if (!goto_46615a) {
           list = this.receiveQueue;
           const queue2 = list;
-          queued = list.navigate(4);
+          queued = list.moveFirst();
           result = queued;
           if (queued !== 0) {
             do {
@@ -734,7 +734,7 @@ export class CCUDPGameServerComm {
                 result = Math.floor((this.receiveSequence >>> 0) / 0xffffffff);
                 this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
               }
-              queued = queue2.navigate(5);
+              queued = queue2.moveNext();
               result = queued;
             } while (queued !== 0);
           }
@@ -751,7 +751,7 @@ export class CCUDPGameServerComm {
     /** Removes and returns the head of the receive list if its sequence is due, else 0. */
     popInOrderPacket() {
       const queue = this.receiveQueue;
-      const packet = queue.navigate(4);
+      const packet = queue.moveFirst();
       if (packet !== 0) {
         const inOrder = isSequenceAtOrBefore(packet.getSequence(), this.receiveSequence);
         if ((inOrder & 0xffff) !== 0) {
@@ -765,7 +765,7 @@ export class CCUDPGameServerComm {
     // Original: sub_4661c3 at 0x4661c3
     /** Returns the head of the outgoing send queue without removing it. */
     peekOutgoingPacket() {
-      return this.sendQueue.navigate(4);
+      return this.sendQueue.moveFirst();
     }
 
     // Original: sub_4661e0 at 0x4661e0
@@ -773,7 +773,7 @@ export class CCUDPGameServerComm {
     /** Timestamps the outgoing queue head and moves it to the awaiting-ack list. */
     moveSentToAwaitingAck() {
       const sendQ = this.sendQueue;
-      const packet = sendQ.navigate(4);
+      const packet = sendQ.moveFirst();
       let result = packet;
       if (packet !== 0) {
         packet.stampSendTimes();
@@ -788,7 +788,7 @@ export class CCUDPGameServerComm {
     /** Returns the first awaiting-ack packet older than 1500 ms (re-timestamped), else 0. */
     findPacketToResend() {
       const ackList = this.awaitingAckList;
-      let packet = ackList.navigate(4);
+      let packet = ackList.moveFirst();
       if (packet === 0) {
         return 0;
       }
@@ -797,7 +797,7 @@ export class CCUDPGameServerComm {
         const t = packet.getLastSendTick();
         const lim = (t + 0x5dc) | 0;
         if ((now | 0) > lim) break;
-        packet = ackList.navigate(5);
+        packet = ackList.moveNext();
         if (packet === 0) {
           return 0;
         }
@@ -811,14 +811,14 @@ export class CCUDPGameServerComm {
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
     releaseAckedPackets(ackSequence: any) {
       const list = this.awaitingAckList;
-      let packet = list.navigate(4);
+      let packet = list.moveFirst();
       let result = packet;
       if (packet !== 0) {
         result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
         if ((result & 0xffff) !== 0) {
           for (;;) {
             list.removeCurrent();
-            packet = list.navigate(4);
+            packet = list.moveFirst();
             result = packet;
             if (packet === 0) break;
             result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
@@ -876,62 +876,62 @@ export class CCUDPGameServerComm {
       CCUDPGameServerComm.prototype.stop.call(this);
       // receiveQueue
       const recvQueue = this.receiveQueue;
-      let item = recvQueue.navigate(4);
+      let item = recvQueue.moveFirst();
       if (item !== 0) {
         do {
           recvQueue.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = recvQueue.navigate(4);
+          item = recvQueue.moveFirst();
         } while (item !== 0);
       }
       // gamePacketInbox
       const gameInbox = this.gamePacketInbox;
-      item = gameInbox.navigate(4);
+      item = gameInbox.moveFirst();
       if (item !== 0) {
         do {
           gameInbox.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = gameInbox.navigate(4);
+          item = gameInbox.moveFirst();
         } while (item !== 0);
       }
       // messagePacketInbox
       const msgInbox = this.messagePacketInbox;
-      item = msgInbox.navigate(4);
+      item = msgInbox.moveFirst();
       if (item !== 0) {
         do {
           msgInbox.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = msgInbox.navigate(4);
+          item = msgInbox.moveFirst();
         } while (item !== 0);
       }
       // sendQueue
       const sendQ = this.sendQueue;
-      item = sendQ.navigate(4);
+      item = sendQ.moveFirst();
       if (item !== 0) {
         do {
           sendQ.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = sendQ.navigate(4);
+          item = sendQ.moveFirst();
         } while (item !== 0);
       }
       // awaitingAckList
       const ackList = this.awaitingAckList;
-      item = ackList.navigate(4);
+      item = ackList.moveFirst();
       if (item !== 0) {
         do {
           ackList.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = ackList.navigate(4);
+          item = ackList.moveFirst();
         } while (item !== 0);
       }
       const sock = this.socket;

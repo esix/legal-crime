@@ -1,16 +1,19 @@
 // Command that recruits a unit at a HQ: waits the unit type's recruit time, then pays and creates the unit.
 // Factory id 0x16. Base CCommand. actorIds[0] is the recruit site's id, params[0] the unit type
-// (a row of the 0x34-byte unit table).
+// (an index into UNIT_TYPES).
 // Original: vtable 0x4839d4, size 0x38.
 // <imports>
-import { ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
 import { idiv32, int16 } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound } from "./app.js";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.js";
 // </imports>
 import type { CHotelHQ, CWorld } from "./classes.ts";
+
+// Favour action required to recruit each unit type 0..11 (table at 0x483790); 0x36 = none.
+const RECRUIT_FAVOURS = [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13];
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
@@ -44,7 +47,7 @@ export class CRecruitCommand extends CCommand {
         this.startTime.setValueAndCopyTo(copyPtr, this.world.copyGameTimeTo(nowPtr).value);
         const nowPtr2 = new CPtr();
         const now = this.world.copyGameTimeTo(nowPtr2).getValue();
-        const duration = ro_i16(0x480e40 + Math.imul(this.recruitUnitType, 0x34));
+        const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
         const player2 = this.getIssuingPlayer();
         const baseCount = player2.countBases();
         const bases = int16(baseCount);
@@ -64,12 +67,11 @@ export class CRecruitCommand extends CCommand {
         return 1;
       }
       let ebx = this.getIssuingPlayer();
-      if (ebx.canAfford(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)))) {
-        // Favour required per unit type, copied to the stack from the 12-dword table
-        // [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13]; 0x36 = none
+      if (ebx.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
+        // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; 0x36 = none
         const favourTable = new Int32Array(12);
         for (let i = 0; i < 12; i++) {
-          favourTable[i] = ro_i32(0x483790 + i * 4);
+          favourTable[i] = RECRUIT_FAVOURS[i];
         }
         // UNVERIFIED: no bounds check in the original; a type >= 12 reads past the stack copy.
         const favourId = favourTable[this.recruitUnitType];
@@ -80,7 +82,7 @@ export class CRecruitCommand extends CCommand {
           }
         }
         if (ok) {
-          ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)));
+          ebx.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
           let unit;
           if (this.recruitUnitType !== 5) {
             let newUnit = new CCharacter();
@@ -101,7 +103,7 @@ export class CRecruitCommand extends CCommand {
           if (this.world.getLocalPlayer() === ebx) {
             ebx = this.recruitUnitType;
             // Recruit sound per unit type, through the original's jump table
-            const target = (ebx >>> 0) > 9 ? 0x42767d : ro_u32(0x4837c0 + Math.imul(ebx, 4));
+            const target = (ebx >>> 0) > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[ebx];
             switch (target) {
               case 0x42767d:
                 playGameSound(0xc1, 0);

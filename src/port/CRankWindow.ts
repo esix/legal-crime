@@ -1,12 +1,9 @@
 // The game rank screen (Pics\GameRank.bmp): five bars ranking the local player against all players by cash,
 // net income, units, legal businesses and illegal businesses, plus a close box with hover highlight.
-// Layout comes from read-only image data: the close box at 0x48e4dc..0x48e4e8 and the bar table at
-// 0x48e4ec (5 entries of 0x10 bytes, starting with x, y).
 // Original: size 0x1c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
@@ -15,6 +12,19 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { DirectDraw } from "../host/ddraw.js";
+
+// Close box rectangle (exclusive bounds for the hover test).
+const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
+
+// The five rank bars (cash, net income, units, legal, illegal businesses): {left, top, right, bottom}.
+// Table at 0x48e4ec, 5 entries of 0x10 bytes.
+const RANK_BARS = [
+  { left: 140, top: 135, right: 190, bottom: 375 },
+  { left: 258, top: 135, right: 308, bottom: 375 },
+  { left: 376, top: 135, right: 426, bottom: 375 },
+  { left: 496, top: 135, right: 546, bottom: 375 },
+  { left: 602, top: 135, right: 652, bottom: 375 },
+];
 
 export class CRankWindow {
     [key: string]: any;   // fields are not declared yet
@@ -109,8 +119,8 @@ export class CRankWindow {
       }
       const localPlayer = world.getLocalPlayer();
       let n = 0;
-      // Full bar length: the difference of two fields of the first bar-table entry (+0xc minus +4).
-      const barMax = (ro_i32(0x48e4f8) - ro_i32(0x48e4f0)) | 0;
+      // Full bar length: the height of the first bar.
+      const barMax = (RANK_BARS[0].bottom - RANK_BARS[0].top) | 0;
       const barMaxD = toDouble(fromInt32(barMax));
       let barIdx = 0;                                      // index into rankBarLengths
       let pairIdx = 0;                                      // index into mm
@@ -260,13 +270,12 @@ export class CRankWindow {
       srcRect.top = 0x190;
       srcRect.right = 0x96;
       srcRect.bottom = 0x1cc;
-      let barEntry = 0x48e4ec;                               // bar table, stride 0x10
-      let barIdx = 0;                                      // index into rankBarLengths
+      let barIdx = 0;                                      // index into RANK_BARS and rankBarLengths
       do {
-        retVal = backBuffer.drawSurface(this.surface, srcRect, ro_i32(barEntry), (ro_i32(barEntry + 4) + this.rankBarLengths[barIdx]) | 0);
-        barEntry = barEntry + 0x10;
+        const bar = RANK_BARS[barIdx];
+        retVal = backBuffer.drawSurface(this.surface, srcRect, bar.left, (bar.top + this.rankBarLengths[barIdx]) | 0);
         barIdx = barIdx + 1;
-      } while (ult(barEntry, 0x48e53c));
+      } while (barIdx < RANK_BARS.length);
       return retVal;
     }
 
@@ -277,9 +286,9 @@ export class CRankWindow {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       let coord = uint16(y);
-      if (coord > ro_i32(0x48e4e0) && coord < ro_i32(0x48e4e8)) {
+      if (coord > CLOSE_BOX.top && coord < CLOSE_BOX.bottom) {
         coord = uint16(x);
-        if (coord > ro_i32(0x48e4dc) && coord < ro_i32(0x48e4e4)) {
+        if (coord > CLOSE_BOX.left && coord < CLOSE_BOX.right) {
           this.hoveredButton = 0;
         }
       }

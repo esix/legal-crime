@@ -3,12 +3,14 @@
 // Original: vtable 0x483ee8, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_u32 } from "../runtime/image.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete, sprintf } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
+
+// Message position "none".
+const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
@@ -36,7 +38,7 @@ export class CGiveMoneyCommand extends CCommand {
       payer.spendMoney(amount);
       payee.addIncome(amount);
       if (this.world.getLocalPlayer() === payer) {
-        const msgPos = ro_u32(0x483824);
+        const msgPos = NO_MESSAGE_POS;
         const s_408ad0 = formatNumberWithSpaces(amount);
         const s_name = payee.getName();
         const fmt = G.data_4a0cc0.getString(0x19, 3);
@@ -47,7 +49,7 @@ export class CGiveMoneyCommand extends CCommand {
         playGameSound(4, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
-          const msgPos2 = ro_u32(0x483828);
+          const msgPos2 = NO_MESSAGE_POS;
           const s_408ad0 = formatNumberWithSpaces(amount);
           const s_name = payer.getName();
           const fmt = G.data_4a0cc0.getString(0x19, 4);

@@ -1,16 +1,24 @@
 // The Cadillac: a car unit that carries up to four passengers of its owner (base CCharacter). Its only
 // commands are 0 (order at a cell) and 9 (unload). mobileCellPos is packed: low 16 bits x, high 16 bits y. Some
-// switches dispatch on the original's jump-table targets, read from the exe image.
+// switches dispatch on the original's jump-table targets (the *_JUMP_TABLE arrays below).
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_i8, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.js";
 import { CCharacter, CObjectActionCommand, CPtr, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
+import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.js";
 import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
+
+// Jump tables of the original's switches (code addresses of the case blocks).
+// Indexed by command 0..9.
+const ISSUE_COMMAND_JUMP_TABLE = [
+    0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f10a,
+];
+const ADVANCE_ANIMATION_JUMP_TABLE = [0x42f4cf, 0x42f4cf, 0x42f4cf, 0x42f4cf];   // animation kind 0..3
+const DRAW_OFFSET_JUMP_TABLE = [0x42f625, 0x42f5f5, 0x42f5c4, 0x42f595];   // actionState - 1 (0..3)
 
 export class CCadillac extends CCharacter {
     // Original: sub_42ee30 at 0x42ee30..0x42ee86
@@ -56,12 +64,12 @@ export class CCadillac extends CCharacter {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.data_4a138c, COMMAND_HOTKEYS[9]);
         } else {
           clearGameHudButton(1);
         }
@@ -82,12 +90,12 @@ export class CCadillac extends CCharacter {
     drawGroupPanel(surface: any, shiftHeld: any) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.data_4a138c, COMMAND_HOTKEYS[9]);
         } else {
           clearGameHudButton(1);
         }
@@ -113,7 +121,7 @@ export class CCadillac extends CCharacter {
       if (ugt(cmd, 9)) {
         return result;
       }
-      const tgt = ro_u32(0x4852d8 + 4 * cmd);
+      const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
       switch (tgt) {
         case 0x42f10a: {                      // table entry 9
           let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
@@ -310,7 +318,7 @@ export class CCadillac extends CCharacter {
       if (ugt(kindIdx, 3)) {
         return animKind;
       }
-      const tgt = ro_u32(0x485300 + 4 * kindIdx);
+      const tgt = ADVANCE_ANIMATION_JUMP_TABLE[kindIdx];
       switch (tgt) {
         case 0x42f4cf:                        // table entries 0-3
           this.animFrame = 0;
@@ -348,7 +356,7 @@ export class CCadillac extends CCharacter {
       const offY = idiv32(t2, d2, 0x42f577);
       const stateIdx = (this.actionState - 1) | 0;
       if (!ugt(stateIdx, 3)) {
-        const tgt = ro_u32(0x485310 + 4 * stateIdx);
+        const tgt = DRAW_OFFSET_JUMP_TABLE[stateIdx];
         switch (tgt) {
           case 0x42f595: {                    // actionState 4
             outDx.set((offX + -0xc) | 0);

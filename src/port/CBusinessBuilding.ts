@@ -1,21 +1,39 @@
-// A business building on a city block (extends CStaticObject): its business type (a row of the read-only
-// 161-entry, 0x30-byte business table at 0x47ddc0), owner, name, income, hit points and current command.
+// A business building on a city block (extends CStaticObject): its business type (an index into BUSINESS_TYPES,
+// gameData.js), owner, name, income, hit points and current command.
 // Handles income timers, capture attempts, the info-panel buttons and drawing.
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
 import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
+
+// Full income percent (float32 100).
+const FULL_INCOME_PERCENT = 100;
+// Income multiplier of legal businesses by district class 1 / 2 (float32; class 0 uses 1).
+const DISTRICT1_INCOME_FACTOR = 1.25;
+const DISTRICT2_INCOME_FACTOR = 1.875;
+// A business sells for this fraction of its price (double).
+const SALE_PRICE_FACTOR = 0.5;
+// Condition income factor: 0 at or below CONDITION_ZERO_FRACTION of max HP, rising over CONDITION_RAMP_FRACTION
+// of max HP (doubles).
+const CONDITION_ZERO_FRACTION = 0.75;
+const CONDITION_RAMP_FRACTION = 0.25;
+// Repair cost per HP is (price / max HP) * REPAIR_COST_FACTOR (float32).
+const REPAIR_COST_FACTOR = 0.5;
+// A failed capture still succeeds below this hit-point ratio (double).
+const CAPTURE_HP_RATIO = 0.15;
+// Base capture chance by business income: piecewise linear over {income, chance} points (table at 0x47fcac).
+const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
 export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420d80 at 0x420d80
@@ -69,11 +87,11 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (districtClass === 1) {
         // float32 1.25
-        outFactor.set(toFloat32(fromDouble(ro_f32(0x4802ac))));
+        outFactor.set(toFloat32(fromDouble(DISTRICT1_INCOME_FACTOR)));
         return outFactor;
       }
       // float32 1.875
-      outFactor.set(toFloat32(fromDouble(ro_f32(0x4802b0))));
+      outFactor.set(toFloat32(fromDouble(DISTRICT2_INCOME_FACTOR)));
       return outFactor;
     }
 
@@ -118,18 +136,18 @@ export class CBusinessBuilding extends CStaticObject {
         return 1;
       }
       if (code === 1) {
-        if (ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30)) !== 0) {
+        if (BUSINESS_TYPES[this.businessType].income !== 0) {
           return bizTimerEvent1_42101f(this);
         }
       }
       if (code === 2) {
-        if (ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30)) !== 0) {
+        if (BUSINESS_TYPES[this.businessType].income !== 0) {
           const nowTmp2 = new CPtr();
           const weekTmp = new CPtr();
           const dueTmp2 = new CPtr();
           this.incomePercent = 0x64;
           // float32 100.0
-          this.incomePercentF = toFloat32(fromDouble(ro_f32(0x4802a4)));
+          this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
           if (this.owner === 0) {
             this.collectIncome();
           }
@@ -203,19 +221,19 @@ export class CBusinessBuilding extends CStaticObject {
             let row = 0;                 // 16-bit counter
             let bizType = 0;                    // 16-bit counter
             do {
-              const typeOffset = int16(bizType) * 0x30;
-              const categoryAddr = typeOffset + 0x47dde4;   // table +0x24: district class (3 = any)
+              const bizEntry = BUSINESS_TYPES[int16(bizType)];
+              const districtClass = bizEntry.districtClass;   // 3 = any
               next: {
-                if (ro_i32(categoryAddr) !== 3) {
+                if (districtClass !== 3) {
                   const blk = this.parentBlock;
-                  if (blk.getDistrictClass() !== ro_i32(categoryAddr)) {
+                  if (blk.getDistrictClass() !== districtClass) {
                     break next;
                   }
                 }
-                if (ro_i32(typeOffset + 0x47ddcc) !== ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30))) {
+                if (bizEntry.tier !== BUSINESS_TYPES[this.businessType].tier) {
                   break next;
                 }
-                if (ro_i32(typeOffset + 0x47ddd0) !== int16(G.data_4802a0)) {
+                if (bizEntry.illegalKind !== int16(G.data_4802a0)) {
                   break next;
                 }
                 const own = this.owner;
@@ -226,19 +244,19 @@ export class CBusinessBuilding extends CStaticObject {
                   const own2 = this.owner;
                   const policePoints = own2.getBusinessPolicePoints(int16(bizType));
                   if (policePoints < 1) {
-                    const numStr = formatNumberWithSpaces(ro_i32(typeOffset + 0x47ddc4));
+                    const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 9);
-                    sprintf(msgBuffer, fmt, ro_u32(typeOffset + 0x47ddc0), numStr);
+                    sprintf(msgBuffer, fmt, bizEntry.namePtr, numStr);
                   } else if (policePoints === 1) {
-                    const typeOffset2 = int16(bizType) * 0x30;
-                    const numStr = formatNumberWithSpaces(ro_i32(typeOffset2 + 0x47ddc4));
+                    const bizEntry2 = BUSINESS_TYPES[int16(bizType)];
+                    const numStr = formatNumberWithSpaces(bizEntry2.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xa);
-                    sprintf(msgBuffer, fmt, ro_u32(typeOffset2 + 0x47ddc0), numStr);
+                    sprintf(msgBuffer, fmt, bizEntry2.namePtr, numStr);
                   } else {
-                    const typeOffset3 = int16(bizType) * 0x30;
-                    const numStr = formatNumberWithSpaces(ro_i32(typeOffset3 + 0x47ddc4));
+                    const bizEntry3 = BUSINESS_TYPES[int16(bizType)];
+                    const numStr = formatNumberWithSpaces(bizEntry3.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xb);
-                    sprintf(msgBuffer, fmt, ro_u32(typeOffset3 + 0x47ddc0), numStr, policePoints);
+                    sprintf(msgBuffer, fmt, bizEntry3.namePtr, numStr, policePoints);
                   }
                   setGameHudButton((bizType + 0x1e) & 0xffff, int16(row), 0xad4, msgBuffer, 0x75);
                 }
@@ -275,9 +293,9 @@ export class CBusinessBuilding extends CStaticObject {
           const maxHp2 = this.getMaxHitPoints();
           if (hp2 === maxHp2) {
             if (this.getIllegalKind() !== 0) {
-              const st0 = fromInt32(ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30)));
+              const st0 = fromInt32(BUSINESS_TYPES[this.businessType].price);
               // float64 0.5; truncated to int32
-              const salePrice = crtFtol(mul(st0, fromDouble(ro_f64(0x4802b4))));
+              const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
               const fmt = G.data_4a0cc0.getString(0x1e, 7);
               sprintf(msgBuffer, fmt, salePrice);
               setGameHudButton(0xb, 5, 0xd47, msgBuffer, 0x73);
@@ -368,21 +386,21 @@ export class CBusinessBuilding extends CStaticObject {
             if (eax_c === 0) {
               if (this.getDistrictClass() === 0) {
                 // float32 18.0
-                favourPrice = crtFtol(fromDouble(ro_f32(0x4801e4)));
+                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x26].points));
               } else {
                 // float32 100.0
-                favourPrice = crtFtol(fromDouble(ro_f32(0x480274)));
+                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x32].points));
               }
             } else if (eax_c === 1) {
               if (this.getDistrictClass() === 0) {
                 // float32 30.0
-                favourPrice = crtFtol(fromDouble(ro_f32(0x480220)));
+                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x2b].points));
               } else {
                 // float32 160.0
-                favourPrice = crtFtol(fromDouble(ro_f32(0x480298)));
+                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x35].points));
               }
             } else {
-              favourPrice = crtFtol(fromDouble(ro_f32(0x480250)));
+              favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x2f].points));
             }
             if (favourPrice > 1) {
               const fmt = G.data_4a0cc0.getString(0x1e, 0xd);
@@ -428,12 +446,12 @@ export class CBusinessBuilding extends CStaticObject {
           const tier = getBusinessValueTier(this.businessType);
           if (tier === 0) {
             // float32 36.0
-            favourPrice2 = crtFtol(fromDouble(ro_f32(0x48010c)));
+            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x14].points));
           } else if (tier === 1) {
             // float32 60.0
-            favourPrice2 = crtFtol(fromDouble(ro_f32(0x48013c)));
+            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x18].points));
           } else {
-            favourPrice2 = crtFtol(fromDouble(ro_f32(0x480178)));
+            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1d].points));
           }
           if (favourPrice2 > 1) {
             const fmt = G.data_4a0cc0.getString(0x1e, 0xf);
@@ -453,7 +471,7 @@ export class CBusinessBuilding extends CStaticObject {
           break tail;
         }
         // float32 60.0
-        const favourPrice3 = crtFtol(fromDouble(ro_f32(0x480118)));
+        const favourPrice3 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x15].points));
         if (favourPrice3 > 1) {
           const fmt = G.data_4a0cc0.getString(0x1e, 0x11);
           sprintf(msgBuffer, fmt, favourPrice3);
@@ -473,29 +491,29 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421c60 at 0x421c60
-    /** Tier/class value (table +0x0c, 1..4) of the business type. */
+    /** Tier/class value (BUSINESS_TYPES tier, 1..4) of the business type. */
     getBusinessTier() {
-      return ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].tier;
     }
 
     // Original: sub_421c80 at 0x421c80
-    /** Price (table +0x04) of the current business type. */
+    /** Price (BUSINESS_TYPES price) of the current business type. */
     getBusinessPrice() {
-      return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].price;
     }
 
     // Original: sub_421ca0 at 0x421ca0
     // Same code as getBusinessPrice.
-    /** Price (table +0x04) of the current business type; used for asset totals. */
+    /** Price (BUSINESS_TYPES price) of the current business type; used for asset totals. */
     getPropertyValue() {
-      return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].price;
     }
 
     // Original: sub_421cc0 at 0x421cc0
     // Returns a char* (image address or string-table string); unknown businesses get a generic name.
     getTypeName() {
       if (this.localRelation !== 5) {
-        return ro_u32(0x47ddc0 + Math.imul(this.displayedBusinessType, 0x30));
+        return BUSINESS_TYPES[this.displayedBusinessType].namePtr;
       }
       return G.data_4a0cc0.getString(0x1e, 0x13);
     }
@@ -568,11 +586,11 @@ export class CBusinessBuilding extends CStaticObject {
           if (ownerPlayer === 0) {
             return;
           }
-          const st0 = fromInt32(ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30)));
+          const st0 = fromInt32(BUSINESS_TYPES[this.businessType].price);
           // float64 0.5; truncated to int32
-          const salePrice = crtFtol(mul(st0, fromDouble(ro_f64(0x4802b4))));
+          const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
           ownerPlayer.addIncome(salePrice);
-          const bizClass = ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
+          const bizClass = BUSINESS_TYPES[this.businessType].tier;
           const blk = this.parentBlock;
           const districtClass = blk.getDistrictClass();
           const newType = this.parentBlock.pickRandomBusinessType(districtClass, bizClass);
@@ -657,9 +675,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422056 at 0x422056
-    /** Price (table +0x04) of an arbitrary business type. */
+    /** Price (BUSINESS_TYPES price) of an arbitrary business type. */
     getPriceOfType(businessType: any) {
-      return ro_i32(0x47ddc4 + Math.imul(businessType, 0x30));
+      return BUSINESS_TYPES[businessType].price;
     }
 
     // Original: sub_422070 at 0x422070
@@ -682,7 +700,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (lhs === rhs) {
         this.updateRelation();
       } else {
-        if (ro_i32(0x47dde0 + Math.imul(this.businessType, 0x30)) === 2 && rhs !== 0) {
+        if (BUSINESS_TYPES[this.businessType].visibility === 2 && rhs !== 0) {
           this.updateRelation();
           const name = this.getTypeName();
           const owner = this.owner;
@@ -696,11 +714,11 @@ export class CBusinessBuilding extends CStaticObject {
           postGameMessage(1, pos, msgBuffer, msgBuffer, fmt, ownerName, name);
         }
       }
-      return ro_i32(0x47ddc4 + Math.imul(businessType, 0x30));
+      return BUSINESS_TYPES[businessType].price;
     }
 
     // Original: sub_422158 at 0x422158
-    // Sprite chosen from the block's district class, localRelation and the business tier (table +0x0c).
+    // Sprite chosen from the block's district class, localRelation and the business tier.
     getSpriteId() {
       if (this.parentBlock === 0) {
         return 0xc14;
@@ -712,7 +730,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (districtClass === 1) {
         if (this.localRelation !== 5) {
-          const t = ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
+          const t = BUSINESS_TYPES[this.businessType].tier;
           if (t === 3) return 0xc13;
           if (t === 2) return 0xc16;
           if (t === 1) return 0xc1c;
@@ -722,7 +740,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (districtClass === 2) {
         if (this.localRelation !== 5) {
-          const t = ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
+          const t = BUSINESS_TYPES[this.businessType].tier;
           if (t === 4) return 0xc1b;
           if (t === 3) return 0xc17;
           if (t === 2) return 0xc15;
@@ -769,7 +787,7 @@ export class CBusinessBuilding extends CStaticObject {
         return tileDrawer.drawSprite(0xdc8, x, (y + -0xf) | 0, this.buildingAnimFrame);
       }
 
-      if (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) === 0) {
+      if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === 0) {
         const relation = this.localRelation;
         if (relation === 0) {
           if (animate !== 0) {
@@ -821,7 +839,7 @@ export class CBusinessBuilding extends CStaticObject {
           return drawDamaged_422aac(this, tileDrawer, x, y);
         }
         if (this.collectorActive !== 0) {
-          const t = ro_i32(0x47dde8 + Math.imul(this.displayedBusinessType, 0x30));
+          const t = BUSINESS_TYPES[this.displayedBusinessType].category;
           if (t === 4) {
             return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, this.buildingAnimFrame);
           }
@@ -831,7 +849,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (t === 7) {
             return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.buildingAnimFrame);
           }
-          const idx = (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) - 1) | 0;
+          const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
           if (ugt(idx, 3)) {
             return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, this.buildingAnimFrame);
           }
@@ -842,7 +860,7 @@ export class CBusinessBuilding extends CStaticObject {
             default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.buildingAnimFrame);
           }
         }
-        const t = ro_i32(0x47dde8 + Math.imul(this.displayedBusinessType, 0x30));
+        const t = BUSINESS_TYPES[this.displayedBusinessType].category;
         if (t === 4) {
           return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, 0);
         }
@@ -852,7 +870,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (t === 7) {
           return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);
         }
-        const idx = (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) - 1) | 0;
+        const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
         if (ugt(idx, 3)) {
           return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, 0);
         }
@@ -872,7 +890,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (blk.isBlockTimerExpired() === 0) {
           return drawDamaged_422aac(this, tileDrawer, x, y);
         }
-        const t = ro_i32(0x47dde8 + Math.imul(this.displayedBusinessType, 0x30));
+        const t = BUSINESS_TYPES[this.displayedBusinessType].category;
         if (t === 4) {
           return tileDrawer.drawSprite(0xd96, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
@@ -882,7 +900,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (t === 7) {
           return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
-        const idx = (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) - 1) | 0;
+        const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
         if (ugt(idx, 3)) {
           return tileDrawer.drawSprite(0x711, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
@@ -904,7 +922,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (blk.isBlockTimerExpired() === 0) {
         return drawDamaged_422aac(this, tileDrawer, x, y);
       }
-      const t = ro_i32(0x47dde8 + Math.imul(this.displayedBusinessType, 0x30));
+      const t = BUSINESS_TYPES[this.displayedBusinessType].category;
       if (t === 4) {
         return tileDrawer.drawSprite(0xd97, x, (y + -0x1e) | 0, this.buildingAnimFrame);
       }
@@ -914,7 +932,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (t === 7) {
         return tileDrawer.drawSprite(0xdab, x, (y + -0x1e) | 0, this.buildingAnimFrame);
       }
-      const idx = (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) - 1) | 0;
+      const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
       if (ugt(idx, 3)) {
         return tileDrawer.drawSprite(0x9d3, x, (y + -0x1e) | 0, this.buildingAnimFrame);
       }
@@ -930,19 +948,18 @@ export class CBusinessBuilding extends CStaticObject {
     // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal
     // businesses only) and the owner's category multiplier.
     computeIncomeForType(businessType: number) {
-      const baseIncome = ro_i32(0x47ddc8 + Math.imul(businessType, 0x30));
+      const baseIncome = BUSINESS_TYPES[businessType].income;
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
-      const typeOffset = Math.imul(businessType, 0x30);
-      st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + typeOffset)));
+      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
+      st0 = mul(st0, fromInt32(BUSINESS_TYPES[businessType].income));
       let acc = st0;
       const conditionFactor = localRef(0);                         // float out-param
       let p = this.getConditionIncomeFactor(conditionFactor);
       st0 = mul(fromDouble(p.get()), acc);
       let income = crtFtol(st0);
-      if (ro_i32(0x47ddd0 + typeOffset) === 0) {
+      if (BUSINESS_TYPES[businessType].illegalKind === 0) {
         acc = fromInt32(income);
         const districtFactor = localRef(0);                         // float out-param
         p = this.getDistrictIncomeFactor(districtFactor);
@@ -964,18 +981,18 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422bc5 at 0x422bc5
     /** Current income scaled by condition and district but without owner multiplier. */
     computeIncomeWithoutOwnerBonus() {
-      const baseIncome = ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30));
+      const baseIncome = BUSINESS_TYPES[this.businessType].income;
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
-      st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30))));
+      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
+      st0 = mul(st0, fromInt32(BUSINESS_TYPES[this.businessType].income));
       let acc = st0;
       const conditionFactor = localRef(0);                         // float out-param
       let p = this.getConditionIncomeFactor(conditionFactor);
       st0 = mul(fromDouble(p.get()), acc);
       let income = crtFtol(st0);
-      if (ro_i32(0x47ddd0 + Math.imul(this.businessType, 0x30)) === 0) {
+      if (BUSINESS_TYPES[this.businessType].illegalKind === 0) {
         acc = fromInt32(income);
         const districtFactor = localRef(0);                         // float out-param
         p = this.getDistrictIncomeFactor(districtFactor);
@@ -986,9 +1003,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422c60 at 0x422c60
-    /** Illegal-activity kind of the business type (table +0x10; 0 = legal). */
+    /** Illegal-activity kind of the business type (BUSINESS_TYPES illegalKind; 0 = legal). */
     getIllegalKind() {
-      return ro_i32(0x47ddd0 + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].illegalKind;
     }
 
     // Original: sub_422c80 at 0x422c80
@@ -996,17 +1013,16 @@ export class CBusinessBuilding extends CStaticObject {
     setSelected(selected: any) {
       this.selected = selected | 0;
       if (this.localRelation !== 5 && selected === 1) {
-        const off = Math.imul(this.displayedBusinessType, 0x30);
-        if (ro_i32(0x47ddd0 + off) === 0) {
+        if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === 0) {
           playGameSound(4, 0);
         } else {
-          const t = ro_i32(0x47dde8 + off);
+          const t = BUSINESS_TYPES[this.displayedBusinessType].category;
           if (t === 4) {
             playGameSound(0x44, 0);
           } else if (t === 3) {
             playGameSound(0x3a, 0);
           } else {
-            const idx = (ro_i32(0x47ddd0 + Math.imul(this.displayedBusinessType, 0x30)) - 1) | 0;
+            const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
             if (ugt(idx, 3)) {
               playGameSound(4, 0);
             } else {
@@ -1035,7 +1051,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.world.getLocalPlayer() !== this.owner) {
         this.localRelation = 5;
       }
-      const t = ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
+      const t = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock;
       const r = blk.getDistrictClass();
       const newType = this.parentBlock.pickRandomBusinessType(r, t);
@@ -1052,9 +1068,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422e10 at 0x422e10
-    /** Table +0x18 value of the business type times getRiskFactor, as uint16. */
+    /** Base risk of the business type times getRiskFactor, as uint16. */
     getRiskLevel() {
-      const baseRisk = fromInt32(ro_i32(0x47ddd8 + Math.imul(this.businessType, 0x30)));
+      const baseRisk = fromInt32(BUSINESS_TYPES[this.businessType].baseRisk);
       const riskFactor = localRef(0);                         // float out-param
       const p = this.getRiskFactor(riskFactor);
       const st0 = mul(fromDouble(p.get()), baseRisk);
@@ -1084,7 +1100,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       maxHp = this.getMaxHitPoints();
       let intSlot = maxHp | 0;
-      let st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
+      let st0 = mul(fromInt32(intSlot), fromDouble(CONDITION_ZERO_FRACTION));
       hp = uint16(this.hitPoints);
       intSlot = hp;
       const sw = fcomSW(st0, fromInt32(intSlot));
@@ -1097,12 +1113,12 @@ export class CBusinessBuilding extends CStaticObject {
       let acc = fromInt32(intSlot);
       maxHp = this.getMaxHitPoints();
       intSlot = maxHp | 0;
-      st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
+      st0 = mul(fromInt32(intSlot), fromDouble(CONDITION_ZERO_FRACTION));
       st0 = sub(acc, st0);
       acc = st0;
       maxHp = this.getMaxHitPoints();
       intSlot = maxHp | 0;
-      st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x48036c)));
+      st0 = mul(fromInt32(intSlot), fromDouble(CONDITION_RAMP_FRACTION));
       st0 = div(acc, st0);
       outFactor.set(toFloat32(st0));
       return outFactor;
@@ -1117,7 +1133,7 @@ export class CBusinessBuilding extends CStaticObject {
       const q = udiv32(propertyValue, maxHp, 0x422f33);
       const d = crtUint32ToDouble(q);
       let st0 = crtLoadDouble(d);
-      st0 = mul(st0, fromDouble(ro_f32(0x480374)));
+      st0 = mul(st0, fromDouble(REPAIR_COST_FACTOR));
       return crtFtol(st0);
     }
 
@@ -1207,7 +1223,7 @@ export class CBusinessBuilding extends CStaticObject {
         goSuccess = true;
       } else {
         // captured when hpRatio < 0.15 (and not unordered)
-        const sw = fcomSW(fromDouble(hpRatio), fromDouble(ro_f64(0x4803a0)));
+        const sw = fcomSW(fromDouble(hpRatio), fromDouble(CAPTURE_HP_RATIO));
         goSuccess = !((sw & 0x100) === 0 || (sw & 0x400) !== 0);
       }
 
@@ -1273,34 +1289,31 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423330 at 0x423330
-    // Base chance interpolated by income from the read-only table at 0x47fcb0 (8-byte entries {int16 value,
-    // int32 threshold}; 0x47fcac = threshold before entry 0), then adjusted by getUnitCaptureInfluence of the units
+    // Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
     // in the 9x9 cells around the building: added for the attacker's units, subtracted for others. The chance is
     // the low 16 bits of the result; the original leaves the last loop value in the upper half, reproduced here.
     /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
     computeCaptureChance(attacker: CCharacter) {
       const income = this.computeIncome();
       let tier = 0;
-      if (ro_i32(0x47fcb4) < income) {
+      if (CAPTURE_CHANCE_CURVE[1].income < income) {
         let value;
         do {
           tier = int16(tier + 1);
-          value = ro_i32(0x47fcb4 + 8 * tier);
+          value = CAPTURE_CHANCE_CURVE[tier + 1].income;
         } while (value < income);
       }
-      const tierOffset = tier << 3;
-      let value = ro_i16(0x47fcb0 + tierOffset);
-      const ebxAddr = 0x47fcb8 + tierOffset;
-      value = (value - ro_i16(ebxAddr)) | 0;
-      let tmp = ro_i32(0x47fcb4 + tierOffset);
+      let value = CAPTURE_CHANCE_CURVE[tier].chance;
+      value = (value - CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;
+      let tmp = CAPTURE_CHANCE_CURVE[tier + 1].income;
       const upperThreshold = tmp;
       tmp = (tmp - income) | 0;
       value = Math.imul(value, tmp);                          // low 32 bits
-      tmp = (upperThreshold - ro_i32(0x47fcac + tierOffset)) | 0;
+      tmp = (upperThreshold - CAPTURE_CHANCE_CURVE[tier].income) | 0;
       // tmp is never 0: the thresholds 0, 25000, 100000, 1000000, 0x7fffffff strictly increase and the scan above
       // stops at the last one.
       value = idiv32(value, tmp, 0x4233a4);
-      value = (value + ro_i32(ebxAddr)) | 0;                  // the original reads the int16 value as a dword here
+      value = (value + CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;   // the original reads the int16 value as a dword here
       let chance = int16(value);
       const attackerOwner = attacker.getOwner();
       value = int16(this.cellPos) + 4;
@@ -1337,9 +1350,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4234a3 at 0x4234a3
-    // Table +0x14.
+    // BUSINESS_TYPES maxHitPoints.
     getMaxHitPoints() {
-      return ro_i32(0x47ddd4 + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].maxHitPoints;
     }
 
     // Original: sub_4234c0 at 0x4234c0
@@ -1490,15 +1503,15 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423840 at 0x423840
-    /** True when the business type's illegal kind (table +0x10) is nonzero. */
+    /** True when the business type's illegal kind is nonzero. */
     isIllegal() {
-      return uge(ro_u32(0x47ddd0 + Math.imul(this.businessType, 0x30)), 1) ? 1 : 0;
+      return uge(BUSINESS_TYPES[this.businessType].illegalKind, 1) ? 1 : 0;
     }
 
     // Original: sub_423861 at 0x423861
-    /** Category code (table +0x28: 0 legal, 2 illegal, 3/4/7 special). */
+    /** Category code (BUSINESS_TYPES category: 0 legal, 2 illegal, 3/4/7 special). */
     getBusinessCategory() {
-      return ro_i32(0x47dde8 + Math.imul(this.businessType, 0x30));
+      return BUSINESS_TYPES[this.businessType].category;
     }
 
     // Original: sub_423880 at 0x423880
@@ -1507,7 +1520,7 @@ export class CBusinessBuilding extends CStaticObject {
         return 0;
       }
       // truncated to uint16
-      return crtFtoUint16(fromDouble(ro_f32(0x47fd90)));
+      return crtFtoUint16(fromDouble(UNIT_TYPES[1].fireRate));
     }
 
     // Original: sub_4238b0 at 0x4238b0
@@ -1515,7 +1528,7 @@ export class CBusinessBuilding extends CStaticObject {
       const category = this.getBusinessCategory();
       let result = 0;
       if (category === 7) {
-        result = ro_u16(0x47fd94);
+        result = UNIT_TYPES[1].minDamageVsPerson;
       }
       return result;
     }
@@ -1525,7 +1538,7 @@ export class CBusinessBuilding extends CStaticObject {
       const category = this.getBusinessCategory();
       let result = 0;
       if (category === 7) {
-        result = ro_u16(0x47fd96);
+        result = UNIT_TYPES[1].maxDamageVsPerson;
       }
       return result;
     }
@@ -1536,7 +1549,7 @@ export class CBusinessBuilding extends CStaticObject {
       let result = -1;
       if (category === 7) {
         // only the low 16 bits are replaced; the upper half stays 0xffff
-        result = 0xffff0000 | ro_u16(0x47fd9c);
+        result = 0xffff0000 | UNIT_TYPES[1].hitChance;
       }
       return result;
     }
@@ -1633,7 +1646,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.unknownB0 = 0;
       this.incomePercent = 0x64;
       // float32 100.0
-      this.incomePercentF = toFloat32(fromDouble(ro_f32(0x4802a4)));
+      this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;
       const zeroTime = zeroTmp.setValue(0).value;
@@ -1650,7 +1663,7 @@ export class CBusinessBuilding extends CStaticObject {
 
 }
 
-// Event 1 of onTimerEvent (business types with a nonzero income, table +0x08), split out only for readability.
+// Event 1 of onTimerEvent (business types with a nonzero income), split out only for readability.
 // The week is split into 0x1b9 slots: positive income accrues 1/0x1b9 per slot (while the block timer has expired,
 // no command runs and a collector is active); negative income is paid by the owner. Reschedules for the next slot
 // with a random jitter. Returns 1.
@@ -1672,7 +1685,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
   const slotLen = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
-  if (ro_i32(0x47ddc8 + Math.imul(building.field_0xb4, 0x30)) > 0) {
+  if (BUSINESS_TYPES[building.field_0xb4].income > 0) {
     const blk = building.field_0x40;
     if (blk.isBlockTimerExpired() !== 0) {
       if (building.getCurrentCommand() === 0) {
@@ -1731,7 +1744,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
 // Helper (not an original function): the shared tail of draw() used when the block's isBlockTimerExpired returns
 // 0. Draws with frame -1 and returns the drawSprite result.
 function drawDamaged_422aac(building: any, surface: any, x: any, y: any) {
-  const t = ro_i32(0x47dde8 + Math.imul(building.field_0xd4, 0x30));
+  const t = BUSINESS_TYPES[building.field_0xd4].category;
   if (t === 4) {
     return surface.drawSprite(0xd98, x, (y + -0x1e) | 0, -1);
   }
@@ -1741,7 +1754,7 @@ function drawDamaged_422aac(building: any, surface: any, x: any, y: any) {
   if (t === 7) {
     return surface.drawSprite(0xdac, x, (y + -0x1e) | 0, -1);
   }
-  const idx = (ro_i32(0x47ddd0 + Math.imul(building.field_0xd4, 0x30)) - 1) | 0;
+  const idx = (BUSINESS_TYPES[building.field_0xd4].illegalKind - 1) | 0;
   if (ugt(idx, 3)) {
     return surface.drawSprite(0xd88, x, (y + -0x1e) | 0, -1);
   }

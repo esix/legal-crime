@@ -3,12 +3,14 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
 import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRoad, CWorld } from "./classes.ts";
+
+// Direction table copied onto the stack (4 dwords; as int16: dy = 0, 1, 0, -1, then dx = -1, 0, 1, 0).
+const DIR_TABLE_DWORDS = [0x10000, 0xffff0000, 0xffff, 0x1];
 
 export class CMobileObject extends CMapObject {
     // Original: sub_423fd0 at 0x423fd0
@@ -149,12 +151,12 @@ export class CMobileObject extends CMapObject {
     // position. Returns 0x3c.
     /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
     stepInDirection(direction: number, unused: number) {
-      // Local copy of the read-only direction table at 0x48b758: int16 dy[4] followed by int16 dx[4].
+      // Local copy of the direction table: int16 dy[4] followed by int16 dx[4].
       const frame = new Uint8Array(0x10);
-      wr32(frame, 0, ro_u32(0x48b758));
-      wr32(frame, 4, ro_u32(0x48b75c));
-      wr32(frame, 8, ro_u32(0x48b760));
-      wr32(frame, 0xc, ro_u32(0x48b764));
+      wr32(frame, 0, DIR_TABLE_DWORDS[0]);
+      wr32(frame, 4, DIR_TABLE_DWORDS[1]);
+      wr32(frame, 8, DIR_TABLE_DWORDS[2]);
+      wr32(frame, 0xc, DIR_TABLE_DWORDS[3]);
       // detach from host
       const host = this.hostObject;
       host.removeOccupant(this);
