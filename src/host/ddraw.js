@@ -94,7 +94,7 @@ function Surface_Release(surf) {
 function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
     if ((flags & ~DDBLT_WAIT) !== DDBLT_COLORFILL || srcSurf !== 0 || srcRect !== 0) {
         throw new Error('IDirectDrawSurface::Blt: flags 0x' + (flags >>> 0).toString(16) +
-            ' not used by the game (host-layer.md §4.4: DDBLT_WAIT|DDBLT_COLORFILL only)');
+            ' not used by the game (DDBLT_WAIT|DDBLT_COLORFILL only)');
     }
     let l = 0, t = 0, r = dst.w, b = dst.h;
     if (destRect !== 0) {
@@ -114,7 +114,7 @@ function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
 function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     if ((trans & ~(DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT)) !== 0) {
         throw new Error('IDirectDrawSurface::BltFast: dwTrans 0x' + (trans >>> 0).toString(16) +
-            ' not used by the game (host-layer.md §4.4)');
+            ' not used by the game');
     }
     if (src === 0) {
         // UNVERIFIED: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
@@ -168,7 +168,7 @@ function Surface_BltFast(dst, x, y, src, srcRect, trans) {
 // the task yields. Never returns DDERR_WASSTILLDRAWING / DDERR_SURFACELOST.
 function Surface_Flip(surf, override, flags) {
     if (!surf.isPrimary || surf.back === 0 || override !== 0) {
-        throw new Error('IDirectDrawSurface::Flip: only Flip(primary, NULL, ...) is used by the game (host-layer.md §4.4)');
+        throw new Error('IDirectDrawSurface::Flip: only Flip(primary, NULL, ...) is used by the game');
     }
     const back = surf.back;
     const mem = surf.mem, px = surf.px;
@@ -255,7 +255,7 @@ function Surface_Restore(surf) {
 function Surface_SetColorKey(surf, flags, ck) {
     if (flags !== DDCKEY_SRCBLT) {
         throw new Error('IDirectDrawSurface::SetColorKey: flags 0x' + (flags >>> 0).toString(16) +
-            ' not used by the game (host-layer.md §4.4)');
+            ' not used by the game');
     }
     if (ck === 0) {
         surf.ck = null;                    // DirectX SDK: a NULL DDCOLORKEY removes the key (not reached)
@@ -312,7 +312,7 @@ let frame32 = null;    // Uint32Array view of frame.data
 
 function presentPrimary(surf) {
     const canvas = H.canvas;
-    if (!canvas) throw new Error('ddraw: H.canvas is not set before the first Flip (host-layer.md §4.6)');
+    if (!canvas) throw new Error('ddraw: H.canvas is not set before the first Flip');
     if (canvas.width !== surf.w) canvas.width = surf.w;     // canvas backing store 800 x 600
     if (canvas.height !== surf.h) canvas.height = surf.h;
     if (!H.ctx2d) H.ctx2d = canvas.getContext('2d');
@@ -401,7 +401,7 @@ function DD_CreateSurface(dd, ddsd, lplpSurface, pUnkOuter) {
     let surf;
     if ((caps & DDSCAPS_PRIMARYSURFACE) !== 0) {
         if (dd.modeW === 0) {
-            throw new Error('IDirectDraw::CreateSurface: primary requested before SetDisplayMode (not reached, §4.1)');
+            throw new Error('IDirectDraw::CreateSurface: primary requested before SetDisplayMode (not reached)');
         }
         surf = makeSurface(dd.modeW, dd.modeH, caps, true);
         if ((flags & DDSD_BACKBUFFERCOUNT) !== 0 && ddsd.field_0x14 !== 0) {
@@ -414,7 +414,7 @@ function DD_CreateSurface(dd, ddsd, lplpSurface, pUnkOuter) {
         H.primary = surf;
     } else {
         if ((flags & (DDSD_WIDTH | DDSD_HEIGHT)) !== (DDSD_WIDTH | DDSD_HEIGHT)) {
-            throw new Error('IDirectDraw::CreateSurface: offscreen surface without DDSD_WIDTH|DDSD_HEIGHT is not used (§4.1)');
+            throw new Error('IDirectDraw::CreateSurface: offscreen surface without DDSD_WIDTH|DDSD_HEIGHT is not used');
         }
         const w = ddsd.field_0xc | 0;      // dwWidth (+0xc)
         const h = ddsd.field_0x8 | 0;      // dwHeight (+0x8)

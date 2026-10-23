@@ -25,7 +25,7 @@ const PS_SOLID = 0, PS_DASH = 1, PS_DOT = 2; // wingdi.h
 // Surface of a surface DC. The game never draws into a memory DC (it uses one only as a StretchBlt source).
 function dcSurface(hdc, api) {
     if (!isGdi(hdc, 'dc')) throw new Error(api + ': invalid HDC');
-    if (hdc.surf === 0) throw new Error(api + ': drawing into a memory DC is not used by the game (host-layer.md §5)');
+    if (hdc.surf === 0) throw new Error(api + ': drawing into a memory DC is not used by the game');
     return hdc.surf;
 }
 
@@ -114,7 +114,7 @@ export function GetStockObject(i) {
         case 7: return STOCK_BLACK_PEN;     // BLACK_PEN (default pen)
         case 13: return STOCK_SYSTEM_FONT;  // SYSTEM_FONT (default font)
         default:
-            throw new Error('GetStockObject(' + i + '): index not used by the game (host-layer.md §10: only 4)');
+            throw new Error('GetStockObject(' + i + '): index not used by the game (only 4)');
     }
 }
 
@@ -125,7 +125,7 @@ export function GetStockObject(i) {
 export function CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight, bItalic, bUnderline, bStrikeOut,
     iCharSet, iOutPrecision, iClipPrecision, iQuality, iPitchAndFamily, pszFaceName) {
     if (cHeight === 0 || cWidth !== 0 || cEscapement !== 0 || cOrientation !== 0 || bUnderline !== 0 || bStrikeOut !== 0) {
-        throw new Error('CreateFontA: parameters not used by the game (host-layer.md §5.2)');
+        throw new Error('CreateFontA: parameters not used by the game');
     }
     const face = new TextDecoder('windows-1251').decode(new Uint8Array(cstrBytes(pszFaceName)));
     // UNVERIFIED: charset (cp1251 bytes are decoded in TextOutA), precision, quality (PROOF_QUALITY:
@@ -144,7 +144,7 @@ export function CreateSolidBrush(color) {
 // {style, color}; width 0 = 1 pixel.
 export function CreatePen(iStyle, cWidth, color) {
     if ((iStyle !== PS_SOLID && iStyle !== PS_DASH && iStyle !== PS_DOT) || cWidth > 1 || cWidth < 0) {
-        throw new Error('CreatePen: style ' + iStyle + ' / width ' + cWidth + ' not used by the game (host-layer.md §10)');
+        throw new Error('CreatePen: style ' + iStyle + ' / width ' + cWidth + ' not used by the game');
     }
     return makePen(iStyle, cWidth, color);
 }
@@ -178,7 +178,7 @@ export function SelectObject(hdc, h) {
         case 'brush': prev = hdc.brush; hdc.brush = h; return prev;
         case 'bitmap':
             if (hdc.surf !== 0) {
-                throw new Error('SelectObject: a bitmap into a surface DC is not used by the game (host-layer.md §10)');
+                throw new Error('SelectObject: a bitmap into a surface DC is not used by the game');
             }
             prev = hdc.bitmap; hdc.bitmap = h; return prev;
         default:
@@ -192,7 +192,7 @@ export function SelectObject(hdc, h) {
 // non-bitmap): write nothing, return 0.
 export function GetObjectA(h, c, pv) {
     if (!isGdi(h, 'bitmap')) return 0;
-    if (c < 0x18) throw new Error('GetObjectA: buffer smaller than BITMAP is not used by the game (§10: 0x18)');
+    if (c < 0x18) throw new Error('GetObjectA: buffer smaller than BITMAP is not used by the game (0x18)');
     pv.field_0x0 = 0;                       // bmType
     pv.field_0x4 = h.w;                     // bmWidth
     pv.field_0x8 = h.h;                     // bmHeight
@@ -337,7 +337,7 @@ export function LineTo(hdc, x, y) {
 export function FillRect(hdc, lprc, hbr) {
     const surf = dcSurface(hdc, 'FillRect');
     if (!isGdi(hbr, 'brush')) {
-        throw new Error('FillRect: system-colour brush indices are not used by the game (host-layer.md §10)');
+        throw new Error('FillRect: system-colour brush indices are not used by the game');
     }
     fillPixels(surf, lprc.field_0x0 | 0, lprc.field_0x4 | 0, lprc.field_0x8 | 0, lprc.field_0xc | 0,
         pixelFromColorref(hbr.color));
@@ -350,7 +350,7 @@ export function FillRect(hdc, lprc, hbr) {
 export function FrameRect(hdc, lprc, hbr) {
     const surf = dcSurface(hdc, 'FrameRect');
     if (!isGdi(hbr, 'brush')) {
-        throw new Error('FrameRect: system-colour brush indices are not used by the game (host-layer.md §10)');
+        throw new Error('FrameRect: system-colour brush indices are not used by the game');
     }
     const l = lprc.field_0x0 | 0, t = lprc.field_0x4 | 0, r = lprc.field_0x8 | 0, b = lprc.field_0xc | 0;
     if (r <= l || b <= t) return 1;         // UNVERIFIED: an empty rect draws nothing
@@ -387,11 +387,11 @@ export function StretchBlt(hdcDest, xDest, yDest, wDest, hDest, hdcSrc, xSrc, yS
     const surf = dcSurface(hdcDest, 'StretchBlt');
     if (rop !== SRCCOPY) throw new Error('StretchBlt: only SRCCOPY is used by the game (sub_407932 0x4079ea)');
     if (!isGdi(hdcSrc, 'dc') || hdcSrc.surf !== 0 || hdcSrc.bitmap.bpp !== 24) {
-        throw new Error('StretchBlt: only a memory DC holding a 24-bpp DIB section is used as the source (§5.4)');
+        throw new Error('StretchBlt: only a memory DC holding a 24-bpp DIB section is used as the source');
     }
     if (wDest <= 0 || hDest <= 0 || wSrc <= 0 || hSrc <= 0) {
         // UNVERIFIED: mirrored / empty stretches are not used by the game (all live calls are 1:1).
-        throw new Error('StretchBlt: non-positive extents are not used by the game (host-layer.md §10)');
+        throw new Error('StretchBlt: non-positive extents are not used by the game');
     }
     const bm = hdcSrc.bitmap, bits = bm.bits, stride = bm.stride;
     const px = surf.px, dStride = surf.pitch >> 1;
@@ -430,7 +430,7 @@ export function StretchDIBits(hdc, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc,
     const biBitCount = rd16u(lpbmi, 0xe);
     const biCompression = rd32(lpbmi, 0x10);
     if (biBitCount !== 8 || biCompression !== 0) {
-        throw new Error('StretchDIBits: only 8-bpp BI_RGB DIBs are used by the game (host-layer.md §5.4)');
+        throw new Error('StretchDIBits: only 8-bpp BI_RGB DIBs are used by the game');
     }
     if (wDest <= 0 || hDest <= 0 || wSrc <= 0 || hSrc <= 0) {
         throw new Error('StretchDIBits: non-positive extents are not used by the game (UNVERIFIED)');
@@ -495,7 +495,7 @@ export function TextOutA(hdc, x, y, lpString, c) {
     const align = hdc.textAlign;
     if ((align & ~TA_CENTER) !== 0) {
         throw new Error('TextOutA: text align 0x' + (align >>> 0).toString(16) +
-            ' not used by the game (host-layer.md §5.2: 0, 2, 6)');
+            ' not used by the game (0, 2, 6)');
     }
     if (c <= 0) return 1;                   // UNVERIFIED: nothing drawn for an empty string
     const font = hdc.font;

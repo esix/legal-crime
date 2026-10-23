@@ -106,7 +106,7 @@ function parseWaveFormat(w) {
 // Throwing stubs for slots the game never calls.
 // ---------------------------------------------------------------------------------------------
 function slotStub(iface, name) {
-    return function () { throw new Error('unported ' + iface + '::' + name + ' (no game call site, host-layer.md §1)'); };
+    return function () { throw new Error('unported ' + iface + '::' + name + ' (no game call site)'); };
 }
 
 // ---------------------------------------------------------------------------------------------

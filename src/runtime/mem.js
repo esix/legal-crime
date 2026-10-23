@@ -66,7 +66,7 @@ export class ElemPtr {
     constructor(arr, i, size) { this.arr = arr; this.i = i; this.size = size; }
 }
 export function elemPtr(arr, i, elemSize) {
-    if (!Array.isArray(arr)) throw new Error('elemPtr: not a JS Array (use subarray() for typed arrays, §12b)');
+    if (!Array.isArray(arr)) throw new Error('elemPtr: not a JS Array (use subarray() for typed arrays)');
     return new ElemPtr(arr, i | 0, elemSize | 0);
 }
 

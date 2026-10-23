@@ -132,7 +132,7 @@ export function DefWindowProcA(hWnd, Msg, wParam, lParam) {
 // GetMessageA — called only by WinMain. Replaced by the inverted loop in src/host/winmain.js (hostGetMessage in
 // msgqueue.js); a direct call cannot block on the main thread.
 export function GetMessageA(lpMsg, hWnd, wMsgFilterMin, wMsgFilterMax) {
-    throw new Error('GetMessageA: use winmain pump (host-layer.md §3.5)');
+    throw new Error('GetMessageA: use winmain pump');
 }
 
 // TranslateMessage — called by WinMain for every message. For WM_KEYDOWN carrying a character

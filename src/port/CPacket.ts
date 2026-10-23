@@ -1012,7 +1012,7 @@ export class CPacket extends CRefItem {
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED)');
       }
       // ---- n2 = atoi ----
       const textLenStr = this.payload.subarray(pos);
@@ -1055,7 +1055,7 @@ export class CPacket extends CRefItem {
       // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED)');
       }
       // ---- outValue0 = atol ----
       const value0Str = this.payload.subarray(pos);
@@ -1163,7 +1163,7 @@ export class CPacket extends CRefItem {
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+        throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED)');
       }
       // ---- n2 = atol ----
       const textLenStr = this.payload.subarray(pos);

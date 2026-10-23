@@ -91,7 +91,7 @@ function crtBlock(p, n) {
     if (typeof p === 'number') return { k: 'bytes', b: p };
     if (ArrayBuffer.isView(p)) return { k: 'bytes', b: crtB(p) };
     if (p instanceof ElemPtr) return { k: 'elems', arr: p.arr, i: p.i, size: p.size, elem: 0 };
-    if (Array.isArray(p)) throw new Error('crt: a bare JS Array as a block operand; pass elemPtr(arr, i, size) (§12b)');
+    if (Array.isArray(p)) throw new Error('crt: a bare JS Array as a block operand; pass elemPtr(arr, i, size)');
     if (p instanceof FieldPtr) return crtDescend(p.obj, crtLayout(p.obj), p.off, n);
     if (crtIsStruct(p)) return crtDescend(p, crtLayout(p), 0, n);
     throw new Error('crt: block operand is not a buffer, struct, ElemPtr or FieldPtr');

@@ -17,7 +17,7 @@ export function parseMessageCode(message) {
   // A length byte of 0xff (-1) hits the length byte itself. A length byte in 0x80..0xfe is sign-extended, so
   // the original writes before the buffer, which a byte view cannot represent.
   if (len < -1) {
-    throw new Error('sub_442210: write before the start of s0 (UNVERIFIED, §12b)');
+    throw new Error('sub_442210: write before the start of s0 (UNVERIFIED)');
   }
   // Here the length is -1..0x7f, so the target is message[0..0x80]. Both callers pass 0x100-byte receive buffers,
   // so this store is always inside the buffer.

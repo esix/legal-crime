@@ -37,7 +37,7 @@ export function pixelFromBGR(b, g, r) {
 // Uint16Array view of it; that view only matches the little-endian layout on a little-endian platform.
 export const HOST_LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 if (!HOST_LITTLE_ENDIAN) {
-    throw new Error('color16: big-endian host is not supported (surface memory is little-endian, host-layer.md §4.2)');
+    throw new Error('color16: big-endian host is not supported (surface memory is little-endian)');
 }
 
 // Presentation lookup table (565 → RGBA8888 for canvas), bit replication as in colorrefFromPixel.
