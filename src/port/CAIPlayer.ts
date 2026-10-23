@@ -198,7 +198,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461b05 at 0x461b05
-    /** Return first owned active non-Cadillac unit with no current command. */
+    /** Return first owned active unit that is not a money collector with no current command. */
     findIdleUnit() {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -260,7 +260,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461ca8 at 0x461ca8
-    // Skips Cadillacs (type 7), units of type aiParams[12], busy units and units under attack.
+    // Skips money collectors (type 7), units of type aiParams[12], busy units and units under attack.
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits() {
       const objList = this.world.getCategoryList(1);
@@ -410,7 +410,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_462028 at 0x462028
     // Returns the last matching unit in the list.
-    /** Return a rival non-Cadillac unit within 30 cells of the HQ, or null. */
+    /** Return a rival unit that is not a money collector within 30 cells of the HQ, or null. */
     findIntruderNearHq() {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
