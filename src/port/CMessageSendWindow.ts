@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { int16, localRef, uint16, ult } from "../runtime/mem.js";
+import { int16, uint16, ult } from "../runtime/mem.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CMessageSendIcon } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
@@ -130,7 +130,8 @@ export class CMessageSendWindow {
 
     // Original: sub_45d3e0 at 0x45d3e0
     // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
-    // rect); pass 3 draws each player's name inside GetDC/ReleaseDC. Returns the result of the last call.
+    // rect); pass 3 draws each player's name. Returns the back buffer (0 when there is none, or the window has no
+    // surface) or 0 once drawn.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       let obj: any = this;
@@ -202,11 +203,6 @@ export class CMessageSendWindow {
           value = iconList.navigate(5);
         } while (value !== 0);
       }
-      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
-      const hr = backBuffer.getDC(hdcRef);
-      if (hr !== 0) {
-        return hr;
-      }
       const nameList = obj.playerItems;
       value = nameList.navigate(4);
       if (value !== 0) {
@@ -215,12 +211,12 @@ export class CMessageSendWindow {
           if (obj !== 0) {
             const nameY = (value.getIconY() + 0x1e) | 0;
             const nameX = (value.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(hdcRef.get(), obj, nameX, nameY, 0x96, 0x65, 0);
+            drawShadowedTextAligned(backBuffer, obj, nameX, nameY, 0x96, 0x65, 0);
           }
           value = nameList.navigate(5);
         } while (value !== 0);
       }
-      return backBuffer.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_45d686 at 0x45d686

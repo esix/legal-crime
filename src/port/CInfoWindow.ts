@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, localRef, uge, ugt, uint16, ult } from "../runtime/mem.js";
+import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -202,28 +202,23 @@ export class CInfoWindow {
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
-      const hdcRef = localRef(0);                         // HDC; UNVERIFIED: uninitialised in the original
-      const dcResult = backBuffer.getDC(hdcRef);
-      if (dcResult !== 0) {
-        return dcResult;
-      }
-      drawShadowedTextAligned(hdcRef.get(), this.title, 0xcd, 0x98, 0x122, 2, 2);
+      drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, 2, 2);
       if (this.buttonMode === 1) {
         const okLabel = G.data_4a0cc0.getString(7, 0);
-        drawShadowedTextAligned(hdcRef.get(), okLabel, 0x17c, 0x1a2, 0x28, 2, 2);
+        drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, 2, 2);
       }
       if (this.buttonMode === 2) {
         const leftLabel = G.data_4a0cc0.getString(7, 1);
-        drawShadowedTextAligned(hdcRef.get(), leftLabel, 0x118, 0x1a6, 0x28, 1, 2);
+        drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, 1, 2);
         const rightLabel = G.data_4a0cc0.getString(7, 2);
-        drawShadowedTextAligned(hdcRef.get(), rightLabel, 0x1d1, 0x1a6, 0x46, 1, 2);
+        drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, 1, 2);
       }
       if (this.tipIndex === -1) {
         let lineIdx = 0;                                    // each line is 0x51 bytes
         let lineY = 0xb4;
         for (;;) {
           if (this.bodyLines[lineIdx][0] !== 0) {
-            drawShadowedTextAligned(hdcRef.get(), this.bodyLines[lineIdx], 0xd2, lineY, 0x17c, 3, 0);
+            drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c, 3, 0);
           }
           lineIdx = lineIdx + 1;
           lineY = (lineY + 0xf) | 0;
@@ -238,14 +233,14 @@ export class CInfoWindow {
           if (tipLine !== 0) {
             const tipText = G.data_4e341c[this.tipIndex][colOff >> 2];
             if (cbyte(tipText, 0) !== 0) {
-              drawShadowedTextAligned(hdcRef.get(), tipLine, 0xd2, tipY, 0x17c, 3, 0);
+              drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, 3, 0);
             }
           }
           colOff = (colOff + 4) | 0;
           tipY = (tipY + 0xf) | 0;
         } while (ult(colOff, 0x44));
       }
-      return backBuffer.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_448010 at 0x448010

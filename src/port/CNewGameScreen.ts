@@ -2,11 +2,12 @@
 // game description inputs; announces the hosted game on the network and keeps the player list current.
 // Original: size 0x510, no vtable.
 // <imports>
+import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cbyte, fieldPtr, ref, uint16, ult } from "../runtime/mem.js";
+import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
@@ -337,9 +338,8 @@ export class CNewGameScreen {
 
     // Original: sub_424c51 at 0x424c51
     // Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and
-    // spinner #0, blits the background, the enabled/hovered buttons, draws the widgets, then (inside GetDC/ReleaseDC)
-    // the texts and the visible rows of both lists; after ReleaseDC blits a marker per visible player row and the tick
-    // box, and finally removes every player entry (other than the local player) whose ping is 0. Every exit returns 0.
+    // spinner #0, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the visible
+    // rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick box, and finally removes every player entry (other than the local player) whose ping is 0. Every exit returns 0.
     /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
     drawScreen() {
       const backBuf = G.data_477994.getBackBuffer();
@@ -484,176 +484,160 @@ export class CNewGameScreen {
       w_150.draw();
       const w_2d8 = this.startingMoneySpinner;
       w_2d8.draw();
-      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
       // The original's stack text buffer is 0x54 bytes.
       const textBuf = new Int8Array(0x54);
-      const dcErr = backBuf.getDC(hdcRef);
-      if (dcErr === 0) {
-        const w_c = (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0;
-        const playerName = config.getPlayerName();
-        drawShadowedTextAligned(hdcRef.get(), playerName, ro_i32(0x480c7c), ro_i32(0x480c80), w_c, 2, 2);
-        const savedOpt = config.getNewGameOption();
-        const curOpt = optSpin.getValue();
-        if (savedOpt !== curOpt) {
-          const value = optSpin.getValue();
-          config.setNewGameOption(value);
-          // config file name pointer
-          config.saveConfigFile(ro_u32(0x4779ac));
-        }
-        if (uint16(G.data_476970) !== 0) {
-          drawShadowedTextAligned(hdcRef.get(), G.data_488c10[5], 0xa9, 0x142, 0xd2, 2, 2);
-        } else {
-          const optIdx = this.newGameOptionSpinner.getValue();
-          drawShadowedTextAligned(hdcRef.get(), G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
-        }
-        sprintf(textBuf, 0x480e06, this.maxPlayersSpinner.getValue());
-        drawShadowedTextAligned(hdcRef.get(), textBuf, 0x148, 0x17c, 0x3b, 2, 2);
-        const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
-        sprintf(textBuf, 0x480e03, moneyText);
-        drawShadowedTextAligned(hdcRef.get(), textBuf, 0x125, 0x19c, 0x64, 2, 2);
-        let rowY = ro_i32(0x480cc0);
-        const brush = CreateSolidBrush(0x2000000);
-        const rowEntries = this.playerEntries;
-        item = rowEntries.getFirstOrNextItem(1);
-        count = 0;
-        if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const playerBar2 = this.playerListScrollBar;
-          do {
-            item = rowEntries.getFirstOrNextItem(0);
-            count = (count + 1) | 0;
-            if ((playerBar2.getValue() | 0) <= count) break;
-          } while (item !== 0);
-        }
-        if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
-          const rowEntries2 = this.playerEntries;
-          for (;;) {
-            if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-              sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
-              drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
+      const w_c = (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0;
+      const playerName = config.getPlayerName();
+      drawShadowedTextAligned(backBuf, playerName, ro_i32(0x480c7c), ro_i32(0x480c80), w_c, 2, 2);
+      const savedOpt = config.getNewGameOption();
+      const curOpt = optSpin.getValue();
+      if (savedOpt !== curOpt) {
+        const value = optSpin.getValue();
+        config.setNewGameOption(value);
+        // config file name pointer
+        config.saveConfigFile(ro_u32(0x4779ac));
+      }
+      if (uint16(G.data_476970) !== 0) {
+        drawShadowedTextAligned(backBuf, G.data_488c10[5], 0xa9, 0x142, 0xd2, 2, 2);
+      } else {
+        const optIdx = this.newGameOptionSpinner.getValue();
+        drawShadowedTextAligned(backBuf, G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
+      }
+      sprintf(textBuf, 0x480e06, this.maxPlayersSpinner.getValue());
+      drawShadowedTextAligned(backBuf, textBuf, 0x148, 0x17c, 0x3b, 2, 2);
+      const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
+      sprintf(textBuf, 0x480e03, moneyText);
+      drawShadowedTextAligned(backBuf, textBuf, 0x125, 0x19c, 0x64, 2, 2);
+      let rowY = ro_i32(0x480cc0);
+      const rowEntries = this.playerEntries;
+      item = rowEntries.getFirstOrNextItem(1);
+      count = 0;
+      if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
+        const playerBar2 = this.playerListScrollBar;
+        do {
+          item = rowEntries.getFirstOrNextItem(0);
+          count = (count + 1) | 0;
+          if ((playerBar2.getValue() | 0) <= count) break;
+        } while (item !== 0);
+      }
+      if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
+        const rowEntries2 = this.playerEntries;
+        for (;;) {
+          if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
+            sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
+            drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
+          } else {
+            let textColor;
+            if (item.isStatusNegative() !== 0) {
+              textColor = 1;
             } else {
-              let textColor;
-              if (item.isStatusNegative() !== 0) {
-                textColor = 1;
-              } else {
-                textColor = 2;
-              }
-              if (item.isSelected() !== 0) {
-                srcRect.field_0x0 = ro_i32(0x480cbc);
-                srcRect.field_0x4 = rowY;
-                srcRect.field_0x8 = ro_i32(0x480cc4);
-                srcRect.field_0xc = (rowY + 0xf) | 0;
-                FillRect(hdcRef.get(), srcRect, brush);
-              }
-              if (cbyte(item.getPlayerName(), 0) !== 0) {
-                if (item.isStatusNegative() !== 0) {
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
-                  // entry string)
-                  const entryName = item.getPlayerName();
-                  sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
-                } else {
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-                  sprintf(textBuf, 0x480e03, item.getPlayerName());
-                }
-              } else {
-                sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
-              }
-              drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x480c7c), rowY, (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0, 1, textColor);
-              let ping = 0;
-              if (comm === 0) {
-                sprintf(textBuf, G.data_4a0cc0.getString(0xc, 4));
-              } else {
-                const peerId = item.getPlayerId();
-                ping = comm.getPlayerPing(peerId);
-                sprintf(textBuf, 0x480e06, ping);
-              }
-              if ((ping | 0) <= 0x3e8) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 0);
-              } else if ((ping | 0) <= 0x5dc) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 2);
-              } else {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
-              }
-              if (cbyte(item.getInfoText(), 0) !== 0) {
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, 0x480e03, item.getInfoText());
-                drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x480cac), rowY, 0x154, 1, 2);
-              }
-              rowY = (rowY + 0xf) | 0;
+              textColor = 2;
             }
-            item = rowEntries2.getFirstOrNextItem(0);
-            if (item === 0) break;
-            if (!(((ro_i32(0x480cc8) + -0xe) | 0) > rowY)) break;
-          }
-        }
-        const rowMaps = this.mapList;
-        item = rowMaps.iterateMaps(1);
-        count = 0;
-        if ((this.mapListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const mapBar2 = this.mapListScrollBar;
-          do {
-            item = rowMaps.iterateMaps(0);
-            count = (count + 1) | 0;
-            if ((mapBar2.getValue() | 0) <= count) break;
-          } while (item !== 0);
-        }
-        rowY = ro_i32(0x480c90);
-        if (item !== 0 && ((ro_i32(0x480c98) + -0xe) | 0) > ro_i32(0x480c90)) {
-          const rowMaps2 = this.mapList;
-          do {
             if (item.isSelected() !== 0) {
-              srcRect.field_0x0 = ro_i32(0x480c8c);
-              srcRect.field_0x4 = rowY;
-              srcRect.field_0x8 = ro_i32(0x480c94);
-              srcRect.field_0xc = (rowY + 0xf) | 0;
-              FillRect(hdcRef.get(), srcRect, brush);
+              fillRect(backBuf, ro_i32(0x480cbc), rowY, ro_i32(0x480cc4), (rowY + 0xf) | 0, 0x000000);
             }
-            const w_r = (ro_i32(0x480c94) - ro_i32(0x480c8c)) | 0;
-            const mapText = item.getDisplayText();
-            drawShadowedTextAligned(hdcRef.get(), mapText, ro_i32(0x480c8c), rowY, w_r, 3, 2);
-            rowY = (rowY + 0xf) | 0;
-            item = rowMaps2.iterateMaps(0);
-            if (item === 0) break;
-          } while (((ro_i32(0x480c98) + -0xe) | 0) > rowY);
-        }
-        DeleteObject(brush);
-        // ReleaseDC; result unused
-        backBuf.releaseDC(hdcRef.get());
-        const markEntries = this.playerEntries;
-        item = markEntries.getFirstOrNextItem(1);
-        count = 0;
-        rowY = ro_i32(0x480cc0);
-        if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const playerBar3 = this.playerListScrollBar;
-          do {
-            item = markEntries.getFirstOrNextItem(0);
-            count = (count + 1) | 0;
-            if ((playerBar3.getValue() | 0) <= count) break;
-          } while (item !== 0);
-        }
-        if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
-          const markEntries2 = this.playerEntries;
-          do {
-            if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-              if (uint16(item.getReadyFlag()) !== 0) {
-                srcRect.field_0x0 = ro_i32(0x480d6c);
-                srcRect.field_0x4 = ro_i32(0x480d70);
-                srcRect.field_0x8 = ro_i32(0x480d74);
-                srcRect.field_0xc = ro_i32(0x480d78);
-                backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480cbc) + 0xc) | 0, rowY);
+            if (cbyte(item.getPlayerName(), 0) !== 0) {
+              if (item.isStatusNegative() !== 0) {
+                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
+                // entry string)
+                const entryName = item.getPlayerName();
+                sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
+              } else {
+                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
+                sprintf(textBuf, 0x480e03, item.getPlayerName());
               }
-              rowY = (rowY + 0xf) | 0;
+            } else {
+              sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
             }
-            item = markEntries2.getFirstOrNextItem(0);
-            if (item === 0) break;
-          } while (((ro_i32(0x480cc8) + -0xe) | 0) > rowY);
+            drawShadowedTextAligned(backBuf, textBuf, ro_i32(0x480c7c), rowY, (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0, 1, textColor);
+            let ping = 0;
+            if (comm === 0) {
+              sprintf(textBuf, G.data_4a0cc0.getString(0xc, 4));
+            } else {
+              const peerId = item.getPlayerId();
+              ping = comm.getPlayerPing(peerId);
+              sprintf(textBuf, 0x480e06, ping);
+            }
+            if ((ping | 0) <= 0x3e8) {
+              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 0);
+            } else if ((ping | 0) <= 0x5dc) {
+              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 2);
+            } else {
+              drawShadowedTextAligned(backBuf, textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
+            }
+            if (cbyte(item.getInfoText(), 0) !== 0) {
+              // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
+              sprintf(textBuf, 0x480e03, item.getInfoText());
+              drawShadowedTextAligned(backBuf, textBuf, ro_i32(0x480cac), rowY, 0x154, 1, 2);
+            }
+            rowY = (rowY + 0xf) | 0;
+          }
+          item = rowEntries2.getFirstOrNextItem(0);
+          if (item === 0) break;
+          if (!(((ro_i32(0x480cc8) + -0xe) | 0) > rowY)) break;
         }
-        if (this.tickBoxState !== 0) {
-          srcRect.field_0x0 = 0xbb;
-          srcRect.field_0x4 = 0x166;
-          srcRect.field_0x8 = 0xc8;
-          srcRect.field_0xc = 0x17c;
-          backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90));
-        }
+      }
+      const rowMaps = this.mapList;
+      item = rowMaps.iterateMaps(1);
+      count = 0;
+      if ((this.mapListScrollBar.getValue() | 0) > 0 && item !== 0) {
+        const mapBar2 = this.mapListScrollBar;
+        do {
+          item = rowMaps.iterateMaps(0);
+          count = (count + 1) | 0;
+          if ((mapBar2.getValue() | 0) <= count) break;
+        } while (item !== 0);
+      }
+      rowY = ro_i32(0x480c90);
+      if (item !== 0 && ((ro_i32(0x480c98) + -0xe) | 0) > ro_i32(0x480c90)) {
+        const rowMaps2 = this.mapList;
+        do {
+          if (item.isSelected() !== 0) {
+            fillRect(backBuf, ro_i32(0x480c8c), rowY, ro_i32(0x480c94), (rowY + 0xf) | 0, 0x000000);
+          }
+          const w_r = (ro_i32(0x480c94) - ro_i32(0x480c8c)) | 0;
+          const mapText = item.getDisplayText();
+          drawShadowedTextAligned(backBuf, mapText, ro_i32(0x480c8c), rowY, w_r, 3, 2);
+          rowY = (rowY + 0xf) | 0;
+          item = rowMaps2.iterateMaps(0);
+          if (item === 0) break;
+        } while (((ro_i32(0x480c98) + -0xe) | 0) > rowY);
+      }
+      const markEntries = this.playerEntries;
+      item = markEntries.getFirstOrNextItem(1);
+      count = 0;
+      rowY = ro_i32(0x480cc0);
+      if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
+        const playerBar3 = this.playerListScrollBar;
+        do {
+          item = markEntries.getFirstOrNextItem(0);
+          count = (count + 1) | 0;
+          if ((playerBar3.getValue() | 0) <= count) break;
+        } while (item !== 0);
+      }
+      if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
+        const markEntries2 = this.playerEntries;
+        do {
+          if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
+            if (uint16(item.getReadyFlag()) !== 0) {
+              srcRect.field_0x0 = ro_i32(0x480d6c);
+              srcRect.field_0x4 = ro_i32(0x480d70);
+              srcRect.field_0x8 = ro_i32(0x480d74);
+              srcRect.field_0xc = ro_i32(0x480d78);
+              backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480cbc) + 0xc) | 0, rowY);
+            }
+            rowY = (rowY + 0xf) | 0;
+          }
+          item = markEntries2.getFirstOrNextItem(0);
+          if (item === 0) break;
+        } while (((ro_i32(0x480cc8) + -0xe) | 0) > rowY);
+      }
+      if (this.tickBoxState !== 0) {
+        srcRect.field_0x0 = 0xbb;
+        srcRect.field_0x4 = 0x166;
+        srcRect.field_0x8 = 0xc8;
+        srcRect.field_0xc = 0x17c;
+        backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90));
       }
       const pruneEntries = this.playerEntries;
       item = pruneEntries.getFirstOrNextItem(1);

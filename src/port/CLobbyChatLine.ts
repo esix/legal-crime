@@ -2,9 +2,8 @@
 // buffer in which each line is terminated in place; lineOffsets holds the start offset of each line.
 // Original: vtable 0x48e4bc, size 0x138.
 // <imports>
+import { textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
-import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcpy, strlen } from "./crt.js";
 // </imports>
@@ -23,19 +22,17 @@ export class CLobbyChatLine extends CRefItem {
     }
 
     // Original: sub_45f5a0 at 0x45f5a0
-    // Copies the text and word-wraps it with the application's font 1 selected into hdc: first line max width
-    // 0x209, following lines 0x1f5, at most 10 lines. Each line is terminated in place; its start offset goes to
-    // lineOffsets[i]. Returns this.
+    // Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
+    // lines 0x1f5, at most 10 lines. Each line is terminated in place; its start offset goes to lineOffsets[i].
+    // Returns this.
     /** Constructor (CLobbyChatLine). */
-    initLobbyChatLine(srcText: any, hdc: any, msgId: any): any {
+    initLobbyChatLine(srcText: any, msgId: any): any {
         this.initRefItem(1);                               // tag 1
         setClass(this, CLobbyChatLine);
         const textLen = strlen(srcText);
         let lineEnd = -1;
         let maxWidth = 0x209;
         this.messageId = msgId | 0;
-        // SIZE written by GetTextExtentPoint32A (cx = field_0x0)
-        const extent = zeroInit({}, 'W32_SIZE');
         // Zero the 10 line offsets (lineOffsets spans byte offsets 0x108..0x12f of the object).
         let off = 0x108;
         const endOff = 0x130;
@@ -46,7 +43,6 @@ export class CLobbyChatLine extends CRefItem {
         // UNVERIFIED: the original can overflow text (char[0x100]) here; no length check.
         strcpy(this.text, srcText);
         const font = G.data_477994.getFont(1);
-        const oldFont = SelectObject(hdc, font);
         const eax = 0;
         this.lineCount = eax;
         if (!(eax >= 0xa) && (textLen | 0) > -1) {
@@ -55,7 +51,7 @@ export class CLobbyChatLine extends CRefItem {
                 this.lineOffsets[this.lineCount] = lineStart;
                 let lineLen = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
                 const initWidth = 0x258;
-                extent.field_0x0 = initWidth;
+                let lineWidth = initWidth;
                 let firstPass = 1;
                 if (!(initWidth <= maxWidth) && (lineLen | 0) > 1) {
                     for (;;) {
@@ -66,9 +62,9 @@ export class CLobbyChatLine extends CRefItem {
                                 if (this.text[(this.lineOffsets[this.lineCount] + lineLen) | 0] === 0x20) break;
                             }
                         }
-                        GetTextExtentPoint32A(hdc, this.text.subarray(this.lineOffsets[this.lineCount]), lineLen, extent);
+                        lineWidth = textWidth(font, this.text.subarray(this.lineOffsets[this.lineCount]), lineLen);
                         firstPass = 0;
-                        if (extent.field_0x0 <= maxWidth) break;
+                        if (lineWidth <= maxWidth) break;
                         if (!((lineLen | 0) > 1)) break;
                     }
                 }
@@ -83,7 +79,6 @@ export class CLobbyChatLine extends CRefItem {
                 if (!(breakPos < (textLen | 0))) break;
             }
         }
-        SelectObject(hdc, oldFont);
         return this;
     }
 

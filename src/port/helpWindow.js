@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, localRef, uint16, ule, ult } from "../runtime/mem.js";
+import { cbyte, uint16, ule, ult } from "../runtime/mem.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -145,8 +145,9 @@ export function loadHelpWindowBitmap(helpWin) {
 }
 
 // Original: sub_4666d0 at 0x4666d0..0x466a73
-// Blits HelpWin.bmp, the mode-1 button strip and the hovered button, then in one GetDC/ReleaseDC pair draws
-// the title, the mode's button labels (string table group 0x10) and the 18 tip lines of the current tip.
+// Blits HelpWin.bmp, the mode-1 button strip and the hovered button, then draws the title, the mode's button
+// labels (string table group 0x10) and the 18 tip lines of the current tip. Returns 0, or backBuffer when it or the
+// bitmap is missing.
 /** Draws the help window background, hovered button, title, button labels and tip lines. */
 export function drawHelpWindow(helpWin) {
   const backBuffer = G.data_477994.getBackBuffer();
@@ -196,43 +197,38 @@ export function drawHelpWindow(helpWin) {
         break;
     }
   }
-  const hdc = localRef(0);                          // UNVERIFIED: uninitialized in the original
-  let rc = backBuffer.getDC(hdc);
-  if (rc !== 0) {
-    return rc;
-  }
-  drawShadowedTextAligned(hdc.get(), helpWin.field_0x8, 0xcd, 0x87, 0x122, 2, 2);
+  drawShadowedTextAligned(backBuffer, helpWin.field_0x8, 0xcd, 0x87, 0x122, 2, 2);
   const mode = helpWin.field_0x4;
   if (mode === 0) {
     const t0 = G.data_4a0cc0.getString(0x10, 0x48);
-    drawShadowedTextAligned(hdc.get(), t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
     // same with string 0x49 at x 0x1f4
     const t1 = G.data_4a0cc0.getString(0x10, 0x49);
-    drawShadowedTextAligned(hdc.get(), t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
   } else if (mode === 1) {
     // string 0x4a at x 0x113
     const t0 = G.data_4a0cc0.getString(0x10, 0x4a);
-    drawShadowedTextAligned(hdc.get(), t0, 0x113, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t0, 0x113, 0x1b1, 0x64, 0x66, 2);
     // string 0x4b at x 0x190
     const t1 = G.data_4a0cc0.getString(0x10, 0x4b);
-    drawShadowedTextAligned(hdc.get(), t1, 0x190, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t1, 0x190, 0x1b1, 0x64, 0x66, 2);
     // string 0x4c at x 0x20d
     const t2 = G.data_4a0cc0.getString(0x10, 0x4c);
-    drawShadowedTextAligned(hdc.get(), t2, 0x20d, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t2, 0x20d, 0x1b1, 0x64, 0x66, 2);
   } else if (mode === 2) {
     // string 0x4d at x 0x12c
     const t0 = G.data_4a0cc0.getString(0x10, 0x4d);
-    drawShadowedTextAligned(hdc.get(), t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
     // string 0x4e at x 0x1f4
     const t1 = G.data_4a0cc0.getString(0x10, 0x4e);
-    drawShadowedTextAligned(hdc.get(), t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
+    drawShadowedTextAligned(backBuffer, t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
   }
   ebx = 0;                                            // byte offset into the row
   let textY = 0xa5;
   do {
     const lineText = G.data_4e4068[helpWin.field_0x10c][ebx >> 2];
     if (lineText !== 0) {
-      drawShadowedTextAligned(hdc.get(), lineText, 0xd2, textY, 0x17c, 3, 0);
+      drawShadowedTextAligned(backBuffer, lineText, 0xd2, textY, 0x17c, 3, 0);
     }
     ebx = (ebx + 4) | 0;
     textY = (textY + 0xf) | 0;
@@ -240,10 +236,9 @@ export function drawHelpWindow(helpWin) {
   // row element 17
   const footerText = G.data_4e4068[helpWin.field_0x10c][17];
   if (footerText !== 0) {
-    drawShadowedTextAligned(hdc.get(), footerText, 0x24e, 0x195, 0x17c, 0xcb, 0);
+    drawShadowedTextAligned(backBuffer, footerText, 0x24e, 0x195, 0x17c, 0xcb, 0);
   }
-  rc = backBuffer.releaseDC(hdc.get());
-  return rc;
+  return 0;
 }
 
 // Original: sub_466a74 at 0x466a74

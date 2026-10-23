@@ -1,10 +1,9 @@
 // Text helpers: copying lines, tokenizing, number formatting, character translation and shadowed text drawing.
 // <imports>
+import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u8 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, csbyte } from "../runtime/mem.js";
-import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
 
@@ -75,64 +74,35 @@ export function formatNumberWithSpaces(value) {
 }
 
 // Original: sub_40f126 at 0x40f126
-// colorIndex + 100 centres the text (TA_CENTER). Draws text with a 2-pixel shadow (colour 0x2101010) and then
-// in the colour picked by colorIndex, shortened until it fits maxWidth.
+// colorIndex + 100 centres the text. Draws text with a 2-pixel shadow (colour 0x101010) and then in the colour
+// picked by colorIndex, shortened until it fits maxWidth.
 /** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
-export function drawShadowedText(hdc, text, x, y, maxWidth, fontIndex, colorIndex) {
-    let ebx = maxWidth;
-    if (hdc === 0) {
+export function drawShadowedText(surface, text, x, y, maxWidth, fontIndex, colorIndex) {
+    if (surface === 0) {
         return; // the original returns a stale value here
     }
-    const oldColor = SetTextColor(hdc, 0x2101010);
-    let oldAlign;
-    if (colorIndex >= 0x64) {
-        colorIndex = (colorIndex + -0x64) | 0;
-        oldAlign = SetTextAlign(hdc, 6);
-    } else {
-        oldAlign = SetTextAlign(hdc, 0);
+    let align = 'left';
+    if (colorIndex >= 100) {
+        colorIndex -= 100;
+        align = 'center';
     }
-    const oldBkMode = SetBkMode(hdc, 1);
-    let tmp = G.data_477994.getFont(fontIndex);
-    const oldFont = SelectObject(hdc, tmp);
-    tmp = strlen(text);
-    let len = (tmp + 1) | 0;
-    // never initialised in the original; GetTextExtentPoint32A writes both
-    const psizl = zeroInit({}, 'W32_SIZE');
-    let textWidth = (ebx + 0xa) | 0;
-    psizl.field_0x0 = textWidth;
-    if (textWidth > ebx && len > 1) {
+    const font = G.data_477994.getFont(fontIndex);
+    const len = fittingLength(font, text, maxWidth);
+    drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);
+    const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];
+    drawText(surface, text, len, x, y, font, COLORS[colorIndex] ?? 0x7bf7ff, align);
+}
+
+// Number of characters of `text` drawn in maxWidth: the longest prefix that fits, but at least one character.
+// Like the original, a text that fits counts its terminating NUL too (an empty text draws just the NUL).
+function fittingLength(font, text, maxWidth) {
+    let len = strlen(text) + 1;
+    if (len > 1) {
         do {
-            len = (len - 1) | 0;
-            GetTextExtentPoint32A(hdc, text, len, psizl);
-            textWidth = psizl.field_0x0;
-            if (textWidth <= ebx) break;
-        } while (len > 1);
+            len--;
+        } while (textWidth(font, text, len) > maxWidth && len > 1);
     }
-    TextOutA(hdc, (x + 2) | 0, (y + 2) | 0, text, len);
-    ebx = colorIndex;
-    switch (ebx) {
-        case 0:
-            SetTextColor(hdc, 0x200ff00);
-            break;
-        case 1:
-            SetTextColor(hdc, 0x24a4ad6);
-            break;
-        case 3:
-            SetTextColor(hdc, 0x2c6ef8c);
-            break;
-        case 4:
-            SetTextColor(hdc, 0x2184252);
-            break;
-        default:                                             // colour 2 and anything above 4
-            SetTextColor(hdc, 0x27bf7ff);
-            break;
-    }
-    TextOutA(hdc, x, y, text, len);
-    SetTextColor(hdc, oldColor);
-    SetTextAlign(hdc, oldAlign);
-    SetBkMode(hdc, oldBkMode);
-    SelectObject(hdc, oldFont);
-    return; // the original returns a stale value here
+    return len;
 }
 
 // Original: sub_419210 at 0x419210
@@ -160,73 +130,28 @@ export function copyTextLineAlt(dest, src) {
 }
 
 // Original: sub_41a648 at 0x41a648
-// fontIndex + 100 centres the text (TA_CENTER), + 200 right-aligns it (TA_RIGHT). Draws text with a 2-pixel
-// shadow (colour 0x2101010, skipped when colorIndex is 5) and then in the colour picked by colorIndex.
+// fontIndex + 100 centres the text, + 200 right-aligns it. Draws text with a 2-pixel shadow (colour 0x101010,
+// skipped when colorIndex is 5) and then in the colour picked by colorIndex, shortened until it fits maxWidth.
 /** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
-export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, colorIndex) {
-    let value = maxWidth;
-    if (hdc === 0) {
+export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex, colorIndex) {
+    if (surface === 0) {
         return; // the original returns a stale value here
     }
-    const oldColor = SetTextColor(hdc, 0x2101010);
-    let oldAlign;
-    if (fontIndex >= 0x64) {
-        const ecx = 0xc8;
-        if (fontIndex < ecx) {
-            fontIndex = (fontIndex + -0x64) | 0;
-            oldAlign = SetTextAlign(hdc, 6);
-        } else {
-            fontIndex = (fontIndex - ecx) | 0;
-            oldAlign = SetTextAlign(hdc, 2);
-        }
-    } else {
-        oldAlign = SetTextAlign(hdc, 0);
+    let align = 'left';
+    if (fontIndex >= 200) {
+        fontIndex -= 200;
+        align = 'right';
+    } else if (fontIndex >= 100) {
+        fontIndex -= 100;
+        align = 'center';
     }
-    const oldBkMode = SetBkMode(hdc, 1);
-    let tmp = G.data_477994.getFont(fontIndex);
-    const oldFont = SelectObject(hdc, tmp);
-    tmp = strlen(text);
-    let len = (tmp + 1) | 0;
-    // cy never initialised in the original; GetTextExtentPoint32A writes both
-    const psizl = zeroInit({}, 'W32_SIZE');
-    let ecx = (value + 0xa) | 0;
-    psizl.field_0x0 = ecx;
-    if (ecx > value && len > 1) {
-        do {
-            len = (len - 1) | 0;
-            GetTextExtentPoint32A(hdc, text, len, psizl);
-            ecx = psizl.field_0x0;
-            if (ecx <= value) break;
-        } while (len > 1);
-    }
+    const font = G.data_477994.getFont(fontIndex);
+    const len = fittingLength(font, text, maxWidth);
     if (colorIndex !== 5) {
-        TextOutA(hdc, (x + 2) | 0, (y + 2) | 0, text, len);
+        drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);
     }
-    value = colorIndex;
-    switch (value) {
-        case 0:
-            SetTextColor(hdc, 0x200ff00);
-            break;
-        case 1:
-            SetTextColor(hdc, 0x20000ff);
-            break;
-        case 3:
-            SetTextColor(hdc, 0x2ff0000);
-            break;
-        case 4:
-        case 5:
-            SetTextColor(hdc, 0x2184252);
-            break;
-        default:                                             // colour 2 and anything above 5
-            SetTextColor(hdc, 0x200ffff);
-            break;
-    }
-    TextOutA(hdc, x, y, text, len);
-    SetTextColor(hdc, oldColor);
-    SetTextAlign(hdc, oldAlign);
-    SetBkMode(hdc, oldBkMode);
-    SelectObject(hdc, oldFont);
-    return; // the original returns a stale value here
+    const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];
+    drawText(surface, text, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
 }
 
 // CRT ctype flags byte (_ctype + 1 at 0x49f45d) for a sign-extended char c. Negative c reads before the table;

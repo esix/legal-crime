@@ -3,11 +3,12 @@
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
 // <imports>
+import { textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
+import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
@@ -453,25 +454,13 @@ export class CApp {
         if (present === 0) {
             return res;
         }
-        const hdc = localRef(0);                          // HDC out-param
-        surface = this.backBuffer;
-        res = surface.getDC(hdc);
-        if (res === 0) {
-            if (message) {
-                res = G.data_477994.getFont(2);
-                const oldFont = SelectObject(hdc.get(), res);
-                // SIZE (cx = field_0x0, cy = field_0x4); GetTextExtentPoint32A writes it before it is read.
-                const textSize = zeroInit({}, 'W32_SIZE');
-                res = strlen(message);
-                GetTextExtentPoint32A(hdc.get(), message, res, textSize);
-                SelectObject(hdc.get(), oldFont);
-                const boxW = (textSize.field_0x0 + 0xa) | 0;
-                const half = (textSize.field_0x0 - (textSize.field_0x0 >> 31)) >> 1;
-                const textX = 0x190 - half;
-                drawShadowedTextAligned(hdc.get(), message, textX, 0x122, boxW, 2, 2);
-            }
-            const dcSurface = this.backBuffer;
-            dcSurface.releaseDC(hdc.get());
+        if (message) {
+            const font = G.data_477994.getFont(2);
+            const textW = textWidth(font, message, strlen(message));
+            const boxW = (textW + 0xa) | 0;
+            const half = (textW - (textW >> 31)) >> 1;
+            const textX = 0x190 - half;
+            drawShadowedTextAligned(surface, message, textX, 0x122, boxW, 2, 2);
         }
         this.flipPrimarySurface();
         const fillSurface = this.backBuffer;

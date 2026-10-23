@@ -297,11 +297,6 @@ export function drawChatScreen(chatScreen) {
   }
   chatScreen.field_0xb0.draw();
   chatScreen.field_0x10.draw();
-  const hdc = localRef(0);                         // HDC (out-param of GetDC)
-  result = backBuffer.getDC(hdc);
-  if (result !== 0) {
-    return result;
-  }
   const lineList = chatScreen.field_0x108;
   const totalLines = sumChatLineCounts(lineList, 0);
   row = 0;
@@ -316,7 +311,7 @@ export function drawChatScreen(chatScreen) {
       do {
         entry = line.getLineText(row);
         const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-        drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
+        drawShadowedTextAligned(backBuffer, entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
         row = (row + 1) | 0;
         y = (y + 0xf) | 0;
         result = line.getLineCount();
@@ -334,9 +329,9 @@ export function drawChatScreen(chatScreen) {
         entry = line.getLineText(wrapIdx);
         if (wrapIdx !== 0) {
           const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-          drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
+          drawShadowedTextAligned(backBuffer, entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
         } else {
-          drawShadowedTextAligned(hdc.get(), entry, ro_i32(0x48e3b8), y, (ro_i32(0x48e3c0) - ro_i32(0x48e3b8)) | 0, 1, 0);
+          drawShadowedTextAligned(backBuffer, entry, ro_i32(0x48e3b8), y, (ro_i32(0x48e3c0) - ro_i32(0x48e3b8)) | 0, 1, 0);
         }
         row = (row + 1) | 0;
         wrapIdx = (wrapIdx + 1) | 0;
@@ -365,18 +360,17 @@ export function drawChatScreen(chatScreen) {
     for (;;) {
       const nameWidth = (ro_i32(0x48e3d0) - ((ro_i32(0x48e3c8) + 0x69) | 0)) | 0;
       const s_1 = entry.getName();
-      drawShadowedTextAligned(hdc.get(), s_1, ro_i32(0x48e3c8), y, nameWidth, 3, 0);
+      drawShadowedTextAligned(backBuffer, s_1, ro_i32(0x48e3c8), y, nameWidth, 3, 0);
       const infoX = (ro_i32(0x48e3d0) + -0x64) | 0;
       const s_2 = entry.getInfoText();
-      drawShadowedTextAligned(hdc.get(), s_2, infoX, y, 0x64, 3, 0);
+      drawShadowedTextAligned(backBuffer, s_2, infoX, y, 0x64, 3, 0);
       y = (y + 0xf) | 0;
       entry = iteratePlayerList(players, 0);
       if (entry === 0) break;
       if (!(((ro_i32(0x48e3d4) + -0xe) | 0) > y)) break;
     }
   }
-  result = backBuffer.releaseDC(hdc.get());
-  return result;
+  return 0;
 }
 
 // Original: sub_45e733 at 0x45e733
@@ -450,7 +444,7 @@ export function handleChatMouseMove(chatScreen, x, y) {
 export function handleChatNetMessage(chatScreen, message) {
   const backBuffer = G.data_477994.getBackBuffer();
   const listComm = G.data_477994.getListCommunication();
-  // UNVERIFIED: senderId, var_c and hdc are uninitialised in the original until a callee writes them (only on
+  // UNVERIFIED: senderId and var_c are uninitialised in the original until a callee writes them (only on
   // success); they start as 0 here.
   const senderId = localRef(0);                         // int32 (out-param)
   if ((message.getMessageType() | 0) >= 0x3c && (message.getMessageType() | 0) < 0x40) {
@@ -470,26 +464,22 @@ export function handleChatNetMessage(chatScreen, message) {
   if (result === 0x3e) {
     return addOrUpdatePlayer(chatScreen.field_0x128, message);
   } else if (result === 0x3f) {
-    const hdc = localRef(0);                      // HDC (out-param of GetDC)
-    result = backBuffer.getDC(hdc);
-    if (result === 0) {
-      const var_c = localRef(0);                      // int32 (out-param)
-      const senderName = new Int8Array(0x1c);
-      const var_1c = new Int8Array(0xc);
-      const chatText = new Int8Array(0x54);
-      result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, var_1c, chatText);
-      if (result !== 0) {
-        const lineList = chatScreen.field_0x108;
-        result = hasChatMessageId(lineList, senderId.get());
-        if (result === 0) {
-          const lineBuf = new Int8Array(0x70);
-          // "%s: %s"
-          sprintf(lineBuf, 0x48e46d, senderName, chatText);
-          result = addChatLine(lineList, lineBuf, hdc.get(), senderId.get());
-        }
+    const var_c = localRef(0);                      // int32 (out-param)
+    const senderName = new Int8Array(0x1c);
+    const var_1c = new Int8Array(0xc);
+    const chatText = new Int8Array(0x54);
+    result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, var_1c, chatText);
+    if (result !== 0) {
+      const lineList = chatScreen.field_0x108;
+      result = hasChatMessageId(lineList, senderId.get());
+      if (result === 0) {
+        const lineBuf = new Int8Array(0x70);
+        // "%s: %s"
+        sprintf(lineBuf, 0x48e46d, senderName, chatText);
+        result = addChatLine(lineList, lineBuf, senderId.get());
       }
-      result = backBuffer.releaseDC(hdc.get());
     }
+    result = 0;                                   // the original returns ReleaseDC's DD_OK here
   } else if (result === 0x40) {
     return removeAckedPacket(chatScreen.field_0x13c, message);
   }

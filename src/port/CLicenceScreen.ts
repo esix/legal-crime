@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, localRef, setLo16, uint16, ult } from "../runtime/mem.js";
+import { cbyte, fieldPtr, setLo16, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
@@ -168,8 +168,8 @@ export class CLicenceScreen {
     // Blits the background; for each of the 7 fields parses its text with atol into licenceNumbers[i], re-formats it
     // with "%ld" and writes the result back into the field when it differs (unless both the number is 0 and the text
     // is empty), and draws the field. Then recomputes isLicenceValid from the checksum, blits the accept button (if
-    // valid) and the hovered button, and draws string-table text 0xa/0 inside a GetDC/ReleaseDC pair. Returns the
-    // result of the last call on the path (tracked in `res`; the only caller ignores it).
+    // valid) and the hovered button, and draws string-table text 0xa/0. Returns 0 (no back buffer), this (a surface
+    // missing) or 0 once drawn; the only caller ignores it.
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
     drawLicenceScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -263,14 +263,9 @@ export class CLicenceScreen {
         srcRect.field_0xc = 0x7e;
         res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x1f6, 0x217);
       }
-      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
-      res = backBuffer.getDC(hdcRef);
-      if (res === 0) {
-        const str = G.data_4a0cc0.getString(0xa, 0);
-        drawShadowedTextAligned(hdcRef.get(), str, 0x190, 0x244, 0x30c, 0x67, 2);
-        res = backBuffer.releaseDC(hdcRef.get());
-      }
-      return res;                                         // result of the last call on the path
+      const str = G.data_4a0cc0.getString(0xa, 0);
+      drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, 0x67, 2);
+      return 0;
     }
 
     // Original: sub_45c8b1 at 0x45c8b1

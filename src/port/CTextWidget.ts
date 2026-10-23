@@ -1,13 +1,11 @@
 // A single-line text edit box with a blinking caret, horizontal scrolling and a tab focus chain (base
 // CTextWidgetBase). The text is an Int8Array char buffer of capacity + 1 bytes; a pointer into it
-// (buf + n) is `buf.subarray(n)`. SIZE locals hold cx at field_0x0 and cy at field_0x4.
+// (buf + n) is `buf.subarray(n)`.
 // Original: vtable 0x476650, size 0x48.
 // <imports>
+import { drawText, fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
-import { localRef } from "../runtime/mem.js";
-import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -15,7 +13,7 @@ import { readTickCount } from "./gameTime.js";
 
 export class CTextWidget extends CTextWidgetBase {
     // Original: sub_406133 at 0x406133
-    // Draws the text (shadow + coloured) and the blinking caret rectangle with GDI on the back buffer's DC.
+    // Draws the text (shadow + coloured) and the blinking caret rectangle on the back buffer.
     draw() {
         if (this.textBuffer === 0) {
             if (this.isFocused === 0) {
@@ -25,94 +23,63 @@ export class CTextWidget extends CTextWidgetBase {
         if (G.data_477994 === 0) {
             return;                                         // the original returns a stale value here
         }
-        const hdcRef = localRef(0);                         // HDC out-param
         const backBuffer = G.data_477994.getBackBuffer();
-        let result = backBuffer.getDC(hdcRef);
-        if (result === 0) {
-            const oldColor = SetTextColor(hdcRef.get(), 0x2101010);
-            const oldAlign = SetTextAlign(hdcRef.get(), 0);
-            const oldBkMode = SetBkMode(hdcRef.get(), 1);
-            result = G.data_477994.getFont(this.fontIndex);
-            const oldFont = SelectObject(hdcRef.get(), result);
-            const size = zeroInit({}, 'W32_SIZE');
-            // RECT (left +0x0, top +0x4, right +0x8, bottom +0xc); every field is written before FillRect
-            const rect = zeroInit({}, 'W32_RECT');
-            GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
-            let offsetY = (this.height - size.field_0x4) | 0;
-            offsetY = (offsetY - (offsetY >> 31)) >> 1;
-            const ecx0 = 0;
-            if (offsetY < ecx0) {
-                offsetY = ecx0;
-            }
-            if (strlen(this.textBuffer) !== 0) {
-                if (this.isFocused === 1) {
-                    if (this.caretPos === 0) {
-                        GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
-                        size.field_0x0 = 0;
-                    } else {
-                        const ecx = this.scrollOffset;
-                        GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(ecx), (this.caretPos - ecx) | 0, size);
-                    }
-                    const brush = CreateSolidBrush(0x2808080);
-                    rect.field_0x0 = (this.x + size.field_0x0) | 0;   // left = x + cx
-                    let ecx = (this.y + offsetY) | 0;
-                    rect.field_0x4 = ecx;                                     // top = y + offsetY
-                    ecx = (ecx + size.field_0x4) | 0;                         // + cy
-                    rect.field_0xc = ecx;                                     // bottom
-                    if (strlen(this.textBuffer) === this.caretPos) {
-                        rect.field_0x8 = (rect.field_0x0 + 0xa) | 0;          // right = left + 0xa
-                    } else {
-                        GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.caretPos), 1, size);
-                        rect.field_0x8 = (rect.field_0x0 + size.field_0x0) | 0; // right = left + cx
-                    }
-                    if (this.isCaretVisible !== 0) {
-                        FillRect(hdcRef.get(), rect, brush);
-                    }
-                    DeleteObject(brush);
-                }
-                const visibleText = this.textBuffer.subarray(this.scrollOffset);
-                let charCount = strlen(visibleText);
-                GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), charCount, size);
-                if (this.width < size.field_0x0 && charCount > 1) {
-                    do {
-                        charCount = (charCount - 1) | 0;
-                        GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), charCount, size);
-                        if (this.width >= size.field_0x0) {
-                            break;
-                        }
-                    } while (charCount > 1);
-                }
-                // shadow
-                TextOutA(hdcRef.get(), (this.x + 2) | 0, (((this.y + offsetY) | 0) + 2) | 0, visibleText, charCount);
-                if (this.isAltColor !== 0) {
-                    SetTextColor(hdcRef.get(), 0x20000ff);
-                } else {
-                    SetTextColor(hdcRef.get(), 0x200ffff);
-                }
-                TextOutA(hdcRef.get(), this.x, (this.y + offsetY) | 0, visibleText, charCount);
-            } else {
-                if (this.isFocused === 1) {
-                    GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
-                    const brush = CreateSolidBrush(0x2808080);
-                    rect.field_0x0 = this.x;        // left = x
-                    let ecx = (this.y + offsetY) | 0;
-                    rect.field_0x4 = ecx;                   // top
-                    ecx = (ecx + size.field_0x4) | 0;       // + cy
-                    rect.field_0xc = ecx;                   // bottom
-                    rect.field_0x8 = (rect.field_0x0 + 0xa) | 0;   // right = left + 0xa
-                    if (this.isCaretVisible !== 0) {
-                        FillRect(hdcRef.get(), rect, brush);
-                    }
-                    DeleteObject(brush);
-                }
-            }
-            SetTextColor(hdcRef.get(), oldColor);
-            SetTextAlign(hdcRef.get(), oldAlign);
-            SetBkMode(hdcRef.get(), oldBkMode);
-            SelectObject(hdcRef.get(), oldFont);
-            backBuffer.releaseDC(hdcRef.get());
+        const font = G.data_477994.getFont(this.fontIndex);
+        const caretColor = 0x808080;
+        // text vertically centred in the box
+        let offsetY = (this.height - font.cellH) | 0;
+        offsetY = (offsetY - (offsetY >> 31)) >> 1;
+        if (offsetY < 0) {
+            offsetY = 0;
         }
-        result = readTickCount();
+        if (strlen(this.textBuffer) !== 0) {
+            if (this.isFocused === 1) {
+                let caretX = 0;
+                if (this.caretPos !== 0) {
+                    const start = this.scrollOffset;
+                    caretX = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
+                }
+                // caret: the width of the character under it, or 0xa at the end of the text
+                const left = (this.x + caretX) | 0;
+                const top = (this.y + offsetY) | 0;
+                const bottom = (top + font.cellH) | 0;
+                let right;
+                if (strlen(this.textBuffer) === this.caretPos) {
+                    right = (left + 0xa) | 0;
+                } else {
+                    right = (left + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
+                }
+                if (this.isCaretVisible !== 0) {
+                    fillRect(backBuffer, left, top, right, bottom, caretColor);
+                }
+            }
+            const visibleText = this.textBuffer.subarray(this.scrollOffset);
+            let charCount = strlen(visibleText);
+            let visibleWidth = textWidth(font, visibleText, charCount);
+            if (this.width < visibleWidth && charCount > 1) {
+                do {
+                    charCount = (charCount - 1) | 0;
+                    visibleWidth = textWidth(font, visibleText, charCount);
+                    if (this.width >= visibleWidth) {
+                        break;
+                    }
+                } while (charCount > 1);
+            }
+            // shadow
+            drawText(backBuffer, visibleText, charCount, (this.x + 2) | 0, (((this.y + offsetY) | 0) + 2) | 0, font, 0x101010);
+            const textColor = this.isAltColor !== 0 ? 0x0000ff : 0x00ffff;
+            drawText(backBuffer, visibleText, charCount, this.x, (this.y + offsetY) | 0, font, textColor);
+        } else {
+            if (this.isFocused === 1) {
+                // empty text: a 0xa-wide caret at the left edge
+                const left = this.x;
+                const top = (this.y + offsetY) | 0;
+                if (this.isCaretVisible !== 0) {
+                    fillRect(backBuffer, left, top, (left + 0xa) | 0, (top + font.cellH) | 0, caretColor);
+                }
+            }
+        }
+        let result = readTickCount();
         if ((result | 0) <= ((this.lastBlinkTick + 0x1f4) | 0)) {
             return result;
         }
@@ -129,15 +96,7 @@ export class CTextWidget extends CTextWidgetBase {
         if (G.data_477994 === 0) {
             return 0;
         }
-        const hdcRef = localRef(0);                         // HDC out-param
-        const backBuffer = G.data_477994.getBackBuffer();
-        if (backBuffer.getDC(hdcRef) !== 0) {
-            return 0;
-        }
-        const prevAlign = SetTextAlign(hdcRef.get(), 0);
-        const eax0 = G.data_477994.getFont(this.fontIndex);
-        const prevFont = SelectObject(hdcRef.get(), eax0);
-        const size = zeroInit({}, 'W32_SIZE');
+        const font = G.data_477994.getFont(this.fontIndex);
         let pos;
         if ((keyFlags & 0x1000000) !== 0) {
             const key = keyCode & 0xffff;
@@ -158,12 +117,10 @@ export class CTextWidget extends CTextWidgetBase {
                     this.caretPos = strlen(this.textBuffer);
                 }
             }
-            GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0, size);
-            pos = size.field_0x0;
+            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
             for (;;) {
                 if (strlen(this.textBuffer) !== this.caretPos) {
-                    GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.caretPos), 1, size);
-                    pos = (pos + size.field_0x0) | 0;
+                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
                 } else {
                     pos = (pos + 0xa) | 0;
                 }
@@ -171,13 +128,9 @@ export class CTextWidget extends CTextWidgetBase {
                     break;
                 }
                 this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const ecx = this.scrollOffset;
-                GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(ecx), (this.caretPos - ecx) | 0, size);
-                pos = size.field_0x0;
+                const start = this.scrollOffset;
+                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
             }
-            SetTextAlign(hdcRef.get(), prevAlign);
-            SelectObject(hdcRef.get(), prevFont);
-            backBuffer.releaseDC(hdcRef.get());
             return 1;
         }
         let textLen = strlen(this.textBuffer);
@@ -212,12 +165,10 @@ export class CTextWidget extends CTextWidgetBase {
                 this.textBuffer[this.caretPos] = (keyCode << 24) >> 24;
                 this.caretPos = (this.caretPos + 1) | 0;
             }
-            GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0, size);
-            pos = size.field_0x0;
+            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
             for (;;) {
                 if (strlen(this.textBuffer) !== this.caretPos) {
-                    GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.caretPos), 1, size);
-                    pos = (pos + size.field_0x0) | 0;
+                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
                 } else {
                     pos = (pos + 0xa) | 0;
                 }
@@ -225,9 +176,8 @@ export class CTextWidget extends CTextWidgetBase {
                     break;
                 }
                 this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const ecx2 = this.scrollOffset;
-                GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(ecx2), (this.caretPos - ecx2) | 0, size);
-                pos = size.field_0x0;
+                const start = this.scrollOffset;
+                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
             }
         } else if ((keyCode & 0xffff) === 8) {
             const ecx = this.caretPos;
@@ -249,12 +199,10 @@ export class CTextWidget extends CTextWidgetBase {
                     }
                 }
             }
-            GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0, size);
-            pos = size.field_0x0;
+            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
             for (;;) {
                 if (strlen(this.textBuffer) !== this.caretPos) {
-                    GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.caretPos), 1, size);
-                    pos = (pos + size.field_0x0) | 0;
+                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
                 } else {
                     pos = (pos + 0xa) | 0;
                 }
@@ -262,9 +210,8 @@ export class CTextWidget extends CTextWidgetBase {
                     break;
                 }
                 this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const ecx3 = this.scrollOffset;
-                GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(ecx3), (this.caretPos - ecx3) | 0, size);
-                pos = size.field_0x0;
+                const start = this.scrollOffset;
+                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
             }
         } else if ((keyCode & 0xffff) === 9) {
             G.data_477994.setFocusedWidget(this.nextWidget);
@@ -275,9 +222,6 @@ export class CTextWidget extends CTextWidgetBase {
             this.setFocused(0);
             this.prevWidget.setFocused(1);
         }
-        SetTextAlign(hdcRef.get(), prevAlign);
-        SelectObject(hdcRef.get(), prevFont);
-        backBuffer.releaseDC(hdcRef.get());
         return 0;
     }
 

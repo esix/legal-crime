@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { int16, localRef, uge, uint16, ult } from "../runtime/mem.js";
+import { int16, uge, uint16, ult } from "../runtime/mem.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -100,7 +100,7 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462c13 at 0x462c13
-    // Names and the amount are drawn through the back buffer's DC.
+    // Returns the back buffer (0 when there is none, or the window has no surface) or 0 once drawn.
     /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
     drawWindow() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -185,11 +185,6 @@ export class CMoneyWindow {
           if (count >= 0x12) break;
         } while (item !== 0);
       }
-      const hdc = localRef(0);                         // HDC out-param; only read after GetDC returned 0 (DD_OK), which writes it
-      const dcResult = backBuffer.getDC(hdc);
-      if (dcResult !== 0) {
-        return dcResult;
-      }
       count = 0;
       const nameList = this.recipientItems;
       item = nameList.navigate(4);
@@ -198,7 +193,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
-            drawShadowedTextAligned(hdc.get(), playerName, 0xf8, nameY, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, 3, 2);
           }
           item = nameList.navigate(5);
           nameY = (nameY + 0x1e) | 0;
@@ -212,7 +207,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
-            drawShadowedTextAligned(hdc.get(), playerName, 0x170, nameY2, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, 3, 2);
           }
           item = nameList2.navigate(5);
           nameY2 = (nameY2 + 0x1e) | 0;
@@ -226,7 +221,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
-            drawShadowedTextAligned(hdc.get(), playerName, 0x1e8, nameY3, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, 3, 2);
           }
           item = nameList3.navigate(5);
           nameY3 = (nameY3 + 0x1e) | 0;
@@ -234,8 +229,8 @@ export class CMoneyWindow {
         } while (item !== 0);
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0);
-      drawShadowedTextAligned(hdc.get(), amountText, 0x1f5, 0x182, 0x50, 3, 2);
-      return backBuffer.releaseDC(hdc.get());
+      drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, 3, 2);
+      return 0;
     }
 
     // Original: sub_4630a8 at 0x4630a8

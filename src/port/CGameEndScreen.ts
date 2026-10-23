@@ -2,11 +2,12 @@
 // and the per-player history graphs (income, cash, unit count) with a tab to switch between them.
 // Original: size 0x80, no vtable.
 // <imports>
+import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
-import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
+import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
@@ -200,9 +201,9 @@ export class CGameEndScreen {
 
     // Original: sub_43ccd0 at 0x43ccd0
     // Drains the comm object's pending items, blits the background, the hovered button, the animation, the
-    // graph-mode tab and the text widget, then on the back buffer's DC draws the message log, the labels, the
-    // y-axis min/max values and the per-player history graph lines.
-    // Returns 0 (no back buffer), this (a surface missing), the GetDC HRESULT, or the ReleaseDC result.
+    // graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
+    // the per-player history graph lines on the back buffer.
+    // Returns 0 (no back buffer or done) or this (a surface missing).
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -332,12 +333,6 @@ export class CGameEndScreen {
       this.chatInput.draw();
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();                                  // expire old messages
-      // HDC: uninitialised in the original, but every read is on the GetDC == 0 path, where GetDC has stored it.
-      const hdcRef = localRef(0);
-      const hr = backBuffer.getDC(hdcRef);
-      if (hr !== 0) {
-        return hr;
-      }
       let cur = msgLog.iterateMessages(msgKindRef, 1);
       if (cur !== 0) {
         do {
@@ -346,13 +341,13 @@ export class CGameEndScreen {
           // Jump table 0x48d5bc picks the text colour by message kind.
           switch (tgt) {
             case 0x43d558:                                // entry 2 (kind 4)
-              drawShadowedTextAligned(hdcRef.get(), cur, 5, logY, 0x2bc, 3, 0);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 0);
               break;
             case 0x43d57d:                                // entries 0, 1, 3 (kinds 2, 3, 5)
-              drawShadowedTextAligned(hdcRef.get(), cur, 5, logY, 0x2bc, 3, 1);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 1);
               break;
             case 0x43d5a2:                                // default (kind out of range)
-              drawShadowedTextAligned(hdcRef.get(), cur, 5, logY, 0x2bc, 3, 2);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 2);
               break;
             default:
               // Unreachable: the 4 table entries are 0x43d57d, 0x43d57d, 0x43d558, 0x43d57d (all handled above),
@@ -365,10 +360,10 @@ export class CGameEndScreen {
       }
       if (commObj !== 0) {
         const commLabel = G.data_4a0cc0.getString(6, 0);
-        drawShadowedTextAligned(hdcRef.get(), commLabel, 5, 0x23f, 0x5b, 3, 2);
+        drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, 3, 2);
       }
       const endText = G.data_477994.getGameEndText();
-      drawShadowedTextAligned(hdcRef.get(), endText, 0x190, 0x69, 0x316, 0x66, 2);
+      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, 0x66, 2);
       // switch 0 / 1 / 2 (else min/max unchanged)
       {
         const rangeMode = this.graphMode;
@@ -433,13 +428,12 @@ export class CGameEndScreen {
       // char[0x14]; fully written by sprintf before each use
       const numBuf = new Int8Array(0x14);
       sprintf(numBuf, 0x48d585, graphMin);
-      drawShadowedTextAligned(hdcRef.get(), numBuf, 0xee, 0x1c2, 0x50, 0xc8, 2);
+      drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0x1c2, 0x50, 0xc8, 2);
       sprintf(numBuf, 0x48d585, graphMax);
-      drawShadowedTextAligned(hdcRef.get(), numBuf, 0xee, 0xb4, 0x50, 0xc8, 2);
-      let pen = CreatePen(0, 0, 0x2848c7b);
-      let oldPen = SelectObject(hdcRef.get(), pen);
-      MoveToEx(hdcRef.get(), 0xf1, 0xb9, 0);
-      LineTo(hdcRef.get(), 0xf1, 0x1d1);
+      drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0xb4, 0x50, 0xc8, 2);
+      // Axis and zero line: solid 0x848c7b.
+      const axisColor = 0x848c7b;
+      drawLine(backBuffer, 0xf1, 0xb9, 0xf1, 0x1d1, axisColor);
       const st_max = fromInt32(graphMax);
       const maxD = toDouble(st_max);                    // double max
       const st_min = fromInt32(graphMin);
@@ -453,27 +447,22 @@ export class CGameEndScreen {
         const st_0 = sub(fromDouble(ro_f64(0x48d58c)),
           div(mul(neg(fromDouble(minD)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(maxD), fromDouble(minD))));
         const zeroLabelY = crtFtol(st_0);
-        drawShadowedTextAligned(hdcRef.get(), 0x48d589, 0xee, zeroLabelY, 0x50, 0xc8, 2);
+        drawShadowedTextAligned(backBuffer, 0x48d589, 0xee, zeroLabelY, 0x50, 0xc8, 2);
         // 465.0 - (-min * 280.0) / (max - min)
         const st_1 = sub(fromDouble(ro_f64(0x48d59c)),
           div(mul(neg(fromDouble(minD)), fromDouble(ro_f64(0x48d594))), sub(fromDouble(maxD), fromDouble(minD))));
         lineY = toDouble(st_1);
         const zeroLineY = crtFtol(st_1);
-        MoveToEx(hdcRef.get(), 0xf1, zeroLineY, 0);
         const zeroLineY2 = crtFtol(fromDouble(lineY));
-        LineTo(hdcRef.get(), 0x1ea, zeroLineY2);
+        drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, axisColor);
       } else {
         if (graphMin === 0) {
-          MoveToEx(hdcRef.get(), 0xf1, 0x1d1, 0);
-          LineTo(hdcRef.get(), 0x1ea, 0x1d1);
+          drawLine(backBuffer, 0xf1, 0x1d1, 0x1ea, 0x1d1, axisColor);
         }
         if (graphMax === 0) {
-          MoveToEx(hdcRef.get(), 0xf1, 0xb9, 0);
-          LineTo(hdcRef.get(), 0x1ea, 0xb9);
+          drawLine(backBuffer, 0xf1, 0xb9, 0x1ea, 0xb9, axisColor);
         }
       }
-      SelectObject(hdcRef.get(), oldPen);
-      DeleteObject(pen);
       cur = (stats.getCounter(0) - 1) | 0;
       if (cur >= 0) {
         const incomeRefY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),
@@ -483,30 +472,34 @@ export class CGameEndScreen {
         const hasComm = (commObj === 0) ? 0 : 1;
         // legend row y
         let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
-        let penStyle;
+        // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
+        // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
+        let lineStyle;
+        let lineColor = 0;
+        const gapColor = 0xffffff;
         do {
           if (cur < 0xb) {
-            penStyle = 0;
+            lineStyle = 'solid';
           } else if (cur < 0x16) {
-            penStyle = 2;
+            lineStyle = 'dot';
           } else {
-            penStyle = 1;
+            lineStyle = 'dash';
           }
           value = cur % 0xb;
-          // Jump table 0x48d5cc picks the pen colour by player index % 11.
+          // Jump table 0x48d5cc picks the line colour by player index % 11.
           if (!ugt(value, 0xa)) {
             const tgt = ro_u32(0x48d5cc + 4 * value);
             switch (tgt) {
-              case 0x43d795: pen = CreatePen(penStyle, 0, 0x200ff00); break;
-              case 0x43d7b0: pen = CreatePen(penStyle, 0, 0x20000ff); break;
-              case 0x43d7cb: pen = CreatePen(penStyle, 0, 0x2ff0000); break;
-              case 0x43d7e6: pen = CreatePen(penStyle, 0, 0x200ffff); break;
-              case 0x43d801: pen = CreatePen(penStyle, 0, 0x2ff00ff); break;
-              case 0x43d819: pen = CreatePen(penStyle, 0, 0x2ffff00); break;
-              case 0x43d831: pen = CreatePen(penStyle, 0, 0x2800000); break;
-              case 0x43d849: pen = CreatePen(penStyle, 0, 0x2008080); break;
-              case 0x43d861: pen = CreatePen(penStyle, 0, 0x2808000); break;
-              case 0x43d879: pen = CreatePen(penStyle, 0, 0x2000080); break;
+              case 0x43d795: lineColor = 0x00ff00; break;
+              case 0x43d7b0: lineColor = 0x0000ff; break;
+              case 0x43d7cb: lineColor = 0xff0000; break;
+              case 0x43d7e6: lineColor = 0x00ffff; break;
+              case 0x43d801: lineColor = 0xff00ff; break;
+              case 0x43d819: lineColor = 0xffff00; break;
+              case 0x43d831: lineColor = 0x800000; break;
+              case 0x43d849: lineColor = 0x008080; break;
+              case 0x43d861: lineColor = 0x808000; break;
+              case 0x43d879: lineColor = 0x000080; break;
               default:
 
 
@@ -514,10 +507,8 @@ export class CGameEndScreen {
             }
           }
           const legendName = stats.getPlayerName(cur);
-          drawShadowedTextAligned(hdcRef.get(), legendName, 0x36, (legendY + -7) | 0, 0x5a, 0, 2);
-          oldPen = SelectObject(hdcRef.get(), pen);
-          MoveToEx(hdcRef.get(), 0x91, legendY, 0);
-          LineTo(hdcRef.get(), 0xaf, legendY);
+          drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, 0, 2);
+          drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
           if (this.graphMode === 0) {
             lineY = incomeRefY;
           }
@@ -537,7 +528,9 @@ export class CGameEndScreen {
             lineY = ro_f64(0x48d59c);
           }
           const startY = crtFtol(fromDouble(lineY));
-          MoveToEx(hdcRef.get(), 0xf2, startY, 0);
+          // The graph is a polyline starting at (0xf2, startY).
+          let penX = 0xf2;
+          let penY = startY;
           value = 0;
           if ((stats.getCounter(1) | 0) > value) {
             let sampleX = 0xfa;
@@ -568,19 +561,19 @@ export class CGameEndScreen {
                   lineY = ro_f64(0x48d59c);
                 }
                 const sampleY = crtFtol(fromDouble(lineY));
-                LineTo(hdcRef.get(), sampleX, sampleY);
+                drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
+                penX = sampleX;
+                penY = sampleY;
               }
               sampleX = (sampleX + 8) | 0;
               value = (value + 1) | 0;
             } while ((stats.getCounter(1) | 0) > value);
           }
-          SelectObject(hdcRef.get(), oldPen);
-          DeleteObject(pen);
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
             if ((commObj.getPlayerPing(pingPlayer) | 0) > 0) {
               const pingName = stats.getPlayerName(cur);
-              drawShadowedTextAligned(hdcRef.get(), pingName, 0x2bc, playerListY, 0x5a, 3, 2);
+              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, 3, 2);
               playerListY = (playerListY + 0xf) | 0;
             }
           }
@@ -588,7 +581,7 @@ export class CGameEndScreen {
           cur = (cur - 1) | 0;
         } while (cur >= 0);
       }
-      return backBuffer.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_43db50 at 0x43db50

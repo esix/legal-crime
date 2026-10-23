@@ -9,7 +9,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, elemPtr, localRef, uge, uint16, ult } from "../runtime/mem.js";
+import { cbyte, elemPtr, uge, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
@@ -272,7 +272,7 @@ export class CScenarioScreen {
     // Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
     // scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
     // a column of 7-pixel steps for the selected index, then draws the selected ScenarioText record's name, story
-    // and objective lines, and finally its map name, each inside its own GetDC/ReleaseDC pair.
+    // and objective lines, and finally its map name. Returns 0.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
     drawScenarioScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -345,41 +345,29 @@ export class CScenarioScreen {
           stepEnd = Math.imul(eax.selectedScenario, 7);
         } while (stepEnd > stepY);
       }
-      // HDC: stack garbage in the original until GetDC fills it; read only on the DD_OK paths after GetDC, so the
-      // initial value is never observed.
-      const hdc = localRef(0);
-      eax = backBuffer.getDC(hdc);
-      if (eax === 0) {
-        drawShadowedTextAligned(hdc.get(), G.data_4e3a2c[this.selectedScenario].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
-        let lineOff = 0;                                    // byte offset into the story lines
-        let textY = 0x6d;
-        do {
-          const storyLine = G.data_4e3a2c[this.selectedScenario].field_0x4[lineOff >> 2];
-          if (storyLine !== 0) {
-            drawShadowedTextAligned(hdc.get(), storyLine, 0xb7, textY, 0x20d, 3, 0);
-          }
-          lineOff = (lineOff + 4) | 0;
-          textY = (textY + 0xf) | 0;
-        } while (ult(lineOff, 0x38));
-        lineOff = 0;                                        // byte offset into the objective lines
-        textY = 0x165;
-        do {
-          const objLine = G.data_4e3a2c[this.selectedScenario].field_0x3c[lineOff >> 2];
-          if (objLine !== 0) {
-            drawShadowedTextAligned(hdc.get(), objLine, 0xb7, textY, 0x20d, 3, 0);
-          }
-          lineOff = (lineOff + 4) | 0;
-          textY = (textY + 0xf) | 0;
-        } while (ult(lineOff, 0xc));
-        // ReleaseDC; result unused
-        backBuffer.releaseDC(hdc.get());
-      }
-      eax = backBuffer.getDC(hdc);
-      if (eax !== 0) {
-        return eax;
-      }
-      drawShadowedTextAligned(hdc.get(), G.data_4e3a2c[this.selectedScenario].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
-      return backBuffer.releaseDC(hdc.get());
+      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
+      let lineOff = 0;                                    // byte offset into the story lines
+      let textY = 0x6d;
+      do {
+        const storyLine = G.data_4e3a2c[this.selectedScenario].field_0x4[lineOff >> 2];
+        if (storyLine !== 0) {
+          drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, 3, 0);
+        }
+        lineOff = (lineOff + 4) | 0;
+        textY = (textY + 0xf) | 0;
+      } while (ult(lineOff, 0x38));
+      lineOff = 0;                                        // byte offset into the objective lines
+      textY = 0x165;
+      do {
+        const objLine = G.data_4e3a2c[this.selectedScenario].field_0x3c[lineOff >> 2];
+        if (objLine !== 0) {
+          drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, 3, 0);
+        }
+        lineOff = (lineOff + 4) | 0;
+        textY = (textY + 0xf) | 0;
+      } while (ult(lineOff, 0xc));
+      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
+      return 0;
     }
 
     // Original: sub_464e46 at 0x464e46

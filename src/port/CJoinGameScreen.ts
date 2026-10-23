@@ -168,15 +168,15 @@ export class CJoinGameScreen {
 
     // Original: sub_417c90 at 0x417c90
     // Updates the scroll range from the list count, blits the background, the hovered button and the blinking
-    // button, draws both widgets, then (inside a GetDC/ReleaseDC pair) the game info texts and the visible list rows;
-    // after ReleaseDC blits a ready marker per visible row, and finally removes every other player whose ping is 0.
+    // button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
+    // visible row, and finally removes every other player whose ping is 0.
     // Always returns 0.
     /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
     drawFrame() {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // count of the player list's embedded CList
-      let res = (this.playerList.field_0x0.getSignedCount() + -8) | 0;
+      const res = (this.playerList.field_0x0.getSignedCount() + -8) | 0;
       let count = res;
       if (res > 0) {
         const scrollBar = this.playerListScrollBar;
@@ -229,123 +229,118 @@ export class CJoinGameScreen {
       w_b0.draw();
       const w_10 = this.playerListScrollBar;
       w_10.draw();
-      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
       // 0x54-byte stack buffer in the original
       const textBuf = new Int8Array(0x54);
-      res = backBuffer.getDC(hdcRef);
-      if (res === 0) {
-        drawShadowedTextAligned(hdcRef.get(), G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
-        drawShadowedTextAligned(hdcRef.get(), this.mapName, 0x147, 0x133, 0x24a, 2, 2);
-        // "%ld"
-        sprintf(textBuf, 0x477957, this.maxPlayers);
-        drawShadowedTextAligned(hdcRef.get(), textBuf, 0x147, 0x177, 0x64, 2, 2);
-        const cashText = formatNumberWithSpaces(this.startingCash);
-        drawShadowedTextAligned(hdcRef.get(), cashText, 0x147, 0x199, 0xc8, 2, 2);
-        if (this.hostOptionFlag !== 0) {
-          // sprintf with the table string as format, no further arguments
-          sprintf(textBuf, G.data_4a0cc0.getString(8, 0));
-        } else {
-          sprintf(textBuf, G.data_4a0cc0.getString(8, 1));
-        }
-        drawShadowedTextAligned(hdcRef.get(), textBuf, 0x147, 0x1bb, 0x64, 2, 2);
-        drawShadowedTextAligned(hdcRef.get(), this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
-        const playerName = G.data_477994.getConfig().getPlayerName();
-        drawShadowedTextAligned(hdcRef.get(), playerName, 0x4f, 0x73, 0xdc, 2, 2);
-        let rowY = ro_i32(0x4778e4);
-        count = 0;
-        const skipList = this.playerList;
-        entry = skipList.getFirstOrNextItem(1);
-        if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-          do {
-            count = (count + 1) | 0;
-            entry = skipList.getFirstOrNextItem(0);
-            if (entry === 0) break;
-          } while ((this.playerListScrollBar.getValue() | 0) > count);
-        }
-        if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
-          const rowList = this.playerList;
-          for (;;) {
-            if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
-              sprintf(textBuf, G.data_4a0cc0.getString(8, 5));
-              drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, 0x73, 0x5f, 2, 2);
+      drawShadowedTextAligned(backBuffer, G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
+      drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, 2, 2);
+      // "%ld"
+      sprintf(textBuf, 0x477957, this.maxPlayers);
+      drawShadowedTextAligned(backBuffer, textBuf, 0x147, 0x177, 0x64, 2, 2);
+      const cashText = formatNumberWithSpaces(this.startingCash);
+      drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
+      if (this.hostOptionFlag !== 0) {
+        // sprintf with the table string as format, no further arguments
+        sprintf(textBuf, G.data_4a0cc0.getString(8, 0));
+      } else {
+        sprintf(textBuf, G.data_4a0cc0.getString(8, 1));
+      }
+      drawShadowedTextAligned(backBuffer, textBuf, 0x147, 0x1bb, 0x64, 2, 2);
+      drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
+      const playerName = G.data_477994.getConfig().getPlayerName();
+      drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, 2, 2);
+      let rowY = ro_i32(0x4778e4);
+      count = 0;
+      const skipList = this.playerList;
+      entry = skipList.getFirstOrNextItem(1);
+      if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
+        do {
+          count = (count + 1) | 0;
+          entry = skipList.getFirstOrNextItem(0);
+          if (entry === 0) break;
+        } while ((this.playerListScrollBar.getValue() | 0) > count);
+      }
+      if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
+        const rowList = this.playerList;
+        for (;;) {
+          if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
+            sprintf(textBuf, G.data_4a0cc0.getString(8, 5));
+            drawShadowedTextAligned(backBuffer, textBuf, 0x12b, 0x73, 0x5f, 2, 2);
+          } else {
+            let nameColor;
+            if (entry.isStatusNegative() !== 0) {
+              nameColor = 1;
             } else {
-              let nameColor;
+              nameColor = 2;
+            }
+            if (cbyte(entry.getPlayerName(), 0) !== 0) {
               if (entry.isStatusNegative() !== 0) {
-                nameColor = 1;
+                // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
+                // packet string)
+                const entryName = entry.getPlayerName();
+                sprintf(textBuf, G.data_4a0cc0.getString(8, 2), entryName);
               } else {
-                nameColor = 2;
-              }
-              if (cbyte(entry.getPlayerName(), 0) !== 0) {
-                if (entry.isStatusNegative() !== 0) {
-                  // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
-                  // packet string)
-                  const entryName = entry.getPlayerName();
-                  sprintf(textBuf, G.data_4a0cc0.getString(8, 2), entryName);
-                } else {
-                  // "%s"
-                  // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-                  sprintf(textBuf, 0x47795b, entry.getPlayerName());
-                }
-              } else {
-                sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
-              }
-              drawShadowedTextAligned(hdcRef.get(), textBuf, 0x4f, rowY, 0xdc, 1, nameColor);
-              let ping = 0;
-              if (comm === 0) {
-                sprintf(textBuf, G.data_4a0cc0.getString(8, 4));
-              } else {
-                const playerId = entry.getPlayerId();
-                ping = comm.getPlayerPing(playerId);
-                sprintf(textBuf, 0x477957, ping);
-              }
-              if ((ping | 0) <= 0x3e8) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, rowY, 0x5f, 1, 0);
-              } else if ((ping | 0) <= 0x5dc) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, rowY, 0x5f, 1, 2);
-              } else {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, rowY, 0x5f, 1, 1);
-              }
-              if (cbyte(entry.getInfoText(), 0) !== 0) {
+                // "%s"
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, 0x47795b, entry.getInfoText());
-                drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x4778d0), rowY, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
+                sprintf(textBuf, 0x47795b, entry.getPlayerName());
               }
-              rowY = (rowY + 0xf) | 0;
+            } else {
+              sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
             }
-            entry = rowList.getFirstOrNextItem(0);
-            if (entry === 0) break;
-            if (!(((ro_i32(0x4778ec) + -0xe) | 0) > rowY)) break;
+            drawShadowedTextAligned(backBuffer, textBuf, 0x4f, rowY, 0xdc, 1, nameColor);
+            let ping = 0;
+            if (comm === 0) {
+              sprintf(textBuf, G.data_4a0cc0.getString(8, 4));
+            } else {
+              const playerId = entry.getPlayerId();
+              ping = comm.getPlayerPing(playerId);
+              sprintf(textBuf, 0x477957, ping);
+            }
+            if ((ping | 0) <= 0x3e8) {
+              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 0);
+            } else if ((ping | 0) <= 0x5dc) {
+              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 2);
+            } else {
+              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 1);
+            }
+            if (cbyte(entry.getInfoText(), 0) !== 0) {
+              // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
+              sprintf(textBuf, 0x47795b, entry.getInfoText());
+              drawShadowedTextAligned(backBuffer, textBuf, ro_i32(0x4778d0), rowY, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
+            }
+            rowY = (rowY + 0xf) | 0;
           }
+          entry = rowList.getFirstOrNextItem(0);
+          if (entry === 0) break;
+          if (!(((ro_i32(0x4778ec) + -0xe) | 0) > rowY)) break;
         }
-        backBuffer.releaseDC(hdcRef.get());
-        rowY = ro_i32(0x4778e4);
-        count = 0;
-        const markSkipList = this.playerList;
-        entry = markSkipList.getFirstOrNextItem(1);
-        if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-          do {
-            count = (count + 1) | 0;
-            entry = markSkipList.getFirstOrNextItem(0);
-            if (entry === 0) break;
-          } while ((this.playerListScrollBar.getValue() | 0) > count);
-        }
-        if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
-          const markList = this.playerList;
-          do {
-            if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
-              if (uint16(entry.getReadyFlag()) !== 0) {
-                srcRect.field_0x0 = ro_i32(0x4778b0);
-                srcRect.field_0x4 = ro_i32(0x4778b4);
-                srcRect.field_0x8 = ro_i32(0x4778b8);
-                srcRect.field_0xc = ro_i32(0x4778bc);
-                backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, rowY);
-              }
-              rowY = (rowY + 0xf) | 0;
+      }
+      rowY = ro_i32(0x4778e4);
+      count = 0;
+      const markSkipList = this.playerList;
+      entry = markSkipList.getFirstOrNextItem(1);
+      if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
+        do {
+          count = (count + 1) | 0;
+          entry = markSkipList.getFirstOrNextItem(0);
+          if (entry === 0) break;
+        } while ((this.playerListScrollBar.getValue() | 0) > count);
+      }
+      if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
+        const markList = this.playerList;
+        do {
+          if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
+            if (uint16(entry.getReadyFlag()) !== 0) {
+              srcRect.field_0x0 = ro_i32(0x4778b0);
+              srcRect.field_0x4 = ro_i32(0x4778b4);
+              srcRect.field_0x8 = ro_i32(0x4778b8);
+              srcRect.field_0xc = ro_i32(0x4778bc);
+              backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, rowY);
             }
-            entry = markList.getFirstOrNextItem(0);
-            if (entry === 0) break;
-          } while (((ro_i32(0x4778ec) + -0xe) | 0) > rowY);
-        }
+            rowY = (rowY + 0xf) | 0;
+          }
+          entry = markList.getFirstOrNextItem(0);
+          if (entry === 0) break;
+        } while (((ro_i32(0x4778ec) + -0xe) | 0) > rowY);
       }
       const pruneList = this.playerList;
       entry = pruneList.getFirstOrNextItem(1);

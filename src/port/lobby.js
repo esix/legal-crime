@@ -133,14 +133,14 @@ export function destroyChatLineList(chatList) {
 // Trims head nodes while both line totals (with and without the head) exceed 10.
 // Returns 1 if the item could not be built, 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
-export function addChatLine(chatList, text, hdc, messageId) {
+export function addChatLine(chatList, text, messageId) {
     if (!text) {
         return 0;
     }
     if (cbyte(text, 0) === 0) {
         return 0;
     }
-    let item = new CLobbyChatLine().initLobbyChatLine(text, hdc, messageId);
+    let item = new CLobbyChatLine().initLobbyChatLine(text, messageId);
     if (item === 0) {
         return 1;
     }

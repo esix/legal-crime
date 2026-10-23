@@ -2,10 +2,10 @@
 // The game screen embeds an array of 18 of them.
 // Original: size 0x78, no vtable.
 // <imports>
+import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { localRef, ugt } from "../runtime/mem.js";
-import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.js";
+import { ugt } from "../runtime/mem.js";
 import { crtOperatorDelete, strlen, strncpy, tolower, toupper } from "./crt.js";
 import { emptyHudButtonBaseDtor } from "./trivial.js";
 // </imports>
@@ -65,29 +65,17 @@ export class CHudButton {
     }
 
     // Original: sub_4020b2 at 0x4020b2
-    /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD via GDI. */
+    /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD. */
     drawTooltipText() {
       let line2Len = 0;
       let firstPass = 1;
-      const hdcRef = localRef(0);      // HDC out-param
       const backSurf = G.data_477994.getBackBuffer();
-      let res = backSurf.getDC(hdcRef);
-      if (res !== 0) {
-        return res;
-      }
-      const oldColor = SetTextColor(hdcRef.get(), 0x2101010);
-      const oldAlign = SetTextAlign(hdcRef.get(), 0);
-      const oldBkMode = SetBkMode(hdcRef.get(), firstPass);                    // firstPass is 1 here
-      res = G.data_477994.getFont(firstPass);
-      const oldFont = SelectObject(hdcRef.get(), res);
-      // Win32 SIZE for GetTextExtentPoint32A (cx at +0x0, cy at +0x4)
-      const psizl = zeroInit({}, 'W32_SIZE');
+      const font = G.data_477994.getFont(1);
       const text = this.tooltipText;
       let line1Len = strlen(text);
-      let textWidth = 0x122;
-      psizl.field_0x0 = textWidth;
+      let lineWidth = 0x122;
       let textPtr;
-      if (textWidth > 0xf8 && line1Len > 0xf) {
+      if (lineWidth > 0xf8 && line1Len > 0xf) {
         textPtr = text;
         do {
           if (firstPass === 0) {
@@ -98,52 +86,46 @@ export class CHudButton {
               if (line1Len <= 0xf) break;
             } while (textPtr[p] !== 0x20);
           }
-          GetTextExtentPoint32A(hdcRef.get(), textPtr, line1Len, psizl);
+          lineWidth = textWidth(font, textPtr, line1Len);
           firstPass = 0;
-          if (psizl.field_0x0 <= 0xf8) break;
+          if (lineWidth <= 0xf8) break;
         } while (line1Len > 0xf);
       }
       const lineText = this.tooltipText;
-      res = strlen(lineText);
+      let res = strlen(lineText);
       if (ugt(res, line1Len)) {
         // second line starts after the break char
         line2Len = strlen(this.tooltipText.subarray(line1Len + 1));
-        textWidth = 0x122;
-        psizl.field_0x0 = textWidth;
+        lineWidth = 0x122;
         firstPass = 1;
-        if (textWidth > 0xf8 && line1Len > 0xf) {
+        if (lineWidth > 0xf8 && line1Len > 0xf) {
           textPtr = lineText;
           do {
             if (firstPass === 0) {
               line2Len = (line2Len - 1) | 0;
             }
             // The original measures the first line here, not the second line; ported literally.
-            GetTextExtentPoint32A(hdcRef.get(), textPtr, line1Len, psizl);
+            lineWidth = textWidth(font, textPtr, line1Len);
             firstPass = 0;
-            if (psizl.field_0x0 <= 0xf8) break;
+            if (lineWidth <= 0xf8) break;
           } while (line1Len > 0xf);
         }
       }
+      const shadowColor = 0x101010;
+      const textColor = 0x00ffff;
       // shadow, line 1
-      TextOutA(hdcRef.get(), 0xea, 0x22d, this.tooltipText, line1Len);
-      res = line2Len;
-      if (res > 0) {
+      drawText(backSurf, this.tooltipText, line1Len, 0xea, 0x22d, font, shadowColor);
+      if (line2Len > 0) {
         // shadow, line 2
-        TextOutA(hdcRef.get(), 0xea, 0x23c, this.tooltipText.subarray(line1Len + 1), res);
+        drawText(backSurf, this.tooltipText.subarray(line1Len + 1), line2Len, 0xea, 0x23c, font, shadowColor);
       }
-      SetTextColor(hdcRef.get(), 0x200ffff);
       // line 1
-      TextOutA(hdcRef.get(), 0xe8, 0x22b, this.tooltipText, line1Len);
-      res = line2Len;
-      if (res > 0) {
+      drawText(backSurf, this.tooltipText, line1Len, 0xe8, 0x22b, font, textColor);
+      if (line2Len > 0) {
         // line 2
-        TextOutA(hdcRef.get(), 0xe8, 0x23a, this.tooltipText.subarray(line1Len + 1), res);
+        drawText(backSurf, this.tooltipText.subarray(line1Len + 1), line2Len, 0xe8, 0x23a, font, textColor);
       }
-      SetTextColor(hdcRef.get(), oldColor);
-      SetTextAlign(hdcRef.get(), oldAlign);
-      SetBkMode(hdcRef.get(), oldBkMode);
-      SelectObject(hdcRef.get(), oldFont);
-      return backSurf.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_4022e0 at 0x4022e0

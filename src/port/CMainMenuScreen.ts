@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { elemPtr, localRef, ugt, uint16, ult } from "../runtime/mem.js";
+import { elemPtr, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
@@ -133,8 +133,8 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_4090d0 at 0x4090d0
-    // A free animation slot draws a random id 0..25 not already in use. Finally takes and releases the back
-    // buffer's DC with nothing drawn in between.
+    // A free animation slot draws a random id 0..25 not already in use. (The original then takes and releases the
+    // back buffer's DC with nothing drawn in between.)
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
     drawScreen() {
       let esi: any = this;
@@ -194,12 +194,7 @@ export class CMainMenuScreen {
           slotOff = slotOff + 4;
         } while (ult(slotOff, 0x14));
       }
-      const hdc = localRef(0);                         // UNVERIFIED: uninitialised in the original
-      const dcResult = backBuffer.getDC(hdc);
-      if (dcResult !== 0) {
-        return dcResult;
-      }
-      return backBuffer.releaseDC(hdc.get());
+      return 0;
     }
 
     // Original: sub_4092a4 at 0x4092a4

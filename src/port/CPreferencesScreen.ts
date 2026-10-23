@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, localRef, uint16, ult } from "../runtime/mem.js";
+import { fieldPtr, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
@@ -203,8 +203,8 @@ export class CPreferencesScreen {
     // Original: sub_4334b7 at 0x4334b7
     // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
     // sound / music values to the app (plus sound 9) and the CD audio, and with the "-name" command-line flag
-    // (G.data_4779b4) draws string-table text 0xd/0 inside a GetDC/ReleaseDC pair. Returns the result of the last
-    // call (tracked in `result`; callers ignore it).
+    // (G.data_4779b4) draws string-table text 0xd/0 (and returns 0). Returns the result of the last call (tracked in
+    // `result`; callers ignore it).
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
     drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -277,14 +277,9 @@ export class CPreferencesScreen {
         result = G.data_4a0e54.setMusicLevel(result);
       }
       if (G.data_4779b4 !== 0) {
-        const hdcRef = localRef(0);                       // HDC out-param (written by GetDC before any read)
-        result = backBuffer.getDC(hdcRef);
-        if (result === 0) {
-          const str = G.data_4a0cc0.getString(0xd, 0);
-          drawShadowedTextAligned(hdcRef.get(), str, 0x2d0, 0x91, 0x32, 3, 2);
-          // drawShadowedTextAligned returns nothing; result is overwritten by ReleaseDC below.
-          result = backBuffer.releaseDC(hdcRef.get());
-        }
+        const str = G.data_4a0cc0.getString(0xd, 0);
+        drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, 3, 2);
+        result = 0;                                          // the original returns ReleaseDC's DD_OK here
       }
       return result;                                         // the result of the last call on the path
     }

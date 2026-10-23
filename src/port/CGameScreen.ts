@@ -10,11 +10,12 @@
 // G.data_477994 is the application object, G.data_4a0cc0 the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
+import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult, wr16 } from "../runtime/mem.js";
-import { CreateSolidBrush, DeleteObject, FillRect, FrameRect, GetCursorPos, GetKeyState } from "../runtime/win32.js";
+import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
 import { ddColorMatch, ddLoadBitmap } from "./bitmaps.js";
@@ -603,7 +604,7 @@ export class CGameScreen {
 
     // Original: sub_40a245 at 0x40a245
     // Draws the five slider bars from GameButt.bmp, the local player's income and cash as text, and four green
-    // FillRect bars whose length comes from the player's favour points (sqrt(v)/40 × width, or 20 + sqrt(sqrt(v − 1600))).
+    // bars whose length comes from the player's favour points (sqrt(v)/40 × width, or 20 + sqrt(sqrt(v − 1600))).
     /** Draws the five slider bars, local player's income and cash, and the four green stat bars. */
     drawBudgetPanel() {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -656,16 +657,10 @@ export class CGameScreen {
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c38), ro_i32(0x476c3c));
       }
-      // The HDC is uninitialised in the original but only read after GetDC succeeded and stored it.
-      const hdcRef = localRef(0);
-      let res = backBuffer.getDC(hdcRef);
-      if (res !== 0) {
-        return res;
-      }
       const textBuf = new Int8Array(0x54);                 // written by sprintf
-      res = formatNumberWithSpaces(netIncome);
+      let res = formatNumberWithSpaces(netIncome);
       sprintf(textBuf, 0x476d90, res);
-      drawShadowedText(hdcRef.get(), textBuf, 0x258, 0x1a9, 0x69, 3, 2);
+      drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, 3, 2);
       if (tmp >= 0x1312d00) {
         // truncating signed division
         res = formatNumberWithSpaces((tmp / 0x3e8) | 0);
@@ -674,8 +669,7 @@ export class CGameScreen {
         res = formatNumberWithSpaces(tmp);
         sprintf(textBuf, 0x476d90, res);
       }
-      drawShadowedText(hdcRef.get(), textBuf, 0x258, 0x18a, 0x69, 2, 2);
-      const brush = CreateSolidBrush(0x200ff00);
+      drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;
       tmp = 0x476c14;                                     // +0xc dword of slider table entry 1
       let scalePtr = 0x476d70;
@@ -710,13 +704,12 @@ export class CGameScreen {
         }
         barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
         barRect.field_0xc = (ro_i32(tmp) - 1) | 0;
-        FillRect(hdcRef.get(), barRect, brush);
+        fillRect(backBuffer, barRect.field_0x0, barRect.field_0x4, barRect.field_0x8, barRect.field_0xc, 0x00ff00);
         tmp = (tmp + 0x10) | 0;
         scalePtr = (scalePtr + 8) | 0;
         i = (i + 1) | 0;
       } while (ult(i, 5));
-      DeleteObject(brush);
-      return backBuffer.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_40a660 at 0x40a660
@@ -864,12 +857,6 @@ export class CGameScreen {
         return obj.drawGroupPanel(this.sprites, ebx);
       }
       obj.drawInfoPanel(this.sprites, ebx);
-      // The HDC is uninitialised in the original but only read after GetDC succeeded and stored it.
-      const hdc = localRef(0);
-      eax = backBuf.getDC(hdc);
-      if (eax !== 0) {
-        return eax;
-      }
       const textBuf = new Int8Array(0x54);                 // written below before any read
       eax = obj.getTypeName();
       sprintf(textBuf, 0x476d90, eax);
@@ -881,8 +868,7 @@ export class CGameScreen {
       const shareOut4 = localRef(0);
       const shareOut = localRef(0);
       const progressOut = localRef(0);                          // float out-param of the current command's getProgress
-      let bgBrush: any = 0;
-      let barBrush: any = 0;
+      let barColor = 0;
       let progress = 0;
       let ecx: any = 0;
       let fmt = 0;
@@ -892,19 +878,19 @@ export class CGameScreen {
       for (;;) {
         switch (pc) {
           case 0x40aa98:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x18b, 0xa5, 2, 3);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 3);
             pc = 0x40aabf;
             continue;
           case 0x40b07f:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x18b, 0xa5, 2, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 0);
             pc = 0x40aabf;
             continue;
           case 0x40b0ab:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x18b, 0xa5, 2, 1);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 1);
             pc = 0x40aabf;
             continue;
           case 0x40b0d7:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x18b, 0xa5, 2, 2);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 2);
             pc = 0x40aabf;
             continue;
           case 0x40aabf:
@@ -930,38 +916,38 @@ export class CGameScreen {
               continue;
             }
             eax = G.data_4a0cc0.getString(5, 0x19);
-            drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 0);
+            drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 0);
             r = localPlayer.getMarketShare(shareOut1, 1);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
             fmt = G.data_4a0cc0.getString(5, 0x1b);
             // sprintf(buf, fmt, double)
             sprintf(textBuf, fmt, d);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut2, 2);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
             fmt = G.data_4a0cc0.getString(5, 0x1c);
             sprintf(textBuf, fmt, d);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut3, 3);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
             fmt = G.data_4a0cc0.getString(5, 0x1d);
             sprintf(textBuf, fmt, d);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut4, 4);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
             fmt = G.data_4a0cc0.getString(5, 0x1e);
             sprintf(textBuf, fmt, d);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1df, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
           case 0x40acc8:
             eax = obj.getRelation();
             if (eax === 1) {
               eax = G.data_4a0cc0.getString(5, 0x1f);
-              drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 1);
+              drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 1);
             } else if (eax === 2) {
               eax = G.data_4a0cc0.getString(5, 0x20);
-              drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 2);
+              drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 2);
             }
             pc = 0x40ad3e;
             continue;
@@ -974,26 +960,24 @@ export class CGameScreen {
               ecx = obj.getMaxHitPoints();
               ebx = udiv32(eax, ecx, 0x40ad70);
             }
-            bgBrush = CreateSolidBrush(0x2000000);
+            // health bar: green above 50 %, yellow above 25 %, else red, on a black box
             if (ugt(ebx, 0x32)) {
-              barBrush = CreateSolidBrush(0x200ff00);
+              barColor = 0x00ff00;
             } else if (ugt(ebx, 0x19)) {
-              barBrush = CreateSolidBrush(0x200ffff);
+              barColor = 0x00ffff;
             } else {
-              barBrush = CreateSolidBrush(0x20000ff);
+              barColor = 0x0000ff;
             }
             boxRect.field_0x0 = 0xe9;
             boxRect.field_0x4 = 0x1ed;
             boxRect.field_0x8 = 0x13e;
             boxRect.field_0xc = 0x1f6;
-            FillRect(hdc.get(), boxRect, bgBrush);
+            fillRect(backBuf, boxRect.field_0x0, boxRect.field_0x4, boxRect.field_0x8, boxRect.field_0xc, 0x000000);
             boxRect.field_0x0 = 0xeb;
             boxRect.field_0x4 = 0x1ef;
             boxRect.field_0xc = 0x1f4;
             boxRect.field_0x8 = (Math.floor((Math.imul(ebx, 0x51) >>> 0) / 0x64) + boxRect.field_0x0) | 0;
-            FillRect(hdc.get(), boxRect, barBrush);
-            DeleteObject(bgBrush);
-            DeleteObject(barBrush);
+            fillRect(backBuf, boxRect.field_0x0, boxRect.field_0x4, boxRect.field_0x8, boxRect.field_0xc, barColor);
             eax = obj.getOwner();
             ecx = this.world.getLocalPlayer();
             if (eax === ecx) {
@@ -1016,14 +1000,13 @@ export class CGameScreen {
             ecx = this.world.getLocalPlayer();
             eax = ecx.getRelation(ebx);
             if (eax === 2) {
-              drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
-              drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
+              drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
             }
             pc = 0x40af11;
             continue;
           case 0x40af11: {
-            backBuf.releaseDC(hdc.get());
             eax = obj.getKind();
             if (eax !== 0) {
               return eax;
@@ -1158,7 +1141,7 @@ export class CGameScreen {
             pc = ugt(ebx, 4) ? 0x40b34f : ro_u32(0x476df8 + Math.imul(ebx, 4));
             continue;
           case 0x40b34f:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
             pc = 0x40ad3e;
             continue;
           case 0x40b37b:
@@ -1173,7 +1156,7 @@ export class CGameScreen {
               eax = formatNumberWithSpaces(eax);
               fmt = G.data_4a0cc0.getString(5, 0x22);
               sprintf(textBuf, fmt, eax);
-              drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
+              drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
             continue;
@@ -1189,7 +1172,7 @@ export class CGameScreen {
             sprintf(textBuf, fmt, eax);
             eax = obj.getIllegalKind();
             if (eax !== 5) {
-              drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+              drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
             ebx = (obj.getIllegalKind() - 1) | 0;
             if (ugt(ebx, 3)) {
@@ -1204,7 +1187,7 @@ export class CGameScreen {
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
             fmt = G.data_4a0cc0.getString(5, 0x24);
             sprintf(textBuf, fmt, d);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
           case 0x40b4f0:
@@ -1216,7 +1199,7 @@ export class CGameScreen {
                 eax = formatNumberWithSpaces(eax);
                 fmt = G.data_4a0cc0.getString(5, 0x25);
                 sprintf(textBuf, fmt, eax);
-                drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+                drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
             }
             pc = 0x40b567;
@@ -1241,7 +1224,7 @@ export class CGameScreen {
             eax = formatNumberWithSpaces(eax);
             fmt = G.data_4a0cc0.getString(5, 0x26);
             sprintf(textBuf, fmt, eax);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
           case 0x40b5fd:
@@ -1274,11 +1257,11 @@ export class CGameScreen {
             pc = ugt(ebx, 5) ? 0x40b34f : ro_u32(0x476e1c + Math.imul(ebx, 4));
             continue;
           case 0x40b680:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
             pc = 0x40ad3e;
             continue;
           case 0x40b6ac:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 2);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 2);
             pc = 0x40ad3e;
             continue;
           case 0x40b6d8:
@@ -1291,7 +1274,7 @@ export class CGameScreen {
             eax = formatNumberWithSpaces(eax);
             fmt = G.data_4a0cc0.getString(5, 0x21);
             sprintf(textBuf, fmt, eax);
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
           case 0x40b748:
@@ -1347,7 +1330,7 @@ export class CGameScreen {
             pc = 0x40b664;
             continue;
           case 0x40b8e8:
-            drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 0);
             pc = 0x40ad3e;
             continue;
           default:
@@ -1358,7 +1341,7 @@ export class CGameScreen {
     }
 
     // Original: sub_40b914 at 0x40b914
-    // Returns the GetDC result (on failure) or the ReleaseDC result.
+    // Returns 0.
     // Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
     // 0xad3 marker animation, the group number above selected units and the rubber-band rectangle.
     /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
@@ -1479,11 +1462,6 @@ export class CGameScreen {
           this.markedObject = 0;
         }
       }
-      const hdc = localRef(0);   // HDC out-param
-      eax = backBuf.getDC(hdc);
-      if (eax !== 0) {
-        return eax;
-      }
       // char buffer for "%ld"
       const numBuf = new Int8Array(0xc);
       const groupNum = this.selectedGroupNumber;
@@ -1509,7 +1487,7 @@ export class CGameScreen {
               const labelY = (drawY + posY.get()) | 0;
               const viewTop = this.mapViewTop;
               if (((labelY + -0x1e) | 0) > viewTop && labelY < ((viewTop + this.mapViewHeight) | 0)) {
-                drawShadowedText(hdc.get(), numBuf, labelX, (((drawY + posY.get()) | 0) + -0x14) | 0, 0x19, 3, 0x64);
+                drawShadowedText(backBuf, numBuf, labelX, (((drawY + posY.get()) | 0) + -0x14) | 0, 0x19, 3, 0x64);
               }
             }
             obj = groupList.seek(5, 0);
@@ -1517,34 +1495,26 @@ export class CGameScreen {
         }
       }
       if (this.rubberBandState === 2) {
-        const lightBrush = CreateSolidBrush(0x2ffffff);
-        const darkBrush = CreateSolidBrush(0x2000000);
-        // RECT (left, top, right, bottom)
-        const rect = zeroInit({}, 'W32_RECT');
+        let left, top, right, bottom;
         if (this.rubberBandStartX > this.rubberBandEndX) {
-          rect.field_0x8 = this.rubberBandStartX;
-          rect.field_0x0 = this.rubberBandEndX;
+          right = this.rubberBandStartX;
+          left = this.rubberBandEndX;
         } else {
-          rect.field_0x0 = this.rubberBandStartX;
-          rect.field_0x8 = this.rubberBandEndX;
+          left = this.rubberBandStartX;
+          right = this.rubberBandEndX;
         }
         if (this.rubberBandStartY > this.rubberBandEndY) {
-          rect.field_0xc = this.rubberBandStartY;
-          rect.field_0x4 = this.rubberBandEndY;
+          bottom = this.rubberBandStartY;
+          top = this.rubberBandEndY;
         } else {
-          rect.field_0x4 = this.rubberBandStartY;
-          rect.field_0xc = this.rubberBandEndY;
+          top = this.rubberBandStartY;
+          bottom = this.rubberBandEndY;
         }
-        FrameRect(hdc.get(), rect, lightBrush);
-        rect.field_0x0 = (rect.field_0x0 + 1) | 0;
-        rect.field_0x4 = (rect.field_0x4 + 1) | 0;
-        rect.field_0x8 = (rect.field_0x8 - 1) | 0;
-        rect.field_0xc = (rect.field_0xc - 1) | 0;
-        FrameRect(hdc.get(), rect, darkBrush);
-        DeleteObject(lightBrush);
-        DeleteObject(darkBrush);
+        // white frame with a black frame just inside it
+        frameRect(backBuf, left, top, right, bottom, 0xffffff);
+        frameRect(backBuf, (left + 1) | 0, (top + 1) | 0, (right - 1) | 0, (bottom - 1) | 0, 0x000000);
       }
-      return backBuf.releaseDC(hdc.get());
+      return 0;
     }
 
     // Original: sub_40c103 at 0x40c103
@@ -1632,203 +1602,187 @@ export class CGameScreen {
       const backBuf = G.data_477994.getBackBuffer();
       let edi: any = ro_i32(0x476bf4);
       const msgCursor = localRef(0);
-      const dc = localRef(0);   // HDC out-param
       const textBuf = new Int8Array(0x54);
-      let eax: any = backBuf.getDC(dc);
-      if (eax === 0) {
-        const msgLog = this.messageLog;
-        let msgText = this.messageLog.iterateMessages(msgCursor, 1);
-        if (msgText !== 0) {
-          do {
-            const ebx = (msgCursor.get() - 2) | 0;
-            if (ugt(ebx, 3)) {
-              drawShadowedText(dc.get(), msgText, 0x19, edi, 0x2bc, 3, 2);
-            } else {
+      let eax: any = 0;
+      const msgLog = this.messageLog;
+      let msgText = this.messageLog.iterateMessages(msgCursor, 1);
+      if (msgText !== 0) {
+        do {
+          const ebx = (msgCursor.get() - 2) | 0;
+          if (ugt(ebx, 3)) {
+            drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 2);
+          } else {
+            switch (ebx) {
+              case 2:
+                drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 0);
+                break;
+              case 0: case 1: case 3:
+                if (this.world.isCommandRelayEnabled() !== 0) {
+                  drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 1);
+                }
+                break;
+            }
+          }
+          edi = (edi + 0x10) | 0;
+          msgText = msgLog.iterateMessages(msgCursor, 0);
+        } while (msgText !== 0);
+      }
+      const cursor = zeroInit({}, 'W32_POINT');
+      GetCursorPos(cursor);
+      const labelX = localRef(0);   // written by cellToScreen before it is read
+      const labelY = localRef(0);   // written by cellToScreen before it is read
+      L_c7e5: {
+        if (cursor.field_0x4 < 0x17c) {
+          edi = this.findObjectAtScreen(cursor.field_0x0, cursor.field_0x4, 0);
+          if (edi === 0) break L_c7e5;
+          // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
+          // call at the end.
+          let tail = -1;
+          L_tail: {
+            if (edi.getKind() === 0 || edi.getKind() === 9) {
+              eax = edi.getPosition();
+              this.cellToScreen(eax, labelX, labelY);
+              labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
+              labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
+              // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
+              sprintf(textBuf, 0x476d90, edi.getTypeName());
+              if (this.mapViewLeft >= labelX.get()) break L_tail;
+              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
+              if (this.mapViewTop >= labelY.get()) break L_tail;
+              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+              const ebx = edi.getRelation();
+              if (ugt(ebx, 4)) break L_tail;
               switch (ebx) {
-                case 2:
-                  drawShadowedText(dc.get(), msgText, 0x19, edi, 0x2bc, 3, 0);
+                case 0: case 4:
+                  tail = 0x64;
                   break;
-                case 0: case 1: case 3:
-                  if (this.world.isCommandRelayEnabled() !== 0) {
-                    drawShadowedText(dc.get(), msgText, 0x19, edi, 0x2bc, 3, 1);
+                case 1: {
+                  tail = 0x65;
+                  const lst = this.selectionList;
+                  const b = lst.seek(4, 0);
+                  if (b === 0) break;
+                  if (b.isMobileObject() === 0) break;
+                  if (this.armedButtonIndex <= -1) break;
+                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
+                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
+                  if (ugt(t, 6)) break;
+                  switch (t) {
+                    case 0: case 5:
+                      if (edi.getKind() === 9) {
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x28), name);
+                      } else {
+                        // same with string (5, 0x29)
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x29), name);
+                      }
+                      break;
+                    case 1: case 6: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2a), name);
+                      break;
+                    }
+                    case 2: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2b), name);
+                      break;
+                    }
+                    case 3:
+                      break;
+                    case 4: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2c), name);
+                      break;
+                    }
                   }
                   break;
-              }
-            }
-            edi = (edi + 0x10) | 0;
-            msgText = msgLog.iterateMessages(msgCursor, 0);
-          } while (msgText !== 0);
-        }
-        const cursor = zeroInit({}, 'W32_POINT');
-        GetCursorPos(cursor);
-        const labelX = localRef(0);   // written by cellToScreen before it is read
-        const labelY = localRef(0);   // written by cellToScreen before it is read
-        L_c7e5: {
-          if (cursor.field_0x4 < 0x17c) {
-            edi = this.findObjectAtScreen(cursor.field_0x0, cursor.field_0x4, 0);
-            if (edi === 0) break L_c7e5;
-            // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
-            // call at the end.
-            let tail = -1;
-            L_tail: {
-              if (edi.getKind() === 0 || edi.getKind() === 9) {
-                eax = edi.getPosition();
-                this.cellToScreen(eax, labelX, labelY);
-                labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
-                labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
-                // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                sprintf(textBuf, 0x476d90, edi.getTypeName());
-                if (this.mapViewLeft >= labelX.get()) break L_tail;
-                if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
-                if (this.mapViewTop >= labelY.get()) break L_tail;
-                if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
-                const ebx = edi.getRelation();
-                if (ugt(ebx, 4)) break L_tail;
-                switch (ebx) {
-                  case 0: case 4:
-                    tail = 0x64;
-                    break;
-                  case 1: {
-                    tail = 0x65;
-                    const lst = this.selectionList;
-                    const b = lst.seek(4, 0);
-                    if (b === 0) break;
-                    if (b.isMobileObject() === 0) break;
-                    if (this.armedButtonIndex <= -1) break;
-                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                    if (ugt(t, 6)) break;
-                    switch (t) {
-                      case 0: case 5:
-                        if (edi.getKind() === 9) {
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x28), name);
-                        } else {
-                          // same with string (5, 0x29)
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x29), name);
-                        }
-                        break;
-                      case 1: case 6: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2a), name);
-                        break;
-                      }
-                      case 2: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2b), name);
-                        break;
-                      }
-                      case 3:
-                        break;
-                      case 4: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2c), name);
-                        break;
-                      }
-                    }
-                    break;
-                  }
-                  case 2: {
-                    tail = 0x66;
-                    const lst = this.selectionList;
-                    const b = lst.seek(4, 0);
-                    if (b === 0) break;
-                    if (b.isMobileObject() === 0) break;
-                    if (this.armedButtonIndex <= -1) break;
-                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                    if (ugt(t, 6)) break;
-                    switch (t) {
-                      case 0: case 5:
-                        if (edi.getKind() === 9) {
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2d), name);
-                        } else {
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2e), name);
-                        }
-                        break;
-                      case 1: case 6: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2f), name);
-                        break;
-                      }
-                      case 2: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x30), name);
-                        break;
-                      }
-                      case 3:
-                        break;
-                      case 4: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x31), name);
-                        break;
-                      }
-                    }
-                    break;
-                  }
-                  case 3: {
-                    tail = 0x67;
-                    const lst = this.selectionList;
-                    const b = lst.seek(4, 0);
-                    if (b === 0) break;
-                    if (b.isMobileObject() === 0) break;
-                    if (this.armedButtonIndex <= -1) break;
-                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                    if (ugt(t, 6)) break;
-                    switch (t) {
-                      case 0: case 5:
-                        if (edi.getKind() === 9) {
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x32), name);
-                        } else {
-                          const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x33), name);
-                        }
-                        break;
-                      case 1: case 3:
-                        break;
-                      case 2: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x35), name);
-                        break;
-                      }
-                      case 4: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x36), name);
-                        break;
-                      }
-                      case 6: {
-                        const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x34), name);
-                        break;
-                      }
-                    }
-                    break;
-                  }
                 }
-              } else {
-                if (edi.getKind() === 0xb) {
-                  eax = edi.getPosition();
-                  this.cellToScreen(eax, labelX, labelY);
-                  labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
-                  labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
-                  // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                  sprintf(textBuf, 0x476d90, edi.getTypeName());
-                  if (this.mapViewLeft >= labelX.get()) break L_tail;
-                  if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
-                  if (this.mapViewTop >= labelY.get()) break L_tail;
-                  if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+                case 2: {
+                  tail = 0x66;
+                  const lst = this.selectionList;
+                  const b = lst.seek(4, 0);
+                  if (b === 0) break;
+                  if (b.isMobileObject() === 0) break;
+                  if (this.armedButtonIndex <= -1) break;
+                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
+                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
+                  if (ugt(t, 6)) break;
+                  switch (t) {
+                    case 0: case 5:
+                      if (edi.getKind() === 9) {
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2d), name);
+                      } else {
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2e), name);
+                      }
+                      break;
+                    case 1: case 6: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2f), name);
+                      break;
+                    }
+                    case 2: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x30), name);
+                      break;
+                    }
+                    case 3:
+                      break;
+                    case 4: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x31), name);
+                      break;
+                    }
+                  }
+                  break;
+                }
+                case 3: {
                   tail = 0x67;
-                  break L_tail;
+                  const lst = this.selectionList;
+                  const b = lst.seek(4, 0);
+                  if (b === 0) break;
+                  if (b.isMobileObject() === 0) break;
+                  if (this.armedButtonIndex <= -1) break;
+                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
+                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
+                  if (ugt(t, 6)) break;
+                  switch (t) {
+                    case 0: case 5:
+                      if (edi.getKind() === 9) {
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x32), name);
+                      } else {
+                        const name = edi.getTypeName();
+                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x33), name);
+                      }
+                      break;
+                    case 1: case 3:
+                      break;
+                    case 2: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x35), name);
+                      break;
+                    }
+                    case 4: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x36), name);
+                      break;
+                    }
+                    case 6: {
+                      const name = edi.getTypeName();
+                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x34), name);
+                      break;
+                    }
+                  }
+                  break;
                 }
-                if (edi.isMobileObject() === 0) break L_tail;
+              }
+            } else {
+              if (edi.getKind() === 0xb) {
                 eax = edi.getPosition();
                 this.cellToScreen(eax, labelX, labelY);
                 labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
@@ -1839,225 +1793,237 @@ export class CGameScreen {
                 if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
                 if (this.mapViewTop >= labelY.get()) break L_tail;
                 if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
-                const ebx = edi.getRelation();
-                if (ugt(ebx, 4)) break L_tail;
-                switch (ebx) {
-                  case 0: case 4:
-                    tail = 0x64;
-                    break;
-                  case 3:
-                    tail = 0x67;
-                    break;
-                  case 1: {
-                    const lst = this.selectionList;
-                    const b = lst.seek(4, 0);
-                    if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
-                      // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                      if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                      const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                      if (!ugt(t, 6)) {
-                        switch (t) {
-                          case 0: case 5: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x37), name);
-                            break;
-                          }
-                          case 1: case 6: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x38), name);
-                            break;
-                          }
-                          case 2: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x39), name);
-                            break;
-                          }
-                          case 3:
-                            break;
-                          case 4: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3a), name);
-                            break;
-                          }
+                tail = 0x67;
+                break L_tail;
+              }
+              if (edi.isMobileObject() === 0) break L_tail;
+              eax = edi.getPosition();
+              this.cellToScreen(eax, labelX, labelY);
+              labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
+              labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
+              // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
+              sprintf(textBuf, 0x476d90, edi.getTypeName());
+              if (this.mapViewLeft >= labelX.get()) break L_tail;
+              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
+              if (this.mapViewTop >= labelY.get()) break L_tail;
+              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+              const ebx = edi.getRelation();
+              if (ugt(ebx, 4)) break L_tail;
+              switch (ebx) {
+                case 0: case 4:
+                  tail = 0x64;
+                  break;
+                case 3:
+                  tail = 0x67;
+                  break;
+                case 1: {
+                  const lst = this.selectionList;
+                  const b = lst.seek(4, 0);
+                  if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
+                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
+                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
+                    if (!ugt(t, 6)) {
+                      switch (t) {
+                        case 0: case 5: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x37), name);
+                          break;
+                        }
+                        case 1: case 6: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x38), name);
+                          break;
+                        }
+                        case 2: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x39), name);
+                          break;
+                        }
+                        case 3:
+                          break;
+                        case 4: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3a), name);
+                          break;
                         }
                       }
                     }
-                    const owner = edi.getHostObject();
-                    if (owner.isVisible() === 0) break L_tail;
-                    tail = 0x65;
-                    break;
                   }
-                  case 2: {
-                    const lst = this.selectionList;
-                    const b = lst.seek(4, 0);
-                    if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
-                      // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                      if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                      const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                      if (!ugt(t, 6)) {
-                        switch (t) {
-                          case 0: case 5: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3b), name);
-                            break;
-                          }
-                          case 1: case 6: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3c), name);
-                            break;
-                          }
-                          case 2: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3d), name);
-                            break;
-                          }
-                          case 3:
-                            break;
-                          case 4: {
-                            const name = edi.getTypeName();
-                            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3e), name);
-                            break;
-                          }
+                  const owner = edi.getHostObject();
+                  if (owner.isVisible() === 0) break L_tail;
+                  tail = 0x65;
+                  break;
+                }
+                case 2: {
+                  const lst = this.selectionList;
+                  const b = lst.seek(4, 0);
+                  if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
+                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
+                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
+                    if (!ugt(t, 6)) {
+                      switch (t) {
+                        case 0: case 5: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3b), name);
+                          break;
+                        }
+                        case 1: case 6: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3c), name);
+                          break;
+                        }
+                        case 2: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3d), name);
+                          break;
+                        }
+                        case 3:
+                          break;
+                        case 4: {
+                          const name = edi.getTypeName();
+                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3e), name);
+                          break;
                         }
                       }
                     }
-                    const owner = edi.getHostObject();
-                    if (owner.isVisible() === 0) break L_tail;
-                    tail = 0x66;
-                    break;
                   }
+                  const owner = edi.getHostObject();
+                  if (owner.isVisible() === 0) break L_tail;
+                  tail = 0x66;
+                  break;
                 }
               }
             }
-            if (tail !== -1) {
-              drawShadowedText(dc.get(), textBuf, labelX.get(), labelY.get(), 0x96, 3, tail);
-            }
-            break L_c7e5;
           }
-          if (this.tooltipButtonIndex !== -1) break L_c7e5;
-          edi = this.world.getLocalPlayer();
-          let category = 5;
-          let rectPtr = 0x476c04;
-          // float out-params of getCategoryFactor / getFavourPoints
-          const factorOut0 = localRef(0), factorOut1 = localRef(0), favourOut1 = localRef(0), factorOut2 = localRef(0);
-          const favourOut2 = localRef(0), factorOut3 = localRef(0), favourOut3 = localRef(0), factorOut4 = localRef(0);
-          const favourOut4 = localRef(0);
-          do {
-            // HUD value rectangles: read-only table of 16-byte records {left, top, right, bottom} from 0x476bf8
-            if (ro_i32(rectPtr - 0xc) < cursor.field_0x0 &&
-                ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.field_0x0 &&
-                ro_i32(rectPtr - 8) < cursor.field_0x4 &&
-                ro_i32(rectPtr) > cursor.field_0x4) {
-              const ebx = (category - 5) | 0;
-              if (!ugt(ebx, 4)) {
-                // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
-                let sw;
-                let st0;
-                let lo, hi;
-                let favour;
-                switch (ebx) {
-                  case 0: {
-                    const p = this.world.getCategoryFactor(factorOut0, 0);
-                    const d = toDouble(fromDouble(p.get()));
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3f), d);
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                    break;
+          if (tail !== -1) {
+            drawShadowedText(backBuf, textBuf, labelX.get(), labelY.get(), 0x96, 3, tail);
+          }
+          break L_c7e5;
+        }
+        if (this.tooltipButtonIndex !== -1) break L_c7e5;
+        edi = this.world.getLocalPlayer();
+        let category = 5;
+        let rectPtr = 0x476c04;
+        // float out-params of getCategoryFactor / getFavourPoints
+        const factorOut0 = localRef(0), factorOut1 = localRef(0), favourOut1 = localRef(0), factorOut2 = localRef(0);
+        const favourOut2 = localRef(0), factorOut3 = localRef(0), favourOut3 = localRef(0), factorOut4 = localRef(0);
+        const favourOut4 = localRef(0);
+        do {
+          // HUD value rectangles: read-only table of 16-byte records {left, top, right, bottom} from 0x476bf8
+          if (ro_i32(rectPtr - 0xc) < cursor.field_0x0 &&
+              ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.field_0x0 &&
+              ro_i32(rectPtr - 8) < cursor.field_0x4 &&
+              ro_i32(rectPtr) > cursor.field_0x4) {
+            const ebx = (category - 5) | 0;
+            if (!ugt(ebx, 4)) {
+              // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
+              let sw;
+              let st0;
+              let lo, hi;
+              let favour;
+              switch (ebx) {
+                case 0: {
+                  const p = this.world.getCategoryFactor(factorOut0, 0);
+                  const d = toDouble(fromDouble(p.get()));
+                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3f), d);
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+                  break;
+                }
+                case 1: {
+                  const p = this.world.getCategoryFactor(factorOut1, 1);
+                  const d = toDouble(fromDouble(p.get()));
+                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x40), d);
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+                  const q = edi.getFavourPoints(favourOut1, 1);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  st0 = crtFloor(lo, hi);
+                  favour = toDouble(st0);
+                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  if ((sw & 0x4100) === 0) {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x41), favour);
+                  } else {
+                    // same with string (5, 0x42)
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x42), favour);
                   }
-                  case 1: {
-                    const p = this.world.getCategoryFactor(factorOut1, 1);
-                    const d = toDouble(fromDouble(p.get()));
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x40), d);
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                    const q = edi.getFavourPoints(favourOut1, 1);
-                    [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
-                    st0 = crtFloor(lo, hi);
-                    favour = toDouble(st0);
-                    sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
-                    if ((sw & 0x4100) === 0) {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x41), favour);
-                    } else {
-                      // same with string (5, 0x42)
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x42), favour);
-                    }
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                    break;
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+                  break;
+                }
+                case 2: {
+                  const p = this.world.getCategoryFactor(factorOut2, 2);
+                  const d = toDouble(fromDouble(p.get()));
+                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x43), d);
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+                  const q = edi.getFavourPoints(favourOut2, 2);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  st0 = crtFloor(lo, hi);
+                  favour = toDouble(st0);
+                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  if ((sw & 0x4100) === 0) {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x44), favour);
+                  } else {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x45), favour);
                   }
-                  case 2: {
-                    const p = this.world.getCategoryFactor(factorOut2, 2);
-                    const d = toDouble(fromDouble(p.get()));
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x43), d);
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                    const q = edi.getFavourPoints(favourOut2, 2);
-                    [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
-                    st0 = crtFloor(lo, hi);
-                    favour = toDouble(st0);
-                    sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
-                    if ((sw & 0x4100) === 0) {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x44), favour);
-                    } else {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x45), favour);
-                    }
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                    break;
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+                  break;
+                }
+                case 3: {
+                  const p = this.world.getCategoryFactor(factorOut3, 3);
+                  const d = toDouble(fromDouble(p.get()));
+                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x46), d);
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+                  const q = edi.getFavourPoints(favourOut3, 3);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  st0 = crtFloor(lo, hi);
+                  favour = toDouble(st0);
+                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  if ((sw & 0x4100) === 0) {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x47), favour);
+                  } else {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x48), favour);
                   }
-                  case 3: {
-                    const p = this.world.getCategoryFactor(factorOut3, 3);
-                    const d = toDouble(fromDouble(p.get()));
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x46), d);
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                    const q = edi.getFavourPoints(favourOut3, 3);
-                    [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
-                    st0 = crtFloor(lo, hi);
-                    favour = toDouble(st0);
-                    sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
-                    if ((sw & 0x4100) === 0) {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x47), favour);
-                    } else {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x48), favour);
-                    }
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                    break;
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+                  break;
+                }
+                case 4: {
+                  const p = this.world.getCategoryFactor(factorOut4, 4);
+                  const d = toDouble(fromDouble(p.get()));
+                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x49), d);
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+                  const q = edi.getFavourPoints(favourOut4, 4);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  st0 = crtFloor(lo, hi);
+                  favour = toDouble(st0);
+                  sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
+                  if ((sw & 0x4100) === 0) {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4a), favour);
+                  } else {
+                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4b), favour);
                   }
-                  case 4: {
-                    const p = this.world.getCategoryFactor(factorOut4, 4);
-                    const d = toDouble(fromDouble(p.get()));
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x49), d);
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                    const q = edi.getFavourPoints(favourOut4, 4);
-                    [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
-                    st0 = crtFloor(lo, hi);
-                    favour = toDouble(st0);
-                    sw = fcomSW(st0, fromDouble(ro_f64(0x476e70)));
-                    if ((sw & 0x4100) === 0) {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4a), favour);
-                    } else {
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4b), favour);
-                    }
-                    drawShadowedText(dc.get(), textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                    break;
-                  }
+                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+                  break;
                 }
               }
             }
-            rectPtr = (rectPtr + 0x10) | 0;
-            category = (category + 1) | 0;
-          } while (ult(category, 0xa));
-        }
-        if (this.textEntryWidget !== 0) {
-          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4c));
-          eax = this.textEntryMode;
-          if (eax === 0) {
-            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4d));
-          } else if (eax === 9) {
-            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4e));
-          } else if (eax === 0xb) {
-            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4f));
-          } else if (eax === 0xc) {
-            sprintf(textBuf, G.data_4a0cc0.getString(5, 0x50));
           }
-          drawShadowedText(dc.get(), textBuf, 5, (ro_i32(0x476bac) + -0x1e) | 0, 0x60, 3, 2);
+          rectPtr = (rectPtr + 0x10) | 0;
+          category = (category + 1) | 0;
+        } while (ult(category, 0xa));
+      }
+      if (this.textEntryWidget !== 0) {
+        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4c));
+        eax = this.textEntryMode;
+        if (eax === 0) {
+          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4d));
+        } else if (eax === 9) {
+          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4e));
+        } else if (eax === 0xb) {
+          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4f));
+        } else if (eax === 0xc) {
+          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x50));
         }
-        backBuf.releaseDC(dc.get());
+        drawShadowedText(backBuf, textBuf, 5, (ro_i32(0x476bac) + -0x1e) | 0, 0x60, 3, 2);
       }
       edi = ro_i32(0x476bf4);
       const iconRect = zeroInit({}, 'W32_RECT');
@@ -3194,8 +3160,6 @@ export class CGameScreen {
         } while (ebx !== 0);
       }
       G.data_477994.getStats().recordSamples(this.world);
-      // HDC out-param of GetDC
-      const hdc = localRef(0);
       L_410981: {
         if (this.isSyncWindowShown !== 0) {
           if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.data_477994.hasInfoWindow() !== 0) {
@@ -3234,13 +3198,8 @@ export class CGameScreen {
           barTop = (0xd2 - retVal) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          retVal = backBuffer.getDC(hdc);
-          if (retVal !== 0) {
-            return retVal;
-          }
-          drawShadowedText(hdc.get(), this.syncWindowText, 0x190, 0xd7, 0xfa, 2, 0x64);
-          retVal = backBuffer.releaseDC(hdc.get());
-          return retVal;
+          drawShadowedText(backBuffer, this.syncWindowText, 0x190, 0xd7, 0xfa, 2, 0x64);
+          return 0;
         }
         ecx = this.isBannerShown;
         if (ecx === 0 && this.isSyncWindowShown === 0 && this.syncSurface !== 0) {
@@ -3269,11 +3228,7 @@ export class CGameScreen {
           barTop = (0xd2 - retVal) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          if (backBuffer.getDC(hdc) === 0) {
-            drawShadowedText(hdc.get(), this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
-            // ReleaseDC; result overwritten below
-            backBuffer.releaseDC(hdc.get());
-          }
+          drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
         }
         if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.data_477994.hasInfoWindow() !== 0) {
           break L_410981;

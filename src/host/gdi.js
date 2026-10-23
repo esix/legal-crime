@@ -1,6 +1,6 @@
-// Browser implementation of the GDI32 calls the game makes (plus the two USER32 rectangle fills that draw through
-// a DC), for surface DCs and the memory DC used to blit loaded pictures. Only the parameters the game actually uses
-// are supported; anything else throws. Strings are image addresses or cp1251 byte views, decoded only here.
+// The GDI32 calls the game still makes: font creation, the memory DC used to load pictures into surfaces, the
+// pixel reads/writes of ddColorMatch and StretchDIBits. Text and shapes are drawn with ./draw.js. Only the
+// parameters the game actually uses are supported; anything else throws.
 //
 // Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
 // All drawing goes to the canvas of the DC's surface (dc.surf.ctx, read at call time so Flip's swap is honoured).
@@ -13,11 +13,6 @@ import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUS
 const SRCCOPY = 0xcc0020;                  // wingdi.h
 const DIB_RGB_COLORS = 0;                  // wingdi.h
 const CLR_INVALID = 0xffffffff | 0;        // wingdi.h
-const OPAQUE = 2;                          // wingdi.h; default background mode
-const TRANSPARENT = 1;                     // wingdi.h; SetBkMode(1) before all text
-const TA_RIGHT = 2;                        // wingdi.h
-const TA_CENTER = 6;                       // wingdi.h
-const PS_SOLID = 0, PS_DASH = 1, PS_DOT = 2; // wingdi.h
 
 // ---- helpers ----------------------------------------------------------------------------------------
 
@@ -43,53 +38,6 @@ function cstrBytes(p) {
         out.push(b);
     }
     return out;
-}
-
-// cp1251 decoding, done only here. One character per byte (single-byte charset).
-const CP1251 = (() => {
-    const all = new Uint8Array(256);
-    for (let i = 0; i < 256; i++) all[i] = i;
-    const s = new TextDecoder('windows-1251').decode(all);
-    const t = [];
-    for (let i = 0; i < 256; i++) t.push(s[i]);
-    return t;
-})();
-
-function textBytes(p, count) {
-    const out = new Array(count);
-    for (let i = 0; i < count; i++) out[i] = cbyte(p, i);
-    return out;
-}
-
-// ---- canvas used for text measuring / rasterising ----
-let textCanvas = null;
-let textCtx = null;
-function getTextCtx(w, h) {
-    if (textCtx === null) {
-        textCanvas = document.createElement('canvas');
-        textCanvas.width = 1;
-        textCanvas.height = 1;
-        textCtx = textCanvas.getContext('2d', { willReadFrequently: true });
-    }
-    if (textCanvas.width < w) textCanvas.width = w;      // resizing resets the context state; callers set it after
-    if (textCanvas.height < h) textCanvas.height = h;
-    return textCtx;
-}
-
-// Advance width of one cp1251 byte in `font`. GDI sums whole-pixel advance widths without kerning, so each canvas
-// advance is rounded to an integer; TextOutA places glyphs at the same integer pen positions so measuring and
-// drawing agree.
-// UNVERIFIED: canvas widths differ from Windows GDI Arial widths.
-function advance(font, b) {
-    if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
-    let a = font.adv[b];
-    if (a < 0) {
-        const ctx = getTextCtx(1, 1);
-        ctx.font = font.css;
-        a = Math.round(ctx.measureText(CP1251[b]).width);
-        font.adv[b] = a;
-    }
-    return a;
 }
 
 // ======================================================================================================
@@ -122,21 +70,6 @@ export function CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight,
     // glyphs are thresholded to the exact text colour in TextOutA) and pitch/family have no canvas equivalent.
     // A CSS weight of 500 renders with whatever face the browser matches (GDI would pick regular Arial).
     return makeFont(cHeight, cWeight, bItalic, face);
-}
-
-// CreateSolidBrush — the game uses PALETTERGB colours 0x200ff00, 0x2000000, 0x200ffff, 0x20000ff, 0x2ffffff,
-// 0x2808080. Return a brush host object {color: COLORREF & 0xffffff}.
-export function CreateSolidBrush(color) {
-    return makeBrush(color);
-}
-
-// CreatePen — the game uses PS_SOLID, PS_DASH or PS_DOT, width 0, and PALETTERGB colours. Cosmetic pen
-// {style, color}; width 0 = 1 pixel.
-export function CreatePen(iStyle, cWidth, color) {
-    if ((iStyle !== PS_SOLID && iStyle !== PS_DASH && iStyle !== PS_DOT) || cWidth > 1 || cWidth < 0) {
-        throw new Error('CreatePen: style ' + iStyle + ' / width ' + cWidth + ' not used by the game');
-    }
-    return makePen(iStyle, cWidth, color);
 }
 
 // CreateCompatibleDC — the game creates a memory DC as a StretchBlt source.
@@ -231,121 +164,8 @@ export function GetNearestPaletteIndex(h, color) {
 }
 
 // ======================================================================================================
-// DC attributes
-// ======================================================================================================
-
-// SetTextColor — store the COLORREF; return the previous one (default black 0x000000).
-export function SetTextColor(hdc, color) {
-    if (!isGdi(hdc, 'dc')) return CLR_INVALID;
-    const prev = hdc.textColor;
-    hdc.textColor = color;
-    return prev;
-}
-
-// SetTextAlign — the game uses 0, 2, 6; store, return previous (default 0).
-export function SetTextAlign(hdc, align) {
-    if (!isGdi(hdc, 'dc')) return CLR_INVALID;   // GDI_ERROR (0xffffffff)
-    const prev = hdc.textAlign;
-    hdc.textAlign = align;
-    return prev;
-}
-
-// SetBkMode — always 1 (TRANSPARENT) before text; store, return previous (default 2 OPAQUE).
-export function SetBkMode(hdc, mode) {
-    if (!isGdi(hdc, 'dc')) return 0;
-    const prev = hdc.bkMode;
-    hdc.bkMode = mode;
-    return prev;
-}
-
-// MoveToEx — the game always passes lppt = NULL. Set the current position; return 1. (A non-NULL lppt receives
-// the previous position, Win32 SDK; not used by the game.)
-export function MoveToEx(hdc, x, y, lppt) {
-    if (!isGdi(hdc, 'dc')) return 0;
-    if (lppt !== 0) {
-        lppt.field_0x0 = hdc.curX;
-        lppt.field_0x4 = hdc.curY;
-    }
-    hdc.curX = x | 0;
-    hdc.curY = y | 0;
-    return 1;
-}
-
-// ======================================================================================================
 // Drawing
 // ======================================================================================================
-
-// Cosmetic pen dash patterns (on, off, ... in pixels).
-// UNVERIFIED: Windows cosmetic PS_DASH 18 on / 6 off and PS_DOT 3 on / 3 off are assumed; the exact GDI
-// pixel selection and whether the pattern restarts at each LineTo were not verified (here it restarts per call).
-const PEN_PATTERN = { [PS_DASH]: [18, 6], [PS_DOT]: [3, 3] };
-
-// LineTo — graph lines on a surface DC. Draw from the current position to (x,y) excluding the end pixel (GDI rule)
-// with the selected pen; styled pens fill gaps with the background colour when the background mode is OPAQUE
-// (default white). Set the current position to (x,y); return 1.
-// UNVERIFIED: Bresenham pixel selection instead of GDI's exact line rasterisation.
-export function LineTo(hdc, x, y) {
-    const surf = dcSurface(hdc, 'LineTo');
-    const pen = hdc.pen;
-    const fg = pen.color;
-    const bg = hdc.bkColor;                         // default white
-    const pattern = pen.style === PS_SOLID ? null : PEN_PATTERN[pen.style];
-    const period = pattern === null ? 0 : pattern[0] + pattern[1];
-    let x0 = hdc.curX, y0 = hdc.curY;
-    const x1 = x | 0, y1 = y | 0;
-    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
-    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-    let err = dx - dy;
-    let n = 0;
-    while (x0 !== x1 || y0 !== y1) {               // end pixel excluded (GDI rule)
-        if (pattern === null || (n % period) < pattern[0]) {
-            plot(surf, x0, y0, fg);
-        } else if (hdc.bkMode === OPAQUE) {
-            plot(surf, x0, y0, bg);
-        }
-        n++;
-        const e2 = 2 * err;
-        if (e2 > -dy) { err -= dy; x0 += sx; }
-        if (e2 < dx) { err += dx; y0 += sy; }
-    }
-    hdc.curX = x1;
-    hdc.curY = y1;
-    return 1;
-}
-
-// FillRect (USER32) — used by CTextWidget, CGameScreen, CNewGameScreen and CStartNetScreen.
-// Fill [left,right) x [top,bottom) clipped to the surface with the brush colour. Return 1.
-export function FillRect(hdc, lprc, hbr) {
-    const surf = dcSurface(hdc, 'FillRect');
-    if (!isGdi(hbr, 'brush')) {
-        throw new Error('FillRect: system-colour brush indices are not used by the game');
-    }
-    const l = lprc.field_0x0 | 0, t = lprc.field_0x4 | 0, r = lprc.field_0x8 | 0, b = lprc.field_0xc | 0;
-    if (r > l && b > t) {
-        surf.ctx.fillStyle = cssFromColorref(hbr.color);
-        surf.ctx.fillRect(l, t, r - l, b - t);
-    }
-    return 1;
-}
-
-// FrameRect (USER32) — used by CGameScreen (white then black brush).
-// Draw the 1-pixel border of [left,right) x [top,bottom) with the brush colour (columns left and right-1, rows top
-// and bottom-1). Return 1.
-export function FrameRect(hdc, lprc, hbr) {
-    const surf = dcSurface(hdc, 'FrameRect');
-    if (!isGdi(hbr, 'brush')) {
-        throw new Error('FrameRect: system-colour brush indices are not used by the game');
-    }
-    const l = lprc.field_0x0 | 0, t = lprc.field_0x4 | 0, r = lprc.field_0x8 | 0, b = lprc.field_0xc | 0;
-    if (r <= l || b <= t) return 1;         // UNVERIFIED: an empty rect draws nothing
-    const ctx = surf.ctx;
-    ctx.fillStyle = cssFromColorref(hbr.color);
-    ctx.fillRect(l, t, r - l, 1);                // top row
-    ctx.fillRect(l, b - 1, r - l, 1);            // bottom row
-    ctx.fillRect(l, t, 1, b - t);                // left column
-    ctx.fillRect(r - 1, t, 1, b - t);            // right column
-    return 1;
-}
 
 // SetPixel — used by ddColorMatch on pixel (0,0). Writes the colour at (x,y); returns the COLORREF set.
 export function SetPixel(hdc, x, y, color) {
@@ -429,67 +249,4 @@ export function StretchDIBits(hdc, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc,
     }
     surf.ctx.putImageData(img, xDest, yDest);
     return hSrc;
-}
-
-// ======================================================================================================
-// Text: canvas fillText/measureText with the original face/size/weight (UNVERIFIED widths)
-// ======================================================================================================
-
-// GetTextExtentPoint32A — used for text truncation, centring and the text-widget caret. lpString = image address
-// or byte view; writes W32_SIZE cx (field_0x0) / cy (field_0x4). cx = sum of the selected font's advance widths,
-// cy = font cell height. Return 1.
-export function GetTextExtentPoint32A(hdc, lpString, c, psizl) {
-    if (!isGdi(hdc, 'dc')) return 0;
-    if (c < 0) return 0;                    // UNVERIFIED: GDI fails for a negative count; not reached
-    const font = hdc.font;
-    let cx = 0;
-    for (let i = 0; i < c; i++) cx += advance(font, cbyte(lpString, i));
-    psizl.field_0x0 = cx;
-    psizl.field_0x4 = font.cellH;
-    return 1;
-}
-
-// TextOutA — used by CHudButton, CTextWidget and the shadowed-text helpers: TextOutA(hdc, x, y, char* (image
-// address or Int8Array view), count), always after SetBkMode(TRANSPARENT) and SetTextAlign(0 / 2 TA_RIGHT /
-// 6 TA_CENTER). Decode count cp1251 bytes, render with the selected font in the DC
-// text colour, alignment TA_LEFT/TA_RIGHT/TA_CENTER horizontally and TA_TOP vertically (y = top of the
-// character cell). Return 1.
-export function TextOutA(hdc, x, y, lpString, c) {
-    const surf = dcSurface(hdc, 'TextOutA');
-    const align = hdc.textAlign;
-    if ((align & ~TA_CENTER) !== 0) {
-        throw new Error('TextOutA: text align 0x' + (align >>> 0).toString(16) +
-            ' not used by the game (0, 2, 6)');
-    }
-    if (c <= 0) return 1;                   // UNVERIFIED: nothing drawn for an empty string
-    const font = hdc.font;
-    const bytes = textBytes(lpString, c);
-    let cx = 0;
-    for (let i = 0; i < c; i++) cx += advance(font, bytes[i]);
-    let x0 = x | 0;
-    if ((align & TA_CENTER) === TA_CENTER) {
-        x0 = x0 - (cx >> 1);                // UNVERIFIED: GDI's rounding of the centre offset
-    } else if ((align & TA_CENTER) === TA_RIGHT) {
-        x0 = x0 - cx;
-    }
-    const y0 = y | 0;
-
-    const ctx = surf.ctx;
-    // OPAQUE background (the default): GDI fills the text cell with the background colour. The game always sets
-    // TRANSPARENT first, so this branch is not reached by live code.
-    if (hdc.bkMode !== TRANSPARENT) {
-        ctx.fillStyle = cssFromColorref(hdc.bkColor);
-        ctx.fillRect(x0, y0, cx, font.cellH);
-    }
-    // Glyphs at the same integer pen positions GetTextExtentPoint32A measures with.
-    ctx.font = font.css;
-    ctx.fillStyle = cssFromColorref(hdc.textColor);     // PALETTERGB 0x02xxxxxx treated as RGB
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    let pen = 0;
-    for (let i = 0; i < c; i++) {
-        ctx.fillText(CP1251[bytes[i]], x0 + pen, y0 + font.ascent);
-        pen += advance(font, bytes[i]);
-    }
-    return 1;
 }

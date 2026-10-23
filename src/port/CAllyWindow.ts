@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { localRef, uint16, ult } from "../runtime/mem.js";
+import { uint16, ult } from "../runtime/mem.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
@@ -136,8 +136,8 @@ export class CAllyWindow {
 
     // Original: sub_45ba83 at 0x45ba83
     // Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
-    // item's icon (the dragged item with a different source rect), then draws each item's name on the back
-    // buffer's DC. Returns the result of the last call (see return sites).
+    // item's icon (the dragged item with a different source rect), then draws each item's name. Returns the back
+    // buffer (0 when there is none, or the window has no surface) or 0 once drawn.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       let obj: any = this;
@@ -210,11 +210,6 @@ export class CAllyWindow {
           value = iconList.navigate(5);
         } while (value !== 0);
       }
-      const hdcRef = localRef(0);                         // HDC; UNVERIFIED: uninitialised in the original until GetDC writes it
-      const hr = backBuffer.getDC(hdcRef);
-      if (hr !== 0) {
-        return hr;
-      }
       const nameList = obj.playerItems;
       value = nameList.navigate(4);
       if (value !== 0) {
@@ -224,12 +219,12 @@ export class CAllyWindow {
           if (obj !== 0) {
             const y_3 = (value.getIconY() + 0x1e) | 0;
             const x_3 = (value.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(hdcRef.get(), obj, x_3, y_3, 0x96, 0x65, 0);
+            drawShadowedTextAligned(backBuffer, obj, x_3, y_3, 0x96, 0x65, 0);
           }
           value = nameList.navigate(5);
         } while (value !== 0);
       }
-      return backBuffer.releaseDC(hdcRef.get());
+      return 0;
     }
 
     // Original: sub_45bd30 at 0x45bd30

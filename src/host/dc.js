@@ -7,7 +7,7 @@
 //   pen     { gdi: 'pen', style, width, color }                  (CreatePen: cosmetic pen)
 //   bitmap  { gdi: 'bitmap', w, h, bottomUp, bpp, stride, bits, image } (a loaded picture; image is drawable)
 //   palette { gdi: 'palette', entries: [{ r, g, b, f }] }        (CreatePalette)
-//   dc      { gdi: 'dc', surf, bitmap, font, pen, brush, textColor, bkColor, bkMode, textAlign, curX, curY }
+//   dc      { gdi: 'dc', surf, bitmap, font, pen, brush }
 //           surf = the IDirectDrawSurface host object for a surface DC (GetDC), 0 for a memory DC
 //           (CreateCompatibleDC). Drawing always reads surf.ctx at call time, so a DC keeps working
 //           across Flip's memory swap.
@@ -62,8 +62,7 @@ export const STOCK_SYSTEM_FONT = makeFont(16, 700, 0, 'System');
 // Default bitmap of a memory DC: CreateCompatibleDC selects a 1x1 mono bitmap.
 export const STOCK_MONO_BITMAP = { gdi: 'bitmap', w: 1, h: 1, bottomUp: false, bpp: 1, stride: 2, bits: new Uint8Array(2) };
 
-// Default DC state: text colour black, background colour white, background mode OPAQUE (2), text align 0,
-// current position (0,0), font = system font, pen = BLACK_PEN, brush = WHITE_BRUSH.
+// Default DC state: font = system font, pen = BLACK_PEN, brush = WHITE_BRUSH.
 function makeDC(surf, bitmap) {
     return {
         gdi: 'dc',
@@ -72,12 +71,6 @@ function makeDC(surf, bitmap) {
         font: STOCK_SYSTEM_FONT,
         pen: STOCK_BLACK_PEN,
         brush: STOCK_WHITE_BRUSH,
-        textColor: 0x000000,
-        bkColor: 0xffffff,
-        bkMode: 2,                         // OPAQUE
-        textAlign: 0,                      // TA_LEFT | TA_TOP
-        curX: 0,
-        curY: 0,
     };
 }
 
