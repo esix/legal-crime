@@ -1044,7 +1044,6 @@ export class CApp {
                 if (keyCode !== 0) {
                     break dflt;
                 }
-                this.primarySurface.setPalette(ebx);  // ebx is 0 here
                 break dflt;
             }
             if (msg === 1) {                               // WM_CREATE

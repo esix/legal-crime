@@ -3,11 +3,11 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
+import { cbyte, int16, localRef } from "../runtime/mem.js";
+import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf } from "./crt.js";
+import { memmove, memset, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -80,7 +80,6 @@ export function destroyChatDisplay(chat) {
   }
   if (chat.field_0x8 !== 0) {
     if (primarySurf !== 0) {
-      primarySurf.setPalette(0);
     }
     const eax = chat.field_0x8;
     eax.release();
@@ -146,29 +145,7 @@ export function loadChatSurfaces(chatScreen) {
   dibA.initDib();
   const dibB = new CDib();
   dibB.initDib();
-  const primary = G.data_477994.getPrimarySurface();
   const directDraw = G.data_477994.getDirectDraw();
-  const palette = chatScreen.field_0x8;
-  if (palette !== 0) {
-    primary.setPalette(palette);
-    // A LOGPALETTE. The 4 bytes past palPalEntry[255] have no SDK field and are not represented. Every field is
-    // written before CreatePalette.
-    const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-    if (logPal === 0) {
-      dibB.destructDib();
-      dibA.destructDib();
-      return 0;
-    }
-    logPal.field_0x0 = 0x300;
-    logPal.field_0x2 = 0x100;
-    const srcPalette = chatScreen.field_0x8;
-    // fieldPtr(logPal, 4) is palPalEntry
-    srcPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-    const hPal = CreatePalette(logPal);
-    crtOperatorDelete(logPal);
-    GetNearestPaletteIndex(hPal, 0x24a374f);
-    DeleteObject(hPal);
-  }
   // "Pics\ChatDisp.bmp"
   let surface = ddLoadBitmap(directDraw, 0x48e409, 0, 0);
   chatScreen.field_0x0 = surface;
@@ -442,7 +419,6 @@ export function handleChatMouseMove(chatScreen, x, y) {
 // Returns the result of the last call on the path taken.
 /** Handles a received chat network message (join, presence, chat text, acknowledgement). */
 export function handleChatNetMessage(chatScreen, message) {
-  const backBuffer = G.data_477994.getBackBuffer();
   const listComm = G.data_477994.getListCommunication();
   // UNVERIFIED: senderId and var_c are uninitialised in the original until a callee writes them (only on
   // success); they start as 0 here.

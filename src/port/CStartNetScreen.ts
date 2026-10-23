@@ -10,11 +10,11 @@ import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
+import { crtOperatorDelete, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -146,7 +146,6 @@ export class CStartNetScreen {
     // Returns the last scroll bar destructor's result.
     /** Dtor: releases surfaces and palette, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
-      const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surface = this.backgroundSurface;
       if (surface !== 0) {
@@ -157,14 +156,6 @@ export class CStartNetScreen {
       if (surface !== 0) {
         surface.release();
         this.buttonsSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primary !== 0) {
-          primary.setPalette(0);
-        }
-        const pal = this.palette;
-        pal.release();
-        this.palette = 0;
       }
       destroyReliableMessageList(this.pendingMessages);
       destroyPlayerList(this.lobbyPlayers);
@@ -230,29 +221,7 @@ export class CStartNetScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const primary = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const pal = this.palette;
-      if (pal !== 0) {
-        primary.setPalette(pal);
-        // The block is a LOGPALETTE with 256 entries (0x404 bytes). The 4 bytes past palPalEntry[255] have no SDK
-        // field and are not represented. Every field is written (below, and by GetEntries) before CreatePalette.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const ddPalette = this.palette;
-        // &palPalEntry is an interior pointer into the struct.
-        ddPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-        const hPalette = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPalette, 0x24a374f);
-        DeleteObject(hPalette);
-      }
       // "Pics\StartNet.bmp"
       let surface = ddLoadBitmap(directDraw, 0x488c29, 0, 0);
       this.backgroundSurface = surface;
@@ -1122,7 +1091,6 @@ export class CStartNetScreen {
     // packet is a CDatagram. Returns the result of the last call on the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: any) {
-      const backBuffer = G.data_477994.getBackBuffer();
       const listComm = G.data_477994.getListCommunication();
       // playerId and outValue are uninitialised stack slots in the original until a callee writes them; here they
       // start as 0. outValue is never read here, and in the 0x3f path playerId is read only after readMsg3fPlayerInfo returned 1 (it writes it first).

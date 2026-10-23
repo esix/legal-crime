@@ -4,11 +4,11 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, setLo16, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
-import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
+import { atol, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
@@ -115,30 +115,7 @@ export class CLicenceScreen {
       dib1.initDib();
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();
-      const primary = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primary.setPalette(curPal);
-        // The block is a LOGPALETTE (256 entries = 0x404 bytes; the game allocates 0x408). The 4 bytes past
-        // palPalEntry[255] have no SDK field and are not represented. Every field is written (+0x0/+0x2 below,
-        // +0x4.. by GetEntries) before CreatePalette.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        // &logPal->palPalEntry is an interior pointer into the struct.
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       // "Pics\Licence.bmp"
       let surf = ddLoadBitmap(directDraw, 0x48e24e, 0, 0);
       this.backgroundSurface = surf;
@@ -273,7 +250,6 @@ export class CLicenceScreen {
     // embedded widgets.
     /** Releases both surfaces and the palette, then destroys the seven input widgets. */
     destroyLicenceScreen() {
-      const primary = G.data_477994.getPrimarySurface();
       let surf = this.backgroundSurface;
       if (surf !== 0) {
         surf.release();
@@ -283,14 +259,6 @@ export class CLicenceScreen {
       if (surf !== 0) {
         surf.release();
         this.buttonSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primary !== 0) {
-          primary.setPalette(0);
-        }
-        const curPal = this.palette;
-        curPal.release();
-        this.palette = 0;
       }
       destroyLicenceTextWidgets(this.numberInputs);
       return; // the original returns no value

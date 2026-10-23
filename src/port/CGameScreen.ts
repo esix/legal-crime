@@ -155,7 +155,6 @@ export class CGameScreen {
     // Original: sub_409855 at 0x409855
     /** Cleanup before delete: clears selection/groups, deletes dialogs, releases surfaces and sprite set. */
     destroyGameScreen() {
-      const primarySurface = G.data_477994.getPrimarySurface();
       this.selectOnly(0);
       let k = 0;                                          // index into unitGroups
       do {
@@ -254,14 +253,6 @@ export class CGameScreen {
       if (obj !== 0) {
         obj.release();
         this.minimapSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primarySurface !== 0) {
-          primarySurface.setPalette(0);
-        }
-        obj = this.palette;
-        obj.release();
-        this.palette = 0;
       }
       obj = this.sprites;
       if (obj !== 0) {
@@ -2815,7 +2806,6 @@ export class CGameScreen {
     // Chicago.tile and builds colorTable and data_4e4dca/data_4e4dc8. Returns 1, or 0.
     /** Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0. */
     loadScreenResources() {
-        const primarySurf = G.data_477994.getPrimarySurface();
         // Four CDib stack locals
         const dib0 = new CDib();
         dib0.initDib();
@@ -2826,20 +2816,6 @@ export class CGameScreen {
         const dib3 = new CDib();
         dib3.initDib();
         const ddraw = G.data_477994.getDirectDraw();
-        const eax0 = this.palette;
-        if (eax0 !== 0) {
-            primarySurf.setPalette(eax0);
-            this.colorTable[0] = 0xfe0a;
-            this.colorTable[1] = 0x30c0;
-            this.colorTable[2] = 0xf000;
-            this.colorTable[3] = 0x3fc0;
-            this.colorTable[4] = 0xff;
-            this.colorTable[5] = 0x2080;
-            this.colorTable[6] = 0x40bf;
-            this.colorTable[7] = 0;
-            this.colorTable[8] = 0x2fc0;
-            this.colorTable[9] = 0x2000;
-        }
         let loadedSurf = ddLoadBitmap(ddraw, 0x476f9a, 0, 0);
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {

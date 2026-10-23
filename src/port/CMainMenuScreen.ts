@@ -6,11 +6,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { elemPtr, ugt, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { ugt, uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -60,14 +59,6 @@ export class CMainMenuScreen {
         res = surf.release();
         this.buttonSurface = 0;
       }
-      if (this.palette !== 0) {
-        if (primarySurf !== 0) {
-          primarySurf.setPalette(0);
-        }
-        res = this.palette;
-        res = res.release();
-        this.palette = 0;
-      }
       return res;
     }
 
@@ -90,28 +81,7 @@ export class CMainMenuScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const primarySurf = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primarySurf.setPalette(curPal);
-        // LOGPALETTE: palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4. The last 4 bytes of the
-        // 0x408-byte block are never accessed.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        palObj.getEntries(0, 0, 0x100, elemPtr(logPal.field_0x4, 0, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       // "Pics\MainMenu.bmp". ddLoadBitmap reads only the first two arguments.
       let surf = ddLoadBitmap(directDraw, 0x476a8c, 0, 0);
       this.backgroundSurface = surf;

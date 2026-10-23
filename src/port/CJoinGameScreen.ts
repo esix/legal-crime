@@ -6,11 +6,11 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
+import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -72,7 +72,6 @@ export class CJoinGameScreen {
     // Returns the scroll bar destructor's result.
     /** Dtor: releases surfaces and palette, destroys the player list and both widgets. */
     destroyJoinGameScreen() {
-      const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
       if (surf !== 0) {
@@ -83,14 +82,6 @@ export class CJoinGameScreen {
       if (surf !== 0) {
         surf.release();
         this.buttonSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primary !== 0) {
-          primary.setPalette(0);
-        }
-        const curPal = this.palette;
-        curPal.release();
-        this.palette = 0;
       }
       this.playerList.destroyObjList();
       this.nameInput.destructTextBox();
@@ -117,29 +108,7 @@ export class CJoinGameScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const primary = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primary.setPalette(curPal);
-        // A LOGPALETTE with 256 entries. The 4 bytes past palPalEntry[255] have no SDK field and are not
-        // represented. Every field is written before CreatePalette.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        // fieldPtr(logPal, 4) is palPalEntry
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       // "Pics\JoinGame.bmp"
       let surf = ddLoadBitmap(directDraw, 0x4778f3, 0, 0);
       this.backgroundSurface = surf;

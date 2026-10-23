@@ -4,11 +4,10 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
@@ -53,14 +52,6 @@ export class CCreditsScreen {
         res = surf.release();
         this.buttonSurface = 0;
       }
-      if (this.palette !== 0) {
-        if (primarySurf !== 0) {
-          primarySurf.setPalette(0);
-        }
-        res = this.palette;
-        res = res.release();
-        this.palette = 0;
-      }
       return res;
     }
 
@@ -83,29 +74,7 @@ export class CCreditsScreen {
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();                                 // CDib ctor
-      const primarySurf = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primarySurf.setPalette(curPal);
-        // A LOGPALETTE with 256 entries (0x404 bytes); the 4 extra bytes allocated are not represented. The heap
-        // block is uninitialised in the original, but every field is written before CreatePalette.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        // pointer to logPal's palPalEntry array
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       // "Pics\Credit.bmp"
       let surf = ddLoadBitmap(directDraw, 0x476844, 0, 0);
       this.backgroundSurface = surf;

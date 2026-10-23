@@ -7,11 +7,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -100,7 +99,6 @@ export class CPreferencesScreen {
     // Returns the result of the last text box destructor.
     /** Clears app focus, releases surfaces and palette, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
-      const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surface = this.backgroundSurface;
       if (surface !== 0) {
@@ -111,14 +109,6 @@ export class CPreferencesScreen {
       if (surface !== 0) {
         surface.release();
         this.buttonSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primary !== 0) {
-          primary.setPalette(0);
-        }
-        const pal = this.palette;
-        pal.release();
-        this.palette = 0;
       }
       this.musicVolumeSlider.destructSlider();                        // CScrollBar dtor
       this.soundVolumeSlider.destructSlider();                        // CScrollBar dtor
@@ -148,30 +138,7 @@ export class CPreferencesScreen {
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();                                 // CDib ctor
-      const primary = G.data_477994.getPrimarySurface();
       const dd = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primary.setPalette(curPal);
-        // The 0x408-byte block is a LOGPALETTE (256 entries = 0x404 bytes). The 4 bytes past palPalEntry[255] have no
-        // SDK field and are not represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before
-        // CreatePalette.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        // &logPal->palPalEntry is an interior pointer into the struct.
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       // "Pics\Preferen.bmp"
       let bmpSurface = ddLoadBitmap(dd, 0x4889c4, 0, 0);
       this.backgroundSurface = bmpSurface;

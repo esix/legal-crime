@@ -6,13 +6,13 @@ import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cbyte, localRef, ugt, uint16 } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CPacket } from "./classes.ts";
-import { crtFtol, crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
+import { crtFtol, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -58,7 +58,6 @@ export class CGameEndScreen {
     // Returns the text widget destructor's result.
     /** Releases surfaces and palette, switches music, clears the message log and destroys the text box. */
     destroyGameEndScreen() {
-      const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
       if (surf !== 0) {
@@ -74,14 +73,6 @@ export class CGameEndScreen {
       if (surf !== 0) {
         surf.release();
         this.animSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primarySurf !== 0) {
-          primarySurf.setPalette(0);
-        }
-        const pal = this.palette;
-        pal.release();
-        this.palette = 0;
       }
       setCdMusicMode(1, 1);
       this.chatLog.clearMessages();
@@ -137,30 +128,7 @@ export class CGameEndScreen {
       dib2.initDib();
       const dib3 = new CDib();
       dib3.initDib();
-      const primarySurf = G.data_477994.getPrimarySurface();
       const dd = G.data_477994.getDirectDraw();
-      const palObj = this.palette;
-      if (palObj !== 0) {
-        primarySurf.setPalette(palObj);
-        // Heap LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
-        // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib3.destructDib();
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const pal2 = this.palette;
-        // lpEntries = &logPal->palPalEntry[0] (element 0 of the PALETTEENTRY array at +0x4).
-        pal2.getEntries(0, 0, 0x100, elemPtr(logPal.field_0x4, 0, 4));
-        const hpal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hpal, 0x24a374f);
-        DeleteObject(hpal);
-      }
       if (G.data_477994.isGameWon() !== 0) {
         this.backgroundSurface = ddLoadBitmap(dd, 0x48d505, 0, 0);
       } else {

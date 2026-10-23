@@ -9,11 +9,11 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, elemPtr, uge, uint16, ult } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { cbyte, uge, uint16, ult } from "../runtime/mem.js";
+import { Sleep } from "../runtime/win32.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
-import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
+import { crtChkstk, crtOperatorDelete, strcpy, strlen } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { copyTextLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -148,7 +148,6 @@ export class CScenarioScreen {
     // primary surface first), then destroys the embedded scroll bar and map list.
     /** Releases surfaces and palette, then destroys the scroll bar and map list. */
     destroyScenarioScreen() {
-      const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
       if (surf !== 0) {
@@ -159,14 +158,6 @@ export class CScenarioScreen {
       if (surf !== 0) {
         surf.release();
         this.buttonSurface = 0;
-      }
-      if (this.palette !== 0) {
-        if (primarySurf !== 0) {
-          primarySurf.setPalette(0);
-        }
-        const curPal = this.palette;
-        curPal.release();
-        this.palette = 0;
       }
       this.scrollBar.destructSlider();
       this.mapList.clearMaps();
@@ -227,29 +218,7 @@ export class CScenarioScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const primarySurf = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
-      const curPal = this.palette;
-      if (curPal !== 0) {
-        primarySurf.setPalette(curPal);
-        // Heap LOGPALETTE (palVersion, palNumEntries, PALETTEENTRY[256]).
-        // The last 4 bytes of the 0x408-byte block have no SDK field and are never accessed here.
-        const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {
-          dib2.destructDib();
-          dib1.destructDib();
-          return 0;
-        }
-        logPal.field_0x0 = 0x300;
-        logPal.field_0x2 = 0x100;
-        const palObj = this.palette;
-        // lpEntries = &palPalEntry[0]
-        palObj.getEntries(0, 0, 0x100, elemPtr(logPal.field_0x4, 0, 4));
-        const hPal = CreatePalette(logPal);
-        crtOperatorDelete(logPal);
-        GetNearestPaletteIndex(hPal, 0x24a374f);
-        DeleteObject(hPal);
-      }
       let surf = ddLoadBitmap(directDraw, 0x4916ed, 0, 0);
       this.backgroundSurface = surf;
       if (surf !== 0) {
