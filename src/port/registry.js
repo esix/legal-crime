@@ -9,14 +9,13 @@ import { getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
 import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
 import { computeFileChecksum, verifyDataFileChecksums } from "./checksums.js";
 import { createCityObjectByTag, createEmptyLot, createResidentialBuilding, createRoad, getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, getBusinessValueTier, initMapObjectTagTable, stampBlockTypeGrid } from "./cityMap.js";
-import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CAllyWindowIcon, CApp, CAppConfig, CAppStats, CAssignPlayerNumberControl, CBlockBase, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBusinessBuilding, CBusinessCountCondition, CBusinessesInAreaCondition, CBuyBusinessCommand, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCaptureInDistrictCondition, CCharacter, CCityBlock, CCoarseScheduler, CCoarseSchedulerBucket, CCollectorCommand, CCollectorList, CCollectorRecord, CCommand, CControl, CCop, CCopMoveCommand, CCreditsScreen, CDatagram, CDemoTimeoutCommand, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CExtortCommand, CFactoryObject, CGameCommunication, CGameEndScreen, CGameInput, CGameInput_Packet, CGameList, CGameObject, CGameOutput, CGameOutput_Text, CGameScreen, CGameServerEntry, CGameSessionInfo, CGameSetupPlayer, CGiveMoneyCommand, CHotelHQ, CHudButton, CInfoWindow, CJoinConfirmedControl, CJoinGameScreen, CJoinRequestControl, CKickedGameEntry, CKickedGameList, CLastPlayerStandingCondition, CLicenceScreen, CList, CListNode, CListServerLink, CLobbyChatLine, CLobbyPlayer, CLobbyPlayerList, CLocalPlayer, CLocalPlayerDeadCondition, CMainMenuScreen, CMapBlockChunkControl, CMapList, CMapListEntry, CMapObject, CMapSetupControl, CMapStartPointChunkControl, CMarketShareCondition, CMessageLogEntry, CMessageSendIcon, CMessageSendWindow, CMmChunk, CMmio, CMmioInfo, CMobileObject, CMoneyRecipient, CMoneyWindow, CMovementCommand, CMsgLog, CNetAddress, CNetIncomeCondition, CNetPlayerSlot, CNewGameScreen, CNoOpControl, CObList, CObjectActionCommand, CObjectRef, CPacket, CPacketAck, CPatrolCommand, CPendingLobbyMessage, CPendingServerPacket, CPlayer, CPlayerEliminatedCondition, CPoliceArrestCommand, CPoliceCar, CPoliceRaidCommand, CPoliceStation, CPreferencesScreen, CPtr, CRankWindow, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRefItem, CRelayGame, CRelayPlayer, CRepairCommand, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScenarioScreen, CScheduledEvent, CScheduler, CSchedulerBucket, CScrollBar, CServerList, CSetAllianceCommand, CSoundSlot, CStartGameControl, CStartNetScreen, CStaticObject, CStealCommand, CStringTable, CTcpClientConnection, CTextWidget, CTextWidgetBase, CTickerText, CTickerTextList, CTile, CTileSet, CTurnAckControl, CTurnBeginControl, CTurnSyncTimer, CUnitOrderCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand, CVictoryCondition, CVideoPlayer, CVoiceMessageCommand, CWorld, clearMmioInfo, destroyCoarseSchedulerDayLists, destroyLargeHudButtons, destroySchedulerDayLists, destroySmallHudButtons, destroySoundSlotArray, destroyUnitGroupLists, destroyWorldObListArray, eliminateLocalPlayer, findEnterableFreeCellNearObject, handleNewGameScreenMessage, initCityBlock, initMmChunk, initMmioFromInfo, prepareStartNetScreen, randomBelow, randomCoinFlip, runUdpCommReceiveThread, runUdpServerCommThread } from "./classes.ts";
+import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CAllyWindowIcon, CApp, CAppConfig, CAppStats, CAssignPlayerNumberControl, CBlockBase, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBusinessBuilding, CBusinessCountCondition, CBusinessesInAreaCondition, CBuyBusinessCommand, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCaptureInDistrictCondition, CCharacter, CCityBlock, CCoarseScheduler, CCoarseSchedulerBucket, CCollectorCommand, CCollectorList, CCollectorRecord, CCommand, CControl, CCop, CCopMoveCommand, CCreditsScreen, CDatagram, CDemoTimeoutCommand, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CExtortCommand, CFactoryObject, CGameCommunication, CGameEndScreen, CGameInput, CGameInput_Packet, CGameList, CGameObject, CGameOutput, CGameOutput_Text, CGameScreen, CGameServerEntry, CGameSessionInfo, CGameSetupPlayer, CGiveMoneyCommand, CHotelHQ, CHudButton, CInfoWindow, CJoinConfirmedControl, CJoinGameScreen, CJoinRequestControl, CKickedGameEntry, CKickedGameList, CLastPlayerStandingCondition, CLicenceScreen, CList, CListNode, CListServerLink, CLobbyChatLine, CLobbyPlayer, CLobbyPlayerList, CLocalPlayer, CLocalPlayerDeadCondition, CMainMenuScreen, CMapBlockChunkControl, CMapList, CMapListEntry, CMapObject, CMapSetupControl, CMapStartPointChunkControl, CMarketShareCondition, CMessageLogEntry, CMessageSendIcon, CMessageSendWindow, CMobileObject, CMoneyRecipient, CMoneyWindow, CMovementCommand, CMsgLog, CNetAddress, CNetIncomeCondition, CNetPlayerSlot, CNewGameScreen, CNoOpControl, CObList, CObjectActionCommand, CObjectRef, CPacket, CPacketAck, CPatrolCommand, CPendingLobbyMessage, CPendingServerPacket, CPlayer, CPlayerEliminatedCondition, CPoliceArrestCommand, CPoliceCar, CPoliceRaidCommand, CPoliceStation, CPreferencesScreen, CPtr, CRankWindow, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRefItem, CRelayGame, CRelayPlayer, CRepairCommand, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScenarioScreen, CScheduledEvent, CScheduler, CSchedulerBucket, CScrollBar, CServerList, CSetAllianceCommand, CSoundSlot, CStartGameControl, CStartNetScreen, CStaticObject, CStealCommand, CStringTable, CTcpClientConnection, CTextWidget, CTextWidgetBase, CTickerText, CTickerTextList, CTile, CTileSet, CTurnAckControl, CTurnBeginControl, CTurnSyncTimer, CUnitOrderCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand, CVictoryCondition, CVideoPlayer, CVoiceMessageCommand, CWorld, destroyCoarseSchedulerDayLists, destroyLargeHudButtons, destroySchedulerDayLists, destroySmallHudButtons, destroySoundSlotArray, destroyUnitGroupLists, destroyWorldObListArray, eliminateLocalPlayer, findEnterableFreeCellNearObject, handleNewGameScreenMessage, initCityBlock, prepareStartNetScreen, randomBelow, randomCoinFlip, runUdpCommReceiveThread, runUdpServerCommThread } from "./classes.ts";
 import { atexit, atoi, atol, clock, crtAssert, crtBeginThread, crtChkstk, crtDoubleToUint32, crtEndThread, crtExit, crtFloor, crtFtoUint16, crtFtol, crtLdiv, crtLmul, crtLoadDouble, crtOperatorDelete, crtOperatorNew, crtPowCore, crtSleep, crtUint32ToDouble, crtVecCtor, crtVecDtor, fclose, feof, fflush, fgetc, fgets, fopen, fprintf, fread, free, fscanf, fseek, fsopen, ftell, fwrite, gmtime, malloc, memmove, memset, msize, pow, printf, rand, sprintf, srand, sscanf, strcat, strcmp, strcpy, strlen, strncpy, strstr, tolower, toupper } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getBaseTimeIntervalIndirect, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, getWeekLengthMinutes, isGameTimeEqual, readTickCount, sleepMs } from "./gameTime.js";
 import { copyTipTextLine, createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, insertPlayerSorted, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { getMinRectCornerDistance, isCellStepInDirection, isUnsignedGreater, isUnsignedLess, lookupStepTable, pointToLineDistance, stepCellInDirection } from "./math.js";
-import { expandMidiStreamBlock } from "./midi.js";
 import { createObjectByTypeId } from "./objectFactory.js";
 import { formatJoinReplyMessage, formatPlayerCaughtUpRecord, formatPlayerJoinRecord, formatShortDecimal, formatTurnMessage, isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor, parseJoinRequest, parseMessageCode, parseMessageThirdByte } from "./packets.js";
 import { aiRand, initStringTableAndCountdown, nextLcgRandom, nextLcgRandom15, tickRandomCountdown } from "./random.js";
@@ -28,7 +27,6 @@ import { appendErrorLog, closeTextLog, openTextLogAppend, setTextLogFileName, wr
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 import { doNothing, emptyAppConfigDtor, emptyHudButtonBaseDtor, emptyProcedure, emptyStub45f1e3, returnConst18, returnConstZero } from "./trivial.js";
 import { computeDiscVisibility, propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
-import { riffCopyChunk, waveCloseReadFile, waveCloseWriteFile, waveCopyUselessChunks, waveCreateFile, waveReadFile, waveSaveFile, waveStartDataRead, waveStartDataWrite, waveWriteFile } from "./wave.js";
 // </imports>
 
 // A code pointer to a virtual method implementation: called as fn(object, ...args).
@@ -338,8 +336,7 @@ export function initRegistry() {
         [0x4085b3, method(CSoundSlot, 'unloadSound')],
         [0x4085f6, method(CSoundSlot, 'loadSound')],
         [0x408780, method(CSoundSlot, 'playSound')],
-        [0x408810, method(CSoundSlot, 'restoreSoundBuffer')],
-        [0x408980, method(CSoundSlot, 'setPlayPosition')],
+        [0x408980, method(CSoundSlot, 'rewind')],
         [0x4089a0, method(CSoundSlot, 'setVolumeLevel')],
         [0x408a40, method(CSoundSlot, 'stopSound')],
         [0x408a60, sleepMs],
@@ -596,8 +593,8 @@ export function initRegistry() {
         [0x419c00, method(CApp, 'clearScreen')],
         [0x419d00, method(CApp, 'teardownGameSession')],
         [0x419f10, method(CApp, 'initWindowAndDisplay')],
-        [0x41a4d0, method(CApp, 'releaseDirectSound')],
-        [0x41a4f0, method(CApp, 'initDirectSound')],
+        [0x41a4d0, method(CApp, 'shutdownAudio')],
+        [0x41a4f0, method(CApp, 'startAudio')],
         [0x41a648, drawShadowedTextAligned],
         [0x41a7d6, method(CApp, 'handleMainMenuClick')],
         [0x41ab30, method(CApp, 'handleGameScreenClick')],
@@ -1326,18 +1323,6 @@ export function initRegistry() {
         [0x4397b4, method(CMobileObject, 'drawMobile')],
         [0x439810, method(CMapObject, 'getParentBlock')],
         [0x439820, method(CMapObject, 'drawSelectionMarker')],
-        [0x439830, method(CSoundSlot, 'openWaveFile')],
-        [0x4399b0, waveStartDataRead],
-        [0x4399f3, waveReadFile],
-        [0x439ab0, waveCloseReadFile],
-        [0x439af0, waveCreateFile],
-        [0x439c08, waveStartDataWrite],
-        [0x439c46, waveWriteFile],
-        [0x439cc0, waveCloseWriteFile],
-        [0x439dc2, waveCopyUselessChunks],
-        [0x439ec3, riffCopyChunk],
-        [0x439fa0, method(CSoundSlot, 'loadWaveFile')],
-        [0x43a077, waveSaveFile],
         [0x43a100, method(CWorld, 'initWorld')],
         [0x43a365, method(CWorld, 'initWorldB')],
         [0x43a5a7, method(CWorld, 'initWorldC')],
@@ -1680,19 +1665,6 @@ export function initRegistry() {
         [0x4466b0, method(CPoliceCar, 'setMinimapFlash')],
         [0x4466d0, method(CPoliceArrestCommand, 'getFactoryId')],
         [0x4466e0, method(CPoliceArrestCommand, 'destroyCommand')],
-        [0x446d40, expandMidiStreamBlock],
-        [0x446ef0, method(CMmioInfo, 'initMemoryBuffer')],
-        [0x446f30, initMmioFromInfo],
-        [0x446f50, method(CMmChunk, 'initWithFccType')],
-        [0x446f90, method(CMmio, 'descend')],
-        [0x446fb0, method(CMmChunk, 'initWithCkid')],
-        [0x446ff0, method(CMmio, 'descendInParent')],
-        [0x447020, method(CMmio, 'read')],
-        [0x447040, method(CMmio, 'ascend')],
-        [0x447060, clearMmioInfo],
-        [0x447080, initMmChunk],
-        [0x447090, method(CMmio, 'initMmioFromFile')],
-        [0x4470b0, method(CMmio, 'openFromMmioInfo')],
         [0x4470d0, method(CWorld, 'isVisibilityCellLit')],
         [0x4471d0, method(CWorld, 'occludeVisibilityCell')],
         [0x447660, method(CWorld, 'computeVisibilityByRings')],
@@ -2147,7 +2119,7 @@ export function initRegistry() {
         [0x468210, emptyProcedure],
         [0x468215, method(CVideoPlayer, 'openVideoWindow')],
         [0x468370, translateCharCode],
-        [0x468dc0, method(CApp, 'getDirectSound')],
+        [0x468dc0, method(CApp, 'getAudio')],
         [0x468de0, computeFileChecksum],
         [0x468e50, verifyDataFileChecksums],
         [0x469138, toupper],

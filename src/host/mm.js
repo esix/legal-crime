@@ -1,4 +1,4 @@
-// WinMM / MSVFW32 host layer: mmio* wave reading, MCI CD audio and the MCIWnd video window.
+// WinMM / MSVFW32 host layer: MCI CD audio and the MCIWnd video window.
 //
 // Host behaviour:
 //  * CD audio behaves as missing: MCI_OPEN of "cdaudio" fails exactly as with no CD drive (the original then logs
@@ -6,24 +6,12 @@
 //  * Welcome.avi / Final.avi cannot be opened. MCIWndCreateA still creates the window, and MCI_PLAY treats the
 //    video as zero-length and already finished (see mciWndSendMessage).
 //
-// mmio representation: HMMIO = host object (below); MMCKINFO = struct object 'MMCKINFO' (field_0x0 ckid,
-// field_0x4 cksize, field_0x8 fccType, field_0xc dwDataOffset, field_0x10 dwFlags); MMIOINFO = struct object
-// 'CMmioInfo' whose field_0x1c pchNext / field_0x20 pchEndRead / field_0x24 pchEndWrite are byte views of ONE
-// shared buffer (wave.js bytePtrEq compares .buffer and .byteOffset).
-//
-// Files: the virtual file store (key = path relative to the game directory, value = Uint8Array), looked up
-// with files.js hostFileKey. H.files (files module) is used when set; otherwise the CRT table CRT_FILES (crt.js),
-// which is the same table.
-//
-// Exports (Win32 imports): mmioOpenA, mmioGetInfo, mmioAdvance, mmioSetInfo, mmioSeek, mmioDescend, mmioRead,
-// mmioAscend, mmioClose, mciSendCommandA, MCIWndCreateA.
+// Exports (Win32 imports): mciSendCommandA, MCIWndCreateA.
 // Exports (USER32 imports whose only call sites take the MCIWnd window, sub_468215): GetWindowRect, MoveWindow.
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
 // through user32.js SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.js DestroyWindow).
 import { H } from './state.js';
 import { PostMessageA, hostRegisterChildWindow } from './user32.js';
-import { CRT_FILES } from '../port/crt.js';
-import { hostFileKey } from './files.js';
 import { cbyte, rd32 } from '../runtime/mem.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -33,7 +21,7 @@ import { cbyte, rd32 } from '../runtime/mem.js';
 // char* operand → JS string, one char per byte (the CRT file-store key convention, crt.js crtJsName).
 // Forms passed by the port: an image address (number), a cp1251 byte view (Int8Array/Uint8Array), or a struct
 // object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
-// CSoundSlot passes itself as the file name (its first field is the wave path).
+// a struct passed as its first char[] field.
 function charPtrName(p) {
     let b = p;
     if (typeof p === 'object' && p !== null && !ArrayBuffer.isView(p) && ArrayBuffer.isView(p.field_0x0)) {
@@ -49,220 +37,6 @@ function charPtrName(p) {
         s += String.fromCharCode(c);
     }
     return s;
-}
-
-// File-store lookup through files.js hostFileKey (case-insensitive, '/' == '\', leading ".\" stripped, absolute
-// paths miss) on the store H.files (= CRT_FILES, state.js "files"). Returns the Uint8Array or null.
-function vfsLookup(name) {
-    const key = hostFileKey(name);
-    if (key === '') return null;
-    const data = (H.files || CRT_FILES)[key];
-    return (data instanceof Uint8Array) ? data : null;
-}
-
-function rdU32(data, off) {
-    return rd32(data, off) >>> 0;
-}
-
-// ---------------------------------------------------------------------------------------------
-// mmio (WINMM) — used by the wave loader (CSoundSlot, wave.js)
-// ---------------------------------------------------------------------------------------------
-
-const MMIO_READ = 0x0;                        // mmsystem.h
-const MMIO_ALLOCBUF = 0x10000;                // mmsystem.h; the wave loader opens with 0x10000
-const MMIO_FINDCHUNK = 0x10;                  // mmsystem.h; used by the wave loader
-const MMIO_FINDRIFF = 0x20;                   // mmsystem.h (no game site; SDK semantics)
-const MMIO_FINDLIST = 0x40;                   // mmsystem.h (no game site; SDK semantics)
-const MMIO_DEFAULTBUFFER = 8192;              // mmsystem.h
-const MMIOERR_CHUNKNOTFOUND = 265;            // mmsystem.h MMIOERR_BASE (256) + 9
-const FOURCC_RIFF = 0x46464952;               // 'RIFF'
-const FOURCC_LIST = 0x5453494c;               // 'LIST' (mmsystem.h)
-const FOURCC_DOS = 0x20534f44;                // 'DOS ' (mmsystem.h; default I/O procedure)
-
-// HMMIO host object. The buffer mirrors file bytes [bufOffset, bufOffset + endRead); the logical file position
-// is bufOffset + next (MMIOINFO lBufOffset + (pchNext - pchBuffer)).
-function makeHmmio(key, data, flags) {
-    return {
-        kind: 'HMMIO',
-        key,                                  // file-store key
-        data,                                 // file bytes (Uint8Array, read-only here)
-        flags,                                // open flags (MMIOINFO.dwFlags)
-        buf: new Uint8Array(MMIO_DEFAULTBUFFER),   // MMIO_ALLOCBUF buffer (pchBuffer / cchBuffer)
-        bufOffset: 0,                         // lBufOffset
-        next: 0,                              // pchNext - pchBuffer
-        endRead: 0,                           // pchEndRead - pchBuffer
-        closed: false,
-    };
-}
-
-function mmPos(h) {
-    return h.bufOffset + h.next;
-}
-
-// Move the logical position; the I/O buffer is invalidated.
-function mmSetPos(h, p) {
-    h.bufOffset = p;
-    h.next = 0;
-    h.endRead = 0;
-}
-
-// Byte offset of a pchNext-style view inside h.buf (the views mmioGetInfo/mmioAdvance hand out).
-function viewOffset(h, v) {
-    if (!ArrayBuffer.isView(v) || v.buffer !== h.buf.buffer) {
-        throw new Error('UNVERIFIED mmio: MMIOINFO pointer is not a view of this file\'s I/O buffer');
-    }
-    return v.byteOffset - h.buf.byteOffset;
-}
-
-// Copy the buffer state into the 'CMmioInfo' object (SDK MMIOINFO offsets).
-function fillInfo(h, info) {
-    info.field_0x0 = h.flags;                             // +0x00 dwFlags
-    info.field_0x4 = FOURCC_DOS;                          // +0x04 fccIOProc
-    // UNVERIFIED: +0x08 pIOProc (a WINMM code address), +0x0c wErrorRet, +0x10 htask, +0x30 adwInfo[3],
-    // +0x3c/+0x40 dwReserved1/2 have no JS meaning and are never read by the game; left as they are.
-    info.field_0x14 = h.buf.length;                       // +0x14 cchBuffer
-    info.field_0x18 = h.buf.subarray(0);                  // +0x18 pchBuffer
-    info.field_0x1c = h.buf.subarray(h.next);             // +0x1c pchNext
-    info.field_0x20 = h.buf.subarray(h.endRead);          // +0x20 pchEndRead
-    info.field_0x24 = h.buf.subarray(h.buf.length);       // +0x24 pchEndWrite = pchBuffer + cchBuffer
-    info.field_0x28 = h.bufOffset;                        // +0x28 lBufOffset
-    info.field_0x2c = h.bufOffset + h.endRead;            // +0x2c lDiskOffset
-    info.field_0x44 = h;                                  // +0x44 hmmio
-}
-
-// mmioOpenA — the wave loader calls mmioOpenA(name, 0, 0x10000) and tests the result for 0 (→ 0xe100).
-// Opens from the virtual file store read-only; miss → 0; HMMIO with an 8 KB buffer.
-export function mmioOpenA(szFilename, lpmmioinfo, dwOpenFlags) {
-    // UNVERIFIED: the other forms (0x11002 create/write in sub_439af0, memory files / MMIO_READWRITE through an
-    // MMIOINFO in CMmio sub_447090/sub_4470b0) are reached only from dead code and are not modelled.
-    if (lpmmioinfo !== 0 || (dwOpenFlags >>> 0) !== (MMIO_ALLOCBUF | MMIO_READ)) {
-        throw new Error('mmioOpenA: open form (info ' + (lpmmioinfo !== 0) + ', flags 0x' +
-            (dwOpenFlags >>> 0).toString(16) + ') has no live call site');
-    }
-    if (szFilename === 0) return 0;
-    const name = charPtrName(szFilename);
-    const data = vfsLookup(name);
-    if (!data) return 0;                                  // file not found → NULL (the caller returns 0xe100)
-    return makeHmmio(name, data, dwOpenFlags >>> 0);
-}
-
-// mmioClose — always called with flags 0; the result is ignored. Releases the HMMIO object; returns 0.
-export function mmioClose(hmmio, wFlags) {
-    hmmio.closed = true;
-    return 0;
-}
-
-// mmioRead — the wave loader reads 0x10 bytes (PCMWAVEFORMAT), 2 bytes (cbSize) and cbSize bytes (into a
-// GlobalAlloc block). Copies min(n, fileLen - pos) bytes into the buffer at offset 0, advances pos and returns
-// the count (0 at EOF).
-export function mmioRead(hmmio, pch, cch) {
-    const h = hmmio;
-    const pos = mmPos(h);
-    const n = (cch | 0) <= 0 ? 0 : Math.min(cch | 0, Math.max(0, h.data.length - pos));
-    const dst = (pch instanceof Uint8Array) ? pch : new Uint8Array(pch.buffer, pch.byteOffset, pch.byteLength);
-    dst.set(h.data.subarray(pos, pos + n), 0);
-    const np = pos + n;
-    if (np <= h.bufOffset + h.endRead) h.next = np - h.bufOffset;   // still inside the buffered range
-    else mmSetPos(h, np);
-    return n;
-}
-
-// mmioSeek — the wave loader calls mmioSeek(h, ckRiff.dwDataOffset + 4, SEEK_SET) and compares with -1.
-// SEEK_SET 0 / SEEK_CUR 1 / SEEK_END 2; returns the new position.
-export function mmioSeek(hmmio, lOffset, iOrigin) {
-    const h = hmmio;
-    let np;
-    if (iOrigin === 0) np = lOffset | 0;
-    else if (iOrigin === 1) np = (mmPos(h) + (lOffset | 0)) | 0;
-    else if (iOrigin === 2) np = (h.data.length + (lOffset | 0)) | 0;
-    else return -1;
-    // UNVERIFIED: only a negative position is treated as an error; WinMM does not fail a seek past EOF
-    // (later reads then return 0).
-    if (np < 0) return -1;
-    mmSetPos(h, np);
-    return np;
-}
-
-// mmioDescend — the wave loader descends into the RIFF chunk (no parent, flags 0), then 'fmt ' and 'data'
-// under it (MMIO_FINDCHUNK). Reads the 8-byte header at the current position (+4 fccType for RIFF/LIST); with a FIND flag skip
-// word-aligned chunks until the id (and form type) match, staying inside the parent; fill ckid / cksize /
-// fccType / dwDataOffset / dwFlags = 0; position = data start (after fccType for RIFF/LIST). Not found →
-// MMIOERR_CHUNKNOTFOUND.
-export function mmioDescend(hmmio, lpck, lpckParent, wFlags) {
-    const h = hmmio;
-    const data = h.data;
-    const start = mmPos(h);
-    // Search limit: end of the parent's data (dwDataOffset + cksize) or end of file.
-    const limit = lpckParent !== 0 ? Math.min(data.length, (lpckParent.field_0xc >>> 0) + (lpckParent.field_0x4 >>> 0))
-        : data.length;
-    let srchId = 0, srchType = 0;
-    if (wFlags & MMIO_FINDCHUNK) srchId = lpck.field_0x0 >>> 0;
-    else if (wFlags & MMIO_FINDRIFF) { srchId = FOURCC_RIFF; srchType = lpck.field_0x8 >>> 0; }
-    else if (wFlags & MMIO_FINDLIST) { srchId = FOURCC_LIST; srchType = lpck.field_0x8 >>> 0; }
-    const searching = (wFlags & (MMIO_FINDCHUNK | MMIO_FINDRIFF | MMIO_FINDLIST)) !== 0;
-    let p = start;
-    for (;;) {
-        if (p + 8 > limit) {
-            // UNVERIFIED: the position after a failed descend (restored to the start here) and the contents of
-            // lpck (left untouched here) are not documented; the game abandons the file on failure.
-            mmSetPos(h, start);
-            return MMIOERR_CHUNKNOTFOUND;
-        }
-        const id = rdU32(data, p);
-        const size = rdU32(data, p + 4);
-        const isRiffList = id === FOURCC_RIFF || id === FOURCC_LIST;
-        const type = (isRiffList && p + 12 <= data.length) ? rdU32(data, p + 8) : 0;
-        if (!searching || (id === srchId && (srchType === 0 || type === srchType))) {
-            lpck.field_0x0 = id;                          // ckid
-            lpck.field_0x4 = size;                        // cksize
-            // UNVERIFIED: fccType of a non-RIFF/LIST chunk is "not used" (SDK); 0 is stored (never read by the game).
-            lpck.field_0x8 = type;                        // fccType
-            lpck.field_0xc = (p + 8) >>> 0;               // dwDataOffset (for RIFF/LIST: offset of fccType)
-            lpck.field_0x10 = 0;                          // dwFlags
-            mmSetPos(h, isRiffList ? p + 12 : p + 8);
-            return 0;
-        }
-        p = p + 8 + ((size + 1) & ~1);                    // next chunk, word-aligned
-    }
-}
-
-// mmioAscend — the wave loader ascends out of 'fmt ' with flags 0. Seeks to ck.dwDataOffset + cksize rounded
-// up to even; returns 0.
-export function mmioAscend(hmmio, lpck, wFlags) {
-    // UNVERIFIED: the MMIO_DIRTY (written chunk) size fix-up applies only to write paths, which are dead.
-    mmSetPos(hmmio, (lpck.field_0xc >>> 0) + (((lpck.field_0x4 >>> 0) + 1) & ~1));
-    return 0;
-}
-
-// mmioGetInfo — the wave reader treats a nonzero result as failure. Fills dwFlags / pchNext / pchEndRead /
-// pchEndWrite as views of one buffer (compared with bytePtrEq); returns 0.
-export function mmioGetInfo(hmmio, lpmmioinfo, wFlags) {
-    fillInfo(hmmio, lpmmioinfo);
-    return 0;
-}
-
-// mmioAdvance — the wave reader calls mmioAdvance(h, info, MMIO_READ) when pchNext == pchEndRead; still equal
-// afterwards → 0xe103 (EOF). Commits pchNext, refill the buffer from the file (up to 8192 bytes),
-// pchNext = buffer start, pchEndRead = start + bytes read; returns 0.
-export function mmioAdvance(hmmio, lpmmioinfo, wFlags) {
-    // UNVERIFIED: MMIO_WRITE (1) is used only by the dead sub_439c46 and is not modelled.
-    if (wFlags !== MMIO_READ) throw new Error('mmioAdvance: flags ' + wFlags + ' have no live call site');
-    const h = hmmio;
-    const np = h.bufOffset + viewOffset(h, lpmmioinfo.field_0x1c);
-    const n = Math.min(h.buf.length, Math.max(0, h.data.length - np));
-    h.buf.set(h.data.subarray(np, np + n), 0);
-    h.bufOffset = np;
-    h.next = 0;
-    h.endRead = n;
-    fillInfo(h, lpmmioinfo);
-    return 0;
-}
-
-// mmioSetInfo — called by the wave reader after copying; the result is tested == 0.
-// Records info.pchNext as the buffer cursor; returns 0.
-export function mmioSetInfo(hmmio, lpmmioinfo, wFlags) {
-    hmmio.next = viewOffset(hmmio, lpmmioinfo.field_0x1c);
-    return 0;
 }
 
 // ---------------------------------------------------------------------------------------------

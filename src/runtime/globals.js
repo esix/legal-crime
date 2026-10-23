@@ -71,9 +71,6 @@ export function initGlobals() {
     G.data_4a0e54 = zeroInit({}, 'CCDAudio'); // embedded object CCDAudio (vtable 0x48e7c8)
     G.data_4a0e74 = 0; // scalar int32
     G.data_4a0e78 = new Uint8Array(256); // char[0x100] buffer (map path "Maps\%s.map")
-    G.data_4a0f78 = zeroInit({}, 'WAVEFORMATEX'); // struct WAVEFORMATEX (0x12)
-    G.data_4a0f8c = 0; // IDirectSoundBuffer* at +0 followed by DSBUFFERDESC at 0x4a0f90 (0x14)
-    G.data_4a0f90 = zeroInit({}, 'DSBUFFERDESC'); // DSBUFFERDESC at 0x4a0f90
     G.data_4a0fa4 = new Uint8Array(964); // uint8[31*31] scratch grid
     G.data_4a1368 = 0; // ptr -> char (string-table entry)
     G.data_4a136c = 0; // ptr -> char (string-table entry)

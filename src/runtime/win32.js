@@ -3,8 +3,7 @@
 // placeholders that throw when called.
 import { unported } from './mem.js';
 
-export { Beep } from '../host/dsound.js';
-export { DirectSoundCreate } from '../host/dsound.js';
+export { Beep } from '../host/audio.js';
 export { CloseHandle } from '../host/files.js';
 export { FindClose } from '../host/files.js';
 export { FindFirstFileA } from '../host/files.js';
@@ -34,15 +33,6 @@ export { GetWindowRect } from '../host/mm.js';
 export { MCIWndCreateA } from '../host/mm.js';
 export { MoveWindow } from '../host/mm.js';
 export { mciSendCommandA } from '../host/mm.js';
-export { mmioAdvance } from '../host/mm.js';
-export { mmioAscend } from '../host/mm.js';
-export { mmioClose } from '../host/mm.js';
-export { mmioDescend } from '../host/mm.js';
-export { mmioGetInfo } from '../host/mm.js';
-export { mmioOpenA } from '../host/mm.js';
-export { mmioRead } from '../host/mm.js';
-export { mmioSeek } from '../host/mm.js';
-export { mmioSetInfo } from '../host/mm.js';
 export { RegOpenKeyA } from '../host/registry.js';
 export { RegQueryValueExA } from '../host/registry.js';
 export { CreateWindowExA } from '../host/user32.js';

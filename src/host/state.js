@@ -35,8 +35,8 @@
 //   ctx2d       canvas 2D context (display.js).
 //   primary     primary (front) surface (display.js).
 //
-// Owner: audio (DirectSound / MCI / mmio / MCIWnd: dsound.js, mm.js)
-//   audioCtx    WebAudio AudioContext (dsound.js; created on the first user gesture).
+// Owner: audio (audio.js) and MCI / MCIWnd (mm.js)
+//   audioCtx    WebAudio AudioContext (audio.js; created on the first user gesture).
 //
 // Owner: files (file store / registry / resources: files.js, registry.js, resources.js)
 //   files       virtual file store = crt.js CRT_FILES (plain object: key = path relative to the game directory

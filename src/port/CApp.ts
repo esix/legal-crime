@@ -1,18 +1,19 @@
-// The application object: owns Display, DirectSound, the main window and its message handler, the fonts and
+// The application object: owns the display, the sound system, the main window and its message handler, the fonts and
 // cursors, the menu/game screens, sound effects, settings (CAppConfig) and the network session startup.
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
 // <imports>
+import { AudioSystem } from "../host/audio.js";
 import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { CreateWindowExA, DefWindowProcA, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
+import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
+import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -217,7 +218,7 @@ export class CApp {
         this.listCommunication = zeroVal;
         this.world = zeroVal;
         this.cursorIndex = zeroVal;
-        this.directSound = zeroVal;
+        this.audio = zeroVal;
         this.focusedWidget = zeroVal;
         this.hasGameStarted = zeroVal;
         this.lastHousekeepingTick = readTickCount() | 0;
@@ -284,10 +285,9 @@ export class CApp {
         this.font24Bold = 0;
         this.font16Bold = 0;
         this.font28Bold = 0;
-        if (this.directSound) {
-            const obj = this.directSound;
-            obj.release();
-            this.directSound = 0;
+        if (this.audio) {
+            this.audio.shutdown();
+            this.audio = 0;
         }
         if (this.display !== 0) {
             if (this.scenarioScreen) {
@@ -656,58 +656,21 @@ export class CApp {
 
     // Original: sub_41a4d0 at 0x41a4d0
     // No null test.
-    /** Releases the IDirectSound object. */
-    releaseDirectSound() {
-        const sound = this.directSound;
-        const refCount = sound.release();
-        this.directSound = 0;
-        return refCount;
+    /** Shuts the sound system down. */
+    shutdownAudio() {
+        this.audio.shutdown();
+        this.audio = 0;
+        return 0;
     }
 
     // Original: sub_41a4f0 at 0x41a4f0
-    // Fills the global WAVEFORMATEX (PCM, 2 ch, 22050 Hz, 16 bit) and DSBUFFERDESC, creates the primary buffer
-    // (G.data_4a0f8c), then loads the sound slots. Returns the result of the last call; callers ignore it.
-    /** Creates the DirectSound primary buffer (22050 Hz stereo 16-bit) and loads sound slots. */
-    initDirectSound(): any {
-        memset(G.data_4a0f78, 0, 0x12);
-        G.data_4a0f78.field_0x0 = 1;                        // wFormatTag = PCM
-        G.data_4a0f78.field_0x2 = 2;
-        G.data_4a0f78.field_0x4 = 0x5622;
-        const blockAlign = 4;
-        G.data_4a0f78.field_0xc = blockAlign;
-        G.data_4a0f78.field_0x8 = Math.imul(blockAlign, G.data_4a0f78.field_0x4) >>> 0;
-        G.data_4a0f78.field_0xe = 0x10;
-        // The original clears 0x14 bytes in one memset, spanning the buffer pointer G.data_4a0f8c and the first
-        // 0x10 bytes of the DSBUFFERDESC G.data_4a0f90; here they are two globals, so it is split in two.
-        G.data_4a0f8c = 0;
-        memset(G.data_4a0f90, 0, 0x10);
-        G.data_4a0f90.field_0x0 = 0x14;
-        G.data_4a0f90.field_0x4 = 1;
-        G.data_4a0f90.field_0x8 = 0;
-        const zeroVal = 0;
-        G.data_4a0f90.field_0x10 = zeroVal;
-        // writes directSound
-        let hr = DirectSoundCreate(zeroVal, ref(this, 'field_0xe4'), zeroVal);
-        if (hr !== 0) {
-            return hr;
-        }
-        // DSSCL_PRIORITY
-        const ds = this.directSound;
-        if (ds.setCooperativeLevel(G.data_477998, 2) !== 0) {
-            return appendErrorLog(0x478c47, 0x501);             // "Direct sound cooperation level setting failed!"
-        }
-        const ds_2 = this.directSound;
-        if (ds_2.createSoundBuffer(G.data_4a0f90, ref(G, 'data_4a0f8c'), 0) !== 0) {
-            return appendErrorLog(0x478c1b, 0x4fa);             // "Couldn't create DirectSound primary buffer."
-        }
-        const buf = G.data_4a0f8c;
-        if (buf.setFormat(G.data_4a0f78) !== 0) {
-            return appendErrorLog(0x478bf7, 0x4f5);             // "Couldn't set correct output format."
-        }
+    // The original also created the DirectSound primary buffer (22050 Hz stereo 16-bit) here.
+    /** Starts the sound system, loads the sound slots and sets full master volume. */
+    startAudio(): any {
+        this.audio = new AudioSystem();
         this.loadSoundSlots(0);
-        const buf_2 = G.data_4a0f8c;
-        hr = buf_2.setVolume(0);
-        return hr;
+        this.audio.setMasterVolume(0);
+        return 0;
     }
 
     // Original: sub_41a7d6 at 0x41a7d6
@@ -1222,7 +1185,7 @@ export class CApp {
                     }
                     this.videoPlayer = ebx;
                     this.clearScreen(1, ebx, ebx);
-                    this.initDirectSound();
+                    this.startAudio();
                     newMenu408ea0();
                     break dflt;
                 }
@@ -1575,7 +1538,7 @@ export class CApp {
                         case 11: {
                             this.world.getStartingMoney();
                             this.teardownGameSession(1);
-                            this.releaseDirectSound();
+                            this.shutdownAudio();
                             Sleep(0x3e8);
                             ebx = new CVideoPlayer().initVideoPlayer(0x478d5f);
                             this.videoPlayer = ebx;
@@ -1605,7 +1568,7 @@ export class CApp {
                         crtOperatorDelete(this.videoPlayer);
                     }
                     this.videoPlayer = ebx;
-                    this.initDirectSound();
+                    this.startAudio();
                     ebx = (ebx + 1) | 0;
                     this.clearScreen(ebx, 0, 0);
                     let menuScreen = new CMainMenuScreen().initMainMenu();
@@ -1779,7 +1742,7 @@ export class CApp {
                     crtOperatorDelete(this.videoPlayer);
                 }
                 this.videoPlayer = ebx;
-                this.initDirectSound();
+                this.startAudio();
                 this.clearScreen(1, ebx, ebx);
                 newMenu408ea0();
                 break dflt;
@@ -2360,7 +2323,7 @@ export class CApp {
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
     loadSoundSlots(mode: number) {
         const msgBuf = new Uint8Array(0x100);                   // sprintf buffer
-        if (this.directSound === 0) {
+        if (this.audio === 0) {
             return; // the original returns no value here
         }
         const kind = int16(mode);
@@ -2371,7 +2334,7 @@ export class CApp {
                 slot.unloadSound();
                 const name = GAME_SOUND_FILES[i];
                 if (name !== 0) {
-                    if (slot.loadSound(name, this.directSound) !== 0) {
+                    if (slot.loadSound(name) !== 0) {
                         // "%s (%ld) sound effect loading failed!"
                         sprintf(msgBuf, 0x478e6a, GAME_SOUND_FILES[i], i);
                         appendErrorLog(msgBuf, 0xba6);
@@ -2402,7 +2365,7 @@ export class CApp {
         let i = 0;
         for (;;) {
             if (MENU_SOUND_FILES[i] !== 0) {
-                if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i], this.directSound) !== 0) {
+                if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i]) !== 0) {
                     sprintf(msgBuf, 0x478e6a, MENU_SOUND_FILES[i], i);
                     appendErrorLog(msgBuf, 0xbba);
                 }
@@ -2517,12 +2480,12 @@ export class CApp {
     }
 
     // Original: sub_41d670 at 0x41d670
-    // An index >= 0xcd plays slot 0. If playing fails, restores the slots one by one until one succeeds.
-    /** Plays a sound slot; if that fails, restores slots until one succeeds. */
+    // An index >= 0xcd plays slot 0.
+    /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
     playSound(slotIndex: number, loop: number) {
         let slotIdx = slotIndex;
         let res: any = this;
-        if (this.directSound === 0) {
+        if (this.audio === 0) {
             return res;
         }
         res = this.config.getSoundVolume();
@@ -2533,23 +2496,7 @@ export class CApp {
             slotIdx = 0;
         }
         // slotIdx is never negative: every caller passes a non-negative index.
-        res = this.soundSlots[slotIdx].playSound(loop);
-        if (res !== 0) {
-            return res;
-        }
-        slotIdx = 0;
-        for (;;) {
-            res = this.soundSlots[slotIdx].restoreSoundBuffer(this.directSound);
-            if (res !== 0) {
-                break;
-            }
-            slotIdx = slotIdx + 1;
-            // stops after the last of the 0xcd slots (stride 0x108)
-            if (!ugt(0xe8 + 0xd368, 0xe8 + Math.imul(slotIdx, 0x108))) {
-                break;
-            }
-        }
-        return res;
+        return this.soundSlots[slotIdx].playSound(loop);
     }
 
     // Original: sub_41d700 at 0x41d700
@@ -2956,7 +2903,7 @@ export class CApp {
     /** Stops a sound slot and rewinds it to position 0. */
     stopSound(slotIndex: number) {
         let idx = slotIndex;
-        if (this.directSound !== 0) {
+        if (this.audio !== 0) {
             if (!((idx | 0) < 0xcd)) {
                 idx = 0;
             }
@@ -2964,7 +2911,7 @@ export class CApp {
             // soundSlots array in the original; ported literally.
             const slot = this.soundSlots[idx];
             slot.stopSound();
-            slot.setPlayPosition(0);
+            slot.rewind();
         }
         return; // the original returns no value here
     }
@@ -3297,9 +3244,9 @@ export class CApp {
     }
 
     // Original: sub_468dc0 at 0x468dc0
-    /** Returns the IDirectSound interface. */
-    getDirectSound() {
-        return this.directSound;
+    /** Returns the sound system. */
+    getAudio() {
+        return this.audio;
     }
 }
 

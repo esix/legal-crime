@@ -21,6 +21,7 @@ import { HostExit } from '../runtime/hostexit.ts';
 import { initImage } from '../runtime/image.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { csbyte } from '../runtime/mem.js';
+import { preloadSounds } from './audio.js';
 import { preloadAssets } from './files.js';
 import { installInput } from './input.js';
 import { WM_TIMER, hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.js';
@@ -222,7 +223,7 @@ export async function boot(canvas) {
     initRegistry();
     // Step 2: virtual file store — every listed asset is preloaded before the static ctors.
     await preloadAssets();
-    await preloadPictures();
+    await Promise.all([preloadPictures(), preloadSounds()]);
     // hInstance = host module object (non-zero; resource module for LoadCursorA / LoadIconA).
     H.hInstance = { kind: 'module', name: 'Capone.EXE' };
     installInput(canvas);
