@@ -139,10 +139,10 @@ export class CLicenceScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       let res: any = 0;
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x320;
-      srcRect.field_0xc = 0x258;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x320;
+      srcRect.bottom = 0x258;
       if (backBuffer === 0) {
         return res;
       }
@@ -206,25 +206,25 @@ export class CLicenceScreen {
       }
       res = this;
       if (res.isLicenceValid !== 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0;
-        srcRect.field_0x8 = 0xc6;
-        srcRect.field_0xc = 0x2a;
+        srcRect.left = 0;
+        srcRect.top = 0;
+        srcRect.right = 0xc6;
+        srcRect.bottom = 0x2a;
         res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x66, 0x217);
       }
       res = this;
       const hovered = res.hoveredButton;
       if (hovered === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x2a;
-        srcRect.field_0x8 = 0xc6;
-        srcRect.field_0xc = 0x54;
+        srcRect.left = 0;
+        srcRect.top = 0x2a;
+        srcRect.right = 0xc6;
+        srcRect.bottom = 0x54;
         res = backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       } else if (hovered === 1) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x54;
-        srcRect.field_0x8 = 0xc6;
-        srcRect.field_0xc = 0x7e;
+        srcRect.left = 0;
+        srcRect.top = 0x54;
+        srcRect.right = 0xc6;
+        srcRect.bottom = 0x7e;
         res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x1f6, 0x217);
       }
       const str = G.data_4a0cc0.getString(0xa, 0);
@@ -281,10 +281,10 @@ export class CLicenceScreen {
         if (coord > 0x66 && coord < 0x12c) {
           G.data_477994.playSound(0, 0);
           const srcRect = zeroInit({}, 'W32_RECT');
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0x7e;
-          srcRect.field_0x8 = 0xc6;
-          srcRect.field_0xc = 0xa8;
+          srcRect.left = 0;
+          srcRect.top = 0x7e;
+          srcRect.right = 0xc6;
+          srcRect.bottom = 0xa8;
           primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
           const file = fopen(0x48e2c2, 0x48e2cd);
           if (file === 0) {
@@ -308,10 +308,10 @@ export class CLicenceScreen {
       G.data_476970 = setLo16(G.data_476970, 1);
       G.data_477994.playSound(0, 0);
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0xa8;
-      srcRect.field_0x8 = 0xc6;
-      srcRect.field_0xc = 0xd2;
+      srcRect.left = 0;
+      srcRect.top = 0xa8;
+      srcRect.right = 0xc6;
+      srcRect.bottom = 0xd2;
       primary.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       Sleep(0xfa);
       return 2;

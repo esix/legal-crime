@@ -357,10 +357,10 @@ export class CStartNetScreen {
 
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const rect = zeroInit({}, 'W32_RECT');           // stack-local SDK struct
-      rect.field_0x0 = 0;
-      rect.field_0x4 = 0;
-      rect.field_0x8 = 0x320;
-      rect.field_0xc = 0x258;
+      rect.left = 0;
+      rect.top = 0;
+      rect.right = 0x320;
+      rect.bottom = 0x258;
       if (backBuffer === 0 || this.backgroundSurface === 0 || this.buttonsSurface === 0) {
         return 3;
       }
@@ -391,19 +391,19 @@ export class CStartNetScreen {
       if (this.hasChosenSession !== 0 && this.hoveredButton !== 0) {
         srcRow = 0xa;
         dstRow = 0;
-        rect.field_0x0 = ro_i32(0x488ae8);
-        rect.field_0x4 = ro_i32(0x488aec);
-        rect.field_0x8 = ro_i32(0x488af0);
-        rect.field_0xc = ro_i32(0x488af4);
+        rect.left = ro_i32(0x488ae8);
+        rect.top = ro_i32(0x488aec);
+        rect.right = ro_i32(0x488af0);
+        rect.bottom = ro_i32(0x488af4);
         backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a48), ro_i32(0x488a4c));
       }
       if (this.hasServerReply !== 0) {
         srcRow = 0x11;
         dstRow = 1;
-        rect.field_0x0 = ro_i32(0x488b58);
-        rect.field_0x4 = ro_i32(0x488b5c);
-        rect.field_0x8 = ro_i32(0x488b60);
-        rect.field_0xc = ro_i32(0x488b64);
+        rect.left = ro_i32(0x488b58);
+        rect.top = ro_i32(0x488b5c);
+        rect.right = ro_i32(0x488b60);
+        rect.bottom = ro_i32(0x488b64);
         backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a58), ro_i32(0x488a5c));
       }
       n = 1;
@@ -424,10 +424,10 @@ export class CStartNetScreen {
         }
         // rect = table row srcRow
         let rowOff = srcRow << 4;
-        rect.field_0x0 = ro_i32(0x488a48 + rowOff);
-        rect.field_0x4 = ro_i32(0x488a4c + rowOff);
-        rect.field_0x8 = ro_i32(0x488a50 + rowOff);
-        rect.field_0xc = ro_i32(0x488a54 + rowOff);
+        rect.left = ro_i32(0x488a48 + rowOff);
+        rect.top = ro_i32(0x488a4c + rowOff);
+        rect.right = ro_i32(0x488a50 + rowOff);
+        rect.bottom = ro_i32(0x488a54 + rowOff);
         rowOff = dstRow << 4;
         item = ro_i32(0x488a48 + rowOff);
         const dstY = ro_i32(0x488a4c + rowOff);
@@ -443,62 +443,62 @@ export class CStartNetScreen {
         }
         eax = this.animFrame;
         if (eax < 6) {
-          rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;
-          rect.field_0x4 = 0xd2;
-          rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
-          rect.field_0xc = 0x24;
+          rect.left = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;
+          rect.top = 0xd2;
+          rect.right = (rect.left + 0x24) | 0;
+          rect.bottom = 0x24;
           backBuffer.drawSurface(this.buttonsSurface, rect, 0xab, 0x13);
         } else if (eax >= 0xc) {
-          rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + -0x30) | 0;
-          rect.field_0x4 = 0xd2;
-          rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
-          rect.field_0xc = 0x24;
+          rect.left = (Math.imul(this.animFrame, 0x24) + -0x30) | 0;
+          rect.top = 0xd2;
+          rect.right = (rect.left + 0x24) | 0;
+          rect.bottom = 0x24;
           backBuffer.drawSurface(this.buttonsSurface, rect, 0x254, 0x13);
         } else {
-          rect.field_0x0 = 0;
+          rect.left = 0;
           item = (this.animFrame - 7) | 0;
           switch (ugt(item, 4) ? -1 : item) {
           case 0:
-            rect.field_0x4 = 0x42;
-            rect.field_0x8 = 0x91;
+            rect.top = 0x42;
+            rect.right = 0x91;
             break;
           case 1:
-            rect.field_0x4 = 0x84;
-            rect.field_0x8 = 0xd1;
+            rect.top = 0x84;
+            rect.right = 0xd1;
             break;
           case 2:
-            rect.field_0x4 = 0xc6;
-            rect.field_0x8 = 0x114;
+            rect.top = 0xc6;
+            rect.right = 0x114;
             break;
           case 3:
-            rect.field_0x4 = 0x108;
-            rect.field_0x8 = 0x14f;
+            rect.top = 0x108;
+            rect.right = 0x14f;
             break;
           case 4:
-            rect.field_0x4 = 0x14a;
-            rect.field_0x8 = 0x185;
+            rect.top = 0x14a;
+            rect.right = 0x185;
             break;
           default:                                        // animFrame == 6
-            rect.field_0x4 = 0;
-            rect.field_0x8 = 0x49;
+            rect.top = 0;
+            rect.right = 0x49;
             break;
           }
-          rect.field_0xc = (rect.field_0x4 + 0x42) | 0;
+          rect.bottom = (rect.top + 0x42) | 0;
           backBuffer.drawSurface(this.buttonsSurface, rect, 0xcf, 5);
         }
       } else {
         if (this.animFrame > 5) {
           this.animFrame = 0;
         }
-        rect.field_0x0 = 0;
-        rect.field_0x4 = (Math.imul((this.animFrame % 3) | 0, 0x42) + 0x18c) | 0;
-        rect.field_0x8 = 0x185;
-        rect.field_0xc = (rect.field_0x4 + 0x42) | 0;
+        rect.left = 0;
+        rect.top = (Math.imul((this.animFrame % 3) | 0, 0x42) + 0x18c) | 0;
+        rect.right = 0x185;
+        rect.bottom = (rect.top + 0x42) | 0;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0xcf, 5);
-        rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;
-        rect.field_0x4 = 0xd2;
-        rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
-        rect.field_0xc = 0x24;
+        rect.left = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;
+        rect.top = 0xd2;
+        rect.right = (rect.left + 0x24) | 0;
+        rect.bottom = 0x24;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0xab, 0x13);
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x254, 0x13);
       }
@@ -756,23 +756,23 @@ export class CStartNetScreen {
       if (this.onlinePlayerCount > 0) {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
       }
-      rect.field_0x0 = 0;
-      rect.field_0x4 = ro_i32(0x488b4c);
-      rect.field_0x8 = ro_i32(0x488b48);
-      rect.field_0xc = ro_i32(0x488b54);
+      rect.left = 0;
+      rect.top = ro_i32(0x488b4c);
+      rect.right = ro_i32(0x488b48);
+      rect.bottom = ro_i32(0x488b54);
       backBuffer.drawSurface(this.backgroundSurface, rect, 0, ro_i32(0x488b4c));
-      rect.field_0x0 = ro_i32(0x488b50);
-      rect.field_0x4 = ro_i32(0x488b4c);
-      rect.field_0x8 = 0x320;
-      rect.field_0xc = ro_i32(0x488b54);
+      rect.left = ro_i32(0x488b50);
+      rect.top = ro_i32(0x488b4c);
+      rect.right = 0x320;
+      rect.bottom = ro_i32(0x488b54);
       backBuffer.drawSurface(this.backgroundSurface, rect, ro_i32(0x488b50), ro_i32(0x488b4c));
 
       // ---- server list panel ----
       if (this.isServerListOpen !== 0) {
-        rect.field_0x0 = ro_i32(0x488b78);
-        rect.field_0x4 = ro_i32(0x488b7c);
-        rect.field_0x8 = ro_i32(0x488b80);
-        rect.field_0xc = ro_i32(0x488b84);
+        rect.left = ro_i32(0x488b78);
+        rect.top = ro_i32(0x488b7c);
+        rect.right = ro_i32(0x488b80);
+        rect.bottom = ro_i32(0x488b84);
         backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488b88), ro_i32(0x488b94));
         const listBar = this.serverScrollBar;
         listBar.draw();
@@ -806,10 +806,10 @@ export class CStartNetScreen {
           G.data_477994.setFocusedWidget(0);
           this.chatInput.setFocused(0);
         }
-        rect.field_0x0 = 0;
-        rect.field_0x4 = 0x252;
-        rect.field_0x8 = 0x258;
-        rect.field_0xc = 0x2b6;
+        rect.left = 0;
+        rect.top = 0x252;
+        rect.right = 0x258;
+        rect.bottom = 0x2b6;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         eax = int16(this.serverStatus);
         let idx;
@@ -830,10 +830,10 @@ export class CStartNetScreen {
           G.data_477994.setFocusedWidget(0);
           this.chatInput.setFocused(0);
         }
-        rect.field_0x0 = 0;
-        rect.field_0x4 = 0x252;
-        rect.field_0x8 = 0x258;
-        rect.field_0xc = 0x2b6;
+        rect.left = 0;
+        rect.top = 0x252;
+        rect.right = 0x258;
+        rect.bottom = 0x2b6;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (this.chosenButton < 0) {
           drawShadowedTextAligned(backBuffer, G.data_4a0cc0.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
@@ -974,10 +974,10 @@ export class CStartNetScreen {
             }
             G.data_477994.playSound(0, 0);
             const srcRect = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
-            srcRect.field_0x0 = ro_i32(0x488a48 + (spriteRow << 4));
-            srcRect.field_0x4 = ro_i32(0x488a4c + (spriteRow << 4));
-            srcRect.field_0x8 = ro_i32(0x488a50 + (spriteRow << 4));
-            srcRect.field_0xc = ro_i32(0x488a54 + (spriteRow << 4));
+            srcRect.left = ro_i32(0x488a48 + (spriteRow << 4));
+            srcRect.top = ro_i32(0x488a4c + (spriteRow << 4));
+            srcRect.right = ro_i32(0x488a50 + (spriteRow << 4));
+            srcRect.bottom = ro_i32(0x488a54 + (spriteRow << 4));
             primary.drawSurface(this.buttonsSurface, srcRect, ro_i32(0x488a48 + (i << 4)), ro_i32(0x488a4c + (i << 4)));
             this.leaveState = 0;
             Sleep(0xfa);

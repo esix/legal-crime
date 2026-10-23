@@ -228,11 +228,11 @@ export class CDib {
     // rect is a W32_RECT. Returns the width.
     /** Fill rect with {0, 0, width, height} */
     getBounds(rect: any) {
-        rect.field_0x4 = 0;
-        rect.field_0x0 = 0;
-        rect.field_0xc = this.readBiHeight();
+        rect.top = 0;
+        rect.left = 0;
+        rect.bottom = this.readBiHeight();
         const biWidth = this.readBiWidth();
-        rect.field_0x8 = biWidth;
+        rect.right = biWidth;
         return biWidth;
     }
 

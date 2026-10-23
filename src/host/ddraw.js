@@ -30,7 +30,7 @@ const DDSCAPS_FLIP = 0x10;
 const DDSCAPS_OFFSCREENPLAIN = 0x40;
 const DDSCAPS_PRIMARYSURFACE = 0x200;
 
-// ---- rectangles (W32_RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom) ----
+// ---- rectangles (RECT / W32_RECT: left, top, right, bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
 // UNVERIFIED: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
 // inverted rects; whether it rejects zero-size ones was not verified).
@@ -63,7 +63,7 @@ export class Surface {
     fill(rect, color) {
         let l = 0, t = 0, r = this.w, b = this.h;
         if (rect !== 0) {
-            l = rect.field_0x0 | 0; t = rect.field_0x4 | 0; r = rect.field_0x8 | 0; b = rect.field_0xc | 0;
+            l = rect.left | 0; t = rect.top | 0; r = rect.right | 0; b = rect.bottom | 0;
         }
         if (!rectInside(l, t, r, b, this.w, this.h)) return DDERR_INVALIDRECT;
         this.ctx.fillStyle = cssFromPixel(color & 0xffff);
@@ -82,8 +82,8 @@ export class Surface {
         }
         let sl = 0, st = 0, sr = src.w, sb = src.h;
         if (srcRect !== 0) {
-            sl = srcRect.field_0x0 | 0; st = srcRect.field_0x4 | 0;
-            sr = srcRect.field_0x8 | 0; sb = srcRect.field_0xc | 0;
+            sl = srcRect.left | 0; st = srcRect.top | 0;
+            sr = srcRect.right | 0; sb = srcRect.bottom | 0;
         }
         if (!rectInside(sl, st, sr, sb, src.w, src.h)) return DDERR_INVALIDRECT;
         const w = sr - sl, h = sb - st;

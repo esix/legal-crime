@@ -140,10 +140,10 @@ export class CJoinGameScreen {
       }
       this.playerListScrollBar.autoRepeatPressedButton();
       const srcRect = zeroInit({}, 'W32_RECT');            // left, top, right, bottom
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x320;
-      srcRect.field_0xc = 0x258;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x320;
+      srcRect.bottom = 0x258;
       if (backBuffer === 0) {
         return 0;
       }
@@ -156,18 +156,18 @@ export class CJoinGameScreen {
       let entry;
       entry = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x2a;
+        srcRect.left = 0;
+        srcRect.top = 0;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x2a;
         const off = this.hoveredButton << 4;
         backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890 + off), ro_i32(0x477894 + off));
       }
       if (uint16(this.isReady) === 1 || this.blinkState !== 0) {
-        srcRect.field_0x0 = ro_i32(0x4778a0);
-        srcRect.field_0x4 = ro_i32(0x4778a4);
-        srcRect.field_0x8 = ro_i32(0x4778a8);
-        srcRect.field_0xc = ro_i32(0x4778ac);
+        srcRect.left = ro_i32(0x4778a0);
+        srcRect.top = ro_i32(0x4778a4);
+        srcRect.right = ro_i32(0x4778a8);
+        srcRect.bottom = ro_i32(0x4778ac);
         backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 4) | 0);
       }
       if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
@@ -279,10 +279,10 @@ export class CJoinGameScreen {
         do {
           if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
             if (uint16(entry.getReadyFlag()) !== 0) {
-              srcRect.field_0x0 = ro_i32(0x4778b0);
-              srcRect.field_0x4 = ro_i32(0x4778b4);
-              srcRect.field_0x8 = ro_i32(0x4778b8);
-              srcRect.field_0xc = ro_i32(0x4778bc);
+              srcRect.left = ro_i32(0x4778b0);
+              srcRect.top = ro_i32(0x4778b4);
+              srcRect.right = ro_i32(0x4778b8);
+              srcRect.bottom = ro_i32(0x4778bc);
               backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, rowY);
             }
             rowY = (rowY + 0xf) | 0;
@@ -341,10 +341,10 @@ export class CJoinGameScreen {
       if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && my >= ro_i32(0x477894) && my <= ro_i32(0x47789c)) {
         G.data_477994.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');          // left, top, right, bottom
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x2a;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x54;
+        srcRect.left = 0;
+        srcRect.top = 0x2a;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x54;
         primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890), ro_i32(0x477894));
         if (comm !== 0) {
           let packet = new CPacket().initPacket();

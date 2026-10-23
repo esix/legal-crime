@@ -1558,10 +1558,10 @@ const INIT = {
     }],
     // RECT — vtable None, size 0x10, base None
     "RECT": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
+        o.left = 0;
+        o.top = 0;
+        o.right = 0;
+        o.bottom = 0;
     }],
     // SOCKADDR_IN — vtable None, size 0x10, base None
     "SOCKADDR_IN": [null, (o) => {
@@ -1711,15 +1711,15 @@ const INIT = {
     }],
     // W32_POINT — vtable None, size 0x8, base None (Win32 SDK POINT)
     "W32_POINT": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
+        o.x = 0;
+        o.y = 0;
     }],
     // W32_RECT — vtable None, size 0x10, base None (Win32 SDK RECT)
     "W32_RECT": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
+        o.left = 0;
+        o.top = 0;
+        o.right = 0;
+        o.bottom = 0;
     }],
     // W32_RGBQUAD — vtable None, size 0x4, base None (Win32 SDK RGBQUAD)
     "W32_RGBQUAD": [null, (o) => {
@@ -1730,8 +1730,8 @@ const INIT = {
     }],
     // W32_SIZE — vtable None, size 0x8, base None (Win32 SDK SIZE)
     "W32_SIZE": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
+        o.cx = 0;
+        o.cy = 0;
     }],
     // W32_WIN32_FIND_DATAA — vtable None, size 0x140, base None (Win32 SDK WIN32_FIND_DATAA = 0x13e bytes + 2 bytes tail padding (DWORD alignment) = 0x140)
     "W32_WIN32_FIND_DATAA": [null, (o) => {
@@ -4462,6 +4462,10 @@ export const LAYOUT_FIELDS = {
 const CLASSES = new Map();
 // Named fields of game classes: storage name of each layout field (INIT above writes these names).
 const FIELD_NAMES = {
+    "RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
+    "W32_RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
+    "W32_POINT": { field_0x0: "x", field_0x4: "y" },
+    "W32_SIZE": { field_0x0: "cx", field_0x4: "cy" },
     "CCreditsScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unknown10", field_0x14: "unknown14" },
     "CMainMenuScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unknown3c" },
     "CTileSet": { field_0x0: "imageSurfaces", field_0x4: "imageCount", field_0x8: "tiles", field_0xc: "tileCount", field_0x10: "globalFrame", field_0x14: "maxFrameCount", field_0x18: "clipLeft", field_0x1c: "clipTop", field_0x20: "clipRight", field_0x24: "clipBottom", field_0x28: "colorKey" },
@@ -4617,13 +4621,17 @@ export function slotKey(obj, key) {
     return (cls && storageOf(cls)[key]) || key;
 }
 
+// Prototypes with the field_0xNN accessors for named layouts that are not classes (RECT, W32_RECT, ...).
+const STRUCT_PROTOS = new Map();
+
 export function registerClasses(namespace) {
     for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
     // field_0xNN accessors on class prototypes, so code using layout offsets keeps working
     for (const [cls, map] of Object.entries(FIELD_NAMES)) {
         const C = CLASSES.get(cls);
-        if (!C) continue;
-        for (const [key, name] of Object.entries(map)) Object.defineProperty(C.prototype, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
+        let proto = C ? C.prototype : null;
+        if (!proto) { proto = {}; STRUCT_PROTOS.set(cls, proto); }
+        for (const [key, name] of Object.entries(map)) Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
     }
 }
 
@@ -4648,6 +4656,7 @@ export function zeroInit(obj, cls) {
     for (const c of chain) INIT[c][1](obj);
     const C = CLASSES.get(cls);
     if (C) Object.setPrototypeOf(obj, C.prototype);
+    else if (STRUCT_PROTOS.has(cls)) Object.setPrototypeOf(obj, STRUCT_PROTOS.get(cls));
     Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
     return obj;
 }

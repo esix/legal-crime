@@ -236,10 +236,10 @@ export class CRankWindow {
       const backBuffer = G.data_477994.getBackBuffer();
       // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x258;
-      srcRect.field_0xc = 0x190;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x258;
+      srcRect.bottom = 0x190;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -250,16 +250,16 @@ export class CRankWindow {
       hr = backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
       let retVal;
       if (this.hoveredButton === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x190;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x1a9;
+        srcRect.left = 0;
+        srcRect.top = 0x190;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x1a9;
         retVal = backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1d4);
       }
-      srcRect.field_0x0 = 0x64;
-      srcRect.field_0x4 = 0x190;
-      srcRect.field_0x8 = 0x96;
-      srcRect.field_0xc = 0x1cc;
+      srcRect.left = 0x64;
+      srcRect.top = 0x190;
+      srcRect.right = 0x96;
+      srcRect.bottom = 0x1cc;
       let barEntry = 0x48e4ec;                               // bar table, stride 0x10
       let barIdx = 0;                                      // index into rankBarLengths
       do {

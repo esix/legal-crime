@@ -242,10 +242,10 @@ export class CScenarioScreen {
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       let eax: any = 0;
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0;
-      blitRect.field_0x8 = 0x320;
-      blitRect.field_0xc = 0x258;
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x320;
+      blitRect.bottom = 0x258;
       if (backBuffer === 0) {
         return eax;
       }
@@ -258,32 +258,32 @@ export class CScenarioScreen {
       }
       let ebx;
       ebx = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0xa8;
-      blitRect.field_0x8 = 0xc8;
-      blitRect.field_0xc = 0xd2;
+      blitRect.left = 0;
+      blitRect.top = 0xa8;
+      blitRect.right = 0xc8;
+      blitRect.bottom = 0xd2;
       ebx = this;
       backBuffer.drawSurface(ebx.buttonSurface, blitRect, ro_i32(0x491458), ro_i32(0x49145c));
       eax = ebx.hoveredButton;
       if (eax === 0) {
-        blitRect.field_0x0 = 0;
-        blitRect.field_0x4 = 0;
-        blitRect.field_0x8 = 0xc8;
-        blitRect.field_0xc = 0x2a;
+        blitRect.left = 0;
+        blitRect.top = 0;
+        blitRect.right = 0xc8;
+        blitRect.bottom = 0x2a;
         const off_c = this.hoveredButton << 4;
         backBuffer.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
       } else if (eax === 1) {
-        blitRect.field_0x0 = 0;
-        blitRect.field_0x4 = 0x54;
-        blitRect.field_0x8 = 0xc8;
-        blitRect.field_0xc = 0x7e;
+        blitRect.left = 0;
+        blitRect.top = 0x54;
+        blitRect.right = 0xc8;
+        blitRect.bottom = 0x7e;
         const off_c = ebx.field_0xc << 4;
         backBuffer.drawSurface(ebx.field_0x4, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
       }
-      blitRect.field_0x0 = 0x2de;
-      blitRect.field_0x4 = 0x19c;
-      blitRect.field_0x8 = 0x303;
-      blitRect.field_0xc = 0x1a3;
+      blitRect.left = 0x2de;
+      blitRect.top = 0x19c;
+      blitRect.right = 0x303;
+      blitRect.bottom = 0x1a3;
       eax = this;
       if ((eax.selectedScenario | 0) > 0) {
         let stepY = 0;
@@ -364,11 +364,11 @@ export class CScenarioScreen {
           G.data_477994.playSound(0, 0);
           // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
           const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
-          blitRect.field_0x0 = 0;
+          blitRect.left = 0;
           const btnIndex = (entryPtr - 0x491464) >>> 4;
-          blitRect.field_0x4 = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
-          blitRect.field_0x8 = 0xc8;
-          blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+          blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
+          blitRect.right = 0xc8;
+          blitRect.bottom = (blitRect.top + 0x2a) | 0;
           primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + (btnIndex << 4)), ro_i32(0x49145c + (btnIndex << 4)));
           if (btnIndex === 0) {
             G.data_477994.getConfig().setCurrentEpisode(this.selectedScenario);

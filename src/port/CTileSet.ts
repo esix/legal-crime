@@ -115,23 +115,23 @@ export class CTileSet {
       let eax = tileObj.getImageIndex();
       const srcSurface = this.imageSurfaces[eax];
       if (arg_frame === -1) {
-        rect.field_0x0 = tileObj.getFrameX(this.globalFrame);
+        rect.left = tileObj.getFrameX(this.globalFrame);
         eax = tileObj.getWidth();
-        rect.field_0x8 = (eax + rect.field_0x0) | 0;
-        rect.field_0x4 = tileObj.getFrameY(this.globalFrame);
+        rect.right = (eax + rect.left) | 0;
+        rect.top = tileObj.getFrameY(this.globalFrame);
         eax = tileObj.getHeight();
-        rect.field_0xc = (eax + rect.field_0x4) | 0;
+        rect.bottom = (eax + rect.top) | 0;
       } else {
         eax = tileObj.getFrameCount();
         if (!(eax > arg_frame)) {
           arg_frame = 0;
         }
-        rect.field_0x0 = tileObj.getFrameX(arg_frame);
+        rect.left = tileObj.getFrameX(arg_frame);
         eax = tileObj.getWidth();
-        rect.field_0x8 = (eax + rect.field_0x0) | 0;
-        rect.field_0x4 = tileObj.getFrameY(arg_frame);
+        rect.right = (eax + rect.left) | 0;
+        rect.top = tileObj.getFrameY(arg_frame);
         eax = tileObj.getHeight();
-        rect.field_0xc = (eax + rect.field_0x4) | 0;
+        rect.bottom = (eax + rect.top) | 0;
       }
       eax = tileObj.getWidth();
       // x -= width / 2, signed, toward zero
@@ -161,29 +161,29 @@ export class CTileSet {
       if (ecx > destX) {
         eax = (ecx - destX) | 0;
         destX = (destX + eax) | 0;
-        rect.field_0x0 = (rect.field_0x0 + eax) | 0;
+        rect.left = (rect.left + eax) | 0;
       }
-      eax = rect.field_0x8;
-      eax = (eax - rect.field_0x0) | 0;
+      eax = rect.right;
+      eax = (eax - rect.left) | 0;
       eax = (eax + destX) | 0;
       ecx = this.clipRight;
       if (eax > ecx) {
         edx = (eax - ecx) | 0;
-        rect.field_0x8 = (rect.field_0x8 - edx) | 0;
+        rect.right = (rect.right - edx) | 0;
       }
       ecx = this.clipTop;
       if (ecx > arg_y) {
         eax = (ecx - arg_y) | 0;
         arg_y = (arg_y + eax) | 0;
-        rect.field_0x4 = (rect.field_0x4 + eax) | 0;
+        rect.top = (rect.top + eax) | 0;
       }
-      eax = rect.field_0xc;
-      eax = (eax - rect.field_0x4) | 0;
+      eax = rect.bottom;
+      eax = (eax - rect.top) | 0;
       eax = (eax + arg_y) | 0;
       ecx = this.clipBottom;
       if (eax > ecx) {
         edx = (eax - ecx) | 0;
-        rect.field_0xc = (rect.field_0xc - edx) | 0;
+        rect.bottom = (rect.bottom - edx) | 0;
       }
       eax = backBuffer.drawSurface(srcSurface, rect, destX, arg_y);
       return eax;

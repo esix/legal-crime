@@ -141,10 +141,10 @@ export class CInfoWindow {
       const backBuffer = G.data_477994.getBackBuffer();
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x190;
-      srcRect.field_0xc = 0x12c;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x190;
+      srcRect.bottom = 0x12c;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -155,40 +155,40 @@ export class CInfoWindow {
       hr = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const mode = this.buttonMode;
       if (mode === 1) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x12c;
-        srcRect.field_0x8 = 0x190;
-        srcRect.field_0xc = 0x154;
+        srcRect.left = 0;
+        srcRect.top = 0x12c;
+        srcRect.right = 0x190;
+        srcRect.bottom = 0x154;
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       } else if (mode === 2) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x154;
-        srcRect.field_0x8 = 0x190;
-        srcRect.field_0xc = 0x17c;
+        srcRect.left = 0;
+        srcRect.top = 0x154;
+        srcRect.right = 0x190;
+        srcRect.bottom = 0x17c;
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       }
       const hovered = this.hoveredButton;
       if (hovered === 1) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x17c;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x195;
+        srcRect.left = 0;
+        srcRect.top = 0x17c;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x195;
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1a2);
       } else if (hovered === 2) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x17c;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x195;
+        srcRect.left = 0;
+        srcRect.top = 0x17c;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x195;
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
       } else if (hovered === 3) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x17c;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x195;
+        srcRect.left = 0;
+        srcRect.top = 0x17c;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x195;
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }

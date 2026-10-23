@@ -343,10 +343,10 @@ export function isMciWnd(hwnd) {
 
 // Helper for USER32 GetWindowRect: screen rectangle; returns TRUE.
 export function mciWndGetWindowRect(hwnd, lpRect) {
-    lpRect.field_0x0 = hwnd.x | 0;                // left
-    lpRect.field_0x4 = hwnd.y | 0;                // top
-    lpRect.field_0x8 = (hwnd.x + hwnd.w) | 0;     // right
-    lpRect.field_0xc = (hwnd.y + hwnd.h) | 0;     // bottom
+    lpRect.left = hwnd.x | 0;
+    lpRect.top = hwnd.y | 0;
+    lpRect.right = (hwnd.x + hwnd.w) | 0;
+    lpRect.bottom = (hwnd.y + hwnd.h) | 0;
     return 1;
 }
 

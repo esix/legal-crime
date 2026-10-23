@@ -43,12 +43,12 @@ export class CScrollBar extends CTextWidgetBase {
       if (!ecx) {
         return result;
       }
-      let edx = this.decButtonSrcRect.field_0x0;
-      if (edx !== this.decButtonSrcRect.field_0x8 && this.pressedPart !== 2) {
+      let edx = this.decButtonSrcRect.left;
+      if (edx !== this.decButtonSrcRect.right && this.pressedPart !== 2) {
         result = backBuffer.drawSurface(ecx, this.decButtonSrcRect, this.barLeft, this.barTop);
       } else {
-        ecx = this.decButtonPressedSrcRect.field_0x0;
-        if (ecx !== this.decButtonPressedSrcRect.field_0x8 && this.pressedPart === 2) {
+        ecx = this.decButtonPressedSrcRect.left;
+        if (ecx !== this.decButtonPressedSrcRect.right && this.pressedPart === 2) {
           result = backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
         }
       }
@@ -75,12 +75,12 @@ export class CScrollBar extends CTextWidgetBase {
         result = (result + this.trackOrigin) | 0;
         result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, result, this.barTop);
       }
-      ecx = this.incButtonSrcRect.field_0x0;
-      edx = this.incButtonSrcRect.field_0x8;
+      ecx = this.incButtonSrcRect.left;
+      edx = this.incButtonSrcRect.right;
       if (ecx !== edx && this.pressedPart !== 3) {
         result = this.barBottom;
-        span = this.incButtonSrcRect.field_0xc;
-        span = (span - this.incButtonSrcRect.field_0x4) | 0;
+        span = this.incButtonSrcRect.bottom;
+        span = (span - this.incButtonSrcRect.top) | 0;
         result = (result - span) | 0;
         const y = result;
         result = this.barRight;
@@ -89,21 +89,21 @@ export class CScrollBar extends CTextWidgetBase {
         result = backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, result, y);
         return result;
       }
-      ecx = this.incButtonPressedSrcRect.field_0x0;
-      if (ecx === this.incButtonPressedSrcRect.field_0x8) {
+      ecx = this.incButtonPressedSrcRect.left;
+      if (ecx === this.incButtonPressedSrcRect.right) {
         return result;
       }
       if (this.pressedPart !== 3) {
         return result;
       }
       ecx = this.barBottom;
-      edx = this.incButtonSrcRect.field_0xc;
-      edx = (edx - this.incButtonSrcRect.field_0x4) | 0;
+      edx = this.incButtonSrcRect.bottom;
+      edx = (edx - this.incButtonSrcRect.top) | 0;
       ecx = (ecx - edx) | 0;
       const y_1 = ecx;
       ecx = this.barRight;
-      edx = this.incButtonSrcRect.field_0x8;
-      edx = (edx - this.incButtonSrcRect.field_0x0) | 0;
+      edx = this.incButtonSrcRect.right;
+      edx = (edx - this.incButtonSrcRect.left) | 0;
       ecx = (ecx - edx) | 0;
       result = backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, ecx, y_1);
       return result;
@@ -247,23 +247,23 @@ export class CScrollBar extends CTextWidgetBase {
       this.barBottom = bottom;
       let value, trackLen;
       if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
         value = (value + this.barTop) | 0;
         this.trackOrigin = value;
         trackLen = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.field_0xc - this.incButtonSrcRect.field_0x4) | 0;
+        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
         trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.field_0xc - this.thumbSrcRect.field_0x4) | 0;
+        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
         trackLen = (trackLen - value) | 0;
         this.trackLength = trackLen;
       } else {
-        value = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
+        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
         value = (value + this.barLeft) | 0;
         this.trackOrigin = value;
         trackLen = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.field_0x8 - this.incButtonSrcRect.field_0x0) | 0;
+        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
         trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.field_0x8 - this.thumbSrcRect.field_0x0) | 0;
+        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
         trackLen = (trackLen - value) | 0;
         this.trackLength = trackLen;
       }
@@ -277,29 +277,29 @@ export class CScrollBar extends CTextWidgetBase {
     // Returns the thumb extent along the bar.
     /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
     setThumbSrcRect(left: number, top: number, right: number, bottom: number) {
-      this.thumbSrcRect.field_0x0 = left;
-      this.thumbSrcRect.field_0x4 = top;
-      this.thumbSrcRect.field_0x8 = right;
-      this.thumbSrcRect.field_0xc = bottom;
+      this.thumbSrcRect.left = left;
+      this.thumbSrcRect.top = top;
+      this.thumbSrcRect.right = right;
+      this.thumbSrcRect.bottom = bottom;
       let value, trackLen;
       if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
         value = (value + this.barTop) | 0;
         this.trackOrigin = value;
         trackLen = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.field_0xc - this.incButtonSrcRect.field_0x4) | 0;
+        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
         trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.field_0xc - this.thumbSrcRect.field_0x4) | 0;
+        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
         trackLen = (trackLen - value) | 0;
         this.trackLength = trackLen;
       } else {
-        value = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
+        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
         value = (value + this.barLeft) | 0;
         this.trackOrigin = value;
         trackLen = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.field_0x8 - this.incButtonSrcRect.field_0x0) | 0;
+        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
         trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.field_0x8 - this.thumbSrcRect.field_0x0) | 0;
+        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
         trackLen = (trackLen - value) | 0;
         this.trackLength = trackLen;
       }
@@ -314,36 +314,36 @@ export class CScrollBar extends CTextWidgetBase {
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
     setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
-      this.decButtonSrcRect.field_0x0 = value;
+      this.decButtonSrcRect.left = value;
       let span = top;
-      this.decButtonSrcRect.field_0x4 = span;
+      this.decButtonSrcRect.top = span;
       let rightX = right;
-      this.decButtonSrcRect.field_0x8 = rightX;
-      this.decButtonSrcRect.field_0xc = bottom;
+      this.decButtonSrcRect.right = rightX;
+      this.decButtonSrcRect.bottom = bottom;
       value = (value + pressedShiftX) | 0;
-      this.decButtonPressedSrcRect.field_0x0 = value;
-      this.decButtonPressedSrcRect.field_0x4 = span;
+      this.decButtonPressedSrcRect.left = value;
+      this.decButtonPressedSrcRect.top = span;
       rightX = (rightX + pressedShiftX) | 0;
-      this.decButtonPressedSrcRect.field_0x8 = rightX;
-      this.decButtonPressedSrcRect.field_0xc = bottom;
+      this.decButtonPressedSrcRect.right = rightX;
+      this.decButtonPressedSrcRect.bottom = bottom;
       if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
         value = (value + this.barTop) | 0;
         this.trackOrigin = value;
         span = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.field_0xc - this.incButtonSrcRect.field_0x4) | 0;
+        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
         span = (span - value) | 0;
-        value = (this.thumbSrcRect.field_0xc - this.thumbSrcRect.field_0x4) | 0;
+        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
         span = (span - value) | 0;
         this.trackLength = span;
       } else {
-        value = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
+        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
         value = (value + this.barLeft) | 0;
         this.trackOrigin = value;
         span = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.field_0x8 - this.incButtonSrcRect.field_0x0) | 0;
+        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
         span = (span - value) | 0;
-        value = (this.thumbSrcRect.field_0x8 - this.thumbSrcRect.field_0x0) | 0;
+        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
         span = (span - value) | 0;
         this.trackLength = span;
       }
@@ -358,36 +358,36 @@ export class CScrollBar extends CTextWidgetBase {
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
     setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
-      this.incButtonSrcRect.field_0x0 = value;
+      this.incButtonSrcRect.left = value;
       let span = top;
-      this.incButtonSrcRect.field_0x4 = span;
+      this.incButtonSrcRect.top = span;
       let rightX = right;
-      this.incButtonSrcRect.field_0x8 = rightX;
-      this.incButtonSrcRect.field_0xc = bottom;
+      this.incButtonSrcRect.right = rightX;
+      this.incButtonSrcRect.bottom = bottom;
       value = (value + pressedShiftX) | 0;
-      this.incButtonPressedSrcRect.field_0x0 = value;
-      this.incButtonPressedSrcRect.field_0x4 = span;
+      this.incButtonPressedSrcRect.left = value;
+      this.incButtonPressedSrcRect.top = span;
       rightX = (rightX + pressedShiftX) | 0;
-      this.incButtonPressedSrcRect.field_0x8 = rightX;
-      this.incButtonPressedSrcRect.field_0xc = bottom;
+      this.incButtonPressedSrcRect.right = rightX;
+      this.incButtonPressedSrcRect.bottom = bottom;
       if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
         value = (value + this.barTop) | 0;
         this.trackOrigin = value;
         span = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.field_0xc - this.incButtonSrcRect.field_0x4) | 0;
+        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
         span = (span - value) | 0;
-        value = (this.thumbSrcRect.field_0xc - this.thumbSrcRect.field_0x4) | 0;
+        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
         span = (span - value) | 0;
         this.trackLength = span;
       } else {
-        value = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
+        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
         value = (value + this.barLeft) | 0;
         this.trackOrigin = value;
         span = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.field_0x8 - this.incButtonSrcRect.field_0x0) | 0;
+        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
         span = (span - value) | 0;
-        value = (this.thumbSrcRect.field_0x8 - this.thumbSrcRect.field_0x0) | 0;
+        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
         span = (span - value) | 0;
         this.trackLength = span;
       }
@@ -416,8 +416,8 @@ export class CScrollBar extends CTextWidgetBase {
         return 0;
       }
       this.lastRepeatTick = readTickCount() >>> 0;
-      ecx = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
-      let span = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+      ecx = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
+      let span = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
       let edx = this.barLeft;
       if (edx < mouseX && ((edx + ecx) | 0) > mouseX && this.barTop < mouseY && ((this.barTop + span) | 0) > mouseY) {
         // button 1 (up/left)
@@ -432,9 +432,9 @@ export class CScrollBar extends CTextWidgetBase {
         this.pressedPart = 2;
         return 2;
       }
-      span = (this.incButtonSrcRect.field_0xc - this.incButtonSrcRect.field_0x4) | 0;
+      span = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
       ecx = this.barRight;
-      edx = (this.incButtonSrcRect.field_0x8 - this.incButtonSrcRect.field_0x0) | 0;
+      edx = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
       const rightEdge = ecx;
       if (((ecx - edx) | 0) < mouseX && rightEdge > mouseX) {
         ecx = this.barBottom;
@@ -468,7 +468,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = idiv32(value, ecx, 0x407070);
           span = value;
           span = (span + this.trackOrigin) | 0;
-          if (span < mouseY && ((((this.thumbSrcRect.field_0xc - this.thumbSrcRect.field_0x4) | 0) + span) | 0) > mouseY) {
+          if (span < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + span) | 0) > mouseY) {
             target = 0x4070e9;
           } else if (mouseY < span) {
             target = 0x407209;
@@ -505,7 +505,7 @@ export class CScrollBar extends CTextWidgetBase {
           ecx = (this.maxValue - this.minValue) | 0;
           value = idiv32(value, ecx, 0x4071e8);
           value = (value + this.trackOrigin) | 0;
-          if (value < mouseX && ((((this.thumbSrcRect.field_0x8 - this.thumbSrcRect.field_0x0) | 0) + value) | 0) > mouseX) {
+          if (value < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + value) | 0) > mouseX) {
             target = 0x4070e9;
           } else if (mouseX >= value) {
             target = 0x407092;

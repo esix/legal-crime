@@ -90,10 +90,10 @@ export class CMainMenuScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0;
-      blitRect.field_0x8 = 0x320;
-      blitRect.field_0xc = 0x258;
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x320;
+      blitRect.bottom = 0x258;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -106,10 +106,10 @@ export class CMainMenuScreen {
       let hr;
       hr = backBuffer.drawSurface(esi.backgroundSurface, blitRect, 0, 0);
       if ((esi.hoveredButton | 0) >= 0) {
-        blitRect.field_0x0 = 0;
-        blitRect.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);
-        blitRect.field_0x8 = 0x11b;
-        blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+        blitRect.left = 0;
+        blitRect.top = Math.imul(esi.hoveredButton, 0x2a);
+        blitRect.right = 0x11b;
+        blitRect.bottom = (blitRect.top + 0x2a) | 0;
         // hoveredButton is re-read on every pass.
         hr = backBuffer.drawSurface(esi.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)));
       }
@@ -168,11 +168,11 @@ export class CMainMenuScreen {
           if (eax < ro_i32(entryPtr)) {
             // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
             const blitRect = zeroInit({}, 'W32_RECT');
-            blitRect.field_0x0 = 0;
+            blitRect.left = 0;
             const btnIndex = (entryPtr - 0x476990) >>> 3;
-            blitRect.field_0x4 = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
-            blitRect.field_0x8 = 0x11b;
-            blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+            blitRect.top = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
+            blitRect.right = 0x11b;
+            blitRect.bottom = (blitRect.top + 0x2a) | 0;
             primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)));
             G.data_477994.playSound(0, 0);
             Sleep(0xfa);

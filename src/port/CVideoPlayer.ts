@@ -64,13 +64,13 @@ export class CVideoPlayer {
         return 0;
       }
       // Only the low 16 bits of the difference are kept.
-      const width = int16((blitRect.field_0x8 - blitRect.field_0x0) | 0);
+      const width = int16((blitRect.right - blitRect.left) | 0);
       // signed /2, truncating toward zero
       let ecx = (width / 2) | 0;
       eax = (0x190 - ecx) | 0;
       const winX = int16(eax);
       ecx = 0x12c;
-      const height = int16((blitRect.field_0xc - blitRect.field_0x4) | 0);
+      const height = int16((blitRect.bottom - blitRect.top) | 0);
       ecx = (ecx - ((height / 2) | 0)) | 0;
       if (MoveWindow(this.hwnd, winX, int16(ecx), width, height, 0) === 0) {
         return 0;

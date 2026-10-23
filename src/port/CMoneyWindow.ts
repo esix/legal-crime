@@ -97,10 +97,10 @@ export class CMoneyWindow {
     drawWindow() {
       const backBuffer = G.data_477994.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x190;
-      srcRect.field_0xc = 0x12c;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x190;
+      srcRect.bottom = 0x12c;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -111,28 +111,28 @@ export class CMoneyWindow {
       item = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
       if (hovered === 1) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x12c;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x145;
+        srcRect.left = 0;
+        srcRect.top = 0x12c;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x145;
         backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
       } else if (hovered === 2) {
-        srcRect.field_0x0 = 0x64;
-        srcRect.field_0x4 = 0x12c;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x145;
+        srcRect.left = 0x64;
+        srcRect.top = 0x12c;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x145;
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
       this.amountSlider.draw();
-      srcRect.field_0x0 = 0x138;
-      srcRect.field_0x4 = 0x12c;
-      srcRect.field_0x8 = 0x151;
-      srcRect.field_0xc = 0x145;
+      srcRect.left = 0x138;
+      srcRect.top = 0x12c;
+      srcRect.right = 0x151;
+      srcRect.bottom = 0x145;
       const checkRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct; fully written before use
-      checkRect.field_0x0 = 0x12c;
-      checkRect.field_0x4 = 0x12c;
-      checkRect.field_0x8 = 0x138;
-      checkRect.field_0xc = 0x13e;
+      checkRect.left = 0x12c;
+      checkRect.top = 0x12c;
+      checkRect.right = 0x138;
+      checkRect.bottom = 0x13e;
       let count = 0;
       const boxList = this.recipientItems;
       item = boxList.navigate(4);

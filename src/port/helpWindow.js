@@ -143,10 +143,10 @@ export function drawHelpWindow(helpWin) {
   const backBuffer = G.data_477994.getBackBuffer();
   // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
   const rect = zeroInit({}, 'W32_RECT');
-  rect.field_0x0 = 0;
-  rect.field_0x4 = 0;
-  rect.field_0x8 = 0x190;
-  rect.field_0xc = 0x14a;
+  rect.left = 0;
+  rect.top = 0;
+  rect.right = 0x190;
+  rect.bottom = 0x14a;
   if (backBuffer === 0) {
     return backBuffer;
   }
@@ -156,16 +156,16 @@ export function drawHelpWindow(helpWin) {
   let ebx;
   ebx = backBuffer.drawSurface(helpWin.field_0x0, rect, 0xc8, 0x87);
   if (helpWin.field_0x4 === 1) {
-    rect.field_0x0 = 0;
-    rect.field_0x4 = 0x14a;
-    rect.field_0x8 = 0x190;
-    rect.field_0xc = 0x172;
+    rect.left = 0;
+    rect.top = 0x14a;
+    rect.right = 0x190;
+    rect.bottom = 0x172;
     backBuffer.drawSurface(helpWin.field_0x0, rect, 0xc8, 0x1a9);
   }
-  rect.field_0x0 = 0;
-  rect.field_0x4 = 0x172;
-  rect.field_0x8 = 0x64;
-  rect.field_0xc = 0x18b;
+  rect.left = 0;
+  rect.top = 0x172;
+  rect.right = 0x64;
+  rect.bottom = 0x18b;
   ebx = (helpWin.field_0x108 - 1) | 0;
   if (ule(ebx, 4)) {
     // Dispatches on the original's jump table (one entry per hovered button 1..5).

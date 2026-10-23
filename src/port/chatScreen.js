@@ -219,10 +219,10 @@ export function drawChatScreen(chatScreen) {
   chatScreen.field_0x10.autoRepeatPressedButton();
   result = 0;
   const rect = zeroInit({}, 'W32_RECT');
-  rect.field_0x0 = result;
-  rect.field_0x4 = result;
-  rect.field_0x8 = 0x320;
-  rect.field_0xc = 0x258;
+  rect.left = result;
+  rect.top = result;
+  rect.right = 0x320;
+  rect.bottom = 0x258;
   if (backBuffer === 0) {
     return result;
   }
@@ -237,10 +237,10 @@ export function drawChatScreen(chatScreen) {
   y = backBuffer.drawSurface(chatScreen.field_0x0, rect, 0, 0);
   result = chatScreen;
   if (result.field_0xc === 0) {
-    rect.field_0x0 = 0;
-    rect.field_0x4 = 0;
-    rect.field_0x8 = 0xc8;
-    rect.field_0xc = 0x2a;
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = 0xc8;
+    rect.bottom = 0x2a;
     const idx = result.field_0xc << 4;
     // 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT; button positions are a read-only table, stride 16
     backBuffer.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx));
@@ -354,10 +354,10 @@ export function handleChatMouseDown(chatScreen, x, y) {
   }
   G.data_477994.playSound(0, 0);
   const rect = zeroInit({}, 'W32_RECT');
-  rect.field_0x0 = 0;
-  rect.field_0x4 = 0x2a;
-  rect.field_0x8 = 0xc8;
-  rect.field_0xc = 0x54;
+  rect.left = 0;
+  rect.top = 0x2a;
+  rect.right = 0xc8;
+  rect.bottom = 0x54;
   primary.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8), ro_i32(0x48e3ac));
   Sleep(0xfa);
   return 1;

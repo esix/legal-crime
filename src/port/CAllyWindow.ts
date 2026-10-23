@@ -135,10 +135,10 @@ export class CAllyWindow {
       let obj: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x190;
-      srcRect.field_0xc = 0x17c;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x190;
+      srcRect.bottom = 0x17c;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -149,16 +149,16 @@ export class CAllyWindow {
       value = backBuffer.drawSurface(obj.surface, srcRect, 0xc8, 0x96);
       const hovered = obj.hoveredButton;
       if (hovered === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x17c;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x195;
+        srcRect.left = 0;
+        srcRect.top = 0x17c;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x195;
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1f2);
       } else if (hovered === 1) {
-        srcRect.field_0x0 = 0x64;
-        srcRect.field_0x4 = 0x17c;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x195;
+        srcRect.left = 0x64;
+        srcRect.top = 0x17c;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x195;
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1f2);
       }
       const pruneList = obj.playerItems;
@@ -176,10 +176,10 @@ export class CAllyWindow {
           }
         } while (value !== 0);
       }
-      srcRect.field_0x0 = 0xd2;
-      srcRect.field_0x4 = 0x17c;
-      srcRect.field_0x8 = 0xf0;
-      srcRect.field_0xc = 0x19a;
+      srcRect.left = 0xd2;
+      srcRect.top = 0x17c;
+      srcRect.right = 0xf0;
+      srcRect.bottom = 0x19a;
       const iconList = obj.playerItems;
       value = iconList.navigate(4);
       if (value !== 0) {
@@ -187,13 +187,13 @@ export class CAllyWindow {
         const self = obj;
         do {
           if (self.draggedItem === value) {
-            srcRect.field_0x0 = 0xf0;
-            srcRect.field_0x8 = 0x10e;
+            srcRect.left = 0xf0;
+            srcRect.right = 0x10e;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
             backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
-            srcRect.field_0x0 = 0xd2;
-            srcRect.field_0x8 = 0xf0;
+            srcRect.left = 0xd2;
+            srcRect.right = 0xf0;
           } else {
             const y_2 = value.getIconY();
             const x_2 = value.getIconX();

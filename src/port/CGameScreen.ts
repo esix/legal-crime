@@ -579,48 +579,48 @@ export class CGameScreen {
       const netIncome = localPlayer.getNetIncome();
       let tmp = localPlayer.getCash();
       const barRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
-      barRect.field_0x4 = 0x2b;
-      barRect.field_0x8 = 0x94;
-      barRect.field_0x0 = 0x10;
-      barRect.field_0xc = 0x3f;
+      barRect.top = 0x2b;
+      barRect.right = 0x94;
+      barRect.left = 0x10;
+      barRect.bottom = 0x3f;
       this.sprites.setClipRect(ro_i32(0x476bc8), ro_i32(0x476bcc), ro_i32(0x476bd0), ro_i32(0x476bd4));
       let barWidth = this.sliderValues[0];
       if (barWidth > 0) {
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        if (barRect.field_0x8 > 0x94) {
-          barRect.field_0x8 = 0x94;
+        barRect.right = (barRect.left + barWidth) | 0;
+        if (barRect.right > 0x94) {
+          barRect.right = 0x94;
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476bf8), ro_i32(0x476bfc));
       }
       barWidth = this.sliderValues[1];
       if (barWidth > 0) {
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        if (barRect.field_0x8 > 0x94) {
-          barRect.field_0x8 = 0x94;
+        barRect.right = (barRect.left + barWidth) | 0;
+        if (barRect.right > 0x94) {
+          barRect.right = 0x94;
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c08), ro_i32(0x476c0c));
       }
       barWidth = this.sliderValues[2];
       if (barWidth > 0) {
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        if (barRect.field_0x8 > 0x94) {
-          barRect.field_0x8 = 0x94;
+        barRect.right = (barRect.left + barWidth) | 0;
+        if (barRect.right > 0x94) {
+          barRect.right = 0x94;
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c18), ro_i32(0x476c1c));
       }
       barWidth = this.sliderValues[3];
       if (barWidth > 0) {
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        if (barRect.field_0x8 > 0x94) {
-          barRect.field_0x8 = 0x94;
+        barRect.right = (barRect.left + barWidth) | 0;
+        if (barRect.right > 0x94) {
+          barRect.right = 0x94;
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c28), ro_i32(0x476c2c));
       }
       barWidth = this.sliderValues[4];
       if (barWidth > 0) {
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        if (barRect.field_0x8 > 0x94) {
-          barRect.field_0x8 = 0x94;
+        barRect.right = (barRect.left + barWidth) | 0;
+        if (barRect.right > 0x94) {
+          barRect.right = 0x94;
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c38), ro_i32(0x476c3c));
       }
@@ -645,8 +645,8 @@ export class CGameScreen {
       let excess = 0;
       let maxWidth;                                         // int32 bar width
       do {
-        barRect.field_0x0 = (ro_i32(tmp - 0xc) + 1) | 0;
-        barRect.field_0x4 = (ro_i32(tmp) + -3) | 0;
+        barRect.left = (ro_i32(tmp - 0xc) + 1) | 0;
+        barRect.top = (ro_i32(tmp) + -3) | 0;
         maxWidth = ((ro_i32(tmp - 4) - ro_i32(tmp - 0xc)) + -0x16) | 0;
         let r = localPlayer.getFavourPoints(favourOut, i);
         let st0 = mul(div(sqrt(fromDouble(r.get())), fromDouble(ro_f64(scalePtr))), fromInt32(maxWidth));
@@ -669,9 +669,9 @@ export class CGameScreen {
             barWidth = cap;
           }
         }
-        barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
-        barRect.field_0xc = (ro_i32(tmp) - 1) | 0;
-        fillRect(backBuffer, barRect.field_0x0, barRect.field_0x4, barRect.field_0x8, barRect.field_0xc, 0x00ff00);
+        barRect.right = (barRect.left + barWidth) | 0;
+        barRect.bottom = (ro_i32(tmp) - 1) | 0;
+        fillRect(backBuffer, barRect.left, barRect.top, barRect.right, barRect.bottom, 0x00ff00);
         tmp = (tmp + 0x10) | 0;
         scalePtr = (scalePtr + 8) | 0;
         i = (i + 1) | 0;
@@ -704,17 +704,17 @@ export class CGameScreen {
         const sw = fcomSW(st0, fromInt32(0));
         if ((sw & 0x100) === 0) {
           const srcRect = zeroInit({}, 'W32_RECT');        // Win32 RECT {left, top, right, bottom}
-          srcRect.field_0x0 = Math.imul(this.bloodAnimFrame, 0x3c);
-          srcRect.field_0x8 = (srcRect.field_0x0 + 0x3c) | 0;
+          srcRect.left = Math.imul(this.bloodAnimFrame, 0x3c);
+          srcRect.right = (srcRect.left + 0x3c) | 0;
           tmp = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476d98))));
           if (tmp > 0xc8) {
             tmp = (tmp - 0xc8) | 0;
-            srcRect.field_0x4 = tmp;
-            srcRect.field_0xc = (tmp + 0xc8) | 0;
+            srcRect.top = tmp;
+            srcRect.bottom = (tmp + 0xc8) | 0;
             tmp = 0;
           } else {
-            srcRect.field_0x4 = 0;
-            srcRect.field_0xc = tmp;
+            srcRect.top = 0;
+            srcRect.bottom = tmp;
             tmp = (0xc8 - tmp) | 0;
           }
           backBuffer.drawSurface(this.bloodSurface, srcRect, (ro_i32(0x476bd8) + 2) | 0, (ro_i32(0x476bdc) + tmp) | 0);
@@ -935,16 +935,16 @@ export class CGameScreen {
             } else {
               barColor = 0x0000ff;
             }
-            boxRect.field_0x0 = 0xe9;
-            boxRect.field_0x4 = 0x1ed;
-            boxRect.field_0x8 = 0x13e;
-            boxRect.field_0xc = 0x1f6;
-            fillRect(backBuf, boxRect.field_0x0, boxRect.field_0x4, boxRect.field_0x8, boxRect.field_0xc, 0x000000);
-            boxRect.field_0x0 = 0xeb;
-            boxRect.field_0x4 = 0x1ef;
-            boxRect.field_0xc = 0x1f4;
-            boxRect.field_0x8 = (Math.floor((Math.imul(ebx, 0x51) >>> 0) / 0x64) + boxRect.field_0x0) | 0;
-            fillRect(backBuf, boxRect.field_0x0, boxRect.field_0x4, boxRect.field_0x8, boxRect.field_0xc, barColor);
+            boxRect.left = 0xe9;
+            boxRect.top = 0x1ed;
+            boxRect.right = 0x13e;
+            boxRect.bottom = 0x1f6;
+            fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, 0x000000);
+            boxRect.left = 0xeb;
+            boxRect.top = 0x1ef;
+            boxRect.bottom = 0x1f4;
+            boxRect.right = (Math.floor((Math.imul(ebx, 0x51) >>> 0) / 0x64) + boxRect.left) | 0;
+            fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, barColor);
             eax = obj.getOwner();
             ecx = this.world.getLocalPlayer();
             if (eax === ecx) {
@@ -1000,15 +1000,15 @@ export class CGameScreen {
             if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
               progress = toFloat32(fromDouble(ro_f32(0x476da8)));
             }
-            boxRect.field_0x0 = 0;
-            boxRect.field_0x4 = 0;
-            boxRect.field_0x8 = 0x102;
-            boxRect.field_0xc = 0x2b;
+            boxRect.left = 0;
+            boxRect.top = 0;
+            boxRect.right = 0x102;
+            boxRect.bottom = 0x2b;
             backBuf.drawSurface(this.buttonSurface, boxRect, ro_i32(0x476bb8), (ro_i32(0x476bc4) + -0x31) | 0);
-            boxRect.field_0x0 = 0;
-            boxRect.field_0x4 = 0x3f;
-            boxRect.field_0x8 = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476dac))));
-            boxRect.field_0xc = 0x64;
+            boxRect.left = 0;
+            boxRect.top = 0x3f;
+            boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476dac))));
+            boxRect.bottom = 0x64;
             return backBuf.drawSurface(this.buttonSurface, boxRect, (ro_i32(0x476bb8) + 3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0);
           }
           case 0x40b103:
@@ -1493,67 +1493,67 @@ export class CGameScreen {
       const backBuf = G.data_477994.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');
       if (this.hoveredMenuButton < 0) {
-        srcRect.field_0x0 = 0x9e;
-        srcRect.field_0x4 = 0x2b;
-        srcRect.field_0x8 = 0xd0;
-        srcRect.field_0xc = 0x38;
+        srcRect.left = 0x9e;
+        srcRect.top = 0x2b;
+        srcRect.right = 0xd0;
+        srcRect.bottom = 0x38;
         return backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
       }
-      srcRect.field_0x0 = 0xd0;
-      srcRect.field_0x4 = 0x2b;
-      srcRect.field_0x8 = 0x102;
-      srcRect.field_0xc = 0x38;
+      srcRect.left = 0xd0;
+      srcRect.top = 0x2b;
+      srcRect.right = 0x102;
+      srcRect.bottom = 0x38;
       backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
       const buttonIdx = this.hoveredMenuButton;
       if (!ugt(buttonIdx, 7)) {
         switch (buttonIdx) {
           case 0:
-            srcRect.field_0x0 = 0;
-            srcRect.field_0x4 = 0;
-            srcRect.field_0x8 = 0x5c;
-            srcRect.field_0xc = 0x6c;
+            srcRect.left = 0;
+            srcRect.top = 0;
+            srcRect.right = 0x5c;
+            srcRect.bottom = 0x6c;
             break;
           case 1:
-            srcRect.field_0x0 = 0x5c;
-            srcRect.field_0x4 = 0;
-            srcRect.field_0x8 = 0xb8;
-            srcRect.field_0xc = 0x6c;
+            srcRect.left = 0x5c;
+            srcRect.top = 0;
+            srcRect.right = 0xb8;
+            srcRect.bottom = 0x6c;
             break;
           case 2:
-            srcRect.field_0x0 = 0xb8;
-            srcRect.field_0x4 = 0;
-            srcRect.field_0x8 = 0x114;
-            srcRect.field_0xc = 0x6c;
+            srcRect.left = 0xb8;
+            srcRect.top = 0;
+            srcRect.right = 0x114;
+            srcRect.bottom = 0x6c;
             break;
           case 3:
-            srcRect.field_0x0 = 0x114;
-            srcRect.field_0x4 = 0;
-            srcRect.field_0x8 = 0x170;
-            srcRect.field_0xc = 0x6c;
+            srcRect.left = 0x114;
+            srcRect.top = 0;
+            srcRect.right = 0x170;
+            srcRect.bottom = 0x6c;
             break;
           case 4:
-            srcRect.field_0x0 = 0;
-            srcRect.field_0x4 = 0x6c;
-            srcRect.field_0x8 = 0x5c;
-            srcRect.field_0xc = 0xd8;
+            srcRect.left = 0;
+            srcRect.top = 0x6c;
+            srcRect.right = 0x5c;
+            srcRect.bottom = 0xd8;
             break;
           case 5:
-            srcRect.field_0x0 = 0x5c;
-            srcRect.field_0x4 = 0x6c;
-            srcRect.field_0x8 = 0xb8;
-            srcRect.field_0xc = 0xd8;
+            srcRect.left = 0x5c;
+            srcRect.top = 0x6c;
+            srcRect.right = 0xb8;
+            srcRect.bottom = 0xd8;
             break;
           case 6:
-            srcRect.field_0x0 = 0xb8;
-            srcRect.field_0x4 = 0x6c;
-            srcRect.field_0x8 = 0x114;
-            srcRect.field_0xc = 0xd8;
+            srcRect.left = 0xb8;
+            srcRect.top = 0x6c;
+            srcRect.right = 0x114;
+            srcRect.bottom = 0xd8;
             break;
           case 7:
-            srcRect.field_0x0 = 0x114;
-            srcRect.field_0x4 = 0x6c;
-            srcRect.field_0x8 = 0x170;
-            srcRect.field_0xc = 0xd8;
+            srcRect.left = 0x114;
+            srcRect.top = 0x6c;
+            srcRect.right = 0x170;
+            srcRect.bottom = 0xd8;
             break;
         }
       }
@@ -1599,8 +1599,8 @@ export class CGameScreen {
       const labelX = localRef(0);   // written by cellToScreen before it is read
       const labelY = localRef(0);   // written by cellToScreen before it is read
       L_c7e5: {
-        if (cursor.field_0x4 < 0x17c) {
-          edi = this.findObjectAtScreen(cursor.field_0x0, cursor.field_0x4, 0);
+        if (cursor.y < 0x17c) {
+          edi = this.findObjectAtScreen(cursor.x, cursor.y, 0);
           if (edi === 0) break L_c7e5;
           // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
           // call at the end.
@@ -1879,10 +1879,10 @@ export class CGameScreen {
         const favourOut4 = localRef(0);
         do {
           // HUD value rectangles: read-only table of 16-byte records {left, top, right, bottom} from 0x476bf8
-          if (ro_i32(rectPtr - 0xc) < cursor.field_0x0 &&
-              ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.field_0x0 &&
-              ro_i32(rectPtr - 8) < cursor.field_0x4 &&
-              ro_i32(rectPtr) > cursor.field_0x4) {
+          if (ro_i32(rectPtr - 0xc) < cursor.x &&
+              ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.x &&
+              ro_i32(rectPtr - 8) < cursor.y &&
+              ro_i32(rectPtr) > cursor.y) {
             const ebx = (category - 5) | 0;
             if (!ugt(ebx, 4)) {
               // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
@@ -1994,10 +1994,10 @@ export class CGameScreen {
       }
       edi = ro_i32(0x476bf4);
       const iconRect = zeroInit({}, 'W32_RECT');
-      iconRect.field_0x0 = 0;
-      iconRect.field_0x4 = 0x2b;
-      iconRect.field_0x8 = 0x10;
-      iconRect.field_0xc = 0x3b;
+      iconRect.left = 0;
+      iconRect.top = 0x2b;
+      iconRect.right = 0x10;
+      iconRect.bottom = 0x3b;
       const iconLog = this.messageLog;
       if (this.messageLog.iterateMessages(msgCursor, 1) !== 0) {
         do {
@@ -2042,10 +2042,10 @@ export class CGameScreen {
         this.isMinimapTerrainReady = 1;
       }
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0xc8;
-      srcRect.field_0xc = 0xc8;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0xc8;
+      srcRect.bottom = 0xc8;
       backBuf.drawSurface(this.minimapSurface, srcRect, ro_i32(0x476ba8), ro_i32(0x476bac));
       // the minimap area of the back buffer: RECT {0x476ba8, 0x476bac, 0x476bb0, 0x476bb4}
       const left = ro_i32(0x476ba8);
@@ -2505,15 +2505,15 @@ export class CGameScreen {
       const blitRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
       let retVal: any;
       // clear the map view to black
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0;
-      blitRect.field_0x8 = 0x320;
-      blitRect.field_0xc = 0x17d;
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x320;
+      blitRect.bottom = 0x17d;
       backBuffer.fill(blitRect, 0);
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0;
-      blitRect.field_0x8 = 0x320;
-      blitRect.field_0xc = 0xdc;
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x320;
+      blitRect.bottom = 0xdc;
       let ebx;
       ebx = backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
       const selection = this.selectionList;
@@ -2667,10 +2667,10 @@ export class CGameScreen {
           if (this.syncSurface === 0) {
             this.loadSyncWindow();
           }
-          blitRect.field_0x0 = 0;
-          blitRect.field_0x4 = 0;
-          blitRect.field_0x8 = 0x190;
-          blitRect.field_0xc = 0xf4;
+          blitRect.left = 0;
+          blitRect.top = 0;
+          blitRect.right = 0x190;
+          blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           let edi = (readTickCount() - this.syncWaitStartTick) | 0;
           ebx = (((edi / 0xea60) | 0) + 1) | 0;
@@ -2683,12 +2683,12 @@ export class CGameScreen {
             edi = 0;
           }
           ecx = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.field_0x0 = ecx;
-          blitRect.field_0x8 = (ecx + 0x3c) | 0;
-          blitRect.field_0x4 = 0;
+          blitRect.left = ecx;
+          blitRect.right = (ecx + 0x3c) | 0;
+          blitRect.top = 0;
           retVal = (Math.imul(edi, 0xd2) / 0x64) | 0;
           let barTop = retVal;
-          blitRect.field_0xc = retVal;
+          blitRect.bottom = retVal;
           barTop = (0xd2 - retVal) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
@@ -2702,10 +2702,10 @@ export class CGameScreen {
           if (this.syncSurface === 0) {
             this.loadSyncWindow();
           }
-          blitRect.field_0x0 = 0;
-          blitRect.field_0x4 = 0;
-          blitRect.field_0x8 = 0x190;
-          blitRect.field_0xc = 0xf4;
+          blitRect.left = 0;
+          blitRect.top = 0;
+          blitRect.right = 0x190;
+          blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           // double out-param of getFbiRaidProgress
           const progressOut = localRef(0);
@@ -2715,10 +2715,10 @@ export class CGameScreen {
           retVal = crtFtol(st0);                          // truncate to int32
           let barTop = retVal;
           ecx = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.field_0x0 = ecx;
-          blitRect.field_0x8 = (ecx + 0x3c) | 0;
-          blitRect.field_0x4 = 0;
-          blitRect.field_0xc = retVal;
+          blitRect.left = ecx;
+          blitRect.right = (ecx + 0x3c) | 0;
+          blitRect.top = 0;
+          blitRect.bottom = retVal;
           barTop = (0xd2 - retVal) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
@@ -5335,20 +5335,20 @@ export class CGameScreen {
         }
         this.lastEdgeScrollTick = readTickCount() | 0;
         const rect = zeroInit({}, 'W32_RECT');
-        rect.field_0x0 = edi;                                // left = 0
+        rect.left = edi;                                // left = 0
         edx = 0x17c;
-        rect.field_0x4 = edx;                                // top = 0x17c
-        rect.field_0x8 = 0x320;                              // right = 0x320
-        rect.field_0xc = 0x258;                              // bottom = 0x258
+        rect.top = edx;                                // top = 0x17c
+        rect.right = 0x320;                              // right = 0x320
+        rect.bottom = 0x258;                              // bottom = 0x258
         // drawSurface with DDBLTFAST_WAIT (0x10); result unused
         backBuffer.drawSurface(primary, rect, edi, edx);
-        rect.field_0x0 = this.mapViewLeft;
-        rect.field_0x4 = this.mapViewTop;
-        rect.field_0x8 = (this.mapViewLeft + this.mapViewWidth) | 0;
+        rect.left = this.mapViewLeft;
+        rect.top = this.mapViewTop;
+        rect.right = (this.mapViewLeft + this.mapViewWidth) | 0;
         edx = (this.mapViewTop + this.mapViewHeight) | 0;
-        rect.field_0xc = edx;
+        rect.bottom = edx;
         if (edx > 0x17c) {
-            rect.field_0xc = 0x17c;
+            rect.bottom = 0x17c;
         }
         // horizontal edge-scroll direction
         edx = this.edgeScrollDirX;
@@ -5358,7 +5358,7 @@ export class CGameScreen {
                 this.scrollX = edi;
             }
             edi = this.mapViewLeft;
-            rect.field_0x8 = ((edi + this.mapViewWidth) | 0) - this.edgeScrollSpeed | 0;
+            rect.right = ((edi + this.mapViewWidth) | 0) - this.edgeScrollSpeed | 0;
             blitX = (this.mapViewLeft + this.edgeScrollSpeed) | 0;
         } else if (edx === 1) {
             this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
@@ -5379,7 +5379,7 @@ export class CGameScreen {
             edi = (edi + this.mapViewWidth) | 0;
             edx = this.edgeScrollSpeed;
             edi = (edi - edx) | 0;
-            rect.field_0x0 = (viewX + edx) | 0;
+            rect.left = (viewX + edx) | 0;
             blitX = this.mapViewLeft;
         }
         // vertical edge-scroll direction
@@ -5393,9 +5393,9 @@ export class CGameScreen {
             edx = this.mapViewTop;
             stripY = edx;
             edx = ((edx + this.mapViewHeight) | 0) - this.edgeScrollSpeed | 0;
-            rect.field_0xc = edx;
+            rect.bottom = edx;
             if (edx > 0x14a) {
-                rect.field_0xc = 0x14a;
+                rect.bottom = 0x14a;
             }
             esi = (this.mapViewTop + this.edgeScrollSpeed) | 0;
         } else if (edx === 1) {
@@ -5416,7 +5416,7 @@ export class CGameScreen {
             if (edx > 0x14a) {
                 stripY = 0x14a;
             }
-            rect.field_0x4 = (this.mapViewTop + this.edgeScrollSpeed) | 0;
+            rect.top = (this.mapViewTop + this.edgeScrollSpeed) | 0;
             esi = this.mapViewTop;
         }
         backBuffer.drawSurface(primary, rect, blitX, esi);

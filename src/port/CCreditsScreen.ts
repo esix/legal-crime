@@ -84,10 +84,10 @@ export class CCreditsScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0;
-      blitRect.field_0x8 = 0x320;
-      blitRect.field_0xc = 0x258;
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x320;
+      blitRect.bottom = 0x258;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -100,21 +100,21 @@ export class CCreditsScreen {
       let hr;
       hr = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if (this.hoveredButton === 0) {
-        blitRect.field_0x0 = 0;
-        blitRect.field_0x4 = 0;
-        blitRect.field_0x8 = 0xc8;
-        blitRect.field_0xc = 0x2a;
+        blitRect.left = 0;
+        blitRect.top = 0;
+        blitRect.right = 0xc8;
+        blitRect.bottom = 0x2a;
         backBuffer.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       }
-      blitRect.field_0x0 = 0x64;
-      blitRect.field_0x4 = 0x159;
-      blitRect.field_0x8 = 0x2bc;
-      blitRect.field_0xc = 0x172;
+      blitRect.left = 0x64;
+      blitRect.top = 0x159;
+      blitRect.right = 0x2bc;
+      blitRect.bottom = 0x172;
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x159);
-      blitRect.field_0x0 = 0x64;
-      blitRect.field_0x4 = 0x1f4;
-      blitRect.field_0x8 = 0x2bc;
-      blitRect.field_0xc = 0x217;
+      blitRect.left = 0x64;
+      blitRect.top = 0x1f4;
+      blitRect.right = 0x2bc;
+      blitRect.bottom = 0x217;
       return backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x1f4);
     }
 
@@ -141,10 +141,10 @@ export class CCreditsScreen {
       G.data_477994.playSound(0, 0);
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      blitRect.field_0x0 = 0;
-      blitRect.field_0x4 = 0x2a;
-      blitRect.field_0x8 = 0xc8;
-      blitRect.field_0xc = 0x54;
+      blitRect.left = 0;
+      blitRect.top = 0x2a;
+      blitRect.right = 0xc8;
+      blitRect.bottom = 0x54;
       primarySurf.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       Sleep(0xfa);
       return 1;

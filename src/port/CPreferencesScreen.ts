@@ -157,10 +157,10 @@ export class CPreferencesScreen {
       this.soundVolumeSlider.autoRepeatPressedButton();
       let result = this.musicVolumeSlider.autoRepeatPressedButton();
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x320;
-      srcRect.field_0xc = 0x258;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x320;
+      srcRect.bottom = 0x258;
       if (backBuffer === 0) {
         return result;
       }
@@ -181,17 +181,17 @@ export class CPreferencesScreen {
         let dstX = 0;
         let dstY = 0;
         if (hovered === 0) {
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0;
-          srcRect.field_0x8 = 0xc8;
-          srcRect.field_0xc = 0x2a;
+          srcRect.left = 0;
+          srcRect.top = 0;
+          srcRect.right = 0xc8;
+          srcRect.bottom = 0x2a;
           dstX = ro_i32(0x4889a4);
           dstY = ro_i32(0x4889a8);
         } else if (hovered === 1) {
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0x54;
-          srcRect.field_0x8 = 0xc8;
-          srcRect.field_0xc = 0x7e;
+          srcRect.left = 0;
+          srcRect.top = 0x54;
+          srcRect.right = 0xc8;
+          srcRect.bottom = 0x7e;
           dstX = ro_i32(0x4889b4);
           dstY = ro_i32(0x4889b8);
         }
@@ -278,10 +278,10 @@ export class CPreferencesScreen {
             cfg.saveConfigFile(ro_u32(0x4779ac));
           }
           const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = (Math.imul(button, 0x54) + 0x2a) | 0;
-          srcRect.field_0x8 = 0xc8;
-          srcRect.field_0xc = (srcRect.field_0x4 + 0x2a) | 0;
+          srcRect.left = 0;
+          srcRect.top = (Math.imul(button, 0x54) + 0x2a) | 0;
+          srcRect.right = 0xc8;
+          srcRect.bottom = (srcRect.top + 0x2a) | 0;
           const off = button << 4;
           primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off));
           Sleep(0xfa);

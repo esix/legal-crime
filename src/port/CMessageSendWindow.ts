@@ -130,10 +130,10 @@ export class CMessageSendWindow {
       const backBuffer = G.data_477994.getBackBuffer();
       // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x258;
-      srcRect.field_0xc = 0x190;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x258;
+      srcRect.bottom = 0x190;
       if (backBuffer === 0) {
         return backBuffer;
       }
@@ -144,16 +144,16 @@ export class CMessageSendWindow {
       value = backBuffer.drawSurface(obj.surface, srcRect, 0x64, 0x64);
       const hovered = obj.hoveredButton;
       if (hovered === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x190;
-        srcRect.field_0x8 = 0x64;
-        srcRect.field_0xc = 0x1a9;
+        srcRect.left = 0;
+        srcRect.top = 0x190;
+        srcRect.right = 0x64;
+        srcRect.bottom = 0x1a9;
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1d4);
       } else if (hovered === 1) {
-        srcRect.field_0x0 = 0x64;
-        srcRect.field_0x4 = 0x190;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x1a9;
+        srcRect.left = 0x64;
+        srcRect.top = 0x190;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x1a9;
         backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1d4);
       }
       const pruneList = obj.playerItems;
@@ -171,22 +171,22 @@ export class CMessageSendWindow {
           }
         } while (value !== 0);
       }
-      srcRect.field_0x0 = 0xc8;
-      srcRect.field_0x4 = 0x190;
-      srcRect.field_0x8 = 0xe6;
-      srcRect.field_0xc = 0x1ae;
+      srcRect.left = 0xc8;
+      srcRect.top = 0x190;
+      srcRect.right = 0xe6;
+      srcRect.bottom = 0x1ae;
       const iconList = obj.playerItems;
       value = iconList.navigate(4);
       if (value !== 0) {
         do {
           if (obj.draggedItem === value) {
-            srcRect.field_0x0 = 0xe6;
-            srcRect.field_0x8 = 0x104;
+            srcRect.left = 0xe6;
+            srcRect.right = 0x104;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
             backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
-            srcRect.field_0x0 = 0xc8;
-            srcRect.field_0x8 = 0xe6;
+            srcRect.left = 0xc8;
+            srcRect.right = 0xe6;
           } else {
             const y_2 = value.getIconY();
             const x_2 = value.getIconX();

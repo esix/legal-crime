@@ -383,10 +383,10 @@ export class CNewGameScreen {
       this.playerListScrollBar.autoRepeatPressedButton();
       this.startingMoneySpinner.autoRepeatPressedButton();
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x320;
-      srcRect.field_0xc = 0x258;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x320;
+      srcRect.bottom = 0x258;
       if (backBuf === 0) {
         return 0;
       }
@@ -398,24 +398,24 @@ export class CNewGameScreen {
       }
       item = backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hasSelectedPlayer !== 0 && this.hoveredButton !== 0) {
-        srcRect.field_0x0 = ro_i32(0x480d4c);
-        srcRect.field_0x4 = ro_i32(0x480d50);
-        srcRect.field_0x8 = ro_i32(0x480d54);
-        srcRect.field_0xc = ro_i32(0x480d58);
+        srcRect.left = ro_i32(0x480d4c);
+        srcRect.top = ro_i32(0x480d50);
+        srcRect.right = ro_i32(0x480d54);
+        srcRect.bottom = ro_i32(0x480d58);
         backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c), ro_i32(0x480c50));
       }
       if (this.canStartGame !== 0 && this.hoveredButton !== 1) {
-        srcRect.field_0x0 = ro_i32(0x480d5c);
-        srcRect.field_0x4 = ro_i32(0x480d60);
-        srcRect.field_0x8 = ro_i32(0x480d64);
-        srcRect.field_0xc = ro_i32(0x480d68);
+        srcRect.left = ro_i32(0x480d5c);
+        srcRect.top = ro_i32(0x480d60);
+        srcRect.right = ro_i32(0x480d64);
+        srcRect.bottom = ro_i32(0x480d68);
         backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c5c), ro_i32(0x480c60));
       }
       if (this.hoveredButton >= 0) {
-        srcRect.field_0x0 = ro_i32(0x480cec + (this.hoveredButton << 5));
-        srcRect.field_0x4 = ro_i32(0x480cf0 + (this.hoveredButton << 5));
-        srcRect.field_0x8 = ro_i32(0x480cf4 + (this.hoveredButton << 5));
-        srcRect.field_0xc = ro_i32(0x480cf8 + (this.hoveredButton << 5));
+        srcRect.left = ro_i32(0x480cec + (this.hoveredButton << 5));
+        srcRect.top = ro_i32(0x480cf0 + (this.hoveredButton << 5));
+        srcRect.right = ro_i32(0x480cf4 + (this.hoveredButton << 5));
+        srcRect.bottom = ro_i32(0x480cf8 + (this.hoveredButton << 5));
         const off = this.hoveredButton << 4;
         backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off), ro_i32(0x480c50 + off));
       }
@@ -569,10 +569,10 @@ export class CNewGameScreen {
         do {
           if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
             if (uint16(item.getReadyFlag()) !== 0) {
-              srcRect.field_0x0 = ro_i32(0x480d6c);
-              srcRect.field_0x4 = ro_i32(0x480d70);
-              srcRect.field_0x8 = ro_i32(0x480d74);
-              srcRect.field_0xc = ro_i32(0x480d78);
+              srcRect.left = ro_i32(0x480d6c);
+              srcRect.top = ro_i32(0x480d70);
+              srcRect.right = ro_i32(0x480d74);
+              srcRect.bottom = ro_i32(0x480d78);
               backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480cbc) + 0xc) | 0, rowY);
             }
             rowY = (rowY + 0xf) | 0;
@@ -582,10 +582,10 @@ export class CNewGameScreen {
         } while (((ro_i32(0x480cc8) + -0xe) | 0) > rowY);
       }
       if (this.tickBoxState !== 0) {
-        srcRect.field_0x0 = 0xbb;
-        srcRect.field_0x4 = 0x166;
-        srcRect.field_0x8 = 0xc8;
-        srcRect.field_0xc = 0x17c;
+        srcRect.left = 0xbb;
+        srcRect.top = 0x166;
+        srcRect.right = 0xc8;
+        srcRect.bottom = 0x17c;
         backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90));
       }
       const pruneEntries = this.playerEntries;
@@ -702,10 +702,10 @@ export class CNewGameScreen {
               } while (item !== 0);
             }
             const off32 = index << 5;
-            srcRect.field_0x0 = ro_i32(0x480cfc + off32);
-            srcRect.field_0x4 = ro_i32(0x480d00 + off32);
-            srcRect.field_0x8 = ro_i32(0x480d04 + off32);
-            srcRect.field_0xc = ro_i32(0x480d08 + off32);
+            srcRect.left = ro_i32(0x480cfc + off32);
+            srcRect.top = ro_i32(0x480d00 + off32);
+            srcRect.right = ro_i32(0x480d04 + off32);
+            srcRect.bottom = ro_i32(0x480d08 + off32);
             const off16 = index << 4;
             primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
             this.hoveredButton = -1;
@@ -746,10 +746,10 @@ export class CNewGameScreen {
             }
           }
           const off32 = index << 5;
-          srcRect.field_0x0 = ro_i32(0x480cfc + off32);
-          srcRect.field_0x4 = ro_i32(0x480d00 + off32);
-          srcRect.field_0x8 = ro_i32(0x480d04 + off32);
-          srcRect.field_0xc = ro_i32(0x480d08 + off32);
+          srcRect.left = ro_i32(0x480cfc + off32);
+          srcRect.top = ro_i32(0x480d00 + off32);
+          srcRect.right = ro_i32(0x480d04 + off32);
+          srcRect.bottom = ro_i32(0x480d08 + off32);
           const off16 = index << 4;
           primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
           Sleep(0x1f4);

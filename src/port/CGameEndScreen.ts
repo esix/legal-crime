@@ -170,10 +170,10 @@ export class CGameEndScreen {
         }
       }
       const srcRect = zeroInit({}, 'W32_RECT');
-      srcRect.field_0x0 = 0;
-      srcRect.field_0x4 = 0;
-      srcRect.field_0x8 = 0x320;
-      srcRect.field_0xc = 0x258;
+      srcRect.left = 0;
+      srcRect.top = 0;
+      srcRect.right = 0x320;
+      srcRect.bottom = 0x258;
       if (backBuffer === 0) {
         return 0;
       }
@@ -185,10 +185,10 @@ export class CGameEndScreen {
       }
       let value = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0;
-        srcRect.field_0x8 = 0x11b;
-        srcRect.field_0xc = 0x2a;
+        srcRect.left = 0;
+        srcRect.top = 0;
+        srcRect.right = 0x11b;
+        srcRect.bottom = 0x2a;
         const btnOfs = this.hoveredButton << 4;
         backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
       }
@@ -197,10 +197,10 @@ export class CGameEndScreen {
           const tickMod = (readTickCount() | 0) % 0xa;
           if (tickMod > 3) {
             this.animId = (readTickCount() | 0) % 3;
-            srcRect.field_0x0 = 0;
-            srcRect.field_0x4 = Math.imul(this.animId, 0x64);
-            srcRect.field_0x8 = 0x64;
-            srcRect.field_0xc = (srcRect.field_0x4 + 0x64) | 0;
+            srcRect.left = 0;
+            srcRect.top = Math.imul(this.animId, 0x64);
+            srcRect.right = 0x64;
+            srcRect.bottom = (srcRect.top + 0x64) | 0;
             const animOfs = this.animId << 4;
             backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs), ro_i32(0x48d4d8 + animOfs));
             this.lastAnimTick = readTickCount() >>> 0;
@@ -208,10 +208,10 @@ export class CGameEndScreen {
           }
         } else {
           this.animId = 0;
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0;
-          srcRect.field_0x8 = 0x1e;
-          srcRect.field_0xc = 0x28;
+          srcRect.left = 0;
+          srcRect.top = 0;
+          srcRect.right = 0x1e;
+          srcRect.bottom = 0x28;
           backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
           this.lastAnimTick = readTickCount() >>> 0;
           this.animFrame = 0;
@@ -232,20 +232,20 @@ export class CGameEndScreen {
         if (this.animId > -1) {
           if (G.data_477994.isGameWon() !== 0) {
             if (this.animFrame === 3) {
-              srcRect.field_0x0 = 0x190;
+              srcRect.left = 0x190;
             } else {
-              srcRect.field_0x0 = Math.imul(this.animFrame, 0x64);
+              srcRect.left = Math.imul(this.animFrame, 0x64);
             }
-            srcRect.field_0x4 = Math.imul(this.animId, 0x64);
-            srcRect.field_0x8 = (srcRect.field_0x0 + 0x64) | 0;
-            srcRect.field_0xc = (srcRect.field_0x4 + 0x64) | 0;
+            srcRect.top = Math.imul(this.animId, 0x64);
+            srcRect.right = (srcRect.left + 0x64) | 0;
+            srcRect.bottom = (srcRect.top + 0x64) | 0;
             const animOfs2 = this.animId << 4;
             backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs2), ro_i32(0x48d4d8 + animOfs2));
           } else {
-            srcRect.field_0x0 = Math.imul(this.animFrame, 0x1e);
-            srcRect.field_0x4 = 0;
-            srcRect.field_0x8 = (srcRect.field_0x0 + 0x1e) | 0;
-            srcRect.field_0xc = 0x28;
+            srcRect.left = Math.imul(this.animFrame, 0x1e);
+            srcRect.top = 0;
+            srcRect.right = (srcRect.left + 0x1e) | 0;
+            srcRect.bottom = 0x28;
             backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
           }
         }
@@ -254,20 +254,20 @@ export class CGameEndScreen {
       {
         const tabMode = this.graphMode;
         if (tabMode === 0) {
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0x54;
-          srcRect.field_0x8 = 0x10b;
-          srcRect.field_0xc = 0x6e;
+          srcRect.left = 0;
+          srcRect.top = 0x54;
+          srcRect.right = 0x10b;
+          srcRect.bottom = 0x6e;
         } else if (tabMode === 1) {
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0x6e;
-          srcRect.field_0x8 = 0x10b;
-          srcRect.field_0xc = 0x88;
+          srcRect.left = 0;
+          srcRect.top = 0x6e;
+          srcRect.right = 0x10b;
+          srcRect.bottom = 0x88;
         } else if (tabMode === 2) {
-          srcRect.field_0x0 = 0;
-          srcRect.field_0x4 = 0x88;
-          srcRect.field_0x8 = 0x10b;
-          srcRect.field_0xc = 0xa2;
+          srcRect.left = 0;
+          srcRect.top = 0x88;
+          srcRect.right = 0x10b;
+          srcRect.bottom = 0xa2;
         }
       }
       backBuffer.drawSurface(this.buttonSurface, srcRect, 0x28, 0x91);
@@ -538,10 +538,10 @@ export class CGameEndScreen {
       if (clickX >= ro_i32(0x48d4a4) && clickX <= ro_i32(0x48d4ac) && clickY >= ro_i32(0x48d4a8) && clickY <= ro_i32(0x48d4b0)) {
         G.data_477994.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');
-        srcRect.field_0x0 = 0;
-        srcRect.field_0x4 = 0x2a;
-        srcRect.field_0x8 = 0x11b;
-        srcRect.field_0xc = (srcRect.field_0x4 + 0x2a) | 0;
+        srcRect.left = 0;
+        srcRect.top = 0x2a;
+        srcRect.right = 0x11b;
+        srcRect.bottom = (srcRect.top + 0x2a) | 0;
         const btnOfs = this.hoveredButton << 4;
         primarySurf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
         Sleep(0xfa);

@@ -219,8 +219,8 @@ export function KillTimer(hWnd, uIDEvent) {
 // GetCursorPos — used by the game screen. Writes the last known pointer position in 800x600 screen pixels
 // (real-time, not message-time); returns 1.
 export function GetCursorPos(lpPoint) {
-    lpPoint.field_0x0 = H.cursorPos.x;
-    lpPoint.field_0x4 = H.cursorPos.y;
+    lpPoint.x = H.cursorPos.x;
+    lpPoint.y = H.cursorPos.y;
     return 1;
 }
 
