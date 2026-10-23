@@ -431,7 +431,6 @@ export class CTileSet {
             return 8;
           }
           ebx = images[imageIdx];
-          ebx.setTransparentColor(this.colorKey & 0xff);
           const hdcRef = localRef(0);     // HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
           if (ebx.getDC(hdcRef) === 0) {
             const h = CDib.prototype.getHeight.call(dib);

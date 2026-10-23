@@ -1,8 +1,7 @@
 // DirectDraw for the browser: DirectDrawCreate and the DirectDraw and surface methods the game calls.
 // Each surface is a canvas (RGBA with real transparency); blits are drawImage calls and Flip shows the new front
-// surface on the page canvas immediately. Lock hands the game a 16-bit RGB565 copy of the locked rectangle and
-// Unlock writes it back (the minimap code writes pixels directly). Methods return DirectDraw HRESULTs (0 = DD_OK)
-// because the game checks them.
+// surface on the page canvas immediately; the minimap is drawn pixel by pixel through readPixels. Methods return
+// DirectDraw HRESULTs (0 = DD_OK) because the game checks them.
 //
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by CreateSurface). H.canvas is read only.
@@ -10,7 +9,7 @@ import { H } from './state.js';
 import { createSurfaceDC } from './dc.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
-import { PIXEL_BITS, R_MASK, G_MASK, B_MASK, RGBA_FROM_PIXEL, cssFromPixel, pixelFromBGR } from './color16.js';
+import { cssFromPixel } from './colors.js';
 
 // ---- HRESULTs (DirectX SDK ddraw.h: MAKE_DDHRESULT(code) = 0x88760000 | code) ----
 const DD_OK = 0;
@@ -24,20 +23,12 @@ const DDERR_NOTFOUND = 0x887600ff | 0;         // MAKE_DDHRESULT(255); UNVERIFIE
 const DDSD_CAPS = 0x1;
 const DDSD_HEIGHT = 0x2;
 const DDSD_WIDTH = 0x4;
-const DDSD_PITCH = 0x8;
 const DDSD_BACKBUFFERCOUNT = 0x20;
-const DDSD_LPSURFACE = 0x800;
-const DDSD_PIXELFORMAT = 0x1000;
 const DDSCAPS_BACKBUFFER = 0x4;
 const DDSCAPS_COMPLEX = 0x8;
 const DDSCAPS_FLIP = 0x10;
 const DDSCAPS_OFFSCREENPLAIN = 0x40;
 const DDSCAPS_PRIMARYSURFACE = 0x200;
-const DDPF_RGB = 0x40;
-
-// dwFlags reported by GetSurfaceDesc and Lock.
-// UNVERIFIED: the exact flag set real DirectDraw reports is unknown; the game never reads dwFlags back.
-const DESC_FLAGS = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PITCH | DDSD_PIXELFORMAT;
 
 // ---- rectangles (W32_RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
@@ -56,35 +47,27 @@ export class Surface {
     constructor(w, h, caps, isPrimary) {
         this.w = w;
         this.h = h;
-        this.pitch = w * 2;                // lPitch of the 16-bit copy that Lock hands out
         this.canvas = new OffscreenCanvas(w, h);
         this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
         this.ctx.imageSmoothingEnabled = false;
         this.ctx.fillStyle = '#000000';    // new video memory: black
         this.ctx.fillRect(0, 0, w, h);
-        this.ck = null;                    // source colour key (RGB565), used only by the Lock copy and colour fills
         this.caps = caps;
         this.isPrimary = isPrimary;
         this.back = 0;                     // the primary's back buffer
         this.dcOut = 0;                    // outstanding HDC
-        this.locked = null;
     }
 
-    // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour; filling with the surface's transparent
-    // colour makes the rect transparent. A rect not inside the surface → DDERR_INVALIDRECT, no change.
+    // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour. A rect not inside the surface →
+    // DDERR_INVALIDRECT, no change.
     fill(rect, color) {
         let l = 0, t = 0, r = this.w, b = this.h;
         if (rect !== 0) {
             l = rect.field_0x0 | 0; t = rect.field_0x4 | 0; r = rect.field_0x8 | 0; b = rect.field_0xc | 0;
         }
         if (!rectInside(l, t, r, b, this.w, this.h)) return DDERR_INVALIDRECT;
-        color &= 0xffff;
-        if (this.ck !== null && color === this.ck) {
-            this.ctx.clearRect(l, t, r - l, b - t);
-        } else {
-            this.ctx.fillStyle = cssFromPixel(color);
-            this.ctx.fillRect(l, t, r - l, b - t);
-        }
+        this.ctx.fillStyle = cssFromPixel(color & 0xffff);
+        this.ctx.fillRect(l, t, r - l, b - t);
         return DD_OK;
     }
 
@@ -144,86 +127,20 @@ export class Surface {
         return DD_OK;
     }
 
+    // An RGBA copy of [left, left + width) x [top, top + height) for pixel drawing (see PixelRect).
+    readPixels(left, top, width, height) {
+        return new PixelRect(this, left, top, width, height);
+    }
+
+    // Makes the whole surface transparent.
+    clear() {
+        this.ctx.clearRect(0, 0, this.w, this.h);
+    }
+
     // Drops the HDC. The game ignores the result.
     releaseDC(hdc) {
         this.dcOut = 0;
         return DD_OK;
-    }
-
-    getSurfaceDesc(ddsd) {
-        this.fillDesc(ddsd, DESC_FLAGS);
-        return DD_OK;
-    }
-
-    // Fills a W32_DDSURFACEDESC: dwHeight +0x8, dwWidth +0xc, lPitch +0x10, ddpfPixelFormat +0x48
-    // (W32_DDPIXELFORMAT: dwSize +0x0, dwFlags +0x4, dwRGBBitCount +0xc, masks +0x10/+0x14/+0x18, alpha mask +0x1c),
-    // ddsCaps +0x68. The pixel format is 16-bit RGB565.
-    fillDesc(ddsd, flags) {
-        ddsd.field_0x4 = flags;
-        ddsd.field_0x8 = this.h;
-        ddsd.field_0xc = this.w;
-        ddsd.field_0x10 = this.pitch;
-        const pf = ddsd.field_0x48;
-        pf.field_0x0 = 0x20;               // dwSize
-        pf.field_0x4 = DDPF_RGB;           // dwFlags
-        pf.field_0x8 = 0;                  // dwFourCC
-        pf.field_0xc = PIXEL_BITS;         // dwRGBBitCount (read by the game)
-        pf.field_0x10 = R_MASK;            // R 0xF800
-        pf.field_0x14 = G_MASK;            // G 0x07E0
-        pf.field_0x18 = B_MASK;            // B 0x001F
-        pf.field_0x1c = 0;                 // no alpha
-        // UNVERIFIED: real DirectDraw may report extra caps bits (e.g. VIDEOMEMORY/VISIBLE); the caps the surface
-        // was created with are reported. The game never reads ddsCaps back.
-        ddsd.field_0x68 = this.caps;
-    }
-
-    // Fills the DDSURFACEDESC as getSurfaceDesc plus DDSD_LPSURFACE. lpSurface (+0x24) is a byte view of a 16-bit
-    // RGB565 copy of the surface starting at the top-left of the rect (DirectDraw semantics), lPitch (+0x10) =
-    // pitch; only the rect is filled in. Transparent pixels read as the colour key. unlock writes the rect back.
-    lock(rect, ddsd, flags, hEvent) {
-        let l = 0, t = 0, r = this.w, b = this.h;
-        if (rect !== 0) {
-            l = rect.field_0x0 | 0; t = rect.field_0x4 | 0; r = rect.field_0x8 | 0; b = rect.field_0xc | 0;
-            // UNVERIFIED: the SDK lists DDERR_INVALIDPARAMS for a bad Lock rect; not reached (both rects are inside).
-            if (!rectInside(l, t, r, b, this.w, this.h)) return DDERR_INVALIDPARAMS;
-        }
-        this.fillDesc(ddsd, DESC_FLAGS | DDSD_LPSURFACE);
-        const mem = new Uint8Array(this.pitch * this.h);
-        const px = new Uint16Array(mem.buffer);
-        const img = this.ctx.getImageData(l, t, r - l, b - t);
-        const d = img.data, w = r - l, stride = this.pitch >> 1, key = this.ck === null ? 0 : this.ck;
-        for (let j = 0, o = 0; j < b - t; j++) {
-            for (let i = 0, p = (t + j) * stride + l; i < w; i++, o += 4, p++) {
-                px[p] = d[o + 3] === 0 ? key : pixelFromBGR(d[o + 2], d[o + 1], d[o]);
-            }
-        }
-        this.locked = { l, t, r, b, px, img };
-        ddsd.field_0x24 = mem.subarray(t * this.pitch + l * 2);
-        return DD_OK;
-    }
-
-    // Writes the locked rect of the 16-bit copy back to the canvas; pixels equal to the colour key become
-    // transparent.
-    unlock(lpRect) {
-        const lk = this.locked;
-        if (lk === null) return DD_OK;
-        this.locked = null;
-        const d = lk.img.data, w = lk.r - lk.l, stride = this.pitch >> 1;
-        const d32 = new Uint32Array(d.buffer, d.byteOffset, d.length >> 2);
-        for (let j = 0, o = 0; j < lk.b - lk.t; j++) {
-            for (let i = 0, p = (lk.t + j) * stride + lk.l; i < w; i++, o++, p++) {
-                const v = lk.px[p];
-                d32[o] = this.ck !== null && v === this.ck ? 0 : RGBA_FROM_PIXEL[v];
-            }
-        }
-        this.ctx.putImageData(lk.img, lk.l, lk.t);
-        return DD_OK;
-    }
-
-    // The RGB565 colour that stands for "transparent" in Lock copies and colour fills (DirectDraw's source colour
-    // key); only the minimap surface has one.
-    setTransparentColor(color) {
-        this.ck = color & 0xffff;
     }
 }
 
@@ -249,6 +166,31 @@ export function loadPictureSurface(name) {
     surf.ctx.clearRect(0, 0, pic.width, pic.height);
     surf.ctx.drawImage(pic.image, 0, 0);
     return surf;
+}
+
+// Direct pixel access to a rectangle of a surface (the minimap is drawn pixel by pixel): an RGBA copy of the
+// rectangle; set() pixels with coordinates relative to its top-left corner, then commit() writes it back.
+export class PixelRect {
+    constructor(surface, left, top, width, height) {
+        this.surface = surface;
+        this.left = left;
+        this.top = top;
+        this.width = width;
+        this.height = height;
+        this.image = surface.ctx.getImageData(left, top, width, height);
+        this.pixels = new Uint32Array(this.image.data.buffer, this.image.data.byteOffset, width * height);
+    }
+
+    // color: an RGBA word as rgbaFromRgb565 returns it. Pixels outside the rectangle are ignored (e.g. the parts of
+    // the minimap viewport frame that stick out).
+    set(x, y, color) {
+        if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+        this.pixels[y * this.width + x] = color;
+    }
+
+    commit() {
+        this.surface.ctx.putImageData(this.image, this.left, this.top);
+    }
 }
 
 // ======================================================================================================

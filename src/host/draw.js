@@ -4,7 +4,7 @@
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
 // match what is drawn.
 import { cbyte } from '../runtime/mem.js';
-import { cssFromColorref } from './color16.js';
+import { cssFromColorref } from './colors.js';
 import { makeFont } from './dc.js';
 
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).

@@ -4,19 +4,18 @@
 // original constructs and destroys the two ranges separately; elemPtr(this.hudButtons, 6, 0x78) is element 6).
 // unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(4, 0) = first,
 // seek(5, 0) = next. colorTable is the u16[10] colour table.
-// Minimap drawing writes straight into locked surface memory (a Uint8Array); a pixel pointer is kept as a byte
-// offset and written with wr16.
+// The minimap is drawn pixel by pixel into an RGBA copy of the surface rectangle (PixelRect) with x/y coordinates.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
 // G.data_477994 is the application object, G.data_4a0cc0 the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
-import { rgb565 } from "../host/color16.js";
+import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
 import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult, wr16 } from "../runtime/mem.js";
+import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
@@ -28,7 +27,7 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
-import type { DirectDraw } from "../host/ddraw.js";
+import type { DirectDraw, PixelRect } from "../host/ddraw.js";
 
 export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
@@ -2017,645 +2016,256 @@ export class CGameScreen {
     }
 
     // Original: sub_40dd60 at 0x40dd60
-    // Returns the new value of data_476f50 (toggled each call).
+    // Returns the new value of data_476f50 (toggled each call; it makes flashing objects blink).
     // Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
-    // minimap layer straight into the back buffer.
+    // minimap layer (objects and the viewport frame) straight into the back buffer.
+    // A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
+    // or not at all when even the half-scale diamond does not fit.
     /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
     drawMinimap() {
       const backBuf = G.data_477994.getBackBuffer();
       this.sprites.setClipRect(ro_i32(0x476ba8), ro_i32(0x476bac), ro_i32(0x476bb0), ro_i32(0x476bb4));
-      const rect = zeroInit({}, 'W32_RECT');
-      rect.field_0x0 = 0;
-      rect.field_0x4 = 0;
-      rect.field_0x8 = 0xc8;
-      rect.field_0xc = 0xc8;
-      // DDSURFACEDESC (0x6c bytes); field_0x24 = lpSurface. Members other than dwSize/dwFlags are uninitialised
-      // stack memory until Lock fills them (UNVERIFIED: 0 here).
-      const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
-      let mapSpan;
+      const mapWidth = int16(this.world.getMapWidth());
+      const mapHeight = int16(this.world.getMapHeight());
+      const mapSpan = mapWidth + mapHeight;
+      const halfMapSpan = Math.trunc(mapSpan / 2);
       if (this.isMinimapTerrainReady === 0) {
-        surfDesc.field_0x0 = 0x6c;
-        surfDesc.field_0x4 = 0;
-        const minimapSurf = this.minimapSurface;
-        if (minimapSurf.lock(rect, surfDesc, 0x21, 0) === 0) {
-          mapSpan = int16(this.world.getMapWidth());
-          mapSpan = (mapSpan + int16(this.world.getMapHeight())) | 0;
-          const rectW = rect.field_0x8;
-          if (mapSpan > rectW || mapSpan > rect.field_0xc) {
-            const value = (mapSpan - (mapSpan >> 31)) >> 1;
-            if (!(value > rectW) && !(value > rect.field_0xc)) {
-              this.renderMinimapTerrainHalfScale(surfDesc, rect);
-            }
-          } else {
-            this.renderMinimapTerrain(surfDesc, rect);
-          }
-          const s8b = this.minimapSurface;
-          s8b.unlock(surfDesc.field_0x24);
-          this.isMinimapTerrainReady = 1;
-        }
-      }
-      backBuf.drawSurface(this.minimapSurface, rect, ro_i32(0x476ba8), ro_i32(0x476bac));
-      rect.field_0x0 = ro_i32(0x476ba8);
-      rect.field_0x4 = ro_i32(0x476bac);
-      rect.field_0x8 = ro_i32(0x476bb0);
-      rect.field_0xc = ro_i32(0x476bb4);
-      surfDesc.field_0x0 = 0x6c;
-      surfDesc.field_0x4 = 0;
-      if (backBuf.lock(rect, surfDesc, 0x21, 0) === 0) {
-        mapSpan = int16(this.world.getMapWidth());
-        mapSpan = (mapSpan + int16(this.world.getMapHeight())) | 0;
-        const rectW = (rect.field_0x8 - rect.field_0x0) | 0;
-        if (rectW < mapSpan || ((rect.field_0xc - rect.field_0x4) | 0) < mapSpan) {
-          const value = (mapSpan - (mapSpan >> 31)) >> 1;
-          if (!(value > rectW) && !(value > ((rect.field_0xc - rect.field_0x4) | 0))) {
-            this.plotMinimapObjectsHalfScale(surfDesc, rect);
+        const terrain = this.minimapSurface.readPixels(0, 0, 0xc8, 0xc8);
+        if (mapSpan > terrain.width || mapSpan > terrain.height) {
+          if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
+            this.renderMinimapTerrainHalfScale(terrain);
           }
         } else {
-          this.plotMinimapObjects(surfDesc, rect);
+          this.renderMinimapTerrain(terrain);
         }
-        backBuf.unlock(surfDesc.field_0x24);
+        terrain.commit();
+        this.isMinimapTerrainReady = 1;
       }
+      const srcRect = zeroInit({}, 'W32_RECT');
+      srcRect.field_0x0 = 0;
+      srcRect.field_0x4 = 0;
+      srcRect.field_0x8 = 0xc8;
+      srcRect.field_0xc = 0xc8;
+      backBuf.drawSurface(this.minimapSurface, srcRect, ro_i32(0x476ba8), ro_i32(0x476bac));
+      // the minimap area of the back buffer: RECT {0x476ba8, 0x476bac, 0x476bb0, 0x476bb4}
+      const left = ro_i32(0x476ba8);
+      const top = ro_i32(0x476bac);
+      const live = backBuf.readPixels(left, top, (ro_i32(0x476bb0) - left) | 0, (ro_i32(0x476bb4) - top) | 0);
+      if (live.width < mapSpan || live.height < mapSpan) {
+        if (halfMapSpan <= live.width && halfMapSpan <= live.height) {
+          this.plotMinimapObjectsHalfScale(live);
+        }
+      } else {
+        this.plotMinimapObjects(live);
+      }
+      live.commit();
       const value = (1 - G.data_476f50) | 0;
       G.data_476f50 = value;
       return value;
     }
 
     // Original: sub_40df43 at 0x40df43
-    // surfaceDesc is the locked surface's DDSURFACEDESC, rect the target RECT.
-    // Draws the map cells (two cells per pixel, diamond layout) into the surface.
-    /** Draws map cells into the locked minimap surface at half scale (two cells per pixel). */
-    renderMinimapTerrainHalfScale(surfaceDesc: any, rect: any) {
-      const w = int16(this.world.getMapWidth());
-      const h = int16(this.world.getMapHeight());
-      const mapSpan = ((w + h) / 2) | 0;
-      const originX = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;
-      const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0;
-      let row = 0;
-      if (!(mapSpan > 0)) {
-        return originY;                                      // the original returns its last computed value
-      }
-      const colBase = (originX + originX) | 0;
-      const halfSpan = (mapSpan / 2) | 0;
-      let row2 = ((row & 0xffff) * 2) & 0xffff;
-      let stepLimit = 0;
-      do {
-        let pixelOffset = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
-        if (((int16(this.world.getMapHeight()) / 2) | 0) > row) {
-          pixelOffset = (pixelOffset + (((halfSpan - row) | 0) * 2)) | 0;
-          let cellX = 0;
-          let cellY = row2;
-          let step = -1;
-          if (!(stepLimit < -1)) {
-            do {
-              let obj;
-              let kind;
-              if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-                obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
-                kind = obj.getKind();
-              } else {
-                obj = 0;
-                kind = 2;
-              }
-              const nextX = (cellX + 1) & 0xffff;
-              const nextY = cellY;
-              if (this.world.isCellInMapBounds(pack16(nextX, nextY)) !== 0) {
-                const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, nextY)));
-                if (!obj) {
-                  obj = nextObj;
-                }
-                if (nextObj.getKind() !== 2 && kind !== 0xb) {
-                  kind = nextObj.getKind();
-                  obj = nextObj;
-                }
-              }
-              if (obj) {
-                if (kind === 2) {
-                  if (obj.isVisible() !== 0 || (step % 2) !== 0) {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[5]);
-                  } else {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dc8);
-                  }
-                } else if (kind === 0xb) {
-                  wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[4]);
-                } else {
-                  if (obj.isVisible() !== 0 || (step % 2) !== 0) {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[1]);
-                  } else {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dc8);
-                  }
-                }
-              }
-              cellX = (cellX + 1) & 0xffff;
-              cellY = (cellY - 1) & 0xffff;
-              pixelOffset = (pixelOffset + 2) | 0;
-              step = (step + 1) | 0;
-            } while (!(stepLimit < step));
-          }
+    // Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
+    // (cellX, cellY) and (cellX + 1, cellY). Grey = kind 2, blue = kind 0xb, silver = everything else; a cell that
+    // is not visible (fogged) gets every other pixel of its row in the fog colour G.data_4e4dc8.
+    // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal
+    // starting at cell (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
+    /** Draws map cells into the minimap pixels at half scale (two cells per pixel). */
+    renderMinimapTerrainHalfScale(pixels: PixelRect) {
+      const colors = Array.from(this.colorTable, rgbaFromRgb565);
+      const fogColor = rgbaFromRgb565(G.data_4e4dc8);
+      const mapWidth = int16(this.world.getMapWidth());
+      const mapHeight = int16(this.world.getMapHeight());
+      const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
+      const originX = Math.trunc((pixels.width - mapSpan) / 2);
+      const originY = Math.trunc((pixels.height - mapSpan) / 2);
+      const halfSpan = Math.trunc(mapSpan / 2);
+      const halfHeight = Math.trunc(mapHeight / 2);
+      // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
+      const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
+        let obj;
+        let kind;
+        if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
+          obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
+          kind = obj.getKind();
         } else {
-          const halfHMinus1 = (((int16(this.world.getMapHeight()) / 2) | 0) - 1) | 0;
-          pixelOffset = (pixelOffset + (((row - halfHMinus1) | 0) * 2)) | 0;
-          // only the low 16 bits are kept
-          let cellX = (row2 - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
-          let cellY = (this.world.getMapWidth() + 0xffff) & 0xffff;
-          let step = 0;
-          const rowLen = (((mapSpan - row) | 0) * 2) | 0;
-          if (rowLen > 0) {
-            do {
-              let obj;
-              let kind;
-              if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-                obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
-                kind = obj.getKind();
-              } else {
-                obj = 0;
-                kind = 2;
-              }
-              const nextX = (cellX + 1) & 0xffff;
-              const nextY = cellY;
-              if (this.world.isCellInMapBounds(pack16(nextX, nextY)) !== 0) {
-                const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, nextY)));
-                if (!obj) {
-                  obj = nextObj;
-                }
-                if (nextObj.getKind() !== 2 && kind !== 0xb) {
-                  kind = nextObj.getKind();
-                  obj = nextObj;
-                }
-              }
-              if (obj) {
-                if (kind === 2) {
-                  if (obj.isVisible() !== 0 || (step % 2) !== 0) {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[5]);
-                  } else {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dc8);
-                  }
-                } else if (kind === 0xb) {
-                  wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[4]);
-                } else {
-                  if (obj.isVisible() !== 0 || (step % 2) !== 0) {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[1]);
-                  } else {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dc8);
-                  }
-                }
-              }
-              cellX = (cellX + 1) & 0xffff;
-              cellY = (cellY - 1) & 0xffff;
-              pixelOffset = (pixelOffset + 2) | 0;
-              step = (step + 1) | 0;
-            } while (rowLen > step);
+          obj = 0;
+          kind = 2;
+        }
+        const nextX = (cellX + 1) & 0xffff;
+        if (this.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
+          const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, cellY)));
+          if (!obj) {
+            obj = nextObj;
+          }
+          if (nextObj.getKind() !== 2 && kind !== 0xb) {
+            kind = nextObj.getKind();
+            obj = nextObj;
           }
         }
-        row2 = (row2 + 2) & 0xffff;
-        stepLimit = (stepLimit + 2) | 0;
-        row = (row + 1) | 0;
-      } while (row < mapSpan);
-      return row;
+        if (!obj) {
+          return;
+        }
+        if (kind === 2) {
+          pixels.set(x, y, obj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
+        } else if (kind === 0xb) {
+          pixels.set(x, y, colors[4]);
+        } else {
+          pixels.set(x, y, obj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
+        }
+      };
+      for (let row = 0; row < mapSpan; row++) {
+        const y = originY + row;
+        if (halfHeight > row) {
+          // steps -1 .. 2 * row
+          let x = originX + halfSpan - row;
+          let cellX = 0;
+          let cellY = (row * 2) & 0xffff;
+          for (let step = -1; step <= row * 2; step++) {
+            plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
+            cellX = (cellX + 1) & 0xffff;
+            cellY = (cellY - 1) & 0xffff;
+            x++;
+          }
+        } else {
+          let x = originX + row - (halfHeight - 1);
+          let cellX = (row * 2 - (mapHeight - 1)) & 0xffff;      // only the low 16 bits are kept
+          let cellY = (mapWidth - 1) & 0xffff;
+          const rowLength = (mapSpan - row) * 2;
+          for (let step = 0; step < rowLength; step++) {
+            plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
+            cellX = (cellX + 1) & 0xffff;
+            cellY = (cellY - 1) & 0xffff;
+            x++;
+          }
+        }
+      }
     }
 
     // Original: sub_40e378 at 0x40e378
-    // surfaceDesc is the locked surface's DDSURFACEDESC, rect the target RECT.
-    // Draws the map with one cell per two horizontal pixels (dword stores as two words).
-    /** Draws map cells into the locked minimap surface at full scale (map fits the rect). */
-    renderMinimapTerrain(surfaceDesc: any, rect: any) {
-      const w = int16(this.world.getMapWidth());
-      const h = int16(this.world.getMapHeight());
-      const mapSpan = w + h;
-      let ebx: any = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;
-      const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0;
-      let row = 0;
-      if (!(mapSpan > 0)) {
-        return 0;
-      }
-      const colBase = (ebx + ebx) | 0;
-      const halfSpan = (mapSpan / 2) | 0;
-      do {
-        let pixelOffset = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
-        if (int16(this.world.getMapHeight()) > row) {
-          pixelOffset = (pixelOffset + (((halfSpan - row) | 0) * 2)) | 0;
+    // Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
+    // Grey = kind 2, blue = kind 0xb, silver = everything else; the right pixel of a cell that is not visible (fogged)
+    // is the fog colour G.data_4e4dc8 (kind 0xb cells are never fogged).
+    // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal
+    // starting at cell (0, row); the lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
+    /** Draws map cells into the minimap pixels at full scale (map fits the rect). */
+    renderMinimapTerrain(pixels: PixelRect) {
+      const colors = Array.from(this.colorTable, rgbaFromRgb565);
+      const fogColor = rgbaFromRgb565(G.data_4e4dc8);
+      const mapWidth = int16(this.world.getMapWidth());
+      const mapHeight = int16(this.world.getMapHeight());
+      const mapSpan = mapWidth + mapHeight;
+      const originX = Math.trunc((pixels.width - mapSpan) / 2);
+      const originY = Math.trunc((pixels.height - mapSpan) / 2);
+      const halfSpan = Math.trunc(mapSpan / 2);
+      const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
+        const cell = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
+        const kind = cell.getKind();
+        if (kind === 2) {
+          pixels.set(x, y, colors[5]);
+          pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[5] : fogColor);
+        } else if (kind === 0xb) {
+          pixels.set(x, y, colors[4]);
+          pixels.set(x + 1, y, colors[4]);
+        } else {
+          pixels.set(x, y, colors[1]);
+          pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[1] : fogColor);
+        }
+      };
+      for (let row = 0; row < mapSpan; row++) {
+        const y = originY + row;
+        if (mapHeight > row) {
+          let x = originX + halfSpan - row;
           let cellX = 0;
           let cellY = row & 0xffff;
-          let step = 0;
-          do {
-            ebx = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
-            const kind = ebx.getKind();
-            if (kind === 2) {
-              wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[5]);
-              if (ebx.isVisible() !== 0) {
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[5]);
-              } else {
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, G.data_4e4dc8);
-              }
-            } else if (kind === 0xb) {
-              wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[4]);
-              wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[4]);
-            } else {
-              wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[1]);
-              if (ebx.isVisible() !== 0) {
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[1]);
-              } else {
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, G.data_4e4dc8);
-              }
-            }
+          for (let step = 0; step <= row; step++) {
+            plotCell(x, y, cellX, cellY);
             cellX = (cellX + 1) & 0xffff;
             cellY = (cellY - 1) & 0xffff;
-            pixelOffset = (pixelOffset + 4) | 0;
-            step = (step + 1) | 0;
-          } while (!(step > row));
+            x += 2;
+          }
         } else {
-          const hMinus2 = int16(this.world.getMapHeight()) + -2;
-          pixelOffset = (pixelOffset + (((row - hMinus2) | 0) * 2)) | 0;
-          // only the low 16 bits are kept
-          let cellX = (row - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
-          let cellY = (this.world.getMapWidth() + 0xffff) & 0xffff;
-          let step = 0;
-          const rowLen = (mapSpan - ((row + 1) | 0)) | 0;
-          if (rowLen > step) {
-            do {
-              ebx = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
-              const kind = ebx.getKind();
-              if (kind === 2) {
-                wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[5]);
-                if (ebx.isVisible() !== 0) {
-                  wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[5]);
-                } else {
-                  wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, G.data_4e4dc8);
-                }
-              } else if (kind === 0xb) {
-                wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[4]);
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[4]);
-              } else {
-                wr16(surfaceDesc.field_0x24, pixelOffset, this.colorTable[1]);
-                if (ebx.isVisible() !== 0) {
-                  wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, this.colorTable[1]);
-                } else {
-                  wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, G.data_4e4dc8);
-                }
-              }
-              cellX = (cellX + 1) & 0xffff;
-              cellY = (cellY - 1) & 0xffff;
-              pixelOffset = (pixelOffset + 4) | 0;
-              step = (step + 1) | 0;
-            } while (rowLen > step);
+          let x = originX + row - (mapHeight - 2);
+          let cellX = (row - (mapHeight - 1)) & 0xffff;          // only the low 16 bits are kept
+          let cellY = (mapWidth - 1) & 0xffff;
+          const rowLength = mapSpan - (row + 1);
+          for (let step = 0; step < rowLength; step++) {
+            plotCell(x, y, cellX, cellY);
+            cellX = (cellX + 1) & 0xffff;
+            cellY = (cellY - 1) & 0xffff;
+            x += 2;
           }
         }
-        row = (row + 1) | 0;
-      } while (row < mapSpan);
-      return row;
+      }
     }
 
     // Original: sub_40e665 at 0x40e665
-    // surfaceDesc is the locked surface's DDSURFACEDESC, rect the target RECT.
-    // Plots the objects of world lists 0 and 1 as pixels, then turns rect into the viewport rectangle (scroll /
-    // divisors 0x476b08, 0x476b0c) and draws its outline with colour data_4e4dca.
+    // Plots one pixel per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at half scale,
+    // then draws the viewport frame (scroll position and view size divided by the tile steps 0x476b08, 0x476b0c)
+    // in colour G.data_4e4dca.
     /** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
-    plotMinimapObjectsHalfScale(surfaceDesc: any, rect: any) {
-      const w = int16(this.world.getMapWidth());
-      const h = int16(this.world.getMapHeight());
-      const mapSpan = ((w + h) / 2) | 0;
-      const originX = (((((rect.field_0x8 - rect.field_0x0) | 0) - mapSpan) | 0) / 2) | 0;
-      const originY = (((((rect.field_0xc - rect.field_0x4) | 0) - mapSpan) | 0) / 2) | 0;
-      let objList = this.world.getCategoryList(0);
-      let building = objList.seek(4, 0);
-      if (building !== 0) {
-        const colBase = (originX + originX) | 0;
-        const halfSpan = (mapSpan / 2) | 0;
-        do {
-          const pos = building.getPosition();
-          let pixelOffset = (highInt16(pos) / 2) | 0;
-          let xTerm = (int16(pos) / 2) | 0;
-          const halfY = pixelOffset;
-          pixelOffset = (((pixelOffset + xTerm) | 0) + originY) | 0;
-          pixelOffset = (Math.imul(pixelOffset, surfaceDesc.field_0x10) + colBase) | 0;
-          // the pixel pointer is kept as a byte offset into lpSurface
-          const skew = (halfSpan - halfY) | 0;
-          xTerm = (((xTerm + skew) | 0) * 2) | 0;
-          pixelOffset = (pixelOffset + xTerm) | 0;
-          const ebx = building.getRelation();
-          let color;
-          let store = 1;
-          if ((ebx >>> 0) > 4) {
-            store = 0;
-          } else {
-            switch (ebx) {
-              case 1:
-                if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                  color = this.colorTable[7];
-                } else {
-                  color = this.colorTable[2];
-                }
-                break;
-              case 2:
-                if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                  color = this.colorTable[7];
-                } else {
-                  color = this.colorTable[8];
-                }
-                break;
-              case 3:
-                if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                  color = this.colorTable[7];
-                } else {
-                  color = this.colorTable[4];
-                }
-                break;
-              default:
-                if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                  color = this.colorTable[7];
-                } else {
-                  color = this.colorTable[3];
-                }
-                break;
-            }
+    plotMinimapObjectsHalfScale(pixels: PixelRect) {
+      const colors = Array.from(this.colorTable, rgbaFromRgb565);
+      const mapWidth = int16(this.world.getMapWidth());
+      const mapHeight = int16(this.world.getMapHeight());
+      const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
+      const originX = Math.trunc((pixels.width - mapSpan) / 2);
+      const originY = Math.trunc((pixels.height - mapSpan) / 2);
+      const halfSpan = Math.trunc(mapSpan / 2);
+      for (const list of [0, 1]) {
+        const objList = this.world.getCategoryList(list);
+        for (let obj = objList.seek(4, 0); obj !== 0; obj = objList.seek(5, 0)) {
+          const pos = obj.getPosition();
+          const halfCellY = Math.trunc(highInt16(pos) / 2);
+          const halfCellX = Math.trunc(int16(pos) / 2);
+          const color = list === 0 ? minimapBuildingColor(obj, colors) : minimapUnitColor(obj, this.world, colors);
+          if (color !== null) {
+            pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
           }
-          if (store) {
-            wr16(surfaceDesc.field_0x24, pixelOffset, color);
-          }
-          building = objList.seek(5, 0);
-        } while (building !== 0);
-      }
-      objList = this.world.getCategoryList(1);
-      let ebx = objList.seek(4, 0);
-      if (ebx !== 0) {
-        const unitColBase = (originX + originX) | 0;
-        const unitHalfSpan = (mapSpan / 2) | 0;
-        do {
-          const pos = ebx.getPosition();
-          let pixelOffset = (highInt16(pos) / 2) | 0;
-          let xTerm = (int16(pos) / 2) | 0;
-          const unitHalfY = pixelOffset;
-          pixelOffset = (((pixelOffset + xTerm) | 0) + originY) | 0;
-          pixelOffset = (Math.imul(pixelOffset, surfaceDesc.field_0x10) + unitColBase) | 0;
-          // the pixel pointer is kept as a byte offset into lpSurface
-          const skew = (unitHalfSpan - unitHalfY) | 0;
-          xTerm = (((xTerm + skew) | 0) * 2) | 0;
-          pixelOffset = (pixelOffset + xTerm) | 0;
-          let color;
-          let store = 1;
-          // Labels of the original's colour-selection blocks: 'a28' = 0x40ea28, 'a20' = 0x40ea20, 'bbf' = 0x40ebbf.
-          let lbl;
-          if (ebx.isVisible() !== 0) {
-            const owner = ebx.getOwner();
-            if (owner === this.world.getLocalPlayer()) {
-              lbl = 'a28';
-            } else if (ebx.getOwner() === 0) {
-              if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                lbl = 'bbf';
-              } else {
-                lbl = 'a20';
-              }
-            } else {
-              if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                lbl = 'bbf';
-              } else {
-                const otherOwner = ebx.getOwner();
-                const player = this.world.getLocalPlayer();
-                if (player.getRelation(otherOwner) === 2) {
-                  color = this.colorTable[8];
-                } else {
-                  color = this.colorTable[2];
-                }
-                lbl = 'store';
-              }
-            }
-          } else if (ebx.getKind() !== 0xc) {
-            store = 0;
-            lbl = 'none';
-          } else {
-            if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-              lbl = 'bbf';
-            } else {
-              lbl = 'a20';
-            }
-          }
-          if (lbl === 'a28') {
-            if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-              lbl = 'bbf';
-            } else {
-              if (ebx.getUnitType() === 7) {
-                color = this.colorTable[9];
-              } else {
-                color = this.colorTable[3];
-              }
-              lbl = 'store';
-            }
-          }
-          if (lbl === 'a20') {
-            color = this.colorTable[6];
-          } else if (lbl === 'bbf') {
-            color = this.colorTable[7];
-          }
-          if (store) {
-            wr16(surfaceDesc.field_0x24, pixelOffset, color);
-          }
-          ebx = objList.seek(5, 0);
-        } while (ebx !== 0);
+        }
       }
       // viewport rectangle: scroll position and view size divided by the tile step (signed division)
-      rect.field_0x0 = (idiv32(this.scrollX, ro_i32(0x476b08), 0x40e71a) + originX) | 0;
-      rect.field_0x4 = (idiv32(this.scrollY, ro_i32(0x476b0c), 0x40e732) + originY) | 0;
-      rect.field_0x8 = (idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40e74a) + rect.field_0x0) | 0;
-      rect.field_0xc = (idiv32(this.mapViewHeight, ro_i32(0x476b0c), 0x40e762) + rect.field_0x4) | 0;
-      if (rect.field_0x4 < 0) {
-        rect.field_0x4 = 0;
-      }
-      let pixelOffset = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + ((rect.field_0x0 * 2) | 0)) | 0;
-      let rightEdge = (rect.field_0x8 + 2) | 0;
-      let i = rect.field_0x0;
-      if (rightEdge > i) {
-        do {
-          wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-          pixelOffset = (pixelOffset + 2) | 0;
-          i = (i + 1) | 0;
-          rightEdge = (rect.field_0x8 + 2) | 0;
-        } while (rightEdge > i);
-      }
-      i = (rect.field_0x4 + 1) | 0;
-      if (i < rect.field_0xc) {
-        do {
-          pixelOffset = (Math.imul(surfaceDesc.field_0x10, i) + ((rect.field_0x0 * 2) | 0)) | 0;
-          wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-          wr16(surfaceDesc.field_0x24, (((pixelOffset + ((((rect.field_0x8 - rect.field_0x0) | 0) * 2) | 0)) | 0) + 2) | 0, G.data_4e4dca);
-          i = (i + 1) | 0;
-        } while (rect.field_0xc > i);
-      }
-      pixelOffset = (Math.imul(rect.field_0xc, surfaceDesc.field_0x10) + ((rect.field_0x0 * 2) | 0)) | 0;
-      rightEdge = (rect.field_0x8 + 2) | 0;
-      i = rect.field_0x0;
-      if (!(rightEdge > i)) {
-        return surfaceDesc;                                          // the caller ignores the result
-      }
-      do {
-        wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-        pixelOffset = (pixelOffset + 2) | 0;
-        i = (i + 1) | 0;
-        rightEdge = (rect.field_0x8 + 2) | 0;
-      } while (rightEdge > i);
-      return fieldPtr(rect, 8);                             // the caller ignores the result
+      const left = (idiv32(this.scrollX, ro_i32(0x476b08), 0x40e71a) + originX) | 0;
+      const top = (idiv32(this.scrollY, ro_i32(0x476b0c), 0x40e732) + originY) | 0;
+      const right = (idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40e74a) + left) | 0;
+      const bottom = (idiv32(this.mapViewHeight, ro_i32(0x476b0c), 0x40e762) + top) | 0;
+      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
     }
 
     // Original: sub_40ebd0 at 0x40ebd0
-    // surfaceDesc is the locked minimap surface's DDSURFACEDESC, rect the target RECT.
-    // Plots two pixels per object of world lists 0 and 1 into the locked surface, then computes the viewport
-    // rectangle into rect and draws its frame with colour data_4e4dca.
+    // Plots two horizontal pixels per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at
+    // full scale, then draws the viewport frame (scroll position and view size divided by the tile steps 0x476b08,
+    // 0x476b14; the horizontal ones doubled) in colour G.data_4e4dca.
     /** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
-    plotMinimapObjects(surfaceDesc: any, rect: any) {
-        const t0 = int16(this.world.getMapWidth());
-        const t1 = int16(this.world.getMapHeight());
-        const mapSpan = t0 + t1;
-        const originX = (((rect.field_0x8 - rect.field_0x0 - mapSpan) | 0) / 2) | 0;
-        const originY = (((rect.field_0xc - rect.field_0x4 - mapSpan) | 0) / 2) | 0;
-        let objList = this.world.getCategoryList(0);
-        let building = objList.seek(4, 0);
-        if (building !== 0) {
-            // loop invariants
-            const colBase = (originX + originX) | 0;
-            const halfSpan = ((mapSpan) / 2) | 0;
-            do {
-                const pos = building.getPosition();
-                const cellX = int16(pos);
-                const cellY = highInt16(pos);
-                const pixelOffset = (Math.imul((cellX + originY + cellY) | 0, surfaceDesc.field_0x10) + colBase
-                    + (((halfSpan - cellY + cellX) | 0) * 2)) | 0;  // byte offset into lpSurface
-                const ebx = building.getRelation();
-                if (!((ebx >>> 0) > 4)) {
-                    let color;
-                    switch (ebx) {
-                    case 0:
-                    case 4:
-                        if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            color = this.colorTable[3];
-                        }
-                        break;
-                    case 1:
-                        if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            color = this.colorTable[2];
-                        }
-                        break;
-                    case 2:
-                        if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            color = this.colorTable[8];
-                        }
-                        break;
-                    case 3:
-                        if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            color = this.colorTable[4];
-                        }
-                        break;
-                    }
-                    wr16(surfaceDesc.field_0x24, pixelOffset, color);
-                    wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, color);
-                }
-                building = objList.seek(5, 0);
-            } while (building !== 0);
+    plotMinimapObjects(pixels: PixelRect) {
+      const colors = Array.from(this.colorTable, rgbaFromRgb565);
+      const mapWidth = int16(this.world.getMapWidth());
+      const mapHeight = int16(this.world.getMapHeight());
+      const mapSpan = mapWidth + mapHeight;
+      const originX = Math.trunc((pixels.width - mapSpan) / 2);
+      const originY = Math.trunc((pixels.height - mapSpan) / 2);
+      const halfSpan = Math.trunc(mapSpan / 2);
+      for (const list of [0, 1]) {
+        const objList = this.world.getCategoryList(list);
+        for (let obj = objList.seek(4, 0); obj !== 0; obj = objList.seek(5, 0)) {
+          const pos = obj.getPosition();
+          const cellX = int16(pos);
+          const cellY = highInt16(pos);
+          const color = list === 0 ? minimapBuildingColor(obj, colors) : minimapUnitColor(obj, this.world, colors);
+          if (color !== null) {
+            const x = originX + halfSpan - cellY + cellX;
+            const y = originY + cellX + cellY;
+            pixels.set(x, y, color);
+            pixels.set(x + 1, y, color);
+          }
         }
-        objList = this.world.getCategoryList(1);
-        let ebx = objList.seek(4, 0);
-        if (ebx !== 0) {
-            // loop invariants
-            const unitColBase = (originX + originX) | 0;
-            const unitHalfSpan = ((mapSpan) / 2) | 0;
-            do {
-                const pos = ebx.getPosition();
-                const unitCellX = int16(pos);
-                const cellY = highInt16(pos);
-                const pixelOffset = (Math.imul((unitCellX + originY + cellY) | 0, surfaceDesc.field_0x10) + unitColBase
-                    + (((unitHalfSpan - cellY + unitCellX) | 0) * 2)) | 0;  // byte offset into lpSurface
-                let color;
-                let store = 0;                                  // 1 = store the colour
-                if (ebx.isVisible() !== 0) {
-                    const e78 = ebx.getOwner();
-                    if (e78 === this.world.getLocalPlayer()) {
-                        if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else if ((ebx.getUnitType() | 0) === 7) {
-                            color = this.colorTable[9];
-                        } else {
-                            color = this.colorTable[3];
-                        }
-                        store = 1;
-                    } else if (ebx.getOwner() === 0) {
-                        if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            color = this.colorTable[6];
-                        }
-                        store = 1;
-                    } else {
-                        if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                            color = this.colorTable[7];
-                        } else {
-                            const e78b = ebx.getOwner();
-                            const pl = this.world.getLocalPlayer();
-                            if ((pl.getRelation(e78b) | 0) === 2) {
-                                color = this.colorTable[8];
-                            } else {
-                                color = this.colorTable[2];
-                            }
-                        }
-                        store = 1;
-                    }
-                } else if ((ebx.getKind() | 0) === 0xc) {
-                    if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
-                        color = this.colorTable[7];
-                    } else {
-                        color = this.colorTable[6];
-                    }
-                    store = 1;
-                }
-                if (store) {
-                    wr16(surfaceDesc.field_0x24, pixelOffset, color);
-                    wr16(surfaceDesc.field_0x24, (pixelOffset + 2) | 0, color);
-                }
-                ebx = objList.seek(5, 0);
-            } while (ebx !== 0);
-        }
-        // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
-        rect.field_0x0 = (originX + 2 * idiv32(this.scrollX, ro_i32(0x476b08), 0x40ec80)) | 0;
-        rect.field_0x4 = (idiv32(this.scrollY, ro_i32(0x476b14), 0x40ec9b) + originY) | 0;
-        rect.field_0x8 = (rect.field_0x0 + 2 * idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40ecb3)) | 0;
-        rect.field_0xc = (idiv32(this.mapViewHeight, ro_i32(0x476b14), 0x40ecce) + rect.field_0x4) | 0;
-        if (rect.field_0x4 < 0) {
-            rect.field_0x4 = 0;
-        }
-        let pixelOffset = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + 2 * rect.field_0x0) | 0;
-        let edi2 = rect.field_0x0;
-        if (((rect.field_0x8 + 2) | 0) > edi2) {
-            do {
-                wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-                pixelOffset = (pixelOffset + 2) | 0;
-                edi2 = (edi2 + 1) | 0;
-            } while (((rect.field_0x8 + 2) | 0) > edi2);
-        }
-        edi2 = (rect.field_0x4 + 1) | 0;
-        if (edi2 < rect.field_0xc) {
-            do {
-                pixelOffset = (Math.imul(surfaceDesc.field_0x10, edi2) + 2 * rect.field_0x0) | 0;
-                wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-                const rectWidth = (rect.field_0x8 - rect.field_0x0) | 0;
-                wr16(surfaceDesc.field_0x24, (pixelOffset + 2 * rectWidth + 2) | 0, G.data_4e4dca);
-                edi2 = (edi2 + 1) | 0;
-            } while (rect.field_0xc > edi2);
-        }
-        pixelOffset = (Math.imul(rect.field_0xc, surfaceDesc.field_0x10) + 2 * rect.field_0x0) | 0;
-        edi2 = rect.field_0x0;
-        if (!(((rect.field_0x8 + 2) | 0) <= edi2)) {
-            do {
-                wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
-                pixelOffset = (pixelOffset + 2) | 0;
-                edi2 = (edi2 + 1) | 0;
-            } while (((rect.field_0x8 + 2) | 0) > edi2);
-            return fieldPtr(rect, 8);
-        }
-        return surfaceDesc;
+      }
+      // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
+      const left = (originX + 2 * idiv32(this.scrollX, ro_i32(0x476b08), 0x40ec80)) | 0;
+      const top = (idiv32(this.scrollY, ro_i32(0x476b14), 0x40ec9b) + originY) | 0;
+      const right = (left + 2 * idiv32(this.mapViewWidth, ro_i32(0x476b08), 0x40ecb3)) | 0;
+      const bottom = (idiv32(this.mapViewHeight, ro_i32(0x476b14), 0x40ecce) + top) | 0;
+      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
     }
 
     // Original: sub_40f290 at 0x40f290
@@ -2803,9 +2413,8 @@ export class CGameScreen {
             appendErrorLog(0x477077, 0);                            // "Couldn't load surface Pics\Menu.bmp"
             return 0;
         }
-        // The minimap terrain is drawn over a transparent background.
-        this.minimapSurface.setTransparentColor(this.colorTable[0]);
-        this.minimapSurface.fill(0, this.colorTable[0]);
+        // The minimap terrain is drawn opaque over a transparent background.
+        this.minimapSurface.clear();
         if (this.sprites === 0) {
             let tileSet = new CTileSet().initTileSet();
             this.sprites = tileSet;
@@ -5955,6 +5564,71 @@ export class CGameScreen {
             }
         }
         return G.data_477994.flipPrimarySurface();
+    }
+}
+
+// Minimap colour of a building (world list 0) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
+// buildings are black on alternate frames (G.data_476f50). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
+function minimapBuildingColor(building: any, colors: number[]) {
+    const relation = building.getRelation();
+    if ((relation >>> 0) > 4) {
+        return null;
+    }
+    if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
+        return colors[7];
+    }
+    switch (relation) {
+    case 1:
+        return colors[2];
+    case 2:
+        return colors[8];
+    case 3:
+        return colors[4];
+    default:                                                // 0 and 4
+        return colors[3];
+    }
+}
+
+// Minimap colour of a unit (world list 1): visible units are coloured by owner (local player: green, or dark green
+// for unit type 7; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is drawn
+// only when it is kind 0xc (cyan). Flashing units are black on alternate frames (G.data_476f50). null = not
+// drawn. Shared by sub_40e665 and sub_40ebd0.
+function minimapUnitColor(unit: any, world: any, colors: number[]) {
+    const flashing = () => G.data_476f50 !== 0 && unit.shouldFlashOnMinimap() !== 0;
+    if (unit.isVisible() !== 0) {
+        if (unit.getOwner() === world.getLocalPlayer()) {
+            if (flashing()) {
+                return colors[7];
+            }
+            return unit.getUnitType() === 7 ? colors[9] : colors[3];
+        }
+        if (unit.getOwner() === 0) {
+            return flashing() ? colors[7] : colors[6];
+        }
+        if (flashing()) {
+            return colors[7];
+        }
+        const owner = unit.getOwner();
+        return world.getLocalPlayer().getRelation(owner) === 2 ? colors[8] : colors[2];
+    }
+    if (unit.getKind() !== 0xc) {
+        return null;
+    }
+    return flashing() ? colors[7] : colors[6];
+}
+
+// The minimap viewport frame: top row y = top and bottom row y = bottom from x = left to right + 1, and the side
+// columns x = left and x = right + 1 for the rows in between. Shared by sub_40e665 and sub_40ebd0.
+function drawMinimapViewportFrame(pixels: PixelRect, left: number, top: number, right: number, bottom: number, color: number) {
+    for (let x = left; x < right + 2; x++) {
+        pixels.set(x, top, color);
+    }
+    for (let y = top + 1; y < bottom; y++) {
+        pixels.set(left, y, color);
+        pixels.set(right + 1, y, color);
+    }
+    for (let x = left; x < right + 2; x++) {
+        pixels.set(x, bottom, color);
     }
 }
 
