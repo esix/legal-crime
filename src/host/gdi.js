@@ -3,10 +3,9 @@
 // are supported; anything else throws. Strings are image addresses or cp1251 byte views, decoded only here.
 //
 // Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
-// All drawing goes into the 16-bit pixels of the DC's surface (dc.surf.px, read at call time so Flip's swap is
-// honoured), clipped to the surface.
+// All drawing goes to the canvas of the DC's surface (dc.surf.ctx, read at call time so Flip's swap is honoured).
 import { cbyte, rd16u, rd32 } from '../runtime/mem.js';
-import { colorrefFromPixel, pixelFromBGR, pixelFromColorref } from './color16.js';
+import { cssFromColorref } from './color16.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
 import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH, createMemoryDC, isGdi, isGdiObject, makeBrush, makeFont, makePen } from './dc.js';
@@ -29,19 +28,10 @@ function dcSurface(hdc, api) {
     return hdc.surf;
 }
 
-function plot(surf, x, y, p) {
-    if (x >= 0 && y >= 0 && x < surf.w && y < surf.h) surf.px[y * (surf.pitch >> 1) + x] = p;
-}
-
-// Fill [l, r) x [t, b) clipped to the surface (rectangles exclude right/bottom edges).
-function fillPixels(surf, l, t, r, b, p) {
-    if (l < 0) l = 0;
-    if (t < 0) t = 0;
-    if (r > surf.w) r = surf.w;
-    if (b > surf.h) b = surf.h;
-    if (l >= r || t >= b) return;
-    const px = surf.px, stride = surf.pitch >> 1;
-    for (let y = t; y < b; y++) px.fill(p, y * stride + l, y * stride + r);
+// One pixel in a COLORREF colour (PALETTERGB 0x02xxxxxx treated as RGB).
+function plot(surf, x, y, color) {
+    surf.ctx.fillStyle = cssFromColorref(color);
+    surf.ctx.fillRect(x, y, 1, 1);
 }
 
 // NUL-terminated face name: image address (the game passes 0x478a96 "Arial") or byte view.
@@ -203,30 +193,13 @@ export function GetObjectA(h, c, pv) {
     return 0x18;
 }
 
-// The game's bitmap loader: HBITMAP (a top-down 24-bpp DIB section) holding the picture `name` ("Pics\\X.bmp",
-// shipped as assets/PICS/X.png), or -1 when there is no such picture. Transparent pixels get the picture's colour
-// key colour; `colorKey` (RGB565) is set for pictures that have one.
+// The game's bitmap loader: HBITMAP holding the picture `name` ("Pics\\X.bmp", shipped as assets/PICS/X.png), or
+// -1 when there is no such picture. It is drawn with StretchBlt through a memory DC.
 export function loadPictureBitmap(name) {
     const pic = findPicture(cstrToJs(name));
     if (!pic) return -1;
-    const w = pic.width, h = pic.height, rgba = pic.rgba;
-    const stride = (w * 3 + 3) & ~3;
-    const bits = new Uint8Array(stride * h);
-    const key = pic.colorKey === undefined ? 0 : colorrefFromPixel(pic.colorKey);   // 0x00BBGGRR
-    for (let y = 0; y < h; y++) {
-        for (let x = 0, s = y * w * 4, d = y * stride; x < w; x++, s += 4, d += 3) {
-            if (rgba[s + 3] === 0) {
-                bits[d] = key >> 16;            // DIB bytes are B, G, R
-                bits[d + 1] = (key >> 8) & 0xff;
-                bits[d + 2] = key & 0xff;
-                continue;
-            }
-            bits[d] = rgba[s + 2];
-            bits[d + 1] = rgba[s + 1];
-            bits[d + 2] = rgba[s];
-        }
-    }
-    return { gdi: 'bitmap', w, h, bottomUp: false, bpp: 24, stride, bits, colorKey: pic.colorKey };
+    const w = pic.width, h = pic.height;
+    return { gdi: 'bitmap', w, h, bottomUp: false, bpp: 24, stride: (w * 3 + 3) & ~3, bits: 0, image: pic.image };
 }
 
 // CreatePalette — only called on an unreachable palette branch of the screen loaders, with a W32_LOGPALETTE
@@ -314,8 +287,8 @@ const PEN_PATTERN = { [PS_DASH]: [18, 6], [PS_DOT]: [3, 3] };
 export function LineTo(hdc, x, y) {
     const surf = dcSurface(hdc, 'LineTo');
     const pen = hdc.pen;
-    const fg = pixelFromColorref(pen.color);
-    const bg = pixelFromColorref(hdc.bkColor);      // default white
+    const fg = pen.color;
+    const bg = hdc.bkColor;                         // default white
     const pattern = pen.style === PS_SOLID ? null : PEN_PATTERN[pen.style];
     const period = pattern === null ? 0 : pattern[0] + pattern[1];
     let x0 = hdc.curX, y0 = hdc.curY;
@@ -347,8 +320,11 @@ export function FillRect(hdc, lprc, hbr) {
     if (!isGdi(hbr, 'brush')) {
         throw new Error('FillRect: system-colour brush indices are not used by the game');
     }
-    fillPixels(surf, lprc.field_0x0 | 0, lprc.field_0x4 | 0, lprc.field_0x8 | 0, lprc.field_0xc | 0,
-        pixelFromColorref(hbr.color));
+    const l = lprc.field_0x0 | 0, t = lprc.field_0x4 | 0, r = lprc.field_0x8 | 0, b = lprc.field_0xc | 0;
+    if (r > l && b > t) {
+        surf.ctx.fillStyle = cssFromColorref(hbr.color);
+        surf.ctx.fillRect(l, t, r - l, b - t);
+    }
     return 1;
 }
 
@@ -362,35 +338,34 @@ export function FrameRect(hdc, lprc, hbr) {
     }
     const l = lprc.field_0x0 | 0, t = lprc.field_0x4 | 0, r = lprc.field_0x8 | 0, b = lprc.field_0xc | 0;
     if (r <= l || b <= t) return 1;         // UNVERIFIED: an empty rect draws nothing
-    const p = pixelFromColorref(hbr.color);
-    fillPixels(surf, l, t, r, t + 1, p);         // top row
-    fillPixels(surf, l, b - 1, r, b, p);         // bottom row
-    fillPixels(surf, l, t, l + 1, b, p);         // left column
-    fillPixels(surf, r - 1, t, r, b, p);         // right column
+    const ctx = surf.ctx;
+    ctx.fillStyle = cssFromColorref(hbr.color);
+    ctx.fillRect(l, t, r - l, 1);                // top row
+    ctx.fillRect(l, b - 1, r - l, 1);            // bottom row
+    ctx.fillRect(l, t, 1, b - t);                // left column
+    ctx.fillRect(r - 1, t, 1, b - t);            // right column
     return 1;
 }
 
-// SetPixel — used by ddColorMatch on pixel (0,0). Write pixelFromColorref(c) at (x,y)
-// (PALETTERGB treated as RGB). Return the COLORREF actually set.
+// SetPixel — used by ddColorMatch on pixel (0,0). Writes the colour at (x,y); returns the COLORREF set.
 export function SetPixel(hdc, x, y, color) {
     const surf = dcSurface(hdc, 'SetPixel');
     if (x < 0 || y < 0 || x >= surf.w || y >= surf.h) return CLR_INVALID;   // outside the surface (clipped)
-    const p = pixelFromColorref(color);
-    surf.px[y * (surf.pitch >> 1) + x] = p;
-    return colorrefFromPixel(p);
+    plot(surf, x, y, color);
+    return color & 0xffffff;
 }
 
-// GetPixel — used by ddColorMatch and getSurfacePixel. Read the 16-bit pixel and expand to a COLORREF with the
-// inverse conversion (pixelFromColorref(GetPixel(p)) == p). Out of bounds → CLR_INVALID.
+// GetPixel — used by ddColorMatch. Returns the COLORREF at (x,y); out of bounds → CLR_INVALID.
 export function GetPixel(hdc, x, y) {
     const surf = dcSurface(hdc, 'GetPixel');
     if (x < 0 || y < 0 || x >= surf.w || y >= surf.h) return CLR_INVALID;
-    return colorrefFromPixel(surf.px[y * (surf.pitch >> 1) + x]);
+    const d = surf.ctx.getImageData(x, y, 1, 1).data;
+    return d[0] | (d[1] << 8) | (d[2] << 16);
 }
 
 // StretchBlt — the game blits a loaded picture: StretchBlt(surfaceDC, 0, 0, surface width, surface height,
-// memDC, 0, 0, bmWidth, bmHeight, SRCCOPY). Copy the selected 24-bpp DIB into the surface rect converting
-// each pixel (B,G,R) to 16 bits (bottom-up rows handled). Return 1.
+// memDC, 0, 0, bmWidth, bmHeight, SRCCOPY). Replaces the surface rect with the picture selected into the memory DC.
+// Return 1.
 export function StretchBlt(hdcDest, xDest, yDest, wDest, hDest, hdcSrc, xSrc, ySrc, wSrc, hSrc, rop) {
     const surf = dcSurface(hdcDest, 'StretchBlt');
     if (rop !== SRCCOPY) throw new Error('StretchBlt: only SRCCOPY is used by the game (sub_407932 0x4079ea)');
@@ -401,31 +376,15 @@ export function StretchBlt(hdcDest, xDest, yDest, wDest, hDest, hdcSrc, xSrc, yS
         // UNVERIFIED: mirrored / empty stretches are not used by the game (all live calls are 1:1).
         throw new Error('StretchBlt: non-positive extents are not used by the game');
     }
-    const bm = hdcSrc.bitmap, bits = bm.bits, stride = bm.stride;
-    const px = surf.px, dStride = surf.pitch >> 1;
-    for (let j = 0; j < hDest; j++) {
-        const yd = yDest + j;
-        if (yd < 0 || yd >= surf.h) continue;
-        // Equal sizes in every live call. UNVERIFIED: unequal sizes use nearest-pixel sampling (GDI default
-        // stretch mode BLACKONWHITE would AND-combine eliminated pixels); not reached by live code.
-        const ys = ySrc + (hDest === hSrc ? j : Math.floor((j * hSrc) / hDest));
-        if (ys < 0 || ys >= bm.h) continue;          // UNVERIFIED: source outside the bitmap is skipped
-        const row = (bm.bottomUp ? bm.h - 1 - ys : ys) * stride;
-        for (let i = 0; i < wDest; i++) {
-            const xd = xDest + i;
-            if (xd < 0 || xd >= surf.w) continue;
-            const xs = xSrc + (wDest === wSrc ? i : Math.floor((i * wSrc) / wDest));
-            if (xs < 0 || xs >= bm.w) continue;
-            const o = row + xs * 3;
-            px[yd * dStride + xd] = pixelFromBGR(bits[o], bits[o + 1], bits[o + 2]);   // DIB bytes B, G, R
-        }
-    }
+    const ctx = surf.ctx;
+    ctx.clearRect(xDest, yDest, wDest, hDest);       // the picture's transparent pixels stay transparent
+    ctx.drawImage(hdcSrc.bitmap.image, xSrc, ySrc, wSrc, hSrc, xDest, yDest, wDest, hDest);
     return 1;
 }
 
 // StretchDIBits — used by CDib: StretchDIBits(surfaceDC, x, y, dw, dh, 0, 0, srcW, srcH, lpBits
 // (blob.subarray(0x428)), lpbmi (Uint8Array blob: 8-bpp BITMAPINFOHEADER + RGBQUAD[256]), DIB_RGB_COLORS, SRCCOPY).
-// Convert the 8-bpp DIB through its RGBQUAD table to 16-bit pixels in the surface rect; bottom-up if biHeight>0.
+// Convert the 8-bpp DIB through its RGBQUAD table into the surface rect; bottom-up if biHeight>0.
 // Return the number of scan lines (srcH).
 export function StretchDIBits(hdc, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc, hSrc, lpBits, lpbmi, iUsage, rop) {
     const surf = dcSurface(hdc, 'StretchDIBits');
@@ -443,40 +402,37 @@ export function StretchDIBits(hdc, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc,
     if (wDest <= 0 || hDest <= 0 || wSrc <= 0 || hSrc <= 0) {
         throw new Error('StretchDIBits: non-positive extents are not used by the game (UNVERIFIED)');
     }
-    // RGBQUAD table at lpbmi + biSize (B, G, R, reserved) → 16-bit pixels.
-    const lut = new Uint16Array(256);
+    // RGBQUAD table at lpbmi + biSize (B, G, R, reserved) → RGBA.
+    const lut = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
         const o = biSize + i * 4;
-        lut[i] = pixelFromBGR(cbyte(lpbmi, o), cbyte(lpbmi, o + 1), cbyte(lpbmi, o + 2));
+        lut[i] = (0xff000000 | (cbyte(lpbmi, o) << 16) | (cbyte(lpbmi, o + 1) << 8) | cbyte(lpbmi, o + 2)) >>> 0;
     }
     const absH = biHeight < 0 ? -biHeight : biHeight;
     const bottomUp = biHeight > 0;
     const stride = (biWidth + 3) & ~3;      // 8-bpp rows are DWORD aligned
-    const px = surf.px, dStride = surf.pitch >> 1;
+    const img = surf.ctx.getImageData(xDest, yDest, wDest, hDest);
+    const d32 = new Uint32Array(img.data.buffer, img.data.byteOffset, wDest * hDest);
     // Win32 SDK: for a bottom-up DIB the source origin (xSrc, ySrc) is the lower-left corner. Top-down source row of
     // dest row j = (bottomUp ? absH - (ySrc + hSrc) : ySrc) + scaled j.
     const top = bottomUp ? absH - (ySrc + hSrc) : ySrc;
     for (let j = 0; j < hDest; j++) {
-        const yd = yDest + j;
-        if (yd < 0 || yd >= surf.h) continue;
         // UNVERIFIED: unequal source/destination sizes use nearest-pixel sampling (BLACKONWHITE not emulated).
         const ty = top + (hDest === hSrc ? j : Math.floor((j * hSrc) / hDest));
         if (ty < 0 || ty >= absH) continue;
         const row = (bottomUp ? absH - 1 - ty : ty) * stride;
         for (let i = 0; i < wDest; i++) {
-            const xd = xDest + i;
-            if (xd < 0 || xd >= surf.w) continue;
             const xs = xSrc + (wDest === wSrc ? i : Math.floor((i * wSrc) / wDest));
             if (xs < 0 || xs >= biWidth) continue;
-            px[yd * dStride + xd] = lut[cbyte(lpBits, row + xs)];
+            d32[j * wDest + i] = lut[cbyte(lpBits, row + xs)];
         }
     }
+    surf.ctx.putImageData(img, xDest, yDest);
     return hSrc;
 }
 
 // ======================================================================================================
-// Text: canvas fillText/measureText with the original face/size/weight (UNVERIFIED widths), drawn into the
-// surface pixels via an offscreen canvas and the 888 → 16-bit conversion
+// Text: canvas fillText/measureText with the original face/size/weight (UNVERIFIED widths)
 // ======================================================================================================
 
 // GetTextExtentPoint32A — used for text truncation, centring and the text-widget caret. lpString = image address
@@ -518,37 +474,22 @@ export function TextOutA(hdc, x, y, lpString, c) {
     }
     const y0 = y | 0;
 
+    const ctx = surf.ctx;
     // OPAQUE background (the default): GDI fills the text cell with the background colour. The game always sets
     // TRANSPARENT first, so this branch is not reached by live code.
     if (hdc.bkMode !== TRANSPARENT) {
-        fillPixels(surf, x0, y0, x0 + cx, y0 + font.cellH, pixelFromColorref(hdc.bkColor));
+        ctx.fillStyle = cssFromColorref(hdc.bkColor);
+        ctx.fillRect(x0, y0, cx, font.cellH);
     }
-
-    // Rasterise into the offscreen canvas in white with a margin for glyph overhang, then threshold the coverage so
-    // glyphs land in the exact text colour, non-antialiased (as PROOF_QUALITY GDI text would).
-    // UNVERIFIED: coverage threshold 50% (alpha >= 128) and the margin are host choices.
-    const m = font.cellH;
-    const W = cx + 2 * m, Hh = font.cellH + 2 * m;
-    const ctx = getTextCtx(W, Hh);
-    ctx.clearRect(0, 0, W, Hh);
+    // Glyphs at the same integer pen positions GetTextExtentPoint32A measures with.
     ctx.font = font.css;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = cssFromColorref(hdc.textColor);     // PALETTERGB 0x02xxxxxx treated as RGB
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     let pen = 0;
     for (let i = 0; i < c; i++) {
-        ctx.fillText(CP1251[bytes[i]], m + pen, m + font.ascent);
+        ctx.fillText(CP1251[bytes[i]], x0 + pen, y0 + font.ascent);
         pen += advance(font, bytes[i]);
-    }
-    const data = ctx.getImageData(0, 0, W, Hh).data;
-    const p = pixelFromColorref(hdc.textColor);     // PALETTERGB 0x02xxxxxx treated as RGB
-    const ox = x0 - m, oy = y0 - m;
-    for (let j = 0; j < Hh; j++) {
-        const sy = oy + j;
-        if (sy < 0 || sy >= surf.h) continue;
-        for (let i = 0; i < W; i++) {
-            if (data[(j * W + i) * 4 + 3] >= 128) plot(surf, ox + i, sy, p);
-        }
     }
     return 1;
 }

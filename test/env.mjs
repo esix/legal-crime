@@ -58,16 +58,25 @@ class Target {
     }
 }
 
-export const frames = [];       // { t, hash } per putImageData of the screen
+export const frames = [];       // { t, hash } per frame shown on the screen canvas
 let lastFrame = null;           // RGBA bytes of the latest screen frame
 
-const screenCtx = {
-    createImageData: (w, h) => new ImageData(w, h),
-    putImageData(img) {
-        lastFrame = img.data;
-        frames.push({ t: vnow, hash: createHash('sha1').update(img.data).digest('hex').slice(0, 16) });
+// The page canvas: a real canvas whose drawImage (the game's Flip) records a frame.
+const screenCanvas = createCanvas(SCREEN_W, SCREEN_H);
+const screenRealCtx = screenCanvas.getContext('2d');
+function recordFrame() {
+    const data = screenRealCtx.getImageData(0, 0, SCREEN_W, SCREEN_H).data;
+    lastFrame = data;
+    frames.push({ t: vnow, hash: createHash('sha1').update(data).digest('hex').slice(0, 16) });
+}
+const screenCtx = new Proxy(screenRealCtx, {
+    get(t, k) {
+        if (k === 'drawImage' || k === 'putImageData') return (...a) => { t[k](...a); recordFrame(); };
+        const v = t[k];
+        return typeof v === 'function' ? v.bind(t) : v;
     },
-};
+    set(t, k, v) { t[k] = v; return true; },
+});
 
 export const screen = Object.assign(new Target(), {
     width: SCREEN_W, height: SCREEN_H, style: {},

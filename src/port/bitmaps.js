@@ -9,8 +9,7 @@ import { memset } from "./crt.js";
 
 // Original: sub_407830 at 0x407830
 // Loads a picture (loadPictureBitmap), creates an offscreen surface of its size (CreateSurface), copies the
-// bitmap in (ddCopyBitmap), sets the picture's colour key if it has transparent pixels, and returns the surface
-// (or 0). Every caller passes two extra arguments that are never
+// bitmap in (ddCopyBitmap) and returns the surface (or 0). Every caller passes two extra arguments that are never
 // read.
 /** Loads a bitmap into a new offscreen DirectDraw surface and returns it (or 0). */
 export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
@@ -38,13 +37,6 @@ export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
         return 0;
     }
     ddCopyBitmap(pdds.get(), hbm, 0, 0, 0, 0);
-    if (hbm.colorKey !== undefined) {
-        // The original game set each picture's colour key after loading it (the PNG's transparent pixels).
-        const ddck = zeroInit({}, 'W32_DDCOLORKEY');
-        ddck.field_0x0 = hbm.colorKey;
-        ddck.field_0x4 = hbm.colorKey;
-        pdds.get().setColorKey(8, ddck);
-    }
     DeleteObject(hbm);
     return pdds.get();
 }

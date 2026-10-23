@@ -5,11 +5,11 @@
 //   font    { gdi: 'font', cellH, weight, italic, face, emPx, ascent, css, adv }
 //   brush   { gdi: 'brush', color }                              (CreateSolidBrush: COLORREF & 0xffffff)
 //   pen     { gdi: 'pen', style, width, color }                  (CreatePen: cosmetic pen)
-//   bitmap  { gdi: 'bitmap', w, h, bottomUp, bpp, stride, bits } (CreateDIBSection)
+//   bitmap  { gdi: 'bitmap', w, h, bottomUp, bpp, stride, bits, image } (a loaded picture; image is drawable)
 //   palette { gdi: 'palette', entries: [{ r, g, b, f }] }        (CreatePalette)
 //   dc      { gdi: 'dc', surf, bitmap, font, pen, brush, textColor, bkColor, bkMode, textAlign, curX, curY }
 //           surf = the IDirectDrawSurface host object for a surface DC (GetDC), 0 for a memory DC
-//           (CreateCompatibleDC). Drawing always reads surf.mem/surf.px at call time, so a DC keeps working
+//           (CreateCompatibleDC). Drawing always reads surf.ctx at call time, so a DC keeps working
 //           across Flip's memory swap.
 
 export function isGdi(h, kind) {

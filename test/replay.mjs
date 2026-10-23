@@ -8,6 +8,8 @@
 //   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
 //   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
 //   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/
+//   node test/replay.mjs --logic            compare everything except the frame pictures (state, audio, cursor and
+//                                           the number of frames), for rendering changes
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,6 +30,7 @@ if (child !== null) {
     const shots = opt('--shots');
     const every = opt('--every');
     const dist = flag('--dist');
+    const logic = flag('--logic');
     const names = args.length ? args : readdirSync(join(HERE, 'scenarios')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
     let failed = 0;
     for (const name of names) {
@@ -43,21 +46,23 @@ if (child !== null) {
             continue;
         }
         if (!existsSync(goldenPath)) { console.log(`${name}: no golden (run with --record)`); failed++; continue; }
-        const diff = compare(JSON.parse(readFileSync(goldenPath, 'utf8')), run);
+        const diff = compare(JSON.parse(readFileSync(goldenPath, 'utf8')), run, logic);
         if (diff) { console.log(`${name}: FAIL ${diff}`); failed++; }
         else console.log(`${name}: ok (${run.frames.length} frame runs, ${run.audio.length} audio events)`);
     }
     process.exit(failed ? 1 : 0);
 }
 
-function compare(g, r) {
+function compare(g, r, logic) {
     if ((g.error || null) !== (r.error || null)) return `error differs: golden ${g.error || 'none'}, now ${r.error || 'none'}`;
-    const n = Math.min(g.frames.length, r.frames.length);
+    const count = (fs) => fs.reduce((a, f) => a + f[2], 0);
+    if (logic && count(g.frames) !== count(r.frames)) return `frame count: golden ${count(g.frames)}, now ${count(r.frames)}`;
+    const n = logic ? 0 : Math.min(g.frames.length, r.frames.length);
     for (let i = 0; i < n; i++) {
         const [gt, gh, gc] = g.frames[i], [rt, rh, rc] = r.frames[i];
         if (gt !== rt || gh !== rh || gc !== rc) return `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`;
     }
-    if (g.frames.length !== r.frames.length) return `frame run count: golden ${g.frames.length}, now ${r.frames.length}`;
+    if (!logic && g.frames.length !== r.frames.length) return `frame run count: golden ${g.frames.length}, now ${r.frames.length}`;
     if (g.cursor !== r.cursor) return 'cursor changes differ';
     if (g.state && r.state) {
         for (let i = 0; i < Math.max(g.state.length, r.state.length); i++) {

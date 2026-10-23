@@ -1,5 +1,7 @@
 // DirectDraw host layer: DirectDrawCreate and the IDirectDraw / IDirectDrawSurface / IDirectDrawPalette methods
-// the game calls, on 16-bit RGB565 surfaces presented to a canvas. Flip presents immediately.
+// the game calls. Each surface is a canvas (RGBA with real transparency); blits are drawImage calls and Flip shows
+// the new front surface on the page canvas immediately. Lock hands the game a 16-bit RGB565 copy of the locked
+// rectangle and Unlock writes it back (the minimap code writes pixels directly).
 //
 // COM objects are built by comObject: each implementation takes the interface object first, slots follow the
 // DirectX 3/5 SDK ddraw.h order (IUnknown first), and a slot the game never calls is bound to a throwing stub.
@@ -11,7 +13,7 @@ import { comObject } from './com.ts';
 import { H } from './state.js';
 import { unported, ElemPtr, FieldPtr } from '../runtime/mem.js';
 import { createSurfaceDC } from './dc.js';
-import { PIXEL_BITS, R_MASK, G_MASK, B_MASK, RGBA_FROM_PIXEL } from './color16.js';
+import { PIXEL_BITS, R_MASK, G_MASK, B_MASK, RGBA_FROM_PIXEL, cssFromPixel, pixelFromBGR } from './color16.js';
 
 // ---- HRESULTs (DirectX SDK ddraw.h: MAKE_DDHRESULT(code) = 0x88760000 | code) ----
 const DD_OK = 0;
@@ -66,20 +68,23 @@ function rectInside(l, t, r, b, w, h) {
 // IDirectDrawSurface
 // ======================================================================================================
 
-// Surface: mem holds little-endian 16-bit pixels and px is a Uint16Array view of it (Flip swaps both);
-// ck is null or the {lo, hi} source colour key; dcOut is the outstanding HDC or 0.
+// Surface: a canvas plus its 2D context (Flip swaps them between the primary and its back buffer).
 function makeSurface(w, h, caps, isPrimary) {
-    const pitch = w * 2;                   // host choice; the game uses the lPitch from Lock
-    const mem = new Uint8Array(pitch * h); // initial contents zero (UNVERIFIED: real video memory is undefined)
+    const canvas = new OffscreenCanvas(w, h);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#000000';             // new video memory: black (the game relies on nothing else)
+    ctx.fillRect(0, 0, w, h);
     return comObject(VT_IDirectDrawSurface, SURFACE_SLOTS, {
-        w, h, pitch, mem,
-        px: new Uint16Array(mem.buffer, mem.byteOffset, mem.length >> 1),
-        ck: null,
+        w, h,
+        pitch: w * 2,                      // lPitch of the 16-bit copy that Lock hands out
+        canvas, ctx,
+        ck: null,                          // source colour key (RGB565), used only by the Lock copy and colour fills
         caps,
         isPrimary,
         back: 0,
         dcOut: 0,
-        locked: false,
+        locked: null,
         palette: 0,
     });
 }
@@ -90,7 +95,8 @@ function Surface_Release(surf) {
 }
 
 // 0x14 Blt: used only as a colour fill (DDBLT_WAIT|DDBLT_COLORFILL, no source). Fills the dest rect (NULL = whole
-// surface) with fx.dwFillColor & 0xffff; a rect not inside the surface → DDERR_INVALIDRECT, no change.
+// surface) with fx.dwFillColor (RGB565); filling with the surface's colour key makes the rect transparent. A rect
+// not inside the surface → DDERR_INVALIDRECT, no change.
 function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
     if ((flags & ~DDBLT_WAIT) !== DDBLT_COLORFILL || srcSurf !== 0 || srcRect !== 0) {
         throw new Error('IDirectDrawSurface::Blt: flags 0x' + (flags >>> 0).toString(16) +
@@ -103,14 +109,18 @@ function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
     }
     if (!rectInside(l, t, r, b, dst.w, dst.h)) return DDERR_INVALIDRECT;
     const color = fx.field_0x50 & 0xffff;  // DDBLTFX.dwFillColor (+0x50)
-    const px = dst.px, stride = dst.pitch >> 1;
-    for (let y = t; y < b; y++) px.fill(color, y * stride + l, y * stride + r);
+    if (dst.ck !== null && color === dst.ck) {
+        dst.ctx.clearRect(l, t, r - l, b - t);
+    } else {
+        dst.ctx.fillStyle = cssFromPixel(color);
+        dst.ctx.fillRect(l, t, r - l, b - t);
+    }
     return DD_OK;
 }
 
 // 0x1c BltFast: dwTrans is a combination of DDBLTFAST_WAIT and DDBLTFAST_SRCCOLORKEY. srcRect NULL = whole source.
 // No clipping: a dest rect not fully inside dst or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn.
-// With SRCCOLORKEY, source pixels p with ck.lo <= p <= ck.hi are skipped.
+// Transparent source pixels are always skipped (the colour-keyed pictures carry their transparency).
 function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     if ((trans & ~(DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT)) !== 0) {
         throw new Error('IDirectDrawSurface::BltFast: dwTrans 0x' + (trans >>> 0).toString(16) +
@@ -131,35 +141,7 @@ function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     // dwX/dwY are DWORDs: a negative JS value is a huge unsigned coordinate (outside the surface).
     const dx = x >>> 0, dy = y >>> 0;
     if (dx + w > dst.w || dy + h > dst.h) return DDERR_INVALIDRECT;
-
-    // UNVERIFIED (no live case): SRCCOLORKEY on a source without a colour key copies unkeyed.
-    const keyed = (trans & DDBLTFAST_SRCCOLORKEY) !== 0 && src.ck !== null;
-    const sStride = src.pitch >> 1, dStride = dst.pitch >> 1;
-    let spx = src.px, sBase = st * sStride + sl, sRowStride = sStride;
-    if (src === dst) {
-        // UNVERIFIED: no call site blits a surface onto itself; an overlapping copy is done through a temporary
-        // so the result equals a copy from the unmodified source.
-        const tmp = new Uint16Array(w * h);
-        for (let j = 0; j < h; j++) tmp.set(src.px.subarray(sBase + j * sStride, sBase + j * sStride + w), j * w);
-        spx = tmp; sBase = 0; sRowStride = w;
-    }
-    const dpx = dst.px;
-    if (!keyed) {
-        for (let j = 0; j < h; j++) {
-            const so = sBase + j * sRowStride;
-            dpx.set(spx.subarray(so, so + w), (dy + j) * dStride + dx);
-        }
-    } else {
-        const lo = src.ck.lo, hi = src.ck.hi;
-        for (let j = 0; j < h; j++) {
-            const so = sBase + j * sRowStride;
-            const doff = (dy + j) * dStride + dx;
-            for (let i = 0; i < w; i++) {
-                const p = spx[so + i];
-                if (p < lo || p > hi) dpx[doff + i] = p;
-            }
-        }
-    }
+    dst.ctx.drawImage(src.canvas, sl, st, w, h, dx, dy, w, h);
     return DD_OK;
 }
 
@@ -171,9 +153,9 @@ function Surface_Flip(surf, override, flags) {
         throw new Error('IDirectDrawSurface::Flip: only Flip(primary, NULL, ...) is used by the game');
     }
     const back = surf.back;
-    const mem = surf.mem, px = surf.px;
-    surf.mem = back.mem; surf.px = back.px;
-    back.mem = mem; back.px = px;
+    const canvas = surf.canvas, ctx = surf.ctx;
+    surf.canvas = back.canvas; surf.ctx = back.ctx;
+    back.canvas = canvas; back.ctx = ctx;
     presentPrimary(surf);
     return DD_OK;
 }
@@ -225,18 +207,28 @@ function Surface_GetSurfaceDesc(surf, ddsd) {
     return DD_OK;
 }
 
-// 0x64 Lock: fills the DDSURFACEDESC as GetSurfaceDesc plus DDSD_LPSURFACE; lpSurface (+0x24) is a byte view
-// starting at the top-left of the rect (DirectDraw semantics), lPitch (+0x10) = pitch.
+// 0x64 Lock: fills the DDSURFACEDESC as GetSurfaceDesc plus DDSD_LPSURFACE. lpSurface (+0x24) is a byte view of
+// a 16-bit RGB565 copy of the surface starting at the top-left of the rect (DirectDraw semantics), lPitch (+0x10)
+// = pitch; only the rect is filled in. Transparent pixels read as the colour key. Unlock writes the rect back.
 function Surface_Lock(surf, rect, ddsd, flags, hEvent) {
-    let l = 0, t = 0;
+    let l = 0, t = 0, r = surf.w, b = surf.h;
     if (rect !== 0) {
-        l = rect.field_0x0 | 0; t = rect.field_0x4 | 0;
+        l = rect.field_0x0 | 0; t = rect.field_0x4 | 0; r = rect.field_0x8 | 0; b = rect.field_0xc | 0;
         // UNVERIFIED: the SDK lists DDERR_INVALIDPARAMS for a bad Lock rect; not reached (both rects are inside).
-        if (!rectInside(l, t, rect.field_0x8 | 0, rect.field_0xc | 0, surf.w, surf.h)) return DDERR_INVALIDPARAMS;
+        if (!rectInside(l, t, r, b, surf.w, surf.h)) return DDERR_INVALIDPARAMS;
     }
     fillDesc(surf, ddsd, DESC_FLAGS | DDSD_LPSURFACE);
-    ddsd.field_0x24 = surf.mem.subarray(t * surf.pitch + l * 2);
-    surf.locked = true;
+    const mem = new Uint8Array(surf.pitch * surf.h);
+    const px = new Uint16Array(mem.buffer);
+    const img = surf.ctx.getImageData(l, t, r - l, b - t);
+    const d = img.data, w = r - l, stride = surf.pitch >> 1, key = surf.ck === null ? 0 : surf.ck;
+    for (let j = 0, o = 0; j < b - t; j++) {
+        for (let i = 0, p = (t + j) * stride + l; i < w; i++, o += 4, p++) {
+            px[p] = d[o + 3] === 0 ? key : pixelFromBGR(d[o + 2], d[o + 1], d[o]);
+        }
+    }
+    surf.locked = { l, t, r, b, px, img };
+    ddsd.field_0x24 = mem.subarray(t * surf.pitch + l * 2);
     return DD_OK;
 }
 
@@ -261,7 +253,10 @@ function Surface_SetColorKey(surf, flags, ck) {
         surf.ck = null;                    // DirectX SDK: a NULL DDCOLORKEY removes the key (not reached)
         return DD_OK;
     }
-    surf.ck = { lo: ck.field_0x0 & 0xffff, hi: ck.field_0x4 & 0xffff };
+    if ((ck.field_0x0 & 0xffff) !== (ck.field_0x4 & 0xffff)) {
+        throw new Error('IDirectDrawSurface::SetColorKey: colour key ranges are not used by the game');
+    }
+    surf.ck = ck.field_0x0 & 0xffff;
     return DD_OK;
 }
 
@@ -272,9 +267,21 @@ function Surface_SetPalette(surf, pal) {
     return DD_OK;
 }
 
-// 0x80 Unlock
+// 0x80 Unlock: writes the locked rect of the 16-bit copy back to the canvas; pixels equal to the colour key become
+// transparent.
 function Surface_Unlock(surf, lpRect) {
-    surf.locked = false;
+    const lk = surf.locked;
+    if (lk === null) return DD_OK;
+    surf.locked = null;
+    const d = lk.img.data, w = lk.r - lk.l, stride = surf.pitch >> 1;
+    const d32 = new Uint32Array(d.buffer, d.byteOffset, d.length >> 2);
+    for (let j = 0, o = 0; j < lk.b - lk.t; j++) {
+        for (let i = 0, p = (lk.t + j) * stride + lk.l; i < w; i++, o++, p++) {
+            const v = lk.px[p];
+            d32[o] = surf.ck !== null && v === surf.ck ? 0 : RGBA_FROM_PIXEL[v];
+        }
+    }
+    surf.ctx.putImageData(lk.img, lk.l, lk.t);
     return DD_OK;
 }
 
@@ -305,24 +312,18 @@ const VT_IDirectDrawSurface = buildVtable('IDirectDrawSurface', SURFACE_SLOTS, {
 });
 
 // ======================================================================================================
-// Frame presentation: canvas backing store = surface size (800 x 600), 565 → RGBA by bit replication.
+// Frame presentation: the page canvas backing store is the surface size (800 x 600).
 // ======================================================================================================
-let frame = null;      // ImageData reused across frames
-let frame32 = null;    // Uint32Array view of frame.data
-
 function presentPrimary(surf) {
     const canvas = H.canvas;
     if (!canvas) throw new Error('ddraw: H.canvas is not set before the first Flip');
-    if (canvas.width !== surf.w) canvas.width = surf.w;     // canvas backing store 800 x 600
+    if (canvas.width !== surf.w) canvas.width = surf.w;
     if (canvas.height !== surf.h) canvas.height = surf.h;
-    if (!H.ctx2d) H.ctx2d = canvas.getContext('2d');
-    if (frame === null || frame.width !== surf.w || frame.height !== surf.h) {
-        frame = H.ctx2d.createImageData(surf.w, surf.h);
-        frame32 = new Uint32Array(frame.data.buffer, frame.data.byteOffset, surf.w * surf.h);
+    if (!H.ctx2d) {
+        H.ctx2d = canvas.getContext('2d');
+        H.ctx2d.imageSmoothingEnabled = false;
     }
-    const px = surf.px, n = surf.w * surf.h;   // pitch == w*2, so pixels are contiguous
-    for (let i = 0; i < n; i++) frame32[i] = RGBA_FROM_PIXEL[px[i]];
-    H.ctx2d.putImageData(frame, 0, 0);
+    H.ctx2d.drawImage(surf.canvas, 0, 0);
 }
 
 // ======================================================================================================
