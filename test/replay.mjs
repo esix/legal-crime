@@ -1,5 +1,7 @@
 // Replay harness: boots the game headless on a virtual clock, plays a scripted input scenario and compares the
-// sequence of presented frames (hashes) with the recorded golden run.
+// sequence of presented frames (hashes), the audio events and game-state checkpoints with the recorded golden run.
+// The state checkpoints (one per second of virtual time, src runs only) hash every game object reachable from the
+// globals, so they stay comparable when the rendering changes.
 //
 //   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
 //   node test/replay.mjs --record           (re)write the golden files
@@ -57,6 +59,12 @@ function compare(g, r) {
     }
     if (g.frames.length !== r.frames.length) return `frame run count: golden ${g.frames.length}, now ${r.frames.length}`;
     if (g.cursor !== r.cursor) return 'cursor changes differ';
+    if (g.state && r.state) {
+        for (let i = 0; i < Math.max(g.state.length, r.state.length); i++) {
+            const a = JSON.stringify(g.state[i]), b = JSON.stringify(r.state[i]);
+            if (a !== b) return `state checkpoint ${i}: golden ${a}, now ${b}`;
+        }
+    }
     for (let i = 0; i < Math.max(g.audio.length, r.audio.length); i++) {
         const a = JSON.stringify(g.audio[i]), b = JSON.stringify(r.audio[i]);
         if (a !== b) return `audio event ${i}: golden ${a}, now ${b}`;
@@ -77,13 +85,18 @@ async function runChild(name, { shots, every, dist }) {
     let lastCursor;
     const watchCursor = () => { const c = env.screen.style.cursor; if (c !== lastCursor) { lastCursor = c; cursor.push([env.clock.now, hashStr(String(c))]); } };
 
-    const out = { name, frames: [], cursor: '', audio: [], error: null };
+    const out = { name, frames: [], cursor: '', audio: [], state: dist ? null : [], error: null };
     try {
         const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.js');
         await import(pathToFileURL(entry).href);
-        for (const s of [...shotAt, { t: sc.duration, label: null }]) {
+        const G = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'runtime', 'globals.js')).href)).G;
+        const stops = [...shotAt, { t: sc.duration, label: null }];
+        if (G) for (let t = 1000; t < sc.duration; t += 1000) stops.push({ t, label: null, state: true });
+        stops.sort((a, b) => a.t - b.t);
+        for (const s of stops) {
             await env.runUntil(s.t, inputs, watchCursor);
             watchCursor();
+            if (s.state) out.state.push([s.t, stateDigest(G)]);
             if (s.label !== null && shots !== null) {
                 mkdirSync(shots, { recursive: true });
                 const png = env.snapshotPng();
@@ -104,6 +117,29 @@ async function runChild(name, { shots, every, dist }) {
     out.audio = env.audio;
     process.stdout.write(JSON.stringify(out));
     process.exit(0);
+}
+
+// Digest of the game state: a walk from the globals over game objects (those with a layout, __cls) and arrays, in
+// property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio) and Windows SDK
+// structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
+function stateDigest(G) {
+    let h = 0x811c9dc5;
+    const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
+    const seen = new Map();
+    const visit = (v) => {
+        const t = typeof v;
+        if (t === 'number' || t === 'string' || t === 'boolean') { mix(v); return; }
+        if (v === null || v === undefined || t !== 'object') { mix(t); return; }
+        if (ArrayBuffer.isView(v)) { if (v.length > 0x10000) { mix('big'); return; } mix(Array.prototype.join.call(v, ',')); return; }
+        const isGame = Array.isArray(v) || (typeof v.__cls === 'string' && !v.__cls.startsWith('W32_'));
+        if (!isGame) { mix('host'); return; }
+        if (seen.has(v)) { mix('#' + seen.get(v)); return; }
+        seen.set(v, seen.size);
+        if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x); return; }
+        for (const k of Object.keys(v)) { if (k === 'vtable') continue; visit(v[k]); }
+    };
+    for (const k of Object.keys(G)) visit(G[k]);
+    return (h >>> 0).toString(16);
 }
 
 function hashStr(s) {

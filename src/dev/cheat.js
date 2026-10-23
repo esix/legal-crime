@@ -464,10 +464,10 @@ function help() {
 // Fields only: each selection list item is a wrapper whose field_0x8 is the object; world.field_0x162 is the local
 // player.
 function ownSelected() {
-    const app = G.data_477994, world = app && app.world, local = world && world.field_0x162;
-    if (!local || !app.gameScreen) return err('no mission is running');
+    const app = G.data_477994, world = app && app.field_0xd878, local = world && world.field_0x162;
+    if (!local || !app.field_0x4c) return err('no mission is running');
     let n = 0;
-    for (let node = app.gameScreen.selectionList.items.head; node; node = node.next) { node.item.field_0x8.field_0x14 = local; n++; }
+    for (let node = app.field_0x4c.field_0x8b8.field_0x4.field_0x0; node; node = node.field_0x8) { node.field_0x10.field_0x8.field_0x14 = local; n++; }
     log('the local player now owns ' + n + ' selected object(s)');
     return true;
 }
