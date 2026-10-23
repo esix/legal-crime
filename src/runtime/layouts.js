@@ -7,8 +7,8 @@
 /* eslint-disable */
 
 const INIT = {
-    // C407300 — vtable None, size 0x18, base None
-    "C407300": [null, (o) => {
+    // CCreditsScreen — vtable None, size 0x18, base None
+    "CCreditsScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
         o.palette = 0;
@@ -16,8 +16,8 @@ const INIT = {
         o.unknown10 = 0;
         o.unknown14 = 0;
     }],
-    // C408ea0 — vtable None, size 0x40, base None
-    "C408ea0": [null, (o) => {
+    // CMainMenuScreen — vtable None, size 0x40, base None
+    "CMainMenuScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
         o.palette = 0;
@@ -27,8 +27,8 @@ const INIT = {
         o.slotAnimIds = new Int32Array(5);
         o.unknown3c = 0;
     }],
-    // C437693 — vtable None, size 0x2c, base None
-    "C437693": [null, (o) => {
+    // CTileSet — vtable None, size 0x2c, base None
+    "CTileSet": [null, (o) => {
         o.imageSurfaces = 0;
         o.imageCount = 0;
         o.tiles = 0;
@@ -41,8 +41,8 @@ const INIT = {
         o.clipBottom = 0;
         o.colorKey = 0;
     }],
-    // C43c7f0 — vtable None, size 0x80, base None
-    "C43c7f0": [null, (o) => {
+    // CGameEndScreen — vtable None, size 0x80, base None
+    "CGameEndScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
         o.animSurface = 0;
@@ -56,38 +56,38 @@ const INIT = {
         o.graphMode = 0;
         o.graphMaxValue = 0;
     }],
-    // C45b796 — vtable None, size 0x20, base None
-    "C45b796": [null, (o) => {
+    // CAllyWindow — vtable None, size 0x20, base None
+    "CAllyWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
         o.world = 0;
         o.draggedItem = 0;
         o.playerItems = zeroInit({}, "CList");
     }],
-    // C45d146 — vtable None, size 0x20, base None
-    "C45d146": [null, (o) => {
+    // CMessageSendWindow — vtable None, size 0x20, base None
+    "CMessageSendWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
         o.world = 0;
         o.draggedItem = 0;
         o.playerItems = zeroInit({}, "CList");
     }],
-    // C45fd50 — vtable None, size 0x1c, base None
-    "C45fd50": [null, (o) => {
+    // CRankWindow — vtable None, size 0x1c, base None
+    "CRankWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
         o.rankBarLengths = new Int32Array(5);
     }],
-    // C4629a6 — vtable None, size 0xbc, base None
-    "C4629a6": [null, (o) => {
+    // CMoneyWindow — vtable None, size 0xbc, base None
+    "CMoneyWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
         o.world = 0;
-        o.amountSlider = zeroInit({}, "CTextWidget2");
+        o.amountSlider = zeroInit({}, "CScrollBar");
         o.recipientItems = zeroInit({}, "CList");
     }],
-    // C4644a1 — vtable None, size 0xc8, base None
-    "C4644a1": [null, (o) => {
+    // CScenarioScreen — vtable None, size 0xc8, base None
+    "CScenarioScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
         o.palette = 0;
@@ -95,10 +95,10 @@ const INIT = {
         o.selectedScenario = 0;
         o.mapList = zeroInit({}, "CMapList");
         o.unknown24 = 0;
-        o.scrollBar = zeroInit({}, "CTextWidget2");
+        o.scrollBar = zeroInit({}, "CScrollBar");
     }],
-    // C4681e0 — vtable None, size 0x8, base None
-    "C4681e0": [null, (o) => {
+    // CVideoPlayer — vtable None, size 0x8, base None
+    "CVideoPlayer": [null, (o) => {
         o.hwnd = 0;
         o.fileName = 0;
     }],
@@ -144,7 +144,7 @@ const INIT = {
         o.font16Bold = 0;
         o.font28Bold = 0;
         o.listCommunication = 0;
-        o.peerList = zeroInit({}, "CAppSub68");
+        o.peerList = zeroInit({}, "CGameList");
         o.lastHousekeepingTick = 0;
         o.hostAddress = new Int8Array(80);
         o.hostPort = 0;
@@ -175,12 +175,12 @@ const INIT = {
         o.stats = zeroInit({}, "CAppStats");
         o.soundVolume = 0;
         o.musicVolume = 0;
-        o.packetQueue = zeroInit({}, "CAppSub107d8");
+        o.packetQueue = zeroInit({}, "CListServerLink");
         o.lastAnnounceTick = 0;
         o.isCharTranslationOn = 0;
-        o.sessionList = zeroInit({}, "CAppSub10810");
-        o.playerList = zeroInit({}, "CObjList444920");
-        o.messageHistory = zeroInit({}, "CAppSub10834");
+        o.sessionList = zeroInit({}, "CServerList");
+        o.playerList = zeroInit({}, "CLobbyPlayerList");
+        o.messageHistory = zeroInit({}, "CKickedGameList");
     }],
     // CAppConfig — vtable None, size 0x424, base None
     "CAppConfig": [null, (o) => {
@@ -214,8 +214,8 @@ const INIT = {
         o.columnSamples = 0;
         o.lastSampleTick = 0;
     }],
-    // CAppSub107d8 — vtable None, size 0x30, base None
-    "CAppSub107d8": [null, (o) => {
+    // CListServerLink — vtable None, size 0x30, base None
+    "CListServerLink": [null, (o) => {
         o.pendingPackets = zeroInit({}, "CList");
         o.sequenceNumber = 0;
         o.lastKeepaliveTick = 0;
@@ -223,17 +223,17 @@ const INIT = {
         o.replyTick = 0;
         o.serverAddressBlock = new Uint8Array(16);
     }],
-    // CAppSub10810 — vtable None, size 0x14, base None
-    "CAppSub10810": [null, (o) => {
+    // CServerList — vtable None, size 0x14, base None
+    "CServerList": [null, (o) => {
         o.records = zeroInit({}, "CList");
         o.sortMode = 0;
     }],
-    // CAppSub10834 — vtable None, size 0x10, base None
-    "CAppSub10834": [null, (o) => {
+    // CKickedGameList — vtable None, size 0x10, base None
+    "CKickedGameList": [null, (o) => {
         o.entries = zeroInit({}, "CList");
     }],
-    // CAppSub68 — vtable None, size 0x14, base None
-    "CAppSub68": [null, (o) => {
+    // CGameList — vtable None, size 0x14, base None
+    "CGameList": [null, (o) => {
         o.gameRecords = zeroInit({}, "CList");
         o.sortMode = 0;
     }],
@@ -241,11 +241,11 @@ const INIT = {
     "CBlockBase": ["CStaticObject", (o) => {
         o.cellRangeX = 0;
         o.cellRangeY = 0;
-        o.collectorRecords = zeroInit({}, "CObList_Block");
+        o.collectorRecords = zeroInit({}, "CCollectorList");
         o.favourCooldownUntil = zeroInit({}, "CPtr");
     }],
-    // CBuffer256 — vtable 0x48d6b8, size 0x11c, base CRefItem
-    "CBuffer256": ["CRefItem", (o) => {
+    // CDatagram — vtable 0x48d6b8, size 0x11c, base CRefItem
+    "CDatagram": ["CRefItem", (o) => {
         o.payload = new Uint8Array(256);
         o.payloadLength = 0;
         o.peerAddress = new Int8Array(16);
@@ -422,27 +422,27 @@ const INIT = {
         o.targetCount = 0;
         o.paramCount = 0;
     }],
-    // CCommandEx — vtable 0x480bac, size 0x5c, base CCommand (inferred: fields end at +0x5b; CCommandEx_480b1c is 0x5c)
-    "CCommandEx": ["CCommand", (o) => {
+    // CMovementCommand — vtable 0x480bac, size 0x5c, base CCommand (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c)
+    "CMovementCommand": ["CCommand", (o) => {
         o.actor = 0;
         o.destination = 0;
         o.actorStartPos = 0;
         o.isDetouring = 0;
         o.detourWaypoint = 0;
-        o.positionHistory = Array.from({ length: 6 }, () => zeroInit({}, "CCommandEx@0x3c[]"));
+        o.positionHistory = Array.from({ length: 6 }, () => zeroInit({}, "CMovementCommand@0x3c[]"));
         o.moveStartTime = zeroInit({}, "CPtr");
         o.resumeStepPending = 0;
     }],
-    // CCommandEx@0x3c[] — vtable None, size 0x4, base None (inline struct of CCommandEx)
-    "CCommandEx@0x3c[]": [null, (o) => {
+    // CMovementCommand@0x3c[] — vtable None, size 0x4, base None (inline struct of CMovementCommand)
+    "CMovementCommand@0x3c[]": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
     }],
-    // CCommandEx_480b1c — vtable 0x480b1c, size 0x5c, base CCommandEx
-    "CCommandEx_480b1c": ["CCommandEx", (o) => {
+    // CCopMoveCommand — vtable 0x480b1c, size 0x5c, base CMovementCommand
+    "CCopMoveCommand": ["CMovementCommand", (o) => {
     }],
-    // CCommandEx_48da88 — vtable 0x48da88, size 0x78, base CCommandEx
-    "CCommandEx_48da88": ["CCommandEx", (o) => {
+    // CPoliceArrestCommand — vtable 0x48da88, size 0x78, base CMovementCommand
+    "CPoliceArrestCommand": ["CMovementCommand", (o) => {
         o.suspect = 0;
         o.policeCar = 0;
         o.policeStation = 0;
@@ -451,87 +451,87 @@ const INIT = {
         o.arrestPhase = 0;
         o.phaseStartTime = 0;
     }],
-    // CCommand_483dc0 — vtable 0x483dc0, size 0x70, base CCommand_Id23
-    "CCommand_483dc0": ["CCommand_Id23", (o) => {
+    // CCollectorCommand — vtable 0x483dc0, size 0x70, base CUnitOrderCommand
+    "CCollectorCommand": ["CUnitOrderCommand", (o) => {
         o.collectionBlock = 0;
         o.blockScanIndex = 0;
         o.collectionRoundTime = zeroInit({}, "CPtr");
         o.isCollectorStarted = 0;
     }],
-    // CCommand_Id20 — vtable 0x4838bc, size 0x28, base CCommand
-    "CCommand_Id20": ["CCommand", (o) => {
+    // CBuyBusinessCommand — vtable 0x4838bc, size 0x28, base CCommand
+    "CBuyBusinessCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id21 — vtable 0x483948, size 0x38, base CCommand
-    "CCommand_Id21": ["CCommand", (o) => {
+    // CUpgradeBusinessCommand — vtable 0x483948, size 0x38, base CCommand
+    "CUpgradeBusinessCommand": ["CCommand", (o) => {
         o.targetBuilding = 0;
         o.newBusinessType = 0;
         o.startTime = zeroInit({}, "CPtr");
         o.endTime = zeroInit({}, "CPtr");
     }],
-    // CCommand_Id22 — vtable 0x4839d4, size 0x38, base CCommand
-    "CCommand_Id22": ["CCommand", (o) => {
+    // CRecruitCommand — vtable 0x4839d4, size 0x38, base CCommand
+    "CRecruitCommand": ["CCommand", (o) => {
         o.recruitSite = 0;
         o.recruitUnitType = 0;
         o.startTime = zeroInit({}, "CPtr");
         o.endTime = zeroInit({}, "CPtr");
     }],
-    // CCommand_Id23 — vtable 0x483a60, size 0x60, base CCommandEx
-    "CCommand_Id23": ["CCommandEx", (o) => {
+    // CUnitOrderCommand — vtable 0x483a60, size 0x60, base CMovementCommand
+    "CUnitOrderCommand": ["CMovementCommand", (o) => {
         o.actionMode = 0;
     }],
-    // CCommand_Id24 — vtable 0x483af4, size 0x28, base CCommand
-    "CCommand_Id24": ["CCommand", (o) => {
+    // CObjectActionCommand — vtable 0x483af4, size 0x28, base CCommand
+    "CObjectActionCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id26 — vtable 0x483b80, size 0x28, base CCommand
-    "CCommand_Id26": ["CCommand", (o) => {
+    // CBribeAllocationCommand — vtable 0x483b80, size 0x28, base CCommand
+    "CBribeAllocationCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id27 — vtable 0x483c0c, size 0x28, base CCommand
-    "CCommand_Id27": ["CCommand", (o) => {
+    // CBuildHQCommand — vtable 0x483c0c, size 0x28, base CCommand
+    "CBuildHQCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id30 — vtable 0x483c98, size 0x30, base CCommand
-    "CCommand_Id30": ["CCommand", (o) => {
+    // CRepairCommand — vtable 0x483c98, size 0x30, base CCommand
+    "CRepairCommand": ["CCommand", (o) => {
         o.repairStartTime = zeroInit({}, "CPtr");
         o.repairEndTime = zeroInit({}, "CPtr");
     }],
-    // CCommand_Id33 — vtable 0x4859d0, size 0x6c, base CCommandEx
-    "CCommand_Id33": ["CCommandEx", (o) => {
+    // CPoliceRaidCommand — vtable 0x4859d0, size 0x6c, base CMovementCommand
+    "CPoliceRaidCommand": ["CMovementCommand", (o) => {
         o.policeCar = 0;
         o.policeStation = 0;
         o.raidTarget = 0;
         o.raidPhase = 0;
     }],
-    // CCommand_Id34 — vtable 0x483d24, size 0x64, base CCommand_Id23
-    "CCommand_Id34": ["CCommand_Id23", (o) => {
+    // CExtortCommand — vtable 0x483d24, size 0x64, base CUnitOrderCommand
+    "CExtortCommand": ["CUnitOrderCommand", (o) => {
         o.attemptCount = 0;
     }],
-    // CCommand_Id36 — vtable 0x485a64, size 0x28, base CCommand
-    "CCommand_Id36": ["CCommand", (o) => {
+    // CVoiceMessageCommand — vtable 0x485a64, size 0x28, base CCommand
+    "CVoiceMessageCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id37 — vtable 0x485af0, size 0x28, base CCommand
-    "CCommand_Id37": ["CCommand", (o) => {
+    // CSetAllianceCommand — vtable 0x485af0, size 0x28, base CCommand
+    "CSetAllianceCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id38 — vtable 0x485514, size 0x60, base CCommand_Id23
-    "CCommand_Id38": ["CCommand_Id23", (o) => {
+    // CBoardCarCommand — vtable 0x485514, size 0x60, base CUnitOrderCommand
+    "CBoardCarCommand": ["CUnitOrderCommand", (o) => {
     }],
-    // CCommand_Id39 — vtable 0x483e54, size 0x68, base CCommand_Id23
-    "CCommand_Id39": ["CCommand_Id23", (o) => {
+    // CPatrolCommand — vtable 0x483e54, size 0x68, base CUnitOrderCommand
+    "CPatrolCommand": ["CUnitOrderCommand", (o) => {
         o.waypointA = 0;
         o.waypointB = 0;
     }],
-    // CCommand_Id40 — vtable 0x4855a8, size 0x60, base CCommand_Id23
-    "CCommand_Id40": ["CCommand_Id23", (o) => {
+    // CStealCommand — vtable 0x4855a8, size 0x60, base CUnitOrderCommand
+    "CStealCommand": ["CUnitOrderCommand", (o) => {
     }],
-    // CCommand_Id41 — vtable 0x483ee8, size 0x28, base CCommand
-    "CCommand_Id41": ["CCommand", (o) => {
+    // CGiveMoneyCommand — vtable 0x483ee8, size 0x28, base CCommand
+    "CGiveMoneyCommand": ["CCommand", (o) => {
     }],
-    // CCommand_Id42 — vtable 0x483f74, size 0x28, base CCommand
-    "CCommand_Id42": ["CCommand", (o) => {
+    // CDemoTimeoutCommand — vtable 0x483f74, size 0x28, base CCommand
+    "CDemoTimeoutCommand": ["CCommand", (o) => {
     }],
     // CControl — vtable 0x475ec4, size 0x10, base CFactoryObject (inferred: smallest descendants are 0x10)
     "CControl": ["CFactoryObject", (o) => {
     }],
-    // CControl_Id01 — vtable 0x475e3c, size 0x7878, base CControl
-    "CControl_Id01": ["CControl", (o) => {
+    // CMapSetupControl — vtable 0x475e3c, size 0x7878, base CControl
+    "CMapSetupControl": ["CControl", (o) => {
         o.mapHeight = 0;
         o.mapWidth = 0;
         o.randomSeed = 0;
@@ -539,82 +539,82 @@ const INIT = {
         o.blockRecordCursor = 0;
         o.startPointCount = 0;
         o.startPointCursor = 0;
-        o.blockRecords = Array.from({ length: 5000 }, () => zeroInit({}, "CControl_Id01@0x1e[]"));
-        o.startPoints = Array.from({ length: 200 }, () => zeroInit({}, "CControl_Id01@0x754e[]"));
+        o.blockRecords = Array.from({ length: 5000 }, () => zeroInit({}, "CMapSetupControl@0x1e[]"));
+        o.startPoints = Array.from({ length: 200 }, () => zeroInit({}, "CMapSetupControl@0x754e[]"));
         o.alliedVictoryMode = 0;
         o.startingMoney = 0;
     }],
-    // CControl_Id01@0x1e[] — vtable None, size 0x6, base None (inline struct of CControl_Id01)
-    "CControl_Id01@0x1e[]": [null, (o) => {
+    // CMapSetupControl@0x1e[] — vtable None, size 0x6, base None (inline struct of CMapSetupControl)
+    "CMapSetupControl@0x1e[]": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
         o.field_0x4 = 0;
     }],
-    // CControl_Id01@0x754e[] — vtable None, size 0x4, base None (inline struct of CControl_Id01)
-    "CControl_Id01@0x754e[]": [null, (o) => {
+    // CMapSetupControl@0x754e[] — vtable None, size 0x4, base None (inline struct of CMapSetupControl)
+    "CMapSetupControl@0x754e[]": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
     }],
-    // CControl_Id02 — vtable 0x4760d0, size 0x78, base CControl
-    "CControl_Id02": ["CControl", (o) => {
+    // CAddPlayerControl — vtable 0x4760d0, size 0x78, base CControl
+    "CAddPlayerControl": ["CControl", (o) => {
         o.createdPlayerId = 0;
         o.createdPlayerKind = 0;
         o.createdPlayerName = new Int8Array(101);
     }],
-    // CControl_Id02Ex — vtable 0x47613c, size 0x80, base CControl_Id02
-    "CControl_Id02Ex": ["CControl_Id02", (o) => {
+    // CAddEpisodePlayerControl — vtable 0x47613c, size 0x80, base CAddPlayerControl
+    "CAddEpisodePlayerControl": ["CAddPlayerControl", (o) => {
         o.spawnsStartingHq = 0;
         o.aiDifficulty = 0;
         o.episodeFileId = 0;
     }],
-    // CControl_Id03 — vtable 0x4761ac, size 0x10, base CControl
-    "CControl_Id03": ["CControl", (o) => {
+    // CStartGameControl — vtable 0x4761ac, size 0x10, base CControl
+    "CStartGameControl": ["CControl", (o) => {
     }],
-    // CControl_Id04 — vtable 0x476218, size 0x14, base CControl
-    "CControl_Id04": ["CControl", (o) => {
+    // CTurnAckControl — vtable 0x476218, size 0x14, base CControl
+    "CTurnAckControl": ["CControl", (o) => {
         o.senderPlayerNumber = 0;
         o.syncPhase = 0;
     }],
-    // CControl_Id05 — vtable 0x476284, size 0x14, base CControl
-    "CControl_Id05": ["CControl", (o) => {
+    // CTurnBeginControl — vtable 0x476284, size 0x14, base CControl
+    "CTurnBeginControl": ["CControl", (o) => {
         o.lockstepTurn = 0;
     }],
-    // CControl_Id06 — vtable 0x4762f0, size 0x18, base CControl
-    "CControl_Id06": ["CControl", (o) => {
+    // CJoinRequestControl — vtable 0x4762f0, size 0x18, base CControl
+    "CJoinRequestControl": ["CControl", (o) => {
         o.unused10 = 0;
         o.sessionId = 0;
     }],
-    // CControl_Id07 — vtable 0x47635c, size 0x18, base CControl
-    "CControl_Id07": ["CControl", (o) => {
+    // CAssignPlayerNumberControl — vtable 0x47635c, size 0x18, base CControl
+    "CAssignPlayerNumberControl": ["CControl", (o) => {
         o.sessionId = 0;
         o.playerNumber = 0;
     }],
-    // CControl_Id19 — vtable 0x485964, size 0x18, base CControl_Id07
-    "CControl_Id19": ["CControl_Id07", (o) => {
+    // CJoinConfirmedControl — vtable 0x485964, size 0x18, base CAssignPlayerNumberControl
+    "CJoinConfirmedControl": ["CAssignPlayerNumberControl", (o) => {
     }],
-    // CControl_Id31 — vtable 0x475ff8, size 0x8c, base CControl
-    "CControl_Id31": ["CControl", (o) => {
-        o.blockRecords = Array.from({ length: 20 }, () => zeroInit({}, "CControl_Id31@0x10[]"));
+    // CMapBlockChunkControl — vtable 0x475ff8, size 0x8c, base CControl
+    "CMapBlockChunkControl": ["CControl", (o) => {
+        o.blockRecords = Array.from({ length: 20 }, () => zeroInit({}, "CMapBlockChunkControl@0x10[]"));
         o.blockRecordCount = 0;
     }],
-    // CControl_Id31@0x10[] — vtable None, size 0x6, base None (inline struct of CControl_Id31)
-    "CControl_Id31@0x10[]": [null, (o) => {
+    // CMapBlockChunkControl@0x10[] — vtable None, size 0x6, base None (inline struct of CMapBlockChunkControl)
+    "CMapBlockChunkControl@0x10[]": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
         o.field_0x4 = 0;
     }],
-    // CControl_Id32 — vtable 0x476064, size 0x8c, base CControl
-    "CControl_Id32": ["CControl", (o) => {
-        o.startPoints = Array.from({ length: 30 }, () => zeroInit({}, "CControl_Id32@0x10[]"));
+    // CMapStartPointChunkControl — vtable 0x476064, size 0x8c, base CControl
+    "CMapStartPointChunkControl": ["CControl", (o) => {
+        o.startPoints = Array.from({ length: 30 }, () => zeroInit({}, "CMapStartPointChunkControl@0x10[]"));
         o.startPointCount = 0;
     }],
-    // CControl_Id32@0x10[] — vtable None, size 0x4, base None (inline struct of CControl_Id32)
-    "CControl_Id32@0x10[]": [null, (o) => {
+    // CMapStartPointChunkControl@0x10[] — vtable None, size 0x4, base None (inline struct of CMapStartPointChunkControl)
+    "CMapStartPointChunkControl@0x10[]": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
     }],
-    // CControl_Id50 — vtable 0x4763c8, size 0x10, base CControl
-    "CControl_Id50": ["CControl", (o) => {
+    // CNoOpControl — vtable 0x4763c8, size 0x10, base CControl
+    "CNoOpControl": ["CControl", (o) => {
     }],
     // CCop — vtable 0x480858, size 0x48, base CMobileObject
     "CCop": ["CMobileObject", (o) => {
@@ -622,8 +622,8 @@ const INIT = {
         o.policeStation = 0;
         o.pursuitState = 0;
     }],
-    // CCop2 — vtable 0x48d928, size 0x44, base CMobileObject
-    "CCop2": ["CMobileObject", (o) => {
+    // CPoliceCar — vtable 0x48d928, size 0x44, base CMobileObject
+    "CPoliceCar": ["CMobileObject", (o) => {
         o.isMinimapFlashing = 0;
         o.facing = 0;
     }],
@@ -654,8 +654,8 @@ const INIT = {
     // CEmptyLot — vtable 0x47cdb0, size 0x44, base CStaticObject
     "CEmptyLot": ["CStaticObject", (o) => {
     }],
-    // CEmptyLot_48d30c — vtable 0x48d30c, size 0x48, base CEmptyLot
-    "CEmptyLot_48d30c": ["CEmptyLot", (o) => {
+    // CEmptyLotSprite — vtable 0x48d30c, size 0x48, base CEmptyLot
+    "CEmptyLotSprite": ["CEmptyLot", (o) => {
         o.unknown44 = 0;
     }],
     // CEmptyLot_G — vtable 0x47d3a4, size 0x44, base CEmptyLot
@@ -703,8 +703,8 @@ const INIT = {
         o.world = 0;
         o.auxFlag = 0;
     }],
-    // CGameObject_Kind8 — vtable 0x488cbc, size 0x20, base CGameObject
-    "CGameObject_Kind8": ["CGameObject", (o) => {
+    // CTurnSyncTimer — vtable 0x488cbc, size 0x20, base CGameObject
+    "CTurnSyncTimer": ["CGameObject", (o) => {
         o.syncStartTick = 0;
         o.isSyncTimedOut = 0;
         o.hasLocalNotice = 0;
@@ -817,10 +817,10 @@ const INIT = {
         o.buttonSurface = 0;
         o.palette = 0;
         o.hoveredButton = 0;
-        o.playerListScrollBar = zeroInit({}, "CTextWidget2");
+        o.playerListScrollBar = zeroInit({}, "CScrollBar");
         o.nameInput = zeroInit({}, "CTextWidget");
         o.playerSlotId = 0;
-        o.playerList = zeroInit({}, "CObjList444920");
+        o.playerList = zeroInit({}, "CLobbyPlayerList");
         o.pruneCounter = 0;
         o.mapName = new Int8Array(50);
         o.gameDescription = new Int8Array(256);
@@ -859,8 +859,8 @@ const INIT = {
         o.item = 0;
         o.sortKey = 0;
     }],
-    // CListNode_4777e4 — vtable 0x4777e4, size 0x1c, base CListNode
-    "CListNode_4777e4": ["CListNode", (o) => {
+    // CStringKeyListNode — vtable 0x4777e4, size 0x1c, base CListNode
+    "CStringKeyListNode": ["CListNode", (o) => {
         o.unknown18 = 0;
     }],
     // CLocalPlayer — vtable 0x488f5c, size 0x1d4, base CPlayer
@@ -932,93 +932,93 @@ const INIT = {
     "CMsgLog": [null, (o) => {
         o.messages = zeroInit({}, "CList");
     }],
-    // CNameList_45c350 — vtable None, size 0x14, base None
-    "CNameList_45c350": [null, (o) => {
+    // CTickerTextList — vtable None, size 0x14, base None
+    "CTickerTextList": [null, (o) => {
         o.names = zeroInit({}, "CList");
         o.selectedIndex = 0;
     }],
-    // CNetMsgBase — vtable 0x491370, size 0x4, base None (abstract; vtable only)
-    "CNetMsgBase": [null, (o) => {
+    // CVictoryCondition — vtable 0x491370, size 0x4, base None (abstract; vtable only)
+    "CVictoryCondition": [null, (o) => {
     }],
-    // CNetMsg_49137c — vtable 0x49137c, size 0xc, base CNetMsgBase
-    "CNetMsg_49137c": ["CNetMsgBase", (o) => {
+    // CNetIncomeCondition — vtable 0x49137c, size 0xc, base CVictoryCondition
+    "CNetIncomeCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.netIncomeThreshold = 0;
     }],
-    // CNetMsg_491388 — vtable 0x491388, size None, base CNetMsgBase (never constructed)
-    "CNetMsg_491388": ["CNetMsgBase", (o) => {
+    // CAnyMarketShareCondition — vtable 0x491388, size None, base CVictoryCondition (never constructed)
+    "CAnyMarketShareCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.marketShareThreshold = 0;
     }],
-    // CNetMsg_491394 — vtable 0x491394, size 0xc, base CNetMsgBase
-    "CNetMsg_491394": ["CNetMsgBase", (o) => {
+    // CRecruitUnitTypeCondition — vtable 0x491394, size 0xc, base CVictoryCondition
+    "CRecruitUnitTypeCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.unitType = 0;
     }],
-    // CNetMsg_4913a0 — vtable 0x4913a0, size None, base CNetMsgBase (never constructed)
-    "CNetMsg_4913a0": ["CNetMsgBase", (o) => {
+    // COwnInDistrictCondition — vtable 0x4913a0, size None, base CVictoryCondition (never constructed)
+    "COwnInDistrictCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.districtClass = 0;
     }],
-    // CNetMsg_4913ac — vtable 0x4913ac, size 0xc, base CNetMsgBase
-    "CNetMsg_4913ac": ["CNetMsgBase", (o) => {
+    // CCaptureInDistrictCondition — vtable 0x4913ac, size 0xc, base CVictoryCondition
+    "CCaptureInDistrictCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.districtClass = 0;
     }],
-    // CNetMsg_4913b8 — vtable 0x4913b8, size 0x10, base CNetMsgBase
-    "CNetMsg_4913b8": ["CNetMsgBase", (o) => {
+    // CMarketShareCondition — vtable 0x4913b8, size 0x10, base CVictoryCondition
+    "CMarketShareCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.marketShareThreshold = 0;
         o.marketIndex = 0;
     }],
-    // CNetMsg_4913c4 — vtable 0x4913c4, size 0x10, base CNetMsgBase
-    "CNetMsg_4913c4": ["CNetMsgBase", (o) => {
+    // CBusinessCountCondition — vtable 0x4913c4, size 0x10, base CVictoryCondition
+    "CBusinessCountCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.requiredCount = 0;
         o.illegalKind = 0;
     }],
-    // CNetMsg_4913d0 — vtable 0x4913d0, size 0xc, base CNetMsgBase
-    "CNetMsg_4913d0": ["CNetMsgBase", (o) => {
+    // CUnitTypeEliminatedCondition — vtable 0x4913d0, size 0xc, base CVictoryCondition
+    "CUnitTypeEliminatedCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.unitType = 0;
     }],
-    // CNetMsg_4913dc — vtable 0x4913dc, size 0x14, base CNetMsgBase
-    "CNetMsg_4913dc": ["CNetMsgBase", (o) => {
+    // CReachLocationCondition — vtable 0x4913dc, size 0x14, base CVictoryCondition
+    "CReachLocationCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.targetPosition = 0;
         o.maxDistance = 0;
         o.unitType = 0;
     }],
-    // CNetMsg_4913e8 — vtable 0x4913e8, size 0x18, base CNetMsgBase
-    "CNetMsg_4913e8": ["CNetMsgBase", (o) => {
+    // CBusinessesInAreaCondition — vtable 0x4913e8, size 0x18, base CVictoryCondition
+    "CBusinessesInAreaCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.boxMin = 0;
         o.boxMax = 0;
         o.illegalKind = 0;
         o.requiredCount = 0;
     }],
-    // CNetMsg_4913f4 — vtable 0x4913f4, size None, base CNetMsgBase (never constructed)
-    "CNetMsg_4913f4": ["CNetMsgBase", (o) => {
+    // CExactUnitReachLocationCondition — vtable 0x4913f4, size None, base CVictoryCondition (never constructed)
+    "CExactUnitReachLocationCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.targetPosition = 0;
         o.maxDistance = 0;
         o.unitType = 0;
     }],
-    // CNetMsg_491400 — vtable 0x491400, size 0x8, base CNetMsgBase
-    "CNetMsg_491400": ["CNetMsgBase", (o) => {
+    // CPlayerEliminatedCondition — vtable 0x491400, size 0x8, base CVictoryCondition
+    "CPlayerEliminatedCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
     }],
-    // CNetMsg_49140c — vtable 0x49140c, size 0x4, base CNetMsgBase
-    "CNetMsg_49140c": ["CNetMsgBase", (o) => {
+    // CLastPlayerStandingCondition — vtable 0x49140c, size 0x4, base CVictoryCondition
+    "CLastPlayerStandingCondition": ["CVictoryCondition", (o) => {
     }],
-    // CNetMsg_491418 — vtable 0x491418, size 0x10, base CNetMsgBase
-    "CNetMsg_491418": ["CNetMsgBase", (o) => {
+    // CUnitTypeBelowCountCondition — vtable 0x491418, size 0x10, base CVictoryCondition
+    "CUnitTypeBelowCountCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.unitType = 0;
         o.countLimit = 0;
     }],
-    // CNetMsg_491424 — vtable 0x491424, size 0x4, base CNetMsgBase
-    "CNetMsg_491424": ["CNetMsgBase", (o) => {
+    // CLocalPlayerDeadCondition — vtable 0x491424, size 0x4, base CVictoryCondition
+    "CLocalPlayerDeadCondition": ["CVictoryCondition", (o) => {
     }],
     // CNetPlayerSlot — vtable 0x48df50, size 0xe0, base CRefItem
     "CNetPlayerSlot": ["CRefItem", (o) => {
@@ -1052,16 +1052,16 @@ const INIT = {
         o.buttonSurface = 0;
         o.palette = 0;
         o.hoveredButton = 0;
-        o.maxPlayersSpinner = zeroInit({}, "CTextWidget2");
-        o.newGameOptionSpinner = zeroInit({}, "CTextWidget2");
-        o.playerListScrollBar = zeroInit({}, "CTextWidget2");
-        o.mapListScrollBar = zeroInit({}, "CTextWidget2");
+        o.maxPlayersSpinner = zeroInit({}, "CScrollBar");
+        o.newGameOptionSpinner = zeroInit({}, "CScrollBar");
+        o.playerListScrollBar = zeroInit({}, "CScrollBar");
+        o.mapListScrollBar = zeroInit({}, "CScrollBar");
         o.playerInfoTextInput = zeroInit({}, "CTextWidget");
-        o.startingMoneySpinner = zeroInit({}, "CTextWidget2");
+        o.startingMoneySpinner = zeroInit({}, "CScrollBar");
         o.tickBoxState = 0;
         o.titleText = new Int8Array(256);
         o.localPlayerId = 0;
-        o.playerEntries = zeroInit({}, "CObjList444920");
+        o.playerEntries = zeroInit({}, "CLobbyPlayerList");
         o.pruneCounter = 0;
         o.registeredPeerId = 0;
         o.registeredGameKey = 0;
@@ -1079,20 +1079,20 @@ const INIT = {
     "CObList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CObList_Block — vtable 0x47ca98, size 0x14, base None (StaticBuildings.md:56)
-    "CObList_Block": [null, (o) => {
+    // CCollectorList — vtable 0x47ca98, size 0x14, base None (StaticBuildings.md:56)
+    "CCollectorList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CObList_Sched — vtable 0x477828, size 0x14, base None (embedded only)
-    "CObList_Sched": [null, (o) => {
+    // CSchedulerBucket — vtable 0x477828, size 0x14, base None (embedded only)
+    "CSchedulerBucket": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CObList_Sched10 — vtable 0x477864, size 0x14, base None (embedded only)
-    "CObList_Sched10": [null, (o) => {
+    // CCoarseSchedulerBucket — vtable 0x477864, size 0x14, base None (embedded only)
+    "CCoarseSchedulerBucket": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CObjList444920 — vtable None, size 0x10, base None
-    "CObjList444920": [null, (o) => {
+    // CLobbyPlayerList — vtable None, size 0x10, base None
+    "CLobbyPlayerList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
     // CPacket — vtable 0x48d81c, size 0x10c, base CRefItem
@@ -1154,9 +1154,9 @@ const INIT = {
         o.hoveredButton = 0;
         o.playerNameInput = zeroInit({}, "CTextWidget");
         o.locationNameInput = zeroInit({}, "CTextWidget");
-        o.viewInsetSlider = zeroInit({}, "CTextWidget2");
-        o.soundVolumeSlider = zeroInit({}, "CTextWidget2");
-        o.musicVolumeSlider = zeroInit({}, "CTextWidget2");
+        o.viewInsetSlider = zeroInit({}, "CScrollBar");
+        o.soundVolumeSlider = zeroInit({}, "CScrollBar");
+        o.musicVolumeSlider = zeroInit({}, "CScrollBar");
         o.lastSoundVolume = 0;
         o.lastMusicVolume = 0;
     }],
@@ -1181,32 +1181,32 @@ const INIT = {
         o.tag = 0;
         o.refCount = 0;
     }],
-    // CRefItem_4777f0 — vtable 0x4777f0, size 0x14, base CRefItem_4777f8
-    "CRefItem_4777f0": ["CRefItem_4777f8", (o) => {
+    // CScheduledEvent — vtable 0x4777f0, size 0x14, base CObjectRef
+    "CScheduledEvent": ["CObjectRef", (o) => {
         o.scheduledTime = zeroInit({}, "CPtr");
         o.eventCode = 0;
     }],
-    // CRefItem_4777f8 — vtable 0x4777f8, size 0xc, base CRefItem
-    "CRefItem_4777f8": ["CRefItem", (o) => {
+    // CObjectRef — vtable 0x4777f8, size 0xc, base CRefItem
+    "CObjectRef": ["CRefItem", (o) => {
         o.target = 0;
     }],
-    // CRefItem_47cf20 — vtable 0x47cf20, size 0x18, base CRefItem
-    "CRefItem_47cf20": ["CRefItem", (o) => {
+    // CCollectorRecord — vtable 0x47cf20, size 0x18, base CRefItem
+    "CCollectorRecord": ["CRefItem", (o) => {
         o.buildingId = 0;
         o.occupantId = 0;
         o.occupiedFlag = 0;
         o.timeStamp = zeroInit({}, "CPtr");
         o.unknown14 = 0;
     }],
-    // CRefItem_48d48c — vtable 0x48d48c, size 0x114, base CRefItem
-    "CRefItem_48d48c": ["CRefItem", (o) => {
+    // CMessageLogEntry — vtable 0x48d48c, size 0x114, base CRefItem
+    "CMessageLogEntry": ["CRefItem", (o) => {
         o.text = new Int8Array(256);
         o.creationTick = 0;
         o.location = 0;
         o.messageKind = 0;
     }],
-    // CRefItem_48d620 — vtable 0x48d620, size 0x11c, base CRefItem
-    "CRefItem_48d620": ["CRefItem", (o) => {
+    // CGameSessionInfo — vtable 0x48d620, size 0x11c, base CRefItem
+    "CGameSessionInfo": ["CRefItem", (o) => {
         o.sessionId = 0;
         o.versionCode = 0;
         o.hostPlayerName = new Int8Array(20);
@@ -1224,15 +1224,15 @@ const INIT = {
         o.hostName = new Int8Array(16);
         o.port = 0;
     }],
-    // CRefItem_48d6b0 — vtable 0x48d6b0, size 0x1c, base CRefItem
-    "CRefItem_48d6b0": ["CRefItem", (o) => {
+    // CNetAddress — vtable 0x48d6b0, size 0x1c, base CRefItem
+    "CNetAddress": ["CRefItem", (o) => {
         o.sinFamily = 0;
         o.sinPort = 0;
         o.sinAddr = 0;
         o.unknown18 = 0;
     }],
-    // CRefItem_48d8c4 — vtable 0x48d8c4, size 0x64, base CRefItem
-    "CRefItem_48d8c4": ["CRefItem", (o) => {
+    // CGameSetupPlayer — vtable 0x48d8c4, size 0x64, base CRefItem
+    "CGameSetupPlayer": ["CRefItem", (o) => {
         o.playerId = 0;
         o.readyFlag = 0;
         o.playerName = new Int8Array(20);
@@ -1240,41 +1240,41 @@ const INIT = {
         o.infoText = new Int8Array(60);
         o.infoValue60 = 0;
     }],
-    // CRefItem_48d8d0 — vtable 0x48d8d0, size 0x1c, base CRefItem
-    "CRefItem_48d8d0": ["CRefItem", (o) => {
+    // CTcpClientConnection — vtable 0x48d8d0, size 0x1c, base CRefItem
+    "CTcpClientConnection": ["CRefItem", (o) => {
         o.errorCode = 0;
         o.socket = 0;
         o.playerNode = 0;
         o.server = 0;
         o.state = 0;
     }],
-    // CRefItem_48dda8 — vtable 0x48dda8, size 0x210, base CRefItem
-    "CRefItem_48dda8": ["CRefItem", (o) => {
+    // CMapListEntry — vtable 0x48dda8, size 0x210, base CRefItem
+    "CMapListEntry": ["CRefItem", (o) => {
         o.mapName = new Int8Array(256);
         o.displayText = new Int8Array(256);
         o.selected = 0;
         o.playerCount = 0;
     }],
-    // CRefItem_48e228 — vtable 0x48e228, size 0x18, base CRefItem
-    "CRefItem_48e228": ["CRefItem", (o) => {
+    // CAllyWindowIcon — vtable 0x48e228, size 0x18, base CRefItem
+    "CAllyWindowIcon": ["CRefItem", (o) => {
         o.player = 0;
         o.world = 0;
         o.iconX = 0;
         o.iconY = 0;
     }],
-    // CRefItem_48e234 — vtable 0x48e234, size 0x108, base CRefItem
-    "CRefItem_48e234": ["CRefItem", (o) => {
+    // CTickerText — vtable 0x48e234, size 0x108, base CRefItem
+    "CTickerText": ["CRefItem", (o) => {
         o.nameText = new Int8Array(256);
     }],
-    // CRefItem_48e390 — vtable 0x48e390, size 0x18, base CRefItem
-    "CRefItem_48e390": ["CRefItem", (o) => {
+    // CMessageSendIcon — vtable 0x48e390, size 0x18, base CRefItem
+    "CMessageSendIcon": ["CRefItem", (o) => {
         o.player = 0;
         o.world = 0;
         o.iconX = 0;
         o.iconY = 0;
     }],
-    // CRefItem_48e48c — vtable 0x48e48c, size 0xcc, base CRefItem
-    "CRefItem_48e48c": ["CRefItem", (o) => {
+    // CGameServerEntry — vtable 0x48e48c, size 0xcc, base CRefItem
+    "CGameServerEntry": ["CRefItem", (o) => {
         o.nameText = new Int8Array(38);
         o.commentText = new Int8Array(80);
         o.entryNumber = 0;
@@ -1283,21 +1283,21 @@ const INIT = {
         o.isValid = 0;
         o.address = zeroInit({}, "SOCKADDR_IN");
     }],
-    // CRefItem_48e4a4 — vtable 0x48e4a4, size 0x14, base CRefItem
-    "CRefItem_48e4a4": ["CRefItem", (o) => {
+    // CPendingLobbyMessage — vtable 0x48e4a4, size 0x14, base CRefItem
+    "CPendingLobbyMessage": ["CRefItem", (o) => {
         o.lastSendTick = 0;
         o.packet = 0;
         o.ackId = 0;
     }],
-    // CRefItem_48e4bc — vtable 0x48e4bc, size 0x138, base CRefItem
-    "CRefItem_48e4bc": ["CRefItem", (o) => {
+    // CLobbyChatLine — vtable 0x48e4bc, size 0x138, base CRefItem
+    "CLobbyChatLine": ["CRefItem", (o) => {
         o.text = new Int8Array(256);
         o.lineOffsets = new Int32Array(10);
         o.lineCount = 0;
         o.messageId = 0;
     }],
-    // CRefItem_48e4c4 — vtable 0x48e4c4, size 0x88, base CRefItem
-    "CRefItem_48e4c4": ["CRefItem", (o) => {
+    // CLobbyPlayer — vtable 0x48e4c4, size 0x88, base CRefItem
+    "CLobbyPlayer": ["CRefItem", (o) => {
         o.nameText = new Int8Array(20);
         o.infoText = new Int8Array(15);
         o.infoValue = 0;
@@ -1305,19 +1305,19 @@ const INIT = {
         o.presentMark = 0;
         o.isValid = 0;
     }],
-    // CRefItem_48e7f4 — vtable 0x48e7f4, size 0x14, base CRefItem
-    "CRefItem_48e7f4": ["CRefItem", (o) => {
+    // CPendingServerPacket — vtable 0x48e7f4, size 0x14, base CRefItem
+    "CPendingServerPacket": ["CRefItem", (o) => {
         o.lastSendTick = 0;
         o.packet = 0;
         o.sendCount = 0;
     }],
-    // CRefItem_491358 — vtable 0x491358, size 0x10, base CRefItem
-    "CRefItem_491358": ["CRefItem", (o) => {
+    // CMoneyRecipient — vtable 0x491358, size 0x10, base CRefItem
+    "CMoneyRecipient": ["CRefItem", (o) => {
         o.player = 0;
         o.checked = 0;
     }],
-    // CRefItem_491440 — vtable 0x491440, size 0x24, base CRefItem
-    "CRefItem_491440": ["CRefItem", (o) => {
+    // CKickedGameEntry — vtable 0x491440, size 0x24, base CRefItem
+    "CKickedGameEntry": ["CRefItem", (o) => {
         o.sessionId = 0;
         o.hostName = new Int8Array(16);
         o.port = 0;
@@ -1348,8 +1348,8 @@ const INIT = {
         o.cursorHour = 0;
         o.cursorMinute = 0;
     }],
-    // CScheduler10 — vtable 0x477844, size 0x30, base CScheduler
-    "CScheduler10": ["CScheduler", (o) => {
+    // CCoarseScheduler — vtable 0x477844, size 0x30, base CScheduler
+    "CCoarseScheduler": ["CScheduler", (o) => {
         o.slotPages = 0;
         o.currentSlot = 0;
     }],
@@ -1369,18 +1369,18 @@ const INIT = {
         o.hasServerReply = 0;
         o.silentTickCount = 0;
         o.isUnreachableWindowShown = 0;
-        o.peerScrollBar = zeroInit({}, "CTextWidget2");
+        o.peerScrollBar = zeroInit({}, "CScrollBar");
         o.tickerX = 0;
         o.tickerCharIndex = 0;
-        o.tickerNames = zeroInit({}, "CNameList_45c350");
+        o.tickerNames = zeroInit({}, "CTickerTextList");
         o.animFrame = 0;
         o.lastAnimTick = 0;
         o.serverList = 0;
-        o.serverScrollBar = zeroInit({}, "CTextWidget2");
+        o.serverScrollBar = zeroInit({}, "CScrollBar");
         o.isServerListOpen = 0;
         o.onlinePlayerCount = 0;
         o.serverStatus = 0;
-        o.lobbyScrollBar = zeroInit({}, "CTextWidget2");
+        o.lobbyScrollBar = zeroInit({}, "CScrollBar");
         o.chatInput = zeroInit({}, "CTextWidget");
         o.joinedSlot = 0;
         o.keepaliveCounter = 0;
@@ -1423,8 +1423,8 @@ const INIT = {
         o.lastBlinkTick = 0;
         o.isCaretVisible = 0;
     }],
-    // CTextWidget2 — vtable 0x476658, size 0xa0, base CTextWidgetBase (UIObjectsSmall.md (embedded size))
-    "CTextWidget2": ["CTextWidgetBase", (o) => {
+    // CScrollBar — vtable 0x476658, size 0xa0, base CTextWidgetBase (UIObjectsSmall.md (embedded size))
+    "CScrollBar": ["CTextWidgetBase", (o) => {
         o.minValue = 0;
         o.maxValue = 0;
         o.currentValue = 0;
@@ -1531,8 +1531,8 @@ const INIT = {
         o.field_0xc = 0;
         o.field_0x10 = 0;
     }],
-    // Pool80_4c3c58 — vtable None, size 0x80, base None
-    "Pool80_4c3c58": [null, (o) => {
+    // CRelayPlayer — vtable None, size 0x80, base None
+    "CRelayPlayer": [null, (o) => {
         o.session = 0;
         o.sentOffset = 0;
         o.prevNode = 0;
@@ -1542,8 +1542,8 @@ const INIT = {
         o.playerId = 0;
         o.startOffset = 0;
     }],
-    // Pool8C_4a1978 — vtable None, size 0x8c, base None
-    "Pool8C_4a1978": [null, (o) => {
+    // CRelayGame — vtable None, size 0x8c, base None
+    "CRelayGame": [null, (o) => {
         o.logFile = 0;
         o.firstPlayer = 0;
         o.lastPlayer = 0;
@@ -1787,26 +1787,26 @@ export const LAYOUT_BASE = Object.fromEntries(Object.entries(INIT).map(([k, v]) 
 // cls -> sizeof(cls) in bytes (layout "size"), used by the CRT block shims to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known.
 export const LAYOUT_SIZE = {
-    "C407300": 0x18,
-    "C408ea0": 0x40,
-    "C437693": 0x2c,
-    "C43c7f0": 0x80,
-    "C45b796": 0x20,
-    "C45d146": 0x20,
-    "C45fd50": 0x1c,
-    "C4629a6": 0xbc,
-    "C4644a1": 0xc8,
-    "C4681e0": 0x8,
+    "CCreditsScreen": 0x18,
+    "CMainMenuScreen": 0x40,
+    "CTileSet": 0x2c,
+    "CGameEndScreen": 0x80,
+    "CAllyWindow": 0x20,
+    "CMessageSendWindow": 0x20,
+    "CRankWindow": 0x1c,
+    "CMoneyWindow": 0xbc,
+    "CScenarioScreen": 0xc8,
+    "CVideoPlayer": 0x8,
     "CAIPlayer": 0x244,
     "CApp": 0x10844,
     "CAppConfig": 0x424,
     "CAppStats": 0x1f18,
-    "CAppSub107d8": 0x30,
-    "CAppSub10810": 0x14,
-    "CAppSub10834": 0x10,
-    "CAppSub68": 0x14,
+    "CListServerLink": 0x30,
+    "CServerList": 0x14,
+    "CKickedGameList": 0x10,
+    "CGameList": 0x14,
     "CBlockBase": 0x64,
-    "CBuffer256": 0x11c,
+    "CDatagram": 0x11c,
     "CBusinessBuilding": 0xd8,
     "CCDAudio": 0x20,
     "CCListCommunication": 0x194,
@@ -1817,51 +1817,51 @@ export const LAYOUT_SIZE = {
     "CCharacter": 0xfc,
     "CCityBlock": 0x68,
     "CCommand": 0x28,
-    "CCommandEx": 0x5c,
-    "CCommandEx@0x3c[]": 0x4,
-    "CCommandEx_480b1c": 0x5c,
-    "CCommandEx_48da88": 0x78,
-    "CCommand_483dc0": 0x70,
-    "CCommand_Id20": 0x28,
-    "CCommand_Id21": 0x38,
-    "CCommand_Id22": 0x38,
-    "CCommand_Id23": 0x60,
-    "CCommand_Id24": 0x28,
-    "CCommand_Id26": 0x28,
-    "CCommand_Id27": 0x28,
-    "CCommand_Id30": 0x30,
-    "CCommand_Id33": 0x6c,
-    "CCommand_Id34": 0x64,
-    "CCommand_Id36": 0x28,
-    "CCommand_Id37": 0x28,
-    "CCommand_Id38": 0x60,
-    "CCommand_Id39": 0x68,
-    "CCommand_Id40": 0x60,
-    "CCommand_Id41": 0x28,
-    "CCommand_Id42": 0x28,
+    "CMovementCommand": 0x5c,
+    "CMovementCommand@0x3c[]": 0x4,
+    "CCopMoveCommand": 0x5c,
+    "CPoliceArrestCommand": 0x78,
+    "CCollectorCommand": 0x70,
+    "CBuyBusinessCommand": 0x28,
+    "CUpgradeBusinessCommand": 0x38,
+    "CRecruitCommand": 0x38,
+    "CUnitOrderCommand": 0x60,
+    "CObjectActionCommand": 0x28,
+    "CBribeAllocationCommand": 0x28,
+    "CBuildHQCommand": 0x28,
+    "CRepairCommand": 0x30,
+    "CPoliceRaidCommand": 0x6c,
+    "CExtortCommand": 0x64,
+    "CVoiceMessageCommand": 0x28,
+    "CSetAllianceCommand": 0x28,
+    "CBoardCarCommand": 0x60,
+    "CPatrolCommand": 0x68,
+    "CStealCommand": 0x60,
+    "CGiveMoneyCommand": 0x28,
+    "CDemoTimeoutCommand": 0x28,
     "CControl": 0x10,
-    "CControl_Id01": 0x7878,
-    "CControl_Id01@0x1e[]": 0x6,
-    "CControl_Id01@0x754e[]": 0x4,
-    "CControl_Id02": 0x78,
-    "CControl_Id02Ex": 0x80,
-    "CControl_Id03": 0x10,
-    "CControl_Id04": 0x14,
-    "CControl_Id05": 0x14,
-    "CControl_Id06": 0x18,
-    "CControl_Id07": 0x18,
-    "CControl_Id19": 0x18,
-    "CControl_Id31": 0x8c,
-    "CControl_Id31@0x10[]": 0x6,
-    "CControl_Id32": 0x8c,
-    "CControl_Id32@0x10[]": 0x4,
-    "CControl_Id50": 0x10,
+    "CMapSetupControl": 0x7878,
+    "CMapSetupControl@0x1e[]": 0x6,
+    "CMapSetupControl@0x754e[]": 0x4,
+    "CAddPlayerControl": 0x78,
+    "CAddEpisodePlayerControl": 0x80,
+    "CStartGameControl": 0x10,
+    "CTurnAckControl": 0x14,
+    "CTurnBeginControl": 0x14,
+    "CJoinRequestControl": 0x18,
+    "CAssignPlayerNumberControl": 0x18,
+    "CJoinConfirmedControl": 0x18,
+    "CMapBlockChunkControl": 0x8c,
+    "CMapBlockChunkControl@0x10[]": 0x6,
+    "CMapStartPointChunkControl": 0x8c,
+    "CMapStartPointChunkControl@0x10[]": 0x4,
+    "CNoOpControl": 0x10,
     "CCop": 0x48,
-    "CCop2": 0x44,
+    "CPoliceCar": 0x44,
     "CDSoundStream": 0x68,
     "CDib": 0x8,
     "CEmptyLot": 0x44,
-    "CEmptyLot_48d30c": 0x48,
+    "CEmptyLotSprite": 0x48,
     "CEmptyLot_G": 0x44,
     "CEmptyLot_I": 0x44,
     "CFactoryObject": 0x10,
@@ -1872,7 +1872,7 @@ export const LAYOUT_SIZE = {
     "CGameInput_Packet": 0x114,
     "CGameInput_Text": 0,
     "CGameObject": 0x10,
-    "CGameObject_Kind8": 0x20,
+    "CTurnSyncTimer": 0x20,
     "CGameOutput": 0x4,
     "CGameOutput_Text": 0x110,
     "CGameScreen": 0xaf4,
@@ -1883,7 +1883,7 @@ export const LAYOUT_SIZE = {
     "CLicenceScreen": 0x228,
     "CList": 0x10,
     "CListNode": 0x18,
-    "CListNode_4777e4": 0x1c,
+    "CStringKeyListNode": 0x1c,
     "CLocalPlayer": 0x1d4,
     "CMapList": 0x10,
     "CMapObject": 0x28,
@@ -1894,30 +1894,30 @@ export const LAYOUT_SIZE = {
     "CMmioInfo": 0x48,
     "CMobileObject": 0x3c,
     "CMsgLog": 0x10,
-    "CNameList_45c350": 0x14,
-    "CNetMsgBase": 0x4,
-    "CNetMsg_49137c": 0xc,
-    "CNetMsg_491388": 0,
-    "CNetMsg_491394": 0xc,
-    "CNetMsg_4913a0": 0,
-    "CNetMsg_4913ac": 0xc,
-    "CNetMsg_4913b8": 0x10,
-    "CNetMsg_4913c4": 0x10,
-    "CNetMsg_4913d0": 0xc,
-    "CNetMsg_4913dc": 0x14,
-    "CNetMsg_4913e8": 0x18,
-    "CNetMsg_4913f4": 0,
-    "CNetMsg_491400": 0x8,
-    "CNetMsg_49140c": 0x4,
-    "CNetMsg_491418": 0x10,
-    "CNetMsg_491424": 0x4,
+    "CTickerTextList": 0x14,
+    "CVictoryCondition": 0x4,
+    "CNetIncomeCondition": 0xc,
+    "CAnyMarketShareCondition": 0,
+    "CRecruitUnitTypeCondition": 0xc,
+    "COwnInDistrictCondition": 0,
+    "CCaptureInDistrictCondition": 0xc,
+    "CMarketShareCondition": 0x10,
+    "CBusinessCountCondition": 0x10,
+    "CUnitTypeEliminatedCondition": 0xc,
+    "CReachLocationCondition": 0x14,
+    "CBusinessesInAreaCondition": 0x18,
+    "CExactUnitReachLocationCondition": 0,
+    "CPlayerEliminatedCondition": 0x8,
+    "CLastPlayerStandingCondition": 0x4,
+    "CUnitTypeBelowCountCondition": 0x10,
+    "CLocalPlayerDeadCondition": 0x4,
     "CNetPlayerSlot": 0xe0,
     "CNewGameScreen": 0x510,
     "CObList": 0x14,
-    "CObList_Block": 0x14,
-    "CObList_Sched": 0x14,
-    "CObList_Sched10": 0x14,
-    "CObjList444920": 0x10,
+    "CCollectorList": 0x14,
+    "CSchedulerBucket": 0x14,
+    "CCoarseSchedulerBucket": 0x14,
+    "CLobbyPlayerList": 0x10,
     "CPacket": 0x10c,
     "CPacketAck": 0x134,
     "CPlayer": 0x1d4,
@@ -1927,45 +1927,45 @@ export const LAYOUT_SIZE = {
     "CPtr": 0x4,
     "CRT_tm": 0x24,
     "CRefItem": 0x8,
-    "CRefItem_4777f0": 0x14,
-    "CRefItem_4777f8": 0xc,
-    "CRefItem_47cf20": 0x18,
-    "CRefItem_48d48c": 0x114,
-    "CRefItem_48d620": 0x11c,
-    "CRefItem_48d6b0": 0x1c,
-    "CRefItem_48d8c4": 0x64,
-    "CRefItem_48d8d0": 0x1c,
-    "CRefItem_48dda8": 0x210,
-    "CRefItem_48e228": 0x18,
-    "CRefItem_48e234": 0x108,
-    "CRefItem_48e390": 0x18,
-    "CRefItem_48e48c": 0xcc,
-    "CRefItem_48e4a4": 0x14,
-    "CRefItem_48e4bc": 0x138,
-    "CRefItem_48e4c4": 0x88,
-    "CRefItem_48e7f4": 0x14,
-    "CRefItem_491358": 0x10,
-    "CRefItem_491440": 0x24,
+    "CScheduledEvent": 0x14,
+    "CObjectRef": 0xc,
+    "CCollectorRecord": 0x18,
+    "CMessageLogEntry": 0x114,
+    "CGameSessionInfo": 0x11c,
+    "CNetAddress": 0x1c,
+    "CGameSetupPlayer": 0x64,
+    "CTcpClientConnection": 0x1c,
+    "CMapListEntry": 0x210,
+    "CAllyWindowIcon": 0x18,
+    "CTickerText": 0x108,
+    "CMessageSendIcon": 0x18,
+    "CGameServerEntry": 0xcc,
+    "CPendingLobbyMessage": 0x14,
+    "CLobbyChatLine": 0x138,
+    "CLobbyPlayer": 0x88,
+    "CPendingServerPacket": 0x14,
+    "CMoneyRecipient": 0x10,
+    "CKickedGameEntry": 0x24,
     "CResidentialBuilding": 0x48,
     "CResidentialBuilding2": 0x48,
     "CRoad": 0x44,
     "CRoad_S": 0x44,
     "CScheduler": 0x28,
-    "CScheduler10": 0x30,
+    "CCoarseScheduler": 0x30,
     "CSoundSlot": 0x108,
     "CStartNetScreen": 0x2dc,
     "CStaticObject": 0x44,
     "CStringTable": 0x12c,
     "CTextWidget": 0x48,
-    "CTextWidget2": 0xa0,
+    "CScrollBar": 0xa0,
     "CTextWidgetBase": 0x14,
     "CTile": 0x18,
     "CWorld": 0x50c,
     "DSBUFFERDESC": 0x14,
     "MIDIHDR_block": 0x40,
     "MMCKINFO": 0x14,
-    "Pool80_4c3c58": 0x80,
-    "Pool8C_4a1978": 0x8c,
+    "CRelayPlayer": 0x80,
+    "CRelayGame": 0x8c,
     "RECT": 0x10,
     "SOCKADDR_IN": 0x10,
     "ScenarioText": 0x4c,
@@ -1995,7 +1995,7 @@ export const LAYOUT_SIZE = {
 // cls -> fields of cls and its base chain, sorted by byte offset.
 // { off, key, width, type } + count/elem (type "array") or nested (type "struct": class name).
 export const LAYOUT_FIELDS = {
-    "C407300": Object.freeze([
+    "CCreditsScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2003,7 +2003,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
     ]),
-    "C408ea0": Object.freeze([
+    "CMainMenuScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2013,7 +2013,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x28, key: "field_0x28", width: 20, type: "array", count: 5, elem: { width: 4, type: "i32" } },
         { off: 0x3c, key: "field_0x3c", width: 4, type: "i32" },
     ]),
-    "C437693": Object.freeze([
+    "CTileSet": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2026,7 +2026,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x24, key: "field_0x24", width: 4, type: "i32" },
         { off: 0x28, key: "field_0x28", width: 1, type: "u8" },
     ]),
-    "C43c7f0": Object.freeze([
+    "CGameEndScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2040,33 +2040,33 @@ export const LAYOUT_FIELDS = {
         { off: 0x78, key: "field_0x78", width: 4, type: "i32" },
         { off: 0x7c, key: "field_0x7c", width: 4, type: "i32" },
     ]),
-    "C45b796": Object.freeze([
+    "CAllyWindow": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "ptr" },
         { off: 0x10, key: "field_0x10", width: 16, type: "struct", nested: "CList" },
     ]),
-    "C45d146": Object.freeze([
+    "CMessageSendWindow": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "ptr" },
         { off: 0x10, key: "field_0x10", width: 16, type: "struct", nested: "CList" },
     ]),
-    "C45fd50": Object.freeze([
+    "CRankWindow": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 20, type: "array", count: 5, elem: { width: 4, type: "i32" } },
     ]),
-    "C4629a6": Object.freeze([
+    "CMoneyWindow": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
-        { off: 0xc, key: "field_0xc", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0xc, key: "field_0xc", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0xac, key: "field_0xac", width: 16, type: "struct", nested: "CList" },
     ]),
-    "C4644a1": Object.freeze([
+    "CScenarioScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2074,9 +2074,9 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 16, type: "struct", nested: "CMapList" },
         { off: 0x24, key: "field_0x24", width: 4, type: "i32" },
-        { off: 0x28, key: "field_0x28", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x28, key: "field_0x28", width: 160, type: "struct", nested: "CScrollBar" },
     ]),
-    "C4681e0": Object.freeze([
+    "CVideoPlayer": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
     ]),
@@ -2148,7 +2148,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x5c, key: "field_0x5c", width: 4, type: "ptr" },
         { off: 0x60, key: "field_0x60", width: 4, type: "ptr" },
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
-        { off: 0x68, key: "field_0x68", width: 20, type: "struct", nested: "CAppSub68" },
+        { off: 0x68, key: "field_0x68", width: 20, type: "struct", nested: "CGameList" },
         { off: 0x7c, key: "field_0x7c", width: 4, type: "i32" },
         { off: 0x80, key: "field_0x80", width: 80, type: "array", count: 80, elem: { width: 1, type: "i8" } },
         { off: 0xd0, key: "field_0xd0", width: 2, type: "i16" },
@@ -2179,12 +2179,12 @@ export const LAYOUT_FIELDS = {
         { off: 0xe8b8, key: "field_0xe8b8", width: 7960, type: "struct", nested: "CAppStats" },
         { off: 0x107d0, key: "field_0x107d0", width: 4, type: "i32" },
         { off: 0x107d4, key: "field_0x107d4", width: 4, type: "i32" },
-        { off: 0x107d8, key: "field_0x107d8", width: 48, type: "struct", nested: "CAppSub107d8" },
+        { off: 0x107d8, key: "field_0x107d8", width: 48, type: "struct", nested: "CListServerLink" },
         { off: 0x10808, key: "field_0x10808", width: 4, type: "i32" },
         { off: 0x1080c, key: "field_0x1080c", width: 4, type: "i32" },
-        { off: 0x10810, key: "field_0x10810", width: 20, type: "struct", nested: "CAppSub10810" },
-        { off: 0x10824, key: "field_0x10824", width: 16, type: "struct", nested: "CObjList444920" },
-        { off: 0x10834, key: "field_0x10834", width: 16, type: "struct", nested: "CAppSub10834" },
+        { off: 0x10810, key: "field_0x10810", width: 20, type: "struct", nested: "CServerList" },
+        { off: 0x10824, key: "field_0x10824", width: 16, type: "struct", nested: "CLobbyPlayerList" },
+        { off: 0x10834, key: "field_0x10834", width: 16, type: "struct", nested: "CKickedGameList" },
     ]),
     "CAppConfig": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 20, type: "array", count: 20, elem: { width: 1, type: "i8" } },
@@ -2216,7 +2216,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x1f10, key: "field_0x1f10", width: 4, type: "i32" },
         { off: 0x1f14, key: "field_0x1f14", width: 4, type: "i32" },
     ]),
-    "CAppSub107d8": Object.freeze([
+    "CListServerLink": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
@@ -2224,14 +2224,14 @@ export const LAYOUT_FIELDS = {
         { off: 0x1c, key: "field_0x1c", width: 4, type: "i32" },
         { off: 0x20, key: "field_0x20", width: 16, type: "array", count: 16, elem: { width: 1, type: "u8" } },
     ]),
-    "CAppSub10810": Object.freeze([
+    "CServerList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CAppSub10834": Object.freeze([
+    "CKickedGameList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CAppSub68": Object.freeze([
+    "CGameList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
@@ -2251,10 +2251,10 @@ export const LAYOUT_FIELDS = {
         { off: 0x40, key: "field_0x40", width: 4, type: "ptr" },
         { off: 0x44, key: "field_0x44", width: 4, type: "i32" },
         { off: 0x48, key: "field_0x48", width: 4, type: "i32" },
-        { off: 0x4c, key: "field_0x4c", width: 20, type: "struct", nested: "CObList_Block" },
+        { off: 0x4c, key: "field_0x4c", width: 20, type: "struct", nested: "CCollectorList" },
         { off: 0x60, key: "field_0x60", width: 4, type: "struct", nested: "CPtr" },
     ]),
-    "CBuffer256": Object.freeze([
+    "CDatagram": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -2500,7 +2500,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x40, key: "field_0x40", width: 4, type: "ptr" },
         { off: 0x44, key: "field_0x44", width: 4, type: "i32" },
         { off: 0x48, key: "field_0x48", width: 4, type: "i32" },
-        { off: 0x4c, key: "field_0x4c", width: 20, type: "struct", nested: "CObList_Block" },
+        { off: 0x4c, key: "field_0x4c", width: 20, type: "struct", nested: "CCollectorList" },
         { off: 0x60, key: "field_0x60", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x64, key: "field_0x64", width: 2, type: "i16" },
         { off: 0x66, key: "field_0x66", width: 2, type: "i16" },
@@ -2518,7 +2518,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommandEx": Object.freeze([
+    "CMovementCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2535,15 +2535,15 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
     ]),
-    "CCommandEx@0x3c[]": Object.freeze([
+    "CMovementCommand@0x3c[]": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 2, type: "i16" },
         { off: 0x2, key: "field_0x2", width: 2, type: "i16" },
     ]),
-    "CCommandEx_480b1c": Object.freeze([
+    "CCopMoveCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2560,11 +2560,11 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
     ]),
-    "CCommandEx_48da88": Object.freeze([
+    "CPoliceArrestCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2581,7 +2581,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "ptr" },
@@ -2592,7 +2592,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x70, key: "field_0x70", width: 2, type: "i16" },
         { off: 0x74, key: "field_0x74", width: 4, type: "i32" },
     ]),
-    "CCommand_483dc0": Object.freeze([
+    "CCollectorCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2609,7 +2609,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
@@ -2618,7 +2618,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x68, key: "field_0x68", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x6c, key: "field_0x6c", width: 2, type: "i16" },
     ]),
-    "CCommand_Id20": Object.freeze([
+    "CBuyBusinessCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2631,24 +2631,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id21": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 2, type: "u16" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "ptr" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "ptr" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
-        { off: 0x20, key: "field_0x20", width: 2, type: "i16" },
-        { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
-        { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
-        { off: 0x28, key: "field_0x28", width: 4, type: "ptr" },
-        { off: 0x2c, key: "field_0x2c", width: 4, type: "i32" },
-        { off: 0x30, key: "field_0x30", width: 4, type: "struct", nested: "CPtr" },
-        { off: 0x34, key: "field_0x34", width: 4, type: "struct", nested: "CPtr" },
-    ]),
-    "CCommand_Id22": Object.freeze([
+    "CUpgradeBusinessCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2665,7 +2648,24 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x34, key: "field_0x34", width: 4, type: "struct", nested: "CPtr" },
     ]),
-    "CCommand_Id23": Object.freeze([
+    "CRecruitCommand": Object.freeze([
+        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
+        { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
+        { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
+        { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
+        { off: 0x10, key: "field_0x10", width: 2, type: "u16" },
+        { off: 0x14, key: "field_0x14", width: 4, type: "ptr" },
+        { off: 0x18, key: "field_0x18", width: 4, type: "ptr" },
+        { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
+        { off: 0x20, key: "field_0x20", width: 2, type: "i16" },
+        { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
+        { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
+        { off: 0x28, key: "field_0x28", width: 4, type: "ptr" },
+        { off: 0x2c, key: "field_0x2c", width: 4, type: "i32" },
+        { off: 0x30, key: "field_0x30", width: 4, type: "struct", nested: "CPtr" },
+        { off: 0x34, key: "field_0x34", width: 4, type: "struct", nested: "CPtr" },
+    ]),
+    "CUnitOrderCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2682,12 +2682,12 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
     ]),
-    "CCommand_Id24": Object.freeze([
+    "CObjectActionCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2700,7 +2700,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id26": Object.freeze([
+    "CBribeAllocationCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2713,7 +2713,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id27": Object.freeze([
+    "CBuildHQCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2726,7 +2726,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id30": Object.freeze([
+    "CRepairCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2741,7 +2741,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x28, key: "field_0x28", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x2c, key: "field_0x2c", width: 4, type: "struct", nested: "CPtr" },
     ]),
-    "CCommand_Id33": Object.freeze([
+    "CPoliceRaidCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2758,7 +2758,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "ptr" },
@@ -2766,7 +2766,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
         { off: 0x68, key: "field_0x68", width: 2, type: "i16" },
     ]),
-    "CCommand_Id34": Object.freeze([
+    "CExtortCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2783,13 +2783,13 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
         { off: 0x60, key: "field_0x60", width: 2, type: "i16" },
     ]),
-    "CCommand_Id36": Object.freeze([
+    "CVoiceMessageCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2802,7 +2802,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id37": Object.freeze([
+    "CSetAllianceCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2815,7 +2815,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id38": Object.freeze([
+    "CBoardCarCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2832,12 +2832,12 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
     ]),
-    "CCommand_Id39": Object.freeze([
+    "CPatrolCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2854,14 +2854,14 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
         { off: 0x60, key: "field_0x60", width: 4, type: "ptr" },
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
     ]),
-    "CCommand_Id40": Object.freeze([
+    "CStealCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2878,12 +2878,12 @@ export const LAYOUT_FIELDS = {
         { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
         { off: 0x34, key: "field_0x34", width: 4, type: "i32" },
         { off: 0x38, key: "field_0x38", width: 4, type: "i32" },
-        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CCommandEx@0x3c[]" } },
+        { off: 0x3c, key: "field_0x3c", width: 24, type: "array", count: 6, elem: { width: 4, type: "struct", nested: "CMovementCommand@0x3c[]" } },
         { off: 0x54, key: "field_0x54", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
         { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
     ]),
-    "CCommand_Id41": Object.freeze([
+    "CGiveMoneyCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2896,7 +2896,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x22, key: "field_0x22", width: 2, type: "i16" },
         { off: 0x24, key: "field_0x24", width: 2, type: "i16" },
     ]),
-    "CCommand_Id42": Object.freeze([
+    "CDemoTimeoutCommand": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2915,7 +2915,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CControl_Id01": Object.freeze([
+    "CMapSetupControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2927,21 +2927,21 @@ export const LAYOUT_FIELDS = {
         { off: 0x18, key: "field_0x18", width: 2, type: "i16" },
         { off: 0x1a, key: "field_0x1a", width: 2, type: "i16" },
         { off: 0x1c, key: "field_0x1c", width: 2, type: "i16" },
-        { off: 0x1e, key: "field_0x1e", width: 30000, type: "array", count: 5000, elem: { width: 6, type: "struct", nested: "CControl_Id01@0x1e[]" } },
-        { off: 0x754e, key: "field_0x754e", width: 800, type: "array", count: 200, elem: { width: 4, type: "struct", nested: "CControl_Id01@0x754e[]" } },
+        { off: 0x1e, key: "field_0x1e", width: 30000, type: "array", count: 5000, elem: { width: 6, type: "struct", nested: "CMapSetupControl@0x1e[]" } },
+        { off: 0x754e, key: "field_0x754e", width: 800, type: "array", count: 200, elem: { width: 4, type: "struct", nested: "CMapSetupControl@0x754e[]" } },
         { off: 0x7870, key: "field_0x7870", width: 4, type: "i32" },
         { off: 0x7874, key: "field_0x7874", width: 4, type: "i32" },
     ]),
-    "CControl_Id01@0x1e[]": Object.freeze([
+    "CMapSetupControl@0x1e[]": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 2, type: "i16" },
         { off: 0x2, key: "field_0x2", width: 2, type: "i16" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
     ]),
-    "CControl_Id01@0x754e[]": Object.freeze([
+    "CMapSetupControl@0x754e[]": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 2, type: "i16" },
         { off: 0x2, key: "field_0x2", width: 2, type: "i16" },
     ]),
-    "CControl_Id02": Object.freeze([
+    "CAddPlayerControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2950,7 +2950,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x12, key: "field_0x12", width: 1, type: "i8" },
         { off: 0x13, key: "field_0x13", width: 101, type: "array", count: 101, elem: { width: 1, type: "i8" } },
     ]),
-    "CControl_Id02Ex": Object.freeze([
+    "CAddEpisodePlayerControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2962,13 +2962,13 @@ export const LAYOUT_FIELDS = {
         { off: 0x7c, key: "field_0x7c", width: 2, type: "i16" },
         { off: 0x7e, key: "field_0x7e", width: 2, type: "i16" },
     ]),
-    "CControl_Id03": Object.freeze([
+    "CStartGameControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CControl_Id04": Object.freeze([
+    "CTurnAckControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2976,14 +2976,14 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 2, type: "i16" },
         { off: 0x12, key: "field_0x12", width: 1, type: "i8" },
     ]),
-    "CControl_Id05": Object.freeze([
+    "CTurnBeginControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
         { off: 0x10, key: "field_0x10", width: 1, type: "i8" },
     ]),
-    "CControl_Id06": Object.freeze([
+    "CJoinRequestControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2991,7 +2991,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 2, type: "i16" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
     ]),
-    "CControl_Id07": Object.freeze([
+    "CAssignPlayerNumberControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -2999,7 +2999,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 2, type: "i16" },
     ]),
-    "CControl_Id19": Object.freeze([
+    "CJoinConfirmedControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -3007,32 +3007,32 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 2, type: "i16" },
     ]),
-    "CControl_Id31": Object.freeze([
+    "CMapBlockChunkControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 120, type: "array", count: 20, elem: { width: 6, type: "struct", nested: "CControl_Id31@0x10[]" } },
+        { off: 0x10, key: "field_0x10", width: 120, type: "array", count: 20, elem: { width: 6, type: "struct", nested: "CMapBlockChunkControl@0x10[]" } },
         { off: 0x88, key: "field_0x88", width: 2, type: "i16" },
     ]),
-    "CControl_Id31@0x10[]": Object.freeze([
+    "CMapBlockChunkControl@0x10[]": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 2, type: "i16" },
         { off: 0x2, key: "field_0x2", width: 2, type: "i16" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
     ]),
-    "CControl_Id32": Object.freeze([
+    "CMapStartPointChunkControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 120, type: "array", count: 30, elem: { width: 4, type: "struct", nested: "CControl_Id32@0x10[]" } },
+        { off: 0x10, key: "field_0x10", width: 120, type: "array", count: 30, elem: { width: 4, type: "struct", nested: "CMapStartPointChunkControl@0x10[]" } },
         { off: 0x88, key: "field_0x88", width: 2, type: "i16" },
     ]),
-    "CControl_Id32@0x10[]": Object.freeze([
+    "CMapStartPointChunkControl@0x10[]": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 2, type: "i16" },
         { off: 0x2, key: "field_0x2", width: 2, type: "i16" },
     ]),
-    "CControl_Id50": Object.freeze([
+    "CNoOpControl": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -3058,7 +3058,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x40, key: "field_0x40", width: 4, type: "ptr" },
         { off: 0x44, key: "field_0x44", width: 4, type: "i32" },
     ]),
-    "CCop2": Object.freeze([
+    "CPoliceCar": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -3116,7 +3116,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x2c, key: "field_0x2c", width: 20, type: "struct", nested: "CObList" },
         { off: 0x40, key: "field_0x40", width: 4, type: "ptr" },
     ]),
-    "CEmptyLot_48d30c": Object.freeze([
+    "CEmptyLotSprite": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -3222,7 +3222,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CGameObject_Kind8": Object.freeze([
+    "CTurnSyncTimer": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
@@ -3347,10 +3347,10 @@ export const LAYOUT_FIELDS = {
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x10, key: "field_0x10", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0xb0, key: "field_0xb0", width: 72, type: "struct", nested: "CTextWidget" },
         { off: 0xf8, key: "field_0xf8", width: 2, type: "i16" },
-        { off: 0xfc, key: "field_0xfc", width: 16, type: "struct", nested: "CObjList444920" },
+        { off: 0xfc, key: "field_0xfc", width: 16, type: "struct", nested: "CLobbyPlayerList" },
         { off: 0x10c, key: "field_0x10c", width: 4, type: "i32" },
         { off: 0x110, key: "field_0x110", width: 50, type: "array", count: 50, elem: { width: 1, type: "i8" } },
         { off: 0x174, key: "field_0x174", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
@@ -3389,7 +3389,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "ptr" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
     ]),
-    "CListNode_4777e4": Object.freeze([
+    "CStringKeyListNode": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3512,63 +3512,63 @@ export const LAYOUT_FIELDS = {
     "CMsgLog": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CNameList_45c350": Object.freeze([
+    "CTickerTextList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CNetMsgBase": Object.freeze([
+    "CVictoryCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
     ]),
-    "CNetMsg_49137c": Object.freeze([
+    "CNetIncomeCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
     ]),
-    "CNetMsg_491388": Object.freeze([
+    "CAnyMarketShareCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "f32" },
     ]),
-    "CNetMsg_491394": Object.freeze([
+    "CRecruitUnitTypeCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913a0": Object.freeze([
+    "COwnInDistrictCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913ac": Object.freeze([
+    "CCaptureInDistrictCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913b8": Object.freeze([
+    "CMarketShareCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "f32" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913c4": Object.freeze([
+    "CBusinessCountCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 2, type: "i16" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913d0": Object.freeze([
+    "CUnitTypeEliminatedCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913dc": Object.freeze([
+    "CReachLocationCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
         { off: 0xc, key: "field_0xc", width: 4, type: "f32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CNetMsg_4913e8": Object.freeze([
+    "CBusinessesInAreaCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
@@ -3576,27 +3576,27 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 2, type: "i16" },
     ]),
-    "CNetMsg_4913f4": Object.freeze([
+    "CExactUnitReachLocationCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
         { off: 0xc, key: "field_0xc", width: 4, type: "f32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CNetMsg_491400": Object.freeze([
+    "CPlayerEliminatedCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
     ]),
-    "CNetMsg_49140c": Object.freeze([
+    "CLastPlayerStandingCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
     ]),
-    "CNetMsg_491418": Object.freeze([
+    "CUnitTypeBelowCountCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
         { off: 0xc, key: "field_0xc", width: 2, type: "i16" },
     ]),
-    "CNetMsg_491424": Object.freeze([
+    "CLocalPlayerDeadCondition": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
     ]),
     "CNetPlayerSlot": Object.freeze([
@@ -3632,16 +3632,16 @@ export const LAYOUT_FIELDS = {
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 160, type: "struct", nested: "CTextWidget2" },
-        { off: 0xb0, key: "field_0xb0", width: 160, type: "struct", nested: "CTextWidget2" },
-        { off: 0x150, key: "field_0x150", width: 160, type: "struct", nested: "CTextWidget2" },
-        { off: 0x1f0, key: "field_0x1f0", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x10, key: "field_0x10", width: 160, type: "struct", nested: "CScrollBar" },
+        { off: 0xb0, key: "field_0xb0", width: 160, type: "struct", nested: "CScrollBar" },
+        { off: 0x150, key: "field_0x150", width: 160, type: "struct", nested: "CScrollBar" },
+        { off: 0x1f0, key: "field_0x1f0", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0x290, key: "field_0x290", width: 72, type: "struct", nested: "CTextWidget" },
-        { off: 0x2d8, key: "field_0x2d8", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x2d8, key: "field_0x2d8", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0x378, key: "field_0x378", width: 4, type: "i32" },
         { off: 0x37c, key: "field_0x37c", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
         { off: 0x47c, key: "field_0x47c", width: 2, type: "i16" },
-        { off: 0x480, key: "field_0x480", width: 16, type: "struct", nested: "CObjList444920" },
+        { off: 0x480, key: "field_0x480", width: 16, type: "struct", nested: "CLobbyPlayerList" },
         { off: 0x490, key: "field_0x490", width: 4, type: "i32" },
         { off: 0x494, key: "field_0x494", width: 4, type: "i32" },
         { off: 0x498, key: "field_0x498", width: 4, type: "i32" },
@@ -3659,19 +3659,19 @@ export const LAYOUT_FIELDS = {
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CObList_Block": Object.freeze([
+    "CCollectorList": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CObList_Sched": Object.freeze([
+    "CSchedulerBucket": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CObList_Sched10": Object.freeze([
+    "CCoarseSchedulerBucket": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CObjList444920": Object.freeze([
+    "CLobbyPlayerList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
     ]),
     "CPacket": Object.freeze([
@@ -3752,9 +3752,9 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
         { off: 0x10, key: "field_0x10", width: 72, type: "struct", nested: "CTextWidget" },
         { off: 0x58, key: "field_0x58", width: 72, type: "struct", nested: "CTextWidget" },
-        { off: 0xa0, key: "field_0xa0", width: 160, type: "struct", nested: "CTextWidget2" },
-        { off: 0x140, key: "field_0x140", width: 160, type: "struct", nested: "CTextWidget2" },
-        { off: 0x1e0, key: "field_0x1e0", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0xa0, key: "field_0xa0", width: 160, type: "struct", nested: "CScrollBar" },
+        { off: 0x140, key: "field_0x140", width: 160, type: "struct", nested: "CScrollBar" },
+        { off: 0x1e0, key: "field_0x1e0", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0x280, key: "field_0x280", width: 4, type: "i32" },
         { off: 0x284, key: "field_0x284", width: 4, type: "i32" },
     ]),
@@ -3777,7 +3777,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
     ]),
-    "CRefItem_4777f0": Object.freeze([
+    "CScheduledEvent": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3785,13 +3785,13 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x10, key: "field_0x10", width: 2, type: "i16" },
     ]),
-    "CRefItem_4777f8": Object.freeze([
+    "CObjectRef": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
     ]),
-    "CRefItem_47cf20": Object.freeze([
+    "CCollectorRecord": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3801,7 +3801,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "struct", nested: "CPtr" },
         { off: 0x14, key: "field_0x14", width: 2, type: "i16" },
     ]),
-    "CRefItem_48d48c": Object.freeze([
+    "CMessageLogEntry": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3810,7 +3810,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10c, key: "field_0x10c", width: 4, type: "i32" },
         { off: 0x110, key: "field_0x110", width: 4, type: "i32" },
     ]),
-    "CRefItem_48d620": Object.freeze([
+    "CGameSessionInfo": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3831,7 +3831,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x108, key: "field_0x108", width: 16, type: "array", count: 16, elem: { width: 1, type: "i8" } },
         { off: 0x118, key: "field_0x118", width: 2, type: "i16" },
     ]),
-    "CRefItem_48d6b0": Object.freeze([
+    "CNetAddress": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3840,7 +3840,7 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
         { off: 0x18, key: "field_0x18", width: 4, type: "i32" },
     ]),
-    "CRefItem_48d8c4": Object.freeze([
+    "CGameSetupPlayer": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3851,7 +3851,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x24, key: "field_0x24", width: 60, type: "array", count: 60, elem: { width: 1, type: "i8" } },
         { off: 0x60, key: "field_0x60", width: 4, type: "i32" },
     ]),
-    "CRefItem_48d8d0": Object.freeze([
+    "CTcpClientConnection": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3861,7 +3861,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x14, key: "field_0x14", width: 4, type: "ptr" },
         { off: 0x18, key: "field_0x18", width: 4, type: "i32" },
     ]),
-    "CRefItem_48dda8": Object.freeze([
+    "CMapListEntry": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3870,7 +3870,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x208, key: "field_0x208", width: 4, type: "i32" },
         { off: 0x20c, key: "field_0x20c", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e228": Object.freeze([
+    "CAllyWindowIcon": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3879,13 +3879,13 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e234": Object.freeze([
+    "CTickerText": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
     ]),
-    "CRefItem_48e390": Object.freeze([
+    "CMessageSendIcon": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3894,7 +3894,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e48c": Object.freeze([
+    "CGameServerEntry": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3906,7 +3906,7 @@ export const LAYOUT_FIELDS = {
         { off: 0xb8, key: "field_0xb8", width: 4, type: "i32" },
         { off: 0xbc, key: "field_0xbc", width: 16, type: "struct", nested: "SOCKADDR_IN" },
     ]),
-    "CRefItem_48e4a4": Object.freeze([
+    "CPendingLobbyMessage": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3914,7 +3914,7 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e4bc": Object.freeze([
+    "CLobbyChatLine": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3923,7 +3923,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x130, key: "field_0x130", width: 4, type: "i32" },
         { off: 0x134, key: "field_0x134", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e4c4": Object.freeze([
+    "CLobbyPlayer": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3934,7 +3934,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x70, key: "field_0x70", width: 4, type: "i32" },
         { off: 0x74, key: "field_0x74", width: 4, type: "i32" },
     ]),
-    "CRefItem_48e7f4": Object.freeze([
+    "CPendingServerPacket": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -3942,14 +3942,14 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "ptr" },
         { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
     ]),
-    "CRefItem_491358": Object.freeze([
+    "CMoneyRecipient": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
         { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
     ]),
-    "CRefItem_491440": Object.freeze([
+    "CKickedGameEntry": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
         { off: 0x6, key: "field_0x6", width: 2, type: "i16" },
@@ -4032,7 +4032,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
         { off: 0x24, key: "field_0x24", width: 4, type: "u32" },
     ]),
-    "CScheduler10": Object.freeze([
+    "CCoarseScheduler": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
         { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
@@ -4060,18 +4060,18 @@ export const LAYOUT_FIELDS = {
         { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
         { off: 0x18, key: "field_0x18", width: 4, type: "i32" },
         { off: 0x1c, key: "field_0x1c", width: 4, type: "i32" },
-        { off: 0x20, key: "field_0x20", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x20, key: "field_0x20", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0xc0, key: "field_0xc0", width: 4, type: "i32" },
         { off: 0xc4, key: "field_0xc4", width: 4, type: "u32" },
-        { off: 0xc8, key: "field_0xc8", width: 20, type: "struct", nested: "CNameList_45c350" },
+        { off: 0xc8, key: "field_0xc8", width: 20, type: "struct", nested: "CTickerTextList" },
         { off: 0xdc, key: "field_0xdc", width: 4, type: "i32" },
         { off: 0xe0, key: "field_0xe0", width: 4, type: "i32" },
         { off: 0xe4, key: "field_0xe4", width: 4, type: "ptr" },
-        { off: 0xe8, key: "field_0xe8", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0xe8, key: "field_0xe8", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0x188, key: "field_0x188", width: 4, type: "i32" },
         { off: 0x18c, key: "field_0x18c", width: 4, type: "i32" },
         { off: 0x190, key: "field_0x190", width: 2, type: "i16" },
-        { off: 0x194, key: "field_0x194", width: 160, type: "struct", nested: "CTextWidget2" },
+        { off: 0x194, key: "field_0x194", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0x234, key: "field_0x234", width: 72, type: "struct", nested: "CTextWidget" },
         { off: 0x27c, key: "field_0x27c", width: 2, type: "i16" },
         { off: 0x280, key: "field_0x280", width: 4, type: "i32" },
@@ -4126,7 +4126,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x40, key: "field_0x40", width: 4, type: "u32" },
         { off: 0x44, key: "field_0x44", width: 4, type: "i32" },
     ]),
-    "CTextWidget2": Object.freeze([
+    "CScrollBar": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x7, key: "field_0x7", width: 4, type: "i32" },
         { off: 0xb, key: "field_0xb", width: 4, type: "ptr" },
@@ -4234,7 +4234,7 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
     ]),
-    "Pool80_4c3c58": Object.freeze([
+    "CRelayPlayer": Object.freeze([
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
         { off: 0x68, key: "field_0x68", width: 4, type: "i32" },
         { off: 0x6c, key: "field_0x6c", width: 4, type: "ptr" },
@@ -4244,7 +4244,7 @@ export const LAYOUT_FIELDS = {
         { off: 0x7a, key: "field_0x7a", width: 2, type: "i16" },
         { off: 0x7c, key: "field_0x7c", width: 4, type: "i32" },
     ]),
-    "Pool8C_4a1978": Object.freeze([
+    "CRelayGame": Object.freeze([
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
         { off: 0x68, key: "field_0x68", width: 4, type: "ptr" },
         { off: 0x6c, key: "field_0x6c", width: 4, type: "ptr" },
@@ -4463,26 +4463,26 @@ export const LAYOUT_FIELDS = {
 const CLASSES = new Map();
 // Named fields of game classes: storage name of each layout field (INIT above writes these names).
 const FIELD_NAMES = {
-    "C407300": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unknown10", field_0x14: "unknown14" },
-    "C408ea0": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unknown3c" },
-    "C437693": { field_0x0: "imageSurfaces", field_0x4: "imageCount", field_0x8: "tiles", field_0xc: "tileCount", field_0x10: "globalFrame", field_0x14: "maxFrameCount", field_0x18: "clipLeft", field_0x1c: "clipTop", field_0x20: "clipRight", field_0x24: "clipBottom", field_0x28: "colorKey" },
-    "C43c7f0": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "animSurface", field_0xc: "palette", field_0x10: "hoveredButton", field_0x14: "animFrame", field_0x18: "animId", field_0x1c: "lastAnimTick", field_0x20: "chatInput", field_0x68: "chatLog", field_0x78: "graphMode", field_0x7c: "graphMaxValue" },
-    "C45b796": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
-    "C45d146": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
-    "C45fd50": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "rankBarLengths" },
-    "C4629a6": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "amountSlider", field_0xac: "recipientItems" },
-    "C4644a1": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "selectedScenario", field_0x14: "mapList", field_0x24: "unknown24", field_0x28: "scrollBar" },
-    "C4681e0": { field_0x0: "hwnd", field_0x4: "fileName" },
+    "CCreditsScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unknown10", field_0x14: "unknown14" },
+    "CMainMenuScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unknown3c" },
+    "CTileSet": { field_0x0: "imageSurfaces", field_0x4: "imageCount", field_0x8: "tiles", field_0xc: "tileCount", field_0x10: "globalFrame", field_0x14: "maxFrameCount", field_0x18: "clipLeft", field_0x1c: "clipTop", field_0x20: "clipRight", field_0x24: "clipBottom", field_0x28: "colorKey" },
+    "CGameEndScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "animSurface", field_0xc: "palette", field_0x10: "hoveredButton", field_0x14: "animFrame", field_0x18: "animId", field_0x1c: "lastAnimTick", field_0x20: "chatInput", field_0x68: "chatLog", field_0x78: "graphMode", field_0x7c: "graphMaxValue" },
+    "CAllyWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
+    "CMessageSendWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
+    "CRankWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "rankBarLengths" },
+    "CMoneyWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "amountSlider", field_0xac: "recipientItems" },
+    "CScenarioScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "selectedScenario", field_0x14: "mapList", field_0x24: "unknown24", field_0x28: "scrollBar" },
+    "CVideoPlayer": { field_0x0: "hwnd", field_0x4: "fileName" },
     "CAIPlayer": { field_0x1d4: "wantsRecruitBest", field_0x1d8: "wantsRecruitThug", field_0x1dc: "wantsOpenBusiness", field_0x1e0: "isOutgunned", field_0x1e4: "isAttackingIntruder", field_0x1e8: "isAttackingRival", field_0x1ec: "isAttackingLocalPlayer", field_0x1f0: "rivalTarget", field_0x1f4: "intruderTarget", field_0x1f8: "businessPreference", field_0x210: "aiParams" },
     "CApp": { field_0x0: "directDraw", field_0x4: "primarySurface", field_0x8: "backBuffer", field_0xc: "isActive", field_0x10: "arrowCursor", field_0x14: "gotoCursor", field_0x18: "attackCursor", field_0x1c: "protectCursor", field_0x20: "cursorIndex", field_0x24: "mainMenu", field_0x28: "creditsScreen", field_0x2c: "preferencesScreen", field_0x30: "newGameScreen", field_0x34: "joinGameScreen", field_0x38: "startNetScreen", field_0x3c: "gameEndScreen", field_0x40: "scenarioScreen", field_0x44: "videoPlayer", field_0x48: "isInGame", field_0x4c: "gameScreen", field_0x50: "font14", field_0x54: "font16", field_0x58: "font24Bold", field_0x5c: "font16Bold", field_0x60: "font28Bold", field_0x64: "listCommunication", field_0x68: "peerList", field_0x7c: "lastHousekeepingTick", field_0x80: "hostAddress", field_0xd0: "hostPort", field_0xd4: "isJoinPending", field_0xd8: "joinViaServer", field_0xdc: "joinRetryCount", field_0xe0: "gameComm", field_0xe4: "directSound", field_0xe8: "soundSlots", field_0xd450: "config", field_0xd874: "focusedWidget", field_0xd878: "world", field_0xd87c: "isHost", field_0xd880: "hasGameStarted", field_0xd884: "infoWindow", field_0xd888: "infoWindowMode", field_0xd88c: "gameEndMessage", field_0xe890: "hasWon", field_0xe894: "schedulerStepMs", field_0xe898: "avgFrameMs", field_0xe89c: "timerPeriodMs", field_0xe8a0: "schedulerTimeSum", field_0xe8a4: "frameTimeSum", field_0xe8a8: "lastSyncPhase", field_0xe8ac: "syncPhaseSamples", field_0xe8b0: "frameSamples", field_0xe8b4: "licenceScreen", field_0xe8b8: "stats", field_0x107d0: "soundVolume", field_0x107d4: "musicVolume", field_0x107d8: "packetQueue", field_0x10808: "lastAnnounceTick", field_0x1080c: "isCharTranslationOn", field_0x10810: "sessionList", field_0x10824: "playerList", field_0x10834: "messageHistory" },
     "CAppConfig": { field_0x0: "playerName", field_0x14: "newGameOption", field_0x18: "viewInset", field_0x1c: "serverAddresses", field_0x33c: "serverAddressCount", field_0x340: "locationName", field_0x34c: "soundVolume", field_0x350: "musicVolume", field_0x354: "commSettings", field_0x368: "localAddress", field_0x3b8: "currentEpisode", field_0x3bc: "highestEpisode", field_0x3c0: "hostAddress", field_0x410: "serverPort", field_0x412: "usageCounters", field_0x41a: "usageFlags" },
     "CAppStats": { field_0x0: "playerNames", field_0x1a4: "players", field_0x1f4: "cashHistory", field_0xba4: "incomeHistory", field_0x1554: "unitCountHistory", field_0x1f04: "playerCount", field_0x1f08: "sampleColumn", field_0x1f0c: "samplesPerColumn", field_0x1f10: "columnSamples", field_0x1f14: "lastSampleTick" },
-    "CAppSub107d8": { field_0x0: "pendingPackets", field_0x10: "sequenceNumber", field_0x14: "lastKeepaliveTick", field_0x18: "hasServerReply", field_0x1c: "replyTick", field_0x20: "serverAddressBlock" },
-    "CAppSub10810": { field_0x0: "records", field_0x10: "sortMode" },
-    "CAppSub10834": { field_0x0: "entries" },
-    "CAppSub68": { field_0x0: "gameRecords", field_0x10: "sortMode" },
+    "CListServerLink": { field_0x0: "pendingPackets", field_0x10: "sequenceNumber", field_0x14: "lastKeepaliveTick", field_0x18: "hasServerReply", field_0x1c: "replyTick", field_0x20: "serverAddressBlock" },
+    "CServerList": { field_0x0: "records", field_0x10: "sortMode" },
+    "CKickedGameList": { field_0x0: "entries" },
+    "CGameList": { field_0x0: "gameRecords", field_0x10: "sortMode" },
     "CBlockBase": { field_0x44: "cellRangeX", field_0x48: "cellRangeY", field_0x4c: "collectorRecords", field_0x60: "favourCooldownUntil" },
-    "CBuffer256": { field_0x8: "payload", field_0x108: "payloadLength", field_0x10c: "peerAddress" },
+    "CDatagram": { field_0x8: "payload", field_0x108: "payloadLength", field_0x10c: "peerAddress" },
     "CBusinessBuilding": { field_0x44: "businessName", field_0xa8: "accumulatedIncome", field_0xac: "unknownAc", field_0xb0: "unknownB0", field_0xb4: "businessType", field_0xb8: "unusedTimeB8", field_0xbc: "incomePercent", field_0xc0: "incomePercentF", field_0xc4: "currentCommand", field_0xc8: "buildingAnimFrame", field_0xcc: "collectorActive", field_0xd0: "lastDamageTime", field_0xd4: "displayedBusinessType" },
     "CCDAudio": { field_0x4: "musicMode", field_0x8: "musicLevel", field_0x10: "deviceId", field_0x14: "isDeviceOpen", field_0x18: "currentTrack", field_0x1c: "trackCount" },
     "CCListCommunication": { field_0x0: "socket", field_0x4: "serverHostName", field_0x104: "serverPort", field_0x108: "serverAddress", field_0x118: "queueMutex", field_0x11c: "outgoingQueue", field_0x12c: "incomingQueue", field_0x13c: "isRunning", field_0x140: "peerList", field_0x150: "serverAddressList", field_0x160: "receiveThread", field_0x164: "clientId", field_0x168: "sessionId", field_0x16c: "licenceId", field_0x170: "licenceServerAddress", field_0x180: "secondaryServerAddress", field_0x190: "challengeWord" },
@@ -4493,37 +4493,37 @@ const FIELD_NAMES = {
     "CCharacter": { field_0x3c: "unitName", field_0xa0: "salary", field_0xa4: "carriedMoney", field_0xa8: "currentCommand", field_0xac: "monthsServed", field_0xb0: "unitType", field_0xb4: "commandFlagB4", field_0xb8: "orderTarget", field_0xbc: "actionState", field_0xc0: "orderMode", field_0xc4: "isAutoTargeting", field_0xc8: "attackTickCount", field_0xca: "fireAnimCounter", field_0xcc: "lastHitTime", field_0xd0: "lastShotTime", field_0xd4: "disguiseStartTime", field_0xd8: "exposedTime", field_0xdc: "idleFidgetCount", field_0xe0: "lastVoiceTick", field_0xe4: "visionMask", field_0xe8: "visionCenterX", field_0xea: "visionCenterY", field_0xec: "visionMaskRadius", field_0xf0: "isActive", field_0xf4: "shotEffectFrame", field_0xf8: "aiControlDisabled" },
     "CCityBlock": { field_0x64: "blockType", field_0x66: "reserved66" },
     "CCommand": { field_0x10: "issuingPlayerId", field_0x14: "actorIds", field_0x18: "targetIds", field_0x1c: "params", field_0x20: "actorCount", field_0x22: "targetCount", field_0x24: "paramCount" },
-    "CCommandEx": { field_0x28: "actor", field_0x2c: "destination", field_0x30: "actorStartPos", field_0x34: "isDetouring", field_0x38: "detourWaypoint", field_0x3c: "positionHistory", field_0x54: "moveStartTime", field_0x58: "resumeStepPending" },
-    "CCommandEx_48da88": { field_0x5c: "suspect", field_0x60: "policeCar", field_0x64: "policeStation", field_0x68: "bypassFavours", field_0x6c: "hasSuspectAboard", field_0x70: "arrestPhase", field_0x74: "phaseStartTime" },
-    "CCommand_483dc0": { field_0x60: "collectionBlock", field_0x64: "blockScanIndex", field_0x68: "collectionRoundTime", field_0x6c: "isCollectorStarted" },
-    "CCommand_Id21": { field_0x28: "targetBuilding", field_0x2c: "newBusinessType", field_0x30: "startTime", field_0x34: "endTime" },
-    "CCommand_Id22": { field_0x28: "recruitSite", field_0x2c: "recruitUnitType", field_0x30: "startTime", field_0x34: "endTime" },
-    "CCommand_Id23": { field_0x5c: "actionMode" },
-    "CCommand_Id30": { field_0x28: "repairStartTime", field_0x2c: "repairEndTime" },
-    "CCommand_Id33": { field_0x5c: "policeCar", field_0x60: "policeStation", field_0x64: "raidTarget", field_0x68: "raidPhase" },
-    "CCommand_Id34": { field_0x60: "attemptCount" },
-    "CCommand_Id39": { field_0x60: "waypointA", field_0x64: "waypointB" },
-    "CControl_Id01": { field_0x10: "mapHeight", field_0x12: "mapWidth", field_0x14: "randomSeed", field_0x16: "blockRecordCount", field_0x18: "blockRecordCursor", field_0x1a: "startPointCount", field_0x1c: "startPointCursor", field_0x1e: "blockRecords", field_0x754e: "startPoints", field_0x7870: "alliedVictoryMode", field_0x7874: "startingMoney" },
-    "CControl_Id02": { field_0x10: "createdPlayerId", field_0x12: "createdPlayerKind", field_0x13: "createdPlayerName" },
-    "CControl_Id02Ex": { field_0x78: "spawnsStartingHq", field_0x7c: "aiDifficulty", field_0x7e: "episodeFileId" },
-    "CControl_Id04": { field_0x10: "senderPlayerNumber", field_0x12: "syncPhase" },
-    "CControl_Id05": { field_0x10: "lockstepTurn" },
-    "CControl_Id06": { field_0x10: "unused10", field_0x14: "sessionId" },
-    "CControl_Id07": { field_0x10: "sessionId", field_0x14: "playerNumber" },
-    "CControl_Id31": { field_0x10: "blockRecords", field_0x88: "blockRecordCount" },
-    "CControl_Id32": { field_0x10: "startPoints", field_0x88: "startPointCount" },
+    "CMovementCommand": { field_0x28: "actor", field_0x2c: "destination", field_0x30: "actorStartPos", field_0x34: "isDetouring", field_0x38: "detourWaypoint", field_0x3c: "positionHistory", field_0x54: "moveStartTime", field_0x58: "resumeStepPending" },
+    "CPoliceArrestCommand": { field_0x5c: "suspect", field_0x60: "policeCar", field_0x64: "policeStation", field_0x68: "bypassFavours", field_0x6c: "hasSuspectAboard", field_0x70: "arrestPhase", field_0x74: "phaseStartTime" },
+    "CCollectorCommand": { field_0x60: "collectionBlock", field_0x64: "blockScanIndex", field_0x68: "collectionRoundTime", field_0x6c: "isCollectorStarted" },
+    "CUpgradeBusinessCommand": { field_0x28: "targetBuilding", field_0x2c: "newBusinessType", field_0x30: "startTime", field_0x34: "endTime" },
+    "CRecruitCommand": { field_0x28: "recruitSite", field_0x2c: "recruitUnitType", field_0x30: "startTime", field_0x34: "endTime" },
+    "CUnitOrderCommand": { field_0x5c: "actionMode" },
+    "CRepairCommand": { field_0x28: "repairStartTime", field_0x2c: "repairEndTime" },
+    "CPoliceRaidCommand": { field_0x5c: "policeCar", field_0x60: "policeStation", field_0x64: "raidTarget", field_0x68: "raidPhase" },
+    "CExtortCommand": { field_0x60: "attemptCount" },
+    "CPatrolCommand": { field_0x60: "waypointA", field_0x64: "waypointB" },
+    "CMapSetupControl": { field_0x10: "mapHeight", field_0x12: "mapWidth", field_0x14: "randomSeed", field_0x16: "blockRecordCount", field_0x18: "blockRecordCursor", field_0x1a: "startPointCount", field_0x1c: "startPointCursor", field_0x1e: "blockRecords", field_0x754e: "startPoints", field_0x7870: "alliedVictoryMode", field_0x7874: "startingMoney" },
+    "CAddPlayerControl": { field_0x10: "createdPlayerId", field_0x12: "createdPlayerKind", field_0x13: "createdPlayerName" },
+    "CAddEpisodePlayerControl": { field_0x78: "spawnsStartingHq", field_0x7c: "aiDifficulty", field_0x7e: "episodeFileId" },
+    "CTurnAckControl": { field_0x10: "senderPlayerNumber", field_0x12: "syncPhase" },
+    "CTurnBeginControl": { field_0x10: "lockstepTurn" },
+    "CJoinRequestControl": { field_0x10: "unused10", field_0x14: "sessionId" },
+    "CAssignPlayerNumberControl": { field_0x10: "sessionId", field_0x14: "playerNumber" },
+    "CMapBlockChunkControl": { field_0x10: "blockRecords", field_0x88: "blockRecordCount" },
+    "CMapStartPointChunkControl": { field_0x10: "startPoints", field_0x88: "startPointCount" },
     "CCop": { field_0x3c: "assignedCommand", field_0x40: "policeStation", field_0x44: "pursuitState" },
-    "CCop2": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
+    "CPoliceCar": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
     "CDSoundStream": { field_0x4: "waveFormat", field_0x8: "mmioHandle", field_0xc: "dataChunk", field_0x20: "riffChunk", field_0x34: "timerBuffer", field_0x38: "bufferSize", field_0x3c: "writeCursor", field_0x40: "bytesPlayed", field_0x44: "bytesAfterEof", field_0x48: "isStopping", field_0x4c: "isLooping", field_0x50: "isEof", field_0x54: "isPlaying", field_0x58: "playArg", field_0x5c: "soundBuffer", field_0x60: "timerId", field_0x64: "isTimerActive" },
     "CDib": { field_0x4: "dibBlob" },
-    "CEmptyLot_48d30c": { field_0x44: "unknown44" },
+    "CEmptyLotSprite": { field_0x44: "unknown44" },
     "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unknown58", field_0x70: "unknown70", field_0x74: "unknown74" },
     "CGameInput": { field_0x4: "world" },
     "CGameInput_File": { field_0x8: "filePos", field_0xc: "file", field_0x10: "fileName" },
     "CGameInput_Packet": { field_0x8: "comm", field_0xc: "packetData", field_0x110: "readCursor" },
     "CGameInput_Text": { field_0x34: "maxStringLen" },
     "CGameObject": { field_0x4: "objectId", field_0x8: "world", field_0xc: "auxFlag" },
-    "CGameObject_Kind8": { field_0x10: "syncStartTick", field_0x14: "isSyncTimedOut", field_0x18: "hasLocalNotice", field_0x1c: "lastSyncPhase" },
+    "CTurnSyncTimer": { field_0x10: "syncStartTick", field_0x14: "isSyncTimedOut", field_0x18: "hasLocalNotice", field_0x1c: "lastSyncPhase" },
     "CGameOutput_Text": { field_0x4: "comm", field_0x8: "packetText", field_0x10c: "writeCursor" },
     "CGameScreen": { field_0x0: "backSurface", field_0x4: "buttonSurface", field_0x8: "minimapSurface", field_0xc: "palette", field_0x10: "syncSurface", field_0x14: "bloodSurface", field_0x18: "menuSurface", field_0x1c: "sprites", field_0x20: "hudButtons", field_0x890: "tooltipButtonIndex", field_0x894: "sliderValues", field_0x8a8: "activeSlider", field_0x8ac: "scrollX", field_0x8b0: "scrollY", field_0x8b4: "world", field_0x8b8: "selectionList", field_0x8cc: "rubberBandState", field_0x8d0: "rubberBandStartX", field_0x8d4: "rubberBandStartY", field_0x8d8: "rubberBandEndX", field_0x8dc: "rubberBandEndY", field_0x8e0: "armedButtonIndex", field_0x8e4: "lastAnimTick", field_0x8e8: "colorTable", field_0x8fc: "isMinimapTerrainReady", field_0x900: "mapViewLeft", field_0x904: "mapViewTop", field_0x908: "mapViewWidth", field_0x90c: "mapViewHeight", field_0x910: "notifyFlag910", field_0x914: "messageLog", field_0x924: "edgeScrollDirX", field_0x928: "edgeScrollDirY", field_0x92c: "isAnimFrameDue", field_0x930: "recruitButtonSlot", field_0x934: "recruitIconSprite", field_0x938: "isRecruitInProgress", field_0x93c: "textEntryWidget", field_0x940: "hoveredMenuButton", field_0x944: "allyWindow", field_0x948: "unitGroups", field_0xa10: "selectedGroupNumber", field_0xa14: "messageSendWindow", field_0xa18: "textEntryMode", field_0xa1c: "createTick", field_0xa20: "rankWindow", field_0xa24: "markerAnimFrame", field_0xa28: "markedObject", field_0xa2c: "recruitOrderTick", field_0xa30: "bloodAnimFrame", field_0xa34: "syncPhaseSnapshot", field_0xa38: "syncWaitStartTick", field_0xa3c: "isSyncWindowShown", field_0xa40: "isBannerShown", field_0xa44: "bannerText", field_0xa94: "syncWindowText", field_0xae4: "moneyWindow", field_0xae8: "lastEdgeScrollTick", field_0xaec: "edgeScrollSpeed", field_0xaf0: "infoWindow" },
     "CHotelHQ": { field_0x44: "isNameRevealed", field_0x48: "currentCommand", field_0x4c: "hotelNameIndex" },
@@ -4533,7 +4533,7 @@ const FIELD_NAMES = {
     "CLicenceScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "isLicenceValid", field_0x14: "licenceNumbers", field_0x30: "numberInputs" },
     "CList": { field_0x0: "head", field_0x4: "tail", field_0x8: "cursor", field_0xc: "itemCount" },
     "CListNode": { field_0x8: "next", field_0xc: "prev", field_0x10: "item", field_0x14: "sortKey" },
-    "CListNode_4777e4": { field_0x18: "unknown18" },
+    "CStringKeyListNode": { field_0x18: "unknown18" },
     "CMapList": { field_0x0: "maps" },
     "CMapObject": { field_0x10: "selected", field_0x14: "owner", field_0x18: "localRelation", field_0x1c: "lastSeenTime", field_0x20: "hitPoints", field_0x24: "selectionMarkerFrame" },
     "CMidiMusic": { field_0x2c: "songState", field_0x30: "volumeLevel", field_0x34: "savedVolume" },
@@ -4543,27 +4543,27 @@ const FIELD_NAMES = {
     "CMmioInfo": { field_0x0: "flags", field_0x4: "fccIOProc", field_0x8: "ioProc", field_0x14: "bufferSize", field_0x18: "buffer", field_0x1c: "bufferNext", field_0x20: "bufferEndRead", field_0x24: "bufferEndWrite", field_0x30: "userInfo" },
     "CMobileObject": { field_0x28: "hostObject", field_0x2c: "mobileCellPos", field_0x30: "auxValue", field_0x34: "stepCountdown", field_0x38: "animFrame" },
     "CMsgLog": { field_0x0: "messages" },
-    "CNameList_45c350": { field_0x0: "names", field_0x10: "selectedIndex" },
-    "CNetMsg_49137c": { field_0x4: "player", field_0x8: "netIncomeThreshold" },
-    "CNetMsg_491388": { field_0x4: "player", field_0x8: "marketShareThreshold" },
-    "CNetMsg_491394": { field_0x4: "player", field_0x8: "unitType" },
-    "CNetMsg_4913a0": { field_0x4: "player", field_0x8: "districtClass" },
-    "CNetMsg_4913ac": { field_0x4: "player", field_0x8: "districtClass" },
-    "CNetMsg_4913b8": { field_0x4: "player", field_0x8: "marketShareThreshold", field_0xc: "marketIndex" },
-    "CNetMsg_4913c4": { field_0x4: "player", field_0x8: "requiredCount", field_0xc: "illegalKind" },
-    "CNetMsg_4913d0": { field_0x4: "player", field_0x8: "unitType" },
-    "CNetMsg_4913dc": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
-    "CNetMsg_4913e8": { field_0x4: "player", field_0x8: "boxMin", field_0xc: "boxMax", field_0x10: "illegalKind", field_0x14: "requiredCount" },
-    "CNetMsg_4913f4": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
-    "CNetMsg_491400": { field_0x4: "player" },
-    "CNetMsg_491418": { field_0x4: "player", field_0x8: "unitType", field_0xc: "countLimit" },
+    "CTickerTextList": { field_0x0: "names", field_0x10: "selectedIndex" },
+    "CNetIncomeCondition": { field_0x4: "player", field_0x8: "netIncomeThreshold" },
+    "CAnyMarketShareCondition": { field_0x4: "player", field_0x8: "marketShareThreshold" },
+    "CRecruitUnitTypeCondition": { field_0x4: "player", field_0x8: "unitType" },
+    "COwnInDistrictCondition": { field_0x4: "player", field_0x8: "districtClass" },
+    "CCaptureInDistrictCondition": { field_0x4: "player", field_0x8: "districtClass" },
+    "CMarketShareCondition": { field_0x4: "player", field_0x8: "marketShareThreshold", field_0xc: "marketIndex" },
+    "CBusinessCountCondition": { field_0x4: "player", field_0x8: "requiredCount", field_0xc: "illegalKind" },
+    "CUnitTypeEliminatedCondition": { field_0x4: "player", field_0x8: "unitType" },
+    "CReachLocationCondition": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
+    "CBusinessesInAreaCondition": { field_0x4: "player", field_0x8: "boxMin", field_0xc: "boxMax", field_0x10: "illegalKind", field_0x14: "requiredCount" },
+    "CExactUnitReachLocationCondition": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
+    "CPlayerEliminatedCondition": { field_0x4: "player" },
+    "CUnitTypeBelowCountCondition": { field_0x4: "player", field_0x8: "unitType", field_0xc: "countLimit" },
     "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnEndCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "localPlayerId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
     "CNewGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "maxPlayersSpinner", field_0xb0: "newGameOptionSpinner", field_0x150: "playerListScrollBar", field_0x1f0: "mapListScrollBar", field_0x290: "playerInfoTextInput", field_0x2d8: "startingMoneySpinner", field_0x378: "tickBoxState", field_0x37c: "titleText", field_0x47c: "localPlayerId", field_0x480: "playerEntries", field_0x490: "pruneCounter", field_0x494: "registeredPeerId", field_0x498: "registeredGameKey", field_0x49c: "mapList", field_0x4ac: "isAnnounceDirty", field_0x4b0: "canStartGame", field_0x4b4: "hasSelectedPlayer", field_0x4b8: "lastAnnounceTick", field_0x4bc: "lastStatusTick", field_0x4c0: "gameDescriptionInput", field_0x508: "lastDescriptionLength", field_0x50c: "isJoinRequestSent" },
     "CObList": { field_0x4: "items" },
-    "CObList_Block": { field_0x4: "items" },
-    "CObList_Sched": { field_0x4: "items" },
-    "CObList_Sched10": { field_0x4: "items" },
-    "CObjList444920": { field_0x0: "items" },
+    "CCollectorList": { field_0x4: "items" },
+    "CSchedulerBucket": { field_0x4: "items" },
+    "CCoarseSchedulerBucket": { field_0x4: "items" },
+    "CLobbyPlayerList": { field_0x0: "items" },
     "CPacket": { field_0x8: "payload", field_0x108: "payloadLength" },
     "CPacketAck": { field_0x10c: "sequence", field_0x110: "playerId", field_0x114: "ackNumber", field_0x118: "resendCount", field_0x11c: "peerAddress", field_0x12c: "lastSendTick", field_0x130: "firstSendTick" },
     "CPlayer": { field_0x10: "cash", field_0x14: "netIncome", field_0x18: "grossIncome", field_0x1c: "salaryExpenses", field_0x20: "playerName", field_0x88: "alive", field_0x8c: "totalPropertyValue", field_0x90: "bribeShares", field_0xa4: "bribeTotals", field_0xb8: "favourPoints", field_0xcc: "playerIndex", field_0xce: "cachedHqId", field_0xd0: "categoryIncome", field_0xe4: "categoryBuildingCount", field_0xf8: "categoryMarketShare", field_0x10c: "categoryIncomeMultiplier", field_0x120: "fbiRaidStartTime", field_0x124: "investigationStartTime", field_0x128: "rumourStartTime", field_0x12c: "episodePlayerId", field_0x130: "relationTable", field_0x1b0: "skillEffectTimes", field_0x1d0: "messageGroup", field_0x1d2: "bribePanelEnabled" },
@@ -4571,39 +4571,39 @@ const FIELD_NAMES = {
     "CPreferencesScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "playerNameInput", field_0x58: "locationNameInput", field_0xa0: "viewInsetSlider", field_0x140: "soundVolumeSlider", field_0x1e0: "musicVolumeSlider", field_0x280: "lastSoundVolume", field_0x284: "lastMusicVolume" },
     "CPtr": { field_0x0: "value" },
     "CRefItem": { field_0x4: "tag", field_0x6: "refCount" },
-    "CRefItem_4777f0": { field_0xc: "scheduledTime", field_0x10: "eventCode" },
-    "CRefItem_4777f8": { field_0x8: "target" },
-    "CRefItem_47cf20": { field_0x8: "buildingId", field_0xa: "occupantId", field_0xc: "occupiedFlag", field_0x10: "timeStamp", field_0x14: "unknown14" },
-    "CRefItem_48d48c": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
-    "CRefItem_48d620": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameOption", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
-    "CRefItem_48d6b0": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "unknown18" },
-    "CRefItem_48d8c4": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "infoValue20", field_0x24: "infoText", field_0x60: "infoValue60" },
-    "CRefItem_48d8d0": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },
-    "CRefItem_48dda8": { field_0x8: "mapName", field_0x108: "displayText", field_0x208: "selected", field_0x20c: "playerCount" },
-    "CRefItem_48e228": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
-    "CRefItem_48e234": { field_0x8: "nameText" },
-    "CRefItem_48e390": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
-    "CRefItem_48e48c": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "unknownB4", field_0xb8: "isValid", field_0xbc: "address" },
-    "CRefItem_48e4a4": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },
-    "CRefItem_48e4bc": { field_0x8: "text", field_0x108: "lineOffsets", field_0x130: "lineCount", field_0x134: "messageId" },
-    "CRefItem_48e4c4": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "infoValue", field_0x6c: "playerId", field_0x70: "presentMark", field_0x74: "isValid" },
-    "CRefItem_48e7f4": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "sendCount" },
-    "CRefItem_491358": { field_0x8: "player", field_0xc: "checked" },
-    "CRefItem_491440": { field_0x8: "sessionId", field_0xc: "hostName", field_0x1c: "port", field_0x20: "timestamp" },
+    "CScheduledEvent": { field_0xc: "scheduledTime", field_0x10: "eventCode" },
+    "CObjectRef": { field_0x8: "target" },
+    "CCollectorRecord": { field_0x8: "buildingId", field_0xa: "occupantId", field_0xc: "occupiedFlag", field_0x10: "timeStamp", field_0x14: "unknown14" },
+    "CMessageLogEntry": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
+    "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameOption", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
+    "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "unknown18" },
+    "CGameSetupPlayer": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "infoValue20", field_0x24: "infoText", field_0x60: "infoValue60" },
+    "CTcpClientConnection": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },
+    "CMapListEntry": { field_0x8: "mapName", field_0x108: "displayText", field_0x208: "selected", field_0x20c: "playerCount" },
+    "CAllyWindowIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
+    "CTickerText": { field_0x8: "nameText" },
+    "CMessageSendIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
+    "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "unknownB4", field_0xb8: "isValid", field_0xbc: "address" },
+    "CPendingLobbyMessage": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },
+    "CLobbyChatLine": { field_0x8: "text", field_0x108: "lineOffsets", field_0x130: "lineCount", field_0x134: "messageId" },
+    "CLobbyPlayer": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "infoValue", field_0x6c: "playerId", field_0x70: "presentMark", field_0x74: "isValid" },
+    "CPendingServerPacket": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "sendCount" },
+    "CMoneyRecipient": { field_0x8: "player", field_0xc: "checked" },
+    "CKickedGameEntry": { field_0x8: "sessionId", field_0xc: "hostName", field_0x1c: "port", field_0x20: "timestamp" },
     "CResidentialBuilding": { field_0x44: "inhabitants" },
     "CScheduler": { field_0x4: "pages", field_0x8: "yearOverflowCount", field_0xc: "currentDay", field_0x10: "currentHour", field_0x14: "currentMinute", field_0x18: "cursorPage", field_0x1c: "cursorDay", field_0x20: "cursorHour", field_0x24: "cursorMinute" },
-    "CScheduler10": { field_0x28: "slotPages", field_0x2c: "currentSlot" },
+    "CCoarseScheduler": { field_0x28: "slotPages", field_0x2c: "currentSlot" },
     "CSoundSlot": { field_0x0: "wavePath", field_0x100: "waveFormat", field_0x104: "soundBuffer" },
     "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "hasServerReply", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "peerScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
     "CStringTable": { field_0x0: "groupTables", field_0x94: "groupCounts", field_0x128: "language" },
     "CTextWidget": { field_0x14: "textBuffer", field_0x18: "capacity", field_0x1c: "x", field_0x20: "y", field_0x24: "width", field_0x28: "height", field_0x2c: "fontIndex", field_0x30: "caretPos", field_0x34: "scrollOffset", field_0x38: "isAltColor", field_0x3c: "isScrollWhenFull", field_0x40: "lastBlinkTick", field_0x44: "isCaretVisible" },
-    "CTextWidget2": { field_0x14: "minValue", field_0x18: "maxValue", field_0x1c: "currentValue", field_0x20: "stepSize", field_0x24: "isVertical", field_0x28: "trackOrigin", field_0x2c: "trackLength", field_0x30: "barLeft", field_0x34: "barTop", field_0x38: "barRight", field_0x3c: "barBottom", field_0x40: "decButtonSrcRect", field_0x50: "incButtonSrcRect", field_0x60: "thumbSrcRect", field_0x70: "decButtonPressedSrcRect", field_0x80: "incButtonPressedSrcRect", field_0x90: "sourceSurface", field_0x94: "lastRepeatTick", field_0x98: "pressedPart", field_0x9c: "stepMode" },
+    "CScrollBar": { field_0x14: "minValue", field_0x18: "maxValue", field_0x1c: "currentValue", field_0x20: "stepSize", field_0x24: "isVertical", field_0x28: "trackOrigin", field_0x2c: "trackLength", field_0x30: "barLeft", field_0x34: "barTop", field_0x38: "barRight", field_0x3c: "barBottom", field_0x40: "decButtonSrcRect", field_0x50: "incButtonSrcRect", field_0x60: "thumbSrcRect", field_0x70: "decButtonPressedSrcRect", field_0x80: "incButtonPressedSrcRect", field_0x90: "sourceSurface", field_0x94: "lastRepeatTick", field_0x98: "pressedPart", field_0x9c: "stepMode" },
     "CTextWidgetBase": { field_0x7: "widgetKind", field_0xb: "nextWidget", field_0xf: "prevWidget", field_0x13: "isFocused" },
     "CTile": { field_0x0: "width", field_0x4: "height", field_0x8: "frameCount", field_0xc: "imageIndex", field_0x10: "frameX", field_0x14: "frameY" },
     "CWorld": { field_0x6: "mapWidth", field_0x8: "mapHeight", field_0xa: "halfMapWidth", field_0xc: "halfMapHeight", field_0xe: "cellGridRows", field_0x12: "objectTable", field_0x16: "objectCount", field_0x1a: "categoryLists", field_0x15a: "scheduler", field_0x15e: "unknown15e", field_0x162: "localPlayer", field_0x166: "gameTime", field_0x16a: "syncIntervalMs", field_0x16e: "gameOverFlag", field_0x172: "timerObject", field_0x17a: "notifyCallback", field_0x17e: "notifyContext", field_0x182: "isHost", field_0x186: "isRelayMode", field_0x18a: "localPlayerNumber", field_0x18c: "playerCount", field_0x18e: "phaseAckCount", field_0x192: "isLocalTurnDone", field_0x196: "localSessionId", field_0x19a: "isEpisodeLoaded", field_0x19e: "isLocalPlayerJoined", field_0x1a2: "isMapLoaded", field_0x1a6: "syncPhase", field_0x1a8: "startPositions", field_0x4c8: "startPositionCount", field_0x4ca: "isRandomStart", field_0x4ce: "commandOutput", field_0x4d2: "commandInput", field_0x4d6: "categoryFactorTable", field_0x4ea: "isAlliedVictory", field_0x4ee: "initError", field_0x4f2: "categoryLevels", field_0x4fe: "startingMoney", field_0x502: "lastAppliedSyncPhase", field_0x506: "eventsPerTickBudget", field_0x50a: "episodeIndex" },
-    "Pool80_4c3c58": { field_0x64: "session", field_0x68: "sentOffset", field_0x6c: "prevNode", field_0x70: "nextNode", field_0x74: "nodeState", field_0x78: "ackedTurn", field_0x7a: "playerId", field_0x7c: "startOffset" },
-    "Pool8C_4a1978": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unknown80", field_0x84: "unknown84", field_0x88: "useState" },
+    "CRelayPlayer": { field_0x64: "session", field_0x68: "sentOffset", field_0x6c: "prevNode", field_0x70: "nextNode", field_0x74: "nodeState", field_0x78: "ackedTurn", field_0x7a: "playerId", field_0x7c: "startOffset" },
+    "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unknown80", field_0x84: "unknown84", field_0x88: "useState" },
 };
 // Per layout: field_0xNN -> storage name for the layout and its bases.
 const STORAGE = new Map();

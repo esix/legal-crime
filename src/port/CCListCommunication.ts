@@ -4,7 +4,7 @@
 // HANDLE, +0x164/+0x168/+0x16c int32, +0x170/+0x180 SOCKADDR_IN, +0x190 int16.
 // Win32 imports are host shims named after the import: IAT 0x401ec8 CreateMutexA, 0x401ecc CloseHandle,
 // 0x401f14 Sleep (crt-library.md import table). The WSOCK32 import thunk sub_472c80 (`jmp [0x401df8]`,
-// WSOCK32 #3 closesocket) has no owner and is called by import name (as C4681e0.js does for its thunk).
+// WSOCK32 #3 closesocket) has no owner and is called by import name (as CVideoPlayer.js does for its thunk).
 //
 // CCListCommunication (part 2) — no vtable, size 0x194 (UIObjectsBig.md "CCListCommunication"; _layouts.json
 // "CCListCommunication"). Batch B_440c90: sub_440c90, sub_440fe0, sub_441040, sub_441290, sub_4412b0, sub_4412e3.
@@ -15,12 +15,12 @@
 //    0x401ed4 WaitForSingleObject, 0x401f14 Sleep.
 //  - Embedded / local SOCKADDR_IN are struct objects: +0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8].
 //  - HOSTENT results: as in free_433b20.js, field_0xa = h_length (int16), field_0xc = h_addr_list (Array of buffers).
-//  - Out-params (`int*`, `CBuffer256**`) are refs from mem.js.
+//  - Out-params (`int*`, `CDatagram**`) are refs from mem.js.
 //
 // CCListCommunication (part 3) — no vtable, size 0x194 (UIObjectsBig.md "CCListCommunication"; _layouts.json
 // "CCListCommunication"). Send helpers (sub_441ab6 / sub_441c40 / sub_441d74), Stop (sub_441e32) and the locked
 // outgoing-queue insert (sub_4420a5).
-// The message objects passed in are CBuffer256 (Network.md; size 0x11c): +0x8 u8[0x100] data, +0x108 length,
+// The message objects passed in are CDatagram (Network.md; size 0x11c): +0x8 u8[0x100] data, +0x108 length,
 // +0x10c 16-byte SOCKADDR_IN copy. sub_4421d0 returns +0x108 (length), sub_4421f0 returns the +0x8 data pointer.
 // WSOCK32 import thunks are called by import name (as CCListCommunication_part1.js / free_433b20.js do):
 // sub_472c44 = jmp [IAT] WSOCK32 #20 sendto(s, buf, len, flags, to, tolen); sub_472c98 = WSOCK32 #15 ntohs;
@@ -32,7 +32,7 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { CBuffer256, CRefItem_48d6b0 } from "./classes.ts";
+import { CDatagram, CNetAddress } from "./classes.ts";
 import { crtBeginThread, fclose, fopen, fscanf, memmove, memset, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { copyPacketPeerAddress } from "./free_41bf1c.js";
@@ -139,8 +139,8 @@ export class CCListCommunication {
     }
 
     // Original: sub_4401e1 at 0x4401e1
-    // __thiscall (ecx = this, saved at [ebp-0x28] @0x4401ea), 1 stack slot (ret 4): s0 = CBuffer256 message.
-    // Parses a (host, port) pair out of the message (sub_43fb12), builds a CRefItem_48d6b0 address item for it and
+    // __thiscall (ecx = this, saved at [ebp-0x28] @0x4401ea), 1 stack slot (ret 4): s0 = CDatagram message.
+    // Parses a (host, port) pair out of the message (sub_43fb12), builds a CNetAddress address item for it and
     // appends it to list +0x150 unless an item with the same address (+0xc) and port (+0xa) is already there.
     // The message is always deleted (vt[0](1)) on exit. Returns the last eax (tracked below; no caller reads it).
     /** Parses a host/port from the message and adds it to list +0x150 if new; frees message. */
@@ -155,9 +155,9 @@ export class CCListCommunication {
         switch (pc) {
           case 0x4401fd:
             if (result === 0) { pc = 0x44023c; break; }
-            addrItem = new CRefItem_48d6b0();
+            addrItem = new CNetAddress();
             result = addrItem;
-            result = addrItem.initRefItem48d6b0();
+            result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44023c; break; }
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
@@ -207,7 +207,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_4402e0 at 0x4402e0
-    // __thiscall (ecx = this, saved at [ebp-0x78] @0x4402e9), 1 stack slot (ret 4): s0 = CBuffer256 message.
+    // __thiscall (ecx = this, saved at [ebp-0x78] @0x4402e9), 1 stack slot (ret 4): s0 = CDatagram message.
     // Same as sub_4401e1, but parses with sub_43fb68 (name, host, port) and appends to list +0x140.
     // The message is always deleted (vt[0](1)) on exit. Returns the last eax (tracked below; no caller reads it).
     /** Parses name/host/port from the message and adds it to peer list +0x140 if new. */
@@ -223,9 +223,9 @@ export class CCListCommunication {
         switch (pc) {
           case 0x440300:
             if (result === 0) { pc = 0x44033f; break; }
-            addrItem = new CRefItem_48d6b0();
+            addrItem = new CNetAddress();
             result = addrItem;
-            result = addrItem.initRefItem48d6b0();
+            result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44033f; break; }
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
@@ -278,7 +278,7 @@ export class CCListCommunication {
     // __thiscall (ecx = this, @0x440601), plain ret. Called once (0x441358, receive thread sub_4412e3).
     // Reads "LCData.bin" (0x48d649, mode "r" 0x48d654) with fscanf format 0x48d656
     // "%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu" into +0x16c and six local dwords, then runs the licence
-    // handshake state machine (edi = state 0/1/2) against the address items of list +0x150, posting CBuffer256
+    // handshake state machine (edi = state 0/1/2) against the address items of list +0x150, posting CDatagram
     // messages to the incoming queue +0x12c under the mutex (sub_4412b0 wait / sub_441290 release).
     // Without the file: copies the first +0x150 address to +0x170 and sets word 0x476970 = 1.
     // The control flow is mirrored with a block-address dispatcher (pc = original block address).
@@ -290,7 +290,7 @@ export class CCListCommunication {
       const challengeRef = localRef(0);
       let response = 0;
       const licenceWords = new Int32Array(6);                   // [ebp-0x58..ebp-0x41]: six dwords written by fscanf
-      const msgRef = localRef(0);                         // [ebp-0x5c]: current CBuffer256 (out-param of sub_441040)
+      const msgRef = localRef(0);                         // [ebp-0x5c]: current CDatagram (out-param of sub_441040)
       let addrItem = 0;                                     // [ebp-0x68]: current +0x150 list item
       let retryCount = 0;                                     // [ebp-0x64]
       let waitCount = 0;                                     // [ebp-0x60]
@@ -305,9 +305,9 @@ export class CCListCommunication {
         result = this.serverAddressList.navigate(4);
         addrItem = result;
         if (result !== 0) {
-          // The 16 source bytes are item +0x8..+0x17 (CRefItem_48d6b0). Item +0x8/+0xa/+0xc are its layout fields and
+          // The 16 source bytes are item +0x8..+0x17 (CNetAddress). Item +0x8/+0xa/+0xc are its layout fields and
           // go field-wise into sin_family/sin_port/sin_addr (bytes 0..7). Item +0x10..+0x17 have no layout field: they are
-          // never written (Network.md CRefItem_48d6b0 notes) and are zero under X2, so a 16-byte struct copy throws in the
+          // never written (Network.md CNetAddress notes) and are zero under X2, so a 16-byte struct copy throws in the
           // shim ("destination field field_0x8 of SOCKADDR_IN has no source field"); those 8 bytes land in sin_zero.
           // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
           result = memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
@@ -340,7 +340,7 @@ export class CCListCommunication {
         if (sumMod === (licenceWords[5] >>> 0)) {
           pc = 0x44088d;
         } else {
-          esi = new CBuffer256().initBuffer256();
+          esi = new CDatagram().initDatagram();
           msgRef.set(esi);
           esi.buildMsg102();                                // no NULL check
           do {
@@ -366,7 +366,7 @@ export class CCListCommunication {
           case 0x440764:
             retryCount = (retryCount + 1) | 0;
             if (((retryCount % 4) | 0) !== 2) { pc = 0x440b59; break; }
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x440b59; break; }
             esi.buildMsg100(1);
@@ -380,7 +380,7 @@ export class CCListCommunication {
             result = addrList.navigate(5);
             addrItem = result;
             if (result === 0) { pc = 0x440b91; break; }
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x440b91; break; }
             esi.buildMsg100(2);
@@ -391,7 +391,7 @@ export class CCListCommunication {
             }
             pc = 0x440b91; break;
           case 0x44083e:
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             esi.buildMsg101();                              // no NULL check
             do {
@@ -420,7 +420,7 @@ export class CCListCommunication {
             pc = 0x4408f5; break;
           case 0x4408f5:
             waitCount = 0;
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x440764; break; }
             if (stage === 0) {
@@ -496,9 +496,9 @@ export class CCListCommunication {
           case 0x440abf:
             waitCount = (waitCount + 1) | 0;
             if (((waitCount % 10) | 0) !== 5) { pc = 0x440c27; break; }
-            result = new CBuffer256();
+            result = new CDatagram();
             newMsg = result;
-            newMsg = result.initBuffer256();
+            newMsg = result.initDatagram();
             msgRef.set(newMsg);
             if (newMsg === 0) { pc = 0x440c27; break; }
             newMsg.buildMsg100(1);
@@ -571,7 +571,7 @@ export class CCListCommunication {
 
     // Original: sub_440c40 at 0x440c40
     // __thiscall (ecx = this, saved at [ebp-8] @0x440c48), plain ret. Walks list +0x140 and returns the address
-    // (item + 8, the item's SOCKADDR_IN part) of the first CRefItem_48d6b0 whose +0x18 is nonzero, else 0.
+    // (item + 8, the item's SOCKADDR_IN part) of the first CNetAddress whose +0x18 is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in list +0x140, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
@@ -591,7 +591,7 @@ export class CCListCommunication {
     // Original: sub_440c90 at 0x440c90
     // __thiscall (ecx = this, @0x440c9c), plain ret. Start: WSAStartup(1.1), creates the UDP socket (+0x0), binds it
     // to local port htons(0x29fe), resolves the server address (+0x108 from +0x4 / port +0x104) and the secondary
-    // address (+0x180 from sub_436c50(profile) / port 0x31dc, also appended to list +0x140 as a CRefItem_48d6b0),
+    // address (+0x180 from sub_436c50(profile) / port 0x31dc, also appended to list +0x140 as a CNetAddress),
     // makes the socket non-blocking (sub_433af0) and starts the receive thread sub_4403e0 (sub_46cc10).
     // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
     /** Starts Winsock, binds the UDP socket, resolves server addresses, starts receive thread. */
@@ -699,7 +699,7 @@ export class CCListCommunication {
               this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
             }
             this.secondaryServerAddress.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
-            esi = new CRefItem_48d6b0().initRefItem48d6b0();
+            esi = new CNetAddress().initNetAddress();
             if (esi === 0) { pc = 0x440eec; break; }
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
             result = esi.resolveAddress(edi, 0x31dc);
@@ -735,7 +735,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_440fe0 at 0x440fe0
-    // __thiscall (ecx = this, @0x440fe5), 1 stack slot (ret 4): s0 = CBuffer256** out-param (ref).
+    // __thiscall (ecx = this, @0x440fe5), 1 stack slot (ret 4): s0 = CDatagram** out-param (ref).
     // Pops the first message of the incoming queue +0x12c under the mutex. Returns 1 if one was taken, else 0
     // (*s0 is written only when the mutex was acquired).
     /** Pops the first incoming queued message under the mutex; returns 1 if one was taken. */
@@ -795,7 +795,7 @@ export class CCListCommunication {
       let resendCounter = 0x33;
       let hostRetry = 0;
       let lastKeepAlive = 0xfffe2b40 | 0;
-      const msgRef = localRef(0);                         // [ebp-0x6c]: current CBuffer256 (out-param of sub_441040)
+      const msgRef = localRef(0);                         // [ebp-0x6c]: current CDatagram (out-param of sub_441040)
       // [ebp-0x50] / [ebp-0x4c]: int32 out-params of sub_43ffa0 (read only when it returned nonzero).
       const peerCountRef = localRef(0);
       const serverCountRef = localRef(0);
@@ -815,9 +815,9 @@ export class CCListCommunication {
           case 0x441341:
             if (int16(this.serverAddressList.getCount()) < 1) { pc = 0x441679; break; }
             this.runLicenceHandshake();
-            esi = new CBuffer256();
+            esi = new CDatagram();
             result = esi;
-            result = esi.initBuffer256();
+            result = esi.initDatagram();
             esi = result;
             msgRef.set(esi);
             if (esi === 0) { pc = 0x4413c1; break; }
@@ -876,7 +876,7 @@ export class CCListCommunication {
           }
           case 0x4414e8:
             lastKeepAlive = readTickCount() | 0;
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x441552; break; }
             esi.buildMsg64();
@@ -936,7 +936,7 @@ export class CCListCommunication {
           case 0x441679:
             result = this.lockQueues();
             if (result === 0) { pc = 0x441564; break; }
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi !== 0) {
               esi.buildMsg101();
@@ -973,7 +973,7 @@ export class CCListCommunication {
           case 0x441786:
             pollCount = 0;
             if (int16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
-            esi = new CBuffer256().initBuffer256();
+            esi = new CDatagram().initDatagram();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x4417ee; break; }
             // +0x190, X1: dword push of the int16 field, callee uses 16 bits
@@ -1013,7 +1013,7 @@ export class CCListCommunication {
             }
             pc = 0x44189d; break;
           case 0x44189d:
-            edi = new CBuffer256().initBuffer256();
+            edi = new CDatagram().initDatagram();
             msgRef.set(edi);
             if (edi !== 0) {
               resendCounter = 0;
@@ -1024,7 +1024,7 @@ export class CCListCommunication {
               }
             }
             if (!ult(phase1Ticks, 0x5dc)) { pc = 0x4415bc; break; }
-            edi = new CBuffer256().initBuffer256();
+            edi = new CDatagram().initDatagram();
             msgRef.set(edi);
             if (edi === 0) { pc = 0x4415bc; break; }
             edi.buildMsg100(0);
@@ -1057,7 +1057,7 @@ export class CCListCommunication {
             msgRef.get().destroy(1);
             pc = 0x4415bc; break;
           case 0x4419c1:
-            edi = new CBuffer256().initBuffer256();
+            edi = new CDatagram().initDatagram();
             msgRef.set(edi);
             if (edi === 0) { pc = 0x4415e5; break; }
             pollCount = 0;
@@ -1101,7 +1101,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_441ab6 at 0x441ab6
-    // __thiscall (ecx = this, @0x441abf), 2 stack slots (ret 8): s0 = CBuffer256 message, s1 = "send to first peer only"
+    // __thiscall (ecx = this, @0x441abf), 2 stack slots (ret 8): s0 = CDatagram message, s1 = "send to first peer only"
     // flag (read at 0x441c1b). Sends the message with sendto on socket +0x0 to an address chosen by the message type
     // (sub_41f040): types 1/2/3/0x3c..0x40 and 0x78..0x7e go to the address stored in the message (+0x10c) when its port
     // is nonzero (both groups: port 0 → nothing sent, return 1), type 0x66 to +0x170 (last sender), anything else to every
@@ -1205,7 +1205,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_441c40 at 0x441c40
-    // __thiscall (ecx = this, @0x441c48), 2 stack slots (ret 8): s0 = CBuffer256 message, s1 = never read (the only
+    // __thiscall (ecx = this, @0x441c48), 2 stack slots (ret 8): s0 = CDatagram message, s1 = never read (the only
     // caller in this file pushes 0 @0x441f37). Sends the message with sendto on socket +0x0, chosen by type (sub_41f040):
     // type 3 → +0x180 if its port is nonzero; 0x3c..0x40 → a copy of +0x180 with port htons(0x31df); 0x66 → +0x170;
     // anything else → +0x180 if its port is nonzero. Returns 1 when the whole message was sent (or nothing was sent), else 0.
@@ -1287,7 +1287,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_441d74 at 0x441d74
-    // __thiscall (ecx = this, @0x441d7c), 1 stack slot (ret 4): s0 = CBuffer256 message. Message types 0x14..0x19 and
+    // __thiscall (ecx = this, @0x441d7c), 1 stack slot (ret 4): s0 = CDatagram message. Message types 0x14..0x19 and
     // 0x80..0x86 (signed compares on sub_41f040's result) are sent to the address stored in the message (+0x10c); every
     // other type is sent to the server address +0x108. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address +0x108 or the message's stored address by type. */
@@ -1341,15 +1341,15 @@ export class CCListCommunication {
 
     // Original: sub_441e32 at 0x441e32
     // Stop. __thiscall (ecx = this, @0x441e3b), plain ret. If the receive thread is running (+0x13c): optionally posts a
-    // CBuffer256 to the sub_426a50 object (when sub_41ee70 says so), clears +0x13c, waits up to 5000 ms for the thread
+    // CDatagram to the sub_426a50 object (when sub_41ee70 says so), clears +0x13c, waits up to 5000 ms for the thread
     // (+0x160) and logs "CCListCommunication::Stop wait failed" on WAIT_FAILED. Then, if +0x168 > -1, runs up to 6 rounds:
-    // flush one queued message from +0x11c, send a fresh CBuffer256 (sub_43ebb0(+0x16c, +0x168)) via sub_441d74, and poll
+    // flush one queued message from +0x11c, send a fresh CDatagram (sub_43ebb0(+0x16c, +0x168)) via sub_441d74, and poll
     // sub_441040 up to 5 times (Sleep 100) for a type 0x19 reply. Returns the last eax (tracked; the 3 callers ignore it).
     /** Stops the receive thread and sends logout messages awaiting a type 0x19 reply. */
     stop() {
       let attempt = 0;
       let done = 0;
-      const msgRef = localRef(0);                         // [ebp-0x24]: current CBuffer256 (out-param of sub_441040 @0x442029)
+      const msgRef = localRef(0);                         // [ebp-0x24]: current CDatagram (out-param of sub_441040 @0x442029)
       let waiting = 0;                                      // [ebp-0x4]
       let esi: any = 0;
       let result: any = G.data_477994.getPacketQueue();
@@ -1359,9 +1359,9 @@ export class CCListCommunication {
       }
       result = result.isConnected();
       if (result !== 0) {
-        esi = new CBuffer256();
+        esi = new CDatagram();
         result = esi;
-        result = esi.initBuffer256();
+        result = esi.initDatagram();
         esi = result;
         msgRef.set(esi);
         if (esi !== 0) {
@@ -1409,9 +1409,9 @@ export class CCListCommunication {
           }
         }
         if (done === 0) {
-          esi = new CBuffer256();
+          esi = new CDatagram();
           result = esi;
-          result = esi.initBuffer256();
+          result = esi.initDatagram();
           esi = result;
           msgRef.set(esi);
           if (esi !== 0) {
@@ -1488,9 +1488,9 @@ export class CCListCommunication {
     }
 
     // Original: sub_441040 at 0x441040
-    // __thiscall (ecx = this, saved at [ebp-0x130] @0x44104c), 1 stack slot (ret 4): s0 = CBuffer256** out-param (ref).
-    // recvfrom() one datagram (up to 0xff bytes) into a new CBuffer256 (*s0), tagged with the sender address.
-    // Message types 0x78..0x7f except 0x7e are acknowledged with a CBuffer256 built by sub_43e7a0 and sent back
+    // __thiscall (ecx = this, saved at [ebp-0x130] @0x44104c), 1 stack slot (ret 4): s0 = CDatagram** out-param (ref).
+    // recvfrom() one datagram (up to 0xff bytes) into a new CDatagram (*s0), tagged with the sender address.
+    // Message types 0x78..0x7f except 0x7e are acknowledged with a CDatagram built by sub_43e7a0 and sent back
     // (sendto). Type 0x65 updates the matching +0x140 peer entry (+0x18 flag, re-insert mode 6/8).
     // Returns 0 when nothing was received or the allocation failed, else 1.
     /** Receives one UDP datagram into a new buffer, acking 0x78-0x7f and updating peers on 0x65. */
@@ -1510,7 +1510,7 @@ export class CCListCommunication {
       if (recvLen <= 0) {
         return 0;
       }
-      let esi = new CBuffer256().initBuffer256();
+      let esi = new CDatagram().initDatagram();
       outBuffer.set(esi);
       if (esi === 0) {
         return 0;
@@ -1522,7 +1522,7 @@ export class CCListCommunication {
         if ((outBuffer.get().getMessageType() | 0) > 0x7f) return 1;
         if ((outBuffer.get().getMessageType() | 0) === 0x7e) return 1;
         outBuffer.get().readMsg78to7fDword(seqRef);
-        esi = new CBuffer256().initBuffer256();
+        esi = new CDatagram().initDatagram();
         if (esi === 0) return 1;
         esi.buildMsg7e(seqRef.get());
         // sendto's

@@ -59,7 +59,7 @@ export const sub_418a57 = unported('sub_418a57'); // fragment of sub_4187d7 (jum
 // Original: sub_419040 at 0x419040
 // __thiscall (ecx = a CList), plain ret. Returns the sign-extended count.
 // X5 choice: CList-typed. ecx goes unchanged to the CList count getter sub_414d80. Every caller passes the address of a
-// CObjList444920 (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
+// CLobbyPlayerList (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
 // sub_41f0e0 result = CNewGameScreen+0x480 @0x41e222), whose CList shares that address, so every JS caller passes
 // `wrapper.field_0x0`.
 /** Returns the list's item count sign-extended from 16 bits. */
@@ -71,7 +71,7 @@ export function getListCountSigned(list) {
 
 // Original: sub_4190a0 at 0x4190a0
 // __thiscall, plain ret. Returns this + 0xc (callers use it as char*: `cmp byte [eax],0` @0x41829a/0x425552;
-// CRefItem_48d8c4 +0xc is char[20], Network.md:1406).
+// CGameSetupPlayer +0xc is char[20], Network.md:1406).
 /** Returns the name string of a network player list entry. */
 export function getPlayerEntryName(playerEntry) {
     return playerEntry.field_0xc;
@@ -79,7 +79,7 @@ export function getPlayerEntryName(playerEntry) {
 
 // Original: sub_4190c0 at 0x4190c0
 // __thiscall, plain ret. Returns this + 0x24 (callers use it as char*: `cmp byte [eax],0` @0x4183c4/0x4256ac;
-// CRefItem_48d8c4 +0x24 is char[60], Network.md:1408).
+// CGameSetupPlayer +0x24 is char[60], Network.md:1408).
 /** Returns the 60-char info string of a network player list entry. */
 export function getPlayerEntryInfoText(playerEntry) {
     return playerEntry.field_0x24;
@@ -93,7 +93,7 @@ export function getGameRecordId(gameRecord) {
 }
 
 // Original: sub_4191c0 at 0x4191c0
-// __thiscall, plain ret. Returns this + 0xf8 (CRefItem_48d620 +0xf8 is an embedded SOCKADDR_IN, Network.md:1228).
+// __thiscall, plain ret. Returns this + 0xf8 (CGameSessionInfo +0xf8 is an embedded SOCKADDR_IN, Network.md:1228).
 /** Returns the host socket address embedded in a network game record. */
 export function getGameRecordAddress(gameRecord) {
     return gameRecord.field_0xf8;

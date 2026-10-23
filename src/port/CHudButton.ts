@@ -13,7 +13,7 @@ import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextCo
 import { crtOperatorDelete, strlen, strncpy, tolower, toupper } from "./crt.js";
 import { destructHudButtonBase } from "./free_402000.js";
 // </imports>
-import type { C437693 } from "./classes.ts";
+import type { CTileSet } from "./classes.ts";
 
 // CHudButton has no vtable; its member functions are methods of this class (create one with new CHudButton()).
 export class CHudButton {
@@ -57,7 +57,7 @@ export class CHudButton {
     // Original: sub_402070 at 0x402070
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
-    drawIcon(spriteDrawer: C437693) {
+    drawIcon(spriteDrawer: CTileSet) {
       let sprite = this.spriteIndex;
       const baseSprite = sprite;
       if (baseSprite < 0) {
@@ -177,7 +177,7 @@ export class CHudButton {
     // Original: sub_402306 at 0x402306
     // ABI: ecx = this, s0 (unread), s1 = x, s2 = y, s3 = force flag; ret 0x10.
     /** Returns 1 if (x,y) is inside the rect and the button has a command (or ignoreEmpty set). */
-    containsPoint(unused1: C437693, x: number, y: number, ignoreEmpty: number) {
+    containsPoint(unused1: CTileSet, x: number, y: number, ignoreEmpty: number) {
       // arg2 ([ebp+0x8]) is never read (ret 0x10 = 4 stack slots).
       if (ignoreEmpty === 0) {
         if (this.spriteIndex < 0) {

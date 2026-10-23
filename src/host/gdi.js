@@ -229,7 +229,7 @@ export function loadPictureBitmap(name) {
 }
 
 // CreatePalette — IAT 0x401f50; §10: only inside the X9-dead `if (palette field)` branch of the 10 screen loaders
-// (e.g. C407300 0x4074b9: CreatePalette(W32_LOGPALETTE{palVersion +0x0, palNumEntries +0x2, palPalEntry[] +0x4})).
+// (e.g. CCreditsScreen 0x4074b9: CreatePalette(W32_LOGPALETTE{palVersion +0x0, palNumEntries +0x2, palPalEntry[] +0x4})).
 // Return a palette host object holding the LOGPALETTE entries.
 export function CreatePalette(plpal) {
     const n = plpal.field_0x2 & 0xffff;     // palNumEntries

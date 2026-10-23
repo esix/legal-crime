@@ -17,7 +17,7 @@
 //
 // categoryLists (+0x1a) is the embedded CObList[0x10] array (stride 0x14, _layouts.json CWorld 0x1a): the C
 // expression `this + 0x1a + k*0x14` is the element object arg1.categoryLists (+0x1a)[k].
-// scheduler (+0x15a) is the CScheduler / CScheduler10 pointer; [ebx] with ebx = &this->scheduler (+0x15a) re-reads
+// scheduler (+0x15a) is the CScheduler / CCoarseScheduler pointer; [ebx] with ebx = &this->scheduler (+0x15a) re-reads
 // the field, so it is written arg1.scheduler (+0x15a) at every use.
 // notifyCallback (+0x17a) is a code pointer (cdecl fn(ctx, a, b)) stored as its VA and called with callAddr.
 //
@@ -38,7 +38,7 @@ import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CCadillac, CCharacter, CCommand_Id42, CControl_Id01, CControl_Id02, CControl_Id02Ex, CControl_Id05, CControl_Id07, CControl_Id19, CControl_Id50, CEmptyLot, CGameInput_Packet, CGameObject_Kind8, CGameOutput_Text, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CPtr, CScheduler, CScheduler10, setClass } from "./classes.ts";
+import { CCadillac, CCharacter, CDemoTimeoutCommand, CMapSetupControl, CAddPlayerControl, CAddEpisodePlayerControl, CTurnBeginControl, CAssignPlayerNumberControl, CJoinConfirmedControl, CNoOpControl, CEmptyLot, CGameInput_Packet, CTurnSyncTimer, CGameOutput_Text, CNetIncomeCondition, CRecruitUnitTypeCondition, CCaptureInDistrictCondition, CMarketShareCondition, CBusinessCountCondition, CUnitTypeEliminatedCondition, CReachLocationCondition, CBusinessesInAreaCondition, CLastPlayerStandingCondition, CUnitTypeBelowCountCondition, CLocalPlayerDeadCondition, CPtr, CScheduler, CCoarseScheduler, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
 import { getAppTicksPerSecond, isNetPlayerStatusNegative, postGameMessage, queryCommError, readTickCount } from "./free_407e51.js";
@@ -53,7 +53,7 @@ import { cellTest_4565be, spreadVisibilityRadius3 } from "./free_4565be.js";
 import { propagateVisibilityRadius4 } from "./free_457d79.js";
 import { FR, readEpisodeSection, stackDwordRef, stackFloatRef } from "./free_4670a5.js";
 // </imports>
-import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CNetMsgBase, CPlayer } from "./classes.ts";
+import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x48d2f0
@@ -416,7 +416,7 @@ export class CWorld {
 
     // Original: sub_428244 at 0x428244
     // cdecl helper (6 slots, caller cleanup): s0 = world, s1 = actor, s2 = packed start point (x | y<<16),
-    // s3 = packed goal point, s4 = out int32* (detour waypoint), s5 = CCommandEx* (history owner) or 0.
+    // s3 = packed goal point, s4 = out int32* (detour waypoint), s5 = CMovementCommand* (history owner) or 0.
     // Searches a detour step around an obstacle. Returns 1 and stores the waypoint through s4, or returns 0.
     // Stack frame [ebp-0x3c..ebp-0x1c) is a raw byte buffer: +0x00 int16 dirFlag[4] ([ebp-0x3c]),
     // +0x08 int16 done[4] ([ebp-0x34]), +0x10 int32 point[4] ([ebp-0x2c], each {int16 x, int16 y}).
@@ -1098,7 +1098,7 @@ export class CWorld {
                         // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b3e4); sub_4047e2
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                         const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                        let cmd = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                        let cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);  // decision X2 (ctor sub_4047e2 = CTurnBeginControl)
                         this.issueCommand(cmd);
                     }
                 }
@@ -1124,7 +1124,7 @@ export class CWorld {
 
     // Original: sub_43b490 at 0x43b490
     // thiscall (this), ret (0x43b4fc).
-    /** In net mode sets local-ready; if all players acked, issues CControl_Id05 with the next turn index. */
+    /** In net mode sets local-ready; if all players acked, issues CTurnBeginControl with the next turn index. */
     markLocalTurnDoneAndBroadcastNext() {
         if (this.isHost !== 0) {
             const doneFlag: number = 1;
@@ -1133,7 +1133,7 @@ export class CWorld {
                 // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b493); sub_4047e2 reads
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                 const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                let control = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                let control = new CTurnBeginControl().initTurnBeginControl(nextPhase);  // decision X2 (ctor sub_4047e2 = CTurnBeginControl)
                 this.issueCommand(control);
             }
         }
@@ -1433,14 +1433,14 @@ export class CWorld {
         const byteCount = int16(count) << 2;
         // (memcpy, cdecl; its 0xc bytes are popped at 0x43bdae). &this->startPositions (+0x1a8) is the embedded array itself.
         // UNVERIFIED: original can overflow startPositions (+0x1a8) here when count > 200.
-        // The only caller (sub_403690 0x4036bd) passes elemPtr(CControl_Id01.field_0x754e, 0, 4), an array of 4-byte
+        // The only caller (sub_403690 0x4036bd) passes elemPtr(CMapSetupControl.field_0x754e, 0, 4), an array of 4-byte
         // {int16, int16} structs; startPositions (+0x1a8) is a Uint32Array per _layouts.json, so sub_469380 serializes the records
         // into its bytes (struct<->bytes, §12b).
         memmove(this.startPositions, packedPositions, byteCount);
         const count16 = int16(count);
         this.startPositionCount = count16;
         // eax = upper half of sub_469380's return (the dst pointer) | ax; the pointer half is not representable.
-        // No caller uses the result (CControl_Id01 sub_403690 0x4036bd). Returns the ax value.
+        // No caller uses the result (CMapSetupControl sub_403690 0x4036bd). Returns the ax value.
         return count16;
     }
 
@@ -1585,7 +1585,7 @@ export class CWorld {
     // Original: sub_43c198 at 0x43c198
     // thiscall (this, s0 = object), ret 4 (0x43c1af). Inserts the object into list 0xe (sub_43ae61).
     /** Inserts a victory-condition object into object list 0xe. */
-    addVictoryCondition(condition: CNetMsgBase) {
+    addVictoryCondition(condition: CVictoryCondition) {
         // eax not written afterwards
         return this.addToCategoryList(condition, 0xe);
     }
@@ -1621,7 +1621,7 @@ export class CWorld {
             }
         }
         const msgParam = ro_i32(0x48d2d4);                  // read-only, init 0xffffffff
-        // Same CNetMsg_49xxxx classes as above: slot +0x4 pops exactly the one pushed slot.
+        // Same victory condition classes as above: slot +0x4 pops exactly the one pushed slot.
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
             // [ebp-0x2008] char[0x1000] stack buffer (raw byte buffer, §12b/§12c).
             // UNVERIFIED: stack-uninitialised in the original. sub_468006 leaves it unwritten when the episode file
@@ -7401,7 +7401,7 @@ export class CWorld {
         }
         // sprintf(buf, 0x49ec7e "Maps\\%s", &[ebp-0x388]) (3 slots left on the stack until 0x4671dc)
         sprintf(buf, 0x49ec7e, map388);
-        obj = new CControl_Id01().initControlId01(this, rd32(frame, FR - 0x288), 0);
+        obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, FR - 0x288), 0);
         if (obj === 0 || obj.loadMapFile(buf) === 0) {
             appendErrorLog(0x49ed30, 0x49);                                  // "World creation failed! Episode map!", 0x49
             fclose(epFile);                                         // fclose(fp)
@@ -7437,11 +7437,11 @@ export class CWorld {
                     return 0;
                 }
                 if (rd16s(frame, FR - 0x27e) === 0) {
-                    obj2 = new CControl_Id02Ex().initControlId02Ex(1, 0, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
+                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 0, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
                         rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
                     obj = obj2;
                 } else {
-                    obj2 = new CControl_Id02Ex().initControlId02Ex(1, 1, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
+                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 1, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
                         rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
                     obj = obj2;
                 }
@@ -7468,31 +7468,31 @@ export class CWorld {
                 if (condType === 1) {
                     // fscanf(fp, 0x49ed9a " %d %ld ", &[ebp-0x176], &[ebp-0x174]) (4 slots left until 0x46793f)
                     fscanf(epFile, 0x49ed9a, stackDwordRef(frame, FR - 0x176), stackDwordRef(frame, FR - 0x174));
-                    obj = new CNetMsg_49137c();
+                    obj = new CNetIncomeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x176));
-                    obj = obj.initNetMsg49137c(res, rd32(frame, FR - 0x174));
+                    obj = obj.initNetIncomeCondition(res, rd32(frame, FR - 0x174));
                     this.addVictoryCondition(obj);
                 } else if (condType === 2) {
                     // fscanf(fp, 0x49ecb7 " %d %d %d ", &[ebp-0x170], &[ebp-0x16e], &[ebp-0x16c])
                     fscanf(epFile, 0x49ecb7, stackDwordRef(frame, FR - 0x170), stackDwordRef(frame, FR - 0x16e),
                         stackDwordRef(frame, FR - 0x16c));
-                    obj = new CNetMsg_4913c4();
+                    obj = new CBusinessCountCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x170));
-                    obj = obj.initNetMsg4913c4(res, rd32(frame, FR - 0x16e), rd16s(frame, FR - 0x16c));
+                    obj = obj.initBusinessCountCondition(res, rd32(frame, FR - 0x16e), rd16s(frame, FR - 0x16c));
                     this.addVictoryCondition(obj);
                 } else if (condType === 3) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x168], &[ebp-0x166])
                     fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x168), stackDwordRef(frame, FR - 0x166));
-                    obj = new CNetMsg_4913d0();
+                    obj = new CUnitTypeEliminatedCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x168));
-                    obj = obj.initNetMsg4913d0(res, rd16s(frame, FR - 0x166));
+                    obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, FR - 0x166));
                     this.addVictoryCondition(obj);
                 } else if (condType === 4) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x164], &[ebp-0x162])
                     fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x164), stackDwordRef(frame, FR - 0x162));
-                    obj = new CNetMsg_491394();
+                    obj = new CRecruitUnitTypeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x164));
-                    obj = obj.initNetMsg491394(res, rd16s(frame, FR - 0x162));
+                    obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, FR - 0x162));
                     this.addVictoryCondition(obj);
                 } else if (condType === 5) {
                     // fscanf(fp, 0x49eda3 " %d %f %d ", &[ebp-0x15c], &[ebp-0x160], &[ebp-0x15a])
@@ -7503,9 +7503,9 @@ export class CWorld {
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
-                    obj = new CNetMsg_4913b8();
+                    obj = new CMarketShareCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x15c));
-                    obj = obj.initNetMsg4913b8(res, stackFloatRef(frame, FR - 0x160).get(), rd16s(frame, FR - 0x15a));
+                    obj = obj.initMarketShareCondition(res, stackFloatRef(frame, FR - 0x160).get(), rd16s(frame, FR - 0x15a));
                     this.addVictoryCondition(obj);
                 } else if (condType === 6) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x158], &[ebp-0x156])
@@ -7515,9 +7515,9 @@ export class CWorld {
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
-                    obj = new CNetMsg_4913ac();
+                    obj = new CCaptureInDistrictCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x158));
-                    obj = obj.initNetMsg4913ac(res, rd16s(frame, FR - 0x156));
+                    obj = obj.initCaptureInDistrictCondition(res, rd16s(frame, FR - 0x156));
                     this.addVictoryCondition(obj);
                 } else if (condType === 7) {
                     // fscanf(fp, 0x49edae " %d %d %d %d %d ", &[ebp-0x154], &[ebp-0x152], &[ebp-0x150],
@@ -7531,12 +7531,12 @@ export class CWorld {
                     }
                     wr16(frame, FR - 0x148, rd16s(frame, FR - 0x152));
                     wr16(frame, FR - 0x146, rd16s(frame, FR - 0x150));
-                    obj = new CNetMsg_4913dc();
+                    obj = new CReachLocationCondition();
                     const wordArg = rd16s(frame, FR - 0x14c);
                     const floatArg = toFloat32(fromInt32(rd16s(frame, FR - 0x14e)));
                     const s1v = rd32(frame, FR - 0x148);
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x154));
-                    obj = obj.initNetMsg4913dc(res, s1v, floatArg, wordArg);
+                    obj = obj.initReachLocationCondition(res, s1v, floatArg, wordArg);
                     this.addVictoryCondition(obj);
                 } else if (condType === 8) {
                     // fscanf(fp, 0x49edbf " %d %d %d %d %d %d %d ", &[ebp-0x144], &[ebp-0x142], &[ebp-0x140],
@@ -7553,9 +7553,9 @@ export class CWorld {
                     wr16(frame, FR - 0x132, rd16s(frame, FR - 0x140));
                     wr16(frame, FR - 0x130, rd16s(frame, FR - 0x13e));
                     wr16(frame, FR - 0x12e, rd16s(frame, FR - 0x13c));
-                    obj = new CNetMsg_4913e8();
+                    obj = new CBusinessesInAreaCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x144));
-                    obj = obj.initNetMsg4913e8(res, rd32(frame, FR - 0x134), rd32(frame, FR - 0x130), rd16s(frame, FR - 0x13a),
+                    obj = obj.initBusinessesInAreaCondition(res, rd32(frame, FR - 0x134), rd32(frame, FR - 0x130), rd16s(frame, FR - 0x13a),
                         rd32(frame, FR - 0x138));
                     this.addVictoryCondition(obj);
                 } else if (condType === 9) {
@@ -7567,9 +7567,9 @@ export class CWorld {
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
-                    obj = new CNetMsg_491418();
+                    obj = new CUnitTypeBelowCountCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x12c));
-                    obj = obj.initNetMsg491418(res, rd16s(frame, FR - 0x12a), rd32(frame, FR - 0x128));
+                    obj = obj.initUnitTypeBelowCountCondition(res, rd16s(frame, FR - 0x12a), rd32(frame, FR - 0x128));
                     this.addVictoryCondition(obj);
                 }
                 // fscanf(fp, 0x49ec97 " %s ", buf)
@@ -7710,9 +7710,9 @@ export class CWorld {
 
         // slot cleaned at 0x4677f1
         fclose(epFile);
-        obj = new CNetMsg_49140c().initNetMsg49140c();
+        obj = new CLastPlayerStandingCondition().initLastPlayerStandingCondition();
         this.addVictoryCondition(obj);
-        obj2 = new CNetMsg_491424().initNetMsg491424();
+        obj2 = new CLocalPlayerDeadCondition().initLocalPlayerDeadCondition();
         this.addVictoryCondition(obj2);
         this.markEpisodeLoaded();
         return 1;
@@ -7766,7 +7766,7 @@ export class CWorld {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CCoarseScheduler().initCoarseScheduler();     // ctor sub_416f10 = CCoarseScheduler
             this.scheduler = sched;
         }
         // call operator new (its push is left on the stack until the
@@ -7774,7 +7774,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a255: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);       // ctor sub_436f80 = CTurnSyncTimer
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
@@ -7790,7 +7790,7 @@ export class CWorld {
         this.commandInput = input;
         let output = new CGameOutput_Text().initGameOutputText(comm);      // ctor sub_4053d4 = CGameOutput_Text
         this.commandOutput = output;
-        let control = new CControl_Id50().initControlId50();       // ctor sub_404a80 = CControl_Id50
+        let control = new CNoOpControl().initNoOpControl();       // ctor sub_404a80 = CNoOpControl
         this.issueCommand(control);
         // pops the 0x3a980 push of 0x43a255
         return this;
@@ -7845,7 +7845,7 @@ export class CWorld {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CCoarseScheduler().initCoarseScheduler();     // ctor sub_416f10 = CCoarseScheduler
             this.scheduler = sched;
         }
         // call operator new (its push is left on the stack and is
@@ -7853,7 +7853,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a4ba: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);       // ctor sub_436f80 = CTurnSyncTimer
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
@@ -7922,7 +7922,7 @@ export class CWorld {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CCoarseScheduler().initCoarseScheduler();     // ctor sub_416f10 = CCoarseScheduler
             this.scheduler = sched;
         }
         // call operator new (its push is popped by the `add esp, 4`
@@ -7930,7 +7930,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a6f8: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);       // ctor sub_436f80 = CTurnSyncTimer
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.value);
@@ -7991,19 +7991,19 @@ export class CWorld {
     }
 
     // Original: sub_43b500 at 0x43b500
-    // thiscall (this, s0), ret 4 (0x43b5ab). Adds a player: issues CControl_Id07, CControl_Id02 ("Player")
-    // and CControl_Id19 commands with the incremented player counter (+0x18c).
+    // thiscall (this, s0), ret 4 (0x43b5ab). Adds a player: issues CAssignPlayerNumberControl, CAddPlayerControl ("Player")
+    // and CJoinConfirmedControl commands with the incremented player counter (+0x18c).
     /** Host only: issues player-creation commands with the next player number for a session. */
     addNetworkPlayer(sessionId: any) {
         if (this.isHost !== 0) {
-            let cmd07 = new CControl_Id07();  // decision X2 (ctor sub_4049e0 = CControl_Id07)
+            let cmd07 = new CAssignPlayerNumberControl();  // decision X2 (ctor sub_4049e0 = CAssignPlayerNumberControl)
             this.playerCount = int16(this.playerCount + 1);
             // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
-            cmd07 = cmd07.initControlId07(sessionId, this.playerCount);
+            cmd07 = cmd07.initAssignPlayerNumberControl(sessionId, this.playerCount);
             this.issueCommand(cmd07);
-            let cmd02 = new CControl_Id02().initControlId02(this.playerCount, 0, 0x48d2ac);  // decision X2 (ctor sub_404352 = CControl_Id02)
+            let cmd02 = new CAddPlayerControl().initAddPlayerControl(this.playerCount, 0, 0x48d2ac);  // decision X2 (ctor sub_404352 = CAddPlayerControl)
             this.issueCommand(cmd02);
-            let cmd19 = new CControl_Id19().initControlId19(sessionId, this.playerCount);    // decision X2 (ctor sub_43c340 = CControl_Id19)
+            let cmd19 = new CJoinConfirmedControl().initJoinConfirmedControl(sessionId, this.playerCount);    // decision X2 (ctor sub_43c340 = CJoinConfirmedControl)
             this.issueCommand(cmd19);
         }
         return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
@@ -8022,12 +8022,12 @@ export class CWorld {
     }
 
     // Original: sub_43b626 at 0x43b626
-    // thiscall (this, s0 = target object), ret 4 (0x43b674). Schedules a CCommand_Id42 for this object
+    // thiscall (this, s0 = target object), ret 4 (0x43b674). Schedules a CDemoTimeoutCommand for this object
     // sub_416790() * 0x384 minutes from time 0 (code 1).
-    /** Schedules a CCommand_Id42 for the player 0x3c*0x384 time units from time 0. */
+    /** Schedules a CDemoTimeoutCommand for the player 0x3c*0x384 time units from time 0. */
     schedulePlayerTimeoutCommand(player: any) {
         const delay = new CPtr(); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
-        let command = new CCommand_Id42().initCommandId42(this, player);  // decision X2 (ctor sub_429620 = CCommand_Id42)
+        let command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);  // decision X2 (ctor sub_429620 = CDemoTimeoutCommand)
 
         const ticks = Math.imul(getBaseTimeInterval(), 0x384);
         const delayRef = delay.setValue(ticks);

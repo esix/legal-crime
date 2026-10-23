@@ -6,7 +6,7 @@
 //  - TCP server object (ctor sub_445470: +0x0 SOCKET = -1, +0x4 CList, +0x14 CList, +0x24 int32, +0x28 int16).
 //    It has no entry in _layouts.json (spec gap); its fields are accessed as field_0x0 / field_0x24 and its two
 //    embedded CLists as the nested objects field_0x4 / field_0x14 (§4: `this+4` → arg1.field_0x4).
-//  - Items of the CList at +0x4 are CRefItem_48d8d0 objects (Network.md: field_0x8 error code, field_0xc SOCKET).
+//  - Items of the CList at +0x4 are CTcpClientConnection objects (Network.md: field_0x8 error code, field_0xc SOCKET).
 //  - WSOCK32 import thunks are called by import name (crt-library.md import table): sub_472c1a = jmp [0x401db4]
 //    WSOCK32 #18 select; sub_472c32 = jmp [0x401dc4] #115 WSAStartup; sub_472c38 = jmp [0x401dc8] #116 WSACleanup.
 //  - fd_set / timeval / WSADATA stack locals have no W32_* layout (spec gap): raw buffers, fd_set as an
@@ -191,14 +191,14 @@ export function getServerStartFlag(server) {
 }
 
 // Original: sub_445990 at 0x445990
-// __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457a8). Getter of +0x8 (error code).
+// __fastcall (ecx = CTcpClientConnection connection item, caller sub_445613 @0x4457a8). Getter of +0x8 (error code).
 /** Returns a server connection item's error code at +0x8. */
 export function getConnectionError(connection) {
   return connection.field_0x8;
 }
 
 // Original: sub_4459b0 at 0x4459b0
-// __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457f2). Getter of +0xc (SOCKET).
+// __fastcall (ecx = CTcpClientConnection connection item, caller sub_445613 @0x4457f2). Getter of +0xc (SOCKET).
 /** Returns a server connection item's SOCKET at +0xc. */
 export function getConnectionSocket(connection) {
   return connection.field_0xc;
@@ -330,5 +330,5 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
 // Not a function: _abi.json "fragment_of": ["sub_447962"]; entry 7 of the jump table at 0x48db54 (_globals.md:
 // targets 44797e 44798c 44799a 4479a8 4479b6 4479c4 4479d2 4479e0; dispatch 0x447977 `jmp dword [4*ebx + 0x48db54]`).
 // Its code (push 0; push 0x16; call sub_408a92; add esp, 8; then the common tail 0x4479ec) is ported inline in
-// sub_447962 (CCommand_Id36.js).
+// sub_447962 (CVoiceMessageCommand.js).
 export const sub_4479e0 = unported('sub_4479e0'); // fragment of sub_447962 (jump-table case 7), not an entry point

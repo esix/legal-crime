@@ -1,9 +1,9 @@
 // CObList — vtable 0x475910, size 0x14 (docs/specs/structs/WorldScheduler.md §F).
-// items (+0x4) = embedded CList (nested object, §I). Elements are CRefItem_4777f8 wrappers (new 0xc)
+// items (+0x4) = embedded CList (nested object, §I). Elements are CObjectRef wrappers (new 0xc)
 // whose field_0x8 holds the user pointer. Only ever embedded (e.g. CWorld+0x1a ×16).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { CRefItem_4777f8, setClass } from "./classes.ts";
+import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>
 import type { CMapObject, CPlayer } from "./classes.ts";
@@ -31,7 +31,7 @@ export class CObList {
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: number, item: any) {
-        let refItem = new CRefItem_4777f8().initRefItem4777f8(item);  // ctor sub_417650 = CRefItem_4777f8
+        let refItem = new CObjectRef().initObjectRef(item);  // ctor sub_417650 = CObjectRef
         return this.items.insertItem(mode, refItem);
     }
 

@@ -1,5 +1,5 @@
 // CCommand — vtable 0x483830, base CFactoryObject 0x475f30, abstract, fields +0x10..+0x27
-// (ControlsCommands.md §3, §3.1, §3.1.1). Plus a few CCommandEx_480b1c / CCommandEx slots that sit
+// (ControlsCommands.md §3, §3.1, §3.1.1). Plus a few CCopMoveCommand / CMovementCommand slots that sit
 // next to it in the image (sub_424280, sub_4242d0, sub_4242f0).
 // +0x10 u16 issuing player id; +0x14 / +0x18 heap int16 lists (counts +0x20 / +0x22);
 // +0x1c heap int32 list (count +0x24). The heap lists are raw `operator new` buffers:

@@ -40,7 +40,7 @@ export class CEmptyLot extends CStaticObject {
         i = (i + 1) | 0;
       } while (ult(i, 6));
       // vt+0x68 targets for the vtables holding this slot (_vtables.json slot 0x10 = sub_409460):
-      // CEmptyLot/_G/_I -> sub_420a80 (no inputs, plain `ret` 0x420a89); CEmptyLot_48d30c -> sub_43c490
+      // CEmptyLot/_G/_I -> sub_420a80 (no inputs, plain `ret` 0x420a89); CEmptyLotSprite -> sub_43c490
       // (reads ecx only, plain `ret` 0x43c4a1). Neither reads nor pops the three pushed dwords, so they stay on
       // the stack and become sub_437780's stack args s1..s3 (§7a stack-sharing; sub_437780 is thiscall, ret 0x10).
       // §7a: JS params = _abi.json params; both vt+0x68 targets are (ecx) only, so only the object is passed.

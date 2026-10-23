@@ -92,8 +92,8 @@ export function initGlobals() {
     G.data_4a13b4 = new Uint8Array(256); // _globals.md 0x4a13b4: char[0x100] buffer
     G.data_4a14b4 = new Uint8Array(964); // _globals.md 0x4a14b4: uint8[31*31] scratch grid
     G.data_4a1878 = new Uint8Array(256); // _globals.md 0x4a1878: uint8[0x100] ("OPBUF")
-    G.data_4a1978 = Array.from({ length: 1000 }, () => zeroInit({}, 'Pool8C_4a1978')); // _globals.md 0x4a1978: array struct Pool8C[1000] (0x8c each, no vtable)
-    G.data_4c3c58 = Array.from({ length: 1000 }, () => zeroInit({}, 'Pool80_4c3c58')); // _globals.md 0x4c3c58: array struct Pool80[1000] (0x80 each, no vtable)
+    G.data_4a1978 = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayGame')); // _globals.md 0x4a1978: array struct CRelayGame[1000] (0x8c each, no vtable)
+    G.data_4c3c58 = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayPlayer')); // _globals.md 0x4c3c58: array struct CRelayPlayer[1000] (0x80 each, no vtable)
     G.data_4e3058 = new Uint8Array(964); // _globals.md 0x4e3058: uint8[31*31] scratch grid
     G.data_4e341c = Array.from({ length: 21 }, () => new Array(18).fill(0)); // _globals.md 0x4e341c: array char*[21][18]
     G.data_4e3a04 = 0; // _globals.md 0x4e3a04: ptr -> CCUDPGameCommunication

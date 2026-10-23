@@ -7,10 +7,10 @@
 // Representations used in this file:
 //  - `char*` byte pointers (Pascal-style message buffers: length byte at [0], text from [1]) are typed-array
 //    views (Uint8Array/Int8Array, §12b); `p + 1` is cadd(p, 1); byte reads go through cbyte/csbyte.
-//  - The `this` of sub_442450..sub_442750 is an element of the global array G.data_4a1978 (Pool8C_4a1978,
-//    1000 × 0x8c, _globals.md 0x4a1978). _layouts.json lists no fields for Pool8C_4a1978 (Q6, "fields out of
+//  - The `this` of sub_442450..sub_442750 is an element of the global array G.data_4a1978 (CRelayGame,
+//    1000 × 0x8c, _globals.md 0x4a1978). _layouts.json lists no fields for CRelayGame (Q6, "fields out of
 //    scope"), so the fields below are named field_0xNN by byte offset with the widths the instructions use:
-//    +0x64 FILE* (CRT stream object or 0), +0x68/+0x6c Pool80 element pointers (list head/tail, object or 0),
+//    +0x64 FILE* (CRT stream object or 0), +0x68/+0x6c CRelayPlayer element pointers (list head/tail, object or 0),
 //    +0x70/+0x72/+0x74/+0x78 int16 (word inc/dec, signed jl at 0x442764), +0x76 int8 (movsx at 0x44276c),
 //    +0x7c/+0x80/+0x84/+0x88 int32.
 //  - Scalar out-params (`lea r,[ebp-x]; push r`) are localRef(); x86 64-bit helper results are arrays
@@ -259,7 +259,7 @@ export function formatPlayerCaughtUpRecord(buffer, value, playerWord) {
 
 // Original: sub_4423c0 at 0x4423c0
 // cdecl (s0 = int16 index; only the low word is read @0x4423c5). Index -1: returns the first element of
-// G.data_4a1978 (Pool8C[1000], stride 0x8c) for which sub_4427e7 returns 0, or 0 if none. Otherwise returns
+// G.data_4a1978 (CRelayGame[1000], stride 0x8c) for which sub_4427e7 returns 0, or 0 if none. Otherwise returns
 // &G.data_4a1978[index] for 0 <= index < 1000, else 0.
 /** Returns the game session at index, or the first free one for index -1, else 0. */
 export function getGameSession(index) {
@@ -286,14 +286,14 @@ export function getGameSession(index) {
 }
 
 // Original: sub_442423 at 0x442423
-// No params. Returns sub_4423c0(-1) (first free Pool8C element or 0).
+// No params. Returns sub_4423c0(-1) (first free CRelayGame element or 0).
 /** Returns the first unused game session, or 0. */
 export function findFreeGameSession() {
   return getGameSession(-1);
 }
 
 // Original: sub_4424e0 at 0x4424e0
-// thiscall (ecx = Pool8C element), plain ret. Marks the element free, unlinks every node from the list head
+// thiscall (ecx = CRelayGame element), plain ret. Marks the element free, unlinks every node from the list head
 // +0x68 with sub_442538, closes the +0x64 stream. Returns 0.
 /** Frees a game session: unlinks all its players and closes its log file. */
 export function closeGameSession(session) {
@@ -308,7 +308,7 @@ export function closeGameSession(session) {
 }
 
 // Original: sub_442520 at 0x442520
-// thiscall (ecx = Pool8C element), plain ret. Sets +0x88 = 2; eax is left = this (0x442527).
+// thiscall (ecx = CRelayGame element), plain ret. Sets +0x88 = 2; eax is left = this (0x442527).
 /** Sets a game session's +0x88 state to 2 and returns it. */
 export function markGameSessionClosing(session) {
   session.field_0x88 = 2;
@@ -316,7 +316,7 @@ export function markGameSessionClosing(session) {
 }
 
 // Original: sub_442538 at 0x442538
-// thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Unlinks node s0 from the doubly linked list
+// thiscall (ecx = CRelayGame element, s0 = CRelayPlayer node), `ret 4`. Unlinks node s0 from the doubly linked list
 // (+0x68 head, +0x6c tail) using the node accessors sub_442870 / sub_442890 / sub_4428b0 / sub_4428d0, then
 // calls sub_442945 on the node and returns its eax.
 /** Removes a player node from a game session's linked list and resets its state. */
@@ -339,7 +339,7 @@ export function unlinkSessionPlayer(session, player) {
 }
 
 // Original: sub_442593 at 0x442593
-// thiscall (ecx = Pool8C element, s0 = Pool80 node, s1 = int32 flag), `ret 8`. Returns ax-only per _abi.json:
+// thiscall (ecx = CRelayGame element, s0 = CRelayPlayer node, s1 = int32 flag), `ret 8`. Returns ax-only per _abi.json:
 // eax at the ret is the last callee's eax (printf on the finish path, sub_442750 otherwise); no caller uses it
 // (0x44519f, 0x4452a5).
 /** Removes or marks a session player gone; closes the session when none remain. */
@@ -361,7 +361,7 @@ export function dropSessionPlayer(session, player, markDisconnected) {
 }
 
 // Original: sub_4426d0 at 0x4426d0
-// thiscall (ecx = Pool8C element, s0 = Pascal buffer), `ret 4`. Writes the s0[0] + 1 bytes of s0 at file
+// thiscall (ecx = CRelayGame element, s0 = Pascal buffer), `ret 4`. Writes the s0[0] + 1 bytes of s0 at file
 // offset +0x7c of the +0x64 stream and stores the new ftell position in +0x7c (returned).
 /** Writes a Pascal-style message at the session log's end offset and updates it. */
 export function appendSessionRecord(session, message) {
@@ -374,7 +374,7 @@ export function appendSessionRecord(session, message) {
 }
 
 // Original: sub_442716 at 0x442716
-// thiscall (ecx = Pool8C element, s0 = destination buffer, s1 = byte count, s2 = file offset), `ret 0xc`.
+// thiscall (ecx = CRelayGame element, s0 = destination buffer, s1 = byte count, s2 = file offset), `ret 0xc`.
 // fseek(+0x64, s2, SEEK_SET); returns fread(s0, 1, s1, +0x64).
 /** Reads bytes from a game session's log file at the given offset. */
 export function readSessionLog(session, buffer, byteCount, fileOffset) {
@@ -383,7 +383,7 @@ export function readSessionLog(session, buffer, byteCount, fileOffset) {
 }
 
 // Original: sub_442750 at 0x442750
-// thiscall (ecx = Pool8C element), plain ret. When the word +0x74 has reached the word +0x72, resets +0x74,
+// thiscall (ecx = CRelayGame element), plain ret. When the word +0x74 has reached the word +0x72, resets +0x74,
 // advances the byte +0x76 modulo 0x80, formats it with sub_442310 into a local buffer and appends that to the
 // file with sub_4426d0. Returns ax-only per _abi.json: ax = word +0x74 on the early exit (upper eax stale),
 // else eax = sub_4426d0's result.

@@ -23,7 +23,7 @@
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
-import { CCadillac, CCharacter, CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CPtr } from '../port/classes.ts';
+import { CCadillac, CCharacter, CUpgradeBusinessCommand, CRecruitCommand, CRepairCommand, CHotelHQ, CMapObject, CNetIncomeCondition, CRecruitUnitTypeCondition, CCaptureInDistrictCondition, CMarketShareCondition, CBusinessCountCondition, CUnitTypeEliminatedCondition, CReachLocationCondition, CBusinessesInAreaCondition, CPlayerEliminatedCondition, CLastPlayerStandingCondition, CUnitTypeBelowCountCondition, CLocalPlayerDeadCondition, CPtr } from '../port/classes.ts';
 import { playGameSound, postGameMessage } from '../port/free_407e51.js';
 import { readEpisodeSection } from '../port/free_4670a5.js';
 import { G } from '../runtime/globals.js';
@@ -152,7 +152,7 @@ function addTroop(type, count = 1) {
     const anchor = troopAnchor(g);
     if (!anchor) return err('addTroop: no own selected object and no HQ to place the troops next to');
     const { world, local } = g;
-    // Creation = the completion branch of the HQ recruit command CCommand_Id22 Execute(0x3e8), sub_427505
+    // Creation = the completion branch of the HQ recruit command CRecruitCommand Execute(0x3e8), sub_427505
     // 0x4275c8..0x427657, without its cost / requirement checks (0x427566..0x4275c5).
     for (let i = 0; i < count; i++) {
         let unit;
@@ -289,9 +289,9 @@ function revealMap(on = true) {
 // --- instantBuild ----------------------------------------------------------------------------------------------
 // The game's timed actions are three commands that a building holds while they run (building slot +0x9c sets,
 // +0xa0 returns the command; CBusinessBuilding +0xc4 sub_4239a0/sub_4239c0, CHotelHQ +0x48 sub_416710):
-//   CCommand_Id22 (0x4839d4) HQ recruit: completion event 0x3e8 at +0x34 (sub_427505 @0x42778a / 0x4277b2)
-//   CCommand_Id21 (0x483948) business conversion: completion event 0x3e8 at +0x34 (sub_427050 @0x42711c / 0x427368)
-//   CCommand_Id30 (0x483c98) building repair: repeating step event 0x3eb (+5 HP per step, sub_4289e8 @0x428b21)
+//   CRecruitCommand (0x4839d4) HQ recruit: completion event 0x3e8 at +0x34 (sub_427505 @0x42778a / 0x4277b2)
+//   CUpgradeBusinessCommand (0x483948) business conversion: completion event 0x3e8 at +0x34 (sub_427050 @0x42711c / 0x427368)
+//   CRepairCommand (0x483c98) building repair: repeating step event 0x3eb (+5 HP per step, sub_4289e8 @0x428b21)
 // There is no other construction timer. instantBuild moves the pending event of every such command on a building
 // owned by the local player to the time of the scheduler's next due event, so the game's own handler runs on the
 // next world tick: remove = scheduler slot +0x18 sub_416da0 (as CWorld sub_43ab50 @0x43abbd), re-add = sub_43af10
@@ -300,7 +300,7 @@ function revealMap(on = true) {
 // run their own checks (e.g. recruit cost, sub_427505 @0x427578), so nothing is free.
 let buildTimer = 0;
 const rushed = new WeakMap();   // command -> time it was moved to
-const TIMED = new Map([[CCommand_Id22.prototype, 0x3e8], [CCommand_Id21.prototype, 0x3e8], [CCommand_Id30.prototype, 0x3eb]]);
+const TIMED = new Map([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
 function buildPass(quiet) {
     const app = G.data_477994;
     const world = app && app.field_0xd878;
@@ -318,7 +318,7 @@ function buildPass(quiet) {
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
         const when = head.getEventTime(new CPtr()).field_0x0 >>> 0;    // its time (record +0xc)
-        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) cmd.field_0x34.setValueAndCopyTo(new CPtr(), when);   // end stamp
+        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.field_0x34.setValueAndCopyTo(new CPtr(), when);   // end stamp
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;
@@ -340,12 +340,12 @@ function instantBuild(on = true) {
 // result check sub_43c1b2 ends the episode at the first goal whose slot +0 (world) is non-zero; its slot +4
 // (local player) then picks SUCCESSTEXT (1) or FAILURETEXT (0). Descriptions from the src/port class headers.
 const GOAL_DESC = new Map([
-    [CNetMsg_49137c.prototype, 'first player (list 2) vt+0x64 > value'], [CNetMsg_4913c4.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
-    [CNetMsg_4913d0.prototype, 'VCOND 3: no living unit of a type'], [CNetMsg_491394.prototype, 'VCOND 4: a unit of a type exists'],
-    [CNetMsg_4913b8.prototype, 'VCOND 5: first player category value > f'], [CNetMsg_4913ac.prototype, 'VCOND 6: player owns a business of a kind'],
-    [CNetMsg_4913dc.prototype, 'VCOND 7: player unit near a map position'], [CNetMsg_4913e8.prototype, 'player businesses inside a map box >= N'],
-    [CNetMsg_491400.prototype, 'player has no units left'], [CNetMsg_49140c.prototype, 'last player standing'],
-    [CNetMsg_491418.prototype, 'fewer than N living units of a type'], [CNetMsg_491424.prototype, 'local player eliminated'],
+    [CNetIncomeCondition.prototype, 'first player (list 2) vt+0x64 > value'], [CBusinessCountCondition.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
+    [CUnitTypeEliminatedCondition.prototype, 'VCOND 3: no living unit of a type'], [CRecruitUnitTypeCondition.prototype, 'VCOND 4: a unit of a type exists'],
+    [CMarketShareCondition.prototype, 'VCOND 5: first player category value > f'], [CCaptureInDistrictCondition.prototype, 'VCOND 6: player owns a business of a kind'],
+    [CReachLocationCondition.prototype, 'VCOND 7: player unit near a map position'], [CBusinessesInAreaCondition.prototype, 'player businesses inside a map box >= N'],
+    [CPlayerEliminatedCondition.prototype, 'player has no units left'], [CLastPlayerStandingCondition.prototype, 'last player standing'],
+    [CUnitTypeBelowCountCondition.prototype, 'fewer than N living units of a type'], [CLocalPlayerDeadCondition.prototype, 'local player eliminated'],
 ]);
 function goals() {
     const g = game(false); if (!g) return false;

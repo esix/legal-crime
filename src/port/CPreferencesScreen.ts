@@ -4,7 +4,7 @@
 // sub_433ab3.
 //
 // Representations used in this file:
-//  - +0x10 / +0x58 are nested CTextWidget objects, +0xa0 / +0x140 / +0x1e0 nested CTextWidget2 objects (zeroInit'ed
+//  - +0x10 / +0x58 are nested CTextWidget objects, +0xa0 / +0x140 / +0x1e0 nested CScrollBar objects (zeroInit'ed
 //    by the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore,
@@ -44,9 +44,9 @@ export class CPreferencesScreen {
     initPreferencesScreen(): any {
       this.playerNameInput.initTextWidget();                         // CTextWidget ctor
       this.locationNameInput.initTextWidget();                         // CTextWidget ctor
-      this.viewInsetSlider.initTextWidget2();                         // CTextWidget2 ctor
-      this.soundVolumeSlider.initTextWidget2();                        // CTextWidget2 ctor
-      this.musicVolumeSlider.initTextWidget2();                        // CTextWidget2 ctor
+      this.viewInsetSlider.initScrollBar();                         // CScrollBar ctor
+      this.soundVolumeSlider.initScrollBar();                        // CScrollBar ctor
+      this.musicVolumeSlider.initScrollBar();                        // CScrollBar ctor
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
@@ -136,9 +136,9 @@ export class CPreferencesScreen {
         pal.release();
         this.palette = 0;
       }
-      this.musicVolumeSlider.destructSlider();                        // CTextWidget2 dtor
-      this.soundVolumeSlider.destructSlider();                        // CTextWidget2 dtor
-      this.viewInsetSlider.destructSlider();                         // CTextWidget2 dtor
+      this.musicVolumeSlider.destructSlider();                        // CScrollBar dtor
+      this.soundVolumeSlider.destructSlider();                        // CScrollBar dtor
+      this.viewInsetSlider.destructSlider();                         // CScrollBar dtor
       this.locationNameInput.destructTextBox();                         // CTextWidget dtor
       return this.playerNameInput.destructTextBox();                  // CTextWidget dtor
     }
@@ -305,11 +305,11 @@ export class CPreferencesScreen {
       const w_58 = this.locationNameInput;
       w_58.draw();                             // CTextWidget slot 0
       const w_a0 = this.viewInsetSlider;
-      w_a0.draw();                             // CTextWidget2 slot 0
+      w_a0.draw();                             // CScrollBar slot 0
       const soundSlider = this.soundVolumeSlider;
-      soundSlider.draw();                           // CTextWidget2 slot 0
+      soundSlider.draw();                           // CScrollBar slot 0
       const w_1e0 = this.musicVolumeSlider;
-      w_1e0.draw();                           // CTextWidget2 slot 0
+      w_1e0.draw();                           // CScrollBar slot 0
       result = soundSlider.getValue();
       if ((result | 0) !== this.lastSoundVolume) {
         // call sub_419060 with ecx still = this+0x140 (sub_419060 @0x419060 does not modify ecx)

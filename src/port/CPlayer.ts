@@ -37,7 +37,7 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
 import { int16, localRef, setLo16, ugt, uint16, ult, unported, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CCommand_Id22, CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CRecruitCommand, CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -47,7 +47,7 @@ import { getBusinessValueTier, getMinutesPerDay, isUnsignedLess } from "./free_4
 import { isGameTimeEqual, lookupStepTable } from "./free_42ff42.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x488858
@@ -1016,7 +1016,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xec (UI report); thiscall (this, s0 = report object, s1 unused), ret 8 (0x432381).
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx, though the caller sets
     /** Populate HQ recruit buttons with affordable unit types and price labels. */
-    fillRecruitMenu(menu: C437693, reserved: number) {
+    fillRecruitMenu(menu: CTileSet, reserved: number) {
       // s0; only loaded into ecx before calls that do not read it
       // char[0x98] stack buffer [ebp-0x9c..ebp-0x5]
       // UNVERIFIED: original can overflow the 0x98-byte buffer [ebp-0x9c] here (X8, unbounded sprintf).
@@ -1143,7 +1143,7 @@ export class CPlayer extends CGameObject {
         return hq;                         // still in eax
       }
       // read-only jump table, contents in the file header
-      // Every case: operator new(0x38); if non-NULL, CCommand_Id22 ctor sub_4274b5(p, world, edi, id);
+      // Every case: operator new(0x38); if non-NULL, CRecruitCommand ctor sub_4274b5(p, world, edi, id);
       // then CWorld sub_43b297(world, p); jmp 0x4325c0 (eax = sub_43b297's result).
       let id;
       switch (ro_u32(0x48881c + 4 * slotIdx)) {
@@ -1158,7 +1158,7 @@ export class CPlayer extends CGameObject {
         case 0x432598: id = 0xb; break;     // ---- 0x432598 (fragment sub_432598): 0x4325a8: push 0xb
       }
       // (each fragment, e.g. 0x432439..0x432461:)
-      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, id);  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);  // decision X2 (ctor sub_4274b5 = CRecruitCommand)
       return this.world.issueCommand(cmd);
     }
 

@@ -15,14 +15,14 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CCommand_Id24, CCommand_Id30, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CRepairCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
 import { playGameSound, postGameMessage } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CCommand_Id22, CPlayer, CWorld } from "./classes.ts";
+import type { CTileSet, CRecruitCommand, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -131,7 +131,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_4152f0 at 0x4152f0
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x4156aa); [ebp+0xc] is not read.
     // [ebp-0x200] (sprintf target of the bonus lines) and [ebp-0x100] (used at 0x415c9a).
-    drawInfoPanel(surface: C437693, shiftHeld: number) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffers [ebp-0x200] / [ebp-0x100] in the
       // sprintf calls below (X8, unbounded sprintf); an overflow of [ebp-0x200] would run into [ebp-0x100].
       const lineBuf = new Int8Array(0x100); // stack char[0x100] at [ebp-0x200..ebp-0x101]
@@ -437,13 +437,13 @@ export class CHotelHQ extends CStaticObject {
       }
       value = (commandId << 16) >> 16;
       if (value === 1) {
-        let command = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+        let command = new CRepairCommand().initRepairCommand(this.world, this);   // decision X2 (ctor sub_4289a0 = CRepairCommand)
         return this.world.issueCommand(command);
       }
       // cmp eax, 0xc/0x14/0x15/0x16/0x17/0x18/0x1a/0x1b/0x1c/0x19/0x1d
       if (value === 0xc || value === 0x14 || value === 0x15 || value === 0x16 || value === 0x17 || value === 0x18 ||
           value === 0x1a || value === 0x1b || value === 0x1c || value === 0x19 || value === 0x1d) {
-        let command = new CCommand_Id24().initCommandId24(this.world, this, commandId);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+        let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, commandId);   // decision X2 (ctor sub_428752 = CObjectActionCommand)
         return this.world.issueCommand(command);
       }
       return value;
@@ -459,7 +459,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415e07 at 0x415e07
     // vtable slot +0xa4 (Draw); thiscall (this, surface, x, y, s3, s4), ret 0x14 (0x415ead); [ebp+0x18] is not read.
-    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // call [vt+0x174]. That slot pops only the [ebp+0x14] dword (_abi.md §8, 0x415e2d proven), so
       // (edi, [ebp+0x10], -1) stay on the stack as sub_437780's stack args 2..4.
       const p = this.parentBlock;
@@ -814,7 +814,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4166f0 at 0x4166f0
     // Vtable slot +0x9c of 0x477644. thiscall (ecx, s0), ret 4 (0x416703).
-    setCurrentCommand(command: CCommand_Id22 | 0) {
+    setCurrentCommand(command: CRecruitCommand | 0) {
       this.currentCommand = command;
       return command;
     }

@@ -214,14 +214,14 @@ export function countLobbyPlayers(playerList) {
 }
 
 // Original: sub_436d10 at 0x436d10
-// Returns the dword at +0xb4 (CRefItem_48e48c field_0xb4 for the list items read by sub_45f0b6 @0x43693e).
+// Returns the dword at +0xb4 (CGameServerEntry field_0xb4 for the list items read by sub_45f0b6 @0x43693e).
 /** Returns the selected flag (+0xb4) of a server address-book entry. */
 export function isServerEntrySelected(entry) {
     return entry.field_0xb4;
 }
 
 // Original: sub_436d90 at 0x436d90
-// Returns this+0x59 (start of the embedded char array field_0x59; CRefItem_48e4c4 at 0x43569d, where the same
+// Returns this+0x59 (start of the embedded char array field_0x59; CLobbyPlayer at 0x43569d, where the same
 // ecx is then passed to its +8 getter sub_436db0).
 /** Returns the secondary text field (+0x59) of a lobby player entry. */
 export function getPlayerInfoText(player) {
@@ -229,14 +229,14 @@ export function getPlayerInfoText(player) {
 }
 
 // Original: sub_436dd0 at 0x436dd0
-// Returns the dword at +0x130 (CRefItem_48e4bc line count; same objects as sub_436df0 at 0x435dec/0x45e691).
+// Returns the dword at +0x130 (CLobbyChatLine line count; same objects as sub_436df0 at 0x435dec/0x45e691).
 /** Returns the number of word-wrapped lines in a chat text item. */
 export function getWrappedLineCount(textItem) {
     return textItem.field_0x130;
 }
 
 // Original: sub_436df0 at 0x436df0
-// __thiscall, ret 4: ecx = CRefItem_48e4bc (wrapped text item), s0 = line index. Returns a char* to the start
+// __thiscall, ret 4: ecx = CLobbyChatLine (wrapped text item), s0 = line index. Returns a char* to the start
 // of line s0 inside the text field_0x8 (offset table dword[] at +0x108, line count at +0x130), or the text start
 // when s0 >= count.
 /** Returns a pointer to the start of the given wrapped line of a chat text item. */
@@ -245,7 +245,7 @@ export function getWrappedLineText(textItem, lineIndex) {
     if ((lineCount | 0) > (lineIndex | 0)) {
         // +0x108 is int32[10]: indexed here as [edx+4*eax+0x108] (0x436e06) and in the ctor sub_45f5a0, whose loop
         // 0x45f5dc..0x45f5f4 zeroes the 10 dwords +0x108..+0x12c and which indexes it by the line count +0x130 (< 10,
-        // 0x45f629 / 0x45f6bb) at 0x45f666 / 0x45f66b. sub_45f5a0 creates it as Int32Array(10) (CRefItem_48e4bc.js);
+        // 0x45f629 / 0x45f6bb) at 0x45f666 / 0x45f66b. sub_45f5a0 creates it as Int32Array(10) (CLobbyChatLine.js);
         // the scalar i32 in _layouts.json is a gap in the layout file only.
         const off = textItem.field_0x108[lineIndex];
         return textItem.field_0x8.subarray(off);             // this + 8 + off: interior pointer into char[0x100]
@@ -254,7 +254,7 @@ export function getWrappedLineText(textItem, lineIndex) {
 }
 
 // Original: sub_436f20 at 0x436f20
-// Returns this+0xbc: the embedded SOCKADDR_IN of CRefItem_48e48c (caller 0x436980 copies 0x10 bytes from it;
+// Returns this+0xbc: the embedded SOCKADDR_IN of CGameServerEntry (caller 0x436980 copies 0x10 bytes from it;
 // 0x4350bf compares its +4 sin_addr). A pointer to an embedded struct is the nested object.
 /** Returns the embedded SOCKADDR_IN of a server address-book entry. */
 export function getServerEntrySockAddr(entry) {
@@ -262,7 +262,7 @@ export function getServerEntrySockAddr(entry) {
 }
 
 // Original: sub_436f40 at 0x436f40
-// __thiscall, ret 4: stores s0 to the dword at +0xb4 (CRefItem_48e48c field_0xb4).
+// __thiscall, ret 4: stores s0 to the dword at +0xb4 (CGameServerEntry field_0xb4).
 /** Sets the selected flag (+0xb4) of a server address-book entry. */
 export function setServerEntrySelected(entry, selected) {
     entry.field_0xb4 = selected | 0;

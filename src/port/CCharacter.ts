@@ -111,7 +111,7 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx_48da88, CCommand_Id23, CCommand_Id24, CCommand_Id34, CCommand_Id38, CCommand_Id39, CCommand_Id40, CGameObject, CMobileObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CPoliceArrestCommand, CUnitOrderCommand, CObjectActionCommand, CExtortCommand, CBoardCarCommand, CPatrolCommand, CStealCommand, CGameObject, CMobileObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -121,7 +121,7 @@ import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
 import { getConst10080Indirect, isUnsignedGreater } from "./free_427c28.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
+import type { CTileSet, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
 
 // vtable 0x485320
 export class CCharacter extends CMobileObject {
@@ -357,7 +357,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42a890 at 0x42a890
     // vtable slot +0x9c (assign order target); thiscall (this, s0 = object), ret 4. Returns s0 (eax = [ebp+8]).
-    setCurrentCommand(command: CCommand_Id23 | 0) {
+    setCurrentCommand(command: CUnitOrderCommand | 0) {
       this.currentCommand = command;
       this.commandFlagB4 = 0;
       if (this.currentCommand !== 0) {
@@ -379,7 +379,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42a8e1 at 0x42a8e1
     // vtable slot +0x164; thiscall (this, s0 = target object), ret 4 (0x42a9c8).
-    /** If target in range, schedules a CCommand_Id23 attack (mode 3) order on it. */
+    /** If target in range, schedules a CUnitOrderCommand attack (mode 3) order on it. */
     issueAttackOrder(target: any) {
       const nowPtr = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr
@@ -399,12 +399,12 @@ export class CCharacter extends CMobileObject {
       }
       let command = 0;                        // [ebp-0xc]
       if (target.isMobileObject()) {
-        obj = new CCommand_Id23(); // decision X2 (ctor sub_4284b0 = CCommand_Id23, 0x483a60)
+        obj = new CUnitOrderCommand(); // decision X2 (ctor sub_4284b0 = CUnitOrderCommand, 0x483a60)
         const targetHost = target.getHostObject();
-        obj = obj.initCommandId23(this.world, targetHost, this, 3);
+        obj = obj.initUnitOrderCommand(this.world, targetHost, this, 3);
         command = obj;
       } else {
-        obj = new CCommand_Id23().initCommandId23(this.world, target, this, 3); // decision X2
+        obj = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 3); // decision X2
         command = obj;
       }
       const t_1 = this.world.copyGameTimeTo(nowPtr).getValue();
@@ -1432,7 +1432,7 @@ export class CCharacter extends CMobileObject {
         case 0x42c11b:                        // ---- 0x42c11b (fragment sub_42c11b), table entry 10 ----
         case 0x42c144: {                      // ---- 0x42c144 (fragment sub_42c144), table entries 11, 12 ----
           // The three case bodies are byte-identical apart from their addresses:
-          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CObjectActionCommand)
           // 0x42c110..0x42c114 (0x42c139.., 0x42c162..): push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.world.issueCommand(command);
         }
@@ -1512,11 +1512,11 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (toC4ad) {
-            let command = new CCommand_Id38().initCommandId38(this.world, targetObj, this, 2);   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
+            let command = new CBoardCarCommand().initBoardCarCommand(this.world, targetObj, this, 2);   // decision X2 (ctor sub_42fc30 = CBoardCarCommand)
             return this.world.issueCommand(command);
           }
           if (this.getUnitType() === 0xb) {
-            let command = new CCommand_Id40().initCommandId40(this.world, targetObj, this, 0);   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
+            let command = new CStealCommand().initStealCommand(this.world, targetObj, this, 0);   // decision X2 (ctor sub_42fc60 = CStealCommand)
             return this.world.issueCommand(command);
           }
           if (cellObj.getKind() === 0) {
@@ -1524,50 +1524,50 @@ export class CCharacter extends CMobileObject {
             const myOwner = this.owner;
             if (cellOwner !== myOwner && myOwner !== 0) {
               if (uint16(myOwner.isBribePanelEnabled()) !== 0) {
-                let command = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+                let command = new CExtortCommand().initExtortCommand(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CExtortCommand)
                 return this.world.issueCommand(command);
               }
             }
           }
           if (this.unitType !== 3) {
-            let cmd1 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 2);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd1 = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 2);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
             tmp = cmd1;
           } else {
-            let cmd2 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd2 = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);    // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
             tmp = cmd2;
           }
           return this.world.issueCommand(tmp);
         }
         case 0x42c357: {                      // ---- 0x42c357 (table entry 1) ----
           if (this.unitType !== 3) {
-            let cmd3 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 3);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd3 = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 3);    // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
             tmp = cmd3;
           } else {
-            let cmd4 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd4 = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);    // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
             tmp = cmd4;
           }
           return this.world.issueCommand(tmp);
         }
         case 0x42c3be: {                      // ---- 0x42c3be (fragment sub_42c3be, table entry 5) ----
-          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
           return this.world.issueCommand(command);
         }
         case 0x42c3ec: {                      // ---- 0x42c3ec (fragment sub_42c3ec, table entry 6) ----
-          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
           return this.world.issueCommand(command);
         }
         case 0x42c41a: {                      // ---- 0x42c41a (fragment sub_42c41a, table entry 4) ----
-          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 4);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 4);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
           return this.world.issueCommand(command);
         }
         case 0x42c445: {                      // ---- 0x42c445 (table entry 2) ----
-          let command = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+          let command = new CExtortCommand().initExtortCommand(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CExtortCommand)
           return this.world.issueCommand(command);
         }
         case 0x42c470: {                      // ---- 0x42c470 (table entry 8) ----
-          let command = new CCommand_Id39();   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
+          let command = new CPatrolCommand();   // decision X2 (ctor sub_4292e0 = CPatrolCommand)
           const host = this.getHostObject();
-          command = command.initCommandId39(this.world, this, host, cellObj);
+          command = command.initPatrolCommand(this.world, this, host, cellObj);
           return this.world.issueCommand(command);
         }
         case 0x42c4a4:                        // table entries 3, 7
@@ -1628,7 +1628,7 @@ export class CCharacter extends CMobileObject {
           res = obj.hasFavoursFor(0x34);
           if (res === 0) return res;
         }
-        obj = new CCommandEx_48da88().initCommandEx48da88(this.world, this, 1);   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
+        obj = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, this, 1);   // decision X2 (ctor sub_4460c5 = CPoliceArrestCommand)
         const t = this.world.copyGameTimeTo(schedPtr).field_0x0;
         return this.world.scheduleEvent(obj, 1, t);
       }
@@ -2032,7 +2032,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d2c1 at 0x42d2c1..0x42d5e3
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 = alt flag), ret 8.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
-    drawInfoPanel(surface: C437693, shiftHeld: number) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
@@ -2104,7 +2104,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42d5e8 at 0x42d5e8..0x42d886
     // vtable slot +0xb0 (command panel); thiscall (this, s0 = panel object, s1 = alt flag), ret 8; returns none.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
-    drawGroupPanel(surface: C437693, shiftHeld: number) {
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       // s0 is only loaded into ecx for sub_437760 / sub_4383b0, which do not read it
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       if (this.world.getLocalPlayer() === this.owner) {
@@ -2926,7 +2926,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e660 at 0x42e660..0x42e8c5
     // vtable slot +0x150 (animation tick); thiscall (this, s0 = tile set object (ecx of sub_437910), s1 = flag), ret 8.
     // Includes the jump-table case body 0x42e712 (PseudoC fragment sub_42e712). _abi.json returns: none.
-    advanceAnimation(tileSet: C437693, force: number): any {
+    advanceAnimation(tileSet: CTileSet, force: number): any {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
@@ -3051,7 +3051,7 @@ export class CCharacter extends CMobileObject {
     // Each draw is: push frame; push y; push x; call [vt+0x68] (sub_42d8d0, pops nothing); cwde; push eax;
     // ecx = s0; call sub_437780 (ret 0x10). Stack-sharing (_abi.md §8, proven, 0x42e981..0x42eb60): the three pushes are
     // sub_437780's s1..s3.
-    drawMobile(tileSet: C437693, x_: number, y_: number, animate: number) {
+    drawMobile(tileSet: CTileSet, x_: number, y_: number, animate: number) {
       let baseY = y_;
       let result = this.getAnimationKind();
       if ((result & 0xffff) === 3) {

@@ -4,8 +4,8 @@
 // sub_434460, sub_4345f1, sub_434700.
 //
 // Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CTextWidget2 objects, +0x234 a nested CTextWidget, +0xc8 a nested
-//    CNameList_45c350, +0x288/+0x2a8/+0x2bc nested CList objects, +0x298 a nested SOCKADDR_IN
+//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0x234 a nested CTextWidget, +0xc8 a nested
+//    CTickerTextList, +0x288/+0x2a8/+0x2bc nested CList objects, +0x298 a nested SOCKADDR_IN
 //    (all created by zeroInit at the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
 //    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
 //  - +0x190 and +0x27c are int16 fields (every access is 16-bit, UIObjectsBig.md "Overlapping access groups: None").
@@ -24,8 +24,8 @@
 // Strict port of: sub_434720.
 //
 // Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CTextWidget2 objects, +0x234 a nested CTextWidget, +0xc8 a nested
-//    CNameList_45c350, +0x288/+0x2a8 nested CList objects (zeroInit'ed at the allocation site, X2).
+//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0x234 a nested CTextWidget, +0xc8 a nested
+//    CTickerTextList, +0x288/+0x2a8 nested CList objects (zeroInit'ed at the allocation site, X2).
 //    `lea ecx,[this+off]` → `this.field_0xoff`. Local aliases of such addresses ([ebp-0x50], [ebp-0x2c], ...) are
 //    the same nested object; `mov ecx,[alias]` of a scalar field alias re-reads the field.
 //  - +0x190 is int16 (every access 16-bit; read here with movsx @0x4353df). +0xc4 / +0xe0 / +0x2d8 are uint32
@@ -51,7 +51,7 @@
 // Strict port of: sub_435f75, sub_436502, sub_436560, sub_436674, sub_4366a5, sub_4368a0, sub_436ae2.
 //
 // Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CTextWidget2 objects, +0xc8 a nested CNameList_45c350, +0x288/+0x2a8/+0x2bc
+//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0xc8 a nested CTickerTextList, +0x288/+0x2a8/+0x2bc
 //    nested CList objects, +0x298 a nested SOCKADDR_IN. `lea ecx,[this+off]` → `this.field_0xoff`.
 //    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
 //  - +0x190 and +0x27c are int16 fields (UIObjectsBig.md "Overlapping access groups: None").
@@ -70,7 +70,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
 import { sub_472c6e } from "./_stubs.js";
-import { CBuffer256, CDib, CInfoWindow } from "./classes.ts";
+import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
@@ -102,10 +102,10 @@ export class CStartNetScreen {
     // Also fills the globals data_488c10..data_488c24 with strings group 0xe, idx 0..5.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
     initStartNetScreen(): any {
-      this.peerScrollBar.initTextWidget2();                         // CTextWidget2 ctor
-      this.tickerNames.initNameList();
-      this.serverScrollBar.initTextWidget2();
-      this.lobbyScrollBar.initTextWidget2();
+      this.peerScrollBar.initScrollBar();                         // CScrollBar ctor
+      this.tickerNames.initTickerTextList();
+      this.serverScrollBar.initScrollBar();
+      this.lobbyScrollBar.initScrollBar();
       this.chatInput.initTextWidget();                        // CTextWidget ctor
       initChatLineList(this.chatLines);                        // CList init
       initPlayerList(this.lobbyPlayers);                        // CList init
@@ -238,9 +238,9 @@ export class CStartNetScreen {
       destroyPlayerList(this.lobbyPlayers);
       destroyChatLineList(this.chatLines);
       this.chatInput.destructTextBox();                        // CTextWidget dtor
-      this.lobbyScrollBar.destructSlider();                        // CTextWidget2 dtor
+      this.lobbyScrollBar.destructSlider();                        // CScrollBar dtor
       this.serverScrollBar.destructSlider();
-      this.tickerNames.destroyNameList();                         // name list destroy
+      this.tickerNames.destroyTickerTextList();                         // name list destroy
       return this.peerScrollBar.destructSlider();
     }
 
@@ -255,14 +255,14 @@ export class CStartNetScreen {
 
     // Original: sub_434366 at 0x434366
     // __thiscall: ecx = this (@0x43436f), plain `ret` (0x43441e). If the text input (+0x234) holds a non-empty string,
-    // builds a CBuffer256 message from it and queues it in +0x2bc; then clears the text input. Returns sub_406960's eax.
+    // builds a CDatagram message from it and queues it in +0x2bc; then clears the text input. Returns sub_406960's eax.
     /** Queues the typed chat text as a reliable msg 0x3f to the joined host, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.data_477994.getConfig();
       G.data_477994.getListCommunication();
       if (cbyte(text, 0) !== 0) {
-        let msg = new CBuffer256().initBuffer256(); // new memory is zero-filled
+        let msg = new CDatagram().initDatagram(); // new memory is zero-filled
         if (msg !== 0) {
           const seq = this.nextMessageSequence();
           // Stack sharing (_abi.md §8 row sub_434366 @0x4343e6): `push edi` @0x4343c6 and `push eax` @0x4343cf stay on
@@ -363,7 +363,7 @@ export class CStartNetScreen {
 
     // Original: sub_4345f1 at 0x4345f1
     // __thiscall: ecx = this (@0x4345f7), plain `ret` (0x434617/0x43467d/0x4346ea/0x4346fa).
-    // State machine on +0x2d0 (−1/0/1) while +0x27c >= 0: state 0 queues a new CBuffer256 message in +0x2bc (state 1 if
+    // State machine on +0x2d0 (−1/0/1) while +0x27c >= 0: state 0 queues a new CDatagram message in +0x2bc (state 1 if
     // that fails); state 1 waits until +0x2bc has entries, then resets +0x288, +0x27c, the sockaddr +0x298 and the state.
     // Returns the eax left by the last instruction on each path (_abi.json returns_detail):
     // sub_408b87's result; 0x43467d: +0x2d0 value / sub_436c90's result / sub_472c6e's result
@@ -395,9 +395,9 @@ export class CStartNetScreen {
         // pops the memset arguments
         return result;
       }
-      let msg: any = new CBuffer256(); // new memory is zero-filled
+      let msg: any = new CDatagram(); // new memory is zero-filled
       result = msg;
-      result = msg.initBuffer256();
+      result = msg.initDatagram();
       msg = result;
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
@@ -410,7 +410,7 @@ export class CStartNetScreen {
         result = addPendingPacket(this.pendingMessages, msg, seq);
         if (result !== 0) {
           if (msg !== 0) {
-            // CBuffer256 vtable slot 0x0
+            // CDatagram vtable slot 0x0
             result = msg.destroy(1);
           }
           return result;
@@ -456,7 +456,7 @@ export class CStartNetScreen {
       this.peerScrollBar.autoRepeatPressedButton();
 
       // ---- scroll bar #2 (+0xe8) range from sub_436cd0(+0xe4) ----
-      // X5: +0xe4 points to CAppSub10810 (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
+      // X5: +0xe4 points to CServerList (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
       if ((this.serverList.field_0x0.getCountSigned() | 0) > 0xd) {
         eax = (this.serverList.field_0x0.getCountSigned() + -0xd) | 0;
         n = eax;
@@ -676,11 +676,11 @@ export class CStartNetScreen {
         this.animFrame = (this.animFrame + 1) | 0;
       }
       const w_20 = this.peerScrollBar;
-      w_20.draw();                             // CTextWidget2 slot 0
+      w_20.draw();                             // CScrollBar slot 0
       const w_234 = this.chatInput;
       w_234.draw();                           // CTextWidget slot 0
       const w_194 = this.lobbyScrollBar;
-      w_194.draw();                           // CTextWidget2 slot 0
+      w_194.draw();                           // CScrollBar slot 0
 
       const hdc = localRef(0);                        // [ebp-0x184] HDC out-param (written by GetDC before any read)
       // [ebp-0x180] char buffer: 0x100 bytes up to the next local [ebp-0x80] (stack frame layout of sub_434720).
@@ -965,7 +965,7 @@ export class CStartNetScreen {
         rect.field_0xc = ro_i32(0x488b84);
         // BltFast; result unused
         backBuffer.bltFast(ro_i32(0x488b88), ro_i32(0x488b94), this.buttonsSurface, rect, 0x10);
-        // CTextWidget2 slot 0
+        // CScrollBar slot 0
         const listBar = this.serverScrollBar;
         listBar.draw();
         if (backBuffer.getDC(hdc) === 0) {
@@ -1082,7 +1082,7 @@ export class CStartNetScreen {
           const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
           index = (index + eax) | 0;
           // local alias of &this->serverList (+0xe4)
-          // X5: [this+0xe4] = CAppSub10810 (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
+          // X5: [this+0xe4] = CServerList (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
           if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
             return 0;
           }
@@ -1239,7 +1239,7 @@ export class CStartNetScreen {
 
     // Original: sub_436502 at 0x436502
     // __thiscall: ecx = this (ebx @0x43650b), 2 stack slots (ret 0x8): s0 = x (word, si), s1 = y (word, di).
-    // Forwards (x, y, 1) to sub_406c00 of the three CTextWidget2 members. Returns the last sub_406c00 result.
+    // Forwards (x, y, 1) to sub_406c00 of the three CScrollBar members. Returns the last sub_406c00 result.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
     handleMouseUp(x: any, y: any) {
       const mouseX = uint16(x);
@@ -1309,7 +1309,7 @@ export class CStartNetScreen {
 
     // Original: sub_4366a5 at 0x4366a5
     // Network message handler. __thiscall: ecx = this (edi @0x4366b1), 1 stack slot (ret 0x4): s0 = message
-    // (CBuffer256 packet, ebx @0x4366b3). Returns eax as left by the path taken.
+    // (CDatagram packet, ebx @0x4366b3). Returns eax as left by the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: any) {
       const backBuffer = G.data_477994.getBackBuffer();
@@ -1323,7 +1323,7 @@ export class CStartNetScreen {
       const playerId = localRef(0);                         // [ebp-0x20] int32 (out-param)
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..-0x5] 16-byte sockaddr_in
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
-        let reply = new CBuffer256().initBuffer256();
+        let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
           packet.readMsg3cTo40PlayerId(playerId);
           copyPacketPeerAddress(packet, peerAddr);
@@ -1331,7 +1331,7 @@ export class CStartNetScreen {
           reply.setPeerAddress(peerAddr);
           if (listComm.queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
-              // CBuffer256 vtable slot 0x0
+              // CDatagram vtable slot 0x0
               reply.destroy(1);
             }
           }
@@ -1377,7 +1377,7 @@ export class CStartNetScreen {
         return removeAckedPacket(this.pendingMessages, packet);
       }
       if (packet !== 0) {
-        // CBuffer256 vtable slot 0x0
+        // CDatagram vtable slot 0x0
         result = packet.destroy(1);
       }
       return result;
@@ -1404,9 +1404,9 @@ export class CStartNetScreen {
         this.lastKeepaliveTick = result | 0;
         if ((this.keepaliveCounter | 0) > 2) {
           this.keepaliveCounter = 0;
-          let esi: any = new CBuffer256();
+          let esi: any = new CDatagram();
           result = esi;
-          result = esi.initBuffer256();
+          result = esi.initDatagram();
           esi = result;
           if (esi !== 0) {
             const seq = this.nextMessageSequence();
@@ -1453,9 +1453,9 @@ export class CStartNetScreen {
       result = sub_472c6e(0x31df);
       this.hostSockAddr.field_0x2 = result & 0xffff;
       this.joinedSlot = 0;
-      let msg: any = new CBuffer256();
+      let msg: any = new CDatagram();
       result = msg;
-      result = msg.initBuffer256();
+      result = msg.initDatagram();
       msg = result;
       // pops the memcpy arguments
       if (msg !== 0) {

@@ -5,7 +5,7 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, int16, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CBuffer256, setClass } from "./classes.ts";
+import { CDatagram, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { copyPacketPeerAddress } from "./free_41bf1c.js";
@@ -75,7 +75,7 @@ export class CRefItem {
     }
 
     // Original: sub_436ea0 at 0x436ea0
-    // Returns the word at +0x24 (CRefItem_48d620 field_0x24; only caller 0x43589f, followed by cwde).
+    // Returns the word at +0x24 (CGameSessionInfo field_0x24; only caller 0x43589f, followed by cwde).
     /** Returns the 16-bit max player count (+0x24) of this game-session record. */
     getSessionMaxPlayers() {
         // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
@@ -84,7 +84,7 @@ export class CRefItem {
     }
 
     // Original: sub_436ec0 at 0x436ec0
-    // Returns the word at +0x22 (CRefItem_48d620 field_0x22; only caller 0x4358a8, followed by cwde).
+    // Returns the word at +0x22 (CGameSessionInfo field_0x22; only caller 0x4358a8, followed by cwde).
     /** Returns the 16-bit current player count (+0x22) of this game-session record. */
     getSessionPlayerCount() {
         // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
@@ -93,7 +93,7 @@ export class CRefItem {
     }
 
     // Original: sub_436f60 at 0x436f60
-    // __thiscall, ret 4: stores s0 to the dword at +0xf0 (CRefItem_48d620 field_0xf0).
+    // __thiscall, ret 4: stores s0 to the dword at +0xf0 (CGameSessionInfo field_0xf0).
     /** Sets the chosen-session flag (+0xf0) of this game-session record; returns it. */
     setSessionChosen(chosen: any) {
         this.field_0xf0 = chosen | 0;
@@ -108,7 +108,7 @@ export class CRefItem {
     }
 
     // Original: sub_43dff1 at 0x43dff1
-    // __thiscall (ecx = CRefItem_48d620 this), 1 stack slot (ret 4): s0 = received packet (CBuffer256).
+    // __thiscall (ecx = CGameSessionInfo this), 1 stack slot (ret 4): s0 = received packet (CDatagram).
     // If the packet matches this item (sub_43e670), re-parse it into this item's fields (sub_43fc66), delete the
     // packet and return 1; otherwise return 0.
     /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
@@ -166,7 +166,7 @@ export class CRefItem {
     }
 
     // Original: sub_45edb6 at 0x45edb6
-    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256* (record type 0x7b; not deleted here).
+    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CDatagram* (record type 0x7b; not deleted here).
     // Returns 1 when the buffer's host/port resolves to this item's SOCKADDR_IN address and port, else 0.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: any) {
@@ -212,8 +212,8 @@ export class CRefItem {
     }
 
     // Original: sub_45ee60 at 0x45ee60
-    // Update a CRefItem_48e48c from a 0x7a packet if the packet's host/port matches the item's SOCKADDR_IN.
-    // __thiscall (ecx = CRefItem_48e48c), 1 stack slot (ret 0x4): s0 = packet (CBuffer256).
+    // Update a CGameServerEntry from a 0x7a packet if the packet's host/port matches the item's SOCKADDR_IN.
+    // __thiscall (ecx = CGameServerEntry), 1 stack slot (ret 0x4): s0 = packet (CDatagram).
     // Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
     // deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
@@ -265,7 +265,7 @@ export class CRefItem {
     }
 
     // Original: sub_461085 at 0x461085
-    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet. Reads a dword from the packet at +0xc and
+    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CDatagram packet. Reads a dword from the packet at +0xc and
     // from s0 with sub_43fe40 (record types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are
     // equal, else 0.
     /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
@@ -288,8 +288,8 @@ export class CRefItem {
     }
 
     // Original: sub_4610c8 at 0x4610c8
-    // __fastcall (ecx = CRefItem_48e7f4 pending-packet record: +0x8 last send tick, +0xc packet,
-    // +0x10 send count). Resends the packet when >2000 ms have passed: builds a CBuffer256 copy and
+    // __fastcall (ecx = CPendingServerPacket pending-packet record: +0x8 last send tick, +0xc packet,
+    // +0x10 send count). Resends the packet when >2000 ms have passed: builds a CDatagram copy and
     // submits it to the app's communication object (sub_419160). Plain ret.
     /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
     resendPendingPacketIfDue() {
@@ -303,9 +303,9 @@ export class CRefItem {
         if ((rc | 0) <= lim) {
             return rc;
         }
-        let outMsg: any = new CBuffer256();
+        let outMsg: any = new CDatagram();
         rc = outMsg;
-        rc = outMsg.initBuffer256();
+        rc = outMsg.initDatagram();
         outMsg = rc;
         if (outMsg === 0) {
             return rc;
@@ -331,7 +331,7 @@ export class CRefItem {
     }
 
     // Original: sub_4614f0 at 0x4614f0
-    // __fastcall getter: CRefItem_48e7f4 +0x10 (send count; caller sub_461350 0x46149c compares with 5).
+    // __fastcall getter: CPendingServerPacket +0x10 (send count; caller sub_461350 0x46149c compares with 5).
     /** Returns how many times this pending packet has been resent (+0x10). */
     getPendingResendCount() {
         return this.field_0x10;
@@ -353,7 +353,7 @@ export class CRefItem {
     }
 
     // Original: sub_4643a0 at 0x4643a0
-    // __fastcall getter: CRefItem_48d620 +0x118 (16-bit).
+    // __fastcall getter: CGameSessionInfo +0x118 (16-bit).
     /** Returns the 16-bit port (+0x118) of this game-session record. */
     getSessionPort() {
         // UNVERIFIED: only ax is written; the upper 16 bits of eax are the high half of the `this` pointer
@@ -363,7 +363,7 @@ export class CRefItem {
     }
 
     // Original: sub_4643c0 at 0x4643c0
-    // __fastcall: returns &this->field_0x108 (CRefItem_48d620 16-byte char array, Network.md:1229).
+    // __fastcall: returns &this->field_0x108 (CGameSessionInfo 16-byte char array, Network.md:1229).
     /** Returns the host name buffer (+0x108) of this game-session record. */
     getSessionHostName() {
         return this.field_0x108;                             // pointer to the start of the embedded array
@@ -393,7 +393,7 @@ export class CRefItem {
     }
 
     // Original: sub_464440 at 0x464440
-    // __fastcall getter: CRefItem_491440 +0x20 (timestamp; caller sub_464307 0x464350 adds 0x927c0).
+    // __fastcall getter: CKickedGameEntry +0x20 (timestamp; caller sub_464307 0x464350 adds 0x927c0).
     /** Returns the GetTickCount time (+0x20) when this message-history record was made. */
     getHistoryTimestamp() {
         return this.field_0x20;

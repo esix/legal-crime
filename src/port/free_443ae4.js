@@ -7,7 +7,7 @@
 //    `pkt.field_0x8[i]` and the pointer `pkt + i + 8` is `pkt.field_0x8.subarray(i)`.
 //  - `char*` out-buffers are typed arrays (Int8Array members of the caller, or local Uint8Array stack buffers).
 //  - Scalar out-params (`push &local` / `push &obj->field`) are ref()/localRef() objects written with .set().
-//  - CObjList444920 (CApp.md §8, X5): its CList is `field_0x0`; CList methods get `list.field_0x0`.
+//  - CLobbyPlayerList (CApp.md §8, X5): its CList is `field_0x0`; CList methods get `list.field_0x0`.
 //  - The TCP server object of sub_445470/sub_4454a1/sub_445558 has no layout entry (spec gap): its fields are
 //    accessed as field_0xNN at the byte offsets the instructions use (+0x0 socket, +0x4/+0x14 embedded CLists,
 //    +0x24 int32, +0x28 int16).
@@ -18,7 +18,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, uge } from "../runtime/mem.js";
 import { GetCurrentThread, Ordinal_WSOCK32_1, Ordinal_WSOCK32_3, SetThreadPriority } from "../runtime/win32.js";
-import { CRefItem_48d8d0 } from "./classes.ts";
+import { CTcpClientConnection } from "./classes.ts";
 import { atoi, atol, crtEndThread } from "./crt.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
 import { runTcpServerLoop } from "./free_445613.js";
@@ -384,9 +384,9 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
 }
 
 // Original: sub_444c75 at 0x444c75
-// X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+// X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CLobbyPlayerList (CJoinGameScreen
 // +0xfc / CNewGameScreen +0x480): 0x418ed8 (+0xfc), 0x426481 (+0x480).
-// __fastcall (ecx = CObjList444920), plain ret. Removes and deletes every item whose sub_444d50 returns 0
+// __fastcall (ecx = CLobbyPlayerList), plain ret. Removes and deletes every item whose sub_444d50 returns 0
 // (restarting from the first item after each removal), then calls sub_444d70 on every remaining item.
 // Returns the final sub_41f3c2 result (0).
 /** Deletes player items not marked present, then clears the present flag on the rest. */
@@ -422,9 +422,9 @@ export function pruneStalePlayerItems(playerList) {
 }
 
 // Original: sub_444cf0 at 0x444cf0
-// X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+// X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CLobbyPlayerList (CJoinGameScreen
 // +0xfc / CNewGameScreen +0x480): 0x41e38e, 0x41e459, 0x41e546, 0x41e57c (sub_41f0e0 / sub_41f160 results).
-// __fastcall (ecx = CObjList444920), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
+// __fastcall (ecx = CLobbyPlayerList), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
 /** Unlinks and returns the first item of the player list (not deleted), or 0. */
 export function popFirstPlayerItem(playerList) {
   const item = playerList.field_0x0.navigate(4);
@@ -497,7 +497,7 @@ export function nextServerPlayerId(server) {
 
 // Original: sub_445558 at 0x445558
 // __fastcall (ecx = TCP server object), plain ret. Accepts one connection on the listening socket at +0x0,
-// makes it non-blocking (sub_433af0), wraps it in a new CRefItem_48d8d0 and appends it to the CList at +0x4.
+// makes it non-blocking (sub_433af0), wraps it in a new CTcpClientConnection and appends it to the CList at +0x4.
 // Returns -1 if accept or sub_433af0 fails; otherwise the eax of the last call made.
 /** Accepts one connection, makes it non-blocking and appends a new connection item. */
 export function acceptServerConnection(server) {
@@ -514,10 +514,10 @@ export function acceptServerConnection(server) {
   if ((retVal | 0) === -1) {
     return retVal;
   }
-  retVal = new CRefItem_48d8d0();
+  retVal = new CTcpClientConnection();
   let conn = retVal;
   if (conn !== 0) {
-    retVal = conn.initRefItem48d8d0(sock, server);
+    retVal = conn.initTcpClientConnection(sock, server);
     conn = retVal;
   }
   if (conn === 0) {

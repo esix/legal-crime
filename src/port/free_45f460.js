@@ -7,7 +7,7 @@
 // Representations used in this file:
 //  - Most functions here are __thiscall helpers whose ecx is an embedded CList (the lobby lists at
 //    +0x288 / +0x2a8 / +0x2bc of the UIObjectsBig owner, UIObjectsBig.md:578..583). The list items are
-//    CRefItem_48e4a4 (0x14), CRefItem_48e4bc (0x138) and CRefItem_48e4c4 (0x88) (Network.md:1776..1877).
+//    CPendingLobbyMessage (0x14), CLobbyChatLine (0x138) and CLobbyPlayer (0x88) (Network.md:1776..1877).
 //  - `call [[obj]]` with push 1 is the deleting destructor: obj.vtable[0x0](obj, 1).
 //  - Class allocations are zeroInit(sub_46a378(size), 'Class') followed by the ctor; the
 //    original NULL check after operator new is ported literally (X9).
@@ -18,17 +18,17 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { cbyte, highUint16, localRef } from "../runtime/mem.js";
-import { CRefItem_48e4a4, CRefItem_48e4bc, CRefItem_48e4c4 } from "./classes.ts";
+import { CPendingLobbyMessage, CLobbyChatLine, CLobbyPlayer } from "./classes.ts";
 import { strcmp, strcpy } from "./crt.js";
 import { getWrappedLineCount } from "./free_433b20.js";
 // </imports>
 
 // Original: sub_45f460 at 0x45f460
-// __thiscall, ret 8: ecx = CList (+0x2bc list), s0/s1 = CRefItem_48e4a4 ctor args.
+// __thiscall, ret 8: ecx = CList (+0x2bc list), s0/s1 = CPendingLobbyMessage ctor args.
 // Returns 1 if the item could not be built, 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
 export function addPendingPacket(pendingList, packet, sequenceId) {
-    let item = new CRefItem_48e4a4().initRefItem48e4a4(packet, sequenceId);
+    let item = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
     if (item === 0) {
         return 1;
     }
@@ -117,8 +117,8 @@ export function destroyChatLineList(chatList) {
 }
 
 // Original: sub_45f790 at 0x45f790
-// __thiscall, ret 0xc: ecx = CList (+0x288 list), s0 = char* text, s1/s2 = CRefItem_48e4bc ctor args.
-// Appends a new CRefItem_48e4bc; then trims head nodes while both line totals exceed 10.
+// __thiscall, ret 0xc: ecx = CList (+0x288 list), s0 = char* text, s1/s2 = CLobbyChatLine ctor args.
+// Appends a new CLobbyChatLine; then trims head nodes while both line totals exceed 10.
 // Returns 1 if the item could not be built, 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
 export function addChatLine(chatList, text, hdc, messageId) {
@@ -128,7 +128,7 @@ export function addChatLine(chatList, text, hdc, messageId) {
     if (cbyte(text, 0) === 0) {
         return 0;
     }
-    let item = new CRefItem_48e4bc().initRefItem48e4bc(text, hdc, messageId);
+    let item = new CLobbyChatLine().initLobbyChatLine(text, hdc, messageId);
     if (item === 0) {
         return 1;
     }
@@ -155,7 +155,7 @@ export function addChatLine(chatList, text, hdc, messageId) {
 
 // Original: sub_45f860 at 0x45f860
 // __thiscall, ret 4: ecx = CList (+0x288 list), s0 = skip-first flag. Returns the sum of sub_436dd0
-// (CRefItem_48e4bc line count, +0x130) over the nodes, skipping the head node when s0 != 0.
+// (CLobbyChatLine line count, +0x130) over the nodes, skipping the head node when s0 != 0.
 /** Sums the wrapped line counts of all chat items, optionally skipping the head. */
 export function sumChatLineCounts(chatList, skipFirst) {
     let total = 0;
@@ -191,7 +191,7 @@ export function iterateChatLines(chatList, first) {
 }
 
 // Original: sub_45f935 at 0x45f935
-// __thiscall, ret 4: ecx = CList (+0x288 list), s0 = id. Returns 1 if a CRefItem_48e4bc node has
+// __thiscall, ret 4: ecx = CList (+0x288 list), s0 = id. Returns 1 if a CLobbyChatLine node has
 // sub_45f9b0(node) (+0x134) == s0, else 0.
 /** Returns 1 if a chat item with the given message id is already in the list. */
 export function hasChatMessageId(chatList, messageId) {
@@ -206,14 +206,14 @@ export function hasChatMessageId(chatList, messageId) {
 }
 
 // Original: sub_45f9b0 at 0x45f9b0
-// __fastcall getter: CRefItem_48e4bc +0x134 (stored from the ctor's s2, sub_45f5a0 0x45f5d6).
+// __fastcall getter: CLobbyChatLine +0x134 (stored from the ctor's s2, sub_45f5a0 0x45f5d6).
 /** Returns the message id (+0x134) of a chat text item. */
 export function getChatLineMessageId(textItem) {
     return textItem.field_0x134;
 }
 
 // Original: sub_45fa40 at 0x45fa40
-// __thiscall, ret 4: ecx = CRefItem_48e4c4, s0 = message object (ecx of sub_43f643; deleted on match).
+// __thiscall, ret 4: ecx = CLobbyPlayer, s0 = message object (ecx of sub_43f643; deleted on match).
 // Decodes s0 with sub_43f643; when it succeeds and its id matches +0x68, refreshes the item
 // (+0x70 = 1, name +0x8, text +0x59), deletes s0 and returns 1. Otherwise returns 0 (s0 not deleted).
 /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
@@ -267,7 +267,7 @@ export function destroyPlayerList(playerList) {
 }
 
 // Original: sub_45fb13 at 0x45fb13
-// __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = CRefItem_48e4c4 to insert in name order.
+// __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = CLobbyPlayer to insert in name order.
 // Finds the first node whose name (sub_436db0) compares > the new item's name (strcmp) and inserts
 // before it (mode 4 if it is the head, mode 6 otherwise); appends (mode 8) if none. The item is
 // deleted if the insert fails.
@@ -324,7 +324,7 @@ export function iteratePlayerList(playerList, first) {
 
 // Original: sub_45fbe2 at 0x45fbe2
 // __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = message object. Offers s0 to every
-// CRefItem_48e4c4 node (sub_45fa40); if none accepts it, builds a new CRefItem_48e4c4 from it and
+// CLobbyPlayer node (sub_45fa40); if none accepts it, builds a new CLobbyPlayer from it and
 // inserts it in name order (sub_45fb13).
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
 export function addOrUpdatePlayer(playerList, packet) {
@@ -344,9 +344,9 @@ export function addOrUpdatePlayer(playerList, packet) {
     if (msg === 0) {
         return result;
     }
-    item = new CRefItem_48e4c4();
+    item = new CLobbyPlayer();
     result = item;
-    result = item.initRefItem48e4c4(msg);
+    result = item.initLobbyPlayer(msg);
     item = result;
     if (item !== 0) {
         result = insertPlayerSorted(playerList, item);

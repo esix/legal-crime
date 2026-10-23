@@ -48,7 +48,7 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
 import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, unported, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx_48da88, CCommand_Id21, CCommand_Id24, CCommand_Id30, CCommand_Id33, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CPoliceArrestCommand, CUpgradeBusinessCommand, CObjectActionCommand, CRepairCommand, CPoliceRaidCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -57,7 +57,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 import { getBusinessValueTier } from "./free_41bf1c.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CCharacter, CWorld } from "./classes.ts";
+import type { CTileSet, CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x4803cc
@@ -239,7 +239,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421370 at 0x421370
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x421825); [ebp+0xc] is not read.
     // edi = this. [ebp-0x11c..ebp-0x1d] is a char[0x100] sprintf buffer; [ebp-0x1c] a word counter.
-    drawInfoPanel(surface: C437693, shiftHeld: number) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x11c] in the sprintf calls below
       // (X8, unbounded sprintf); an overflow would run into the locals at [ebp-0x1c..ebp-0x4].
       const msgBuffer = new Int8Array(0x100); // stack char[0x100] at [ebp-0x11c..ebp-0x1d]
@@ -591,12 +591,12 @@ export class CBusinessBuilding extends CStaticObject {
       switch (caseIdx) {
         case 0: {
           // ---- 0x421d17 (fragment sub_421d17) ----
-          let command = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+          let command = new CRepairCommand().initRepairCommand(this.world, this);   // decision X2 (ctor sub_4289a0 = CRepairCommand)
           return this.world.issueCommand(command);
         }
         case 1: {
           // ---- 0x421d42 (fragment sub_421d42) ----
-          let command = new CCommand_Id33().initCommandId33(this.world, this, 1);   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
+          let command = new CPoliceRaidCommand().initPoliceRaidCommand(this.world, this, 1);   // decision X2 (ctor sub_445ca4 = CPoliceRaidCommand)
           return this.world.issueCommand(command);
         }
         case 2: case 3: case 4: case 5: case 6: {
@@ -611,14 +611,14 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case 8: {
           // ---- 0x421d9b (fragment sub_421d9b) ----
-          let command = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CObjectActionCommand();   // decision X2 (ctor sub_428752 = CObjectActionCommand)
           const block = this.getParentBlock();
-          command = command.initCommandId24(this.world, block, 1);
+          command = command.initObjectActionCommand(this.world, block, 1);
           return this.world.issueCommand(command);
         }
         case 10: case 11: case 13: {
           // ---- 0x421dcf (fragment sub_421dcf) ----
-          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CObjectActionCommand)
           return this.world.issueCommand(command);
         }
         default: {
@@ -626,7 +626,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (cmd < 0x1e) {
             return;                         // eax not set: original returns caller's stale eax
           }
-          let command = new CCommand_Id21().initCommandId21(this.world, this, cmd + -0x1e);   // decision X2 (ctor sub_427000 = CCommand_Id21)
+          let command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this, cmd + -0x1e);   // decision X2 (ctor sub_427000 = CUpgradeBusinessCommand)
           const result = this.world.issueCommand(command);
           G.data_4802a0 = 0;
           return result;
@@ -857,7 +857,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422276 at 0x422276
     // vtable slot +0xa4 (Draw). thiscall (this, s0 = tile drawer, s1 = x, s2 = y, s3 = block-sprite arg, s4 = animate flag),
     // ret 0x14 (0x422440). Every exit goes through 0x42243c and returns the eax of the last sub_437780 call.
-    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Stack-sharing (_abi.md §8, proven): vt+0x174 consumes only the push at 0x42228c ([ebp+0x14]); the pushes at
       // 0x422284/0x422286/0x422289 become sub_437780's s1..s3.
       const blk0 = this.parentBlock;
@@ -1321,7 +1321,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.owner === 0) {
         value = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (int16(value) === attempts) {
-          let alarmCmd = new CCommandEx_48da88().initCommandEx48da88(this.world, attacker, 0);
+          let alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, attacker, 0);
           const timeBuf = new CPtr();           // [ebp-0x114] stack CPtr (decision X2 / X3)
           const tick = this.world.copyGameTimeTo(timeBuf).field_0x0;
           this.world.scheduleEvent(alarmCmd, 1, tick);

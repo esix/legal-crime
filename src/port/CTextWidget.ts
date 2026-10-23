@@ -229,7 +229,7 @@ export class CTextWidget extends CTextWidgetBase {
             if (this.capacity > textLen) {
                 // In bounds: edi < [esi+0x18] here, and [esi+0x18] = cap is written only at 0x4060bd (0, buffer NULL) and
                 // 0x4068f1 together with the cap+1-byte buffer (0x4068f4..0x4068fe), so edi + 1 <= cap (sub_406470 is only
-                // CTextWidget slot 0x476650+0x4; CTextWidget2's +0x18 = 0xa store at 0x4069b5 is another class).
+                // CTextWidget slot 0x476650+0x4; CScrollBar's +0x18 = 0xa store at 0x4069b5 is another class).
                 this.textBuffer[(textLen + 1) | 0] = 0;
                 pos = textLen;
                 if (this.caretPos < textLen) {

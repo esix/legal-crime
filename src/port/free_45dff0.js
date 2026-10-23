@@ -10,7 +10,7 @@
 //    _abi.json takes ecx as `this` by decision Q10. Its ctor sub_45dd50 / dtor sub_45df10 are in free_457d79.js.
 //    The offsets used here mirror CStartNetScreen (ctor sub_45dd50 calls the same member ctors as sub_433db0):
 //      +0x0 / +0x4  IDirectDrawSurface* (ChatDisp / ChatDiBu), +0x8 IDirectDrawPalette*, +0xc int32 hover state,
-//      +0x10  embedded CTextWidget2 (sub_418f40/sub_419060/sub_418f60/sub_407228/sub_406c00/sub_406f90, vtable slot 0),
+//      +0x10  embedded CScrollBar (sub_418f40/sub_419060/sub_418f60/sub_407228/sub_406c00/sub_406f90, vtable slot 0),
 //      +0xb0  embedded CTextWidget (sub_414e00/sub_406960/sub_406928/sub_4072e0, vtable slot 0),
 //      +0xf8  int16 (movsx / `cmp word ..., 0; jns`), +0xfc / +0x104 int32 counters,
 //      +0x108 embedded CList (sub_45f730 init @0x45dd72; sub_45f860/sub_45f8f4/sub_45f935/sub_45f790),
@@ -18,10 +18,10 @@
 //      +0x128 embedded CList (sub_45fab8 init @0x45dd7d; sub_436cf0/sub_45fbb5/sub_45fbe2/sub_45fc61),
 //      +0x138 int32 sequence counter, +0x13c embedded CList (sub_45f400 init @0x45dd88; sub_45f460/sub_45f540/
 //      sub_436c90/sub_45f4d0). Embedded members are nested objects: `lea ecx, [this+0xNN]` → this.field_0xNN.
-//  - sub_45ee60: ecx = CRefItem_48e48c (only call 0x45f13f in sub_45f0f8); +0xbc is its SOCKADDR_IN (X4):
+//  - sub_45ee60: ecx = CGameServerEntry (only call 0x45f13f in sub_45f0f8); +0xbc is its SOCKADDR_IN (X4):
 //    +0xbe = field_0xbc.field_0x2 (sin_port), +0xc0 = field_0xbc.field_0x4 (sin_addr).
-//  - sub_45f0b6 / sub_45f0e3: ecx = CAppSub10810 (every call site loads [CStartNetScreen+0xe4]); its CList is
-//    field_0x0 (decision X5, as in CAppSub10810.js).
+//  - sub_45f0b6 / sub_45f0e3: ecx = CServerList (every call site loads [CStartNetScreen+0xe4]); its CList is
+//    field_0x0 (decision X5, as in CServerList.js).
 //  - sub_45f400 / sub_45f416: ecx = a CList itself (callers pass &CStartNetScreen+0x2bc / &chat+0x13c, both CList
 //    members per _layouts.json CStartNetScreen 0x2bc).
 //  - WSOCK32 / GDI / KERNEL32 imports are called by their import names (crt-library.md import table): thunk
@@ -37,7 +37,7 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { CBuffer256, CDib } from "./classes.ts";
+import { CDatagram, CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
@@ -55,7 +55,7 @@ export function sendChatInputMessage(chatScreen) {
   const config = G.data_477994.getConfig();
   G.data_477994.getListCommunication();
   if (cbyte(text, 0) !== 0) {
-    let packet = new CBuffer256().initBuffer256();
+    let packet = new CDatagram().initDatagram();
     if (packet !== 0) {
       const seq = nextChatSequenceNumber(chatScreen);
       // sub_41eeb0 and sub_414e20 read no stack slot, so this push and the push of sub_41eeb0's
@@ -152,9 +152,9 @@ export function loadChatSurfaces(chatScreen) {
 /** Queues a chat leave message; on failure pumps the pending queue for up to 10 seconds. */
 export function sendChatLeaveMessage(chatScreen) {
   const startTick = readTickCount();
-  let packet = new CBuffer256();
+  let packet = new CDatagram();
   let result = packet;
-  result = packet.initBuffer256();
+  result = packet.initDatagram();
   packet = result;
   if (packet === 0) {
     return result;
@@ -262,7 +262,7 @@ export function drawChatScreen(chatScreen) {
   }
   // CTextWidget slot 0x0
   chatScreen.field_0xb0.draw();
-  // CTextWidget2 slot 0x0
+  // CScrollBar slot 0x0
   chatScreen.field_0x10.draw();
   const hdc = localRef(0);                         // [ebp-0x28] HDC (out-param of GetDC)
   result = backBuffer.getDC(hdc);
@@ -417,7 +417,7 @@ export function handleChatMouseMove(chatScreen, x, y) {
 }
 
 // Original: sub_45e906 at 0x45e906
-// Network message handler. ecx = this, 1 stack slot (ret 0x4): s0 = message (CBuffer256 packet).
+// Network message handler. ecx = this, 1 stack slot (ret 0x4): s0 = message (CDatagram packet).
 // Returns the eax left by the path taken.
 /** Handles a received chat network message (join, presence, chat text, acknowledgement). */
 export function handleChatNetMessage(chatScreen, message) {
@@ -427,7 +427,7 @@ export function handleChatNetMessage(chatScreen, message) {
   // (sub_43ff54 / sub_43f7b0 / GetDC write them only on success); they start as 0 here.
   const senderId = localRef(0);                         // [ebp-0x10] int32 (out-param)
   if ((message.getMessageType() | 0) >= 0x3c && (message.getMessageType() | 0) < 0x40) {
-    let reply = new CBuffer256().initBuffer256();
+    let reply = new CDatagram().initDatagram();
     if (reply !== 0) {
       message.readMsg3cTo40PlayerId(senderId);
       reply.buildMsg40(senderId.get());
@@ -488,9 +488,9 @@ export function updateChatPresence(chatScreen) {
   // sign of the 16-bit value
   if (int16(chatScreen.field_0xf8) < 0) {
     chatScreen.field_0xf8 = result;
-    packet = new CBuffer256();
+    packet = new CDatagram();
     result = packet;
-    result = packet.initBuffer256();
+    result = packet.initDatagram();
     packet = result;
     if (packet !== 0) {
       seq = nextChatSequenceNumber(chatScreen);
@@ -509,9 +509,9 @@ export function updateChatPresence(chatScreen) {
   }
   if ((chatScreen.field_0xfc | 0) > 2) {
     chatScreen.field_0xfc = result;
-    packet = new CBuffer256();
+    packet = new CDatagram();
     result = packet;
-    result = packet.initBuffer256();
+    result = packet.initDatagram();
     packet = result;
     if (packet !== 0) {
       seq = nextChatSequenceNumber(chatScreen);

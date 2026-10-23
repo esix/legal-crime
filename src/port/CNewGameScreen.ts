@@ -4,7 +4,7 @@
 // sub_424950, sub_4249a0, sub_4249e7, sub_424a68, sub_424aa0, sub_424ab6.
 //
 // Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
+//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
 //    `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
@@ -23,7 +23,7 @@
 // Strict port of: sub_424c51, sub_425983.
 //
 // Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
+//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
 //    `lea ecx,[this+off]` → `this.field_0xoff`. A saved `lea ecx,[this+0x47c]` / `[this+0x4]` / `[this+0x4ac]`
 //    (pointer to a scalar field, dereferenced later) is kept as the object itself and the field is read/written
@@ -45,7 +45,7 @@
 // Strict port of: sub_4260b8, sub_426150, sub_426280, sub_4262e0, sub_426325, sub_426894.
 //
 // Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
+//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects. `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
 //  - Out-pointers to scalar fields (&this->localPlayerId (+0x47c), &this->registeredPeerId (+0x494), &this->registeredGameKey (+0x498)) are refs.
@@ -62,7 +62,7 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { CBuffer256, CDib, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { formatNumberWithSpaces, isPlayerSlotStatusNegative, readTickCount } from "./free_407e51.js";
@@ -95,7 +95,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
-    // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CObjList444920 +0x480
+    // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CLobbyPlayerList +0x480
     // (the wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded joined-player list object at +0x480. */
     getPlayerEntryList() {
@@ -121,12 +121,12 @@ export class CNewGameScreen {
     // ctor. __thiscall/fastcall: ecx = this (@0x424367), plain `ret` (0x42487b). Returns this (0x424875).
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): any {
-      this.maxPlayersSpinner.initTextWidget2();                         // CTextWidget2 ctor
-      this.newGameOptionSpinner.initTextWidget2();
-      this.playerListScrollBar.initTextWidget2();
-      this.mapListScrollBar.initTextWidget2();
+      this.maxPlayersSpinner.initScrollBar();                         // CScrollBar ctor
+      this.newGameOptionSpinner.initScrollBar();
+      this.playerListScrollBar.initScrollBar();
+      this.mapListScrollBar.initScrollBar();
       this.playerInfoTextInput.initTextWidget();                        // CTextWidget ctor
-      this.startingMoneySpinner.initTextWidget2();
+      this.startingMoneySpinner.initScrollBar();
       this.playerEntries.initObjList();
       this.mapList.initMapList();
       this.gameDescriptionInput.initTextWidget();
@@ -256,7 +256,7 @@ export class CNewGameScreen {
       this.gameDescriptionInput.destructTextBox();                        // CTextWidget dtor
       this.mapList.clearMaps();
       this.playerEntries.destroyObjList();
-      this.startingMoneySpinner.destructSlider();                        // CTextWidget2 dtor
+      this.startingMoneySpinner.destructSlider();                        // CScrollBar dtor
       this.playerInfoTextInput.destructTextBox();
       this.mapListScrollBar.destructSlider();
       this.playerListScrollBar.destructSlider();
@@ -331,7 +331,7 @@ export class CNewGameScreen {
     /** Returns the number of entries in the player list +0x480, or 1 when it is empty. */
     getPlayerEntryCount() {
       const entries = this.playerEntries;
-      // call sub_419040. X5: var_4 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
+      // call sub_419040. X5: var_4 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
       const count = getListCountSigned(entries.field_0x0);
       if (count !== 0) {
         return getListCountSigned(entries.field_0x0);
@@ -350,7 +350,7 @@ export class CNewGameScreen {
     // Loader. __thiscall: ecx = this (@0x424abe), plain `ret` (0x424b2d/0x424c29/0x424c50).
     // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into +0x0 and
-    // Pics\NewGameB.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the five CTextWidget2 widgets.
+    // Pics\NewGameB.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the five CScrollBar widgets.
     // Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
     loadScreenBitmaps() {
@@ -430,7 +430,7 @@ export class CNewGameScreen {
       let flag_4b0 = false;
       if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
-          // X5: var_4c = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
+          // X5: var_4c = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
           const count = getListCountSigned(entries.field_0x0);
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
@@ -460,7 +460,7 @@ export class CNewGameScreen {
         this.hasSelectedPlayer = 1;
       }
 
-      // X5: +0x480 is a CObjList444920; sub_419040 is CList-typed → backgroundSurface (+0x0)
+      // X5: +0x480 is a CLobbyPlayerList; sub_419040 is CList-typed → backgroundSurface (+0x0)
       let count = (getListCountSigned(this.playerEntries.field_0x0) + -8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
@@ -570,7 +570,7 @@ export class CNewGameScreen {
         backBuf.bltFast(ro_i32(0x480c4c + off), ro_i32(0x480c50 + off), this.buttonSurface, srcRect, 0x11);
       }
       const optSpin = this.newGameOptionSpinner;
-      optSpin.draw();                         // CTextWidget2 slot 0
+      optSpin.draw();                         // CScrollBar slot 0
       const w_10 = this.maxPlayersSpinner;
       w_10.draw();
       const w_290 = this.playerInfoTextInput;
@@ -979,7 +979,7 @@ export class CNewGameScreen {
         const scrollPos = this.playerListScrollBar.getValue();
         const index = (scrollPos + ((((clickY - ro_i32(0x480cc0)) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;
-        // X5: var_10 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
+        // X5: var_10 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
         if (((getListCountSigned(entries3.field_0x0) - 1) | 0) <= index) {
           return 0;
         }
@@ -1024,7 +1024,7 @@ export class CNewGameScreen {
     // Original: sub_4260b8 at 0x4260b8
     // __thiscall: ecx = this (@0x4260c1), two stack slots (ret 8 @0x426147); only the low words are read
     // (mov bx, [ebp+0x8] @0x4260c3; mov di, [ebp+0xc] @0x4260c7). Sets +0x4ac = 1 and forwards the point (movzx) with
-    // flag 1 to sub_406c00 of the five CTextWidget2 widgets. Returns the last sub_406c00 result.
+    // flag 1 to sub_406c00 of the five CScrollBar widgets. Returns the last sub_406c00 result.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
     handleMouseUp(x: any, y: any) {
       const px = uint16(x);
@@ -1108,7 +1108,7 @@ export class CNewGameScreen {
     // Original: sub_426325 at 0x426325
     // Periodic update. __thiscall/fastcall: ecx = this (@0x42632e), plain `ret` (0x426406). Returns the last eax.
     // Without a connection (sub_41ef30 == 0) and data_4779b0 == 0: unless sub_414e70(APP) is set, opens a CInfoWindow
-    // (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet (CBuffer256) when the
+    // (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet (CDatagram) when the
     // text of +0x4c0 changed and 5 s passed, or every 30 s; once per second sends a CPacket (status / join request,
     // retrying list +0x480 reset after 16 sends); then copies the name (sub_426a70) of the entry of APP's list
     // (sub_419120) whose sub_4191a0 value equals +0x494 into +0x37c.
@@ -1165,7 +1165,7 @@ export class CNewGameScreen {
       }
       if ((this.isAnnounceDirty !== 0 && ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x1388) | 0)) ||
           ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x7530) | 0)) {
-        let announce = new CBuffer256().initBuffer256(); // new memory is zero-filled
+        let announce = new CDatagram().initDatagram(); // new memory is zero-filled
         if (announce === 0) {
           return 0;
         }

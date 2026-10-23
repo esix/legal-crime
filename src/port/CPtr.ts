@@ -1,6 +1,6 @@
 // CPtr — 4-byte value member (docs/specs/structs/WorldScheduler.md §J; _layouts.json "CPtr").
 // Layout: value (+0x0) = uint32 value. Per decision X3 a CPtr is a nested object { value (+0x0) }
-// passed by reference (stack temporaries, CWorld+0x166, CRefItem_47cf20+0x10, CRefItem_4777f0+0xc).
+// passed by reference (stack temporaries, CWorld+0x166, CCollectorRecord+0x10, CScheduledEvent+0xc).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { udiv32 } from "../runtime/mem.js";

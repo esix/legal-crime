@@ -7,10 +7,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
-import { CCommandEx_480b1c, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCopMoveCommand, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
@@ -124,7 +124,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429dd2 at 0x429dd2
     // vtable slot +0xa4 (Draw); thiscall, ret 0x14 (0x429dff): 5 stack args, [ebp+0x18] (arg6) is unused.
-    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // PseudoC's trailing `arg1` argument is not pushed.
       const p = this.parentBlock;
       const spriteId = p.getCellSpriteIndex(blockSpriteArg, x, y, -1);
@@ -206,7 +206,7 @@ export class CPoliceStation extends CStaticObject {
         const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
         const world = this.world;
         const destObj = world.getObjectById(destId);
-        let cmd1 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, destObj, cop);             // operator new(0x5c) (ctor sub_423eb0 = CCommandEx_480b1c)
+        let cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);             // operator new(0x5c) (ctor sub_423eb0 = CCopMoveCommand)
         const nowPtr1 = new CPtr();      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const timePtr1 = new CPtr();      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v)
@@ -222,7 +222,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd2 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
+        let cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);             // operator new(0x5c)
         const nowPtr2 = new CPtr();      // [ebp-0x20] stack CPtr
         const timePtr2 = new CPtr();      // [ebp-0x1c] stack CPtr
         const when2 = timePtr2.setValue(this.world.copyGameTimeTo(nowPtr2).getValue()).field_0x0;
@@ -231,7 +231,7 @@ export class CPoliceStation extends CStaticObject {
       }
       // je / cmp dx,1
       if ((code === 3 || code === 1) && int16(this.isCancellingOrder) === 0) {
-        let cmd3 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, this, cop);             // operator new(0x5c)
+        let cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);             // operator new(0x5c)
         const nowPtr3 = new CPtr();      // [ebp-0x18] stack CPtr
         const timePtr3 = new CPtr();      // [ebp-0x14] stack CPtr
         const when3 = timePtr3.setValue(this.world.copyGameTimeTo(nowPtr3).getValue()).field_0x0;
@@ -246,7 +246,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd4 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
+        let cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);             // operator new(0x5c)
         const nowPtr4 = new CPtr();      // [ebp-0x10] stack CPtr
         const timePtr4 = new CPtr();       // [ebp-0xc] stack CPtr
         const when4 = timePtr4.setValue(this.world.copyGameTimeTo(nowPtr4).getValue()).field_0x0;

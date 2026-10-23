@@ -304,7 +304,7 @@ export class CList {
 
     // Original: sub_436cd0 at 0x436cd0
     // Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
-    // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CAppSub10810 whose CList sits at +0 and
+    // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CServerList whose CList sits at +0 and
     // is held as head (+0x0), so every JS caller passes `field_0xe4.head (+0x0)`.
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned() {
@@ -313,7 +313,7 @@ export class CList {
 
     // Original: sub_45c443 at 0x45c443
     // __thiscall, 1 stack slot (ret 4). ecx is handed unchanged to the CList routine sub_41f3e0, so it is the CList at
-    // CNameList_45c350 +0 (`head (+0x0)`); the only caller sub_45c4e4 @0x45c552 passes `edi.head (+0x0)`.
+    // CTickerTextList +0 (`head (+0x0)`); the only caller sub_45c4e4 @0x45c552 passes `edi.head (+0x0)`.
     // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: any) {
@@ -328,7 +328,7 @@ export class CList {
 
     // Original: sub_45c5e0 at 0x45c5e0
     // __fastcall, plain `ret`. ecx goes straight to the CList count getter sub_414d80, so it is the CList at
-    // CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.head (+0x0)`).
+    // CTickerTextList +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.head (+0x0)`).
     // Returns the sign-extended word count.
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
     countItems() {

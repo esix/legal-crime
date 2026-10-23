@@ -6,7 +6,7 @@
 //  - Embedded sub-objects (+0x68, +0xd450, +0xe8b8, +0x107d8, +0x10810, +0x10824, +0x10834) are the nested
 //    objects created by zeroInit(…, 'CApp'); `lea ecx,[this+off]` / `add eax, off` → `arg1.field_0xNN`.
 //  - DirectDraw COM objects (+0x0 IDirectDraw, +0x4/+0x8 surfaces, +0xe4 IDirectSound) are host objects called
-//    through `obj.vtable[off](obj, ...)`, as in free_402000.js / C45fd50.js.
+//    through `obj.vtable[off](obj, ...)`, as in free_402000.js / CRankWindow.js.
 //  - Win32 locals (SIZE, DDBLTFX) are zeroInit({}, 'W32_SIZE' / 'W32_DDBLTFX') objects with SDK-offset
 //    `field_0xNN` keys.
 //
@@ -39,7 +39,7 @@
 //                                         0x41c046, 0x41bba9 x3, 0x41c131]
 //
 // Representations used in this file:
-//  - Embedded sub-objects (+0xd450 CAppConfig, +0x10824 CObjList444920) and the embedded CSoundSlot[205] array at
+//  - Embedded sub-objects (+0xd450 CAppConfig, +0x10824 CLobbyPlayerList) and the embedded CSoundSlot[205] array at
 //    +0xe8 (stride 0x108) are the nested objects/arrays created by zeroInit(…, 'CApp').
 //  - +0x4 is the primary IDirectDrawSurface (host COM object, CApp.md:47); its slot 0x7c is SetPalette.
 //  - [ebp+0x16] (pushed as a dword to the mouse handlers) is the high word of lParam (s3) in its low 16 bits; its
@@ -51,7 +51,7 @@
 // sub_41c916, join-screen result handler sub_41c951, join-by-address sub_41c9c3, host/join start sub_41cd36.
 //
 // Representations used in this file:
-//  - Embedded sub-objects (+0x68 CAppSub68, +0xd450 CAppConfig, +0x10834 CAppSub10834) are the nested objects
+//  - Embedded sub-objects (+0x68 CGameList, +0xd450 CAppConfig, +0x10834 CKickedGameList) are the nested objects
 //    created by zeroInit(…, 'CApp'); `lea ecx,[this+off]` → `arg1.field_0xNN`.
 //  - +0x80 is the char[0x50] host-address buffer (Int8Array, §11 Strings).
 //  - The word globals 0x476970 / 0x476972 are the low / high halves of the int32 property G.data_476970
@@ -69,8 +69,8 @@
 // sub_41d700, CCListCommunication packet pump sub_41d8f0.
 //
 // Representations used in this file:
-//  - The embedded CSoundSlot[0xcd] array at +0xe8 (stride 0x108) and the embedded sub-objects (+0x68 CAppSub68,
-//    +0xd450 CAppConfig, +0x107d8 CAppSub107d8, +0x10810 CAppSub10810) are the nested objects/arrays created by
+//  - The embedded CSoundSlot[0xcd] array at +0xe8 (stride 0x108) and the embedded sub-objects (+0x68 CGameList,
+//    +0xd450 CAppConfig, +0x107d8 CListServerLink, +0x10810 CServerList) are the nested objects/arrays created by
 //    zeroInit(…, 'CApp'). Element `this+0xe8+i*0x108` → `app.soundSlots (+0xe8)[i]`; `lea ecx,[this+off]` of an
 //    embedded struct → `app.field_0xNN`.
 //  - `lea reg,[this+off]` of a scalar/pointer field kept in a register or stack temp ("local alias", CApp.md §1.3)
@@ -88,7 +88,7 @@
 //  - +0x4 is the primary IDirectDrawSurface (host COM object, CApp.md:47): slot 0x2c = Flip, 0x6c = Restore,
 //    0x7c = SetPalette (DirectX 5 SDK IDirectDrawSurface slot order).
 //  - Embedded members (+0xe8 CSoundSlot[205] stride 0x108, +0xd450 CAppConfig, +0xd88c char[], +0x107d8
-//    CAppSub107d8, +0x10810 CAppSub10810, +0x10824 CObjList444920) are the nested objects/arrays created by
+//    CListServerLink, +0x10810 CServerList, +0x10824 CLobbyPlayerList) are the nested objects/arrays created by
 //    zeroInit(…, 'CApp'). `lea ecx, [this+off]` passed as `this` → this.field_0xNN.
 //  - 0x4a0cc0 (string table), 0x4a0e54 (CCDAudio static instance), 0x4a0e78 (char[0x100] map path buffer):
 //    the G.data_XXXXXX objects are passed where the original pushes / loads the address (as in CApp_part3.js).
@@ -100,7 +100,7 @@ import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { C407300, C408ea0, C43c7f0, C4644a1, C4681e0, CBuffer256, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCommand_Id36, CControl_Id01, CControl_Id02, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CNewGameScreen, CPacket, CPreferencesScreen, CStartNetScreen, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
+import { CCreditsScreen, CMainMenuScreen, CGameEndScreen, CScenarioScreen, CVideoPlayer, CDatagram, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CVoiceMessageCommand, CMapSetupControl, CAddPlayerControl, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CNewGameScreen, CPacket, CPreferencesScreen, CStartNetScreen, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { destructAppConfig } from "./free_402000.js";
 import { readTickCount, setCdMusicMode } from "./free_407e51.js";
@@ -376,7 +376,7 @@ export class CApp {
             this.directSound = 0;
         }
         if (this.directDraw !== 0) {
-            // +0x40 (C4644a1): 0x419653..0x419678
+            // +0x40 (CScenarioScreen): 0x419653..0x419678
             if (this.scenarioScreen) {
                 if (this.scenarioScreen) {
                     this.scenarioScreen.destroyScenarioScreen();
@@ -392,7 +392,7 @@ export class CApp {
                 }
                 this.licenceScreen = 0;
             }
-            // +0x24 (C408ea0): 0x4196ac..0x4196d1
+            // +0x24 (CMainMenuScreen): 0x4196ac..0x4196d1
             if (this.mainMenu) {
                 if (this.mainMenu) {
                     this.mainMenu.releaseSurfaces();
@@ -400,7 +400,7 @@ export class CApp {
                 }
                 this.mainMenu = 0;
             }
-            // +0x28 (C407300): 0x4196d7..0x4196fc
+            // +0x28 (CCreditsScreen): 0x4196d7..0x4196fc
             if (this.creditsScreen) {
                 if (this.creditsScreen) {
                     this.creditsScreen.releaseSurfaces();
@@ -440,7 +440,7 @@ export class CApp {
                 }
                 this.startNetScreen = 0;
             }
-            // +0x3c (C43c7f0): 0x4197ae..0x4197d3
+            // +0x3c (CGameEndScreen): 0x4197ae..0x4197d3
             if (this.gameEndScreen) {
                 if (this.gameEndScreen) {
                     this.gameEndScreen.destroyGameEndScreen();
@@ -456,7 +456,7 @@ export class CApp {
                 }
                 this.gameScreen = 0;
             }
-            // +0x44 (C4681e0): 0x419804..0x419829
+            // +0x44 (CVideoPlayer): 0x419804..0x419829
             if (this.videoPlayer) {
                 if (this.videoPlayer) {
                     this.videoPlayer.destroyVideoWindow();
@@ -558,14 +558,14 @@ export class CApp {
             return res;
         }
         this.clearScreen(1, 0, 0);
-        // delete +0x28 (C407300)
+        // delete +0x28 (CCreditsScreen)
         const credits = this.creditsScreen;
         if (credits) {
             credits.releaseSurfaces();
             crtOperatorDelete(this.creditsScreen);
         }
         this.creditsScreen = 0;
-        let menu = new C408ea0().initMainMenu();
+        let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
         if (menu) {
             res = menu.openScreen(this.directDraw);
@@ -626,7 +626,7 @@ export class CApp {
 
     // Original: sub_419d00 at 0x419d00
     // thiscall (this, s0), ret 4. Tears down the current game/net screens and the world; returns 0, or 1 when the
-    // CBuffer256 allocation fails.
+    // CDatagram allocation fails.
     /** Deletes game/net screens and the world (and the comm object unless keepComm). */
     teardownGameSession(keepComm: number) {
         let gameKey = -1;
@@ -647,7 +647,7 @@ export class CApp {
                 peerId = this.newGameScreen.getRegisteredPeerId();
             }
             if (gameKey !== -1 && peerId !== -1 && this.hasServerReply() !== 0) {
-                let packet = new CBuffer256().initBuffer256();
+                let packet = new CDatagram().initDatagram();
                 if (!packet) {
                     return 1;
                 }
@@ -716,7 +716,7 @@ export class CApp {
     // thiscall (this, s0 = hInstance, s1 = nCmdShow, s2 = host flag, s3 = arg of sub_41cd36), ret 0x10.
     // Second-phase CApp init (caller sub_41ebd5 @0x41ec86): cursors, config load, CD audio, window class + window,
     // five fonts, DirectDraw (cooperative level, display mode, flipping primary + back buffer), then either the
-    // network start (sub_41cd36) or the "Welcome.avi" player (C4681e0), and the frame timer.
+    // network start (sub_41cd36) or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, DirectDraw, then intro or net start. */
     initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: number): any {
         this.arrowCursor = LoadCursorA(hInstance, 0x478a53);
@@ -838,7 +838,7 @@ export class CApp {
                 return shutdownAppWindow(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
             }
         } else {
-            let videoWin = new C4681e0().initVideoPlayer(0x478ab2);
+            let videoWin = new CVideoPlayer().initVideoPlayer(0x478ab2);
             this.videoPlayer = videoWin;
             if (!(videoWin && videoWin.openVideoWindow(esi, hInstance) !== 0)) {
                 appendErrorLog(0x478abe, 0x4a3);                // "Out of memory while allocation memory to video display!"
@@ -935,7 +935,7 @@ export class CApp {
                 ebx = new CLicenceScreen().initLicenceScreen();
                 this.licenceScreen = ebx;
                 this.clearScreen(1, 0, 0);
-                // +0x24 (C408ea0): 0x41a84e..0x41a871
+                // +0x24 (CMainMenuScreen): 0x41a84e..0x41a871
                 if (this.mainMenu) {
                     this.mainMenu.releaseSurfaces();
                     crtOperatorDelete(this.mainMenu);
@@ -969,7 +969,7 @@ export class CApp {
                 ebx = new CStartNetScreen().initStartNetScreen();
                 this.startNetScreen = ebx;
                 this.clearScreen(1, 0, 0);
-                // +0x24 (C408ea0): 0x41a924..0x41a947
+                // +0x24 (CMainMenuScreen): 0x41a924..0x41a947
                 if (this.mainMenu) {
                     this.mainMenu.releaseSurfaces();
                     crtOperatorDelete(this.mainMenu);
@@ -986,7 +986,7 @@ export class CApp {
             break;                                          // → 0x41aaaa
         }
         case 0: {                                           // → 0x41a96c
-            // +0x24 (C408ea0): 0x41a96c..0x41a991
+            // +0x24 (CMainMenuScreen): 0x41a96c..0x41a991
             if (this.mainMenu) {
                 this.mainMenu.releaseSurfaces();
                 crtOperatorDelete(this.mainMenu);
@@ -994,7 +994,7 @@ export class CApp {
             const screen = 0;
             this.mainMenu = screen;
             this.clearScreen(1, screen, screen);
-            ebx = new C4644a1().initScenarioScreen();
+            ebx = new CScenarioScreen().initScenarioScreen();
             this.scenarioScreen = ebx;
             if (ebx) {
                 res = ebx.openScenarioScreen(this.directDraw);
@@ -1006,7 +1006,7 @@ export class CApp {
         }
         case 2: {                                           // → 0x41a9db
             this.clearScreen(1, 0, 0);
-            // +0x24 (C408ea0): 0x41a9e8..0x41aa0b
+            // +0x24 (CMainMenuScreen): 0x41a9e8..0x41aa0b
             if (this.mainMenu) {
                 this.mainMenu.releaseSurfaces();
                 crtOperatorDelete(this.mainMenu);
@@ -1024,13 +1024,13 @@ export class CApp {
         }
         case 3: {                                           // → 0x41aa47
             this.clearScreen(1, 0, 0);
-            // +0x24 (C408ea0): 0x41aa54..0x41aa77
+            // +0x24 (CMainMenuScreen): 0x41aa54..0x41aa77
             if (this.mainMenu) {
                 this.mainMenu.releaseSurfaces();
                 crtOperatorDelete(this.mainMenu);
             }
             this.mainMenu = 0;
-            ebx = new C407300().initCreditsScreen();
+            ebx = new CCreditsScreen().initCreditsScreen();
             this.creditsScreen = ebx;
             if (ebx) {
                 res = ebx.openScreen(this.directDraw);
@@ -1099,7 +1099,7 @@ export class CApp {
     // Original: sub_41abb0 at 0x41abb0
     // thiscall (this, s0 = hwnd, s1, s2), ret 0xc. Passes (s1, s2) to the net-lobby object +0x3c (sub_43db50); on
     // result 1: if a comm object exists it sends a CPacket, stops and deletes the comm object; deletes +0x3c; then
-    // opens either the start-net screen (+0x38, after the comm path) or the C4644a1 screen (+0x40). Posts WM_CLOSE
+    // opens either the start-net screen (+0x38, after the comm path) or the CScenarioScreen screen (+0x40). Posts WM_CLOSE
     // to s0 when the new screen fails.
     /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
     handleGameEndScreenClick(hwnd: any, x: number, y: number) {
@@ -1130,14 +1130,14 @@ export class CApp {
             this.gameComm = 0;
             esi = 1;
         }
-        // +0x3c (C43c7f0): 0x41ac7d..0x41aca0
+        // +0x3c (CGameEndScreen): 0x41ac7d..0x41aca0
         if (this.gameEndScreen) {
             this.gameEndScreen.destroyGameEndScreen();
             crtOperatorDelete(this.gameEndScreen);
         }
         this.gameEndScreen = 0;
         if (esi === 0) {
-            esi = new C4644a1().initScenarioScreen();
+            esi = new CScenarioScreen().initScenarioScreen();
             this.scenarioScreen = esi;
             this.clearScreen(1, 0, 0);
             const obj = this.scenarioScreen;
@@ -1239,10 +1239,10 @@ export class CApp {
                 }
             }
         };
-        // 0x41bbfd..0x41bc7e (WM_KEYDOWN while +0x44 is set) and 0x41bb54..0x41bb6e (msg 0x4c8): new C408ea0 at +0x24
+        // 0x41bbfd..0x41bc7e (WM_KEYDOWN while +0x44 is set) and 0x41bb54..0x41bb6e (msg 0x4c8): new CMainMenuScreen at +0x24
         // then 0x41bb74; on failure 0x41bc71 (PostMessageA WM_CLOSE) first.
         const newMenu408ea0 = () => {
-            let p = new C408ea0().initMainMenu();
+            let p = new CMainMenuScreen().initMainMenu();
             this.mainMenu = p;
             // test ecx, ecx; je 0x41bc71; push [esi]; call 0x408f60; test eax, eax; je/jne
             if (p && p.openScreen(this.directDraw) !== 0) {
@@ -1353,7 +1353,7 @@ export class CApp {
                         } else {
                             this.teardownGameSession(0);
                         }
-                        let endScreen = new C43c7f0().initGameEndScreen(ebx);
+                        let endScreen = new CGameEndScreen().initGameEndScreen(ebx);
                         this.gameEndScreen = endScreen;
                         if (endScreen && endScreen.openScreen(this.directDraw) !== 0) {
                             loc_41b174();
@@ -1619,7 +1619,7 @@ export class CApp {
                         }
                         break dflt;
                     }
-                    ebx = new CCommand_Id36().initCommandId36(this.world, k);                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
+                    ebx = new CVoiceMessageCommand().initVoiceMessageCommand(this.world, k);                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
                     // e.g. 0x41b487..0x41b48e: push ebx; mov ecx, [esi+0xd878]; call 0x43b297
                     this.world.issueCommand(ebx);
                     break dflt;                             // e.g. 0x41b493: jmp 0x41bba9
@@ -1671,7 +1671,7 @@ export class CApp {
                                 crtOperatorDelete(this.startNetScreen);
                             }
                             this.startNetScreen = 0;
-                            ebx = new C408ea0().initMainMenu();
+                            ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
                             if (ebx && ebx.openScreen(this.directDraw) !== 0) {
                                 break dflt;
@@ -1721,7 +1721,7 @@ export class CApp {
                                 }
                             }
                             this.teardownGameSession(0);
-                            ebx = new C408ea0().initMainMenu();
+                            ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
                             if (ebx && ebx.openScreen(this.directDraw) !== 0) {
                                 break dflt;
@@ -1732,7 +1732,7 @@ export class CApp {
                         case 5: {
                             ebx = this.world.getStartingMoney();
                             this.teardownGameSession(1);
-                            let newEndScreen = new C43c7f0().initGameEndScreen(ebx);
+                            let newEndScreen = new CGameEndScreen().initGameEndScreen(ebx);
                             this.gameEndScreen = newEndScreen;
                             if (newEndScreen && newEndScreen.openScreen(this.directDraw) !== 0) {
                                 break dflt;
@@ -1763,7 +1763,7 @@ export class CApp {
                                     this.listCommunication = 0;
                                 }
                             }
-                            ebx = new C408ea0().initMainMenu();
+                            ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
                             if (ebx && ebx.openScreen(this.directDraw) !== 0) {
                                 break dflt;
@@ -1822,7 +1822,7 @@ export class CApp {
                             this.teardownGameSession(1);
                             this.releaseDirectSound();
                             Sleep(0x3e8);
-                            ebx = new C4681e0().initVideoPlayer(0x478d5f);
+                            ebx = new CVideoPlayer().initVideoPlayer(0x478d5f);
                             this.videoPlayer = ebx;
                             if (ebx) {
                                 if (ebx.openVideoWindow(G.data_477998, G.data_4e49d0) !== 0) {
@@ -1854,7 +1854,7 @@ export class CApp {
                     this.initDirectSound();
                     ebx = (ebx + 1) | 0;
                     this.clearScreen(ebx, 0, 0);
-                    let menuScreen = new C408ea0().initMainMenu();
+                    let menuScreen = new CMainMenuScreen().initMainMenu();
                     this.mainMenu = menuScreen;
                     if (!(menuScreen && menuScreen.openScreen(this.directDraw) !== 0)) {
                         PostMessageA(hwnd, 0x10, 0, 0);
@@ -2044,7 +2044,7 @@ export class CApp {
     // Original: sub_41c250 at 0x41c250
     // thiscall (ecx = app, s0 = host flag), ret 4. s0 != 0: create the comm object at +0xe0 (server or client, per
     // sub_41c916), start it, then the new-game screen at +0x30. s0 == 0: pick a received packet from the +0x68 list,
-    // check its version against the words 0x476972 / 0x476970, then join (CBuffer256 packet + CJoinGameScreen at +0x34)
+    // check its version against the words 0x476972 / 0x476970, then join (CDatagram packet + CJoinGameScreen at +0x34)
     // or show a CInfoWindow error. Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
     /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
     startNetSession(isHost: any) {
@@ -2136,7 +2136,7 @@ export class CApp {
         if (!esi) {
             return 1;
         }
-        let edi: any = 0;                                        // InfoWindow / CBuffer256 pointer (edi)
+        let edi: any = 0;                                        // InfoWindow / CDatagram pointer (edi)
         // Shared tail 0x41c751 (InfoWindow failure): delete it if present, then 0x41c52f (return 1).
         const loc_41c751 = () => {
             if (!edi) {
@@ -2206,7 +2206,7 @@ export class CApp {
             this.joinViaServer = 1;
         }
         // join request packet
-        edi = new CBuffer256().initBuffer256();
+        edi = new CDatagram().initDatagram();
         if (!edi) {
             return 1;
         }
@@ -2237,7 +2237,7 @@ export class CApp {
     // Original: sub_41c843 at 0x41c843
     // thiscall (ecx = app), plain ret. Called from the world callback sub_4192f5 (code 0x400) @0x419303: passes the
     // player name to the world's +0x162 object, registers sub_419310 as world callback, creates the CGameScreen at
-    // +0x4c (plus a CControl_Id03 added to the world when +0xd87c is set) and sets +0x48; on failure posts WM_CLOSE.
+    // +0x4c (plus a CStartGameControl added to the world when +0xd87c is set) and sets +0x48; on failure posts WM_CLOSE.
     // Returns eax as left by the last call (caller 0x419303 ignores it).
     /** Sets the player name, installs the world callback and creates the CGameScreen. */
     createGameScreen() {
@@ -2257,8 +2257,8 @@ export class CApp {
                     obj = crtOperatorNew(0x10);
                     res = obj;
                     if (obj) {
-                        zeroInit(obj, 'CControl_Id03');     // new memory is zero-filled (ctor sub_404660)
-                        obj = obj.initControlId03();
+                        zeroInit(obj, 'CStartGameControl');     // new memory is zero-filled (ctor sub_404660)
+                        obj = obj.initStartGameControl();
                         res = obj;
                     }
                     if (!obj) {
@@ -2966,19 +2966,19 @@ export class CApp {
         edi = this.newGameScreen.getRegisteredPeerId();
         const gameKey = this.newGameScreen.getRegisteredGameKey();
         if ((gameKey | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
-            ebx = new CBuffer256().initBuffer256();
+            ebx = new CDatagram().initDatagram();
             if (!ebx) {
                 return 1;
             }
             ebx.buildMsg7b(edi, gameKey);
             this.packetQueue.enqueuePacket(ebx);
         }
-        edi = new CBuffer256().initBuffer256();
+        edi = new CDatagram().initDatagram();
         if (!edi) {
             return 1;
         }
         const r0e0 = this.newGameScreen.getPlayerEntryList();
-        // call 0x419040. r0e0 = &CNewGameScreen+0x480 (CObjList444920); X5: sub_419040
+        // call 0x419040. r0e0 = &CNewGameScreen+0x480 (CLobbyPlayerList); X5: sub_419040
         // is CList-typed (ecx straight to sub_414d80) → pass the wrapper's CList directDraw (+0x0)
         const r040 = getListCountSigned(r0e0.field_0x0);
         edi.buildMsg66(r040);
@@ -3006,14 +3006,14 @@ export class CApp {
         }
         ebx.setNotifyCallback(0x4192f5, this);
         if (this.newGameScreen.isTickBoxChecked() !== 0) {
-            ebx = new CControl_Id01();
+            ebx = new CMapSetupControl();
             const r120 = this.newGameScreen.getStartingMoney();
-            ebx = ebx.initControlId01(this.world, r120, 1);
+            ebx = ebx.initMapSetupControl(this.world, r120, 1);
             edi = ebx;
         } else {
-            ebx = new CControl_Id01();
+            ebx = new CMapSetupControl();
             const r120 = this.newGameScreen.getStartingMoney();
-            ebx = ebx.initControlId01(this.world, r120, 0);
+            ebx = ebx.initMapSetupControl(this.world, r120, 0);
             edi = ebx;
         }
         if (!edi || edi.loadMapFile(mapPath) === 0) {
@@ -3029,10 +3029,10 @@ export class CApp {
         ebx = popFirstPlayerItem(entryList);
         if (ebx) {
             do {
-                edi = new CControl_Id02();
+                edi = new CAddPlayerControl();
                 const r0a0 = getPlayerEntryName(ebx);
                 const r080 = ebx.getPlayerId();
-                edi = edi.initControlId02(r080, 0, r0a0);
+                edi = edi.initAddPlayerControl(r080, 0, r0a0);
                 this.world.issueCommand(edi);
                 this.playerList.appendItem(ebx);
                 ebx = popFirstPlayerItem(entryList);
@@ -3105,7 +3105,7 @@ export class CApp {
                 crtOperatorDelete(this.scenarioScreen);
             }
             this.scenarioScreen = 0;
-            esi = new C408ea0().initMainMenu();
+            esi = new CMainMenuScreen().initMainMenu();
             this.mainMenu = esi;
             if (esi) {
                 res = esi.openScreen(this.directDraw);
@@ -3145,7 +3145,7 @@ export class CApp {
             crtOperatorDelete(this.preferencesScreen);
         }
         this.preferencesScreen = 0;
-        let menu = new C408ea0().initMainMenu();
+        let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
         if (menu && menu.openScreen(this.directDraw) !== 0) {
             res = this.clearScreen(0, 0, 0);
@@ -3184,7 +3184,7 @@ export class CApp {
                 crtOperatorDelete(this.startNetScreen);
             }
             this.startNetScreen = 0;
-            let menu = new C408ea0().initMainMenu();
+            let menu = new CMainMenuScreen().initMainMenu();
             this.mainMenu = menu;
             if (menu) {
                 res = menu.openScreen(this.directDraw);
@@ -3310,15 +3310,15 @@ export class CApp {
     }
 
     // Original: sub_419100 at 0x419100
-    // thiscall (this), ret (0x419112). Returns &this+0x10834 (embedded CAppSub10834).
-    /** Returns the embedded network message-history list at +0x10834 (CAppSub10834). */
+    // thiscall (this), ret (0x419112). Returns &this+0x10834 (embedded CKickedGameList).
+    /** Returns the embedded network message-history list at +0x10834 (CKickedGameList). */
     getMessageHistory() {
         return this.messageHistory;
     }
 
     // Original: sub_419120 at 0x419120
-    // thiscall (this), ret (0x419130). Returns &this+0x68 (embedded CAppSub68).
-    /** Returns the embedded sorted peer/announcement record list at +0x68 (CAppSub68). */
+    // thiscall (this), ret (0x419130). Returns &this+0x68 (embedded CGameList).
+    /** Returns the embedded sorted peer/announcement record list at +0x68 (CGameList). */
     getPeerList() {
         return this.peerList;
     }
@@ -3351,7 +3351,7 @@ export class CApp {
                     if (peerAddr) {
                         // (cdecl; the 3 slots are popped at 0x419b35)
                         memmove(this.packetQueue.getServerAddress(), peerAddr, 0x10);
-                        let packet = new CBuffer256().initBuffer256();
+                        let packet = new CDatagram().initDatagram();
                         if (packet) {
                             // call 0x41eeb0 → push eax (s3)
                             const locationName = this.config.getLocationName();
@@ -3680,15 +3680,15 @@ export class CApp {
     }
 
     // Original: sub_426a50 at 0x426a50
-    // fastcall (ecx = app): getter of &this->+0x107d8 (embedded CAppSub107d8). Plain ret.
-    /** Returns the embedded pending-packet queue at +0x107d8 (CAppSub107d8). */
+    // fastcall (ecx = app): getter of &this->+0x107d8 (embedded CListServerLink). Plain ret.
+    /** Returns the embedded pending-packet queue at +0x107d8 (CListServerLink). */
     getPacketQueue() {
         return this.packetQueue;
     }
 
     // Original: sub_436c30 at 0x436c30
-    // fastcall (ecx = app): getter of &this->+0x10810 (embedded CAppSub10810). Plain ret.
-    /** Returns the embedded sorted session record list at +0x10810 (CAppSub10810). */
+    // fastcall (ecx = app): getter of &this->+0x10810 (embedded CServerList). Plain ret.
+    /** Returns the embedded sorted session record list at +0x10810 (CServerList). */
     getSessionList() {
         return this.sessionList;
     }

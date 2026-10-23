@@ -11,7 +11,7 @@ import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
-import type { C437693, CRoad, CWorld } from "./classes.ts";
+import type { CTileSet, CRoad, CWorld } from "./classes.ts";
 
 // vtable 0x4809c0
 export class CMobileObject extends CMapObject {
@@ -200,7 +200,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_439710 at 0x439710
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Draws sprite 0xad2 with frame selectionMarkerFrame (+0x24) and advances the frame until the last one.
-    drawSelectionMarker(tileDrawer: C437693, x: number, y: number, unused: number) {
+    drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected !== 0) {
         if (this.isVisible() !== 0) {
           tileDrawer.drawSprite(0xad2, x, y, this.selectionMarkerFrame);

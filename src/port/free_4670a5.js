@@ -6,7 +6,7 @@
 //    byte area `frame` (index = 0x48c - k for [ebp-k], see FR below). Its fscanf targets are word locals that sit
 //    2 bytes apart while "%d"/"%ld"/"%f" store a full dword, so each store overwrites the following word, and the
 //    original then pushes `dword [ebp-k]` of such a pair (= two packed words). A raw byte view with rd16s/rd32/wr32
-//    reproduces those overlaps exactly (same technique as CControl_Id01.js sub_403560 / CApp_part5.js sub_41d700).
+//    reproduces those overlaps exactly (same technique as CMapSetupControl.js sub_403560 / CApp_part5.js sub_41d700).
 //    The two pointer locals of that frame ([ebp-0x48c] FILE*, [ebp-0x18] object*) are JS variables instead; no
 //    fscanf target overlaps them (except the unbounded "%[^\n]" overflow noted at its site).
 //  - String locals (`lea eax,[ebp-k]` passed as char*) are `frame.subarray(FR - k)` (aliases, §12b).

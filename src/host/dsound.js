@@ -476,7 +476,7 @@ export function DirectSoundCreate(lpGuid, lplpDS, pUnkOuter) {
     return DS_OK;
 }
 
-// Beep — IAT 0x401edc; sites sub_43e332 @0x43e3f1 Beep(0x3e8, 0xfa) (CAppSub68.js) and sub_444aa0 @0x444bae
+// Beep — IAT 0x401edc; sites sub_43e332 @0x43e3f1 Beep(0x3e8, 0xfa) (CGameList.js) and sub_444aa0 @0x444bae
 // Beep(1500, 250). §3.5 decision: asynchronous WebAudio tone, return TRUE immediately (UNVERIFIED vs NT's
 // synchronous PC-speaker tone, Q-AUD-3). Square wave as proposed in §10 (PC speaker). Silent until the
 // AudioContext runs (Q-AUD-4).

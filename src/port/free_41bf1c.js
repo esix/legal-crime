@@ -217,7 +217,7 @@ export function destroyCdAudioAtExit() {
 }
 
 // Original: sub_41eff0 at 0x41eff0
-// __thiscall (ecx = CRefItem_48d620 item, e.g. from CApp+0x68 via sub_43e305 @0x41c464), plain ret.
+// __thiscall (ecx = CGameSessionInfo item, e.g. from CApp+0x68 via sub_43e305 @0x41c464), plain ret.
 // Returns the word at +0xc. Only ax is loaded: the upper 16 bits of eax are the upper half of `this`
 // (0x41eff7: mov eax,[ebp-0x4]). All 9 callers use ax only (_abi.json caller_use "ax").
 /** Returns the 16-bit game version word of a network game record. */
@@ -227,7 +227,7 @@ export function getGameRecordVersion(gameRecord) {
 }
 
 // Original: sub_41f0b0 at 0x41f0b0
-// __thiscall (ecx = CBuffer256 packet), 1 stack slot (ret 4): s0 = destination of 0x10 bytes.
+// __thiscall (ecx = CDatagram packet), 1 stack slot (ret 4): s0 = destination of 0x10 bytes.
 // Copies the 16-byte block at +0x10c to s0. Returns memcpy's eax (dst).
 /** Copies the packet's 16-byte peer socket address into the given buffer. */
 export function copyPacketPeerAddress(packet, outAddress) {
@@ -364,9 +364,9 @@ export function getBusinessValueTier(businessIndex) {
 // Returns the dword at +0x5c.
 /** Returns the selected flag of a network player list entry. */
 export function isPlayerEntrySelected(playerEntry) {
-    // The items are CRefItem_48d8c4: every caller (0x424d20, 0x424d3d, 0x425505, 0x425fae, 0x42604c) takes ecx from
-    // sub_444a70 on a CObjList444920, whose only item constructor is sub_444aa0 (new 0x64 @0x444aff -> sub_444860).
-    // _layouts.json makes +0x24 one char[0x3c] block covering +0x5c, so (as in CRefItem_48d8c4.js, whose ctor stores
+    // The items are CGameSetupPlayer: every caller (0x424d20, 0x424d3d, 0x425505, 0x425fae, 0x42604c) takes ecx from
+    // sub_444a70 on a CLobbyPlayerList, whose only item constructor is sub_444aa0 (new 0x64 @0x444aff -> sub_444860).
+    // _layouts.json makes +0x24 one char[0x3c] block covering +0x5c, so (as in CGameSetupPlayer.js, whose ctor stores
     // dword +0x5c = 0 @0x444880 as wr32(field_0x24, 0x38, 0)) the dword is read from that block at offset 0x38.
     return rd32(playerEntry.field_0x24, 0x38);
 }
@@ -375,7 +375,7 @@ export function isPlayerEntrySelected(playerEntry) {
 // __thiscall (ecx = list item, same objects as sub_426990), 1 stack slot (ret 4): s0 = new value of +0x5c.
 /** Sets the selected flag of a network player list entry and returns it. */
 export function setPlayerEntrySelected(playerEntry, selected) {
-    // Dword +0x5c of CRefItem_48d8c4 = offset 0x38 of the char[0x3c] block field_0x24 (same representation as
+    // Dword +0x5c of CGameSetupPlayer = offset 0x38 of the char[0x3c] block field_0x24 (same representation as
     // sub_444860 @0x444880 and sub_426990; callers 0x425e0f, 0x425fbd, 0x426057 are on the same list items).
     wr32(playerEntry.field_0x24, 0x38, selected);
     return selected;

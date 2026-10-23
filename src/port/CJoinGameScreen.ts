@@ -4,7 +4,7 @@
 // sub_418741, sub_418765, sub_4187d7.
 //
 // Representations used in this file:
-//  - +0x10 is a nested CTextWidget2 object, +0xb0 a nested CTextWidget object, +0xfc a nested CList object
+//  - +0x10 is a nested CScrollBar object, +0xb0 a nested CTextWidget object, +0xfc a nested CList object
 //    (zeroInit'ed by the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x110 (char[0x32]) and +0x174 (char[0x100]) are Int8Array (strings rule §11).
 //  - +0xf8 and +0x27c are int16 fields (X1: their dword pushes / the dword `sub` are narrow uses).
@@ -28,7 +28,7 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { CBuffer256, CDib, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { formatNumberWithSpaces, isPlayerSlotStatusNegative, readTickCount } from "./free_407e51.js";
@@ -49,7 +49,7 @@ export class CJoinGameScreen {
     // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
     /** Ctor: builds scroll bar, chat input and player list; resets game info and timers. */
     initJoinGameScreen(): any {
-      this.playerListScrollBar.initTextWidget2();                         // CTextWidget2 ctor
+      this.playerListScrollBar.initScrollBar();                         // CScrollBar ctor
       this.nameInput.initTextWidget();                         // CTextWidget ctor
       this.playerList.initObjList();
       this.backgroundSurface = 0;
@@ -120,7 +120,7 @@ export class CJoinGameScreen {
       }
       this.playerList.destroyObjList();
       this.nameInput.destructTextBox();                         // CTextWidget dtor
-      return this.playerListScrollBar.destructSlider();                  // CTextWidget2 dtor
+      return this.playerListScrollBar.destructSlider();                  // CScrollBar dtor
     }
 
     // Original: sub_417ae6 at 0x417ae6
@@ -216,7 +216,7 @@ export class CJoinGameScreen {
     drawFrame() {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
-      // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
+      // X5: +0xfc is a CLobbyPlayerList and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
       let res = (getListCountSigned(this.playerList.field_0x0) + -8) | 0;
       let count = res;
       if (res > 0) {
@@ -282,7 +282,7 @@ export class CJoinGameScreen {
       const w_b0 = this.nameInput;
       w_b0.draw();                             // CTextWidget slot 0
       const w_10 = this.playerListScrollBar;
-      w_10.draw();                             // CTextWidget2 slot 0
+      w_10.draw();                             // CScrollBar slot 0
       const hdcRef = localRef(0);                         // [ebp-0x9c] HDC out-param (written by GetDC before any read)
       // [ebp-0x98] char buffer: 0x54 bytes up to the next local [ebp-0x44] (stack frame layout of sub_417c90).
       const textBuf = new Int8Array(0x54);
@@ -745,10 +745,10 @@ export class CJoinGameScreen {
         if (obj === 0) {
           return res;
         }
-        res = new CBuffer256();
+        res = new CDatagram();
         ptr = res;
         if (ptr) {
-          res = ptr.initBuffer256();
+          res = ptr.initDatagram();
           ptr = res;
         }
         if (ptr === 0) {
@@ -870,7 +870,7 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_41f160 at 0x41f160
-    // __thiscall: ecx = this (@0x41f164), plain `ret` (0x41f172). Returns &this->+0xfc (embedded CObjList444920,
+    // __thiscall: ecx = this (@0x41f164), plain `ret` (0x41f172). Returns &this->+0xfc (embedded CLobbyPlayerList,
     // §4: the nested wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded player list object (+0xfc). */
     getPlayerSlotList() {

@@ -15,7 +15,7 @@
 //
 // CGameScreen (no vtable, size 0xaf4; UIObjectsBig.md "CGameScreen", _layouts.json "CGameScreen") — part 2:
 // the three HUD panel painters called once per frame from sub_410110 (0x41028f, 0x41029a, 0x4102dd).
-// Fields used: +0x4 GameButt.bmp surface, +0x14 Blood.bmp surface, +0x1c Chicago.tile sprite set (C437693),
+// Fields used: +0x4 GameButt.bmp surface, +0x14 Blood.bmp surface, +0x1c Chicago.tile sprite set (CTileSet),
 // +0x20 CHudButton[18] (one array, _conventions.md §12g: the 6 large buttons are hudButtons (+0x20)[0..5], the 12 small
 // buttons at +0x2f0 are hudButtons (+0x20)[6..17]; UIObjectsBig.md "Quirk"), +0x890 tooltip button index, +0x894 int32[5] slider values,
 // +0x8b4 CWorld*, +0x8b8 embedded CObList (selection; CList at +0x8bc = selectionList (+0x8b8).buttonSurface (+0x4)), +0x8e0 int16,
@@ -149,7 +149,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult, wr16 } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, FrameRect, GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { C437693, C45b796, C45d146, C45fd50, C4629a6, CCommand_Id24, CDib, CInfoWindow, CObList, CPacket, CTextWidget, setClass } from "./classes.ts";
+import { CTileSet, CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow, CObjectActionCommand, CDib, CInfoWindow, CObList, CPacket, CTextWidget, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { ddColorMatch, ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { formatNumberWithSpaces, playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
@@ -3210,7 +3210,7 @@ export class CGameScreen {
         surf.blt(0, 0, 0, 0x1000400, bltFx);
         // deferred cleanup of the sub_407ce7 args pushed at 0x40fb71/0x40fb73
         if (this.sprites === 0) {
-            let tileSet = new C437693().initTileSet();
+            let tileSet = new CTileSet().initTileSet();
             this.sprites = tileSet;
             if (tileSet === 0) {
                 dib3.destructDib();
@@ -3362,7 +3362,7 @@ export class CGameScreen {
             // The call site pushes no args. Every vtable whose slot +0x12c is the ret-4 sub_439320 (CStaticObject family,
             // _vtables.json) has slot +0x94 = sub_4029d0, which returns 0 (0x4029d3: xor eax, eax), so this call is never
             // reached for them; every other vtable with a slot +0x12c has a ret-0 (ecx)-only target there: sub_424120
-            // (CCop / CMobileObject / CCharacter / CCadillac / CCop2) or sub_461c40 (CAIPlayer) (_abi.json ret_n 0).
+            // (CCop / CMobileObject / CCharacter / CCadillac / CPoliceCar) or sub_461c40 (CAIPlayer) (_abi.json ret_n 0).
             const edi = ebx.getHostObject();
             if (edi.isVisible() === 0 || ebx.isAlive() === 0) {
               removeIt = true;
@@ -3723,7 +3723,7 @@ export class CGameScreen {
           }
           this.allyWindow = 0;
         }
-        let ebx = new C45b796().initAllyWin(this.world);
+        let ebx = new CAllyWindow().initAllyWin(this.world);
         this.allyWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3749,7 +3749,7 @@ export class CGameScreen {
           }
           this.rankWindow = 0;
         }
-        let ebx = new C45fd50().initGameRank(this.world);
+        let ebx = new CRankWindow().initGameRank(this.world);
         this.rankWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3775,7 +3775,7 @@ export class CGameScreen {
           }
           this.messageSendWindow = 0;
         }
-        let ebx = new C45d146().initMessSend(this.world);
+        let ebx = new CMessageSendWindow().initMessSend(this.world);
         this.messageSendWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3801,7 +3801,7 @@ export class CGameScreen {
           }
           this.moneyWindow = 0;
         }
-        let ebx = new C4629a6().initMoneyWin(this.world);
+        let ebx = new CMoneyWindow().initMoneyWin(this.world);
         this.moneyWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3889,11 +3889,11 @@ export class CGameScreen {
               }
               this.recruitButtonSlot = -1;
               this.recruitIconSprite = -1;
-              let ebx = new CCommand_Id24();
+              let ebx = new CObjectActionCommand();
               const hq = localPlayer.findHeadquarters();
               // its s2 is the 0xd pushed
               // at 0x412964 (_abi.md §8 stack-sharing list)
-              ebx = ebx.initCommandId24(this.world, hq, 0xd);
+              ebx = ebx.initObjectActionCommand(this.world, hq, 0xd);
               this.world.issueCommand(ebx);
               playGameSound(0, 0);
               return 0;
@@ -5495,7 +5495,7 @@ export class CGameScreen {
             if (msgSlot.get() !== 0) {
               return eax;
             }
-            let newWin = new C45d146().initMessSend(this.world);
+            let newWin = new CMessageSendWindow().initMessSend(this.world);
             msgSlot.set(newWin);
             eax = msgSlot;
             if (newWin === 0) {
@@ -5668,7 +5668,7 @@ export class CGameScreen {
             if (rankSlot.get() !== 0) {
               return eax;
             }
-            let newWin = new C45fd50().initGameRank(this.world);
+            let newWin = new CRankWindow().initGameRank(this.world);
             rankSlot.set(newWin);
             eax = rankSlot;
             if (newWin === 0) {
@@ -5721,7 +5721,7 @@ export class CGameScreen {
             if (moneySlot.get() !== 0) {
               return eax;
             }
-            let newWin = new C4629a6().initMoneyWin(this.world);
+            let newWin = new CMoneyWindow().initMoneyWin(this.world);
             moneySlot.set(newWin);
             eax = moneySlot;
             if (newWin === 0) {
@@ -5778,7 +5778,7 @@ export class CGameScreen {
             if (allySlot.get() !== 0) {
               return eax;
             }
-            let newWin = new C45b796().initAllyWin(this.world);
+            let newWin = new CAllyWindow().initAllyWin(this.world);
             allySlot.set(newWin);
             eax = allySlot;
             if (newWin === 0) {

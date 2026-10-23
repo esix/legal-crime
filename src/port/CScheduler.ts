@@ -7,13 +7,13 @@
 //   page                 -> (E.2): operator new(0x5d0) raw pointer buffer = JS Array of 0x174 pointers,
 //                           each value a day array or 0.
 //   day array            -> (E.3a): operator new(0x7080) + __vec_ctor sub_46b8e8 = JS Array of 0x5a0 zeroInit'ed
-//                           CObList_Sched (stride 0x14, §7b). The C address `idx*0x14 + day` is `day[idx]`,
+//                           CSchedulerBucket (stride 0x14, §7b). The C address `idx*0x14 + day` is `day[idx]`,
 //                           and `idx*0x14 + day + 4` (the bucket's CList) is `day[idx].pages (+0x4)`.
 // The CRT shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
-import { CObList_Sched, setClass } from "./classes.ts";
+import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
@@ -178,9 +178,9 @@ export class CScheduler {
         // sub_46bfbc returns a CRT_tm record: +0x1c tm_yday, +0x8 tm_hour.
         const yday = int16(tm.field_0x1c);
         if (!this.pages[0][yday]) {
-            // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CObList_Sched built by the vector-ctor
+            // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CSchedulerBucket built by the vector-ctor
             // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements.
-            const dayLists = Array.from({ length: 0x5a0 }, () => new CObList_Sched());
+            const dayLists = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
             if (dayLists) {                                // X9: ported literally
                 crtVecCtor(dayLists, 0x14, 0x5a0, 0x4177c0, 0);
             }
@@ -242,7 +242,7 @@ export class CScheduler {
 }
 
 // Original: sub_417760 at 0x417760
-// Destroy an E.3a day array: vector dtor iterator over 0x5a0 CObList_Sched (dtor sub_417790).
+// Destroy an E.3a day array: vector dtor iterator over 0x5a0 CSchedulerBucket (dtor sub_417790).
 /** Destroys the scheduler's 0x5a0 per-slot event lists. */
 export function destroySchedulerDayLists(dayLists: any) {
     return crtVecDtor(dayLists, 0x14, 0x5a0, 0x417790);

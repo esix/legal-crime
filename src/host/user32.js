@@ -97,7 +97,7 @@ export function UpdateWindow(hWnd) {
 }
 
 // DestroyWindow — IAT 0x401f88; sub_4192e0 @0x4192eb (main window, after sub_419251 freed the app) and sub_4681f8
-// (C4681e0.js:29, the MCIWnd window). §10: main window → send WM_DESTROY synchronously (handler 0x41bac1:
+// (CVideoPlayer.js:29, the MCIWnd window). §10: main window → send WM_DESTROY synchronously (handler 0x41bac1:
 // G.data_477998 = 0, CD stop, sub_41d255(2), PostQuitMessage(0)), destroy child windows, mark destroyed, return 1.
 // MCIWnd window → its host module stops and removes the video overlay (child.hostDestroy), return 1.
 export function DestroyWindow(hWnd) {
@@ -198,7 +198,7 @@ export function PostQuitMessage(nExitCode) {
     wakeHost();
 }
 
-// SendMessageA — IAT 0x401f84; only sub_468215 (C4681e0.js:97) SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
+// SendMessageA — IAT 0x401f84; only sub_468215 (CVideoPlayer.js:97) SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
 // Synchronous send: main window → window procedure; child (MCIWnd) → its host procedure owned by the video
 // module. Invalid window → 0.
 export function SendMessageA(hWnd, Msg, wParam, lParam) {

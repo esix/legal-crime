@@ -1,6 +1,6 @@
 // CBlockBase — vtable 0x47caa8, base CStaticObject, size 0x64 (StaticBuildings.md "CBlockBase").
 // Own fields: cellRangeX (+0x44) (i32: lo16 = min x, hi16 = max x), cellRangeY (+0x48) (i32: lo16 = min y, hi16 = max y),
-// collectorRecords (+0x4c) = embedded CObList_Block (vtable 0x47ca98, CList at +0x4), favourCooldownUntil (+0x60) = embedded CPtr { field_0x0 }.
+// collectorRecords (+0x4c) = embedded CCollectorList (vtable 0x47ca98, CList at +0x4), favourCooldownUntil (+0x60) = embedded CPtr { field_0x0 }.
 // Strict port of: sub_41fba0, sub_41fc15, sub_41fd70, sub_41fda0, sub_41fe20, sub_41fe80, sub_41fef0,
 // sub_41ff60, sub_420112, sub_420150, sub_420960, sub_420970, sub_420980, sub_420990, sub_4209a0,
 // sub_4209c0, sub_4209d0, sub_4209f0, sub_420a00, sub_420b30.
@@ -10,7 +10,7 @@
 import { ro_f64 } from "../runtime/image.js";
 import { int16 } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
-import { CCharacter, CCommand_483dc0, CObList_Block, CPtr, CRefItem_47cf20, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CPtr, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -67,12 +67,12 @@ export class CBlockBase extends CStaticObject {
       rc = edi.getObjectId();
       const ownerId = int16(rc);
       const records = this.collectorRecords;
-      // CObList_Block contains, ret 4
+      // CCollectorList contains, ret 4
       rc = records.containsObjectId(rc);
       if (rc !== 0) {
         return rc;
       }
-      edi = new CRefItem_47cf20().initRefItem47cf20();
+      edi = new CCollectorRecord().initCollectorRecord();
       let collector = new CCharacter();
       const owner = building.getOwner();     // sub_42a150 4th slot
       // sub_42a150 3rd slot
@@ -81,7 +81,7 @@ export class CBlockBase extends CStaticObject {
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
       collector = collector.initCharacter(this.world, spawnCell, 7, owner);
       this.world.registerObject(collector);
-      let command = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
+      let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const gameTime = this.world.copyGameTimeTo(timeBuf).value;
       this.world.scheduleEvent(command, 1, gameTime);
       // (X9: if operator new(0x18) returned NULL the original writes through NULL here)
@@ -92,7 +92,7 @@ export class CBlockBase extends CStaticObject {
       edi.field_0x14 = 0;
       const zeroTime = zeroBuf.setValue(0).value;
       edi.field_0x10.setValueAndCopyTo(copyBuf, zeroTime);
-      // CObList_Block insert, ret 8
+      // CCollectorList insert, ret 8
       return records.insert(8, edi);
     }
 
@@ -116,7 +116,7 @@ export class CBlockBase extends CStaticObject {
       const nowBuf = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const resultBuf = new CPtr();     // [ebp-0x8] stack CPtr
       const records = this.collectorRecords;
-      // CObList_Block iterate, op 4 = first
+      // CCollectorList iterate, op 4 = first
       let record = records.seek(4, 0);
       if (record === 0) {
         return record;
@@ -143,7 +143,7 @@ export class CBlockBase extends CStaticObject {
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: CCharacter) {
       const records = this.collectorRecords;
-      // CObList_Block iterate, op 4 = first
+      // CCollectorList iterate, op 4 = first
       let record = records.seek(4, 0);
       if (record === 0) {
         return record;
@@ -173,7 +173,7 @@ export class CBlockBase extends CStaticObject {
         return 1;
       }
       const records = this.collectorRecords;
-      // CObList_Block iterate, op 4 = first
+      // CCollectorList iterate, op 4 = first
       let record = records.seek(4, 0);
       if (record === 0) {
         return 1;
@@ -202,7 +202,7 @@ export class CBlockBase extends CStaticObject {
       const nextPeriodBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const nextWakeBuf = new CPtr();     // [ebp-0xc] stack CPtr
       const records = this.collectorRecords;
-      // CObList_Block iterate, op 4 = first
+      // CCollectorList iterate, op 4 = first
       let record = records.seek(4, 0);
       if (record !== 0) {
         do {
@@ -236,7 +236,7 @@ export class CBlockBase extends CStaticObject {
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
                 collector = collector.initCharacter(this.world, spawnCell, 7, owner);
                 this.world.registerObject(collector);
-                let command = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
+                let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
                 const now = this.world.copyGameTimeTo(schedNowBuf).field_0x0;
                 this.world.scheduleEvent(command, 1, now);
                 const collectorId = collector.getObjectId();
@@ -440,9 +440,9 @@ export class CBlockBase extends CStaticObject {
     initBlockBase(world: CWorld, packedPos: number): any {
       // CStaticObject ctor, ret 8
       this.initStaticObject(world, packedPos);
-      const records = this.collectorRecords;             // embedded CObList_Block
+      const records = this.collectorRecords;             // embedded CCollectorList
       records.items.initList();              // CList ctor
-      setClass(records, CObList_Block);
+      setClass(records, CCollectorList);
       this.favourCooldownUntil.clearValue();
       setClass(this, CBlockBase);
       return this;

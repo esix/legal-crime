@@ -22,7 +22,7 @@ import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
-import type { C437693, CCharacter, CCityBlock, CWorld } from "./classes.ts";
+import type { CTileSet, CCharacter, CCityBlock, CWorld } from "./classes.ts";
 
 // vtable 0x475920
 export class CStaticObject extends CMapObject {
@@ -171,7 +171,7 @@ export class CStaticObject extends CMapObject {
     // vtable slot +0xa4 (Draw): thiscall (this, ctile [ebp+8], x [ebp+0xc], y [ebp+0x10],
     // packedPos [ebp+0x14] (lo16 [ebp+0x14], hi16 [ebp+0x16]), s4 [ebp+0x18]), ret 0x14 (0x439285).
     // PseudoC's "arg2 @ edi" is phantom (edi saved at 0x438c28 then set to ecx at 0x438c29).
-    draw(tileDrawer: C437693, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Locals [ebp-0x38], [ebp-0x34], [ebp-0x30], [ebp-0x2c]: out-params of child vt+0x154.
       // UNVERIFIED: these stack slots are never initialised by this function; if a child's vt+0x154 does not
       // write them (CStaticObject's sub_439370 returns 0 without writing), the original compares stale stack
@@ -428,7 +428,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_439380 at 0x439380
     // vtable slot +0xb4: selection marker draw. thiscall (this, ctile, x, y, s3 unused), ret 0x10 (0x4393c3).
-    drawSelectionMarker(tileDrawer: C437693, x: number, y: number, unused: number) {
+    drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected === 0) {
         return; // eax not set: original returns caller's stale eax
       }

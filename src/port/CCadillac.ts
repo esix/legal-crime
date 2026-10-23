@@ -20,11 +20,11 @@
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, ugt, ult, unported } from "../runtime/mem.js";
-import { CCharacter, CCommand_Id23, CCommand_Id24, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CUnitOrderCommand, CObjectActionCommand, CPtr, randomBelow, setClass } from "./classes.ts";
 import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { C437693, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
+import type { CTileSet, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
 
 // vtable 0x48563c
 export class CCadillac extends CCharacter {
@@ -76,7 +76,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     // Returns sub_437780's eax.
-    drawInfoPanel(surface: C437693, shiftHeld: number) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
@@ -146,7 +146,7 @@ export class CCadillac extends CCharacter {
       const tgt = ro_u32(0x4852d8 + 4 * cmd);
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
-          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CObjectActionCommand)
           return this.world.issueCommand(command);
         }
         case 0x42f131:                        // table entries 0-8
@@ -160,7 +160,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f138 at 0x42f138..0x42f1ac
     // vtable slot +0xc0 (command at cell); thiscall (this, s0 = command id, s1 = packed cell x | y<<16), ret 8.
-    // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
+    // Returns vt[0x1c0]'s result, or sub_43b297's result when a CUnitOrderCommand was queued.
     issueCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
       const w = this.world;
@@ -172,7 +172,7 @@ export class CCadillac extends CCharacter {
       if (int16(commandId) !== 0) {
         return result;
       }
-      let command = new CCommand_Id23().initCommandId23(this.world, target, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+      let command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 0);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
       return this.world.issueCommand(command);
     }
 
@@ -350,7 +350,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f494 at 0x42f494..0x42f4d9
     // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown stepCountdown (+0x34) by 3
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame animFrame (+0x38) is reset first.
-    advanceAnimation(tileSet: C437693, force: number) {
+    advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
         if (this.stepCountdown < 0) {

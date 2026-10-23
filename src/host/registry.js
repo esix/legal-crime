@@ -1,7 +1,7 @@
 // registry.js — host registry and the ADVAPI32 imports (docs/specs/host-layer.md §8, §10, §3.6 Q-VID-2).
 //
 // The game reads exactly one value: HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime, value VIDEOLOC (REG_SZ),
-// in sub_468215 (C4681e0.js). Decision 2026-10-13 (§3.6, Q-AUD-2 / Q-VID-1/2): video behaves as missing and
+// in sub_468215 (CVideoPlayer.js). Decision 2026-10-13 (§3.6, Q-AUD-2 / Q-VID-1/2): video behaves as missing and
 // VIDEOLOC is absent from the host registry; §8: "Host registry = a static table (default: key absent)".
 // So the table below is empty: RegOpenKeyA returns ERROR_FILE_NOT_FOUND and sub_468215 logs
 // "Couldn't open registry key ..." (0x49ef49) to lc.err, exactly as with the key absent.

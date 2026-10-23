@@ -1,7 +1,7 @@
 // CCityBlock — vtable 0x47cf28, base CBlockBase, size 0x68.
 // blockType (+0x64) = int16 block type (index into the static block table 0x47c830, stride 0x10);
 // reserved66 (+0x66) = int16 (only written, = 0). Inherited CBlockBase: cellRangeX (+0x44) / cellRangeY (+0x48) are int32
-// containers of two int16 halves (overlap groups A/B), collectorRecords (+0x4c) = CObList_Block, favourCooldownUntil (+0x60) = CPtr.
+// containers of two int16 halves (overlap groups A/B), collectorRecords (+0x4c) = CCollectorList, favourCooldownUntil (+0x60) = CPtr.
 // Static tables read here are all read-only (_globals.json mutable: false) → ro_* image reads:
 //   0x4796c0 / 0x4796c4 / 0x4796d8 (business pool, stride 0x30), 0x47c830 / 0x47c832 (word w/h),
 //   0x47c834 / 0x47c838 (dword), 0x47c83c (ptr → row-pointer array, file fixup) — stride 0x10.

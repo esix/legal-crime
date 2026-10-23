@@ -389,7 +389,7 @@ export function getTicksSinceFirstSend(packet) {
 }
 
 // Original: sub_45c2f8 at 0x45c2f8
-// __thiscall (ecx = CRefItem_48e234 list item, spilled @0x45c301), 1 stack slot (ret 4): s0 = the CBuffer256
+// __thiscall (ecx = CTickerText list item, spilled @0x45c301), 1 stack slot (ret 4): s0 = the CDatagram
 // record passed to sub_45c4e4 (only caller, @0x45c539). Extracts the record's text (sub_43f5f0) into a stack
 // char[0x100] and returns 1 if it equals the item's name (+0x8, strcmp sub_4691c0 == 0), else 0.
 /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
@@ -435,7 +435,7 @@ export function destroyTextWidgetElement(widget, deleteFlags) {
 // that sub_45e0d0 loads Pics\ChatDisp.bmp / Pics\ChatDiBu.bmp for). None of the three has a direct call site and no
 // data reference to them was found, so the object is never allocated and its layout is not in the
 // specs. The members below are named by byte offset as the instructions access them; embedded members whose
-// address is passed as `this` are nested objects: +0x10 CTextWidget2 (ctor sub_406996, 0xa0 bytes,
+// address is passed as `this` are nested objects: +0x10 CScrollBar (ctor sub_406996, 0xa0 bytes,
 // UIObjectsBig.md "Embedded-member sizes"), +0xb0 CTextWidget (ctor sub_4060a1, 0x48 bytes), +0x108 / +0x128 / +0x13c
 // CList wrappers (sub_45f730 / sub_45fab8 / sub_45f400 = sub_41f2b0(this), UIObjectsBig.md), +0x118 SOCKADDR_IN
 // (16 bytes copied/cleared as a block, word +0x11a = htons port nested struct, sin_port = field_0x2).
@@ -447,7 +447,7 @@ export function destroyTextWidgetElement(widget, deleteFlags) {
 // or NULL. Returns this.
 /** Constructs the chat display object: members, address/port, scrollbar and text input. */
 export function initChatDisplay(chat, address) {
-  chat.field_0x10.initTextWidget2();                        // CTextWidget2 ctor
+  chat.field_0x10.initScrollBar();                        // CScrollBar ctor
   chat.field_0xb0.initTextWidget();                        // CTextWidget ctor
   initChatLineList(chat.field_0x108);                       // CList init
   initPlayerList(chat.field_0x128);                       // CList init
@@ -494,7 +494,7 @@ export function initChatDisplay(chat, address) {
 // Original: sub_45df10 at 0x45df10
 // dtor/cleanup. __fastcall (ecx = this; _abi.json Q10: no direct call site), plain `ret`. Clears the focus
 // (sub_4072c0(app, 0)), releases the surfaces +0x0/+0x4 and the palette +0x8 (detached from the primary surface
-// first), then destroys the embedded members in reverse order. Returns the CTextWidget2 dtor's eax.
+// first), then destroys the embedded members in reverse order. Returns the CScrollBar dtor's eax.
 /** Releases the chat display's surfaces and palette and destroys its embedded members. */
 export function destroyChatDisplay(chat) {
   const primarySurf = G.data_477994.getPrimarySurface();
@@ -521,13 +521,13 @@ export function destroyChatDisplay(chat) {
   destroyPlayerList(chat.field_0x128);
   destroyChatLineList(chat.field_0x108);
   chat.field_0xb0.destructTextBox();                        // CTextWidget dtor
-  const eax = chat.field_0x10.destructSlider();            // CTextWidget2 dtor
+  const eax = chat.field_0x10.destructSlider();            // CScrollBar dtor
   return eax;
 }
 
 // Original: sub_45dfb1 at 0x45dfb1
 // __thiscall (ecx = this; _abi.json Q10: no direct call site), 1 stack slot (ret 4) that is never read.
-// Calls sub_406f74 on the CTextWidget2 +0x10 with the surface +0x4, then loads the bitmaps (sub_45e0d0); on success
+// Calls sub_406f74 on the CScrollBar +0x10 with the surface +0x4, then loads the bitmaps (sub_45e0d0); on success
 // runs sub_45eab1 and returns 1, else returns 0.
 /** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
 export function loadChatDisplay(chat, unused1) {

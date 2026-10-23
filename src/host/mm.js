@@ -304,16 +304,16 @@ export function mciSendCommandA(IDDevice, uMsg, fdwCommand, dwParam) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// MCIWnd video window (C4681e0 sub_468215; §6.3) — the .avi cannot be opened (Q-VID-1)
+// MCIWnd video window (CVideoPlayer sub_468215; §6.3) — the .avi cannot be opened (Q-VID-1)
 // ---------------------------------------------------------------------------------------------
 
 const MCI_MODE_NOT_READY = 0x20c;             // mmsystem.h MCI_STRING_OFFSET (512) + 12; §10 MCIWndCreateA host column
 const MCI_MODE_STOP = 0x20d;                  // mmsystem.h MCI_STRING_OFFSET (512) + 13; handler 0x41bae6 cmp [ebp+0x14], 0x20d
 const MCIWNDM_NOTIFYMODE = 0x4c8;             // vfw.h WM_USER + 200; handler dispatch 0x41bae6
-const MCI_PLAY = 0x806;                       // MCIWndPlay = SendMessage(hwnd, MCI_PLAY, 0, 0); C4681e0.js:97 (@0x46835a)
+const MCI_PLAY = 0x806;                       // MCIWndPlay = SendMessage(hwnd, MCI_PLAY, 0, 0); CVideoPlayer.js:97 (@0x46835a)
 
 // MCIWndCreateA — IAT 0x401e10 (MSVFW32); sole site sub_468215 @0x4682c5 MCIWndCreateA(parent HWND, hInstance,
-// 0x10a, szFile Int8Array) (C4681e0.js:67). The result is passed to GetWindowRect (0 → "Out of memory ..." and
+// 0x10a, szFile Int8Array) (CVideoPlayer.js:67). The result is passed to GetWindowRect (0 → "Out of memory ..." and
 // sub_4192e0), MoveWindow, SendMessageA(0x806) and later DestroyWindow (sub_4681f8).
 // §10 host column for a file that cannot be opened: create the child window anyway, mode MCI_MODE_NOT_READY; the
 // MCI_PLAY that follows posts MCIWNDM_NOTIFYMODE STOP (zero-length video, see mciWndSendMessage). Not drawn: nothing is rendered for it (UNVERIFIED: the real window shows
@@ -390,7 +390,7 @@ export function mciWndDestroyWindow(hwnd) {
 }
 
 // GetWindowRect — IAT 0x401f7c (USER32); sole site sub_468215 @0x4682d7 GetWindowRect(mciHwnd, W32_RECT)
-// (C4681e0.js:74); 0 -> sub_468215 returns 0. §10: "Return the MCIWnd rect in screen coordinates; 1. Invalid HWND
+// (CVideoPlayer.js:74); 0 -> sub_468215 returns 0. §10: "Return the MCIWnd rect in screen coordinates; 1. Invalid HWND
 // (0) -> return 0."
 export function GetWindowRect(hWnd, lpRect) {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // §10: invalid HWND -> 0
@@ -400,7 +400,7 @@ export function GetWindowRect(hWnd, lpRect) {
 }
 
 // MoveWindow — IAT 0x401f80 (USER32); sole site sub_468215 @0x46833c MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w,
-// h, FALSE) (C4681e0.js:93). §10: "Set the overlay rect; return 1 (0 for an invalid HWND)."
+// h, FALSE) (CVideoPlayer.js:93). §10: "Set the overlay rect; return 1 (0 for an invalid HWND)."
 export function MoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint) {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // §10: invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndMoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);

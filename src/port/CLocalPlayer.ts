@@ -1,7 +1,7 @@
 // CLocalPlayer — vtable 0x488f5c, base CPlayer, size 0x1d4 (Players.md §2 "CLocalPlayer").
 // <imports>
 import { int16, urem32 } from "../runtime/mem.js";
-import { CCommand_Id26, CPlayer, CPtr, setClass } from "./classes.ts";
+import { CBribeAllocationCommand, CPlayer, CPtr, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
@@ -54,9 +54,9 @@ export class CLocalPlayer extends CPlayer {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
       }
-      let command = new CCommand_Id26();
+      let command = new CBribeAllocationCommand();
       const categoryFactors = this.world.getCategoryFactors();
-      command = command.initCommandId26(this.world, categoryFactors);
+      command = command.initBribeAllocationCommand(this.world, categoryFactors);
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
       this.world.issueCommand(command);
       const delayPtr = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)

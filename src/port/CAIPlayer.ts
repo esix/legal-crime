@@ -17,7 +17,7 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
 import { highInt16, int16, localRef, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
-import { CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id26, CCommand_Id34, CPlayer, CPtr, setClass } from "./classes.ts";
+import { CUpgradeBusinessCommand, CRecruitCommand, CUnitOrderCommand, CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { aiRand } from "./free_45f460.js";
@@ -30,7 +30,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461690 at 0x461690
     // vtable slot +0x150; thiscall (ecx = this, s0 = packed cell (x | y<<16), s1 = unit), ret 8 (0x461773/0x46177e).
     // If the cell holds a business (vt+0 == 0) owned by another player who is not an ally (relation != 2), a 50%
-    // AI roll (sub_461660) and the building's vt+0x16c != 2: posts a CCommand_Id34 (sub_428bc8) and returns 1.
+    // AI roll (sub_461660) and the building's vt+0x16c != 2: posts a CExtortCommand (sub_428bc8) and returns 1.
     /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
     tryTargetBusinessAt(cell: number, unit: CCharacter) {
       // register/stack-local &this->world, Players.md §3
@@ -60,7 +60,7 @@ export class CAIPlayer extends CPlayer {
       if (building.getDistrictClass() === 2) {
         return 0;
       }
-      let cmd = new CCommand_Id34().initCommandId34(this.world, building, unit);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+      let cmd = new CExtortCommand().initExtortCommand(this.world, building, unit);   // decision X2 (ctor sub_428bc8 = CExtortCommand)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       this.world.issueCommand(cmd);
@@ -130,8 +130,8 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_4618d0 at 0x4618d0
     // vtable slot +0x140; thiscall (ecx = this, s0 = own unit), ret 4 (0x4619ff). Gives an idle AI unit an order:
     // attack target unit (+0x1e4 → +0x1f4), attack the local player's HQ (+0x1ec), attack the target player's HQ
-    // (+0x1e8 → +0x1f0) — all CCommand_Id23 mode 3 — or else, by income vs param +0x220, either this->vt+0x120
-    // (sub_461781, business search) or a CCommand_Id23 mode 2 on its own HQ when the HQ distance >= 10.0f.
+    // (+0x1e8 → +0x1f0) — all CUnitOrderCommand mode 3 — or else, by income vs param +0x220, either this->vt+0x120
+    // (sub_461781, business search) or a CUnitOrderCommand mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
       let cmd;
@@ -146,7 +146,7 @@ export class CAIPlayer extends CPlayer {
       } else {
         if (this.isAttackingIntruder !== 0) {
           // ---- 0x461a02: push 0x60; call sub_46a378; add esp, 4; mov edi, eax
-          cmd = new CCommand_Id23().initCommandId23(this.world, this.intruderTarget, unit, 3);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget, unit, 3);   // decision X2 (ctor sub_4284b0 = CUnitOrderCommand)
           const issuerId = this.getObjectId();
           cmd.setIssuingPlayerId(issuerId);
           return this.world.issueCommand(cmd);
@@ -160,7 +160,7 @@ export class CAIPlayer extends CPlayer {
             if (localHq === 0) {
               return localHq;
             }
-            cmd = new CCommand_Id23().initCommandId23(this.world, localHq, unit, 3);   // decision X2
+            cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, 3);   // decision X2
             const issuerId2 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId2);
             return this.world.issueCommand(cmd);
@@ -174,7 +174,7 @@ export class CAIPlayer extends CPlayer {
             if (rivalHq === 0) {
               return rivalHq;
             }
-            cmd = new CCommand_Id23().initCommandId23(this.world, rivalHq, unit, 3);   // decision X2
+            cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, 3);   // decision X2
             const issuerId3 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId3);
             return this.world.issueCommand(cmd);
@@ -211,7 +211,7 @@ export class CAIPlayer extends CPlayer {
         }
       }
       // ---- 0x4619bc..0x4619c6: push 0x60; call sub_46a378; add esp, 4; mov edi, eax
-      cmd = new CCommand_Id23().initCommandId23(this.world, hq, unit, 2);   // decision X2
+      cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, 2);   // decision X2
       const issuerId4 = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId4);
       return this.world.issueCommand(cmd);    // → 0x4619f9
@@ -239,21 +239,21 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461b80 at 0x461b80
     // vtable slot +0x128; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
-    // CCommand_Id22 (sub_4274b5) with id 0 on it.
+    // CRecruitCommand (sub_4274b5) with id 0 on it.
     /** Post a recruit command for unit type 0 (thug) on the HQ. */
     recruitThug() {
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return hq;
       }
-      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, 0);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, 0);   // decision X2 (ctor sub_4274b5 = CRecruitCommand)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
     }
 
     // Original: sub_461bd7 at 0x461bd7
-    // vtable slot +0x158; fastcall (ecx = this), plain ret. Picks a CCommand_Id22 id from the requirement checks
+    // vtable slot +0x158; fastcall (ecx = this), plain ret. Picks a CRecruitCommand id from the requirement checks
     // vt+0xb8 (sub_4310a0): cat 6 → 2, cat 3 → 9, cat 2 → 8, else (vt+0xb8(0) != 0).
     /** Choose the best recruitable unit type available from current favours. */
     chooseRecruitType() {
@@ -273,7 +273,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461c40 at 0x461c40
     // vtable slot +0x12c; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
-    // CCommand_Id22 on it with the id chosen by vt+0x158 (sub_461bd7).
+    // CRecruitCommand on it with the id chosen by vt+0x158 (sub_461bd7).
     /** Post a recruit command on the HQ for the type chosen by chooseRecruitType. */
     recruitBestUnit() {
       const hq = this.findHeadquarters();
@@ -281,7 +281,7 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const unitType = this.chooseRecruitType();
-      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, unitType);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, unitType);   // decision X2 (ctor sub_4274b5 = CRecruitCommand)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -348,7 +348,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461e10 at 0x461e10
     // vtable slot +0x13c; fastcall (ecx = this), plain ret. Among this player's list-0 buildings with vt+0 == 0,
     // vt+0x190 == 0 and vt+0xa0 == 0, picks the one nearest to the HQ (HQ vt+0x100 distance, start 10000000.0f) for
-    // which vt+0x144 (sub_461d40) returns nonzero, and posts a CCommand_Id21 (sub_427000) on it with that index.
+    // which vt+0x144 (sub_461d40) returns nonzero, and posts a CUpgradeBusinessCommand (sub_427000) on it with that index.
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq() {
       let bestBuilding = 0;
@@ -386,7 +386,7 @@ export class CAIPlayer extends CPlayer {
       if (bestBuilding === 0) {
         return building;
       }
-      let p = new CCommand_Id21().initCommandId21(this.world, bestBuilding, bestType);   // decision X2 (ctor sub_427000 = CCommand_Id21)
+      let p = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);   // decision X2 (ctor sub_427000 = CUpgradeBusinessCommand)
       const issuerId = this.getObjectId();
       p.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(p);
@@ -596,7 +596,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4623e4 at 0x4623e4
     // vtable slot +0x148 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x46245b), no stack slots.
-    // Builds a CCommand_Id26 from AI params 5..9 (as float[5]) and posts it to the world.
+    // Builds a CBribeAllocationCommand from AI params 5..9 (as float[5]) and posts it to the world.
     /** Post a command setting bribe shares from AI parameters 5..9. */
     applyBribeAllocation() {
       const shares = new Float32Array(5);                 // [ebp-0x14..-0x4]: float[5] stack local
@@ -605,7 +605,7 @@ export class CAIPlayer extends CPlayer {
       shares[2] = toFloat32(fromInt32(this.aiParams[7]));
       shares[3] = toFloat32(fromInt32(this.aiParams[8]));
       shares[4] = toFloat32(fromInt32(this.aiParams[9]));
-      let cmd = new CCommand_Id26().initCommandId26(this.world, shares);   // decision X2 (ctor sub_4287f0 = CCommand_Id26)
+      let cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);   // decision X2 (ctor sub_4287f0 = CBribeAllocationCommand)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);

@@ -343,8 +343,8 @@ function presentPrimary(surf) {
 // IDirectDrawPalette (reached only through X9-dead branches, §4.4 last paragraph)
 // ======================================================================================================
 
-// Resolve a PALETTEENTRY* argument: ElemPtr into a JS Array of W32_PALETTEENTRY (C408ea0 0x40901c), FieldPtr to the
-// palPalEntry member of a W32_LOGPALETTE (C407300 0x4074b6, fieldPtr(esi, 0x4)), or the array itself
+// Resolve a PALETTEENTRY* argument: ElemPtr into a JS Array of W32_PALETTEENTRY (CMainMenuScreen 0x40901c), FieldPtr to the
+// palPalEntry member of a W32_LOGPALETTE (CCreditsScreen 0x4074b6, fieldPtr(esi, 0x4)), or the array itself
 // (sub_407a35 0x407b20 passes `ape`). _conventions.md §12b.
 function paletteEntryArray(p) {
     if (p instanceof ElemPtr) return [p.arr, p.i];

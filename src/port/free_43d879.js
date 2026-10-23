@@ -3,13 +3,13 @@
 // sub_4403e0, sub_4403f2.
 //
 // Representations used in this file:
-//  - sub_43dff1 runs on a CRefItem_48d620 (its only caller sub_43e332 @0x43e39e passes a CList item of
-//    CAppSub68; Network.md CRefItem_48d620). Its char[] members are Int8Array views; pointers to its scalar
+//  - sub_43dff1 runs on a CGameSessionInfo (its only caller sub_43e332 @0x43e39e passes a CList item of
+//    CGameList; Network.md CGameSessionInfo). Its char[] members are Int8Array views; pointers to its scalar
 //    members passed to the parser sub_43fc66 are ref(obj, key) out-params.
 //  - sub_43e851, sub_43e8e0, sub_43ecb0, sub_43f1b6, sub_43f2c0, sub_43f4a2 are packet builders with the exact
-//    shape of the CBuffer256 builders sub_43e9e6..sub_43ec60 next to them: memset(this+8, 0, 0x100), payload
+//    shape of the CDatagram builders sub_43e9e6..sub_43ec60 next to them: memset(this+8, 0, 0x100), payload
 //    written into the 256-byte block at +0x8, payload length stored to dword +0x108. They have no direct call
-//    site (_abi.json Q10: ecx taken as param). `this` is therefore treated as a CBuffer256 (_layouts.json:
+//    site (_abi.json Q10: ecx taken as param). `this` is therefore treated as a CDatagram (_layouts.json:
 //    field_0x8 u8[256] = Uint8Array, field_0x108 i32). Every access at this+N with 8 <= N < 0x108 is the byte
 //    offset N-8 of field_0x8; mixed-width stores go through wr16/wr32.
 //  - sub_472c6e = WSOCK32 ordinal 9 (htons), sub_472c2c = WSOCK32 ordinal 8 (htonl) import thunks
@@ -33,7 +33,7 @@ import { crtEndThread, memset, strcpy, strlen, strncpy } from "./crt.js";
 // is the case body for entries 6 and 10 of the jump table at 0x48d5cc used by sub_43ccd0 @0x43d78e
 // (`jmp [4*ebx + 0x48d5cc]`, ebx = edi % 11; table read from Capone.EXE = [0x43d795, 0x43d7b0, 0x43d7cb, 0x43d7e6,
 // 0x43d801, 0x43d819, 0x43d879, 0x43d831, 0x43d849, 0x43d861, 0x43d879]). It is ported inline by the owner of
-// sub_43ccd0 (C43c7f0); no call to 0x43d879 exists.
+// sub_43ccd0 (CGameEndScreen); no call to 0x43d879 exists.
 export const sub_43d879 = unported('sub_43d879'); // fragment of sub_43ccd0 (jump-table cases 6/10), not an entry point
 
 // Original: sub_43e851 at 0x43e851
