@@ -5,6 +5,12 @@
 // match what is drawn.
 import { cbyte } from '../runtime/mem.js';
 import { cssFromColorref } from './color16.js';
+import { makeFont } from './dc.js';
+
+// An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).
+export function createFont(height, weight) {
+    return makeFont(height, weight, 0, 'Arial');
+}
 
 // cp1251 decoding, done only here. One character per byte (single-byte charset).
 export const CP1251 = (() => {

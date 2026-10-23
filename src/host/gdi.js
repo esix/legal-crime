@@ -1,4 +1,4 @@
-// The GDI32 calls the game still makes: font creation, the memory DC used to load pictures into surfaces, the
+// The GDI32 calls the game still makes: the memory DC used to load pictures into surfaces, the
 // pixel reads/writes of ddColorMatch and StretchDIBits. Text and shapes are drawn with ./draw.js. Only the
 // parameters the game actually uses are supported; anything else throws.
 //
@@ -8,7 +8,7 @@ import { cbyte, rd16u, rd32 } from '../runtime/mem.js';
 import { cssFromColorref } from './color16.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
-import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH, createMemoryDC, isGdi, isGdiObject, makeBrush, makeFont, makePen } from './dc.js';
+import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH, createMemoryDC, isGdi, isGdiObject } from './dc.js';
 
 const SRCCOPY = 0xcc0020;                  // wingdi.h
 const DIB_RGB_COLORS = 0;                  // wingdi.h
@@ -29,17 +29,6 @@ function plot(surf, x, y, color) {
     surf.ctx.fillRect(x, y, 1, 1);
 }
 
-// NUL-terminated face name: image address (the game passes 0x478a96 "Arial") or byte view.
-function cstrBytes(p) {
-    const out = [];
-    for (let i = 0; ; i++) {
-        const b = cbyte(p, i);
-        if (b === 0) break;
-        out.push(b);
-    }
-    return out;
-}
-
 // ======================================================================================================
 // Objects
 // ======================================================================================================
@@ -54,22 +43,6 @@ export function GetStockObject(i) {
         default:
             throw new Error('GetStockObject(' + i + '): index not used by the game (only 4)');
     }
-}
-
-// CreateFontA — the game creates five fonts at startup:
-// (h=0xe, w400), (0x10, 500), (0x18, 700), (0x10, 700), (0x1c, 700); width/escapement/orientation 0,
-// italic/underline/strikeout 0, RUSSIAN_CHARSET 0xcc, PROOF_QUALITY 2, VARIABLE_PITCH 2, face "Arial" (0x478a96).
-// Return a font object {height (cell height), weight, faceName}.
-export function CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight, bItalic, bUnderline, bStrikeOut,
-    iCharSet, iOutPrecision, iClipPrecision, iQuality, iPitchAndFamily, pszFaceName) {
-    if (cHeight === 0 || cWidth !== 0 || cEscapement !== 0 || cOrientation !== 0 || bUnderline !== 0 || bStrikeOut !== 0) {
-        throw new Error('CreateFontA: parameters not used by the game');
-    }
-    const face = new TextDecoder('windows-1251').decode(new Uint8Array(cstrBytes(pszFaceName)));
-    // UNVERIFIED: charset (cp1251 bytes are decoded in TextOutA), precision, quality (PROOF_QUALITY:
-    // glyphs are thresholded to the exact text colour in TextOutA) and pitch/family have no canvas equivalent.
-    // A CSS weight of 500 renders with whatever face the browser matches (GDI would pick regular Arial).
-    return makeFont(cHeight, cWeight, bItalic, face);
 }
 
 // CreateCompatibleDC — the game creates a memory DC as a StretchBlt source.

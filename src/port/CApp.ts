@@ -3,12 +3,12 @@
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
 // <imports>
-import { textWidth } from "../host/draw.js";
+import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
+import { CreateWindowExA, DefWindowProcA, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
@@ -230,26 +230,11 @@ export class CApp {
             }
             this.world = 0;
         }
-        if (this.font14) {
-            DeleteObject(this.font14);
-            this.font14 = 0;
-        }
-        if (this.font16) {
-            DeleteObject(this.font16);
-            this.font16 = 0;
-        }
-        if (this.font24Bold) {
-            DeleteObject(this.font24Bold);
-            this.font24Bold = 0;
-        }
-        if (this.font16Bold) {
-            DeleteObject(this.font16Bold);
-            this.font16Bold = 0;
-        }
-        if (this.font28Bold) {
-            DeleteObject(this.font28Bold);
-            this.font28Bold = 0;
-        }
+        this.font14 = 0;
+        this.font16 = 0;
+        this.font24Bold = 0;
+        this.font16Bold = 0;
+        this.font28Bold = 0;
         if (this.directSound) {
             const obj = this.directSound;
             obj.release();
@@ -601,32 +586,12 @@ export class CApp {
         G.data_477998 = esi;
         ShowWindow(esi, nCmdShow);
         UpdateWindow(esi);
-        // Fonts: all "Arial", charset 0xcc (Cyrillic)
-        this.font14 = CreateFontA(0xe, 0, 0, 0, 0x190, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96);
-        if (this.font14 === 0) {
-            appendErrorLog(0x478b0e, 0x3ac);                    // "Font loading failed!"
-            return shutdownAppWindow(esi);
-        }
-        this.font16 = CreateFontA(0x10, 0, 0, 0, 0x1f4, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96);
-        if (this.font16 === 0) {
-            appendErrorLog(0x478b0e, 0x3b8);
-            return shutdownAppWindow(esi);
-        }
-        this.font24Bold = CreateFontA(0x18, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96);
-        if (this.font24Bold === 0) {
-            appendErrorLog(0x478b0e, 0x3c4);
-            return shutdownAppWindow(esi);
-        }
-        this.font16Bold = CreateFontA(0x10, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96);
-        if (this.font16Bold === 0) {
-            appendErrorLog(0x478b0e, 0x3d0);
-            return shutdownAppWindow(esi);
-        }
-        this.font28Bold = CreateFontA(0x1c, 0, 0, 0, 0x2bc, 0, 0, 0, 0xcc, 0, 0, 2, 2, 0x478a96);
-        if (this.font28Bold === 0) {
-            appendErrorLog(0x478b0e, 0x3dd);
-            return shutdownAppWindow(esi);
-        }
+        // The five game fonts, all Arial
+        this.font14 = createFont(14, 400);
+        this.font16 = createFont(16, 500);
+        this.font24Bold = createFont(24, 700);
+        this.font16Bold = createFont(16, 700);
+        this.font28Bold = createFont(28, 700);
         // writes directDraw
         if (DirectDrawCreate(0, ref(this, 'field_0x0'), 0) !== 0) {
             appendErrorLog(0x478b23, 0x3e7);                    // "Direct draw initialization failed!"

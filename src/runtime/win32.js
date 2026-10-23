@@ -11,7 +11,6 @@ export { FindClose } from '../host/files.js';
 export { FindFirstFileA } from '../host/files.js';
 export { FindNextFileA } from '../host/files.js';
 export { CreateCompatibleDC } from '../host/gdi.js';
-export { CreateFontA } from '../host/gdi.js';
 export { CreatePalette } from '../host/gdi.js';
 export { DeleteDC } from '../host/gdi.js';
 export { DeleteObject } from '../host/gdi.js';
