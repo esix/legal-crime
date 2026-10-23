@@ -472,8 +472,18 @@ function ownSelected() {
     return true;
 }
 
+// Raw field keys (field_0xNN) so the same cheat also runs in the reference tree: app.field_0xd450 is the config,
+// config.field_0x3bc the highest episode reached (0-based), which caps the campaign screen's episode selection.
+function unlockEpisodes(highest = 20) {
+    const app = G.data_477994, config = app && app.field_0xd450;
+    if (!config) return err('no app config');
+    config.field_0x3bc = highest | 0;
+    log('episodes up to ' + ((highest | 0) + 1) + ' can be selected');
+    return true;
+}
+
 export const cheat = Object.freeze({
-    ownSelected,
+    ownSelected, unlockEpisodes,
     help, addMoney, money: addMoney, troopTypes, addTroop, win, killEnemyUnits, heal, revealMap, instantBuild, goals,
     influence, addInfluence, maxInfluence,
 });
