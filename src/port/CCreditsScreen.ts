@@ -7,7 +7,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
@@ -77,8 +77,8 @@ export class CCreditsScreen {
     // Original: sub_407420 at 0x407420
     // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build and delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\Credit.bmp and
-    // Pics\CreditBu.bmp and sets the button's colour key from pixel (4, 3). Returns 1, or 0 on failure.
-    /** Loads Credit.bmp and CreditBu.bmp and sets the button colour key; returns 1 or 0. */
+    // Pics\CreditBu.bmp. Returns 1, or 0 on failure.
+    /** Loads Credit.bmp and CreditBu.bmp; returns 1 or 0. */
     loadSurfaces() {
       const dib1 = new CDib();                // stack-local CDib
       dib1.initDib();                                 // CDib ctor
@@ -115,8 +115,6 @@ export class CCreditsScreen {
         surf = ddLoadBitmap(directDraw, 0x476854, 0, 0);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          const colorKey = getSurfacePixel(surf, 4, 3);
-          ddSetColorKey(this.buttonSurface, colorKey);
           dib2.destructDib();                             // CDib dtor
           dib1.destructDib();                             // CDib dtor
           return 1;

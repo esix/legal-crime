@@ -8,7 +8,7 @@ import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef, uint16, ult } from "../runtime/mem.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CMessageSendIcon } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -112,8 +112,7 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d356 at 0x45d356
-    // The colour key is taken from pixel (0xea, 0x1a4).
-    /** Loads Pics\MessSend.bmp and sets its colour key; returns 1, or 0 on failure. */
+    /** Loads Pics\MessSend.bmp; returns 1, or 0 on failure. */
     loadSurface() {
       const dib = new CDib();                 // unused local CDib
       dib.initDib();
@@ -126,8 +125,6 @@ export class CMessageSendWindow {
         dib.destructDib();
         return 0;
       }
-      const colorKey = getSurfacePixel(this.surface, 0xea, 0x1a4);
-      ddSetColorKey(this.surface, colorKey);
       dib.destructDib();
       return 1;
     }

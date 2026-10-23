@@ -9,7 +9,7 @@ import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -118,8 +118,7 @@ export class CAllyWindow {
     }
 
     // Original: sub_45ba00 at 0x45ba00
-    // The colour key is taken from pixel (0x15d, 0x18d).
-    /** Loads Pics\AllyWin.bmp and sets its colour key; returns 1, or 0 on failure. */
+    /** Loads Pics\AllyWin.bmp; returns 1, or 0 on failure. */
     loadSurface() {
       const dib = new CDib();                 // stack-local CDib
       dib.initDib();                                  // CDib ctor
@@ -132,8 +131,6 @@ export class CAllyWindow {
         dib.destructDib();                                // CDib dtor
         return 0;
       }
-      const colorKey = getSurfacePixel(this.surface, 0x15d, 0x18d);
-      ddSetColorKey(this.surface, colorKey);
       dib.destructDib();                                  // CDib dtor
       return 1;
     }

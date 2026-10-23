@@ -17,7 +17,7 @@ import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, 
 import { CreateSolidBrush, DeleteObject, FillRect, FrameRect, GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
-import { ddColorMatch, ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddColorMatch, ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -2895,7 +2895,6 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        ddSetColorKey(loadedSurf, -1);
         loadedSurf = ddLoadBitmap(ddraw, 0x476fbe, 0, 0);
         this.bloodSurface = loadedSurf;
         if (loadedSurf === 0) {
@@ -2906,7 +2905,6 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        ddSetColorKey(loadedSurf, -1);
         loadedSurf = ddLoadBitmap(ddraw, 0x476fcd, 0, 0);
         this.menuSurface = loadedSurf;
         if (loadedSurf === 0) {
@@ -2917,7 +2915,6 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        ddSetColorKey(loadedSurf, -1);
         let surf = this.minimapSurface;
         surf.restore();
         // DDCOLORKEY {low, high}

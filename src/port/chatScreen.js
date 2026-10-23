@@ -6,7 +6,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -190,7 +190,6 @@ export function loadChatSurfaces(chatScreen) {
     dibA.destructDib();
     return 0;
   }
-  ddSetColorKey(surface, -1);
   dibB.destructDib();
   dibA.destructDib();
   // UNVERIFIED: the original returns an uninitialised local (stack garbage) here; kept as 0.

@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -161,7 +161,6 @@ export class CJoinGameScreen {
         dib1.destructDib();
         return 0;
       }
-      ddSetColorKey(surf, -1);
       this.playerListScrollBar.setSourceSurface(this.buttonSurface);
       dib2.destructDib();
       dib1.destructDib();

@@ -12,7 +12,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
@@ -221,7 +221,7 @@ export class CScenarioScreen {
     // Original: sub_464996 at 0x464996
     // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\ScenDisp.bmp into backgroundSurface and
-    // Pics\ScenDiBu.bmp into buttonSurface and sets the buttons' colour key with COLORREF -1. Returns 1, or 0 on failure.
+    // Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on failure.
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
     loadScenarioSurfaces() {
       const dib1 = new CDib();                // stack CDibs, otherwise unused
@@ -257,7 +257,6 @@ export class CScenarioScreen {
         surf = ddLoadBitmap(directDraw, 0x4916ff, 0, 0);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          ddSetColorKey(surf, -1);
           dib2.destructDib();
           dib1.destructDib();
           return 1;

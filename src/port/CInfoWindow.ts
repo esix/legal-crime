@@ -9,7 +9,7 @@ import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
@@ -125,7 +125,7 @@ export class CInfoWindow {
     }
 
     // Original: sub_447c36 at 0x447c36
-    /** Loads Pics\InfoWin.bmp into a surface with a colour key; returns 1 or 0. */
+    /** Loads Pics\InfoWin.bmp into a surface; returns 1 or 0. */
     loadWindowBitmap() {
       const dib = new CDib();                 // unused local CDib
       dib.initDib();
@@ -139,7 +139,6 @@ export class CInfoWindow {
         dib.destructDib();
         return 0;
       }
-      ddSetColorKey(this.surface, -1);
       dib.destructDib();
       return 1;
     }

@@ -1,12 +1,13 @@
 // Game pictures: assets/PICS/*.png, decoded once at startup by the browser.
 // The game asks for them by their original names ("Pics\MainMenu.bmp"); lookup ignores the folder,
 // the extension and the letter case.
-import { PICTURES } from './asset_manifest.js';
+import { PICTURES, PICTURE_COLOR_KEYS } from './asset_manifest.js';
 
 export interface Picture {
     width: number;
     height: number;
     rgba: Uint8ClampedArray;    // top-down rows, 4 bytes per pixel
+    colorKey?: number;          // RGB565 colour key of a picture with transparent pixels
 }
 
 const pictures = new Map<string, Picture>();
@@ -32,7 +33,10 @@ async function decode(url: string): Promise<Picture> {
 
 export async function preloadPictures(): Promise<void> {
     await Promise.all(PICTURES.map(async (file) => {
-        pictures.set(key(file), await decode('assets/' + file.split('/').map(encodeURIComponent).join('/')));
+        const pic = await decode('assets/' + file.split('/').map(encodeURIComponent).join('/'));
+        const colorKey = (PICTURE_COLOR_KEYS as Record<string, number>)[file];
+        if (colorKey !== undefined) pic.colorKey = colorKey;
+        pictures.set(key(file), pic);
     }));
 }
 

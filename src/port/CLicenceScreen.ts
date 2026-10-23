@@ -7,7 +7,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, setLo16, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -109,7 +109,7 @@ export class CLicenceScreen {
     // Original: sub_45c946 at 0x45c946
     // If a palette is held (never set, so this branch is dead), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Licence.bmp into backgroundSurface and
-    // Pics\LicencB.bmp into buttonSurface and sets the buttons' colour key to -1. Returns 1, or 0 on failure.
+    // Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on failure.
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
     loadSurfaces() {
       const dib1 = new CDib();                // stack-local CDib
@@ -160,7 +160,6 @@ export class CLicenceScreen {
         dib1.destructDib();
         return 0;
       }
-      ddSetColorKey(surf, -1);
       dib2.destructDib();
       dib1.destructDib();
       return 1;

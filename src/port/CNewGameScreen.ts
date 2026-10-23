@@ -8,7 +8,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -278,7 +278,7 @@ export class CNewGameScreen {
     // Original: sub_424ab6 at 0x424ab6
     // If a palette is held (never set, so this branch is dead), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into backgroundSurface and
-    // Pics\NewGameB.bmp into buttonSurface, sets the buttons' colour key to -1 and hands buttonSurface to the five
+    // Pics\NewGameB.bmp into buttonSurface and hands buttonSurface to the five
     // CScrollBar widgets.
     // Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
@@ -319,7 +319,6 @@ export class CNewGameScreen {
         surface = ddLoadBitmap(dd, 0x480dd2, 0, 0);
         this.buttonSurface = surface;
         if (surface !== 0) {
-          ddSetColorKey(surface, -1);
           this.newGameOptionSpinner.setSourceSurface(this.buttonSurface);
           this.maxPlayersSpinner.setSourceSurface(this.buttonSurface);
           this.mapListScrollBar.setSourceSurface(this.buttonSurface);

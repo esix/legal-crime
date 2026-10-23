@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -82,8 +82,7 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462b86 at 0x462b86
-    // The colour key is taken from pixel (0x16f, 0x138).
-    /** Loads Pics\MoneyWin.bmp, sets its colour key and gives it to the slider; returns 1 or 0. */
+    /** Loads Pics\MoneyWin.bmp and gives it to the slider; returns 1 or 0. */
     loadSurface() {
       const dib = new CDib();                 // stack-local CDib
       dib.initDib();                                  // CDib ctor
@@ -96,8 +95,6 @@ export class CMoneyWindow {
         dib.destructDib();                                // CDib dtor
         return 0;
       }
-      const colorKey = getSurfacePixel(this.surface, 0x16f, 0x138);
-      ddSetColorKey(this.surface, colorKey);
       this.amountSlider.setSourceSurface(this.surface);
       dib.destructDib();                                  // CDib dtor
       return 1;

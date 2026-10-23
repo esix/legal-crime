@@ -9,7 +9,7 @@ import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CPacket } from "./classes.ts";
 import { crtFtol, crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -127,7 +127,7 @@ export class CGameEndScreen {
     // Original: sub_43cab5 at 0x43cab5
     // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads the win or loss bitmaps into
-    // backgroundSurface / buttonSurface / animSurface and sets the button colour key with COLORREF -1.
+    // backgroundSurface / buttonSurface / animSurface.
     /** Loads the win or loss background, button and animation bitmaps. */
     loadSurfaces() {
       const dib1 = new CDib();                // stack-local CDibs
@@ -173,7 +173,6 @@ export class CGameEndScreen {
         }
         const btnSurf = this.buttonSurface;
         if (btnSurf !== 0) {
-          ddSetColorKey(btnSurf, -1);
           if (G.data_477994.isGameWon() !== 0) {
             this.animSurface = ddLoadBitmap(dd, 0x48d54c, 0, 0);
           } else {

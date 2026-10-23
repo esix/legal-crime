@@ -9,7 +9,8 @@ import { memset } from "./crt.js";
 
 // Original: sub_407830 at 0x407830
 // Loads a picture (loadPictureBitmap), creates an offscreen surface of its size (CreateSurface), copies the
-// bitmap in (ddCopyBitmap) and returns the surface (or 0). Every caller passes two extra arguments that are never
+// bitmap in (ddCopyBitmap), sets the picture's colour key if it has transparent pixels, and returns the surface
+// (or 0). Every caller passes two extra arguments that are never
 // read.
 /** Loads a bitmap into a new offscreen DirectDraw surface and returns it (or 0). */
 export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
@@ -37,6 +38,13 @@ export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
         return 0;
     }
     ddCopyBitmap(pdds.get(), hbm, 0, 0, 0, 0);
+    if (hbm.colorKey !== undefined) {
+        // The original game set each picture's colour key after loading it (the PNG's transparent pixels).
+        const ddck = zeroInit({}, 'W32_DDCOLORKEY');
+        ddck.field_0x0 = hbm.colorKey;
+        ddck.field_0x4 = hbm.colorKey;
+        pdds.get().setColorKey(8, ddck);
+    }
     DeleteObject(hbm);
     return pdds.get();
 }
@@ -256,31 +264,7 @@ export function ddColorMatch(surface, rgbColor) {
     return color;
 }
 
-// Original: sub_407ce7 at 0x407ce7
-// DDSetColorKey: the key is ddColorMatch(surface, rgbColor).
-/** Sets the surface's source-blit colour key to the given RGB colour. */
-export function ddSetColorKey(surface, rgbColor) {
-    const key = ddColorMatch(surface, rgbColor);
-    // DDCOLORKEY: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
-    const ddck = zeroInit({}, 'W32_DDCOLORKEY');
-    ddck.field_0x0 = key;
-    ddck.field_0x4 = key;
-    return surface.setColorKey(8, ddck);
-}
 
-// Original: sub_407d14 at 0x407d14
-/** Returns the GDI colour of the surface pixel at (x, y). */
-export function getSurfacePixel(surface, x, y) {
-    let pixel = 0;                             // UNVERIFIED: when GetDC fails the original returns a stale value
-    // Stack-uninitialised in the original, but read only when GetDC returned DD_OK, which stores the HDC through
-    // it.
-    const hdc = localRef(0);
-    if (surface.getDC(hdc) === 0) {
-        pixel = GetPixel(hdc.get(), x, y);
-        surface.releaseDC(hdc.get());
-    }
-    return pixel;
-}
 
 // Original: sub_407e51 at 0x407e51
 /** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */

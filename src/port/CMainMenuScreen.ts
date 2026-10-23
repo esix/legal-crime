@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { elemPtr, localRef, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -85,7 +85,7 @@ export class CMainMenuScreen {
     // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to build and
     // delete a GDI palette (the GetNearestPaletteIndex result is unused). The two CDibs are constructed and
     // destroyed but never used.
-    /** Loads MainMenu.bmp and MainMeBu.bmp and sets the button colour key; returns 1 or 0. */
+    /** Loads MainMenu.bmp and MainMeBu.bmp; returns 1 or 0. */
     loadSurfaces() {
       const dib1 = new CDib();
       dib1.initDib();
@@ -121,7 +121,6 @@ export class CMainMenuScreen {
         surf = ddLoadBitmap(directDraw, 0x476a9e, 0, 0);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          ddSetColorKey(surf, -1);
           dib2.destructDib();
           dib1.destructDib();
           return 1;

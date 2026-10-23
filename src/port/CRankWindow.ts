@@ -10,7 +10,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
@@ -220,9 +220,9 @@ export class CRankWindow {
     }
 
     // Original: sub_460206 at 0x460206
-    // Loads Pics\GameRank.bmp into surface and sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if
+    // Loads Pics\GameRank.bmp into surface. Returns 1, or 0 if
     // the surface could not be loaded.
-    /** Loads GameRank.bmp and sets its colour key; returns 1 or 0. */
+    /** Loads GameRank.bmp; returns 1 or 0. */
     loadSurface() {
       const dib = new CDib();                 // stack-local CDib, unused apart from its ctor/dtor
       dib.initDib();
@@ -235,8 +235,6 @@ export class CRankWindow {
         dib.destructDib();
         return 0;
       }
-      const colorKey = getSurfacePixel(this.surface, 0xef, 0x1a5);
-      ddSetColorKey(this.surface, colorKey);
       dib.destructDib();
       return 1;
     }

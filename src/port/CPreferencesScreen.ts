@@ -10,7 +10,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, localRef, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -141,9 +141,9 @@ export class CPreferencesScreen {
     // Original: sub_433316 at 0x433316
     // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
     // LOGPALETTE to build/delete a GDI palette. Then loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp
-    // as the button surface, sets the buttons' colour key to -1 and hands the button surface to the three sliders.
+    // as the button surface and hands the button surface to the three sliders.
     // Returns 1, or 0 on failure.
-    /** Loads Preferen.bmp and PreferBu.bmp, sets colour key and slider surfaces; returns 1 or 0. */
+    /** Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0. */
     loadSurfaces() {
       const dib1 = new CDib();                // stack-local CDib
       dib1.initDib();                                 // CDib ctor
@@ -193,7 +193,6 @@ export class CPreferencesScreen {
         dib1.destructDib();                               // CDib dtor
         return 0;
       }
-      ddSetColorKey(bmpSurface, -1);
       this.viewInsetSlider.setSourceSurface(this.buttonSurface);
       this.soundVolumeSlider.setSourceSurface(this.buttonSurface);
       this.musicVolumeSlider.setSourceSurface(this.buttonSurface);

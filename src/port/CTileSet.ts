@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CTile } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, fclose, fgets, fopen, sprintf, strlen } from "./crt.js";
 import { readNextToken } from "./text.js";
@@ -304,20 +304,6 @@ export class CTileSet {
             appendErrorLog(0x488e71, 0);      // "Couldn't load surface"
             dib.destructDib();
             return 9;
-          }
-          if (ebx === 0x34) {
-            ddSetColorKey(esi, 0x4a374f);    // immediate COLORREF
-          } else if (ebx === 0x35) {
-            ddSetColorKey(esi, -1);
-          } else if (ebx === 0x14) {
-            eax = getSurfacePixel(esi, 4, 0);
-            ddSetColorKey(esi, eax);
-          } else if (ebx === 0) {
-            ddSetColorKey(esi, 0x4a374f);
-          } else if (ebx === 0x24) {
-            ddSetColorKey(esi, 0x4a374f);
-          } else {
-            ddSetColorKey(esi, -1);
           }
           imageArr[slotIdx] = esi;
           lineNo = (lineNo + 1) | 0;

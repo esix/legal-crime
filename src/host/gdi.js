@@ -203,22 +203,30 @@ export function GetObjectA(h, c, pv) {
     return 0x18;
 }
 
-// The game's bitmap loader: HBITMAP (a top-down 24-bpp DIB section) holding the picture `name` ("Pics\X.bmp",
-// shipped as assets/PICS/X.png), or -1 when there is no such picture.
+// The game's bitmap loader: HBITMAP (a top-down 24-bpp DIB section) holding the picture `name` ("Pics\\X.bmp",
+// shipped as assets/PICS/X.png), or -1 when there is no such picture. Transparent pixels get the picture's colour
+// key colour; `colorKey` (RGB565) is set for pictures that have one.
 export function loadPictureBitmap(name) {
     const pic = findPicture(cstrToJs(name));
     if (!pic) return -1;
     const w = pic.width, h = pic.height, rgba = pic.rgba;
     const stride = (w * 3 + 3) & ~3;
     const bits = new Uint8Array(stride * h);
+    const key = pic.colorKey === undefined ? 0 : colorrefFromPixel(pic.colorKey);   // 0x00BBGGRR
     for (let y = 0; y < h; y++) {
         for (let x = 0, s = y * w * 4, d = y * stride; x < w; x++, s += 4, d += 3) {
-            bits[d] = rgba[s + 2];      // DIB bytes are B, G, R
+            if (rgba[s + 3] === 0) {
+                bits[d] = key >> 16;            // DIB bytes are B, G, R
+                bits[d + 1] = (key >> 8) & 0xff;
+                bits[d + 2] = key & 0xff;
+                continue;
+            }
+            bits[d] = rgba[s + 2];
             bits[d + 1] = rgba[s + 1];
             bits[d + 2] = rgba[s];
         }
     }
-    return { gdi: 'bitmap', w, h, bottomUp: false, bpp: 24, stride, bits };
+    return { gdi: 'bitmap', w, h, bottomUp: false, bpp: 24, stride, bits, colorKey: pic.colorKey };
 }
 
 // CreatePalette — only called on an unreachable palette branch of the screen loaders, with a W32_LOGPALETTE

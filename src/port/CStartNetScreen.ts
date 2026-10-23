@@ -12,7 +12,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
 import { restoreAppSurfaces } from "./app.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -222,7 +222,7 @@ export class CStartNetScreen {
     // Original: sub_434460 at 0x434460
     // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
     // LOGPALETTE to build/delete a GDI palette. Then loads Pics\StartNet.bmp into backgroundSurface and
-    // Pics\StartNBu.bmp into buttonsSurface, sets the buttons' colour key and hands them to the three scroll bars.
+    // Pics\StartNBu.bmp into buttonsSurface and hands them to the three scroll bars.
     // Returns 1, or 0 on failure.
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
     loadScreenSurfaces() {
@@ -261,8 +261,6 @@ export class CStartNetScreen {
         surface = ddLoadBitmap(directDraw, 0x488c3b, 0, 0);
         this.buttonsSurface = surface;
         if (surface !== 0) {
-          const colorKey = getSurfacePixel(surface, 0x18c, 0x121);
-          ddSetColorKey(this.buttonsSurface, colorKey);
           this.peerScrollBar.setSourceSurface(this.buttonsSurface);
           this.serverScrollBar.setSourceSurface(this.buttonsSurface);
           this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
