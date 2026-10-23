@@ -30,10 +30,10 @@
 //   lastError   value returned by GetLastError; files module sets it via kernel32.js setLastError(v)
 //               (CreateFileA → 2, FindNextFileA → 18).
 //
-// Owner: ddraw (DirectDraw / GDI)
-//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.js, read by ddraw/input).
-//   ctx2d       canvas 2D context (ddraw module).
-//   primary     primary (front) surface host object (ddraw module).
+// Owner: display.js
+//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.js, read by display.js/input).
+//   ctx2d       canvas 2D context (display.js).
+//   primary     primary (front) surface (display.js).
 //
 // Owner: audio (DirectSound / MCI / mmio / MCIWnd: dsound.js, mm.js)
 //   audioCtx    WebAudio AudioContext (dsound.js; created on the first user gesture).
@@ -58,7 +58,7 @@ export const H = {
   cursor: 0,
   wake: null,
   lastError: 0,
-  // ddraw
+  // display
   canvas: null,
   ctx2d: null,
   primary: null,

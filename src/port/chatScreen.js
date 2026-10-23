@@ -1,6 +1,6 @@
 // The network chat screen: drawing, input and chat messages.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef } from "../runtime/mem.js";

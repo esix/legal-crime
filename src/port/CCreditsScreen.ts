@@ -1,13 +1,13 @@
 // The credits screen: shows Pics\Credit.bmp with a single button (Pics\CreditBu.bmp). Original: size 0x18, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 export class CCreditsScreen {
     [key: string]: any;   // fields are not declared yet
@@ -52,7 +52,7 @@ export class CCreditsScreen {
     // Original: sub_4073f7 at 0x4073f7
     // The argument is never read.
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: DirectDraw) {
+    openScreen(unusedHwnd: Display) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       return ult(loaded, 1) ? 0 : 1;

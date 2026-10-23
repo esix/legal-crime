@@ -4,7 +4,7 @@
 // (byte offset r*0x48 + j*4 in the original).
 // Original: size 0x6c4, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
@@ -13,7 +13,7 @@ import { readEpisodeSection } from "./episode.js";
 import { copyLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.
@@ -117,7 +117,7 @@ export class CInfoWindow {
     // Original: sub_447c10 at 0x447c10
     // The argument is not used.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow(unused1: DirectDraw) {
+    openInfoWindow(unused1: Display) {
       G.data_477994.getPrimarySurface();
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;

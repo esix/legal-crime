@@ -3,7 +3,7 @@
 // The screen geometry is JOIN_LAYOUT below.
 // Original: size 0x29c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
@@ -464,7 +464,7 @@ export class CJoinGameScreen {
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.data_477994.getDirectDraw());
+          res = obj.openInfoWindow(G.data_477994.getDisplay());
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
@@ -521,7 +521,7 @@ export class CJoinGameScreen {
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.data_477994.getDirectDraw());
+          res = obj.openInfoWindow(G.data_477994.getDisplay());
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
@@ -571,7 +571,7 @@ export class CJoinGameScreen {
           if (obj === 0) {
             return res;
           }
-          res = G.data_477994.getDirectDraw();
+          res = G.data_477994.getDisplay();
           res = obj.openInfoWindow(res);
           if (res === 0) {
             return cleanupInfoWindow_418eec(self, res);
@@ -692,7 +692,7 @@ export class CJoinGameScreen {
         if (obj === 0) {
           return res;
         }
-        res = G.data_477994.getDirectDraw();
+        res = G.data_477994.getDisplay();
         res = obj.openInfoWindow(res);
         if (res === 0) {
           return cleanupInfoWindow_418eec(self, res);

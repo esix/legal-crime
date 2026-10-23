@@ -2,7 +2,7 @@
 // OK button writes them to LCData.bin; Cancel sets the low word of G.data_476970 instead.
 // Original: size 0x228, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
@@ -12,7 +12,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
@@ -97,7 +97,7 @@ export class CLicenceScreen {
     // Original: sub_45c920 at 0x45c920
     // The argument is never read.
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
-    setupLicenceScreen(unused1: DirectDraw) {
+    setupLicenceScreen(unused1: Display) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // 0 if the loader returned 0, else 1

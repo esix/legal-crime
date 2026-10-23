@@ -10,7 +10,7 @@
 // Original: size 0xaf4, no vtable.
 // <imports>
 import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -26,7 +26,7 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
-import type { DirectDraw, PixelRect } from "../host/ddraw.js";
+import type { Display, PixelRect } from "../host/display.js";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
 
@@ -644,18 +644,9 @@ export class CGameScreen {
     // Creates the 0xc8x0xc8 off-screen surface (field_0x8), loads the screen resources, selects the first object
     // of world list 4 (or list 3), centres the view on it and starts the game. Returns 1, or 0 on failure.
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
-    startScreen(directDraw: DirectDraw) {
-      // UNVERIFIED: the fields not written below are uninitialised stack memory in the original (zero here).
-      const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
-      surfDesc.field_0x0 = 0x6c;
-      surfDesc.field_0x4 = 7;
-      surfDesc.field_0x68 = 0x40;
-      surfDesc.field_0x8 = 0xc8;
-      surfDesc.field_0xc = 0xc8;
-      let retVal = directDraw.createSurface(surfDesc, ref(this, 'field_0x8'), 0);
-      if (retVal !== 0) {
-        return 0;
-      }
+    startScreen(display: Display) {
+      this.minimapSurface = display.createSurface(0xc8, 0xc8);
+      let retVal;
       retVal = this.loadScreenResources();
       if (retVal === 0) {
         return 0;
@@ -2964,7 +2955,7 @@ export class CGameScreen {
         if (!ebx) {
           return 0;
         }
-        const eax = G.data_477994.getDirectDraw();
+        const eax = G.data_477994.getDisplay();
         if (this.allyWindow.openWindow(eax) !== 0) {
           return 0;
         }
@@ -2990,7 +2981,7 @@ export class CGameScreen {
         if (!ebx) {
           return 0;
         }
-        const eax = G.data_477994.getDirectDraw();
+        const eax = G.data_477994.getDisplay();
         if (this.rankWindow.openScreen(eax) !== 0) {
           return 0;
         }
@@ -3016,7 +3007,7 @@ export class CGameScreen {
         if (!ebx) {
           return 0;
         }
-        const eax = G.data_477994.getDirectDraw();
+        const eax = G.data_477994.getDisplay();
         if (this.messageSendWindow.openWindow(eax) !== 0) {
           return 0;
         }
@@ -3042,7 +3033,7 @@ export class CGameScreen {
         if (!ebx) {
           return 0;
         }
-        const eax = G.data_477994.getDirectDraw();
+        const eax = G.data_477994.getDisplay();
         if (this.moneyWindow.openWindow(eax) !== 0) {
           return 0;
         }
@@ -3070,7 +3061,7 @@ export class CGameScreen {
           if (!ebx) {
             return tail_412421(esi);
           }
-          const eax2 = G.data_477994.getDirectDraw();
+          const eax2 = G.data_477994.getDisplay();
           if (ebx.openInfoWindow(eax2) === 0) {
             return tail_412421(esi);
           }
@@ -3090,7 +3081,7 @@ export class CGameScreen {
         if (!ebx) {
           return tail_412421(esi);
         }
-        const eax2 = G.data_477994.getDirectDraw();
+        const eax2 = G.data_477994.getDisplay();
         if (ebx.openInfoWindow(eax2) === 0) {
           return tail_412421(esi);
         }
@@ -4091,7 +4082,7 @@ export class CGameScreen {
         this.infoWindow = wnd;
       }
       if (this.infoWindow !== 0) {
-        const s = G.data_477994.getDirectDraw();
+        const s = G.data_477994.getDisplay();
         if (this.infoWindow.openInfoWindow(s) !== 0) {
           return; // the original returns a stale value here
         }
@@ -4643,7 +4634,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return eax;
             }
-            eax = G.data_477994.getDirectDraw();
+            eax = G.data_477994.getDisplay();
             eax = msgSlot.get().openWindow(eax);
             if (eax !== 0) {
               return eax;
@@ -4804,7 +4795,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return eax;
             }
-            eax = G.data_477994.getDirectDraw();
+            eax = G.data_477994.getDisplay();
             eax = rankSlot.get().openScreen(eax);
             if (eax !== 0) {
               return eax;
@@ -4855,7 +4846,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return eax;
             }
-            eax = G.data_477994.getDirectDraw();
+            eax = G.data_477994.getDisplay();
             eax = moneySlot.get().openWindow(eax);
             if (eax !== 0) {
               return eax;
@@ -4911,7 +4902,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return eax;
             }
-            eax = G.data_477994.getDirectDraw();
+            eax = G.data_477994.getDisplay();
             eax = allySlot.get().openWindow(eax);
             if (eax !== 0) {
               return eax;

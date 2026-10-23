@@ -3,7 +3,6 @@
 // placeholders that throw when called.
 import { unported } from './mem.js';
 
-export { DirectDrawCreate } from '../host/ddraw.js';
 export { Beep } from '../host/dsound.js';
 export { DirectSoundCreate } from '../host/dsound.js';
 export { CloseHandle } from '../host/files.js';

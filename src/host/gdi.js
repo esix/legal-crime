@@ -1,5 +1,5 @@
 // The GDI32 calls the game still makes: GetStockObject (the window class brush) and StretchDIBits. Text and shapes are drawn with ./draw.js, pictures are loaded with
-// loadPictureSurface (./ddraw.js). Only the parameters the game actually uses are supported; anything else throws.
+// loadPictureSurface (./display.js). Only the parameters the game actually uses are supported; anything else throws.
 //
 // Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
 // All drawing goes to the canvas of the DC's surface (dc.surf.ctx, read at call time so Flip's swap is honoured).

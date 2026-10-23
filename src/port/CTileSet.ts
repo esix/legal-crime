@@ -1,10 +1,10 @@
-// Sprite and tile manager: loads the tile file (Chicago.tile) and its images into DirectDraw surfaces, and
+// Sprite and tile manager: loads the tile file (Chicago.tile) and its images into Display surfaces, and
 // draws clipped sprite frames. The image and tile arrays are JS Arrays of pointers (0 = NULL); loops that
 // stepped by byte offsets in the original index them with `offset >> 2`. Image-section string literals are
 // passed as their VA.
 // Original: size 0x2c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
@@ -377,7 +377,7 @@ export class CTileSet {
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const nameBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
       dib.initDib();
-      G.data_477994.getDirectDraw();
+      G.data_477994.getDisplay();
       const fp = fopen(fileName, 0x488ef2);
       if (!fp) {
         // "File %s do not open!"

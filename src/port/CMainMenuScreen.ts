@@ -1,6 +1,6 @@
 // The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
 // button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
@@ -8,7 +8,7 @@ import { Sleep } from "../runtime/win32.js";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // Main menu button geometry (table at 0x47698c): the five buttons share one left/right x (exclusive bounds) and each
 // has its own {top, bottom} y (exclusive bounds); the button picture is blitted at (left, top).
@@ -68,7 +68,7 @@ export class CMainMenuScreen {
     // Original: sub_408f60 at 0x408f60
     // The argument is never read.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: DirectDraw) {
+    openScreen(unusedHwnd: Display) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       return ult(loaded, 1) ? 0 : 1;

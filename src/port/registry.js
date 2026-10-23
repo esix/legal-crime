@@ -309,7 +309,7 @@ export function initRegistry() {
         [0x4076c0, method(CCreditsScreen, 'handleClick')],
         [0x407760, method(CCreditsScreen, 'handleMouseMove')],
         [0x407800, method(CApp, 'getPrimarySurface')],
-        [0x407820, method(CApp, 'getDirectDraw')],
+        [0x407820, method(CApp, 'getDisplay')],
         [0x407d50, method(CDib, 'initDib')],
         [0x407d73, method(CDib, 'destructDib')],
         [0x407d92, method(CDib, 'initDibCopy')],

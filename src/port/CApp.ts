@@ -1,14 +1,15 @@
-// The application object: owns DirectDraw, DirectSound, the main window and its message handler, the fonts and
+// The application object: owns Display, DirectSound, the main window and its message handler, the fonts and
 // cursors, the menu/game screens, sound effects, settings (CAppConfig) and the network session startup.
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
 // <imports>
+import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { CreateWindowExA, DefWindowProcA, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
+import { CreateWindowExA, DefWindowProcA, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
@@ -81,15 +82,15 @@ export class CApp {
     }
 
     // Original: sub_407800 at 0x407800
-    /** Returns the DirectDraw primary surface. */
+    /** Returns the Display primary surface. */
     getPrimarySurface() {
         return this.primarySurface;
     }
 
     // Original: sub_407820 at 0x407820
-    /** Returns the DirectDraw object. */
-    getDirectDraw() {
-        return this.directDraw;
+    /** Returns the Display object. */
+    getDisplay() {
+        return this.display;
     }
 
     // Original: sub_408d80 at 0x408d80
@@ -188,7 +189,7 @@ export class CApp {
         this.serverList.initSortedList();
         this.playerList.initObjList();
         this.kickedGames.initKickedGameList();
-        this.directDraw = 0;
+        this.display = 0;
         this.primarySurface = 0;
         this.backBuffer = 0;
         const zeroVal = 0;
@@ -288,7 +289,7 @@ export class CApp {
             obj.release();
             this.directSound = 0;
         }
-        if (this.directDraw !== 0) {
+        if (this.display !== 0) {
             if (this.scenarioScreen) {
                 if (this.scenarioScreen) {
                     this.scenarioScreen.destroyScenarioScreen();
@@ -367,7 +368,7 @@ export class CApp {
                 this.videoPlayer = 0;
             }
             this.primarySurface = 0;
-            this.directDraw = 0;
+            this.display = 0;
         }
         // embedded member destructors, in reverse construction order
         this.kickedGames.destroyKickedGameList();
@@ -457,7 +458,7 @@ export class CApp {
         let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
         if (menu) {
-            res = menu.openScreen(this.directDraw);
+            res = menu.openScreen(this.display);
             if (res !== 0) {
                 return res;
             }
@@ -575,9 +576,9 @@ export class CApp {
 
     // Original: sub_419f10 at 0x419f10
     // Second-phase init, after the constructor: cursors, config load, CD audio, window class + window, five fonts,
-    // DirectDraw (cooperative level, display mode, flipping primary + back buffer), then either the network start
+    // the display (primary surface + back buffer), then either the network start
     // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
-    /** Second-phase init: cursors, config, window, fonts, DirectDraw, then intro or net start. */
+    /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
     initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: number): any {
         this.arrowCursor = LoadCursorA(hInstance, 0x478a53);       // "ArrowCur"
         this.gotoCursor = LoadCursorA(hInstance, 0x478a4b);       // "GotoCur"
@@ -626,45 +627,10 @@ export class CApp {
         this.font24Bold = createFont(24, 700);
         this.font16Bold = createFont(16, 700);
         this.font28Bold = createFont(28, 700);
-        // writes directDraw
-        if (DirectDrawCreate(0, ref(this, 'field_0x0'), 0) !== 0) {
-            appendErrorLog(0x478b23, 0x3e7);                    // "Direct draw initialization failed!"
-            return shutdownAppWindow(esi);
-        }
-        // DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN
-        const dd = this.directDraw;
-        if (dd.setCooperativeLevel(esi, 0x11) !== 0) {
-            appendErrorLog(0x478b46, 0x440);                    // "Direct draw cooperation level setting failed!"
-            return shutdownAppWindow(esi);
-        }
-        // 800x600, 16 bpp
-        const dd_2 = this.directDraw;
-        if (dd_2.setDisplayMode(0x320, 0x258, 0x10) !== 0) {
-            appendErrorLog(0x478b74, 0x44d);                    // "Can't set display mode to 800*600*8!"
-            return shutdownAppWindow(esi);
-        }
-        // UNVERIFIED: the original writes only DDSURFACEDESC dwSize, dwFlags, dwBackBufferCount and ddsCaps; every
-        // other field is stack garbage passed to CreateSurface (zero here).
-        const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
-        surfDesc.field_0x0 = 0x6c;
-        surfDesc.field_0x4 = 0x21;
-        surfDesc.field_0x68 = 0x218;
-        surfDesc.field_0x14 = 1;
-        // writes primarySurface
-        const dd_3 = this.directDraw;
-        if (dd_3.createSurface(surfDesc, ref(this, 'field_0x4'), 0) !== 0) {
-            appendErrorLog(0x478b99, 0x45b);                    // "Primary surface creation failed!"
-            return shutdownAppWindow(esi);
-        }
-        // DDSCAPS dwCaps = DDSCAPS_BACKBUFFER
-        const bbCaps = zeroInit({}, 'W32_DDSCAPS');
-        bbCaps.field_0x0 = 4;
-        // writes backBuffer
-        const surf = this.primarySurface;
-        if (surf.getAttachedSurface(bbCaps, ref(this, 'field_0x8')) !== 0) {
-            appendErrorLog(0x478bba, 0x463);                    // "Back surface creation failed!"
-            return shutdownAppWindow(esi);
-        }
+        // the 800 x 600 display: the visible surface and the back buffer each frame is drawn into
+        this.display = createDisplay(800, 600);
+        this.primarySurface = this.display.primary;
+        this.backBuffer = this.display.back;
         this.clearScreen(1, 0, 0);
         const loadingMsg = G.data_4a0cc0.getString(9, 0);
         this.clearScreen(1, loadingMsg, 0);
@@ -769,7 +735,7 @@ export class CApp {
                 if (!screen) {
                     return appendErrorLog(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!"
                 }
-                res = screen.setupLicenceScreen(this.directDraw);
+                res = screen.setupLicenceScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -800,7 +766,7 @@ export class CApp {
                 this.mainMenu = 0;
                 const screen = this.startNetScreen;
                 if (screen) {
-                    res = prepareStartNetScreen(screen, this.directDraw);
+                    res = prepareStartNetScreen(screen, this.display);
                     if (res !== 0) {
                         return res;
                     }
@@ -819,7 +785,7 @@ export class CApp {
             ebx = new CScenarioScreen().initScenarioScreen();
             this.scenarioScreen = ebx;
             if (ebx) {
-                res = ebx.openScenarioScreen(this.directDraw);
+                res = ebx.openScenarioScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -836,7 +802,7 @@ export class CApp {
             ebx = new CPreferencesScreen().initPreferencesScreen();
             this.preferencesScreen = ebx;
             if (ebx) {
-                res = ebx.openScreen(this.directDraw);
+                res = ebx.openScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -853,7 +819,7 @@ export class CApp {
             ebx = new CCreditsScreen().initCreditsScreen();
             this.creditsScreen = ebx;
             if (ebx) {
-                res = ebx.openScreen(this.directDraw);
+                res = ebx.openScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -954,7 +920,7 @@ export class CApp {
             this.clearScreen(1, 0, 0);
             const obj = this.scenarioScreen;
             if (obj) {
-                res = obj.openScenarioScreen(this.directDraw);
+                res = obj.openScenarioScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -981,7 +947,7 @@ export class CApp {
             this.clearScreen(1, 0, 0);
             const obj = this.startNetScreen;
             if (obj) {
-                res = prepareStartNetScreen(obj, this.directDraw);
+                res = prepareStartNetScreen(obj, this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -1054,7 +1020,7 @@ export class CApp {
         const newMenu408ea0 = () => {
             let p = new CMainMenuScreen().initMainMenu();
             this.mainMenu = p;
-            if (p && p.openScreen(this.directDraw) !== 0) {
+            if (p && p.openScreen(this.display) !== 0) {
                 loc_41bb74();
                 return;
             }
@@ -1066,7 +1032,7 @@ export class CApp {
             let p = new CStartNetScreen().initStartNetScreen();
             ebx = p;
             this.startNetScreen = p;
-            if (p && prepareStartNetScreen(p, this.directDraw) !== 0) {
+            if (p && prepareStartNetScreen(p, this.display) !== 0) {
                 return;
             }
             loc_41be41();
@@ -1162,7 +1128,7 @@ export class CApp {
                         }
                         let endScreen = new CGameEndScreen().initGameEndScreen(ebx);
                         this.gameEndScreen = endScreen;
-                        if (endScreen && endScreen.openScreen(this.directDraw) !== 0) {
+                        if (endScreen && endScreen.openScreen(this.display) !== 0) {
                             loc_41b174();
                             break dflt;
                         }
@@ -1472,7 +1438,7 @@ export class CApp {
                             this.startNetScreen = 0;
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.directDraw) !== 0) {
+                            if (ebx && ebx.openScreen(this.display) !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1518,7 +1484,7 @@ export class CApp {
                             this.teardownGameSession(0);
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.directDraw) !== 0) {
+                            if (ebx && ebx.openScreen(this.display) !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1529,7 +1495,7 @@ export class CApp {
                             this.teardownGameSession(1);
                             let newEndScreen = new CGameEndScreen().initGameEndScreen(ebx);
                             this.gameEndScreen = newEndScreen;
-                            if (newEndScreen && newEndScreen.openScreen(this.directDraw) !== 0) {
+                            if (newEndScreen && newEndScreen.openScreen(this.display) !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1560,7 +1526,7 @@ export class CApp {
                             }
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.directDraw) !== 0) {
+                            if (ebx && ebx.openScreen(this.display) !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1644,7 +1610,7 @@ export class CApp {
                     this.clearScreen(ebx, 0, 0);
                     let menuScreen = new CMainMenuScreen().initMainMenu();
                     this.mainMenu = menuScreen;
-                    if (!(menuScreen && menuScreen.openScreen(this.directDraw) !== 0)) {
+                    if (!(menuScreen && menuScreen.openScreen(this.display) !== 0)) {
                         PostMessageA(hwnd, 0x10, 0, 0);
                     }
                     const r = this.config.getMusicVolume();
@@ -1895,7 +1861,7 @@ export class CApp {
             this.startNetScreen = 0;
             esi = new CNewGameScreen().initNewGameScreen();
             this.newGameScreen = esi;
-            if (!esi || esi.loadMapListAndBitmaps(this.directDraw) === 0) {
+            if (!esi || esi.loadMapListAndBitmaps(this.display) === 0) {
                 // "New game display creation failed!"
                 appendErrorLog(0x478e48, 1);
                 return 6;
@@ -1941,7 +1907,7 @@ export class CApp {
             w = w.initInfoWindow(str, 1);
             esi = w;
             edi = esi;
-            if (!edi || esi.openInfoWindow(this.directDraw) === 0) {
+            if (!edi || esi.openInfoWindow(this.display) === 0) {
                 return loc_41c751();
             }
             esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0xa));
@@ -1959,7 +1925,7 @@ export class CApp {
             w = w.initInfoWindow(str, 1);
             esi = w;
             edi = esi;
-            if (!edi || esi.openInfoWindow(this.directDraw) === 0) {
+            if (!edi || esi.openInfoWindow(this.display) === 0) {
                 return loc_41c751();
             }
             esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0xf));
@@ -2008,7 +1974,7 @@ export class CApp {
         this.startNetScreen = 0;
         let joinScreen = new CJoinGameScreen().initJoinGameScreen();
         this.joinGameScreen = joinScreen;
-        if (!joinScreen || joinScreen.prepareSurfaces(this.directDraw) === 0) {
+        if (!joinScreen || joinScreen.prepareSurfaces(this.display) === 0) {
             PostMessageA(G.data_477998, 0x10, 0, 0);
             return 7;
         }
@@ -2032,7 +1998,7 @@ export class CApp {
         this.gameScreen = obj;
         let res = obj;
         if (obj) {
-            res = obj.startScreen(this.directDraw);
+            res = obj.startScreen(this.display);
             if (res !== 0) {
                 if (this.isHost !== 0) {
                     obj = crtOperatorNew(0x10);
@@ -2067,7 +2033,7 @@ export class CApp {
             let screen = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = screen;
             if (screen) {
-                res = prepareStartNetScreen(screen, this.directDraw);
+                res = prepareStartNetScreen(screen, this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -2164,7 +2130,7 @@ export class CApp {
                 }
                 edi = esi;
                 if (edi) {
-                    result = esi.openInfoWindow(this.directDraw);
+                    result = esi.openInfoWindow(this.display);
                     if (result !== 0) {
                         sprintf(textBuf, G.data_4a0cc0.getString(9, 0x16), this.hostAddress);
                         esi.setBodyLine(0, textBuf);
@@ -2197,7 +2163,7 @@ export class CApp {
         }
         edi = esi;
         if (edi) {
-            result = esi.openInfoWindow(this.directDraw);
+            result = esi.openInfoWindow(this.display);
             if (result !== 0) {
                 esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x19));
                 esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x1a));
@@ -2272,7 +2238,7 @@ export class CApp {
             }
             esi = new CNewGameScreen().initNewGameScreen();
             this.newGameScreen = esi;
-            if (!esi || esi.loadMapListAndBitmaps(this.directDraw) === 0) {
+            if (!esi || esi.loadMapListAndBitmaps(this.display) === 0) {
                 const str = G.data_4a0cc0.getString(9, 0x21);
                 appendErrorLog(str, 1);
                 return 0;
@@ -2288,7 +2254,7 @@ export class CApp {
         if (!esi) {
             return 0;
         }
-        if (esi.prepareSurfaces(this.directDraw) === 0) {
+        if (esi.prepareSurfaces(this.display) === 0) {
             return 0;
         }
         const hostBuf = this.hostAddress;
@@ -2333,7 +2299,7 @@ export class CApp {
         esi = new CInfoWindow();
         const str = G.data_4a0cc0.getString(9, 0x22);
         esi = esi.initInfoWindow(str, 1);
-        if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+        if (esi && esi.openInfoWindow(this.display) !== 0) {
             sprintf(msgBuf, G.data_4a0cc0.getString(9, 0x23), this.hostAddress);
             esi.setBodyLine(0, msgBuf);
             esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x24));
@@ -2378,7 +2344,7 @@ export class CApp {
             this.licenceScreen = 0;
             const c = this.startNetScreen;
             if (c) {
-                res = prepareStartNetScreen(c, this.directDraw);
+                res = prepareStartNetScreen(c, this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -2472,7 +2438,7 @@ export class CApp {
             ebx = ebx.initInfoWindow(str, 1);
             this.infoWindow = ebx;
             if (ebx) {
-                if (ebx.openInfoWindow(this.directDraw) === 0) {
+                if (ebx.openInfoWindow(this.display) === 0) {
                     const p = this.infoWindow;
                     if (p) {
                         p.releaseSurface();
@@ -2542,7 +2508,7 @@ export class CApp {
         let screen = new CStartNetScreen().initStartNetScreen();
         this.startNetScreen = screen;
         if (screen) {
-            res = prepareStartNetScreen(screen, this.directDraw);
+            res = prepareStartNetScreen(screen, this.display);
             if (res !== 0) {
                 return res;
             }
@@ -2841,7 +2807,7 @@ export class CApp {
             esi = new CMainMenuScreen().initMainMenu();
             this.mainMenu = esi;
             if (esi) {
-                res = esi.openScreen(this.directDraw);
+                res = esi.openScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -2876,7 +2842,7 @@ export class CApp {
         this.preferencesScreen = 0;
         let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
-        if (menu && menu.openScreen(this.directDraw) !== 0) {
+        if (menu && menu.openScreen(this.display) !== 0) {
             res = this.clearScreen(0, 0, 0);
             return res;
         }
@@ -2915,7 +2881,7 @@ export class CApp {
             let menu = new CMainMenuScreen().initMainMenu();
             this.mainMenu = menu;
             if (menu) {
-                res = menu.openScreen(this.directDraw);
+                res = menu.openScreen(this.display);
                 if (res !== 0) {
                     return res;
                 }
@@ -3163,7 +3129,7 @@ export class CApp {
                 if (this.isJoinPending !== 0) {
                     const win = newInfoWindow(0x27);             // string 9/0x27
                     infoWin = win;
-                    if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                    if (win && win.openInfoWindow(this.display) !== 0) {
                         win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x28));
                         win.setBodyLine(2, G.data_4a0cc0.getString(9, 0x29));
                         this.replaceInfoWindow(win, 3);
@@ -3174,7 +3140,7 @@ export class CApp {
             } else if (msgType === 9) {
                 if (this.infoWindow === 0) {
                     const win = newInfoWindow(0x2a);             // string 9/0x2a
-                    if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                    if (win && win.openInfoWindow(this.display) !== 0) {
                         win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x2b));
                         const fmt = G.data_4a0cc0.getString(9, 0x2c);
                         sprintf(textBuf, fmt, MSG9_NAME_STRING);
@@ -3197,7 +3163,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x30);             // string 9/0x30
                 infoWin = win;
-                if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.display) !== 0) {
                     win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x31));
                     win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x32));
                     win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x33));
@@ -3209,7 +3175,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x34);             // string 9/0x34
                 infoWin = win;
-                if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.display) !== 0) {
                     win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x35));
                     win.setBodyLine(3, G.data_4a0cc0.getString(9, 0x36));
                     win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x37));
@@ -3221,7 +3187,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x38);             // string 9/0x38
                 infoWin = win;
-                if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.display) !== 0) {
                     win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x39));
                     win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3a));
                     win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x3b));
@@ -3233,7 +3199,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x3c);             // string 9/0x3c
                 infoWin = win;
-                if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.display) !== 0) {
                     win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x3d));
                     win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3e));
                     win.setBodyLine(2, G.data_4a0cc0.getString(9, 0x3f));

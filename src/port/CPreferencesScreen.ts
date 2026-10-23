@@ -3,7 +3,7 @@
 // The two buttons' rectangles are PREFS_BUTTONS below.
 // Original: size 0x288, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
@@ -11,7 +11,7 @@ import { Sleep } from "../runtime/win32.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // VA of the config file name string "Capone.config".
 const CONFIG_FILE_PATH = 0x47799c;
@@ -119,7 +119,7 @@ export class CPreferencesScreen {
     // Original: sub_4332f0 at 0x4332f0
     // unusedHwnd is never read.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: DirectDraw) {
+    openScreen(unusedHwnd: Display) {
       G.data_477994.getPrimarySurface();
       const ok = this.loadSurfaces();
       // 0 if ok == 0, else 1

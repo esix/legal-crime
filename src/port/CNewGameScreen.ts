@@ -2,7 +2,7 @@
 // game description inputs; announces the hosted game on the network and keeps the player list current.
 // Original: size 0x510, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -976,7 +976,7 @@ export class CNewGameScreen {
         if (infoWin === 0) {
           return 0;                                       // allocation or initInfoWindow failed
         }
-        result = G.data_477994.getDirectDraw();
+        result = G.data_477994.getDisplay();
         result = infoWin.openInfoWindow(result);
         if (result === 0) {
           if (infoWin === 0) {

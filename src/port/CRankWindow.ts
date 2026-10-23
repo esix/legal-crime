@@ -2,7 +2,7 @@
 // net income, units, legal businesses and illegal businesses, plus a close box with hover highlight.
 // Original: size 0x1c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
@@ -11,7 +11,7 @@ import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // Close box rectangle (exclusive bounds for the hover test).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
@@ -217,7 +217,7 @@ export class CRankWindow {
     // Original: sub_4601e0 at 0x4601e0
     // The argument is never read.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: DirectDraw) {
+    openScreen(unusedHwnd: Display) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;

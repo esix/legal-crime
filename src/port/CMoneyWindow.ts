@@ -2,7 +2,7 @@
 // columns, with OK and Cancel buttons. Drawn from Pics\MoneyWin.bmp.
 // Original: size 0xbc, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
@@ -11,7 +11,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 export class CMoneyWindow {
     [key: string]: any;   // fields are not declared yet
@@ -70,7 +70,7 @@ export class CMoneyWindow {
     // Original: sub_462b60 at 0x462b60
     // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: DirectDraw) {
+    openWindow(unused1: Display) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;

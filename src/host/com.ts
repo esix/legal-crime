@@ -1,4 +1,4 @@
-// COM host objects (DirectDraw, DirectSound). `slots` maps a vtable byte offset to its implementation
+// COM host objects (DirectSound). `slots` maps a vtable byte offset to its implementation
 // fn(object, ...args); `names` lists the interface's methods in vtable order (SDK headers). Each object gets the
 // methods under their camelCase names (Release -> release, Blt -> blt, ...).
 type Slot = (self: any, ...args: any[]) => any;

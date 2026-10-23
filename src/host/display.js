@@ -1,10 +1,10 @@
-// DirectDraw for the browser: DirectDrawCreate and the DirectDraw and surface methods the game calls.
+// The display and its surfaces (DirectDraw in the original).
 // Each surface is a canvas (RGBA with real transparency); blits are drawImage calls and Flip shows the new front
 // surface on the page canvas immediately; the minimap is drawn pixel by pixel through readPixels. Methods return
 // DirectDraw HRESULTs (0 = DD_OK) because the game checks them.
 //
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
-// (primary surface, set by CreateSurface). H.canvas is read only.
+// (primary surface, set by createDisplay). H.canvas is read only.
 import { H } from './state.js';
 import { createSurfaceDC } from './dc.js';
 import { findPicture } from './pictures.ts';
@@ -16,19 +16,6 @@ const DD_OK = 0;
 const DDERR_INVALIDRECT = 0x88760096 | 0;      // MAKE_DDHRESULT(150); Blt/BltFast
 const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface with width or height 0
 const DDERR_DCALREADYCREATED = 0x8876026c | 0; // MAKE_DDHRESULT(620); GetDC while a DC is outstanding
-const DDERR_INVALIDMODE = 0x88760078 | 0;      // MAKE_DDHRESULT(120); UNVERIFIED: only 800x600x16 is ever requested
-const DDERR_NOTFOUND = 0x887600ff | 0;         // MAKE_DDHRESULT(255); UNVERIFIED: GetAttachedSurface miss is not reached
-
-// ---- flags (DirectX SDK ddraw.h) ----
-const DDSD_CAPS = 0x1;
-const DDSD_HEIGHT = 0x2;
-const DDSD_WIDTH = 0x4;
-const DDSD_BACKBUFFERCOUNT = 0x20;
-const DDSCAPS_BACKBUFFER = 0x4;
-const DDSCAPS_COMPLEX = 0x8;
-const DDSCAPS_FLIP = 0x10;
-const DDSCAPS_OFFSCREENPLAIN = 0x40;
-const DDSCAPS_PRIMARYSURFACE = 0x200;
 
 // ---- rectangles (RECT / W32_RECT: left, top, right, bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
@@ -44,7 +31,7 @@ function rectInside(l, t, r, b, w, h) {
 
 // A canvas plus its 2D context (Flip swaps them between the primary and its back buffer).
 export class Surface {
-    constructor(w, h, caps, isPrimary) {
+    constructor(w, h, isPrimary = false) {
         this.w = w;
         this.h = h;
         this.canvas = new OffscreenCanvas(w, h);
@@ -52,7 +39,6 @@ export class Surface {
         this.ctx.imageSmoothingEnabled = false;
         this.ctx.fillStyle = '#000000';    // new video memory: black
         this.ctx.fillRect(0, 0, w, h);
-        this.caps = caps;
         this.isPrimary = isPrimary;
         this.back = 0;                     // the primary's back buffer
         this.dcOut = 0;                    // outstanding HDC
@@ -108,15 +94,6 @@ export class Surface {
         return DD_OK;
     }
 
-    // The game only asks the primary for its back buffer (caps.field_0x0 = dwCaps).
-    getAttachedSurface(caps, lplpAttached) {
-        if ((caps.field_0x0 & DDSCAPS_BACKBUFFER) === 0 || this.back === 0) {
-            return DDERR_NOTFOUND;         // UNVERIFIED: not reached (only the back-buffer request exists)
-        }
-        lplpAttached.set(this.back);
-        return DD_OK;
-    }
-
     // Creates an HDC bound to the surface with the default DC state. A second GetDC while one is outstanding →
     // DDERR_DCALREADYCREATED (not reached).
     getDC(lphDC) {
@@ -147,7 +124,7 @@ export class Surface {
 // The page canvas backing store is the surface size (800 x 600).
 function presentPrimary(surf) {
     const canvas = H.canvas;
-    if (!canvas) throw new Error('ddraw: H.canvas is not set before the first Flip');
+    if (!canvas) throw new Error('display: H.canvas is not set before the first Flip');
     if (canvas.width !== surf.w) canvas.width = surf.w;
     if (canvas.height !== surf.h) canvas.height = surf.h;
     if (!H.ctx2d) {
@@ -162,7 +139,7 @@ function presentPrimary(surf) {
 export function loadPictureSurface(name) {
     const pic = findPicture(cstrToJs(name));
     if (!pic) return 0;
-    const surf = new Surface(pic.width, pic.height, DDSCAPS_OFFSCREENPLAIN, false);
+    const surf = new Surface(pic.width, pic.height);
     surf.ctx.clearRect(0, 0, pic.width, pic.height);
     surf.ctx.drawImage(pic.image, 0, 0);
     return surf;
@@ -194,77 +171,30 @@ export class PixelRect {
 }
 
 // ======================================================================================================
-// DirectDraw
+// Display
 // ======================================================================================================
 
-export class DirectDraw {
-    constructor() {
-        this.hwnd = 0;
-        this.coopFlags = 0;
-        this.modeW = 0;
-        this.modeH = 0;
-        this.modeBpp = 0;
+// The game's display: the visible (primary) surface of the page canvas with its back buffer, and the factory for
+// off-screen surfaces.
+export class Display {
+    constructor(w, h) {
+        this.primary = new Surface(w, h, true);
+        this.primary.back = new Surface(w, h);
+        H.primary = this.primary;
     }
 
-    // The game creates two kinds of surface:
-    //   primary   dwFlags CAPS|BACKBUFFERCOUNT, dwBackBufferCount 1, ddsCaps PRIMARYSURFACE|FLIP|COMPLEX; sized by
-    //             the display mode.
-    //   offscreen dwFlags CAPS|HEIGHT|WIDTH, ddsCaps OFFSCREENPLAIN. Width or height 0 (a missing bitmap file)
-    //             → DDERR_INVALIDPARAMS.
-    createSurface(ddsd, lplpSurface, pUnkOuter) {
-        const flags = ddsd.field_0x4 >>> 0;
-        const caps = (flags & DDSD_CAPS) !== 0 ? (ddsd.field_0x68 >>> 0) : 0;
-        let surf;
-        if ((caps & DDSCAPS_PRIMARYSURFACE) !== 0) {
-            if (this.modeW === 0) {
-                throw new Error('DirectDraw.createSurface: primary requested before SetDisplayMode (not reached)');
-            }
-            surf = new Surface(this.modeW, this.modeH, caps, true);
-            if ((flags & DDSD_BACKBUFFERCOUNT) !== 0 && ddsd.field_0x14 !== 0) {
-                if (ddsd.field_0x14 !== 1) {
-                    throw new Error('DirectDraw.createSurface: only dwBackBufferCount 1 is used');
-                }
-                // UNVERIFIED: the caps DirectDraw reports for the implicit back buffer; BACKBUFFER|FLIP|COMPLEX.
-                surf.back = new Surface(this.modeW, this.modeH, DDSCAPS_BACKBUFFER | DDSCAPS_FLIP | DDSCAPS_COMPLEX, false);
-            }
-            H.primary = surf;
-        } else {
-            if ((flags & (DDSD_WIDTH | DDSD_HEIGHT)) !== (DDSD_WIDTH | DDSD_HEIGHT)) {
-                throw new Error('DirectDraw.createSurface: offscreen surface without DDSD_WIDTH|DDSD_HEIGHT is not used');
-            }
-            const w = ddsd.field_0xc | 0;  // dwWidth (+0xc)
-            const h = ddsd.field_0x8 | 0;  // dwHeight (+0x8)
-            // Width or height 0 must fail with DDERR_INVALIDPARAMS. UNVERIFIED: a "negative" (huge unsigned) size is
-            // also rejected here (DirectDraw would fail with an out-of-memory or invalid-params error).
-            if (w <= 0 || h <= 0) return DDERR_INVALIDPARAMS;
-            surf = new Surface(w, h, caps, false);
-        }
-        lplpSurface.set(surf);
-        return DD_OK;
+    // The surface the game draws each frame into; primary.flip() shows it.
+    get back() {
+        return this.primary.back;
     }
 
-    // The game asks for DDSCL_EXCLUSIVE|DDSCL_FULLSCREEN.
-    setCooperativeLevel(hwnd, flags) {
-        this.hwnd = hwnd;
-        this.coopFlags = flags;
-        return DD_OK;
-    }
-
-    // The game asks for 800 x 600 x 16 bpp.
-    setDisplayMode(w, h, bpp) {
-        if (w !== 0x320 || h !== 0x258 || bpp !== 0x10) {
-            return DDERR_INVALIDMODE;      // UNVERIFIED: no other mode is ever requested
-        }
-        this.modeW = w;
-        this.modeH = h;
-        this.modeBpp = bpp;
-        return DD_OK;
+    // An off-screen surface (opaque black).
+    createSurface(w, h) {
+        return new Surface(w, h);
     }
 }
 
-// DDRAW.DLL import: creates the DirectDraw object and stores it through lplpDD. The game passes lpGUID = 0,
-// pUnkOuter = 0.
-export function DirectDrawCreate(lpGUID, lplpDD, pUnkOuter) {
-    lplpDD.set(new DirectDraw());
-    return DD_OK;
+// The game runs at 800 x 600.
+export function createDisplay(w, h) {
+    return new Display(w, h);
 }

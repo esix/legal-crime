@@ -2,7 +2,7 @@
 // and the per-player history graphs (income, cash, unit count) with a tab to switch between them.
 // Original: size 0x80, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -16,7 +16,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { DirectDraw } from "../host/ddraw.js";
+import type { Display } from "../host/display.js";
 
 // VA of the config file name string "Capone.config".
 const CONFIG_FILE_PATH = 0x47799c;
@@ -109,7 +109,7 @@ export class CGameEndScreen {
     // current episode (and the highest episode) and writes the config file; on a loss setCdMusicMode(4, 1).
     // Then loads the bitmaps. Returns 1 after playing sound 0x18 or 0x19, or 0 when loadSurfaces returned 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
-    openScreen(unusedHwnd: DirectDraw) {
+    openScreen(unusedHwnd: Display) {
       G.data_477994.getPrimarySurface();
       if (G.data_477994.isGameWon() !== 0) {
         setCdMusicMode(0, 1);

@@ -2,7 +2,7 @@
 // +0x0 HelpWin.bmp surface, +0x4 page mode (0 first, 1 middle, 2 last), +0x8 title (char[0x100]),
 // +0x108 hovered button, +0x10c current tip index.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, uint16, ule, ult } from "../runtime/mem.js";

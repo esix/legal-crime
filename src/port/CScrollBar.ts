@@ -8,7 +8,7 @@ import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
-import type { Surface } from "../host/ddraw.js";
+import type { Surface } from "../host/display.js";
 
 // Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.

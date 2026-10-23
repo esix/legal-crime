@@ -5,7 +5,7 @@
 // AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/ddraw.js";
+import { loadPictureSurface } from "../host/display.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -1278,7 +1278,7 @@ export class CStartNetScreen {
       if (infoWindow === 0) {
         return result;
       }
-      result = infoWindow.openInfoWindow(G.data_477994.getDirectDraw());
+      result = infoWindow.openInfoWindow(G.data_477994.getDisplay());
       if (result === 0) {
         if (infoWindow === 0) {
           return result;
