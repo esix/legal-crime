@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uint16, ult } from "../runtime/mem.js";
-import { CDib, CMessageSendIcon } from "./classes.ts";
+import { CMessageSendIcon } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -78,7 +78,7 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d2c8 at 0x45d2c8
-    /** Deletes all player icon items, releases the surface and destroys the item list. */
+    /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyMessSend() {
       const items = this.playerItems;
       let item = items.navigate(4);
@@ -91,11 +91,7 @@ export class CMessageSendWindow {
           item = items.navigate(4);
         } while (item !== 0);
       }
-      const surf = this.surface;
-      if (surf !== 0) {
-        surf.release();
-        this.surface = 0;
-      }
+      this.surface = 0;
       this.playerItems.destroyList();
       return;
       // the original returns a stale value here
@@ -113,18 +109,14 @@ export class CMessageSendWindow {
     // Original: sub_45d356 at 0x45d356
     /** Loads Pics\MessSend.bmp; returns 1, or 0 on failure. */
     loadSurface() {
-      const dib = new CDib();                 // unused local CDib
-      dib.initDib();
       // "Pics\MessSend.bmp"
       const surf = loadPictureSurface(0x48e35c);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\MessSend.bmp"
         appendErrorLog(0x48e36e, 0);
-        dib.destructDib();
         return 0;
       }
-      dib.destructDib();
       return 1;
     }
 

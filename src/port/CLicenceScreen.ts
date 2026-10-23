@@ -7,7 +7,6 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDib } from "./classes.ts";
 import { atol, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -22,9 +21,9 @@ export class CLicenceScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45c600 at 0x45c600
-    // Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/palette/hover/valid flag and the
-    // 7 licence numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0,
-    // focuses element 0. Returns this.
+    // Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence
+    // numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element
+    // 0. Returns this.
     /** Constructor: builds the 7 licence input fields in a focus ring and clears state. */
     initLicenceScreen(): any {
       // CTextWidget ctor on each of the 7 fields
@@ -106,23 +105,16 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45c946 at 0x45c946
-    // If a palette is held (never set, so this branch is dead), sets it on the primary surface and reads its
-    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Licence.bmp into backgroundSurface and
-    // Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on failure.
+    // Loads Pics\Licence.bmp into backgroundSurface and Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on
+    // failure.
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
     loadSurfaces() {
-      const dib1 = new CDib();                // stack-local CDib
-      dib1.initDib();
-      const dib2 = new CDib();                // stack-local CDib
-      dib2.initDib();
       // "Pics\Licence.bmp"
       let surf = loadPictureSurface(0x48e24e);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\Licence.bmp"
         appendErrorLog(0x48e270, 0);
-        dib2.destructDib();
-        dib1.destructDib();
         return 0;
       }
       // "Pics\LicencB.bmp"
@@ -131,12 +123,8 @@ export class CLicenceScreen {
       if (surf === 0) {
         // "Couldn't load surface Pics\LicencB.bmp"
         appendErrorLog(0x48e297, 0);
-        dib2.destructDib();
-        dib1.destructDib();
         return 0;
       }
-      dib2.destructDib();
-      dib1.destructDib();
       return 1;
     }
 
@@ -245,20 +233,11 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45c8b1 at 0x45c8b1
-    // Releases both surfaces and the palette (detaching it from the primary surface first), then destroys the 7
-    // embedded widgets.
-    /** Releases both surfaces and the palette, then destroys the seven input widgets. */
+    // Clears both surface fields, then destroys the 7 embedded widgets.
+    /** Clears both surface fields, then destroys the seven input widgets. */
     destroyLicenceScreen() {
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.backgroundSurface = 0;
-      }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.buttonSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
       destroyLicenceTextWidgets(this.numberInputs);
       return; // the original returns no value
     }

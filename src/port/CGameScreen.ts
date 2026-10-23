@@ -20,7 +20,7 @@ import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, 
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
-import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
@@ -154,7 +154,7 @@ export class CGameScreen {
     }
 
     // Original: sub_409855 at 0x409855
-    /** Cleanup before delete: clears selection/groups, deletes dialogs, releases surfaces and sprite set. */
+    /** Cleanup before delete: clears selection/groups, deletes dialogs, clears the surface fields, releases the sprite set. */
     destroyGameScreen() {
       this.selectOnly(0);
       let k = 0;                                          // index into unitGroups
@@ -225,36 +225,12 @@ export class CGameScreen {
         }
         this.textEntryWidget = 0;
       }
-      obj = this.bloodSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.bloodSurface = 0;
-      }
-      obj = this.menuSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.menuSurface = 0;
-      }
-      obj = this.syncSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.syncSurface = 0;
-      }
-      obj = this.backSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.backSurface = 0;
-      }
-      obj = this.buttonSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.buttonSurface = 0;
-      }
-      obj = this.minimapSurface;
-      if (obj !== 0) {
-        obj.release();
-        this.minimapSurface = 0;
-      }
+      this.bloodSurface = 0;
+      this.menuSurface = 0;
+      this.syncSurface = 0;
+      this.backSurface = 0;
+      this.buttonSurface = 0;
+      this.minimapSurface = 0;
       obj = this.sprites;
       if (obj !== 0) {
         if (obj !== 0) {
@@ -2683,15 +2659,11 @@ export class CGameScreen {
     }
 
     // Original: sub_40f290 at 0x40f290
-    /** Releases the SyncWin surface and clears isSyncWindowShown. */
+    /** Clears the SyncWin surface field and isSyncWindowShown. */
     releaseSyncWindow() {
-        let surface = this.syncSurface;
-        if (surface !== 0) {
-            surface = surface.release();
-            this.syncSurface = 0;
-        }
+        this.syncSurface = 0;
         this.isSyncWindowShown = 0;
-        return surface;
+        return 0;
     }
 
     // Original: sub_40f701 at 0x40f701
@@ -2807,53 +2779,28 @@ export class CGameScreen {
     // Chicago.tile and builds colorTable and data_4e4dca/data_4e4dc8. Returns 1, or 0.
     /** Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0. */
     loadScreenResources() {
-        // Four CDib stack locals
-        const dib0 = new CDib();
-        dib0.initDib();
-        const dib1 = new CDib();
-        dib1.initDib();
-        const dib2 = new CDib();
-        dib2.initDib();
-        const dib3 = new CDib();
-        dib3.initDib();
         let loadedSurf = loadPictureSurface(0x476f9a);
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477002, 0);                            // "Couldn't load surface Pics\GameBack.bmp"
-            dib3.destructDib();
-            dib2.destructDib();
-            dib1.destructDib();
-            dib0.destructDib();
             return 0;
         }
         loadedSurf = loadPictureSurface(0x476fac);
         this.buttonSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x47702a, 0);                            // "Couldn't load surface Pics\GameButt.bmp"
-            dib3.destructDib();
-            dib2.destructDib();
-            dib1.destructDib();
-            dib0.destructDib();
             return 0;
         }
         loadedSurf = loadPictureSurface(0x476fbe);
         this.bloodSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477052, 0);                            // "Couldn't load surface Pics\Blood.bmp"
-            dib3.destructDib();
-            dib2.destructDib();
-            dib1.destructDib();
-            dib0.destructDib();
             return 0;
         }
         loadedSurf = loadPictureSurface(0x476fcd);
         this.menuSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477077, 0);                            // "Couldn't load surface Pics\Menu.bmp"
-            dib3.destructDib();
-            dib2.destructDib();
-            dib1.destructDib();
-            dib0.destructDib();
             return 0;
         }
         // The minimap terrain is drawn over a transparent background.
@@ -2863,30 +2810,18 @@ export class CGameScreen {
             let tileSet = new CTileSet().initTileSet();
             this.sprites = tileSet;
             if (tileSet === 0) {
-                dib3.destructDib();
-                dib2.destructDib();
-                dib1.destructDib();
-                dib0.destructDib();
                 return 0;
             }
             // setColorKey reads only the low byte of the colour.
             this.sprites.setColorKey(this.colorTable[0]);
             if (this.sprites.loadTileFile(0x476fdb) !== 0) {
                 appendErrorLog(0x476fe8, 0xbd8);                    // "Can't load game pictures!"
-                dib3.destructDib();
-                dib2.destructDib();
-                dib1.destructDib();
-                dib0.destructDib();
                 return 0;
             }
         } else {
             this.sprites.setColorKey(this.colorTable[0]);
             if (this.sprites.reloadTileImages(0x476fdb) !== 0) {
                 appendErrorLog(0x476fe8, 0xbe1);                    // "Can't load game pictures!"
-                dib3.destructDib();
-                dib2.destructDib();
-                dib1.destructDib();
-                dib0.destructDib();
                 return 0;
             }
         }
@@ -2902,10 +2837,6 @@ export class CGameScreen {
         this.colorTable[9] = rgb565(0x8000);
         G.data_4e4dca = int16(rgb565(0xffffff));
         G.data_4e4dc8 = int16(rgb565(0));
-        dib3.destructDib();
-        dib2.destructDib();
-        dib1.destructDib();
-        dib0.destructDib();
         return 1;
     }
 
@@ -2913,16 +2844,12 @@ export class CGameScreen {
     // Loads Pics\SyncWin.bmp into syncSurface. Returns 1, or 0 after an error message.
     /** Loads Pics\SyncWin.bmp into syncSurface; returns 1, or 0 after an error message. */
     loadSyncWindow() {
-        const dib = new CDib();                     // stack-local CDib
-        dib.initDib();
         const loadedSurf = loadPictureSurface(0x47709b);
         this.syncSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x4770ac, 0);                            // "Couldn't load surface"
-            dib.destructDib();
             return 0;
         }
-        dib.destructDib();
         return 1;
     }
 

@@ -199,7 +199,7 @@ export class CApp {
 
     // Original: sub_4194f5 at 0x4194f5
     // Called before operator delete.
-    /** CApp destructor: deletes screens, world, comm, fonts, surfaces and sub-objects. */
+    /** CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields. */
     destroyApp() {
         if (this.infoWindow) {
             if (this.infoWindow) {
@@ -318,14 +318,7 @@ export class CApp {
                 }
                 this.videoPlayer = 0;
             }
-            if (this.primarySurface) {
-                const obj = this.primarySurface;
-                obj.release();
-                this.primarySurface = 0;
-            }
-            // no null test (guarded by the check above)
-            const obj = this.directDraw;
-            obj.release();
+            this.primarySurface = 0;
             this.directDraw = 0;
         }
         // embedded member destructors, in reverse construction order

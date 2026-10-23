@@ -1,13 +1,10 @@
-// The credits screen: shows Pics\Credit.bmp with a single button (Pics\CreditBu.bmp).
-// The palette field is never set to a non-zero value.
-// Original: size 0x18, no vtable.
+// The credits screen: shows Pics\Credit.bmp with a single button (Pics\CreditBu.bmp). Original: size 0x18, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDib } from "./classes.ts";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { DirectDraw } from "../host/ddraw.js";
@@ -37,19 +34,16 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407397 at 0x407397
-    // Detaches the palette from the primary surface before releasing it. Returns the result of the last call.
-    /** Releases the credits and button surfaces and the palette. */
+    // Returns 0 if a surface field was cleared, otherwise the primary surface.
+    /** Clears the credits and button surface fields. */
     releaseSurfaces() {
       let res = G.data_477994.getPrimarySurface();
-      const primarySurf = res;
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        res = surf.release();
+      if (this.backgroundSurface !== 0) {
+        res = 0;
         this.backgroundSurface = 0;
       }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        res = surf.release();
+      if (this.buttonSurface !== 0) {
+        res = 0;
         this.buttonSurface = 0;
       }
       return res;
@@ -65,15 +59,9 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407420 at 0x407420
-    // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
-    // build and delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\Credit.bmp and
-    // Pics\CreditBu.bmp. Returns 1, or 0 on failure.
+    // Loads Pics\Credit.bmp and Pics\CreditBu.bmp. Returns 1, or 0 on failure.
     /** Loads Credit.bmp and CreditBu.bmp; returns 1 or 0. */
     loadSurfaces() {
-      const dib1 = new CDib();                // stack-local CDib
-      dib1.initDib();                                 // CDib ctor
-      const dib2 = new CDib();                // stack-local CDib
-      dib2.initDib();                                 // CDib ctor
       // "Pics\Credit.bmp"
       let surf = loadPictureSurface(0x476844);
       this.backgroundSurface = surf;
@@ -82,15 +70,11 @@ export class CCreditsScreen {
         surf = loadPictureSurface(0x476854);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
           return 1;
         }
       }
       // "Couldn't load surface"
       appendErrorLog(0x476866, 0);
-      dib2.destructDib();                                 // CDib dtor
-      dib1.destructDib();                                 // CDib dtor
       return 0;
     }
 

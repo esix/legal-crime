@@ -9,7 +9,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
-import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { copyLine, drawShadowedTextAligned } from "./text.js";
@@ -103,14 +102,10 @@ export class CInfoWindow {
     }
 
     // Original: sub_447bf4 at 0x447bf4
-    /** Releases the window's bitmap surface and clears it. */
+    /** Clears the window's bitmap surface field. */
     releaseSurface() {
-      let res = this.surface;
-      if (res !== 0) {
-        res = res.release();
-        this.surface = 0;
-      }
-      return res;
+      this.surface = 0;
+      return 0;
     }
 
     // Original: sub_447c10 at 0x447c10
@@ -126,18 +121,14 @@ export class CInfoWindow {
     // Original: sub_447c36 at 0x447c36
     /** Loads Pics\InfoWin.bmp into a surface; returns 1 or 0. */
     loadWindowBitmap() {
-      const dib = new CDib();                 // unused local CDib
-      dib.initDib();
       // "Pics\InfoWin.bmp"
       const surf = loadPictureSurface(0x48dd56);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\InfoWin.bmp"
         appendErrorLog(0x48dd67, 0);
-        dib.destructDib();
         return 0;
       }
-      dib.destructDib();
       return 1;
     }
 

@@ -1,4 +1,4 @@
-// Loading bitmaps and palettes into DirectDraw surfaces, colour keys, DIB headers and blits.
+// DIB header helpers.
 // <imports>
 import { rd16u, rd32 } from "../runtime/mem.js";
 // </imports>

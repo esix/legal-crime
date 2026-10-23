@@ -7,7 +7,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, uint16, ule, ult } from "../runtime/mem.js";
-import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { readTickCount } from "./gameTime.js";
@@ -105,15 +104,11 @@ export function initHelpWindow(helpWin, title, tipIndex) {
 }
 
 // Original: sub_466620 at 0x466620
-// Returns Release's result, or 0 when no surface is held.
-/** Releases the help window's HelpWin.bmp surface if held. */
+// Returns 0.
+/** Clears the help window's HelpWin.bmp surface field. */
 export function releaseHelpWindowSurface(helpWin) {
-  let result = helpWin.field_0x0;
-  if (result !== 0) {
-    result = result.release();
-    helpWin.field_0x0 = 0;
-  }
-  return result;
+  helpWin.field_0x0 = 0;
+  return 0;
 }
 
 // Original: sub_466640 at 0x466640
@@ -129,17 +124,13 @@ export function createHelpWindowSurface(helpWin, unused1) {
 // Original: sub_466666 at 0x466666
 /** Loads Pics\HelpWin.bmp into the help window surface; shows an error and returns 0 on failure. */
 export function loadHelpWindowBitmap(helpWin) {
-  const dib = new CDib();                 // stack-local CDib
-  dib.initDib();                                  // CDib ctor
   const surface = loadPictureSurface(0x4919fa);
   helpWin.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load bitmap Pics\HelpWin.bmp"
     appendErrorLog(0x491a0b, 0);
-    dib.destructDib();                                // CDib dtor
     return 0;
   }
-  dib.destructDib();                                  // CDib dtor
   return 1;
 }
 

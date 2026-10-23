@@ -9,7 +9,7 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
-import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
+import { CAllyWindowIcon, CSetAllianceCommand } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -83,7 +83,7 @@ export class CAllyWindow {
     }
 
     // Original: sub_45b970 at 0x45b970
-    /** Deletes all player icon items, releases the surface and destroys the item list. */
+    /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyAllyWin() {
       const items = this.playerItems;
       let item = items.navigate(4);
@@ -96,11 +96,7 @@ export class CAllyWindow {
           item = items.navigate(4);
         } while (item !== 0);
       }
-      const surf = this.surface;
-      if (surf !== 0) {
-        surf.release();
-        this.surface = 0;
-      }
+      this.surface = 0;
       this.playerItems.destroyList();
       // the original returns no value
       return;
@@ -119,18 +115,14 @@ export class CAllyWindow {
     // Original: sub_45ba00 at 0x45ba00
     /** Loads Pics\AllyWin.bmp; returns 1, or 0 on failure. */
     loadSurface() {
-      const dib = new CDib();                 // stack-local CDib
-      dib.initDib();                                  // CDib ctor
       // "Pics\AllyWin.bmp"
       const surf = loadPictureSurface(0x48e1b0);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\AllyWin.bmp"
         appendErrorLog(0x48e1c1, 0);
-        dib.destructDib();                                // CDib dtor
         return 0;
       }
-      dib.destructDib();                                  // CDib dtor
       return 1;
     }
 

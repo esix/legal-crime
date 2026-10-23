@@ -11,7 +11,7 @@ import { cbyte, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
-import { CDib, CPacket } from "./classes.ts";
+import { CPacket } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -53,27 +53,15 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43c891 at 0x43c891
-    // Clears the app's focused widget, releases the three surfaces and the palette (detaching it from the primary
-    // surface first), then setCdMusicMode(1, 1), empties the message log and destroys the text widget.
+    // Clears the app's focused widget and the three surface fields, then setCdMusicMode(1, 1), empties the message
+    // log and destroys the text widget.
     // Returns the text widget destructor's result.
-    /** Releases surfaces and palette, switches music, clears the message log and destroys the text box. */
+    /** Clears surface fields, switches music, clears the message log and destroys the text box. */
     destroyGameEndScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.backgroundSurface = 0;
-      }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.buttonSurface = 0;
-      }
-      surf = this.animSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.animSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
+      this.animSurface = 0;
       setCdMusicMode(1, 1);
       this.chatLog.clearMessages();
       const retVal = this.chatInput.destructTextBox();
@@ -117,17 +105,9 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43cab5 at 0x43cab5
-    // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
-    // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads the win or loss bitmaps into
-    // backgroundSurface / buttonSurface / animSurface.
+    // Loads the win or loss bitmaps into backgroundSurface / buttonSurface / animSurface.
     /** Loads the win or loss background, button and animation bitmaps. */
     loadSurfaces() {
-      const dib1 = new CDib();                // stack-local CDibs
-      dib1.initDib();
-      const dib2 = new CDib();
-      dib2.initDib();
-      const dib3 = new CDib();
-      dib3.initDib();
       if (G.data_477994.isGameWon() !== 0) {
         this.backgroundSurface = loadPictureSurface(0x48d505);
       } else {
@@ -147,9 +127,6 @@ export class CGameEndScreen {
             this.animSurface = loadPictureSurface(0x48d55e);
           }
           if (this.animSurface !== 0) {
-            dib3.destructDib();
-            dib2.destructDib();
-            dib1.destructDib();
             // The original returns a stale, never-written stack value here. The only caller that reads the result
             // (openScreen) just tests it against 0, and on every path through openScreen that stack slot holds a
             // nonzero value left by earlier calls. So 1 reproduces the only test made
@@ -160,9 +137,6 @@ export class CGameEndScreen {
       }
       // "Couldn't load bitmap"
       appendErrorLog(0x48d570, 0);
-      dib3.destructDib();
-      dib2.destructDib();
-      dib1.destructDib();
       return 0;
     }
 

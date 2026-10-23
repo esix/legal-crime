@@ -12,7 +12,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, uge, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy, strlen } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { copyTextLine, drawShadowedTextAligned } from "./text.js";
@@ -144,21 +143,12 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464848 at 0x464848
-    // Clears the app's focused widget, releases both surfaces and the palette (detaching it from the
-    // primary surface first), then destroys the embedded scroll bar and map list.
-    /** Releases surfaces and palette, then destroys the scroll bar and map list. */
+    // Clears the app's focused widget and both surface fields, then destroys the embedded scroll bar and map list.
+    /** Clears the surface fields, then destroys the scroll bar and map list. */
     destroyScenarioScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.backgroundSurface = 0;
-      }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.buttonSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
       this.scrollBar.destructSlider();
       this.mapList.clearMaps();
       return; // the original returns a stale value here
@@ -209,30 +199,21 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464996 at 0x464996
-    // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to
-    // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\ScenDisp.bmp into backgroundSurface and
-    // Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on failure.
+    // Loads Pics\ScenDisp.bmp into backgroundSurface and Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on
+    // failure.
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
     loadScenarioSurfaces() {
-      const dib1 = new CDib();                // stack CDibs, otherwise unused
-      dib1.initDib();
-      const dib2 = new CDib();
-      dib2.initDib();
       let surf = loadPictureSurface(0x4916ed);
       this.backgroundSurface = surf;
       if (surf !== 0) {
         surf = loadPictureSurface(0x4916ff);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          dib2.destructDib();
-          dib1.destructDib();
           return 1;
         }
       }
       // "Couldn't load surface"
       appendErrorLog(0x491711, 0);
-      dib2.destructDib();
-      dib1.destructDib();
       return 0;
     }
 

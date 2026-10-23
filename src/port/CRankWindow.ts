@@ -10,7 +10,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
-import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -199,14 +198,10 @@ export class CRankWindow {
     }
 
     // Original: sub_4601c5 at 0x4601c5
-    /** Releases the GameRank.bmp surface. */
+    /** Clears the GameRank.bmp surface field. */
     releaseSurface() {
-      let retVal = this.surface;
-      if (retVal !== 0) {
-        retVal = retVal.release();
-        this.surface = 0;
-      }
-      return retVal;
+      this.surface = 0;
+      return 0;
     }
 
     // Original: sub_4601e0 at 0x4601e0
@@ -223,18 +218,14 @@ export class CRankWindow {
     // the surface could not be loaded.
     /** Loads GameRank.bmp; returns 1 or 0. */
     loadSurface() {
-      const dib = new CDib();                 // stack-local CDib, unused apart from its ctor/dtor
-      dib.initDib();
       // 0x48e550 = "Pics\GameRank.bmp"
       const surf = loadPictureSurface(0x48e550);
       this.surface = surf;
       if (surf === 0) {
         // 0x48e562 = "Couldn't load surface"
         appendErrorLog(0x48e562, 0);
-        dib.destructDib();
         return 0;
       }
-      dib.destructDib();
       return 1;
     }
 

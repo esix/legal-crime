@@ -6,7 +6,7 @@ import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
-import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
+import { CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -60,13 +60,9 @@ export class CMoneyWindow {
 
     // Original: sub_462b30 at 0x462b30
     // Non-virtual destructor. Returns the slider destructor's result.
-    /** Releases the surface, destroys the recipient list and the amount slider. */
+    /** Clears the surface field, destroys the recipient list and the amount slider. */
     destroyMoneyWin() {
-      const surf = this.surface;
-      if (surf !== 0) {
-        surf.release();
-        this.surface = 0;
-      }
+      this.surface = 0;
       this.recipientItems.destroyList();                         // CList dtor
       return this.amountSlider.destructSlider();                   // CScrollBar dtor
     }
@@ -83,19 +79,15 @@ export class CMoneyWindow {
     // Original: sub_462b86 at 0x462b86
     /** Loads Pics\MoneyWin.bmp and gives it to the slider; returns 1 or 0. */
     loadSurface() {
-      const dib = new CDib();                 // stack-local CDib
-      dib.initDib();                                  // CDib ctor
       // "Pics\MoneyWin.bmp"
       const loadedSurf = loadPictureSurface(0x491330);
       this.surface = loadedSurf;
       if (loadedSurf === 0) {
         // "Couldn't load surface"
         appendErrorLog(0x491342, 0);
-        dib.destructDib();                                // CDib dtor
         return 0;
       }
       this.amountSlider.setSourceSurface(this.surface);
-      dib.destructDib();                                  // CDib dtor
       return 1;
     }
 

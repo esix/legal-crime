@@ -73,7 +73,7 @@ export class CTileSet {
     // Original: sub_4376c3 at 0x4376c3
     // The result is whatever the last call left (no caller reads it). operator delete is a no-op shim and the freed
     // pointers stay in the object.
-    /** Destroys all tiles and releases all image surfaces, freeing both pointer arrays. */
+    /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
     destroyTileSet() {
       let res = this.tiles;
       if (res !== 0) {
@@ -96,17 +96,6 @@ export class CTileSet {
         res = crtOperatorDelete(this.tiles);
       }
       if (this.imageSurfaces !== 0) {
-        res = 0;
-        if (this.imageCount > res) {
-          let ebx = res;                  // byte offset into the image array
-          do {
-            const esi = this.imageSurfaces[ebx >> 2];
-            if (esi !== 0) {
-              res = esi.release();
-            }
-            ebx = (ebx + 4) | 0;
-          } while ((this.imageCount << 2) > ebx);
-        }
         res = crtOperatorDelete(this.imageSurfaces);
       }
       return res;
@@ -219,23 +208,19 @@ export class CTileSet {
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
     loadTileFile(fileName: number) {
       let edi: any = this;
-      const dib = new CDib(); // stack-local CDib in the original
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const pathBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
-      dib.initDib();
       const fp = fopen(fileName, 0x488d6a);
       if (!fp) {
         // "File %s do not open!"
         sprintf(lineBuf, 0x488d6c, fileName);
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();
         return 1;
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
         sprintf(lineBuf, 0x488d81);    // "Can't read first line (image count)!"
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();
         return 2;
       }
       let eax = atol(lineBuf);
@@ -245,7 +230,6 @@ export class CTileSet {
         // "Image count is wrong (%ld)!"
         sprintf(lineBuf, 0x488da6, edi.field_0x4);
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();
         return 3;
       }
       // raw buffer of imageCount surface pointers, zero-filled
@@ -255,7 +239,6 @@ export class CTileSet {
         fclose(fp);
         sprintf(lineBuf, 0x488dc2);    // "Can't allocate memory to images!"
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();
         return 4;
       }
       edi.imageSurfaces = imageArr;
@@ -277,7 +260,6 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488e37); // "Can't read line!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 5;
           }
           eax = strlen(lineBuf);
@@ -285,7 +267,6 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488e48); // "Line is too short!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 6;
           }
           sprintf(pathBuf, 0x488de3);
@@ -294,14 +275,12 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488e5b); // "Can't find file name!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 7;
           }
           const esi = loadPictureSurface(pathBuf);
           if (!esi) {
             // (no fclose on this path in the original)
             appendErrorLog(0x488e71, 0);      // "Couldn't load surface"
-            dib.destructDib();
             return 9;
           }
           imageArr[slotIdx] = esi;
@@ -314,7 +293,6 @@ export class CTileSet {
         fclose(fp);
         sprintf(lineBuf, 0x488de9);    // "Can't read tile count!"
         appendErrorLog(lineBuf, lineNo);
-        dib.destructDib();
         return 2;
       }
       eax = atoi(lineBuf);
@@ -324,7 +302,6 @@ export class CTileSet {
         // "Tile count is wrong (%ld)!"
         sprintf(lineBuf, 0x488e00, edi.field_0xc);
         appendErrorLog(lineBuf, lineNo);
-        dib.destructDib();
         return 0xa;
       }
       // raw buffer of tileCount CTile pointers, zero-filled
@@ -334,7 +311,6 @@ export class CTileSet {
         fclose(fp);
         sprintf(lineBuf, 0x488e1b);    // "Can't allocate memory tile!"
         appendErrorLog(lineBuf, lineNo);
-        dib.destructDib();
         return 0xb;
       }
       let ecx = 0;
@@ -355,7 +331,6 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488e87); // "Can't read tile line!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 0xc;
           }
           eax = strlen(lineBuf);
@@ -363,7 +338,6 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488e9d); // "Tile line is too short!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 0xd;
           }
           edi = new CTile().initTile();
@@ -372,7 +346,6 @@ export class CTileSet {
             fclose(fp);
             sprintf(lineBuf, 0x488eb5); // "Memory allocation to tile failed!"
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 0xe;
           }
           const parseErr = edi.parseTileLine(lineBuf);
@@ -381,7 +354,6 @@ export class CTileSet {
             // "Tile loading failed (%ld)!"
             sprintf(lineBuf, 0x488ed7, parseErr);
             appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
             return 0xf;
           }
           eax = tileSet.tiles[esi >> 2].getFrameCount();
@@ -393,7 +365,6 @@ export class CTileSet {
         } while ((tileSet.tileCount << 2) > esi);
       }
       fclose(fp);
-      dib.destructDib();
       return 0;
     }
 

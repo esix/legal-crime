@@ -9,7 +9,7 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -70,19 +70,11 @@ export class CJoinGameScreen {
 
     // Original: sub_417a32 at 0x417a32
     // Returns the scroll bar destructor's result.
-    /** Dtor: releases surfaces and palette, destroys the player list and both widgets. */
+    /** Dtor: clears the surface fields, destroys the player list and both widgets. */
     destroyJoinGameScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.backgroundSurface = 0;
-      }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        surf.release();
-        this.buttonSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
       this.playerList.destroyObjList();
       this.nameInput.destructTextBox();
       return this.playerListScrollBar.destructSlider();
@@ -101,21 +93,14 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417b13 at 0x417b13
-    // The palette branch is dead: this.palette is never set.
     /** Loads JoinGame.bmp and JoinGaBu.bmp surfaces and hands buttons to the scroll bar; 1 on success. */
     loadScreenSurfaces() {
-      const dib1 = new CDib();
-      dib1.initDib();
-      const dib2 = new CDib();
-      dib2.initDib();
       // "Pics\JoinGame.bmp"
       let surf = loadPictureSurface(0x4778f3);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGame.bmp"
         appendErrorLog(0x477917, 0);
-        dib2.destructDib();
-        dib1.destructDib();
         return 0;
       }
       // "Pics\JoinGaBu.bmp"
@@ -124,13 +109,9 @@ export class CJoinGameScreen {
       if (surf === 0) {
         // "Couldn't load Pics\JoinGaBu.bmp"
         appendErrorLog(0x477937, 0);
-        dib2.destructDib();
-        dib1.destructDib();
         return 0;
       }
       this.playerListScrollBar.setSourceSurface(this.buttonSurface);
-      dib2.destructDib();
-      dib1.destructDib();
       return 1;
     }
 

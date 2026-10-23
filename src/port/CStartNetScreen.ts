@@ -13,7 +13,7 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
+import { CDatagram, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
@@ -144,19 +144,11 @@ export class CStartNetScreen {
 
     // Original: sub_434260 at 0x434260
     // Returns the last scroll bar destructor's result.
-    /** Dtor: releases surfaces and palette, destroys embedded lists, widgets and the name list. */
+    /** Dtor: clears the surface fields, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surface = this.backgroundSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.backgroundSurface = 0;
-      }
-      surface = this.buttonsSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.buttonsSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonsSurface = 0;
       destroyReliableMessageList(this.pendingMessages);
       destroyPlayerList(this.lobbyPlayers);
       destroyChatLineList(this.chatLines);
@@ -211,16 +203,10 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434460 at 0x434460
-    // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
-    // LOGPALETTE to build/delete a GDI palette. Then loads Pics\StartNet.bmp into backgroundSurface and
-    // Pics\StartNBu.bmp into buttonsSurface and hands them to the three scroll bars.
-    // Returns 1, or 0 on failure.
+    // Loads Pics\StartNet.bmp into backgroundSurface and Pics\StartNBu.bmp into buttonsSurface and hands them to the
+    // three scroll bars. Returns 1, or 0 on failure.
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
     loadScreenSurfaces() {
-      const dib1 = new CDib();                // stack CDibs, otherwise unused
-      dib1.initDib();
-      const dib2 = new CDib();
-      dib2.initDib();
       // "Pics\StartNet.bmp"
       let surface = loadPictureSurface(0x488c29);
       this.backgroundSurface = surface;
@@ -232,15 +218,11 @@ export class CStartNetScreen {
           this.peerScrollBar.setSourceSurface(this.buttonsSurface);
           this.serverScrollBar.setSourceSurface(this.buttonsSurface);
           this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
-          dib2.destructDib();
-          dib1.destructDib();
           return 1;
         }
       }
       // "Couldn't load surface"
       appendErrorLog(0x488c4d, 0);
-      dib2.destructDib();
-      dib1.destructDib();
       return 0;
     }
 

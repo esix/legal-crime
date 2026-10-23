@@ -6,7 +6,7 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
-import { CDatagram, CDib } from "./classes.ts";
+import { CDatagram } from "./classes.ts";
 import { memmove, memset, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
@@ -62,29 +62,13 @@ export function initChatDisplay(chat, address) {
 }
 
 // Original: sub_45df10 at 0x45df10
-// Clears the focus, releases the surfaces field_0x0/field_0x4 and the palette field_0x8 (detached from the primary
-// surface first), then destroys the embedded members in reverse order. Returns the scroll bar destructor's result.
-/** Releases the chat display's surfaces and palette and destroys its embedded members. */
+// Clears the focus and the surface fields field_0x0/field_0x4, then destroys the embedded members in reverse order.
+// Returns the scroll bar destructor's result.
+/** Clears the chat display's surfaces and destroys its embedded members. */
 export function destroyChatDisplay(chat) {
-  const primarySurf = G.data_477994.getPrimarySurface();
   G.data_477994.setFocusedWidget(0);
-  let comObj = chat.field_0x0;
-  if (comObj !== 0) {
-    comObj.release();
-    chat.field_0x0 = 0;
-  }
-  comObj = chat.field_0x4;
-  if (comObj !== 0) {
-    comObj.release();
-    chat.field_0x4 = 0;
-  }
-  if (chat.field_0x8 !== 0) {
-    if (primarySurf !== 0) {
-    }
-    const eax = chat.field_0x8;
-    eax.release();
-    chat.field_0x8 = 0;
-  }
+  chat.field_0x0 = 0;
+  chat.field_0x4 = 0;
   destroyReliableMessageList(chat.field_0x13c);
   destroyPlayerList(chat.field_0x128);
   destroyChatLineList(chat.field_0x108);
@@ -138,21 +122,15 @@ export function nextChatSequenceNumber(chatScreen) {
 }
 
 // Original: sub_45e0d0 at 0x45e0d0
-// Loads into field_0x0 and field_0x4, first refreshing the palette from field_0x8.
-/** Refreshes the palette and loads the ChatDisp.bmp and ChatDiBu.bmp surfaces. */
+// Loads into field_0x0 and field_0x4.
+/** Loads the ChatDisp.bmp and ChatDiBu.bmp surfaces. */
 export function loadChatSurfaces(chatScreen) {
-  const dibA = new CDib();
-  dibA.initDib();
-  const dibB = new CDib();
-  dibB.initDib();
   // "Pics\ChatDisp.bmp"
   let surface = loadPictureSurface(0x48e409);
   chatScreen.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDisp.bmp"
     appendErrorLog(0x48e42d, 0);
-    dibB.destructDib();
-    dibA.destructDib();
     return 0;
   }
   // "Pics\ChatDiBu.bmp"
@@ -161,12 +139,8 @@ export function loadChatSurfaces(chatScreen) {
   if (surface === 0) {
     // "Couldn't load Pics\ChatDiBu.bmp"
     appendErrorLog(0x48e44d, 0);
-    dibB.destructDib();
-    dibA.destructDib();
     return 0;
   }
-  dibB.destructDib();
-  dibA.destructDib();
   // UNVERIFIED: the original returns an uninitialised local (stack garbage) here; kept as 0.
   const result = 0;
   return result;

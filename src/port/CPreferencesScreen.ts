@@ -10,7 +10,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDib } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -97,19 +96,11 @@ export class CPreferencesScreen {
 
     // Original: sub_433250 at 0x433250
     // Returns the result of the last text box destructor.
-    /** Clears app focus, releases surfaces and palette, and destroys the embedded widgets. */
+    /** Clears app focus and the surface fields, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surface = this.backgroundSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.backgroundSurface = 0;
-      }
-      surface = this.buttonSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.buttonSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
       this.musicVolumeSlider.destructSlider();                        // CScrollBar dtor
       this.soundVolumeSlider.destructSlider();                        // CScrollBar dtor
       this.viewInsetSlider.destructSlider();                         // CScrollBar dtor
@@ -128,24 +119,16 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433316 at 0x433316
-    // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
-    // LOGPALETTE to build/delete a GDI palette. Then loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp
-    // as the button surface and hands the button surface to the three sliders.
-    // Returns 1, or 0 on failure.
+    // Loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp as the button surface and hands the button
+    // surface to the three sliders. Returns 1, or 0 on failure.
     /** Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0. */
     loadSurfaces() {
-      const dib1 = new CDib();                // stack-local CDib
-      dib1.initDib();                                 // CDib ctor
-      const dib2 = new CDib();                // stack-local CDib
-      dib2.initDib();                                 // CDib ctor
       // "Pics\Preferen.bmp"
       let bmpSurface = loadPictureSurface(0x4889c4);
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\Preferen.bmp"
         appendErrorLog(0x4889e8, 0);
-        dib2.destructDib();                               // CDib dtor
-        dib1.destructDib();                               // CDib dtor
         return 0;
       }
       // "Pics\PreferBu.bmp"
@@ -154,15 +137,11 @@ export class CPreferencesScreen {
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\PreferBu.bmp"
         appendErrorLog(0x488a10, 0);
-        dib2.destructDib();                               // CDib dtor
-        dib1.destructDib();                               // CDib dtor
         return 0;
       }
       this.viewInsetSlider.setSourceSurface(this.buttonSurface);
       this.soundVolumeSlider.setSourceSurface(this.buttonSurface);
       this.musicVolumeSlider.setSourceSurface(this.buttonSurface);
-      dib2.destructDib();                                 // CDib dtor
-      dib1.destructDib();                                 // CDib dtor
       return 1;
     }
 

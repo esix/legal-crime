@@ -1,15 +1,12 @@
-// The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots.
-// The button geometry is read from the original image: five {top y, bottom y} int32 pairs at 0x47698c, the
-// buttons' left x at 0x4769b4 and right x at 0x4769b8. The palette field is never set to a non-zero value.
-// Original: size 0x40, no vtable.
-// <imports>
+// The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
+// button geometry is read from the original image: five {top y, bottom y} int32 pairs at 0x47698c, the buttons' left
+// x at 0x4769b4 and right x at 0x4769b8. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDib } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -41,22 +38,16 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408ef5 at 0x408ef5
-    // The background surface field is cleared only when its Release returns 0. The palette is detached from the
-    // primary surface before it is released.
-    /** Releases the main menu and button surfaces and the palette. */
+    // Returns 0 if a surface field was cleared, otherwise the primary surface.
+    /** Clears the main menu and button surface fields. */
     releaseSurfaces() {
       let res = G.data_477994.getPrimarySurface();
-      const primarySurf = res;
-      let surf = this.backgroundSurface;
-      if (surf !== 0) {
-        res = surf.release();
-        if (res === 0) {
-          this.backgroundSurface = 0;
-        }
+      if (this.backgroundSurface !== 0) {
+        res = 0;
+        this.backgroundSurface = 0;
       }
-      surf = this.buttonSurface;
-      if (surf !== 0) {
-        res = surf.release();
+      if (this.buttonSurface !== 0) {
+        res = 0;
         this.buttonSurface = 0;
       }
       return res;
@@ -72,16 +63,9 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408f86 at 0x408f86
-    // If a palette is held, sets it on the primary surface and reads its entries into a LOGPALETTE to build and
-    // delete a GDI palette (the GetNearestPaletteIndex result is unused). The two CDibs are constructed and
-    // destroyed but never used.
     /** Loads MainMenu.bmp and MainMeBu.bmp; returns 1 or 0. */
     loadSurfaces() {
-      const dib1 = new CDib();
-      dib1.initDib();
-      const dib2 = new CDib();
-      dib2.initDib();
-      // "Pics\MainMenu.bmp". ddLoadBitmap reads only the first two arguments.
+      // "Pics\MainMenu.bmp"
       let surf = loadPictureSurface(0x476a8c);
       this.backgroundSurface = surf;
       if (surf !== 0) {
@@ -89,15 +73,11 @@ export class CMainMenuScreen {
         surf = loadPictureSurface(0x476a9e);
         this.buttonSurface = surf;
         if (surf !== 0) {
-          dib2.destructDib();
-          dib1.destructDib();
           return 1;
         }
       }
       // "Couldn't load surface"
       appendErrorLog(0x476ab0, 0);
-      dib2.destructDib();
-      dib1.destructDib();
       return 0;
     }
 

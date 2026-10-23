@@ -70,10 +70,6 @@ export class Surface {
         this.locked = null;
     }
 
-    // Surfaces are never lost or freed explicitly in the browser.
-    release() { return 0; }
-    restore() { return DD_OK; }
-
     // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour; filling with the surface's transparent
     // colour makes the rect transparent. A rect not inside the surface → DDERR_INVALIDRECT, no change.
     fill(rect, color) {
@@ -267,8 +263,6 @@ export class DirectDraw {
         this.modeH = 0;
         this.modeBpp = 0;
     }
-
-    release() { return 0; }
 
     // The game creates two kinds of surface:
     //   primary   dwFlags CAPS|BACKBUFFERCOUNT, dwBackBufferCount 1, ddsCaps PRIMARYSURFACE|FLIP|COMPLEX; sized by

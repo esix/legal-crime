@@ -9,7 +9,7 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -167,19 +167,11 @@ export class CNewGameScreen {
 
     // Original: sub_424880 at 0x424880
     // Returns the result of the last scroll bar's destructor.
-    /** Destructor: clears focus, releases surfaces/palette, destroys widgets and lists. */
+    /** Destructor: clears focus and the surface fields, destroys widgets and lists. */
     destroyNewGameScreen() {
       G.data_477994.setFocusedWidget(0);
-      let surface = this.backgroundSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.backgroundSurface = 0;
-      }
-      surface = this.buttonSurface;
-      if (surface !== 0) {
-        surface.release();
-        this.buttonSurface = 0;
-      }
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
       this.gameDescriptionInput.destructTextBox();
       this.mapList.clearMaps();
       this.playerEntries.destroyObjList();
@@ -267,17 +259,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424ab6 at 0x424ab6
-    // If a palette is held (never set, so this branch is dead), sets it on the primary surface and reads its
-    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into backgroundSurface and
-    // Pics\NewGameB.bmp into buttonSurface and hands buttonSurface to the five
-    // CScrollBar widgets.
-    // Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
+    // Loads Pics\NewGame.bmp into backgroundSurface and Pics\NewGameB.bmp into buttonSurface and hands buttonSurface
+    // to the five CScrollBar widgets. Returns 1, or 0 on failure (both load failures report "Couldn't load
+    // Pics\NewGame.bmp").
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
     loadScreenBitmaps() {
-      const dib1 = new CDib();                // stack-local CDib
-      dib1.initDib();
-      const dib2 = new CDib();                // stack-local CDib
-      dib2.initDib();
       // "Pics\NewGame.bmp"
       let surface = loadPictureSurface(0x480dc1);
       this.backgroundSurface = surface;
@@ -291,15 +277,11 @@ export class CNewGameScreen {
           this.mapListScrollBar.setSourceSurface(this.buttonSurface);
           this.playerListScrollBar.setSourceSurface(this.buttonSurface);
           this.startingMoneySpinner.setSourceSurface(this.buttonSurface);
-          dib2.destructDib();
-          dib1.destructDib();
           return 1;
         }
       }
       // "Couldn't load Pics\NewGame.bmp"
       appendErrorLog(0x480de4, 0);
-      dib2.destructDib();
-      dib1.destructDib();
       return 0;
     }
 
