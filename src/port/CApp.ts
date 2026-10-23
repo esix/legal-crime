@@ -8,7 +8,7 @@ import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { restoreAppSurfaces, setCdMusicMode, shutdownAppWindow } from "./app.js";
+import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -2999,21 +2999,8 @@ export class CApp {
             return this;
         }
         let hr;
-        for (;;) {
-            hr = this.primarySurface.flip(0, 0);
-            if (hr === 0) {
-                return hr;
-            }
-            if ((hr >>> 0) === 0x887601c2) {
-                hr = restoreAppSurfaces();
-                if (hr !== 0) {
-                    return hr;
-                }
-            }
-            if ((hr >>> 0) !== 0x8876021c) {
-                return hr;
-            }
-        }
+        hr = this.primarySurface.flip(0, 0);
+        return hr;
     }
 
     // Original: sub_41eaa0 at 0x41eaa0

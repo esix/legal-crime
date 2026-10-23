@@ -8,7 +8,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
-import { playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
+import { playGameSound, setCdMusicMode } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CPacket } from "./classes.ts";
 import { crtFtol, crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
@@ -241,24 +241,14 @@ export class CGameEndScreen {
       if (this.buttonSurface === 0) {
         return this;
       }
-      let value;
-      for (;;) {
-        value = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
-        if (value === 0) break;
-        if ((value | 0) === DDERR_SURFACELOST) {
-          value = restoreAppSurfaces();
-          if (value !== 0) break;
-        }
-        if ((value | 0) !== DDERR_WASSTILLDRAWING) break;
-      }
+      let value = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0;
         srcRect.field_0x8 = 0x11b;
         srcRect.field_0xc = 0x2a;
         const btnOfs = this.hoveredButton << 4;
-        // BltFast; result unused
-        backBuffer.bltFast(ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs), this.buttonSurface, srcRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
       }
       if (this.animId === -1) {
         if (G.data_477994.isGameWon() !== 0) {
@@ -270,8 +260,7 @@ export class CGameEndScreen {
             srcRect.field_0x8 = 0x64;
             srcRect.field_0xc = (srcRect.field_0x4 + 0x64) | 0;
             const animOfs = this.animId << 4;
-            // BltFast; result unused
-            backBuffer.bltFast(ro_i32(0x48d4d4 + animOfs), ro_i32(0x48d4d8 + animOfs), this.animSurface, srcRect, 0x10);
+            backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs), ro_i32(0x48d4d8 + animOfs));
             this.lastAnimTick = readTickCount() >>> 0;
             this.animFrame = 0;
           }
@@ -281,8 +270,7 @@ export class CGameEndScreen {
           srcRect.field_0x4 = 0;
           srcRect.field_0x8 = 0x1e;
           srcRect.field_0xc = 0x28;
-          // BltFast; result unused
-          backBuffer.bltFast(0x2ee, 0x1d6, this.animSurface, srcRect, 0x10);
+          backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
           this.lastAnimTick = readTickCount() >>> 0;
           this.animFrame = 0;
         }
@@ -310,15 +298,13 @@ export class CGameEndScreen {
             srcRect.field_0x8 = (srcRect.field_0x0 + 0x64) | 0;
             srcRect.field_0xc = (srcRect.field_0x4 + 0x64) | 0;
             const animOfs2 = this.animId << 4;
-            // BltFast; result unused
-            backBuffer.bltFast(ro_i32(0x48d4d4 + animOfs2), ro_i32(0x48d4d8 + animOfs2), this.animSurface, srcRect, 0x10);
+            backBuffer.drawSurface(this.animSurface, srcRect, ro_i32(0x48d4d4 + animOfs2), ro_i32(0x48d4d8 + animOfs2));
           } else {
             srcRect.field_0x0 = Math.imul(this.animFrame, 0x1e);
             srcRect.field_0x4 = 0;
             srcRect.field_0x8 = (srcRect.field_0x0 + 0x1e) | 0;
             srcRect.field_0xc = 0x28;
-            // BltFast; result unused
-            backBuffer.bltFast(0x2ee, 0x1d6, this.animSurface, srcRect, 0x10);
+            backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
           }
         }
       }
@@ -342,8 +328,7 @@ export class CGameEndScreen {
           srcRect.field_0xc = 0xa2;
         }
       }
-      // BltFast; result unused
-      backBuffer.bltFast(0x28, 0x91, this.buttonSurface, srcRect, 0x11);
+      backBuffer.drawSurface(this.buttonSurface, srcRect, 0x28, 0x91);
       this.chatInput.draw();
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();                                  // expire old messages
@@ -624,8 +609,7 @@ export class CGameEndScreen {
         srcRect.field_0x8 = 0x11b;
         srcRect.field_0xc = (srcRect.field_0x4 + 0x2a) | 0;
         const btnOfs = this.hoveredButton << 4;
-        // BltFast; result unused
-        primarySurf.bltFast(ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs), this.buttonSurface, srcRect, 0x11);
+        primarySurf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs));
         Sleep(0xfa);
         return 1;
       }
@@ -745,7 +729,4 @@ export class CGameEndScreen {
     }
 }
 
-// DirectDraw HRESULTs compared in the BltFast retry loop.
-const DDERR_SURFACELOST = 0x887601c2 | 0;
-const DDERR_WASSTILLDRAWING = 0x8876021c | 0;
 

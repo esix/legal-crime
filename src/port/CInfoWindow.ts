@@ -8,7 +8,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, uge, ugt, uint16, ult } from "../runtime/mem.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -163,15 +162,7 @@ export class CInfoWindow {
         return backBuffer;
       }
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0xc8, 0x96, this.surface, srcRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const mode = this.buttonMode;
       if (mode === 1) {
         srcRect.field_0x0 = 0;
@@ -179,14 +170,14 @@ export class CInfoWindow {
         srcRect.field_0x8 = 0x190;
         srcRect.field_0xc = 0x154;
         // result unused
-        backBuffer.bltFast(0xc8, 0x19a, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       } else if (mode === 2) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x154;
         srcRect.field_0x8 = 0x190;
         srcRect.field_0xc = 0x17c;
         // result unused
-        backBuffer.bltFast(0xc8, 0x19a, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       }
       const hovered = this.hoveredButton;
       if (hovered === 1) {
@@ -195,21 +186,21 @@ export class CInfoWindow {
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x195;
         // result unused
-        backBuffer.bltFast(0x15e, 0x1a2, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1a2);
       } else if (hovered === 2) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x17c;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x195;
         // result unused
-        backBuffer.bltFast(0xfa, 0x1a2, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
       } else if (hovered === 3) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x17c;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x195;
         // result unused
-        backBuffer.bltFast(0x1c2, 0x1a2, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
       const hdcRef = localRef(0);                         // HDC; UNVERIFIED: uninitialised in the original
       const dcResult = backBuffer.getDC(hdcRef);

@@ -16,7 +16,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult, wr16 } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, FrameRect, GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { handleRankWindowCloseClick, playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
+import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
 import { ddColorMatch, ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
@@ -622,7 +622,7 @@ export class CGameScreen {
         if (barRect.field_0x8 > 0x94) {
           barRect.field_0x8 = 0x94;
         }
-        backBuffer.bltFast(ro_i32(0x476bf8), ro_i32(0x476bfc), this.buttonSurface, barRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476bf8), ro_i32(0x476bfc));
       }
       barWidth = this.sliderValues[1];
       if (barWidth > 0) {
@@ -630,7 +630,7 @@ export class CGameScreen {
         if (barRect.field_0x8 > 0x94) {
           barRect.field_0x8 = 0x94;
         }
-        backBuffer.bltFast(ro_i32(0x476c08), ro_i32(0x476c0c), this.buttonSurface, barRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c08), ro_i32(0x476c0c));
       }
       barWidth = this.sliderValues[2];
       if (barWidth > 0) {
@@ -638,7 +638,7 @@ export class CGameScreen {
         if (barRect.field_0x8 > 0x94) {
           barRect.field_0x8 = 0x94;
         }
-        backBuffer.bltFast(ro_i32(0x476c18), ro_i32(0x476c1c), this.buttonSurface, barRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c18), ro_i32(0x476c1c));
       }
       barWidth = this.sliderValues[3];
       if (barWidth > 0) {
@@ -646,7 +646,7 @@ export class CGameScreen {
         if (barRect.field_0x8 > 0x94) {
           barRect.field_0x8 = 0x94;
         }
-        backBuffer.bltFast(ro_i32(0x476c28), ro_i32(0x476c2c), this.buttonSurface, barRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c28), ro_i32(0x476c2c));
       }
       barWidth = this.sliderValues[4];
       if (barWidth > 0) {
@@ -654,7 +654,7 @@ export class CGameScreen {
         if (barRect.field_0x8 > 0x94) {
           barRect.field_0x8 = 0x94;
         }
-        backBuffer.bltFast(ro_i32(0x476c38), ro_i32(0x476c3c), this.buttonSurface, barRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, barRect, ro_i32(0x476c38), ro_i32(0x476c3c));
       }
       // The HDC is uninitialised in the original but only read after GetDC succeeded and stored it.
       const hdcRef = localRef(0);
@@ -757,7 +757,7 @@ export class CGameScreen {
             srcRect.field_0xc = tmp;
             tmp = (0xc8 - tmp) | 0;
           }
-          backBuffer.bltFast((ro_i32(0x476bd8) + 2) | 0, (ro_i32(0x476bdc) + tmp) | 0, this.bloodSurface, srcRect, 0x11);
+          backBuffer.drawSurface(this.bloodSurface, srcRect, (ro_i32(0x476bd8) + 2) | 0, (ro_i32(0x476bdc) + tmp) | 0);
           if (this.recruitIconSprite > -1 && this.recruitButtonSlot > -1) {
             this.isRecruitInProgress = 1;
             const iconOff = this.recruitButtonSlot << 3;
@@ -1054,13 +1054,12 @@ export class CGameScreen {
             boxRect.field_0x4 = 0;
             boxRect.field_0x8 = 0x102;
             boxRect.field_0xc = 0x2b;
-            backBuf.bltFast(ro_i32(0x476bb8), (ro_i32(0x476bc4) + -0x31) | 0, this.buttonSurface, boxRect, 0x11);
+            backBuf.drawSurface(this.buttonSurface, boxRect, ro_i32(0x476bb8), (ro_i32(0x476bc4) + -0x31) | 0);
             boxRect.field_0x0 = 0;
             boxRect.field_0x4 = 0x3f;
             boxRect.field_0x8 = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476dac))));
             boxRect.field_0xc = 0x64;
-            return backBuf.bltFast((ro_i32(0x476bb8) + 3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0,
-              this.buttonSurface, boxRect, 0x11);
+            return backBuf.drawSurface(this.buttonSurface, boxRect, (ro_i32(0x476bb8) + 3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0);
           }
           case 0x40b103:
             eax = obj.getKind();
@@ -1549,7 +1548,7 @@ export class CGameScreen {
     }
 
     // Original: sub_40c103 at 0x40c103
-    // Returns the last BltFast result.
+    // Returns the last drawSurface result.
     // Blits the menu button strip (GameButt.bmp) and, if a menu button is hovered (hoveredMenuButton >= 0),
     // its highlight cell from Menu.bmp.
     /** Blits the menu button strip and the highlight of the hovered menu button. */
@@ -1561,13 +1560,13 @@ export class CGameScreen {
         srcRect.field_0x4 = 0x2b;
         srcRect.field_0x8 = 0xd0;
         srcRect.field_0xc = 0x38;
-        return backBuf.bltFast(ro_i32(0x476be8), ro_i32(0x476bec), this.buttonSurface, srcRect, 0x11);
+        return backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
       }
       srcRect.field_0x0 = 0xd0;
       srcRect.field_0x4 = 0x2b;
       srcRect.field_0x8 = 0x102;
       srcRect.field_0xc = 0x38;
-      backBuf.bltFast(ro_i32(0x476be8), ro_i32(0x476bec), this.buttonSurface, srcRect, 0x11);
+      backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bec));
       const buttonIdx = this.hoveredMenuButton;
       if (!ugt(buttonIdx, 7)) {
         switch (buttonIdx) {
@@ -1621,7 +1620,7 @@ export class CGameScreen {
             break;
         }
       }
-      return backBuf.bltFast(ro_i32(0x476be8), ro_i32(0x476bf4), this.menuSurface, srcRect, 0x11);
+      return backBuf.drawSurface(this.menuSurface, srcRect, ro_i32(0x476be8), ro_i32(0x476bf4));
     }
 
     // Original: sub_40c2c2 at 0x40c2c2
@@ -2069,7 +2068,7 @@ export class CGameScreen {
       const iconLog = this.messageLog;
       if (this.messageLog.iterateMessages(msgCursor, 1) !== 0) {
         do {
-          backBuf.bltFast(5, edi, this.buttonSurface, iconRect, 0x10);
+          backBuf.drawSurface(this.buttonSurface, iconRect, 5, edi);
           edi = (edi + 0x10) | 0;
         } while (iconLog.iterateMessages(msgCursor, 0) !== 0);
       }
@@ -2121,7 +2120,7 @@ export class CGameScreen {
           this.isMinimapTerrainReady = 1;
         }
       }
-      backBuf.bltFast(ro_i32(0x476ba8), ro_i32(0x476bac), this.minimapSurface, rect, 0x11);
+      backBuf.drawSurface(this.minimapSurface, rect, ro_i32(0x476ba8), ro_i32(0x476bac));
       rect.field_0x0 = ro_i32(0x476ba8);
       rect.field_0x4 = ro_i32(0x476bac);
       rect.field_0x8 = ro_i32(0x476bb0);
@@ -3056,16 +3055,7 @@ export class CGameScreen {
       blitRect.field_0x8 = 0x320;
       blitRect.field_0xc = 0xdc;
       let ebx;
-      for (;;) {
-        ebx = backBuffer.bltFast(0, 0x17c, this.backSurface, blitRect, 0);
-        if (ebx === 0) break;
-        if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = restoreAppSurfaces();
-          // Whatever restoreAppSurfaces returns, the original leaves the loop here.
-          break;
-        }
-        if ((ebx | 0) !== (0x8876021c | 0)) break;
-      }
+      ebx = backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
       const selection = this.selectionList;
       ebx = selection.seek(4, 0);
       if (ebx !== 0) {
@@ -3223,7 +3213,7 @@ export class CGameScreen {
           blitRect.field_0x4 = 0;
           blitRect.field_0x8 = 0x190;
           blitRect.field_0xc = 0xf4;
-          backBuffer.bltFast(0xc8, 0x64, this.syncSurface, blitRect, 0x10);
+          backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           let edi = (readTickCount() - this.syncWaitStartTick) | 0;
           ebx = (((edi / 0xea60) | 0) + 1) | 0;
           retVal = idiv32(Math.imul(edi, 0x64), Math.imul(ebx, 0xea60), 0x410737);
@@ -3242,8 +3232,8 @@ export class CGameScreen {
           let barTop = retVal;
           blitRect.field_0xc = retVal;
           barTop = (0xd2 - retVal) | 0;
-          backBuffer.bltFast(0xd0, (barTop + 0x7f) | 0, this.bloodSurface, blitRect, 0x11);
-          backBuffer.bltFast(0x214, (barTop + 0x7f) | 0, this.bloodSurface, blitRect, 0x11);
+          backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
+          backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
           retVal = backBuffer.getDC(hdc);
           if (retVal !== 0) {
             return retVal;
@@ -3263,7 +3253,7 @@ export class CGameScreen {
           blitRect.field_0x4 = 0;
           blitRect.field_0x8 = 0x190;
           blitRect.field_0xc = 0xf4;
-          backBuffer.bltFast(0xc8, 0x64, this.syncSurface, blitRect, 0x10);
+          backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           // double out-param of getFbiRaidProgress
           const progressOut = localRef(0);
           const plr = this.world.getLocalPlayer();
@@ -3277,8 +3267,8 @@ export class CGameScreen {
           blitRect.field_0x4 = 0;
           blitRect.field_0xc = retVal;
           barTop = (0xd2 - retVal) | 0;
-          backBuffer.bltFast(0xd0, (barTop + 0x7f) | 0, this.bloodSurface, blitRect, 0x11);
-          backBuffer.bltFast(0x214, (barTop + 0x7f) | 0, this.bloodSurface, blitRect, 0x11);
+          backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
+          backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
           if (backBuffer.getDC(hdc) === 0) {
             drawShadowedText(hdc.get(), this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
             // ReleaseDC; result overwritten below
@@ -5936,14 +5926,14 @@ export class CGameScreen {
     }
 
     // Original: sub_40d3a4 at 0x40d3a4
-    // Scroll step: adjusts edgeScrollSpeed from the tick delta, shifts the back buffer by BltFast, moves the
+    // Scroll step: adjusts edgeScrollSpeed from the tick delta, shifts the back buffer by drawSurface, moves the
     // scroll origin and redraws the exposed strips. Returns the flipPrimarySurface result.
     /** Accelerates scrolling, shifts the back buffer and redraws the exposed map strips. */
     stepEdgeScroll() {
         let edi, esi, eax, edx;
-        // BltFast target
+        // drawSurface target
         const backBuffer = G.data_477994.getBackBuffer();
-        // BltFast source
+        // drawSurface source
         const primary = G.data_477994.getPrimarySurface();
         edi = 0;
         let stripY = edi;
@@ -5964,8 +5954,8 @@ export class CGameScreen {
         rect.field_0x4 = edx;                                // top = 0x17c
         rect.field_0x8 = 0x320;                              // right = 0x320
         rect.field_0xc = 0x258;                              // bottom = 0x258
-        // BltFast with DDBLTFAST_WAIT (0x10); result unused
-        backBuffer.bltFast(edi, edx, primary, rect, 0x10);
+        // drawSurface with DDBLTFAST_WAIT (0x10); result unused
+        backBuffer.drawSurface(primary, rect, edi, edx);
         rect.field_0x0 = this.mapViewLeft;
         rect.field_0x4 = this.mapViewTop;
         rect.field_0x8 = (this.mapViewLeft + this.mapViewWidth) | 0;
@@ -6043,8 +6033,7 @@ export class CGameScreen {
             rect.field_0x4 = (this.mapViewTop + this.edgeScrollSpeed) | 0;
             esi = this.mapViewTop;
         }
-        // BltFast; result unused
-        backBuffer.bltFast(blitX, esi, primary, rect, 0x10);
+        backBuffer.drawSurface(primary, rect, blitX, esi);
 
         // Locals shared by both redraw passes
         let toggle;                                            // toggles between 0 and 1 (only the low byte is flipped)

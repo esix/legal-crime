@@ -7,7 +7,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
@@ -448,39 +447,28 @@ export class CNewGameScreen {
       if (this.buttonSurface === 0) {
         return 0;
       }
-      for (;;) {
-        item = backBuf.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
-        if (item === 0) break;
-        if ((item | 0) === (0x887601c2 | 0)) {
-          item = restoreAppSurfaces();
-          if (item !== 0) break;
-        }
-        if ((item | 0) !== (0x8876021c | 0)) break;
-      }
+      item = backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hasSelectedPlayer !== 0 && this.hoveredButton !== 0) {
         srcRect.field_0x0 = ro_i32(0x480d4c);
         srcRect.field_0x4 = ro_i32(0x480d50);
         srcRect.field_0x8 = ro_i32(0x480d54);
         srcRect.field_0xc = ro_i32(0x480d58);
-        // BltFast; result unused
-        backBuf.bltFast(ro_i32(0x480c4c), ro_i32(0x480c50), this.buttonSurface, srcRect, 0x11);
+        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c), ro_i32(0x480c50));
       }
       if (this.canStartGame !== 0 && this.hoveredButton !== 1) {
         srcRect.field_0x0 = ro_i32(0x480d5c);
         srcRect.field_0x4 = ro_i32(0x480d60);
         srcRect.field_0x8 = ro_i32(0x480d64);
         srcRect.field_0xc = ro_i32(0x480d68);
-        // BltFast; result unused
-        backBuf.bltFast(ro_i32(0x480c5c), ro_i32(0x480c60), this.buttonSurface, srcRect, 0x11);
+        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c5c), ro_i32(0x480c60));
       }
       if (this.hoveredButton >= 0) {
         srcRect.field_0x0 = ro_i32(0x480cec + (this.hoveredButton << 5));
         srcRect.field_0x4 = ro_i32(0x480cf0 + (this.hoveredButton << 5));
         srcRect.field_0x8 = ro_i32(0x480cf4 + (this.hoveredButton << 5));
         srcRect.field_0xc = ro_i32(0x480cf8 + (this.hoveredButton << 5));
-        // BltFast; result unused
         const off = this.hoveredButton << 4;
-        backBuf.bltFast(ro_i32(0x480c4c + off), ro_i32(0x480c50 + off), this.buttonSurface, srcRect, 0x11);
+        backBuf.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off), ro_i32(0x480c50 + off));
       }
       const optSpin = this.newGameOptionSpinner;
       optSpin.draw();
@@ -651,8 +639,7 @@ export class CNewGameScreen {
                 srcRect.field_0x4 = ro_i32(0x480d70);
                 srcRect.field_0x8 = ro_i32(0x480d74);
                 srcRect.field_0xc = ro_i32(0x480d78);
-                // BltFast; result unused
-                backBuf.bltFast((ro_i32(0x480cbc) + 0xc) | 0, rowY, this.buttonSurface, srcRect, 0x11);
+                backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480cbc) + 0xc) | 0, rowY);
               }
               rowY = (rowY + 0xf) | 0;
             }
@@ -665,8 +652,7 @@ export class CNewGameScreen {
           srcRect.field_0x4 = 0x166;
           srcRect.field_0x8 = 0xc8;
           srcRect.field_0xc = 0x17c;
-          // BltFast; result unused
-          backBuf.bltFast((ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90), this.buttonSurface, srcRect, 0x11);
+          backBuf.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90));
         }
       }
       const pruneEntries = this.playerEntries;
@@ -787,9 +773,8 @@ export class CNewGameScreen {
             srcRect.field_0x4 = ro_i32(0x480d00 + off32);
             srcRect.field_0x8 = ro_i32(0x480d04 + off32);
             srcRect.field_0xc = ro_i32(0x480d08 + off32);
-            // BltFast; result unused
             const off16 = index << 4;
-            primary.bltFast(ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16), this.buttonSurface, srcRect, 0x11);
+            primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
             this.hoveredButton = -1;
             Sleep(0xfa);
             return 0;
@@ -832,9 +817,8 @@ export class CNewGameScreen {
           srcRect.field_0x4 = ro_i32(0x480d00 + off32);
           srcRect.field_0x8 = ro_i32(0x480d04 + off32);
           srcRect.field_0xc = ro_i32(0x480d08 + off32);
-          // BltFast; result unused
           const off16 = index << 4;
-          primary.bltFast(ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16), this.buttonSurface, srcRect, 0x11);
+          primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16));
           Sleep(0x1f4);
           return index + 1;
         }

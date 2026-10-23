@@ -5,7 +5,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf } from "./crt.js";
@@ -285,16 +284,7 @@ export function drawChatScreen(chatScreen) {
     return result;
   }
   let y;
-  for (;;) {
-    y = backBuffer.bltFast(0, 0, chatScreen.field_0x0, rect, 0);
-    if (y === 0) break;
-    if ((y >>> 0) === 0x887601c2) {
-      y = restoreAppSurfaces();
-      // Either way the retry loop ends after a surface restore.
-      break;
-    }
-    if ((y >>> 0) !== 0x8876021c) break;
-  }
+  y = backBuffer.drawSurface(chatScreen.field_0x0, rect, 0, 0);
   result = chatScreen;
   if (result.field_0xc === 0) {
     rect.field_0x0 = 0;
@@ -303,7 +293,7 @@ export function drawChatScreen(chatScreen) {
     rect.field_0xc = 0x2a;
     const idx = result.field_0xc << 4;
     // 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT; button positions are a read-only table, stride 16
-    backBuffer.bltFast(ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx), chatScreen.field_0x4, rect, 0x11);
+    backBuffer.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx));
   }
   chatScreen.field_0xb0.draw();
   chatScreen.field_0x10.draw();
@@ -424,7 +414,7 @@ export function handleChatMouseDown(chatScreen, x, y) {
   rect.field_0x4 = 0x2a;
   rect.field_0x8 = 0xc8;
   rect.field_0xc = 0x54;
-  primary.bltFast(ro_i32(0x48e3a8), ro_i32(0x48e3ac), chatScreen.field_0x4, rect, 0x11);
+  primary.drawSurface(chatScreen.field_0x4, rect, ro_i32(0x48e3a8), ro_i32(0x48e3ac));
   Sleep(0xfa);
   return 1;
 }

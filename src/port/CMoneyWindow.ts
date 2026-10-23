@@ -5,7 +5,6 @@
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef, uge, uint16, ult } from "../runtime/mem.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -117,30 +116,20 @@ export class CMoneyWindow {
         return backBuffer;
       }
       let item;
-      for (;;) {
-        item = backBuffer.bltFast(0xc8, 0x96, this.surface, srcRect, 0);
-        if (item === 0) break;
-        if ((item | 0) === (0x887601c2 | 0)) {
-          item = restoreAppSurfaces();
-          if (item !== 0) break;
-        }
-        if ((item | 0) !== (0x8876021c | 0)) break;
-      }
+      item = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x12c;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x145;
-        // BltFast; result unused
-        backBuffer.bltFast(0xfa, 0x1a2, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
       } else if (hovered === 2) {
         srcRect.field_0x0 = 0x64;
         srcRect.field_0x4 = 0x12c;
         srcRect.field_0x8 = 0xc8;
         srcRect.field_0xc = 0x145;
-        // BltFast; result unused
-        backBuffer.bltFast(0x1c2, 0x1a2, this.surface, srcRect, 0x10);
+        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
       this.amountSlider.draw();
       srcRect.field_0x0 = 0x138;
@@ -158,11 +147,9 @@ export class CMoneyWindow {
       if (item !== 0) {
         let boxY = 0xbd;
         do {
-          // BltFast; result unused
-          backBuffer.bltFast(0xda, (boxY + -3) | 0, this.surface, srcRect, 0x11);
+          backBuffer.drawSurface(this.surface, srcRect, 0xda, (boxY + -3) | 0);
           if (item.isRecipientChecked() !== 0) {
-            // BltFast; result unused
-            backBuffer.bltFast(0xe0, boxY, this.surface, checkRect, 0x11);
+            backBuffer.drawSurface(this.surface, checkRect, 0xe0, boxY);
           }
           item = boxList.navigate(5);
           boxY = (boxY + 0x1e) | 0;
@@ -174,11 +161,9 @@ export class CMoneyWindow {
         const boxList2 = this.recipientItems;
         let boxY2 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
-          // BltFast; result unused
-          backBuffer.bltFast(0x152, (boxY2 + -0xb7) | 0, this.surface, srcRect, 0x11);
+          backBuffer.drawSurface(this.surface, srcRect, 0x152, (boxY2 + -0xb7) | 0);
           if (item.isRecipientChecked() !== 0) {
-            // BltFast; result unused
-            backBuffer.bltFast(0x158, boxY2, this.surface, checkRect, 0x11);
+            backBuffer.drawSurface(this.surface, checkRect, 0x158, boxY2);
           }
           item = boxList2.navigate(5);
           boxY2 = (boxY2 + 0x1e) | 0;
@@ -190,11 +175,9 @@ export class CMoneyWindow {
         const boxList3 = this.recipientItems;
         let boxY3 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
-          // BltFast; result unused
-          backBuffer.bltFast(0x1ca, (boxY3 + -0x16b) | 0, this.surface, srcRect, 0x11);
+          backBuffer.drawSurface(this.surface, srcRect, 0x1ca, (boxY3 + -0x16b) | 0);
           if (item.isRecipientChecked() !== 0) {
-            // BltFast; result unused
-            backBuffer.bltFast(0x1d0, boxY3, this.surface, checkRect, 0x11);
+            backBuffer.drawSurface(this.surface, checkRect, 0x1d0, boxY3);
           }
           item = boxList3.navigate(5);
           boxY3 = (boxY3 + 0x1e) | 0;

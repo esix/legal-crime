@@ -9,7 +9,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
@@ -244,7 +243,7 @@ export class CRankWindow {
     /** Blits the rank panel and the five rank bars. */
     drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
-      // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to BltFast.
+      // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
@@ -257,22 +256,14 @@ export class CRankWindow {
         return backBuffer;                                       // stale result: the back buffer
       }
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0x64, 0x64, this.surface, srcRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
       let retVal;
       if (this.hoveredButton === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x190;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x1a9;
-        retVal = backBuffer.bltFast(0x15e, 0x1d4, this.surface, srcRect, 0x10);
+        retVal = backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1d4);
       }
       srcRect.field_0x0 = 0x64;
       srcRect.field_0x4 = 0x190;
@@ -281,7 +272,7 @@ export class CRankWindow {
       let barEntry = 0x48e4ec;                               // bar table, stride 0x10
       let barIdx = 0;                                      // index into rankBarLengths
       do {
-        retVal = backBuffer.bltFast(ro_i32(barEntry), (ro_i32(barEntry + 4) + this.rankBarLengths[barIdx]) | 0, this.surface, srcRect, 0x11);
+        retVal = backBuffer.drawSurface(this.surface, srcRect, ro_i32(barEntry), (ro_i32(barEntry + 4) + this.rankBarLengths[barIdx]) | 0);
         barEntry = barEntry + 0x10;
         barIdx = barIdx + 1;
       } while (ult(barEntry, 0x48e53c));

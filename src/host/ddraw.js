@@ -34,8 +34,6 @@ const DDSCAPS_PRIMARYSURFACE = 0x200;
 const DDPF_RGB = 0x40;
 const DDBLT_COLORFILL = 0x400;
 const DDBLT_WAIT = 0x1000000;
-const DDBLTFAST_SRCCOLORKEY = 0x1;
-const DDBLTFAST_WAIT = 0x10;
 const DDCKEY_SRCBLT = 0x8;
 const DDPCAPS_8BIT = 0x4;
 
@@ -103,13 +101,10 @@ export class Surface {
         return DD_OK;
     }
 
-    // dwTrans is a combination of DDBLTFAST_WAIT and DDBLTFAST_SRCCOLORKEY. srcRect NULL = whole source. No
-    // clipping: a dest rect not fully inside this surface or a srcRect not inside src → DDERR_INVALIDRECT, nothing
-    // drawn. Transparent source pixels are always skipped (the colour-keyed pictures carry their transparency).
-    bltFast(x, y, src, srcRect, trans) {
-        if ((trans & ~(DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT)) !== 0) {
-            throw new Error('Surface.bltFast: dwTrans 0x' + (trans >>> 0).toString(16) + ' not used by the game');
-        }
+    // Draws srcRect of src (NULL = whole source) at (x, y); transparent pixels are skipped. No clipping: a dest rect
+    // not fully inside this surface or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn (DirectDraw
+    // BltFast semantics; the game checks the result).
+    drawSurface(src, srcRect, x, y) {
         if (src === 0) {
             // UNVERIFIED: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
             // (DirectX SDK lists DDERR_INVALIDPARAMS for BltFast); not reached with the complete asset set.

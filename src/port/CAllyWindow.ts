@@ -8,7 +8,6 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
@@ -155,30 +154,20 @@ export class CAllyWindow {
         return backBuffer;
       }
       let value;
-      for (;;) {
-        value = backBuffer.bltFast(0xc8, 0x96, obj.surface, srcRect, 0);
-        if (value === 0) break;
-        if ((value | 0) === (0x887601c2 | 0)) {
-          value = restoreAppSurfaces();
-          if (value !== 0) break;
-        }
-        if ((value | 0) !== (0x8876021c | 0)) break;
-      }
+      value = backBuffer.drawSurface(obj.surface, srcRect, 0xc8, 0x96);
       const hovered = obj.hoveredButton;
       if (hovered === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x17c;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x195;
-        // BltFast; result unused
-        backBuffer.bltFast(0xfa, 0x1f2, obj.field_0x0, srcRect, 0x10);
+        backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1f2);
       } else if (hovered === 1) {
         srcRect.field_0x0 = 0x64;
         srcRect.field_0x4 = 0x17c;
         srcRect.field_0x8 = 0xc8;
         srcRect.field_0xc = 0x195;
-        // BltFast; result unused
-        backBuffer.bltFast(0x1c2, 0x1f2, obj.field_0x0, srcRect, 0x10);
+        backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1f2);
       }
       const pruneList = obj.playerItems;
       value = pruneList.navigate(4);
@@ -208,17 +197,15 @@ export class CAllyWindow {
           if (self.draggedItem === value) {
             srcRect.field_0x0 = 0xf0;
             srcRect.field_0x8 = 0x10e;
-            // BltFast; result unused
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
-            backBuffer.bltFast(x_1, y_1, obj.field_0x0, srcRect, 0x11);
+            backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
             srcRect.field_0x0 = 0xd2;
             srcRect.field_0x8 = 0xf0;
           } else {
-            // BltFast; result unused
             const y_2 = value.getIconY();
             const x_2 = value.getIconX();
-            backBuffer.bltFast(x_2, y_2, obj.surface, srcRect, 0x11);
+            backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
           }
           value = iconList.navigate(5);
         } while (value !== 0);

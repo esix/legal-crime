@@ -11,7 +11,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
@@ -309,22 +308,13 @@ export class CScenarioScreen {
         return eax;
       }
       let ebx;
-      for (;;) {
-        ebx = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);
-        if (ebx === 0) break;
-        if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = restoreAppSurfaces();
-          if (ebx !== 0) break;
-        }
-        if ((ebx | 0) !== (0x8876021c | 0)) break;
-      }
+      ebx = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       blitRect.field_0x0 = 0;
       blitRect.field_0x4 = 0xa8;
       blitRect.field_0x8 = 0xc8;
       blitRect.field_0xc = 0xd2;
       ebx = this;
-      // BltFast; result unused
-      backBuffer.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.buttonSurface, blitRect, 0x11);
+      backBuffer.drawSurface(ebx.buttonSurface, blitRect, ro_i32(0x491458), ro_i32(0x49145c));
       eax = ebx.hoveredButton;
       if (eax === 0) {
         blitRect.field_0x0 = 0;
@@ -332,14 +322,14 @@ export class CScenarioScreen {
         blitRect.field_0x8 = 0xc8;
         blitRect.field_0xc = 0x2a;
         const off_c = this.hoveredButton << 4;
-        backBuffer.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), this.buttonSurface, blitRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
       } else if (eax === 1) {
         blitRect.field_0x0 = 0;
         blitRect.field_0x4 = 0x54;
         blitRect.field_0x8 = 0xc8;
         blitRect.field_0xc = 0x7e;
         const off_c = ebx.field_0xc << 4;
-        backBuffer.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), ebx.field_0x4, blitRect, 0x11);
+        backBuffer.drawSurface(ebx.field_0x4, blitRect, ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c));
       }
       blitRect.field_0x0 = 0x2de;
       blitRect.field_0x4 = 0x19c;
@@ -350,8 +340,7 @@ export class CScenarioScreen {
         let stepY = 0;
         let stepEnd: any;
         do {
-          // BltFast; result unused
-          backBuffer.bltFast(0x2de, (0x195 - stepY) | 0, this.backgroundSurface, blitRect, 0x10);
+          backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x2de, (0x195 - stepY) | 0);
           stepY = (stepY + 7) | 0;
           stepEnd = Math.imul(eax.selectedScenario, 7);
         } while (stepEnd > stepY);
@@ -443,9 +432,7 @@ export class CScenarioScreen {
           blitRect.field_0x4 = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
           blitRect.field_0x8 = 0xc8;
           blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
-          // BltFast; result unused
-          primarySurf.bltFast(ro_i32(0x491458 + (btnIndex << 4)), ro_i32(0x49145c + (btnIndex << 4)), this.buttonSurface,
-            blitRect, 0x11);
+          primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x491458 + (btnIndex << 4)), ro_i32(0x49145c + (btnIndex << 4)));
           if (btnIndex === 0) {
             G.data_477994.getConfig().setCurrentEpisode(this.selectedScenario);
             G.data_477994.getConfig().saveConfigFile(ro_u32(0x4779ac));

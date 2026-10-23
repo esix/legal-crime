@@ -237,9 +237,7 @@ export function ddColorMatch(surface, rgbColor) {
     const ddsd = zeroInit({}, 'W32_DDSURFACEDESC');
     ddsd.field_0x0 = 0x6c;
     let hr;
-    do {
-        hr = surface.lock(0, ddsd, 0, 0);
-    } while ((hr | 0) === (0x8876021c | 0));
+    hr = surface.lock(0, ddsd, 0, 0);
     if (hr === 0) {
         // lpSurface is raw surface memory: a Uint8Array supplied by the host Lock shim
         color = rd32(ddsd.field_0x24, 0);

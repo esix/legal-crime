@@ -113,14 +113,14 @@ export class CTileSet {
     }
 
     // Original: sub_437780 at 0x437780
-    // Clips against the clip rectangle and BltFasts onto the app's back buffer.
+    // Clips against the clip rectangle and draws onto the app's back buffer.
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
     drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
       let destX = centerX | 0;
       let arg_y = bottomY | 0;
       let arg_frame = frame | 0;
       // source RECT: left, top, right, bottom
-      const rect = zeroInit({}, 'W32_RECT'); // every field is written before the BltFast reads it
+      const rect = zeroInit({}, 'W32_RECT'); // every field is written before drawSurface reads it
       const backBuffer = G.data_477994.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
       let eax = tileObj.getImageIndex();
@@ -196,7 +196,7 @@ export class CTileSet {
         edx = (eax - ecx) | 0;
         rect.field_0xc = (rect.field_0xc - edx) | 0;
       }
-      eax = backBuffer.bltFast(destX, arg_y, srcSurface, rect, 0x11);
+      eax = backBuffer.drawSurface(srcSurface, rect, destX, arg_y);
       return eax;
     }
 

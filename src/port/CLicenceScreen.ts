@@ -6,7 +6,6 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, setLo16, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
@@ -191,15 +190,7 @@ export class CLicenceScreen {
         return res;
       }
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       // char buffer, 0x14 bytes
       const numText = new Int8Array(0x14);
       let i = 0;
@@ -255,7 +246,7 @@ export class CLicenceScreen {
         srcRect.field_0x4 = 0;
         srcRect.field_0x8 = 0xc6;
         srcRect.field_0xc = 0x2a;
-        res = backBuffer.bltFast(0x66, 0x217, res.field_0x4, srcRect, 0x11);
+        res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x66, 0x217);
       }
       res = this;
       const hovered = res.hoveredButton;
@@ -264,13 +255,13 @@ export class CLicenceScreen {
         srcRect.field_0x4 = 0x2a;
         srcRect.field_0x8 = 0xc6;
         srcRect.field_0xc = 0x54;
-        res = backBuffer.bltFast(0x66, 0x217, this.buttonSurface, srcRect, 0x11);
+        res = backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       } else if (hovered === 1) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x54;
         srcRect.field_0x8 = 0xc6;
         srcRect.field_0xc = 0x7e;
-        res = backBuffer.bltFast(0x1f6, 0x217, res.field_0x4, srcRect, 0x11);
+        res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x1f6, 0x217);
       }
       const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
       res = backBuffer.getDC(hdcRef);
@@ -353,8 +344,7 @@ export class CLicenceScreen {
           srcRect.field_0x4 = 0x7e;
           srcRect.field_0x8 = 0xc6;
           srcRect.field_0xc = 0xa8;
-          // BltFast; result unused
-          primary.bltFast(0x66, 0x217, this.buttonSurface, srcRect, 0x11);
+          primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
           const file = fopen(0x48e2c2, 0x48e2cd);
           if (file === 0) {
             return 0;
@@ -381,8 +371,7 @@ export class CLicenceScreen {
       srcRect.field_0x4 = 0xa8;
       srcRect.field_0x8 = 0xc6;
       srcRect.field_0xc = 0xd2;
-      // BltFast; result unused
-      primary.bltFast(0x1f6, 0x217, this.buttonSurface, srcRect, 0x11);
+      primary.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       Sleep(0xfa);
       return 2;
     }

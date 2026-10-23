@@ -8,7 +8,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
@@ -206,30 +205,21 @@ export class CJoinGameScreen {
         return 0;
       }
       let entry;
-      for (;;) {
-        entry = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
-        if (entry === 0) break;
-        if ((entry | 0) === (0x887601c2 | 0)) {
-          entry = restoreAppSurfaces();
-          if (entry !== 0) break;
-        }
-        if ((entry | 0) !== (0x8876021c | 0)) break;
-      }
+      entry = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0;
         srcRect.field_0x8 = 0xc8;
         srcRect.field_0xc = 0x2a;
         const off = this.hoveredButton << 4;
-        backBuffer.bltFast(ro_i32(0x477890 + off), ro_i32(0x477894 + off), this.buttonSurface, srcRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890 + off), ro_i32(0x477894 + off));
       }
       if (uint16(this.isReady) === 1 || this.blinkState !== 0) {
         srcRect.field_0x0 = ro_i32(0x4778a0);
         srcRect.field_0x4 = ro_i32(0x4778a4);
         srcRect.field_0x8 = ro_i32(0x4778a8);
         srcRect.field_0xc = ro_i32(0x4778ac);
-        backBuffer.bltFast((ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 4) | 0, this.buttonSurface, srcRect,
-          0x11);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 4) | 0);
       }
       if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
         this.blinkTick = readTickCount() >>> 0;
@@ -348,7 +338,7 @@ export class CJoinGameScreen {
                 srcRect.field_0x4 = ro_i32(0x4778b4);
                 srcRect.field_0x8 = ro_i32(0x4778b8);
                 srcRect.field_0xc = ro_i32(0x4778bc);
-                backBuffer.bltFast((ro_i32(0x4778c0) + 0xc) | 0, rowY, this.buttonSurface, srcRect, 0x11);
+                backBuffer.drawSurface(this.buttonSurface, srcRect, (ro_i32(0x4778c0) + 0xc) | 0, rowY);
               }
               rowY = (rowY + 0xf) | 0;
             }
@@ -411,7 +401,7 @@ export class CJoinGameScreen {
         srcRect.field_0x4 = 0x2a;
         srcRect.field_0x8 = 0xc8;
         srcRect.field_0xc = 0x54;
-        primary.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.buttonSurface, srcRect, 0x11);
+        primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x477890), ro_i32(0x477894));
         if (comm !== 0) {
           let packet = new CPacket().initPacket();
           if (packet !== 0) {

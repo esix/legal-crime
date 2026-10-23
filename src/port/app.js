@@ -339,11 +339,11 @@ export function clearGameHudButton(buttonIndex) {
 }
 
 // Original: sub_4378e6 at 0x4378e6
-// No direct callers. Flags 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT. Returns BltFast's HRESULT.
-/** BltFasts a color-keyed source rectangle onto the app back buffer. */
-export function bltFastToBackBuffer(x, y, srcSurface, srcRect) {
+// No direct callers. Returns drawSurface's result.| DDBLTFAST_WAIT. Returns drawSurface's HRESULT.
+/** Draws a source rectangle onto the app back buffer. */
+export function drawToBackBuffer(x, y, srcSurface, srcRect) {
     const backBuffer = G.data_477994.getBackBuffer();
-    return backBuffer.bltFast(x, y, srcSurface, srcRect, 0x11);
+    return backBuffer.drawSurface(srcSurface, srcRect, x, y);
 }
 
 // Original: sub_4383b0 at 0x4383b0

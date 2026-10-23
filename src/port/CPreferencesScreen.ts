@@ -9,7 +9,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, localRef, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -228,18 +227,10 @@ export class CPreferencesScreen {
       }
       G.data_477994.clearScreen(0, 0, 0);
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       const hovered = this.hoveredButton;
       if (!(hovered < 0)) {
-        // BltFast destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
+        // drawSurface destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
         // cannot happen: hoveredButton is written only by the ctor (-1) and handleMouseMove (-1/0/1). 0 is only a
         // placeholder.
         let dstX = 0;
@@ -260,15 +251,7 @@ export class CPreferencesScreen {
           dstY = ro_i32(0x4889b8);
         }
         // buttonSurface is re-read every pass
-        for (;;) {
-          hr = backBuffer.bltFast(dstX, dstY, this.buttonSurface, srcRect, 1);
-          if (hr === 0) break;
-          if ((hr | 0) === (0x887601c2 | 0)) {
-            hr = restoreAppSurfaces();
-            if (hr !== 0) break;
-          }
-          if ((hr | 0) !== (0x8876021c | 0)) break;
-        }
+        hr = backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
       }
       const w_10 = this.playerNameInput;
       w_10.draw();                             // CTextWidget slot 0
@@ -360,8 +343,7 @@ export class CPreferencesScreen {
           srcRect.field_0x8 = 0xc8;
           srcRect.field_0xc = (srcRect.field_0x4 + 0x2a) | 0;
           const off = button << 4;
-          // BltFast; result unused
-          primary.bltFast(ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off), this.buttonSurface, srcRect, 0x11);
+          primary.drawSurface(this.buttonSurface, srcRect, ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off));
           Sleep(0xfa);
           return 1;
         }

@@ -8,7 +8,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { elemPtr, localRef, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -156,31 +155,14 @@ export class CMainMenuScreen {
         return backBuffer;
       }
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0, 0, esi.backgroundSurface, blitRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(esi.backgroundSurface, blitRect, 0, 0);
       if ((esi.hoveredButton | 0) >= 0) {
         blitRect.field_0x0 = 0;
         blitRect.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);
         blitRect.field_0x8 = 0x11b;
         blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
         // hoveredButton is re-read on every pass.
-        for (;;) {
-          hr = backBuffer.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)),
-            esi.buttonSurface, blitRect, 1);
-          if (hr === 0) break;
-          if ((hr | 0) === (0x887601c2 | 0)) {
-            hr = restoreAppSurfaces();
-            if (hr !== 0) break;
-          }
-          if ((hr | 0) !== (0x8876021c | 0)) break;
-        }
+        hr = backBuffer.drawSurface(esi.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)));
       }
       if ((readTickCount() | 0) > ((esi.lastAnimTick + 0xc8) | 0)) {
         esi.lastAnimTick = readTickCount() >>> 0;
@@ -247,8 +229,7 @@ export class CMainMenuScreen {
             blitRect.field_0x4 = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
             blitRect.field_0x8 = 0x11b;
             blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
-            // BltFast; result unused
-            primarySurf.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)), this.buttonSurface, blitRect, 0x11);
+            primarySurf.drawSurface(this.buttonSurface, blitRect, ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)));
             G.data_477994.playSound(0, 0);
             Sleep(0xfa);
             return btnIndex + 1;

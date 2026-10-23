@@ -31,7 +31,7 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
 export class CScrollBar extends CTextWidgetBase {
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
-    // Returns the back buffer on the early exits, otherwise the last BltFast result.
+    // Returns the back buffer on the early exits, otherwise the last drawSurface result.
     draw() {
       let result = G.data_477994.getBackBuffer();
       const backBuffer = result;
@@ -45,11 +45,11 @@ export class CScrollBar extends CTextWidgetBase {
       }
       let edx = this.decButtonSrcRect.field_0x0;
       if (edx !== this.decButtonSrcRect.field_0x8 && this.pressedPart !== 2) {
-        result = backBuffer.bltFast(this.barLeft, this.barTop, ecx, this.decButtonSrcRect, 0x10);
+        result = backBuffer.drawSurface(ecx, this.decButtonSrcRect, this.barLeft, this.barTop);
       } else {
         ecx = this.decButtonPressedSrcRect.field_0x0;
         if (ecx !== this.decButtonPressedSrcRect.field_0x8 && this.pressedPart === 2) {
-          result = backBuffer.bltFast(this.barLeft, this.barTop, this.sourceSurface, this.decButtonPressedSrcRect, 0x10);
+          result = backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
         }
       }
       let span;
@@ -62,7 +62,7 @@ export class CScrollBar extends CTextWidgetBase {
         span = (span - ecx) | 0;
         result = idiv32(result, span, 0x406b37);
         result = (result + this.trackOrigin) | 0;
-        result = backBuffer.bltFast(this.barLeft, result, this.sourceSurface, this.thumbSrcRect, 0x10);
+        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, result);
       } else {
         // same thumb position formula
         result = this.currentValue;
@@ -73,7 +73,7 @@ export class CScrollBar extends CTextWidgetBase {
         span = (span - ecx) | 0;
         result = idiv32(result, span, 0x406b69);
         result = (result + this.trackOrigin) | 0;
-        result = backBuffer.bltFast(result, this.barTop, this.sourceSurface, this.thumbSrcRect, 0x10);
+        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, result, this.barTop);
       }
       ecx = this.incButtonSrcRect.field_0x0;
       edx = this.incButtonSrcRect.field_0x8;
@@ -86,7 +86,7 @@ export class CScrollBar extends CTextWidgetBase {
         result = this.barRight;
         edx = (edx - ecx) | 0;
         result = (result - edx) | 0;
-        result = backBuffer.bltFast(result, y, this.sourceSurface, this.incButtonSrcRect, 0x10);
+        result = backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, result, y);
         return result;
       }
       ecx = this.incButtonPressedSrcRect.field_0x0;
@@ -105,7 +105,7 @@ export class CScrollBar extends CTextWidgetBase {
       edx = this.incButtonSrcRect.field_0x8;
       edx = (edx - this.incButtonSrcRect.field_0x0) | 0;
       ecx = (ecx - edx) | 0;
-      result = backBuffer.bltFast(ecx, y_1, this.sourceSurface, this.incButtonPressedSrcRect, 0x10);
+      result = backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, ecx, y_1);
       return result;
     }
 

@@ -7,7 +7,6 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef, uint16, ult } from "../runtime/mem.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CMessageSendIcon } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
@@ -136,7 +135,7 @@ export class CMessageSendWindow {
     drawWindow() {
       let obj: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
-      // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to BltFast.
+      // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
@@ -149,28 +148,20 @@ export class CMessageSendWindow {
         return backBuffer;
       }
       let value;
-      for (;;) {
-        value = backBuffer.bltFast(0x64, 0x64, obj.surface, srcRect, 0);
-        if (value === 0) break;
-        if ((value | 0) === (0x887601c2 | 0)) {
-          value = restoreAppSurfaces();
-          if (value !== 0) break;
-        }
-        if ((value | 0) !== (0x8876021c | 0)) break;
-      }
+      value = backBuffer.drawSurface(obj.surface, srcRect, 0x64, 0x64);
       const hovered = obj.hoveredButton;
       if (hovered === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x190;
         srcRect.field_0x8 = 0x64;
         srcRect.field_0xc = 0x1a9;
-        backBuffer.bltFast(0xfa, 0x1d4, obj.field_0x0, srcRect, 0x10);
+        backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1d4);
       } else if (hovered === 1) {
         srcRect.field_0x0 = 0x64;
         srcRect.field_0x4 = 0x190;
         srcRect.field_0x8 = 0xc8;
         srcRect.field_0xc = 0x1a9;
-        backBuffer.bltFast(0x1c2, 0x1d4, obj.field_0x0, srcRect, 0x10);
+        backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1d4);
       }
       const pruneList = obj.playerItems;
       value = pruneList.navigate(4);
@@ -200,13 +191,13 @@ export class CMessageSendWindow {
             srcRect.field_0x8 = 0x104;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
-            backBuffer.bltFast(x_1, y_1, obj.field_0x0, srcRect, 0x11);
+            backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
             srcRect.field_0x0 = 0xc8;
             srcRect.field_0x8 = 0xe6;
           } else {
             const y_2 = value.getIconY();
             const x_2 = value.getIconX();
-            backBuffer.bltFast(x_2, y_2, obj.surface, srcRect, 0x11);
+            backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
           }
           value = iconList.navigate(5);
         } while (value !== 0);

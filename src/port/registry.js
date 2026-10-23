@@ -3,7 +3,7 @@
 // called through fnreg.js. initRegistry() is called once at startup, after all modules are loaded.
 // <imports>
 import { registerFns } from "../runtime/fnreg.js";
-import { bltFastToBackBuffer, clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, restoreAppSurfaces, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
+import { clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, drawToBackBuffer, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, restoreAppSurfaces, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
 import { hasNonZeroByte, modularExponentiate, shiftBytesRightOneBit } from "./bigNumber.js";
 import { ddColorMatch, ddCopyBitmap, ddLoadBitmap, ddLoadPalette, ddReloadBitmap, getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
 import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, restoreChatSurfaces, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
@@ -1290,7 +1290,7 @@ export function initRegistry() {
         [0x4376c3, method(CTileSet, 'destroyTileSet')],
         [0x437760, clearGameHudButton],
         [0x437780, method(CTileSet, 'drawSprite')],
-        [0x4378e6, bltFastToBackBuffer],
+        [0x4378e6, drawToBackBuffer],
         [0x437910, method(CTileSet, 'getTileFrameCount')],
         [0x437950, method(CTileSet, 'loadTileFile')],
         [0x438085, method(CTileSet, 'reloadTileImages')],

@@ -11,7 +11,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
@@ -430,15 +429,7 @@ export class CStartNetScreen {
       }
 
       // ---- background blit, retried while the surface is lost / still drawing ----
-      for (;;) {
-        item = backBuffer.bltFast(0, 0, this.backgroundSurface, rect, 0);
-        if (item === 0) break;
-        if ((item | 0) === (0x887601c2 | 0)) {
-          item = restoreAppSurfaces();
-          if (item !== 0) break;
-        }
-        if ((item | 0) !== (0x8876021c | 0)) break;
-      }
+      item = backBuffer.drawSurface(this.backgroundSurface, rect, 0, 0);
 
       // ---- button highlight blits ----
       // srcRow / dstRow: rows of the 0x488a48 table. Both are uninitialised stack slots in the original, but they are
@@ -453,8 +444,7 @@ export class CStartNetScreen {
         rect.field_0x4 = ro_i32(0x488aec);
         rect.field_0x8 = ro_i32(0x488af0);
         rect.field_0xc = ro_i32(0x488af4);
-        // BltFast; result unused
-        backBuffer.bltFast(ro_i32(0x488a48), ro_i32(0x488a4c), this.buttonsSurface, rect, 0x11);
+        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a48), ro_i32(0x488a4c));
       }
       if (this.hasServerReply !== 0) {
         srcRow = 0x11;
@@ -463,8 +453,7 @@ export class CStartNetScreen {
         rect.field_0x4 = ro_i32(0x488b5c);
         rect.field_0x8 = ro_i32(0x488b60);
         rect.field_0xc = ro_i32(0x488b64);
-        // BltFast; result unused
-        backBuffer.bltFast(ro_i32(0x488a58), ro_i32(0x488a5c), this.buttonsSurface, rect, 0x11);
+        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488a58), ro_i32(0x488a5c));
       }
       n = 1;
       if (this.hasChosenSession !== 0) {
@@ -492,8 +481,7 @@ export class CStartNetScreen {
         item = ro_i32(0x488a48 + rowOff);
         const dstY = ro_i32(0x488a4c + rowOff);
         if (this.hoveredButton !== 1 || this.hasServerReply !== 0) {
-          // BltFast; result unused
-          backBuffer.bltFast(item, dstY, this.buttonsSurface, rect, 0x11);
+          backBuffer.drawSurface(this.buttonsSurface, rect, item, dstY);
         }
       }
 
@@ -508,15 +496,13 @@ export class CStartNetScreen {
           rect.field_0x4 = 0xd2;
           rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
           rect.field_0xc = 0x24;
-          // BltFast; result unused
-          backBuffer.bltFast(0xab, 0x13, this.buttonsSurface, rect, 0x11);
+          backBuffer.drawSurface(this.buttonsSurface, rect, 0xab, 0x13);
         } else if (eax >= 0xc) {
           rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + -0x30) | 0;
           rect.field_0x4 = 0xd2;
           rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
           rect.field_0xc = 0x24;
-          // BltFast; result unused
-          backBuffer.bltFast(0x254, 0x13, this.buttonsSurface, rect, 0x11);
+          backBuffer.drawSurface(this.buttonsSurface, rect, 0x254, 0x13);
         } else {
           rect.field_0x0 = 0;
           item = (this.animFrame - 7) | 0;
@@ -547,8 +533,7 @@ export class CStartNetScreen {
             break;
           }
           rect.field_0xc = (rect.field_0x4 + 0x42) | 0;
-          // BltFast; result unused
-          backBuffer.bltFast(0xcf, 5, this.buttonsSurface, rect, 0x11);
+          backBuffer.drawSurface(this.buttonsSurface, rect, 0xcf, 5);
         }
       } else {
         if (this.animFrame > 5) {
@@ -558,16 +543,13 @@ export class CStartNetScreen {
         rect.field_0x4 = (Math.imul((this.animFrame % 3) | 0, 0x42) + 0x18c) | 0;
         rect.field_0x8 = 0x185;
         rect.field_0xc = (rect.field_0x4 + 0x42) | 0;
-        // BltFast; result unused
-        backBuffer.bltFast(0xcf, 5, this.buttonsSurface, rect, 0x11);
+        backBuffer.drawSurface(this.buttonsSurface, rect, 0xcf, 5);
         rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;
         rect.field_0x4 = 0xd2;
         rect.field_0x8 = (rect.field_0x0 + 0x24) | 0;
         rect.field_0xc = 0x24;
-        // BltFast; result unused
-        backBuffer.bltFast(0xab, 0x13, this.buttonsSurface, rect, 0x11);
-        // BltFast; result unused
-        backBuffer.bltFast(0x254, 0x13, this.buttonsSurface, rect, 0x11);
+        backBuffer.drawSurface(this.buttonsSurface, rect, 0xab, 0x13);
+        backBuffer.drawSurface(this.buttonsSurface, rect, 0x254, 0x13);
       }
 
       if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc7) | 0)) {
@@ -839,14 +821,12 @@ export class CStartNetScreen {
         rect.field_0x4 = ro_i32(0x488b4c);
         rect.field_0x8 = ro_i32(0x488b48);
         rect.field_0xc = ro_i32(0x488b54);
-        // BltFast; result unused
-        backBuffer.bltFast(0, ro_i32(0x488b4c), this.backgroundSurface, rect, 0x10);
+        backBuffer.drawSurface(this.backgroundSurface, rect, 0, ro_i32(0x488b4c));
         rect.field_0x0 = ro_i32(0x488b50);
         rect.field_0x4 = ro_i32(0x488b4c);
         rect.field_0x8 = 0x320;
         rect.field_0xc = ro_i32(0x488b54);
-        // BltFast; result unused
-        backBuffer.bltFast(ro_i32(0x488b50), ro_i32(0x488b4c), this.backgroundSurface, rect, 0x10);
+        backBuffer.drawSurface(this.backgroundSurface, rect, ro_i32(0x488b50), ro_i32(0x488b4c));
       }
 
       // ---- server list panel ----
@@ -855,8 +835,7 @@ export class CStartNetScreen {
         rect.field_0x4 = ro_i32(0x488b7c);
         rect.field_0x8 = ro_i32(0x488b80);
         rect.field_0xc = ro_i32(0x488b84);
-        // BltFast; result unused
-        backBuffer.bltFast(ro_i32(0x488b88), ro_i32(0x488b94), this.buttonsSurface, rect, 0x10);
+        backBuffer.drawSurface(this.buttonsSurface, rect, ro_i32(0x488b88), ro_i32(0x488b94));
         const listBar = this.serverScrollBar;
         listBar.draw();
         if (backBuffer.getDC(hdc) === 0) {
@@ -897,8 +876,7 @@ export class CStartNetScreen {
         rect.field_0x4 = 0x252;
         rect.field_0x8 = 0x258;
         rect.field_0xc = 0x2b6;
-        // BltFast; result unused
-        backBuffer.bltFast(0x64, 0xfa, this.buttonsSurface, rect, 0x10);
+        backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (backBuffer.getDC(hdc) === 0) {
           eax = int16(this.serverStatus);
           let idx;
@@ -926,8 +904,7 @@ export class CStartNetScreen {
         rect.field_0x4 = 0x252;
         rect.field_0x8 = 0x258;
         rect.field_0xc = 0x2b6;
-        // BltFast; result unused
-        backBuffer.bltFast(0x64, 0xfa, this.buttonsSurface, rect, 0x10);
+        backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (backBuffer.getDC(hdc) === 0) {
           if (this.chosenButton < 0) {
             drawShadowedTextAligned(hdc.get(), G.data_4a0cc0.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
@@ -1075,9 +1052,7 @@ export class CStartNetScreen {
             srcRect.field_0x4 = ro_i32(0x488a4c + (spriteRow << 4));
             srcRect.field_0x8 = ro_i32(0x488a50 + (spriteRow << 4));
             srcRect.field_0xc = ro_i32(0x488a54 + (spriteRow << 4));
-            // BltFast; result unused
-            primary.bltFast(ro_i32(0x488a48 + (i << 4)), ro_i32(0x488a4c + (i << 4)), this.buttonsSurface,
-              srcRect, 0x11);
+            primary.drawSurface(this.buttonsSurface, srcRect, ro_i32(0x488a48 + (i << 4)), ro_i32(0x488a4c + (i << 4)));
             this.leaveState = 0;
             Sleep(0xfa);
             this.chosenButton = (i + 1) | 0;

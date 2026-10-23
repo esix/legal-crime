@@ -6,7 +6,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, localRef, uint16, ule, ult } from "../runtime/mem.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
@@ -164,22 +163,13 @@ export function drawHelpWindow(helpWin) {
     return backBuffer;
   }
   let ebx;
-  for (;;) {
-    ebx = backBuffer.bltFast(0xc8, 0x87, helpWin.field_0x0, rect, 0);
-    if (ebx === 0) break;
-    if ((ebx | 0) === (0x887601c2 | 0)) {
-      ebx = restoreAppSurfaces();
-      if (ebx !== 0) break;
-    }
-    if ((ebx | 0) !== (0x8876021c | 0)) break;
-  }
+  ebx = backBuffer.drawSurface(helpWin.field_0x0, rect, 0xc8, 0x87);
   if (helpWin.field_0x4 === 1) {
     rect.field_0x0 = 0;
     rect.field_0x4 = 0x14a;
     rect.field_0x8 = 0x190;
     rect.field_0xc = 0x172;
-    // BltFast; result unused
-    backBuffer.bltFast(0xc8, 0x1a9, helpWin.field_0x0, rect, 0x10);
+    backBuffer.drawSurface(helpWin.field_0x0, rect, 0xc8, 0x1a9);
   }
   rect.field_0x0 = 0;
   rect.field_0x4 = 0x172;
@@ -190,19 +180,19 @@ export function drawHelpWindow(helpWin) {
     // Dispatches on the original's jump table (one entry per hovered button 1..5).
     switch (ro_u32(0x491a34 + Math.imul(ebx, 4))) {
       case 0x4667b6:
-        backBuffer.bltFast(0xe1, 0x1b1, helpWin.field_0x0, rect, 0x10);
+        backBuffer.drawSurface(helpWin.field_0x0, rect, 0xe1, 0x1b1);
         break;
       case 0x4667d0:
-        backBuffer.bltFast(0xfa, 0x1b1, helpWin.field_0x0, rect, 0x10);
+        backBuffer.drawSurface(helpWin.field_0x0, rect, 0xfa, 0x1b1);
         break;
       case 0x4667ea:
-        backBuffer.bltFast(0x15e, 0x1b1, helpWin.field_0x0, rect, 0x10);
+        backBuffer.drawSurface(helpWin.field_0x0, rect, 0x15e, 0x1b1);
         break;
       case 0x466804:
-        backBuffer.bltFast(0x1c2, 0x1b1, helpWin.field_0x0, rect, 0x10);
+        backBuffer.drawSurface(helpWin.field_0x0, rect, 0x1c2, 0x1b1);
         break;
       case 0x46681e:
-        backBuffer.bltFast(0x1db, 0x1b1, helpWin.field_0x0, rect, 0x10);
+        backBuffer.drawSurface(helpWin.field_0x0, rect, 0x1db, 0x1b1);
         break;
     }
   }

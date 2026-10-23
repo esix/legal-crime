@@ -6,7 +6,6 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { restoreAppSurfaces } from "./app.js";
 import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -147,34 +146,24 @@ export class CCreditsScreen {
         return this;
       }
       let hr;
-      for (;;) {
-        hr = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);
-        if (hr === 0) break;
-        if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();
-          if (hr !== 0) break;
-        }
-        if ((hr | 0) !== (0x8876021c | 0)) break;
-      }
+      hr = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if (this.hoveredButton === 0) {
         blitRect.field_0x0 = 0;
         blitRect.field_0x4 = 0;
         blitRect.field_0x8 = 0xc8;
         blitRect.field_0xc = 0x2a;
-        // BltFast; result unused
-        backBuffer.bltFast(0x12c, 0x21c, this.buttonSurface, blitRect, 0x11);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       }
       blitRect.field_0x0 = 0x64;
       blitRect.field_0x4 = 0x159;
       blitRect.field_0x8 = 0x2bc;
       blitRect.field_0xc = 0x172;
-      // BltFast; result unused
-      backBuffer.bltFast(0x64, 0x159, this.backgroundSurface, blitRect, 0x10);
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x159);
       blitRect.field_0x0 = 0x64;
       blitRect.field_0x4 = 0x1f4;
       blitRect.field_0x8 = 0x2bc;
       blitRect.field_0xc = 0x217;
-      return backBuffer.bltFast(0x64, 0x1f4, this.backgroundSurface, blitRect, 0x10);
+      return backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x1f4);
     }
 
     // Original: sub_4076c0 at 0x4076c0
@@ -204,8 +193,7 @@ export class CCreditsScreen {
       blitRect.field_0x4 = 0x2a;
       blitRect.field_0x8 = 0xc8;
       blitRect.field_0xc = 0x54;
-      // BltFast; result unused
-      primarySurf.bltFast(0x12c, 0x21c, this.buttonSurface, blitRect, 0x11);
+      primarySurf.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       Sleep(0xfa);
       return 1;
     }
