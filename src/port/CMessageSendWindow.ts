@@ -12,7 +12,6 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { Display } from "../host/display.js";
 
 // OK / Cancel button boxes { x, y, x2, y2 } (compared exclusively).
 const OK_BUTTON = { x: 250, y: 468, x2: 350, y2: 493 };
@@ -111,8 +110,7 @@ export class CMessageSendWindow {
     // Original: sub_45d330 at 0x45d330
     // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: Display) {
-      G.data_477994.getPrimarySurface();
+    openWindow() {
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;
     }

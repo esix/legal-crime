@@ -121,7 +121,6 @@ export function releaseHelpWindowSurface(helpWin) {
 // unused1 is never read.
 /** Loads the help window bitmap; returns 1 on success, else 0. */
 export function createHelpWindowSurface(helpWin, unused1) {
-  G.data_477994.getPrimarySurface();
   const loaded = loadHelpWindowBitmap(helpWin);
   // 0 if loaded == 0, else 1
   return ult(loaded, 1) ? 0 : 1;

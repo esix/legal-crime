@@ -377,7 +377,6 @@ export class CTileSet {
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const nameBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
       dib.initDib();
-      G.data_477994.getDisplay();
       const fp = fopen(fileName, 0x488ef2);
       if (!fp) {
         // "File %s do not open!"

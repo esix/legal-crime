@@ -11,7 +11,6 @@ import { Sleep } from "../runtime/win32.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { Display } from "../host/display.js";
 
 // VA of the config file name string "Capone.config".
 const CONFIG_FILE_PATH = 0x47799c;
@@ -119,8 +118,7 @@ export class CPreferencesScreen {
     // Original: sub_4332f0 at 0x4332f0
     // unusedHwnd is never read.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: Display) {
-      G.data_477994.getPrimarySurface();
+    openScreen() {
       const ok = this.loadSurfaces();
       // 0 if ok == 0, else 1
       return ult(ok, 1) ? 0 : 1;

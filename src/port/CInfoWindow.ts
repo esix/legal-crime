@@ -118,7 +118,6 @@ export class CInfoWindow {
     // The argument is not used.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
     openInfoWindow(unused1: Display) {
-      G.data_477994.getPrimarySurface();
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;
       return loaded;

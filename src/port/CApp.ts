@@ -458,7 +458,7 @@ export class CApp {
         let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
         if (menu) {
-            res = menu.openScreen(this.display);
+            res = menu.openScreen();
             if (res !== 0) {
                 return res;
             }
@@ -735,7 +735,7 @@ export class CApp {
                 if (!screen) {
                     return appendErrorLog(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!"
                 }
-                res = screen.setupLicenceScreen(this.display);
+                res = screen.setupLicenceScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -766,7 +766,7 @@ export class CApp {
                 this.mainMenu = 0;
                 const screen = this.startNetScreen;
                 if (screen) {
-                    res = prepareStartNetScreen(screen, this.display);
+                    res = prepareStartNetScreen(screen);
                     if (res !== 0) {
                         return res;
                     }
@@ -785,7 +785,7 @@ export class CApp {
             ebx = new CScenarioScreen().initScenarioScreen();
             this.scenarioScreen = ebx;
             if (ebx) {
-                res = ebx.openScenarioScreen(this.display);
+                res = ebx.openScenarioScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -802,7 +802,7 @@ export class CApp {
             ebx = new CPreferencesScreen().initPreferencesScreen();
             this.preferencesScreen = ebx;
             if (ebx) {
-                res = ebx.openScreen(this.display);
+                res = ebx.openScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -819,7 +819,7 @@ export class CApp {
             ebx = new CCreditsScreen().initCreditsScreen();
             this.creditsScreen = ebx;
             if (ebx) {
-                res = ebx.openScreen(this.display);
+                res = ebx.openScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -920,7 +920,7 @@ export class CApp {
             this.clearScreen(1, 0, 0);
             const obj = this.scenarioScreen;
             if (obj) {
-                res = obj.openScenarioScreen(this.display);
+                res = obj.openScenarioScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -947,7 +947,7 @@ export class CApp {
             this.clearScreen(1, 0, 0);
             const obj = this.startNetScreen;
             if (obj) {
-                res = prepareStartNetScreen(obj, this.display);
+                res = prepareStartNetScreen(obj);
                 if (res !== 0) {
                     return res;
                 }
@@ -1020,7 +1020,7 @@ export class CApp {
         const newMenu408ea0 = () => {
             let p = new CMainMenuScreen().initMainMenu();
             this.mainMenu = p;
-            if (p && p.openScreen(this.display) !== 0) {
+            if (p && p.openScreen() !== 0) {
                 loc_41bb74();
                 return;
             }
@@ -1032,7 +1032,7 @@ export class CApp {
             let p = new CStartNetScreen().initStartNetScreen();
             ebx = p;
             this.startNetScreen = p;
-            if (p && prepareStartNetScreen(p, this.display) !== 0) {
+            if (p && prepareStartNetScreen(p) !== 0) {
                 return;
             }
             loc_41be41();
@@ -1128,7 +1128,7 @@ export class CApp {
                         }
                         let endScreen = new CGameEndScreen().initGameEndScreen(ebx);
                         this.gameEndScreen = endScreen;
-                        if (endScreen && endScreen.openScreen(this.display) !== 0) {
+                        if (endScreen && endScreen.openScreen() !== 0) {
                             loc_41b174();
                             break dflt;
                         }
@@ -1438,7 +1438,7 @@ export class CApp {
                             this.startNetScreen = 0;
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.display) !== 0) {
+                            if (ebx && ebx.openScreen() !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1484,7 +1484,7 @@ export class CApp {
                             this.teardownGameSession(0);
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.display) !== 0) {
+                            if (ebx && ebx.openScreen() !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1495,7 +1495,7 @@ export class CApp {
                             this.teardownGameSession(1);
                             let newEndScreen = new CGameEndScreen().initGameEndScreen(ebx);
                             this.gameEndScreen = newEndScreen;
-                            if (newEndScreen && newEndScreen.openScreen(this.display) !== 0) {
+                            if (newEndScreen && newEndScreen.openScreen() !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1526,7 +1526,7 @@ export class CApp {
                             }
                             ebx = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = ebx;
-                            if (ebx && ebx.openScreen(this.display) !== 0) {
+                            if (ebx && ebx.openScreen() !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1610,7 +1610,7 @@ export class CApp {
                     this.clearScreen(ebx, 0, 0);
                     let menuScreen = new CMainMenuScreen().initMainMenu();
                     this.mainMenu = menuScreen;
-                    if (!(menuScreen && menuScreen.openScreen(this.display) !== 0)) {
+                    if (!(menuScreen && menuScreen.openScreen() !== 0)) {
                         PostMessageA(hwnd, 0x10, 0, 0);
                     }
                     const r = this.config.getMusicVolume();
@@ -1861,7 +1861,7 @@ export class CApp {
             this.startNetScreen = 0;
             esi = new CNewGameScreen().initNewGameScreen();
             this.newGameScreen = esi;
-            if (!esi || esi.loadMapListAndBitmaps(this.display) === 0) {
+            if (!esi || esi.loadMapListAndBitmaps() === 0) {
                 // "New game display creation failed!"
                 appendErrorLog(0x478e48, 1);
                 return 6;
@@ -1974,7 +1974,7 @@ export class CApp {
         this.startNetScreen = 0;
         let joinScreen = new CJoinGameScreen().initJoinGameScreen();
         this.joinGameScreen = joinScreen;
-        if (!joinScreen || joinScreen.prepareSurfaces(this.display) === 0) {
+        if (!joinScreen || joinScreen.prepareSurfaces() === 0) {
             PostMessageA(G.data_477998, 0x10, 0, 0);
             return 7;
         }
@@ -2033,7 +2033,7 @@ export class CApp {
             let screen = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = screen;
             if (screen) {
-                res = prepareStartNetScreen(screen, this.display);
+                res = prepareStartNetScreen(screen);
                 if (res !== 0) {
                     return res;
                 }
@@ -2238,7 +2238,7 @@ export class CApp {
             }
             esi = new CNewGameScreen().initNewGameScreen();
             this.newGameScreen = esi;
-            if (!esi || esi.loadMapListAndBitmaps(this.display) === 0) {
+            if (!esi || esi.loadMapListAndBitmaps() === 0) {
                 const str = G.data_4a0cc0.getString(9, 0x21);
                 appendErrorLog(str, 1);
                 return 0;
@@ -2254,7 +2254,7 @@ export class CApp {
         if (!esi) {
             return 0;
         }
-        if (esi.prepareSurfaces(this.display) === 0) {
+        if (esi.prepareSurfaces() === 0) {
             return 0;
         }
         const hostBuf = this.hostAddress;
@@ -2344,7 +2344,7 @@ export class CApp {
             this.licenceScreen = 0;
             const c = this.startNetScreen;
             if (c) {
-                res = prepareStartNetScreen(c, this.display);
+                res = prepareStartNetScreen(c);
                 if (res !== 0) {
                     return res;
                 }
@@ -2508,7 +2508,7 @@ export class CApp {
         let screen = new CStartNetScreen().initStartNetScreen();
         this.startNetScreen = screen;
         if (screen) {
-            res = prepareStartNetScreen(screen, this.display);
+            res = prepareStartNetScreen(screen);
             if (res !== 0) {
                 return res;
             }
@@ -2807,7 +2807,7 @@ export class CApp {
             esi = new CMainMenuScreen().initMainMenu();
             this.mainMenu = esi;
             if (esi) {
-                res = esi.openScreen(this.display);
+                res = esi.openScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -2842,7 +2842,7 @@ export class CApp {
         this.preferencesScreen = 0;
         let menu = new CMainMenuScreen().initMainMenu();
         this.mainMenu = menu;
-        if (menu && menu.openScreen(this.display) !== 0) {
+        if (menu && menu.openScreen() !== 0) {
             res = this.clearScreen(0, 0, 0);
             return res;
         }
@@ -2881,7 +2881,7 @@ export class CApp {
             let menu = new CMainMenuScreen().initMainMenu();
             this.mainMenu = menu;
             if (menu) {
-                res = menu.openScreen(this.display);
+                res = menu.openScreen();
                 if (res !== 0) {
                     return res;
                 }

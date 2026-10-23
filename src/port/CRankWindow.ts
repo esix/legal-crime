@@ -11,7 +11,6 @@ import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { Display } from "../host/display.js";
 
 // Close box rectangle (exclusive bounds for the hover test).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
@@ -217,8 +216,7 @@ export class CRankWindow {
     // Original: sub_4601e0 at 0x4601e0
     // The argument is never read.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: Display) {
-      G.data_477994.getPrimarySurface();
+    openScreen() {
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;
     }

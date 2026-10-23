@@ -11,7 +11,6 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { Display } from "../host/display.js";
 
 export class CMoneyWindow {
     [key: string]: any;   // fields are not declared yet
@@ -70,8 +69,7 @@ export class CMoneyWindow {
     // Original: sub_462b60 at 0x462b60
     // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: Display) {
-      G.data_477994.getPrimarySurface();
+    openWindow() {
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;
     }

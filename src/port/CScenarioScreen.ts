@@ -16,7 +16,6 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { copyTextLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { Display } from "../host/display.js";
 
 // VA of the config file name string "Capone.config".
 const CONFIG_FILE_PATH = 0x47799c;
@@ -176,8 +175,7 @@ export class CScenarioScreen {
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
-    openScenarioScreen(unused1: Display) {
-      G.data_477994.getPrimarySurface();
+    openScenarioScreen() {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
         // "Scenarion map list loading failed!"

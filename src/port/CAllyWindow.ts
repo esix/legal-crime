@@ -12,7 +12,6 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { Display } from "../host/display.js";
 
 // The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows): top row = the player allies us, bottom row = it
 // does not; left column = we ally it (OK sends relation 1), right column = we do not (relation 2).
@@ -135,8 +134,7 @@ export class CAllyWindow {
     // Original: sub_45b9d4 at 0x45b9d4
     // unused1 is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: Display) {
-      G.data_477994.getPrimarySurface();
+    openWindow() {
       const loaded = this.loadSurface();
       // 0 if loaded == 0, else 1
       return ult(loaded, 1) ? 0 : 1;

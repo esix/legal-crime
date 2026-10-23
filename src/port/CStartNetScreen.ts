@@ -1308,8 +1308,7 @@ export class CStartNetScreen {
 // Original: sub_434340 at 0x434340
 // The second argument is never read.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
-export function prepareStartNetScreen(screen: any, unused1: any) {
-  G.data_477994.getPrimarySurface();
+export function prepareStartNetScreen(screen: any) {
   const loaded = screen.loadScreenSurfaces();
   // 0 if loaded == 0, else 1
   return ult(loaded, 1) ? 0 : 1;

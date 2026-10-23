@@ -85,7 +85,6 @@ export function destroyChatDisplay(chat) {
 // The argument is never read.
 /** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
 export function loadChatDisplay(chat, unused1) {
-  G.data_477994.getPrimarySurface();
   chat.field_0x10.setSourceSurface(chat.field_0x4);
   const loaded = loadChatSurfaces(chat);
   if (loaded === 0) {
