@@ -13,7 +13,7 @@ import { CDib } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 export class CMainMenuScreen {
     [key: string]: any;   // fields are not declared yet
@@ -65,7 +65,7 @@ export class CMainMenuScreen {
     // Original: sub_408f60 at 0x408f60
     // The argument is never read.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: IDirectDraw) {
+    openScreen(unusedHwnd: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       return ult(loaded, 1) ? 0 : 1;

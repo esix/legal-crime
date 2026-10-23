@@ -18,7 +18,7 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { copyTextLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
 export class CScenarioScreen {
@@ -169,7 +169,7 @@ export class CScenarioScreen {
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
-    openScenarioScreen(unused1: IDirectDraw) {
+    openScenarioScreen(unused1: DirectDraw) {
       G.data_477994.getPrimarySurface();
       let res = this.mapList.scanMapFiles();
       if (res === 0) {

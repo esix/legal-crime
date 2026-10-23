@@ -11,7 +11,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 export class CMoneyWindow {
     [key: string]: any;   // fields are not declared yet
@@ -74,7 +74,7 @@ export class CMoneyWindow {
     // Original: sub_462b60 at 0x462b60
     // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: IDirectDraw) {
+    openWindow(unused1: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;

@@ -10,6 +10,7 @@
 // G.data_477994 is the application object, G.data_4a0cc0 the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
+import { rgb565 } from "../host/color16.js";
 import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
@@ -19,7 +20,6 @@ import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, 
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
-import { ddColorMatch } from "./bitmaps.js";
 import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -28,7 +28,7 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
@@ -561,7 +561,7 @@ export class CGameScreen {
     // Creates the 0xc8x0xc8 off-screen surface (field_0x8), loads the screen resources, selects the first object
     // of world list 4 (or list 3), centres the view on it and starts the game. Returns 1, or 0 on failure.
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
-    startScreen(directDraw: IDirectDraw) {
+    startScreen(directDraw: DirectDraw) {
       // UNVERIFIED: the fields not written below are uninitialised stack memory in the original (zero here).
       const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
       surfDesc.field_0x0 = 0x6c;
@@ -2856,21 +2856,9 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        let surf = this.minimapSurface;
-        surf.restore();
-        // DDCOLORKEY {low, high}
-        const colorKey = zeroInit({}, 'W32_DDCOLORKEY');
-        colorKey.field_0x0 = this.colorTable[0];
-        colorKey.field_0x4 = this.colorTable[0];
-        surf = this.minimapSurface;
-        surf.setColorKey(8, colorKey);
-        // DDBLTFX (0x64 bytes). Members other than dwSize and dwFillColor are uninitialised in the original (0 here)
-        // and never read: with DDBLT_COLORFILL|DDBLT_WAIT DirectDraw reads only dwSize and dwFillColor.
-        const bltFx = zeroInit({}, 'W32_DDBLTFX');
-        bltFx.field_0x0 = 0x64;
-        bltFx.field_0x50 = this.colorTable[0];
-        surf = this.minimapSurface;
-        surf.blt(0, 0, 0, 0x1000400, bltFx);
+        // The minimap terrain is drawn over a transparent background.
+        this.minimapSurface.setTransparentColor(this.colorTable[0]);
+        this.minimapSurface.fill(0, this.colorTable[0]);
         if (this.sprites === 0) {
             let tileSet = new CTileSet().initTileSet();
             this.sprites = tileSet;
@@ -2902,18 +2890,18 @@ export class CGameScreen {
                 return 0;
             }
         }
-        this.colorTable[0] = ddColorMatch(this.minimapSurface, 0x4a374f) & 0xffff;
-        this.colorTable[1] = ddColorMatch(this.minimapSurface, 0xc0c0c0) & 0xffff;
-        this.colorTable[2] = ddColorMatch(this.minimapSurface, 0xff) & 0xffff;
-        this.colorTable[3] = ddColorMatch(this.minimapSurface, 0xff00) & 0xffff;
-        this.colorTable[4] = ddColorMatch(this.minimapSurface, 0xff0000) & 0xffff;
-        this.colorTable[5] = ddColorMatch(this.minimapSurface, 0x808080) & 0xffff;
-        this.colorTable[6] = ddColorMatch(this.minimapSurface, 0xffff00) & 0xffff;
-        this.colorTable[7] = ddColorMatch(this.minimapSurface, 0) & 0xffff;
-        this.colorTable[8] = ddColorMatch(this.minimapSurface, 0xffff) & 0xffff;
-        this.colorTable[9] = ddColorMatch(this.minimapSurface, 0x8000) & 0xffff;
-        G.data_4e4dca = (ddColorMatch(this.minimapSurface, 0xffffff) << 16) >> 16;
-        G.data_4e4dc8 = (ddColorMatch(this.minimapSurface, 0) << 16) >> 16;
+        this.colorTable[0] = rgb565(0x4a374f);
+        this.colorTable[1] = rgb565(0xc0c0c0);
+        this.colorTable[2] = rgb565(0xff);
+        this.colorTable[3] = rgb565(0xff00);
+        this.colorTable[4] = rgb565(0xff0000);
+        this.colorTable[5] = rgb565(0x808080);
+        this.colorTable[6] = rgb565(0xffff00);
+        this.colorTable[7] = rgb565(0);
+        this.colorTable[8] = rgb565(0xffff);
+        this.colorTable[9] = rgb565(0x8000);
+        G.data_4e4dca = int16(rgb565(0xffffff));
+        G.data_4e4dc8 = int16(rgb565(0));
         dib3.destructDib();
         dib2.destructDib();
         dib1.destructDib();
@@ -2979,18 +2967,13 @@ export class CGameScreen {
         this.isMinimapTerrainReady = 0;
       }
       const blitRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
-      // DDBLTFX (0x64 bytes): dwSize at field_0x0, dwFillColor at field_0x50
-      // UNVERIFIED: the DDBLTFX fields not written below are uninitialised in the original (zero here).
-      const bltFx = zeroInit({}, 'W32_DDBLTFX');
-      let retVal: any = 0;
-      blitRect.field_0x0 = retVal;
-      blitRect.field_0x4 = retVal;
+      let retVal: any;
+      // clear the map view to black
+      blitRect.field_0x0 = 0;
+      blitRect.field_0x4 = 0;
       blitRect.field_0x8 = 0x320;
       blitRect.field_0xc = 0x17d;
-      bltFx.field_0x0 = 0x64;
-      bltFx.field_0x50 = retVal;
-      // Blt; result unused
-      backBuffer.blt(blitRect, retVal, retVal, 0x1000400, bltFx);
+      backBuffer.fill(blitRect, 0);
       blitRect.field_0x0 = 0;
       blitRect.field_0x4 = 0;
       blitRect.field_0x8 = 0x320;

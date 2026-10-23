@@ -14,7 +14,7 @@ import { CDib } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
@@ -120,7 +120,7 @@ export class CPreferencesScreen {
     // Original: sub_4332f0 at 0x4332f0
     // unusedHwnd is never read.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: IDirectDraw) {
+    openScreen(unusedHwnd: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const ok = this.loadSurfaces();
       // 0 if ok == 0, else 1

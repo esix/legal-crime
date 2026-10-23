@@ -39,7 +39,7 @@ export class CApp {
     }
 
     // Original: sub_407820 at 0x407820
-    /** Returns the IDirectDraw object. */
+    /** Returns the DirectDraw object. */
     getDirectDraw() {
         return this.directDraw;
     }
@@ -425,17 +425,12 @@ export class CApp {
     }
 
     // Original: sub_419c00 at 0x419c00
-    // Clears the back buffer with a colour-fill Blt; if present, optionally draws message centred, flips, clears
+    // Clears the back buffer to black; if present, optionally draws message centred, flips, clears
     // again and optionally sleeps 1 s.
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
     clearScreen(present: number, message: number, pause: number) {
-        // DDBLTFX: dwSize = field_0x0, dwFillColor = field_0x50.
-        // UNVERIFIED: the other DDBLTFX members are uninitialised in the original (never written here); 0 here.
-        const bltFx = zeroInit({}, 'W32_DDBLTFX');
-        bltFx.field_0x0 = 0x64;
-        bltFx.field_0x50 = 0;
         let surface = this.backBuffer;
-        let res = surface.blt(0, 0, 0, 0x1000400, bltFx);
+        let res = surface.fill(0, 0);
         if (present === 0) {
             return res;
         }
@@ -448,8 +443,7 @@ export class CApp {
             drawShadowedTextAligned(surface, message, textX, 0x122, boxW, 2, 2);
         }
         this.flipPrimarySurface();
-        const fillSurface = this.backBuffer;
-        res = fillSurface.blt(0, 0, 0, 0x1000400, bltFx);
+        res = this.backBuffer.fill(0, 0);
         if (pause === 0) {
             return res;
         }

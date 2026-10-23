@@ -8,7 +8,7 @@ import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
-import type { IDirectDrawSurface } from "../host/comtypes.ts";
+import type { Surface } from "../host/ddraw.js";
 
 // Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
@@ -400,7 +400,7 @@ export class CScrollBar extends CTextWidgetBase {
     // Original: sub_406f74 at 0x406f74
     // Returns the surface.
     /** Sets the surface the slider parts are blitted from (+0x90). */
-    setSourceSurface(surface: IDirectDrawSurface | 0) {
+    setSourceSurface(surface: Surface | 0) {
       this.sourceSurface = surface;
       return surface;
     }

@@ -17,7 +17,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen {
@@ -85,7 +85,7 @@ export class CGameEndScreen {
     // current episode (and the highest episode) and writes the config file; on a loss setCdMusicMode(4, 1).
     // Then loads the bitmaps. Returns 1 after playing sound 0x18 or 0x19, or 0 when loadSurfaces returned 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
-    openScreen(unusedHwnd: IDirectDraw) {
+    openScreen(unusedHwnd: DirectDraw) {
       G.data_477994.getPrimarySurface();
       if (G.data_477994.isGameWon() !== 0) {
         setCdMusicMode(0, 1);

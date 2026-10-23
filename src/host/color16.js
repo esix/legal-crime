@@ -18,6 +18,11 @@ export function colorrefFromPixel(p) {
     return r | (g << 8) | (b << 16);
 }
 
+// COLORREF (0x00BBGGRR) → RGB565 by truncation, as the 16-bit DirectDraw surface stored it.
+export function rgb565(c) {
+    return pixelFromBGR((c >>> 16) & 0xff, (c >>> 8) & 0xff, c & 0xff);
+}
+
 // CSS colours for canvas drawing.
 const hex2 = (v) => v.toString(16).padStart(2, '0');
 export function cssFromColorref(c) {

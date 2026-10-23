@@ -15,7 +15,7 @@ import { readEpisodeSection } from "./episode.js";
 import { copyLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
@@ -116,7 +116,7 @@ export class CInfoWindow {
     // Original: sub_447c10 at 0x447c10
     // The argument is not used.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow(unused1: IDirectDraw) {
+    openInfoWindow(unused1: DirectDraw) {
       G.data_477994.getPrimarySurface();
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;

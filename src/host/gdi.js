@@ -1,16 +1,13 @@
-// The GDI32 calls the game still makes: GetStockObject (the window class brush), the pixel reads/writes of
-// ddColorMatch and StretchDIBits. Text and shapes are drawn with ./draw.js, pictures are loaded with
+// The GDI32 calls the game still makes: GetStockObject (the window class brush) and StretchDIBits. Text and shapes are drawn with ./draw.js, pictures are loaded with
 // loadPictureSurface (./ddraw.js). Only the parameters the game actually uses are supported; anything else throws.
 //
 // Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
 // All drawing goes to the canvas of the DC's surface (dc.surf.ctx, read at call time so Flip's swap is honoured).
 import { cbyte, rd16u, rd32 } from '../runtime/mem.js';
-import { cssFromColorref } from './color16.js';
 import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH, isGdi } from './dc.js';
 
 const SRCCOPY = 0xcc0020;                  // wingdi.h
 const DIB_RGB_COLORS = 0;                  // wingdi.h
-const CLR_INVALID = 0xffffffff | 0;        // wingdi.h
 
 // ---- helpers ----------------------------------------------------------------------------------------
 
@@ -18,12 +15,6 @@ const CLR_INVALID = 0xffffffff | 0;        // wingdi.h
 function dcSurface(hdc, api) {
     if (!isGdi(hdc, 'dc')) throw new Error(api + ': invalid HDC');
     return hdc.surf;
-}
-
-// One pixel in a COLORREF colour (PALETTERGB 0x02xxxxxx treated as RGB).
-function plot(surf, x, y, color) {
-    surf.ctx.fillStyle = cssFromColorref(color);
-    surf.ctx.fillRect(x, y, 1, 1);
 }
 
 // ======================================================================================================
@@ -45,22 +36,6 @@ export function GetStockObject(i) {
 // ======================================================================================================
 // Drawing
 // ======================================================================================================
-
-// SetPixel — used by ddColorMatch on pixel (0,0). Writes the colour at (x,y); returns the COLORREF set.
-export function SetPixel(hdc, x, y, color) {
-    const surf = dcSurface(hdc, 'SetPixel');
-    if (x < 0 || y < 0 || x >= surf.w || y >= surf.h) return CLR_INVALID;   // outside the surface (clipped)
-    plot(surf, x, y, color);
-    return color & 0xffffff;
-}
-
-// GetPixel — used by ddColorMatch. Returns the COLORREF at (x,y); out of bounds → CLR_INVALID.
-export function GetPixel(hdc, x, y) {
-    const surf = dcSurface(hdc, 'GetPixel');
-    if (x < 0 || y < 0 || x >= surf.w || y >= surf.h) return CLR_INVALID;
-    const d = surf.ctx.getImageData(x, y, 1, 1).data;
-    return d[0] | (d[1] << 8) | (d[2] << 16);
-}
 
 // StretchDIBits — used by CDib: StretchDIBits(surfaceDC, x, y, dw, dh, 0, 0, srcW, srcH, lpBits
 // (blob.subarray(0x428)), lpbmi (Uint8Array blob: 8-bpp BITMAPINFOHEADER + RGBQUAD[256]), DIB_RGB_COLORS, SRCCOPY).

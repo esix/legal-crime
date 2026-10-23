@@ -5,7 +5,7 @@
 import { registerFns } from "../runtime/fnreg.js";
 import { clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, drawToBackBuffer, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
 import { hasNonZeroByte, modularExponentiate, shiftBytesRightOneBit } from "./bigNumber.js";
-import { ddColorMatch, getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
+import { getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
 import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
 import { computeFileChecksum, verifyDataFileChecksums } from "./checksums.js";
 import { createCityObjectByTag, createEmptyLot, createResidentialBuilding, createRoad, getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, getBusinessValueTier, initMapObjectTagTable, stampBlockTypeGrid } from "./cityMap.js";
@@ -310,7 +310,6 @@ export function initRegistry() {
         [0x407760, method(CCreditsScreen, 'handleMouseMove')],
         [0x407800, method(CApp, 'getPrimarySurface')],
         [0x407820, method(CApp, 'getDirectDraw')],
-        [0x407c20, ddColorMatch],
         [0x407d50, method(CDib, 'initDib')],
         [0x407d73, method(CDib, 'destructDib')],
         [0x407d92, method(CDib, 'initDibCopy')],

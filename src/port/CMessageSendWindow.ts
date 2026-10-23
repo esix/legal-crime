@@ -13,7 +13,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow {
@@ -104,7 +104,7 @@ export class CMessageSendWindow {
     // Original: sub_45d330 at 0x45d330
     // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: IDirectDraw) {
+    openWindow(unused1: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;

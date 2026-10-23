@@ -460,12 +460,7 @@ export class CTileSet {
             return 8;
           }
           ebx = images[imageIdx];
-          ebx.restore();
-          // DDCOLORKEY: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
-          const ckey = zeroInit({}, 'W32_DDCOLORKEY');
-          ckey.field_0x0 = this.colorKey & 0xff;
-          ckey.field_0x4 = this.colorKey & 0xff;
-          ebx.setColorKey(8, ckey);
+          ebx.setTransparentColor(this.colorKey & 0xff);
           const hdcRef = localRef(0);     // HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
           if (ebx.getDC(hdcRef) === 0) {
             const h = CDib.prototype.getHeight.call(dib);

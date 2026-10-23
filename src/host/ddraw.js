@@ -1,4 +1,4 @@
-// DirectDraw for the browser: DirectDrawCreate and the DirectDraw, surface and palette methods the game calls.
+// DirectDraw for the browser: DirectDrawCreate and the DirectDraw and surface methods the game calls.
 // Each surface is a canvas (RGBA with real transparency); blits are drawImage calls and Flip shows the new front
 // surface on the page canvas immediately. Lock hands the game a 16-bit RGB565 copy of the locked rectangle and
 // Unlock writes it back (the minimap code writes pixels directly). Methods return DirectDraw HRESULTs (0 = DD_OK)
@@ -7,7 +7,6 @@
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by CreateSurface). H.canvas is read only.
 import { H } from './state.js';
-import { ElemPtr, FieldPtr } from '../runtime/mem.js';
 import { createSurfaceDC } from './dc.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
@@ -35,10 +34,6 @@ const DDSCAPS_FLIP = 0x10;
 const DDSCAPS_OFFSCREENPLAIN = 0x40;
 const DDSCAPS_PRIMARYSURFACE = 0x200;
 const DDPF_RGB = 0x40;
-const DDBLT_COLORFILL = 0x400;
-const DDBLT_WAIT = 0x1000000;
-const DDCKEY_SRCBLT = 0x8;
-const DDPCAPS_8BIT = 0x4;
 
 // dwFlags reported by GetSurfaceDesc and Lock.
 // UNVERIFIED: the exact flag set real DirectDraw reports is unknown; the game never reads dwFlags back.
@@ -73,28 +68,21 @@ export class Surface {
         this.back = 0;                     // the primary's back buffer
         this.dcOut = 0;                    // outstanding HDC
         this.locked = null;
-        this.palette = 0;
     }
 
     // Surfaces are never lost or freed explicitly in the browser.
     release() { return 0; }
     restore() { return DD_OK; }
 
-    // Used only as a colour fill (DDBLT_WAIT|DDBLT_COLORFILL, no source). Fills the dest rect (NULL = whole surface)
-    // with fx.dwFillColor (RGB565); filling with the surface's colour key makes the rect transparent. A rect not
-    // inside the surface → DDERR_INVALIDRECT, no change.
-    blt(destRect, srcSurf, srcRect, flags, fx) {
-        if ((flags & ~DDBLT_WAIT) !== DDBLT_COLORFILL || srcSurf !== 0 || srcRect !== 0) {
-            throw new Error('Surface.blt: flags 0x' + (flags >>> 0).toString(16) +
-                ' not used by the game (DDBLT_WAIT|DDBLT_COLORFILL only)');
-        }
+    // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour; filling with the surface's transparent
+    // colour makes the rect transparent. A rect not inside the surface → DDERR_INVALIDRECT, no change.
+    fill(rect, color) {
         let l = 0, t = 0, r = this.w, b = this.h;
-        if (destRect !== 0) {
-            l = destRect.field_0x0 | 0; t = destRect.field_0x4 | 0;
-            r = destRect.field_0x8 | 0; b = destRect.field_0xc | 0;
+        if (rect !== 0) {
+            l = rect.field_0x0 | 0; t = rect.field_0x4 | 0; r = rect.field_0x8 | 0; b = rect.field_0xc | 0;
         }
         if (!rectInside(l, t, r, b, this.w, this.h)) return DDERR_INVALIDRECT;
-        const color = fx.field_0x50 & 0xffff;  // DDBLTFX.dwFillColor (+0x50)
+        color &= 0xffff;
         if (this.ck !== null && color === this.ck) {
             this.ctx.clearRect(l, t, r - l, b - t);
         } else {
@@ -236,27 +224,10 @@ export class Surface {
         return DD_OK;
     }
 
-    // Always DDCKEY_SRCBLT with a W32_DDCOLORKEY {low +0x0, high +0x4}; only the minimap surface gets one.
-    setColorKey(flags, ck) {
-        if (flags !== DDCKEY_SRCBLT) {
-            throw new Error('Surface.setColorKey: flags 0x' + (flags >>> 0).toString(16) + ' not used by the game');
-        }
-        if (ck === 0) {
-            this.ck = null;                // DirectX SDK: a NULL DDCOLORKEY removes the key (not reached)
-            return DD_OK;
-        }
-        if ((ck.field_0x0 & 0xffff) !== (ck.field_0x4 & 0xffff)) {
-            throw new Error('Surface.setColorKey: colour key ranges are not used by the game');
-        }
-        this.ck = ck.field_0x0 & 0xffff;
-        return DD_OK;
-    }
-
-    // The game clears the palette on deactivate and in screen destructors; a real palette is set only in
-    // unreachable branches. Stored only; no visual effect.
-    setPalette(pal) {
-        this.palette = pal;
-        return DD_OK;
+    // The RGB565 colour that stands for "transparent" in Lock copies and colour fills (DirectDraw's source colour
+    // key); only the minimap surface has one.
+    setTransparentColor(color) {
+        this.ck = color & 0xffff;
     }
 }
 
@@ -285,45 +256,10 @@ export function loadPictureSurface(name) {
 }
 
 // ======================================================================================================
-// Palettes (reached only through unreachable branches)
-// ======================================================================================================
-
-// Resolves a PALETTEENTRY* argument: an ElemPtr into a JS Array of W32_PALETTEENTRY (main menu), a FieldPtr to the
-// palPalEntry member of a W32_LOGPALETTE (credits screen), or the array itself.
-function paletteEntryArray(p) {
-    if (p instanceof ElemPtr) return [p.arr, p.i];
-    if (p instanceof FieldPtr) {
-        const a = p.obj['field_0x' + p.off.toString(16)];
-        if (Array.isArray(a)) return [a, 0];
-    }
-    if (Array.isArray(p)) return [p, 0];
-    throw new Error('ddraw: PALETTEENTRY pointer is neither an ElemPtr, a FieldPtr to an array, nor an array');
-}
-
-class Palette {
-    constructor(entries) {
-        this.entries = entries;
-    }
-
-    release() { return 0; }
-
-    // Copies the entries into W32_PALETTEENTRY elements (+0x0 peRed, +0x1 peGreen, +0x2 peBlue, +0x3 peFlags).
-    getEntries(flags, base, count, lpEntries) {
-        const [arr, i0] = paletteEntryArray(lpEntries);
-        for (let k = 0; k < count; k++) {
-            const e = this.entries[base + k];
-            const d = arr[i0 + k];
-            d.field_0x0 = e.r; d.field_0x1 = e.g; d.field_0x2 = e.b; d.field_0x3 = e.f;
-        }
-        return DD_OK;
-    }
-}
-
-// ======================================================================================================
 // DirectDraw
 // ======================================================================================================
 
-class DirectDraw {
+export class DirectDraw {
     constructor() {
         this.hwnd = 0;
         this.coopFlags = 0;
@@ -333,21 +269,6 @@ class DirectDraw {
     }
 
     release() { return 0; }
-
-    // Called only from dead code, with DDPCAPS_8BIT and an Array of 256 W32_PALETTEENTRY.
-    createPalette(flags, lpEntries, lplpPal, pUnkOuter) {
-        if ((flags & DDPCAPS_8BIT) === 0) {
-            throw new Error('DirectDraw.createPalette: only DDPCAPS_8BIT is used');
-        }
-        const [arr, i0] = paletteEntryArray(lpEntries);
-        const entries = [];
-        for (let k = 0; k < 256; k++) {
-            const s = arr[i0 + k];
-            entries.push({ r: s.field_0x0 & 0xff, g: s.field_0x1 & 0xff, b: s.field_0x2 & 0xff, f: s.field_0x3 & 0xff });
-        }
-        lplpPal.set(new Palette(entries));
-        return DD_OK;
-    }
 
     // The game creates two kinds of surface:
     //   primary   dwFlags CAPS|BACKBUFFERCOUNT, dwBackBufferCount 1, ddsCaps PRIMARYSURFACE|FLIP|COMPLEX; sized by

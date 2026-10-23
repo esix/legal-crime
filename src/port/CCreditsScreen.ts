@@ -10,7 +10,7 @@ import { Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 export class CCreditsScreen {
     [key: string]: any;   // fields are not declared yet
@@ -58,7 +58,7 @@ export class CCreditsScreen {
     // Original: sub_4073f7 at 0x4073f7
     // The argument is never read.
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: IDirectDraw) {
+    openScreen(unusedHwnd: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       return ult(loaded, 1) ? 0 : 1;

@@ -14,7 +14,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
-import type { IDirectDraw } from "../host/comtypes.ts";
+import type { DirectDraw } from "../host/ddraw.js";
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow {
@@ -109,7 +109,7 @@ export class CAllyWindow {
     // Original: sub_45b9d4 at 0x45b9d4
     // unused1 is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: IDirectDraw) {
+    openWindow(unused1: DirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // 0 if loaded == 0, else 1
