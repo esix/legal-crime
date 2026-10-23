@@ -1,4 +1,4 @@
-// CCollectorRecord — vtable 0x47cf20, size 0x18, CBlockBase occupant record (docs/specs/structs/WorldScheduler.md §P).
+// CCollectorRecord — vtable 0x47cf20, size 0x18, a business block's money-collector record: owner id, collector unit id, active flag, time the collector was lost.
 // Base CRefItem; timeStamp (+0x10) = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";

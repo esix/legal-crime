@@ -1192,9 +1192,9 @@ const INIT = {
     }],
     // CCollectorRecord — vtable 0x47cf20, size 0x18, base CRefItem
     "CCollectorRecord": ["CRefItem", (o) => {
-        o.buildingId = 0;
-        o.occupantId = 0;
-        o.occupiedFlag = 0;
+        o.ownerId = 0;
+        o.collectorId = 0;
+        o.collectorActive = 0;
         o.timeStamp = zeroInit({}, "CPtr");
         o.unknown14 = 0;
     }],
@@ -4573,7 +4573,7 @@ const FIELD_NAMES = {
     "CRefItem": { field_0x4: "tag", field_0x6: "refCount" },
     "CScheduledEvent": { field_0xc: "scheduledTime", field_0x10: "eventCode" },
     "CObjectRef": { field_0x8: "target" },
-    "CCollectorRecord": { field_0x8: "buildingId", field_0xa: "occupantId", field_0xc: "occupiedFlag", field_0x10: "timeStamp", field_0x14: "unknown14" },
+    "CCollectorRecord": { field_0x8: "ownerId", field_0xa: "collectorId", field_0xc: "collectorActive", field_0x10: "timeStamp", field_0x14: "unknown14" },
     "CMessageLogEntry": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
     "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameOption", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
     "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "unknown18" },

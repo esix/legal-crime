@@ -49,7 +49,7 @@ export class CCollectorList {
             return 0;
         }
         for (;;) {
-            if ((item.field_0x8 & 0xffff) === key) {
+            if ((item.ownerId & 0xffff) === key) {
                 return 1;
             }
             item = this.seek(5, 0);

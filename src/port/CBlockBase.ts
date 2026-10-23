@@ -85,13 +85,13 @@ export class CBlockBase extends CStaticObject {
       const gameTime = this.world.copyGameTimeTo(timeBuf).value;
       this.world.scheduleEvent(command, 1, gameTime);
       // (X9: if operator new(0x18) returned NULL the original writes through NULL here)
-      edi.field_0x8 = ownerId;
+      edi.ownerId = ownerId;
       rc = collector.getObjectId();
-      edi.field_0xa = int16(rc);
-      edi.field_0xc = 1;
-      edi.field_0x14 = 0;
+      edi.collectorId = int16(rc);
+      edi.collectorActive = 1;
+      edi.unknown14 = 0;
       const zeroTime = zeroBuf.setValue(0).value;
-      edi.field_0x10.setValueAndCopyTo(copyBuf, zeroTime);
+      edi.timeStamp.setValueAndCopyTo(copyBuf, zeroTime);
       // CCollectorList insert, ret 8
       return records.insert(8, edi);
     }
@@ -124,7 +124,7 @@ export class CBlockBase extends CStaticObject {
       let collectorId;
       for (;;) {
         collectorId = collector.getObjectId();
-        if ((collectorId & 0xffff) === (record.field_0xa & 0xffff)) {
+        if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
           break;
         }
         // iterate, op 5 = next
@@ -133,9 +133,9 @@ export class CBlockBase extends CStaticObject {
           return record;
         }
       }
-      record.field_0xc = 0;
+      record.collectorActive = 0;
       const now = this.world.copyGameTimeTo(nowBuf).value;
-      return record.field_0x10.setValueAndCopyTo(resultBuf, now);
+      return record.timeStamp.setValueAndCopyTo(resultBuf, now);
     }
 
     // Original: sub_41fe20 at 0x41fe20
@@ -151,7 +151,7 @@ export class CBlockBase extends CStaticObject {
       let collectorId;
       for (;;) {
         collectorId = collector.getObjectId();
-        if ((collectorId & 0xffff) === (record.field_0xa & 0xffff)) {
+        if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
           break;
         }
         // iterate, op 5 = next
@@ -160,7 +160,7 @@ export class CBlockBase extends CStaticObject {
           return record;
         }
       }
-      record.field_0xc = 1;
+      record.collectorActive = 1;
       return collectorId;
     }
 
@@ -180,8 +180,8 @@ export class CBlockBase extends CStaticObject {
       }
       for (;;) {
         const ownerId = owner.getObjectId();
-        if ((ownerId & 0xffff) === (record.field_0x8 & 0xffff)) {
-          return record.field_0xc;
+        if ((ownerId & 0xffff) === (record.ownerId & 0xffff)) {
+          return record.collectorActive;
         }
         // iterate, op 5 = next
         record = records.seek(5, 0);
@@ -207,9 +207,9 @@ export class CBlockBase extends CStaticObject {
       if (record !== 0) {
         do {
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
-          const owner = this.world.getObjectById(record.field_0x8);
+          const owner = this.world.getObjectById(record.ownerId);
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
-          let collector = this.world.getObjectById(record.field_0xa);
+          let collector = this.world.getObjectById(record.collectorId);
           if (owner === 0 || !owner.isAlive()) {
             records.removeCurrent();         // remove cursor item
           } else {
@@ -226,7 +226,7 @@ export class CBlockBase extends CStaticObject {
               // (sub_402d20's 2nd cdecl slot)
               const u1 = periodBuf.setValue(minutesPerWeek).field_0x0;
               // item CPtr value, sub_402d20's 1st slot
-              const u0 = record.field_0x10.field_0x0;
+              const u0 = record.timeStamp.field_0x0;
               const dueTime = addGameTime(u0, u1);
               const t0 = dueBuf.setValue(dueTime).field_0x0;
               // cdecl: (t0 <u t1)
@@ -240,7 +240,7 @@ export class CBlockBase extends CStaticObject {
                 const now = this.world.copyGameTimeTo(schedNowBuf).field_0x0;
                 this.world.scheduleEvent(command, 1, now);
                 const collectorId = collector.getObjectId();
-                record.field_0xa = int16(collectorId);
+                record.collectorId = int16(collectorId);
               }
             }
           }
