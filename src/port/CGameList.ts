@@ -12,9 +12,9 @@ import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { CList, CGameSessionInfo } from "./classes.ts";
+import { playGameSound } from "./app.js";
+import { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
-import { playGameSound } from "./free_407e51.js";
 // </imports>
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
@@ -22,7 +22,6 @@ export class CGameList {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_43e0b0 at 0x43e0b0
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.

@@ -85,15 +85,10 @@ export class CGameInput {
       return this;
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).beginRead(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).readInt16(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).readInt32(...args); }   // call sites not yet resolved
-
-
 
 }

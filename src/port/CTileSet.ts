@@ -21,10 +21,11 @@
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
 import { CDib, CTile } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, fclose, fgets, fopen, sprintf, strlen } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { appendErrorLog, readNextToken } from "./free_433b20.js";
+import { readNextToken } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
@@ -32,7 +33,6 @@ export class CTileSet {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_414ca0 at 0x414ca0
     // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.

@@ -1,27 +1,11 @@
-// free_4670a5.js — free functions (no owning class per _owners_final.json), batch B_4670a5.
-// Strict port of: sub_4670a5, sub_468006, sub_468120, sub_468210, sub_468370.
-//
-// Representations used in this file:
-//  - sub_4670a5 (episode-file loader) keeps its whole 0x48c-byte stack frame [ebp-0x48c .. ebp-1] as ONE raw
-//    byte area `frame` (index = 0x48c - k for [ebp-k], see FR below). Its fscanf targets are word locals that sit
-//    2 bytes apart while "%d"/"%ld"/"%f" store a full dword, so each store overwrites the following word, and the
-//    original then pushes `dword [ebp-k]` of such a pair (= two packed words). A raw byte view with rd16s/rd32/wr32
-//    reproduces those overlaps exactly (same technique as CMapSetupControl.js sub_403560 / CApp_part5.js sub_41d700).
-//    The two pointer locals of that frame ([ebp-0x48c] FILE*, [ebp-0x18] object*) are JS variables instead; no
-//    fscanf target overlaps them (except the unbounded "%[^\n]" overflow noted at its site).
-//  - String locals (`lea eax,[ebp-k]` passed as char*) are `frame.subarray(FR - k)` (aliases, §12b).
-//  - A float stack slot is passed as the float32 value (JS number); the callees do `fld dword [ebp+N]`.
-// Helpers (not original functions): stackDwordRef / stackFloatRef — fscanf out-params that write a dword /
-// float32 into the raw frame (§4 ref semantics on a raw byte area).
-// [ebp-k] ↔ frame[FR - k] for sub_4670a5 (sub esp, 0x48c @0x4670a8)
+// Reading episode (.epi) files: named sections and the map name.
 // <imports>
-import { ro_i32 } from "../runtime/image.js";
 import { int16, rd32, setLo16, wr32 } from "../runtime/mem.js";
 import { fclose, feof, fgetc, fopen, fscanf, strcmp } from "./crt.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-export const FR = 0x48c;
+export const EPISODE_FRAME_SIZE = 0x48c;
 
 export function stackDwordRef(frame, off) {
     return {
@@ -108,22 +92,4 @@ export function readEpisodeMapName(fileName, outMapName, unused1) {
     fscanf(file, 0x49ee37, outMapName);
     fclose(file);
     return 1;
-}
-
-// Original: sub_468210 at 0x468210
-// Empty body (push ebp / mov ebp,esp / pop ebp / ret); no inputs read.
-/** Empty function; does nothing. */
-export function emptyProcedure() {
-    return; // eax not set: original returns caller's stale eax
-}
-
-// Original: sub_468370 at 0x468370
-// cdecl (plain ret): s0 = character code. For 0x20..0x7e returns the dword at 0x49ef10 + 4*s0 (read-only table,
-// _globals.json 0x49ef10 "mutable": false), otherwise returns s0 unchanged.
-/** Maps a printable character code through the 0x49ef10 table; others pass through. */
-export function translateCharCode(charCode) {
-    if (charCode > 0x7e || charCode < 0x20) {
-        return charCode;
-    }
-    return ro_i32(0x49ef10 + Math.imul(charCode, 4));
 }

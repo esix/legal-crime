@@ -2,7 +2,6 @@
 // (ControlsCommands.md §3.8). No own fields (size 0x60 = CUnitOrderCommand). Execute (+0x2c) is the inherited
 // sub_428500; its own slot +0x88 (sub_42ed10) reads only +0x28 (actor).
 // <imports>
-import { uint16 } from "../runtime/mem.js";
 import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

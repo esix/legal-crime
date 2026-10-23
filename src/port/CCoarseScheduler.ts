@@ -14,7 +14,7 @@
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CCoarseSchedulerBucket, CPtr, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // vtable 0x477844

@@ -32,12 +32,11 @@ import { fieldPtr, int16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../ru
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CPacket, CPacketAck, setClass } from "./classes.ts";
 import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { setSocketNonBlocking } from "./free_42ff42.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { parsePingReplyMessage } from "./free_4431c0.js";
-import { parsePacketPlayerId, readPacketAckHeader } from "./free_457d79.js";
-import { doNothing, isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor, isTurnSequencePacket } from "./free_464460.js";
+import { readTickCount } from "./gameTime.js";
+import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.js";
+import { setSocketNonBlocking } from "./sockets.js";
+import { appendErrorLog } from "./textLog.js";
+import { doNothing } from "./trivial.js";
 // </imports>
 
 // Original: sub_4654a1 at 0x4654a1
@@ -218,7 +217,7 @@ export class CCUDPGameServerComm {
         this.unlock();
         return 0;
       }
-      result = isTurnSequencePacket(inPacket);
+      result = inPacket.isTurnSequenceMessage();
       if ((result & 0xffff) !== 0 && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
@@ -648,7 +647,7 @@ export class CCUDPGameServerComm {
       let result = packet.parseControlType();
       if (result === 0xb) {
         const idRef = localRef(0);                        // [ebp-0x4]: byte out-param (always written by sub_45a6e0)
-        result = parsePacketPlayerId(packet, idRef);
+        result = packet.readControlPlayerId(idRef);
         result = (result & ~0xff) | (idRef.get() & 0xff);
         this.localPlayerId = ((result & 0xff) << 24) >> 24;
       } else if (result === 0xd) {
@@ -690,7 +689,7 @@ export class CCUDPGameServerComm {
     // eax (the only caller ignores it).
     /** Counts "5 " packets, appends to the game inbox (+0x174); deletes it if insert fails. */
     enqueueGamePacket(packet: any) {
-      let result: any = isTurnSequencePacket(packet);
+      let result: any = packet.isTurnSequenceMessage();
       if ((result & 0xffff) !== 0) {
         result = this;
         result.field_0x13c = (result.field_0x13c + 1) | 0;
@@ -745,14 +744,14 @@ export class CCUDPGameServerComm {
         if (result === 0xc) {
           const pingIdRef = localRef(0);                     // [ebp-0x10]
           const pingTickRef = localRef(0);                     // [ebp-0x14]
-          parsePingReplyMessage(packet, pingIdRef, pingTickRef);
+          packet.readPingReplyMessage(pingIdRef, pingTickRef);
           return this.recordPingReply(pingTickRef.get());
         }
       }
       const seqRef = localRef(0);                         // [ebp-0x20]: dword (sequence)
       const idRef = localRef(0);                         // [ebp-0x1c]: byte (id)
       const ackRef = localRef(0);                         // [ebp-0x18]: dword (ack)
-      readPacketAckHeader(packet, seqRef, idRef, ackRef);
+      packet.readHeader(seqRef, idRef, ackRef);
       this.releaseAckedPackets(ackRef.get());
       result = isSequenceAtOrBefore(seqRef.get(), this.receiveSequence);
       if ((result & 0xffff) === 0) {
@@ -1024,20 +1023,11 @@ export class CCUDPGameServerComm {
       // eax not set: original returns caller's stale eax (_abi.json returns "none"; sub_41f2c7 leaves it)
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
-
-
-
-
-
-
 
     vt30(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
 
@@ -1050,9 +1040,6 @@ export class CCUDPGameServerComm {
     vt40(...args: any[]): any { return (this as any).getSendWindow(...args); }   // call sites not yet resolved
 
     vt44(...args: any[]): any { return (this as any).setServerOption(...args); }   // call sites not yet resolved
-
-
-
 
     vt58(...args: any[]): any { return (this as any).getAverageRoundTrip(...args); }   // call sites not yet resolved
 }

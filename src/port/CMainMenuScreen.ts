@@ -14,12 +14,12 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { elemPtr, localRef, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { readTickCount } from "./free_407e51.js";
-import { restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { readTickCount } from "./gameTime.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
 
@@ -28,7 +28,6 @@ export class CMainMenuScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_408ea0 at 0x408ea0
     // ctor. __thiscall/fastcall: ecx = this (@0x408ea6), plain `ret` (0x408ed9). The `push eax` @0x408ea3 only

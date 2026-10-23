@@ -3,9 +3,9 @@
 // +0x1c int32[1] = s2 (index 0..7 into the sound jump table of Execute).
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
+import { playGameSound } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { playGameSound } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x485a64

@@ -10,7 +10,6 @@ export class CMmChunk {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_446f50 at 0x446f50
     // __thiscall (ecx = this), 4 stack slots (ret 0x10 @0x446f87). Calls the base ctor sub_447080, then
     // sets +0x8 (fccType) = FOURCC(s0, s1, s2, s3) from the low byte of each slot. Returns this.

@@ -48,8 +48,5 @@ export class CFactoryObject extends CGameObject {
       return this;
     }
 
-
-
-
 }
 

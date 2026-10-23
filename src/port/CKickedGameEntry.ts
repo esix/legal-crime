@@ -5,7 +5,7 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, strcpy } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x491440

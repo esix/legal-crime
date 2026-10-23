@@ -10,11 +10,10 @@
 import { ro_f64 } from "../runtime/image.js";
 import { int16 } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
-import { CCharacter, CCollectorCommand, CCollectorList, CPtr, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
-import { getMinutesPerWeek } from "./free_402000.js";
-import { addGameTime } from "./free_402d20.js";
-import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
+import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";
+import { isUnsignedLess } from "./math.js";
 // </imports>
 import type { CAIPlayer, CBusinessBuilding, CWorld } from "./classes.ts";
 
@@ -447,11 +446,6 @@ export class CBlockBase extends CStaticObject {
       setClass(this, CBlockBase);
       return this;
     }
-
-
-
-
-
 
 }
 

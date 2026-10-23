@@ -10,11 +10,11 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { IDirectDraw } from "../host/comtypes.ts";
@@ -24,7 +24,6 @@ export class CRankWindow {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_45fd50 at 0x45fd50
     // ctor. __thiscall: ecx = this (spilled [ebp-0x68] @0x45fd59), one stack slot s0 = CWorld* (ret 4 @0x45ff73).

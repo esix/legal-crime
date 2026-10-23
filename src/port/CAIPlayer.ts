@@ -17,10 +17,10 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
 import { highInt16, int16, localRef, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
-import { CUpgradeBusinessCommand, CRecruitCommand, CUnitOrderCommand, CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, setClass } from "./classes.ts";
+import { CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { aiRand } from "./free_45f460.js";
+import { getBaseTimeInterval } from "./gameTime.js";
+import { aiRand } from "./random.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
@@ -825,8 +825,5 @@ export class CAIPlayer extends CPlayer {
       this.aiParams[9] = 0xa;
       return this;
     }
-
-
-
 
 }

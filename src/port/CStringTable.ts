@@ -14,7 +14,6 @@ export class CStringTable {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_466db0 at 0x466db0
     // ABI: ecx = this; s0 = lang ([ebp+8]); ret 0x4; returns this (0x466ff5: mov eax, esi).
     /** Constructor: sets the language column and the 37 string group tables and counts. */

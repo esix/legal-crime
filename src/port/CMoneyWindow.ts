@@ -5,11 +5,11 @@
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef, uge, uint16, ult } from "../runtime/mem.js";
-import { CGiveMoneyCommand, CDib, CMoneyRecipient } from "./classes.ts";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { formatNumberWithSpaces } from "./free_407e51.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
+import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { IDirectDraw } from "../host/comtypes.ts";
@@ -19,7 +19,6 @@ export class CMoneyWindow {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_4629a6 at 0x4629a6
     // ctor. __thiscall (ecx = this, spilled [ebp-0x10] @0x4629af), one stack slot s0 = CWorld* (ret 4 @0x462b0f/0x462b2b).

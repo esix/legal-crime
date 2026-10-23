@@ -62,10 +62,7 @@ export class CGameOutput {
         return this;
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).writeInt8(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).writeInt32(...args); }   // call sites not yet resolved
 

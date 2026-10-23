@@ -9,13 +9,13 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, uge, ugt, uint16, ult } from "../runtime/mem.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { copyLine } from "./free_447a00.js";
-import { readEpisodeSection } from "./free_4670a5.js";
+import { readEpisodeSection } from "./episode.js";
+import { copyLine, drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
 
@@ -24,7 +24,6 @@ export class CInfoWindow {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_447a41 at 0x447a41
     // ctor. __thiscall: ecx = this (edi @0x447a47), s0 = title char* ([ebp+0x8]), s1 = mode ([ebp+0xc]); ret 8.
@@ -366,6 +365,18 @@ export class CInfoWindow {
         this.loadWindowBitmap();
       }
       return hr;
+    }
+
+    // Original: sub_4481d1 at 0x4481d1
+    // __thiscall, ret 8: ecx = this ([ebp-4]), s0 = src char* ([ebp+8]), s1 = int32 ([ebp+0xc]).
+    // No direct call site (Q10 ecx param). Offsets +0x4 (i32) and +0x8 (char[256]) match the CInfoWindow layout
+    // (_layouts.json, UIObjectsBig.md:498-499) but _owners_final.json lists this function as "free".
+    // Returns eax of strcpy (sub_469210 returns its dst = ecx + 8).
+    /** Stores an int at +0x4 and copies a string into +0x8 of an info-window record. */
+    setTitleAndButtonMode(text: any, value: any) {
+        this.buttonMode = value | 0;
+        // UNVERIFIED: original can overflow field_0x8 (char[256]) here (unbounded strcpy; X8)
+        return strcpy(this.title, text);
     }
 }
 

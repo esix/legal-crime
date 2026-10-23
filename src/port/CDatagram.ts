@@ -1075,5 +1075,143 @@ export class CDatagram extends CRefItem {
     getPayloadBytes() {
       return this.payload;
     }
+
+    // Original: sub_41f0b0 at 0x41f0b0
+    // __thiscall (ecx = CDatagram packet), 1 stack slot (ret 4): s0 = destination of 0x10 bytes.
+    // Copies the 16-byte block at +0x10c to s0. Returns memcpy's eax (dst).
+    /** Copies the packet's 16-byte peer socket address into the given buffer. */
+    copyPeerAddressTo(outAddress: any) {
+        return memmove(outAddress, this.peerAddress, 0x10);
+    }
+
+    // Original: sub_43e851 at 0x43e851
+    // __thiscall (ecx = this, Q10), 2 stack slots (ret 8): s0 = dword (htonl'd to +0xe), s1 = pointer to 5 dwords
+    // (each htonl'd to +0x12 + 4*i). Builds a type-0x14 packet; length 0x1e.
+    /** Builds a type-0x14 message with version word, one dword and five dwords; length 0x1e. */
+    buildMsg14(value: any, values5: any) {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(0x14));
+      wr16(this.payload, 2, htons(0));
+      // X1 narrow read, see header
+      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
+      let netValue = htonl(value);
+      wr32(this.payload, 6, netValue);
+      // loop 0x43e8b7..0x43e8d5: inc bx; cmp bx, 5; jb (unsigned 16-bit)
+      for (let i = 0; i < 5; i = (i + 1) & 0xffff) {
+        const offset = int16(i) << 2;
+        // edi is a pointer to dwords; element ecx/4.
+        // UNVERIFIED: no direct call site, so the representation of s1 (int32 array) cannot be checked against a caller.
+        netValue = htonl(values5[offset >> 2]);
+        wr32(this.payload, 0xa + offset, netValue);
+      }
+      this.payloadLength = 0x1e;
+      return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
+    }
+
+    // Original: sub_43e8e0 at 0x43e8e0
+    // __thiscall (ecx = this, Q10), 10 stack slots (ret 0x28). s5 ([ebp+0x1c]) is never read.
+    // Builds a type-2 packet: two htonl dwords, strings s2/s6/s8/s9 and htons words s3/s4/s7; length 0x64 + strlen(s9)
+    // or 0xc7 if s9 has 100+ chars (then copied with strncpy 100 and terminated).
+    /** Builds a type-2 message with dwords, names, words and text; returns length. */
+    buildMsg02(value0: any, value1: any, playerName: any, word0: any, word1: any, unused1: any, locationName: any, word2: any, infoText: any, longText: any) {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(2));
+      wr32(this.payload, 2, htonl(value0));
+      wr32(this.payload, 6, htonl(value1));
+      strcpy(this.payload.subarray(0xa), playerName);
+      this.payload[0x1d] = 0;
+      wr16(this.payload, 0x1e, htons(word0));
+      wr16(this.payload, 0x20, htons(word1));
+      strcpy(this.payload.subarray(0x22), ro_u32(0x47696c));
+      this.payload[0x2b] = 0;
+      wr16(this.payload, 0x2c, htons(0));
+      strcpy(this.payload.subarray(0x2e), locationName);
+      this.payload[0x37] = 0;
+      wr16(this.payload, 0x38, htons(word2));
+      strcpy(this.payload.subarray(0x3a), infoText);
+      this.payload[0x61] = 0;
+      let len = strlen(longText);
+      const maxLen = 0x64;
+      if ((len >>> 0) < (maxLen)) {
+        strcpy(this.payload.subarray(0x62), longText);
+        len = (strlen(longText) + 0x64) | 0;
+        this.payloadLength = len;
+        return len;                           // jmp 0x43e9e0 → ret 0x28
+      }
+      len = strncpy(this.payload.subarray(0x62), longText, maxLen);
+      this.payload[0xc6] = 0;
+      this.payloadLength = 0xc7;
+      return len;
+    }
+
+    // Original: sub_43ecb0 at 0x43ecb0
+    // __fastcall (ecx = this, Q10), plain ret. Builds a type-4 packet (words 4, 0, version word 0x476972); length 6.
+    /** Builds a type-4 message holding the version word; length 6. */
+    buildMsg04() {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(4));
+      wr16(this.payload, 2, htons(0));
+      // X1 narrow read, see header
+      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
+      this.payloadLength = 6;
+      return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htons result)
+    }
+
+    // Original: sub_43f1b6 at 0x43f1b6
+    // __thiscall (ecx = this, Q10), 6 stack slots (ret 0x18). Builds a type-0 packet: words 0, 0, version word
+    // 0x476972, strings s0/s2/s4/s5, htons words 1/s1/0/s3; length 0x60 + strlen(s5) or 0xc3 if s5 has 100+ chars.
+    /** Builds a type-0 message with version, names, words and text; returns length. */
+    buildMsg00(playerName: any, word0: any, locationName: any, word1: any, infoText: any, longText: any) {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(0));
+      wr16(this.payload, 2, htons(0));
+      // X1 narrow read, see header
+      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
+      strcpy(this.payload.subarray(6), playerName);
+      this.payload[0x19] = 0;
+      wr16(this.payload, 0x1a, htons(1));
+      wr16(this.payload, 0x1c, htons(word0));
+      strcpy(this.payload.subarray(0x1e), ro_u32(0x47696c));
+      this.payload[0x27] = 0;
+      wr16(this.payload, 0x28, htons(0));
+      strcpy(this.payload.subarray(0x2a), locationName);
+      this.payload[0x33] = 0;
+      wr16(this.payload, 0x34, htons(word1));
+      strcpy(this.payload.subarray(0x36), infoText);
+      this.payload[0x5d] = 0;
+      let len = strlen(longText);
+      if ((len >>> 0) < 0x64) {
+        strcpy(this.payload.subarray(0x5e), longText);
+        len = (strlen(longText) + 0x60) | 0;
+        this.payloadLength = len;
+        return len;                           // jmp 0x43f2b6 → ret 0x18
+      }
+      len = strncpy(this.payload.subarray(0x5e), longText, 0x64);
+      this.payload[0xc2] = 0;
+      this.payloadLength = 0xc3;
+      return len;
+    }
+
+    // Original: sub_43f2c0 at 0x43f2c0
+    // __fastcall (ecx = this, Q10), plain ret. Builds a type-0x103 packet; length 2.
+    /** Builds an empty type-0x103 message; length 2. */
+    buildMsg103() {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(0x103));
+      this.payloadLength = 2;
+      return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
+    }
+
+    // Original: sub_43f4a2 at 0x43f4a2
+    // __thiscall (ecx = this, Q10), 2 stack slots (ret 8). Builds a type-3 packet with two htonl dwords; length 0xa.
+    /** Builds a type-3 message holding two htonl dwords; length 0xa. */
+    buildMsg03(value0: any, value1: any) {
+      memset(this.payload, 0, 0x100);
+      wr16(this.payload, 0, htons(3));
+      wr32(this.payload, 2, htonl(value0));
+      wr32(this.payload, 6, htonl(value1));
+      this.payloadLength = 0xa;
+      return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
+    }
 }
 

@@ -149,15 +149,13 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult, wr16 } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, FrameRect, GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CTileSet, CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow, CObjectActionCommand, CDib, CInfoWindow, CObList, CPacket, CTextWidget, setClass } from "./classes.ts";
+import { handleRankWindowCloseClick, playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
+import { ddColorMatch, ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
+import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
-import { ddColorMatch, ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { formatNumberWithSpaces, playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
-import { drawShadowedText } from "./free_40f126.js";
-import { restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { parseChatPacket } from "./free_443ae4.js";
-import { handleGameRankClick } from "./free_45f460.js";
+import { readTickCount } from "./gameTime.js";
+import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
@@ -168,7 +166,6 @@ export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_408e20 at 0x408e20
     // __thiscall (ecx = this), plain ret (0x408e37). Clears the banner flag +0xa40.
@@ -3680,7 +3677,7 @@ export class CGameScreen {
       }
       if (this.rankWindow !== 0) {
         // not read by the callee, _abi.json params (s0, s1)
-        if (handleGameRankClick(mouseX, mouseY) !== 0) {
+        if (handleRankWindowCloseClick(mouseX, mouseY) !== 0) {
           if (this.rankWindow) {
             this.rankWindow.releaseSurface();
             crtOperatorDelete(this.rankWindow);
@@ -5151,7 +5148,7 @@ export class CGameScreen {
       // call sub_443dc2. Stack-sharing (_abi.md §8, proven): its s1/s2 are the
       // pushes 0x41009a (&[ebp-0xa4]) and 0x410093 (&[ebp-0x70]) made before sub_43c184 / vt+0x88.
       // UNVERIFIED: sub_443dc2 copies unbounded substrings into the two buffers (can overflow them).
-      res = parseChatPacket(packet, res, sender, chatText);
+      res = packet.readTargetedChatMessage(res, sender, chatText);
       if (res === 0) {
         return res;
       }
@@ -6373,6 +6370,274 @@ export class CGameScreen {
       this.selectOnly(candidate);
       const r = candidate.getPosition();
       return this.centerViewOnCell(r);
+    }
+
+    // Original: sub_40d3a4 at 0x40d3a4
+    // arg1 = ecx (this, [ebp-0xc0]). Scroll step: adjusts scroll speed +0xaec from the tick delta, shifts the
+    // back buffer by BltFast, moves the scroll origin +0x8ac/+0x8b0 and redraws the exposed strips.
+    // Returns eax of sub_41ea50 (tail at 0x40dc0f).
+    /** Accelerates scrolling, shifts the back buffer and redraws the exposed map strips. */
+    stepEdgeScroll() {
+        let edi, esi, eax, edx;
+        // DirectDraw surface; BltFast target
+        const backBuffer = G.data_477994.getBackBuffer();
+        // BltFast source surface
+        const primary = G.data_477994.getPrimarySurface();
+        edi = 0;
+        let stripY = edi;
+        let blitX = this.mapViewLeft;
+        esi = this.mapViewTop;
+        // 0x40d3ff..0x40d40d: cmp eax,[this+0xae8]+0x15e
+        if ((readTickCount() | 0) > ((this.lastEdgeScrollTick + 0x15e) | 0)) {   // signed compare (jle)
+            this.edgeScrollSpeed = 0xa;
+        } else {
+            this.edgeScrollSpeed = (this.edgeScrollSpeed + 0xa) | 0;
+            if (this.edgeScrollSpeed > 0x32) {
+                this.edgeScrollSpeed = 0x32;
+            }
+        }
+        this.lastEdgeScrollTick = readTickCount() | 0;                   // 0x40d43d..0x40d448 (i32 field, §2 truncation)
+        // [ebp-0x98] RECT
+        const rect = zeroInit({}, 'W32_RECT');
+        rect.field_0x0 = edi;                                // left = 0
+        edx = 0x17c;
+        rect.field_0x4 = edx;                                // top = 0x17c
+        rect.field_0x8 = 0x320;                              // right = 0x320
+        rect.field_0xc = 0x258;                              // bottom = 0x258
+        // IDirectDrawSurface::BltFast; DDBLTFAST_WAIT = 0x10; result unused
+        backBuffer.bltFast(edi, edx, primary, rect, 0x10);
+        rect.field_0x0 = this.mapViewLeft;
+        rect.field_0x4 = this.mapViewTop;
+        rect.field_0x8 = (this.mapViewLeft + this.mapViewWidth) | 0;
+        edx = (this.mapViewTop + this.mapViewHeight) | 0;
+        rect.field_0xc = edx;
+        if (edx > 0x17c) {
+            rect.field_0xc = 0x17c;
+        }
+        // switch on [this+0x924]
+        edx = this.edgeScrollDirX;
+        if (edx === edi) {
+            this.scrollX = (this.scrollX - this.edgeScrollSpeed) | 0;
+            if (this.scrollX < edi) {
+                this.scrollX = edi;
+            }
+            edi = this.mapViewLeft;
+            rect.field_0x8 = ((edi + this.mapViewWidth) | 0) - this.edgeScrollSpeed | 0;
+            blitX = (this.mapViewLeft + this.edgeScrollSpeed) | 0;
+        } else if (edx === 1) {
+            this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
+            // (cwde sub_414cd0(world) + movsx cx sub_414cf0(world)) * [0x476b10] - [this+0x908]
+            //   (edx = &this+0x8b4 survives both calls: neither callee writes edx)
+            eax = int16(this.world.getMapWidth());
+            eax = (eax + int16(this.world.getMapHeight())) | 0;
+            eax = Math.imul(eax, ro_i32(0x476b10));
+            eax = (eax - this.mapViewWidth) | 0;
+            if (eax < this.scrollX) {
+                eax = int16(this.world.getMapWidth());     // 0x40d5a9; 0x40d5ae: cwde
+                eax = (eax + int16(this.world.getMapHeight())) | 0;   // 0x40d5b2; 0x40d5b9: movsx ecx,cx; 0x40d5bd
+                eax = Math.imul(eax, ro_i32(0x476b10));
+                eax = (eax - this.mapViewWidth) | 0;
+                this.scrollX = eax;
+            }
+            edi = this.mapViewLeft;                            // 0x40d5da ([ebp-0x48])
+            const viewX = edi;
+            edi = (edi + this.mapViewWidth) | 0;
+            edx = this.edgeScrollSpeed;
+            edi = (edi - edx) | 0;
+            rect.field_0x0 = (viewX + edx) | 0;
+            blitX = this.mapViewLeft;
+        }
+        // switch on [this+0x928]
+        edx = this.edgeScrollDirY;
+        if (edx === 0) {
+            this.scrollY = (this.scrollY - this.edgeScrollSpeed) | 0;
+            eax = (-ro_i32(0x476b04)) | 0;
+            if (this.scrollY < eax) {
+                this.scrollY = eax;
+            }
+            edx = this.mapViewTop;
+            stripY = edx;
+            edx = ((edx + this.mapViewHeight) | 0) - this.edgeScrollSpeed | 0;
+            rect.field_0xc = edx;
+            if (edx > 0x14a) {
+                rect.field_0xc = 0x14a;
+            }
+            esi = (this.mapViewTop + this.edgeScrollSpeed) | 0;
+        } else if (edx === 1) {
+            this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
+            eax = int16(this.world.getMapWidth());         // 0x40d6b7; 0x40d6bc: cwde
+            eax = (eax + int16(this.world.getMapHeight())) | 0;   // 0x40d6c0; 0x40d6c7: movsx ecx,cx; 0x40d6cb
+            eax = Math.imul(eax, ro_i32(0x476b14));
+            eax = (eax - this.mapViewHeight) | 0;
+            if (eax < this.scrollY) {
+                eax = int16(this.world.getMapWidth());     // 0x40d6e9; 0x40d6ee: cwde
+                eax = (eax + int16(this.world.getMapHeight())) | 0;   // 0x40d6f2; 0x40d6f9; 0x40d6fd
+                eax = Math.imul(eax, ro_i32(0x476b14));
+                eax = (eax - this.mapViewHeight) | 0;
+                this.scrollY = eax;
+            }
+            edx = ((this.mapViewTop + this.mapViewHeight) | 0) - this.edgeScrollSpeed | 0;
+            stripY = edx;
+            if (edx > 0x14a) {
+                stripY = 0x14a;
+            }
+            rect.field_0x4 = (this.mapViewTop + this.edgeScrollSpeed) | 0;
+            esi = this.mapViewTop;
+        }
+        // IDirectDrawSurface::BltFast; result unused
+        backBuffer.bltFast(blitX, esi, primary, rect, 0x10);
+
+        // Locals shared by both redraw passes
+        let toggle;                                            // [ebp-0xa8] toggle (dword compared, low byte xor'ed)
+        let rowLimit;                                            // [ebp-0xac] row loop limit
+        let colLimit;                                            // [ebp-0xb0] column loop limit
+        let cell;                                            // [ebp-0xb8] packed cell (lo16 / hi16 at -0xb6)
+        let drawY;                                            // [ebp-0x9c] screen y of the current row
+        const cellScreenX = localRef(0);                            // [ebp-0xa0] out-param of sub_414a30 (screen x); written before read
+        const cellScreenY = localRef(0);                            // [ebp-0xa4] row coordinate / out-param of sub_414a30
+        const nextCell = localRef(0);                            // [ebp-0xb4] packed cell out-param of sub_414a94 (both words written)
+
+        // ---- horizontal strip (column) redraw ----
+        if (!(this.edgeScrollDirX < 0)) {
+            eax = this.mapViewTop;                            // 0x40d78f ([ebp-0x34])
+            this.sprites.setClipRect(edi, eax, (this.edgeScrollSpeed + edi) | 0, (eax + this.mapViewHeight) | 0);
+            toggle = 0;
+            esi = this.scrollY;
+            const colScrollY = esi;
+            esi = ((esi - irem32(esi, ro_i32(0x476b14), 0x40d7ce)) | 0) - ro_i32(0x476b0c) | 0;
+            edx = (colScrollY + this.mapViewHeight) | 0;
+            eax = (ro_i32(0x476b14) - irem32(edx, ro_i32(0x476b14), 0x40d7f2)) | 0;
+            edx = (edx + eax) | 0;
+            edx = (edx + ro_i32(0x476b04)) | 0;
+            rowLimit = edx;
+            if (this.edgeScrollDirX === 1) {
+                edi = this.scrollX;                        // 0x40d813 ([ebp-0x2c])
+                const rScrollX = edi;
+                edi = (edi + this.mapViewWidth) | 0;
+                // sar eax → signed /2 ([ebp-0x28], ebx)
+                const rHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+                const rRight = edi;
+                edi = (edi + ((rHalfW - irem32(edi, rHalfW, 0x40d836)) | 0)) | 0;
+                edx = (rRight - this.edgeScrollSpeed) | 0;
+                // idiv [0x476b08] of [ebp-0x2c]; sub edx,rem
+                edx = ((edx - irem32(rScrollX, ro_i32(0x476b08), 0x40d84e)) | 0) - ro_i32(0x476b08) | 0;
+                colLimit = edx;
+            } else {
+                edi = this.scrollX;                        // 0x40d86d ([ebp-0x20])
+                const lScrollX = edi;
+                edi = (edi + this.edgeScrollSpeed) | 0;
+                // signed [0x476b00] / 2 ([ebp-0x1c])
+                const lHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+                eax = (lScrollX + this.mapViewWidth) | 0;
+                edi = (edi + ((lHalfW - irem32(eax, lHalfW, 0x40d897)) | 0)) | 0;
+                colLimit = ((lScrollX - irem32(lScrollX, ro_i32(0x476b08), 0x40d8a4)) | 0) - ro_i32(0x476b08) | 0;
+            }
+            cellScreenY.set(esi);
+            this.screenToCell(edi, esi, nextCell);
+            if (!(cellScreenY.get() > rowLimit)) {
+                for (;;) {
+                    cell = nextCell.get();
+                    if (toggle === 0) {
+                        nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
+                    } else {
+                        nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
+                    }
+                    toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
+                    // mov ecx,this
+                    this.cellToScreen(cell, cellScreenX, cellScreenY);
+                    drawY = ((cellScreenY.get() - this.scrollY) | 0) + this.mapViewTop | 0;
+                    esi = ((cellScreenX.get() - this.scrollX) | 0) + this.mapViewLeft | 0;
+                    if (cellScreenX.get() >= colLimit) {
+                        do {
+                            if (this.world.isCellInMapBounds(cell) !== 0) {
+                                eax = this.world.getCellObjectId(cell);
+                                const obj = this.world.getObjectById(eax);
+                                // Draw; result unused
+                                obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
+                            }
+                            cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
+                            esi = (esi - ro_i32(0x476b08)) | 0;
+                            cell = setLo16(cell, int16(cell) - 1);
+                            cell = setHi16(cell, highInt16(cell) + 1);
+                        } while (cellScreenX.get() >= colLimit);
+                    }
+                    cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);
+                    if (!(cellScreenY.get() <= rowLimit)) break;
+                }
+            }
+        }
+
+        // ---- vertical strip (row) redraw ----
+        if (!(this.edgeScrollDirY < 0)) {
+            edx = this.mapViewLeft;                            // 0x40d9dd ([ebp-0x18])
+            this.sprites.setClipRect(edx, stripY, (edx + this.mapViewWidth) | 0, (this.edgeScrollSpeed + stripY) | 0);
+            toggle = 0;
+            if (this.edgeScrollDirY === 0) {
+                esi = this.scrollY;
+                const upScrollY = esi;
+                esi = ((esi - irem32(esi, ro_i32(0x476b14), 0x40da21)) | 0) - ro_i32(0x476b0c) | 0;
+                //                     pop edx; sub edx,rem; pop eax; add eax,edx; add eax,[0x476b04]
+                eax = (upScrollY + this.edgeScrollSpeed) | 0;
+                edx = (ro_i32(0x476b14) - irem32((upScrollY + this.mapViewHeight) | 0, ro_i32(0x476b14), 0x40da53)) | 0;
+                eax = (eax + edx) | 0;
+                eax = (eax + ro_i32(0x476b04)) | 0;
+                rowLimit = eax;
+            } else {
+                esi = this.scrollY;                        // 0x40da75 ([ebp-0x10])
+                const downScrollY = esi;
+                esi = (esi + this.mapViewHeight) | 0;
+                const downBottom = esi;
+                esi = (esi - this.edgeScrollSpeed) | 0;
+                esi = (esi - irem32(downScrollY, ro_i32(0x476b14), 0x40da91)) | 0;
+                esi = (esi - ro_i32(0x476b0c)) | 0;
+                eax = (downBottom + ((ro_i32(0x476b14) - irem32(downBottom, ro_i32(0x476b14), 0x40daaa)) | 0)) | 0;
+                eax = (eax + ro_i32(0x476b04)) | 0;
+                rowLimit = eax;
+            }
+            edi = this.scrollX;                            // 0x40dac3 ([ebp-0x8])
+            const rowScrollX = edi;
+            edi = (edi + this.mapViewWidth) | 0;
+            // signed [0x476b00] / 2 ([ebp-0x4], ebx)
+            const rowHalfW = (ro_i32(0x476b00) - (ro_i32(0x476b00) < 0 ? -1 : 0)) >> 1;
+            edi = (edi + ((rowHalfW - irem32(edi, rowHalfW, 0x40dae6)) | 0)) | 0;
+            // sub edx,rem
+            colLimit = ((rowScrollX - irem32(rowScrollX, ro_i32(0x476b08), 0x40daf4)) | 0) - ro_i32(0x476b08) | 0;
+            cellScreenY.set(esi);
+            this.screenToCell(edi, esi, nextCell);
+            if (!(cellScreenY.get() > rowLimit)) {
+                for (;;) {
+                    cell = nextCell.get();
+                    if (toggle === 0) {
+                        nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
+                    } else {
+                        nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
+                    }
+                    toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
+                    // mov ecx,this
+                    this.cellToScreen(cell, cellScreenX, cellScreenY);
+                    drawY = ((cellScreenY.get() - this.scrollY) | 0) + this.mapViewTop | 0;
+                    esi = ((cellScreenX.get() - this.scrollX) | 0) + this.mapViewLeft | 0;
+                    if (cellScreenX.get() >= colLimit) {
+                        do {
+                            if (this.world.isCellInMapBounds(cell) !== 0) {
+                                eax = this.world.getCellObjectId(cell);
+                                const obj = this.world.getObjectById(eax);
+                                // Draw; result unused
+                                obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
+                            }
+                            cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
+                            esi = (esi - ro_i32(0x476b08)) | 0;
+                            cell = setLo16(cell, int16(cell) - 1);
+                            cell = setHi16(cell, highInt16(cell) + 1);
+                        } while (cellScreenX.get() >= colLimit);
+                    }
+                    cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);
+                    if (!(cellScreenY.get() <= rowLimit)) break;
+                }
+            }
+        }
+        // eax returned
+        return G.data_477994.flipPrimarySurface();
     }
 }
 

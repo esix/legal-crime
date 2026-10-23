@@ -19,9 +19,7 @@ import { highUint16, int16, localRef, ugt, uint16, ule, ult, wr32 } from "../run
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, sprintf } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { parsePingMessage, parsePingReplyMessage } from "./free_4431c0.js";
-import { isTurnEndPacket, readPacketAckHeader } from "./free_457d79.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48df50
@@ -160,7 +158,7 @@ export class CNetPlayerSlot extends CRefItem {
       const seqRef = localRef(0);                       // [ebp-0x28] dword (sequence +0x10c)
       const senderRef = localRef(0);                       // [ebp-0x24] byte (+0x110)
       const ackRef = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
-      readPacketAckHeader(packet, seqRef, senderRef, ackRef);
+      packet.readHeader(seqRef, senderRef, ackRef);
       this.acknowledgeUpTo(ackRef.get());
       let result = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
       L86: {
@@ -203,7 +201,7 @@ export class CNetPlayerSlot extends CRefItem {
           const pingStampRef = localRef(0);                   // [ebp-0x1c] int32 out-param of sub_443752
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
-          parsePingMessage(packet, pingWordRef, pingStampRef);
+          packet.readPingMessage(pingWordRef, pingStampRef);
           let reply = new CPacketAck().initPacketAck();
           reply.buildPingReply(this.localPlayerId & 0xff, pingStampRef.get());
           return this.sendPacket(reply);
@@ -216,7 +214,7 @@ export class CNetPlayerSlot extends CRefItem {
         const replyStampRef = localRef(0);                     // [ebp-0x14] int32 out-param of sub_443814
         // UNVERIFIED: when sub_443814 fails to parse it returns 0 without writing [ebp-0x14]; the original then pushes
         // stack garbage at 0x45af70. The port keeps the zero.
-        parsePingReplyMessage(packet, replyWordRef, replyStampRef);
+        packet.readPingReplyMessage(replyWordRef, replyStampRef);
         return this.recordPingReply(replyStampRef.get());
       }
       if (packet !== 0) {
@@ -249,7 +247,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Append to turn packet list, counting end-of-turn packets. */
     queueTurnPacket(packet: any) {
       this.turnPacketList.insertItem(8, packet);
-      const turnEnd = isTurnEndPacket(packet);
+      const turnEnd = packet.isTurnEndMessage();
       if (turnEnd === 0) {
         return turnEnd;
       }
@@ -276,7 +274,7 @@ export class CNetPlayerSlot extends CRefItem {
       if (packet === 0) {
         return 0;
       }
-      const turnEnd = isTurnEndPacket(packet);
+      const turnEnd = packet.isTurnEndMessage();
       if (turnEnd !== 0) {
         this.turnEndCount = ((this.turnEndCount - 1) << 16) >> 16;
       }
@@ -740,16 +738,9 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt8(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved
 
-
     vt10(...args: any[]): any { return (this as any).peekOutgoingPacket(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).markHeadSent(...args); }   // call sites not yet resolved
-
-
-
-
-
-
 
     vt30(...args: any[]): any { return (this as any).clearTurnHistory(...args); }   // call sites not yet resolved
 
@@ -763,24 +754,6 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt44(...args: any[]): any { return (this as any).getPlayerId(...args); }   // call sites not yet resolved
 
-
-
-
     vt58(...args: any[]): any { return (this as any).isInGame(...args); }   // call sites not yet resolved
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }

@@ -38,10 +38,9 @@ import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, setLo16, ugt, uin
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
 import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { setSocketNonBlocking } from "./free_42ff42.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { isImmediatePacketType, isTurnEndPacket, parseDropNoticePacket, parsePacketPlayerId, parseTurnEndSequence, syncPlayerSlotsFromTable, unwrapRelayedPacket } from "./free_457d79.js";
+import { readTickCount } from "./gameTime.js";
+import { setSocketNonBlocking } from "./sockets.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // Original: sub_4584a0 at 0x4584a0
@@ -858,7 +857,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // ---- message 11
             // [ebp-0x3c]: dword local; sub_45a6e0 writes its low byte, the upper three bytes are uninitialised.
             const idRef = localRef(0);
-            parsePacketPlayerId(packet, idRef);
+            packet.readControlPlayerId(idRef);
             const slots2 = this.playerSlots;
             result = slots2.navigate(4);
             // call [edx+0x40]. The callee reads
@@ -879,7 +878,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           case 0x458ec8:
             // ---- message 12
             // (s1 = the byte +0x2a8 pushed as a dword)
-            result = syncPlayerSlotsFromTable(packet, this, this.localPlayerId);
+            result = packet.applyPlayerTable(this, this.localPlayerId);
             break;
           case 0x458edc:
             // ---- message 13
@@ -900,7 +899,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const dropTurnRef = localRef(0);                   // byte [ebp-0x27]
             const dropReasonRef = localRef(0);                   // word [ebp-0x26]
             // UNVERIFIED: if sub_45a230's sscanf assigns fewer fields the original keeps stack garbage; 0 here.
-            parseDropNoticePacket(packet, dropIdRef, dropTurnRef, dropReasonRef);
+            packet.readPlayerDroppedNotice(dropIdRef, dropTurnRef, dropReasonRef);
             // mov edi, eax. The dword is
             // bytes [ebp-0x28..ebp-0x25]; sub_458c70 reads only the low byte.
             edi = this.findSlotById(dropIdRef.get());
@@ -966,7 +965,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const srcIdRef = localRef(0);                   // byte [ebp-0x1c] (out-param of sub_45a320)
             const dstIdRef = localRef(0);                   // byte [ebp-0x1b]
             // new CPacketAck
-            edi = unwrapRelayedPacket(packet, srcIdRef, dstIdRef);
+            edi = packet.unwrapRelayedPacket(srcIdRef, dstIdRef);
             // byte read, X1
             const srcSlot = this.findSlotById(srcIdRef.get());
             // byte read, X1
@@ -1088,7 +1087,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // the slot (s0 vt+0x20).
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
     routeGamePacket(playerSlot: any, packet: any) {
-      let result = isImmediatePacketType(packet);
+      let result = packet.isImmediateType();
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(8, packet);
         return result;
@@ -1153,14 +1152,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
         do {
           if ((item.isInGame() & 0xffff) !== 0) {
             esi = item.popTurnPacket();
-            while (isTurnEndPacket(esi) === 0) {
+            while (esi.isTurnEndMessage() === 0) {
               item.archiveTurnPacket(esi);
               queue.insertItem(8, esi);
               esi = item.popTurnPacket();
               // else jmp 0x459572
             }
             item.archiveTurnPacket(esi);
-            parseTurnEndSequence(esi, seqRef);
+            esi.readTurnEndSequence(seqRef);
             if (esi !== 0) {
               esi.destroy(1);
             }
@@ -1385,10 +1384,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;
     }
 
-
-
     vt58(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
-
 
 }
 

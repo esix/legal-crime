@@ -5,8 +5,7 @@
 import { initLayout } from "../runtime/layouts.js";
 import { CKickedGameEntry } from "./classes.ts";
 import { strcmp } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { getGameRecordId } from "./free_4167a0.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
@@ -14,7 +13,6 @@ export class CKickedGameList {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_4641b4 at 0x4641b4
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -52,7 +50,7 @@ export class CKickedGameList {
       result = entry;
       const port = session.getSessionPort();
       const hostName = session.getSessionHostName();
-      const sessionId = getGameRecordId(session);
+      const sessionId = session.getSessionId();
       entry = entry.initKickedGameEntry(sessionId, hostName, port);
       result = entry;
       if (entry !== 0) {
@@ -74,7 +72,7 @@ export class CKickedGameList {
       let entry = this.entries.navigate(4);
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();
-        const msgId = getGameRecordId(session);
+        const msgId = session.getSessionId();
         if ((entryId | 0) === (msgId | 0)) {
           const entryPort = entry.getHistorySessionPort();
           const msgPort = session.getSessionPort();

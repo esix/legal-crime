@@ -17,9 +17,10 @@
 import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
+import { playGameSound, postGameMessage } from "./app.js";
 import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete, sprintf } from "./crt.js";
-import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_407e51.js";
+import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CCharacter, CRoad_S, CWorld } from "./classes.ts";
 

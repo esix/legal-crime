@@ -6,11 +6,10 @@ import { int16, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
 import { CPacket, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { recvWholeMessage, sendLengthPrefixedMessage, sendSocketBytes } from "./free_433b20.js";
-import { appendSessionRecord, dropSessionPlayer, findFreeGameSession, formatJoinReplyMessage, formatPlayerJoinRecord, getGameSession, parseJoinRequest, parseMessageCode, readSessionLog } from "./free_440430.js";
-import { findFreePlayerNode, getPlayerNodeId, getPlayerNodeSentOffset, getPlayerNodeSession, getSessionLogLength, handlePlayerNodeMessage, setPlayerNodeId, setPlayerNodeStartOffset, updatePlayerSentOffset } from "./free_4427a0.js";
-import { nextServerPlayerId } from "./free_443ae4.js";
-import { getServerBroadcastList, getServerStartFlag, setServerStartFlag } from "./free_445613.js";
+import { formatJoinReplyMessage, formatPlayerJoinRecord, parseJoinRequest, parseMessageCode } from "./packets.js";
+import { findFreeGameSession, findFreePlayerNode, getGameSession } from "./relayServer.js";
+import { recvWholeMessage, sendLengthPrefixedMessage, sendSocketBytes } from "./sockets.js";
+import { getServerBroadcastList, getServerStartFlag, nextServerPlayerId, setServerStartFlag } from "./tcpServer.js";
 // </imports>
 
 // vtable 0x48d8d0
@@ -93,8 +92,8 @@ export class CTcpClientConnection extends CRefItem {
         esi.appendPlayer(rc);
         rc = esi.allocatePlayerId();
         playerId = rc & 0xffff;
-        setPlayerNodeId(this.playerNode, rc);
-        setPlayerNodeStartOffset(this.playerNode, 0);
+        this.playerNode.setPlayerId(rc);
+        this.playerNode.setStartOffset(0);
         formatJoinReplyMessage(msgBuf, 0, pack16(playerId, sessionIdRef.get()));
         rc = sendLengthPrefixedMessage(this.socket, msgBuf);
         return rc;
@@ -123,12 +122,12 @@ export class CTcpClientConnection extends CRefItem {
         esi.appendPlayer(rc);
         rc = esi.allocatePlayerId();
         playerId = rc & 0xffff;
-        setPlayerNodeId(this.playerNode, rc);
-        setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());
+        this.playerNode.setPlayerId(rc);
+        this.playerNode.setStartOffset(startOffsetRef.get());
         formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
         sendLengthPrefixedMessage(this.socket, msgBuf);
         formatPlayerJoinRecord(msgBuf, pack16(playerId, sessionIdRef.get()), 0);
-        rc = appendSessionRecord(esi, msgBuf);
+        rc = esi.appendRecord(msgBuf);
         return rc;
       }
       if ((esi & 0xffff) !== 0x12) {
@@ -158,8 +157,8 @@ export class CTcpClientConnection extends CRefItem {
         return rc;
       }
       esi.reactivatePlayer(rc);
-      playerId = getPlayerNodeId(this.playerNode) & 0xffff;
-      setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());
+      playerId = this.playerNode.getPlayerId() & 0xffff;
+      this.playerNode.setStartOffset(startOffsetRef.get());
       formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
       rc = sendLengthPrefixedMessage(this.socket, msgBuf);
       return rc;
@@ -244,10 +243,10 @@ export class CTcpClientConnection extends CRefItem {
           if (recvLen <= 0) {
             return rc;
           }
-          rc = handlePlayerNodeMessage(this.playerNode, recvBuf);
+          rc = this.playerNode.handleMessage(recvBuf);
           if (int16(rc) < -1) {
-            const session = getPlayerNodeSession(this.playerNode);
-            dropSessionPlayer(session, this.playerNode, 1);
+            const session = this.playerNode.getSession();
+            session.dropPlayer(this.playerNode, 1);
             this.errorCode = 5;
           }
           rc = recvWholeMessage(this.socket, recvBuf, 0x100);
@@ -257,8 +256,8 @@ export class CTcpClientConnection extends CRefItem {
           }
         }
       }
-      const ebx = getPlayerNodeSession(this.playerNode);
-      const dropResult = dropSessionPlayer(ebx, this.playerNode, 1);
+      const ebx = this.playerNode.getSession();
+      const dropResult = ebx.dropPlayer(this.playerNode, 1);
       this.errorCode = 4;
       // eax = sub_442593's ax-only result (_abi.json returns_detail: ax-only at 0x4451b1); no caller reads it.
       return dropResult;
@@ -322,16 +321,30 @@ export class CTcpClientConnection extends CRefItem {
       }
       // every later `mov ecx, [ebp-4]; mov ecx, [ecx]`
       // re-reads esi->+0x10.
-      const ebx = getPlayerNodeSession(this.playerNode);
-      const t = getSessionLogLength(ebx);
-      const c = getPlayerNodeSentOffset(this.playerNode);
+      const ebx = this.playerNode.getSession();
+      const t = ebx.getLogLength();
+      const c = this.playerNode.getSentOffset();
       if ((t | 0) <= (c | 0)) {
         return t;
       }
-      const n = getPlayerNodeSentOffset(this.playerNode);
-      const got = readSessionLog(ebx, sendBuf, 0x400, n);
+      const n = this.playerNode.getSentOffset();
+      const got = ebx.readLog(sendBuf, 0x400, n);
       const edi = sendSocketBytes(this.socket, sendBuf, got);
-      const result = (getPlayerNodeSentOffset(this.playerNode) + edi) | 0;
-      return updatePlayerSentOffset(this.playerNode, result);
+      const result = (this.playerNode.getSentOffset() + edi) | 0;
+      return this.playerNode.updateSentOffset(result);
+    }
+
+    // Original: sub_445990 at 0x445990
+    // __fastcall (ecx = CTcpClientConnection connection item, caller sub_445613 @0x4457a8). Getter of +0x8 (error code).
+    /** Returns a server connection item's error code at +0x8. */
+    getErrorCode() {
+      return this.errorCode;
+    }
+
+    // Original: sub_4459b0 at 0x4459b0
+    // __fastcall (ecx = CTcpClientConnection connection item, caller sub_445613 @0x4457f2). Getter of +0xc (SOCKET).
+    /** Returns a server connection item's SOCKET at +0xc. */
+    getSocket() {
+      return this.socket;
     }
 }

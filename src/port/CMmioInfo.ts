@@ -11,7 +11,6 @@ export class CMmioInfo {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_446ef0 at 0x446ef0
     // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),
     // s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.

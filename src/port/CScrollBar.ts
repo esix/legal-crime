@@ -12,7 +12,7 @@
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 import type { IDirectDrawSurface } from "../host/comtypes.ts";
 

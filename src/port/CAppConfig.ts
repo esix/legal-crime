@@ -29,7 +29,6 @@ export class CAppConfig {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_405610 at 0x405610
     // CAppConfig ctor. __thiscall (ecx = this), no stack slots (plain ret 0x405765). Returns this.
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */

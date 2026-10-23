@@ -27,10 +27,9 @@
 // <imports>
 import { fieldPtr, highInt16, int16, localRef, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
+import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
-import { playGameSound } from "./free_407e51.js";
-import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
@@ -701,33 +700,6 @@ export class CMapObject extends CGameObject {
       this.selectionMarkerFrame = 0;
       return this;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
 

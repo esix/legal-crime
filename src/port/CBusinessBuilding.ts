@@ -48,14 +48,12 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
 import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
+import { getBusinessValueTier } from "./cityMap.js";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
-import { getMinutesPerWeek } from "./free_402000.js";
-import { addGameTime } from "./free_402d20.js";
-import { formatNumberWithSpaces, playGameSound, postGameMessage, readTickCount } from "./free_407e51.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { getBusinessValueTier } from "./free_41bf1c.js";
-import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
+import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
+import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";

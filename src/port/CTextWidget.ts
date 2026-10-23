@@ -12,7 +12,7 @@ import { localRef } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, strcpy, strlen } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x476650
@@ -486,6 +486,19 @@ export class CTextWidget extends CTextWidgetBase {
         const flag = enabled | 0;
         this.isScrollWhenFull = flag;
         return flag;
+    }
+
+    // Original: sub_45d080 at 0x45d080
+    // __thiscall (ecx = CTextWidget element), 1 stack slot (ret 4): s0 = delete flags. Called by sub_46b7c4 through the
+    // pointer pushed at 0x45d067 (with s0 = 2). Runs the CTextWidget dtor sub_406114 and frees the object if bit 0 of
+    // s0 is set. Returns this.
+    /** Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set. */
+    destroyArrayElement(deleteFlags: any) {
+      this.destructTextBox();
+      if ((deleteFlags & 1) !== 0) {
+        crtOperatorDelete(this);
+      }
+      return this;
     }
 }
 

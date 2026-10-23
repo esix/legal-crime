@@ -38,20 +38,14 @@ import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CCadillac, CCharacter, CDemoTimeoutCommand, CMapSetupControl, CAddPlayerControl, CAddEpisodePlayerControl, CTurnBeginControl, CAssignPlayerNumberControl, CJoinConfirmedControl, CNoOpControl, CEmptyLot, CGameInput_Packet, CTurnSyncTimer, CGameOutput_Text, CNetIncomeCondition, CRecruitUnitTypeCondition, CCaptureInDistrictCondition, CMarketShareCondition, CBusinessCountCondition, CUnitTypeEliminatedCondition, CReachLocationCondition, CBusinessesInAreaCondition, CLastPlayerStandingCondition, CUnitTypeBelowCountCondition, CLocalPlayerDeadCondition, CPtr, CScheduler, CCoarseScheduler, setClass } from "./classes.ts";
+import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
+import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
-import { addGameTime } from "./free_402d20.js";
-import { getAppTicksPerSecond, isNetPlayerStatusNegative, postGameMessage, queryCommError, readTickCount } from "./free_407e51.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { isUnsignedLess } from "./free_41bf1c.js";
-import { pointToLineDistance, stepCellInDirection } from "./free_427c28.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { cellTest_448640 } from "./free_448640.js";
-import { spreadVisibilityRadius8 } from "./free_44c237.js";
-import { spreadVisibilityRadius9 } from "./free_453bf1.js";
-import { cellTest_4565be, spreadVisibilityRadius3 } from "./free_4565be.js";
-import { propagateVisibilityRadius4 } from "./free_457d79.js";
-import { FR, readEpisodeSection, stackDwordRef, stackFloatRef } from "./free_4670a5.js";
+import { EPISODE_FRAME_SIZE, readEpisodeSection, stackDwordRef, stackFloatRef } from "./episode.js";
+import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
+import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
+import { appendErrorLog } from "./textLog.js";
+import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
@@ -1969,7 +1963,7 @@ export class CWorld {
         cellY = yM3;
         xM7 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x56] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
@@ -1978,7 +1972,7 @@ export class CWorld {
         cellY = dx;
         yM2 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x67] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
@@ -1987,14 +1981,14 @@ export class CWorld {
         cellY = dx;
         yM1 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x78] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x89] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
@@ -2003,7 +1997,7 @@ export class CWorld {
         cellY = dx;
         yP1 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9a] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
@@ -2012,7 +2006,7 @@ export class CWorld {
         cellY = dx;
         yP2 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xab] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
@@ -2021,7 +2015,7 @@ export class CWorld {
         cellY = ax;
         yP3 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xbc] = seen;
         grid[0xcd] = 0;
         grid[0xde] = 0;
@@ -2040,7 +2034,7 @@ export class CWorld {
         xM6 = ax;                                // only the low word is ever read back
         yM5 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x35] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
@@ -2049,55 +2043,55 @@ export class CWorld {
         cellY = dx;
         yM4 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x46] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x57] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x68] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x79] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8a] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9b] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xac] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xbd] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
@@ -2106,7 +2100,7 @@ export class CWorld {
         cellY = dx;
         yP4 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xce] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
@@ -2115,7 +2109,7 @@ export class CWorld {
         cellY = ax;
         yP5 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xdf] = seen;
         grid[0xf0] = 0;
         grid[0x101] = 0;
@@ -2131,83 +2125,83 @@ export class CWorld {
         xM5 = ax;                                // only the low word is ever read back
         yM6 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x25] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x36] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x47] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x58] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x69] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7a] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8b] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9c] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xad] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xbe] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xcf] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe0] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
@@ -2216,7 +2210,7 @@ export class CWorld {
         cellY = ax;
         yP6 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf1] = seen;
         grid[0x102] = 0;
         grid[0x113] = 0;
@@ -2229,90 +2223,90 @@ export class CWorld {
         cellY = dx;
         xM4 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x26] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x37] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x48] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x59] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6a] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7b] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8c] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9d] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xae] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xbf] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd0] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe1] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
         ax = yP6;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf2] = seen;
         grid[0x103] = 0;
         grid[0x114] = 0;
@@ -2326,97 +2320,97 @@ export class CWorld {
         xM3 = ax;                                // only the low word is ever read back
         yM7 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x16] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x27] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x38] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x49] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5a] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6b] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7c] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8d] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9e] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xaf] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc0] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd1] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe2] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf3] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
@@ -2425,7 +2419,7 @@ export class CWorld {
         cellY = ax;
         yP7 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x104] = seen;
         grid[0x115] = 0;
         grid[6] = 0;
@@ -2436,104 +2430,104 @@ export class CWorld {
         cellY = dx;
         xM2 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x17] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x28] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x39] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4a] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5b] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6c] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7d] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8e] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x9f] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb0] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc1] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd2] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe3] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf4] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
         ax = yP7;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x105] = seen;
         grid[0x116] = 0;
         grid[7] = 0;
@@ -2544,104 +2538,104 @@ export class CWorld {
         cellY = dx;
         xM1 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x18] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x29] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3a] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4b] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5c] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6d] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7e] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x8f] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa0] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb1] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc2] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd3] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe4] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf5] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
         ax = yP7;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x106] = seen;
         grid[0x117] = 0;
         grid[8] = 0;
@@ -2650,104 +2644,104 @@ export class CWorld {
         dx = yM7;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x19] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2a] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3b] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4c] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5d] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6e] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x7f] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x90] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa1] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb2] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc3] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd4] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe5] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf6] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP7;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x107] = seen;
         grid[0x118] = 0;
         grid[9] = 0;
@@ -2758,104 +2752,104 @@ export class CWorld {
         cellY = dx;
         xP1 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x1a] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2b] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3c] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4d] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5e] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x6f] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x80] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x91] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa2] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb3] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc4] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd5] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe6] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf7] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
         ax = yP7;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x108] = seen;
         grid[0x119] = 0;
         grid[0xa] = 0;
@@ -2866,104 +2860,104 @@ export class CWorld {
         cellY = dx;
         xP2 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x1b] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2c] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3d] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4e] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x5f] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x70] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x81] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x92] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa3] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb4] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc5] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd6] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe7] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf8] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
         ax = yP7;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x109] = seen;
         grid[0x11a] = 0;
         grid[0xb] = 0;
@@ -2974,104 +2968,104 @@ export class CWorld {
         cellY = dx;
         xP3 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x1c] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2d] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3e] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x4f] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x60] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x71] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x82] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x93] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa4] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb5] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc6] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd7] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe8] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xf9] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
         ax = yP7;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x10a] = seen;
         grid[0x11b] = 0;
         grid[0xc] = 0;
@@ -3083,90 +3077,90 @@ export class CWorld {
         cellY = dx;
         xP4 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2e] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x3f] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x50] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x61] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x72] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x83] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x94] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa5] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb6] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc7] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd8] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xe9] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
         ax = yP6;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xfa] = seen;
         grid[0x10b] = 0;
         grid[0x11c] = 0;
@@ -3179,90 +3173,90 @@ export class CWorld {
         cellY = dx;
         xP5 = ax;                                 // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x2f] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x40] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x51] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x62] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x73] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x84] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x95] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa6] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb7] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc8] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xd9] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xea] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
         ax = yP6;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xfb] = seen;
         grid[0x10c] = 0;
         grid[0x11d] = 0;
@@ -3276,76 +3270,76 @@ export class CWorld {
         cellY = dx;
         xP6 = ax;                                 // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x41] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x52] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x63] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x74] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x85] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x96] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa7] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb8] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xc9] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xda] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
         ax = yP5;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xeb] = seen;
         grid[0xfc] = 0;
         grid[0x10d] = 0;
@@ -3361,49 +3355,49 @@ export class CWorld {
         cellY = yM3;
         xP7 = cx;                                 // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x64] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x75] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x86] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0x97] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xa8] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xb9] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
         ax = yP3;                                // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_448640(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius8(pack16(cellX, cellY));
         grid[0xca] = seen;
         grid[0xdb] = 0;
         grid[0xec] = 0;
@@ -6587,7 +6581,7 @@ export class CWorld {
         cellY = yM2;
         xM2 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[8] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
@@ -6596,14 +6590,14 @@ export class CWorld {
         cellY = dx;
         yM1 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0xf] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x16] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
@@ -6612,7 +6606,7 @@ export class CWorld {
         cellY = dx;
         yP1 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x1d] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
@@ -6621,7 +6615,7 @@ export class CWorld {
         cellY = ax;
         yP2 = ax;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x24] = seen;
         grid[0x2b] = 0;
         grid[2] = 0;
@@ -6631,35 +6625,35 @@ export class CWorld {
         cellY = yM2;
         xM1 = ax;                             // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[9] = seen;
         ax = xM1;                             // low word used
         cellX = ax;
         dx = yM1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x10] = seen;
         ax = xM1;                             // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x17] = seen;
         ax = xM1;                             // low word used
         cellX = ax;
         dx = yP1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x1e] = seen;
         ax = xM1;                             // low word used
         cellX = ax;
         ax = yP2;                            // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x25] = seen;
         grid[0x2c] = 0;
         grid[3] = 0;
@@ -6667,35 +6661,35 @@ export class CWorld {
         cellX = ax;
         cellY = yM2;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0xa] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yM1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x11] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x18] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x1f] = seen;
         ax = int16(packedCenter);
         cellX = ax;
         dx = yP2;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x26] = seen;
         grid[0x2d] = 0;
         grid[4] = 0;
@@ -6705,35 +6699,35 @@ export class CWorld {
         cellY = yM2;
         xP1 = ax;                             // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0xb] = seen;
         ax = xP1;                             // low word used
         cellX = ax;
         dx = yM1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x12] = seen;
         ax = xP1;                             // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x19] = seen;
         ax = xP1;                             // low word used
         cellX = ax;
         dx = yP1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x20] = seen;
         ax = xP1;                             // low word used
         cellX = ax;
         ax = yP2;                            // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x27] = seen;
         grid[0x2e] = 0;
         grid[5] = 0;
@@ -6743,35 +6737,35 @@ export class CWorld {
         cellY = yM2;
         xP2 = ax;                             // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0xc] = seen;
         ax = xP2;                             // low word used
         cellX = ax;
         dx = yM1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x13] = seen;
         ax = xP2;                             // low word used
         cellX = ax;
         dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x1a] = seen;
         ax = xP2;                             // low word used
         cellX = ax;
         dx = yP1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x21] = seen;
         ax = xP2;                             // low word used
         cellX = ax;
         ax = yP2;                            // low word used
         cellY = ax;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
-        seen = cellTest_4565be(this, pack16(cellX, cellY));
+        seen = this.probeCellSeeThroughRadius3(pack16(cellX, cellY));
         grid[0x28] = seen;
         grid[0x2f] = 0;
         grid[6] = 0;
@@ -7359,19 +7353,19 @@ export class CWorld {
         // word is pushed that no fscanf assigned in this call (fscanf assigning fewer fields in VCOND cases 1..4, which
         // do not check the count, and the FUNDS [ebp-0x288] / RANDOM [ebp-0x284] reads, whose count is not checked either;
         // only the low word of [ebp-0x284] is preset to 0 at 0x4670b4).
-        const frame = new Uint8Array(FR);
+        const frame = new Uint8Array(EPISODE_FRAME_SIZE);
         let obj: any = 0;
         let obj2: any = 0;
         let res: any = 0;
         let lastUnit: any = 0;                                                  // [ebp-0x18]: last unit created (object*)
-        wr16(frame, FR - 0x284, 0);
+        wr16(frame, EPISODE_FRAME_SIZE - 0x284, 0);
         res = fopen(fileName, 0x49ec30);
         const epFile = res;
         if (res === 0) {
             appendErrorLog(0x49ec32, 0x26);                                  // "Couldn't open episode file.", 0x26
             return 0;
         }
-        const buf = frame.subarray(FR - 0x488);                          // [ebp-0x488]: token buffer (0x100 bytes)
+        const buf = frame.subarray(EPISODE_FRAME_SIZE - 0x488);                          // [ebp-0x488]: token buffer (0x100 bytes)
         // fscanf(fp, 0x49ec58 " %s \n ", &[ebp-0x488])
         fscanf(epFile, 0x49ec58, buf);
         // strcmp(&[ebp-0x488], 0x49ec4e "EPI_VER10")
@@ -7382,14 +7376,14 @@ export class CWorld {
             return 0;
         }
         // fscanf(fp, 0x49ec65 " %s %ld \n ", &[ebp-0x488], &[ebp-0x288])
-        fscanf(epFile, 0x49ec65, buf, stackDwordRef(frame, FR - 0x288));
+        fscanf(epFile, 0x49ec65, buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
         // strcmp(buf, 0x49ec5f "FUNDS")
         if (strcmp(buf, 0x49ec5f) !== 0) {
             appendErrorLog(0x49ed08, 0x37);                                  // "Funds label missing.", 0x37
             fclose(epFile);                                         // fclose(fp)
             return 0;
         }
-        const map388 = frame.subarray(FR - 0x388);                       // [ebp-0x388]: map name (0x100 bytes)
+        const map388 = frame.subarray(EPISODE_FRAME_SIZE - 0x388);                       // [ebp-0x388]: map name (0x100 bytes)
         // fscanf(fp, 0x49ec74 " %s %s \n ", buf, &[ebp-0x388])
         // UNVERIFIED: original can overflow [ebp-0x488]/[ebp-0x388] here (unbounded %s, X8)
         fscanf(epFile, 0x49ec74, buf, map388);
@@ -7401,7 +7395,7 @@ export class CWorld {
         }
         // sprintf(buf, 0x49ec7e "Maps\\%s", &[ebp-0x388]) (3 slots left on the stack until 0x4671dc)
         sprintf(buf, 0x49ec7e, map388);
-        obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, FR - 0x288), 0);
+        obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, EPISODE_FRAME_SIZE - 0x288), 0);
         if (obj === 0 || obj.loadMapFile(buf) === 0) {
             appendErrorLog(0x49ed30, 0x49);                                  // "World creation failed! Episode map!", 0x49
             fclose(epFile);                                         // fclose(fp)
@@ -7409,7 +7403,7 @@ export class CWorld {
         }
         this.issueCommand(obj);
         // fscanf(fp, 0x49ec8d " %s %d \n ", buf, &[ebp-0x284])
-        fscanf(epFile, 0x49ec8d, buf, stackDwordRef(frame, FR - 0x284));
+        fscanf(epFile, 0x49ec8d, buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
         // strcmp(buf, 0x49ec86 "RANDOM")
         if (strcmp(buf, 0x49ec86) !== 0) {
             appendErrorLog(0x49ed54, 0x53);                                  // "Random label missing.", 0x53
@@ -7417,7 +7411,7 @@ export class CWorld {
             return 0;
         }
         // ax-only result unused
-        this.setRandomStartPositions(rd32(frame, FR - 0x284));
+        this.setRandomStartPositions(rd32(frame, EPISODE_FRAME_SIZE - 0x284));
         // fscanf(fp, 0x49ec97 " %s ", buf)
         fscanf(epFile, 0x49ec97, buf);
 
@@ -7429,20 +7423,20 @@ export class CWorld {
                 // fscanf(fp, 0x49ec9c " %d %d %d %[^\n] \n", &[ebp-0x280], &[ebp-0x27e], &[ebp-0x27c],
                 // &[ebp-0x278]); add esp, 0x18
                 // UNVERIFIED: original can overflow [ebp-0x278] (0x100 bytes) here (unbounded %[, X8)
-                res = fscanf(epFile, 0x49ec9c, stackDwordRef(frame, FR - 0x280), stackDwordRef(frame, FR - 0x27e),
-                    stackDwordRef(frame, FR - 0x27c), frame.subarray(FR - 0x278));
+                res = fscanf(epFile, 0x49ec9c, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
+                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27c), frame.subarray(EPISODE_FRAME_SIZE - 0x278));
                 if (res !== 4) {
                     appendErrorLog(0x49ed6a, 0x61);                          // "Syntax error in player desc.", 0x61
                     fclose(epFile);                                 // fclose(fp)
                     return 0;
                 }
-                if (rd16s(frame, FR - 0x27e) === 0) {
-                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 0, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
-                        rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
+                if (rd16s(frame, EPISODE_FRAME_SIZE - 0x27e) === 0) {
+                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 0, frame.subarray(EPISODE_FRAME_SIZE - 0x278), rd16s(frame, EPISODE_FRAME_SIZE - 0x27c),
+                        rd32(frame, EPISODE_FRAME_SIZE - 0x27e), rd32(frame, EPISODE_FRAME_SIZE - 0x280));
                     obj = obj2;
                 } else {
-                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 1, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
-                        rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
+                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 1, frame.subarray(EPISODE_FRAME_SIZE - 0x278), rd16s(frame, EPISODE_FRAME_SIZE - 0x27c),
+                        rd32(frame, EPISODE_FRAME_SIZE - 0x27e), rd32(frame, EPISODE_FRAME_SIZE - 0x280));
                     obj = obj2;
                 }
                 if (obj === 0) {
@@ -7463,113 +7457,113 @@ export class CWorld {
         if (strcmp(buf, 0x49ec0f) === 0 && feof(epFile) === 0) {
             do {
                 // fscanf(fp, 0x49ecb2 " %d ", &[ebp-0x178])
-                fscanf(epFile, 0x49ecb2, stackDwordRef(frame, FR - 0x178));
-                const condType = rd16s(frame, FR - 0x178);
+                fscanf(epFile, 0x49ecb2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
+                const condType = rd16s(frame, EPISODE_FRAME_SIZE - 0x178);
                 if (condType === 1) {
                     // fscanf(fp, 0x49ed9a " %d %ld ", &[ebp-0x176], &[ebp-0x174]) (4 slots left until 0x46793f)
-                    fscanf(epFile, 0x49ed9a, stackDwordRef(frame, FR - 0x176), stackDwordRef(frame, FR - 0x174));
+                    fscanf(epFile, 0x49ed9a, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
                     obj = new CNetIncomeCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x176));
-                    obj = obj.initNetIncomeCondition(res, rd32(frame, FR - 0x174));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x176));
+                    obj = obj.initNetIncomeCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x174));
                     this.addVictoryCondition(obj);
                 } else if (condType === 2) {
                     // fscanf(fp, 0x49ecb7 " %d %d %d ", &[ebp-0x170], &[ebp-0x16e], &[ebp-0x16c])
-                    fscanf(epFile, 0x49ecb7, stackDwordRef(frame, FR - 0x170), stackDwordRef(frame, FR - 0x16e),
-                        stackDwordRef(frame, FR - 0x16c));
+                    fscanf(epFile, 0x49ecb7, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16c));
                     obj = new CBusinessCountCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x170));
-                    obj = obj.initBusinessCountCondition(res, rd32(frame, FR - 0x16e), rd16s(frame, FR - 0x16c));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x170));
+                    obj = obj.initBusinessCountCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x16e), rd16s(frame, EPISODE_FRAME_SIZE - 0x16c));
                     this.addVictoryCondition(obj);
                 } else if (condType === 3) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x168], &[ebp-0x166])
-                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x168), stackDwordRef(frame, FR - 0x166));
+                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
                     obj = new CUnitTypeEliminatedCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x168));
-                    obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, FR - 0x166));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x168));
+                    obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x166));
                     this.addVictoryCondition(obj);
                 } else if (condType === 4) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x164], &[ebp-0x162])
-                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x164), stackDwordRef(frame, FR - 0x162));
+                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
                     obj = new CRecruitUnitTypeCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x164));
-                    obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, FR - 0x162));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x164));
+                    obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x162));
                     this.addVictoryCondition(obj);
                 } else if (condType === 5) {
                     // fscanf(fp, 0x49eda3 " %d %f %d ", &[ebp-0x15c], &[ebp-0x160], &[ebp-0x15a])
-                    res = fscanf(epFile, 0x49eda3, stackDwordRef(frame, FR - 0x15c), stackFloatRef(frame, FR - 0x160),
-                        stackDwordRef(frame, FR - 0x15a));
+                    res = fscanf(epFile, 0x49eda3, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15a));
                     if (res !== 3) {
                         appendErrorLog(0x49ee3c, 0x99);                      // "Syntax error in vcond 5", 0x99
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
                     obj = new CMarketShareCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x15c));
-                    obj = obj.initMarketShareCondition(res, stackFloatRef(frame, FR - 0x160).get(), rd16s(frame, FR - 0x15a));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x15c));
+                    obj = obj.initMarketShareCondition(res, stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160).get(), rd16s(frame, EPISODE_FRAME_SIZE - 0x15a));
                     this.addVictoryCondition(obj);
                 } else if (condType === 6) {
                     // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x158], &[ebp-0x156])
-                    res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x158), stackDwordRef(frame, FR - 0x156));
+                    res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
                     if (res !== 2) {
                         appendErrorLog(0x49ee54, 0xa5);                      // "Syntax error in vcond 6", 0xa5
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
                     obj = new CCaptureInDistrictCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x158));
-                    obj = obj.initCaptureInDistrictCondition(res, rd16s(frame, FR - 0x156));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x158));
+                    obj = obj.initCaptureInDistrictCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x156));
                     this.addVictoryCondition(obj);
                 } else if (condType === 7) {
                     // fscanf(fp, 0x49edae " %d %d %d %d %d ", &[ebp-0x154], &[ebp-0x152], &[ebp-0x150],
                     // &[ebp-0x14e], &[ebp-0x14c]); add esp, 0x1c
-                    res = fscanf(epFile, 0x49edae, stackDwordRef(frame, FR - 0x154), stackDwordRef(frame, FR - 0x152),
-                        stackDwordRef(frame, FR - 0x150), stackDwordRef(frame, FR - 0x14e), stackDwordRef(frame, FR - 0x14c));
+                    res = fscanf(epFile, 0x49edae, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x150), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14c));
                     if (res !== 5) {
                         appendErrorLog(0x49ee6c, 0xb0);                      // "Syntax error in vcond 7", 0xb0
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
-                    wr16(frame, FR - 0x148, rd16s(frame, FR - 0x152));
-                    wr16(frame, FR - 0x146, rd16s(frame, FR - 0x150));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x148, rd16s(frame, EPISODE_FRAME_SIZE - 0x152));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x146, rd16s(frame, EPISODE_FRAME_SIZE - 0x150));
                     obj = new CReachLocationCondition();
-                    const wordArg = rd16s(frame, FR - 0x14c);
-                    const floatArg = toFloat32(fromInt32(rd16s(frame, FR - 0x14e)));
-                    const s1v = rd32(frame, FR - 0x148);
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x154));
+                    const wordArg = rd16s(frame, EPISODE_FRAME_SIZE - 0x14c);
+                    const floatArg = toFloat32(fromInt32(rd16s(frame, EPISODE_FRAME_SIZE - 0x14e)));
+                    const s1v = rd32(frame, EPISODE_FRAME_SIZE - 0x148);
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x154));
                     obj = obj.initReachLocationCondition(res, s1v, floatArg, wordArg);
                     this.addVictoryCondition(obj);
                 } else if (condType === 8) {
                     // fscanf(fp, 0x49edbf " %d %d %d %d %d %d %d ", &[ebp-0x144], &[ebp-0x142], &[ebp-0x140],
                     // &[ebp-0x13e], &[ebp-0x13c], &[ebp-0x13a], &[ebp-0x138]); add esp, 0x24
-                    res = fscanf(epFile, 0x49edbf, stackDwordRef(frame, FR - 0x144), stackDwordRef(frame, FR - 0x142),
-                        stackDwordRef(frame, FR - 0x140), stackDwordRef(frame, FR - 0x13e), stackDwordRef(frame, FR - 0x13c),
-                        stackDwordRef(frame, FR - 0x13a), stackDwordRef(frame, FR - 0x138));
+                    res = fscanf(epFile, 0x49edbf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x140), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13c),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13a), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x138));
                     if (res !== 7) {
                         appendErrorLog(0x49ee84, 0xbf);                      // "Syntax error in vcond 8", 0xbf
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
-                    wr16(frame, FR - 0x134, rd16s(frame, FR - 0x142));
-                    wr16(frame, FR - 0x132, rd16s(frame, FR - 0x140));
-                    wr16(frame, FR - 0x130, rd16s(frame, FR - 0x13e));
-                    wr16(frame, FR - 0x12e, rd16s(frame, FR - 0x13c));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x134, rd16s(frame, EPISODE_FRAME_SIZE - 0x142));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x132, rd16s(frame, EPISODE_FRAME_SIZE - 0x140));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x130, rd16s(frame, EPISODE_FRAME_SIZE - 0x13e));
+                    wr16(frame, EPISODE_FRAME_SIZE - 0x12e, rd16s(frame, EPISODE_FRAME_SIZE - 0x13c));
                     obj = new CBusinessesInAreaCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x144));
-                    obj = obj.initBusinessesInAreaCondition(res, rd32(frame, FR - 0x134), rd32(frame, FR - 0x130), rd16s(frame, FR - 0x13a),
-                        rd32(frame, FR - 0x138));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x144));
+                    obj = obj.initBusinessesInAreaCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x134), rd32(frame, EPISODE_FRAME_SIZE - 0x130), rd16s(frame, EPISODE_FRAME_SIZE - 0x13a),
+                        rd32(frame, EPISODE_FRAME_SIZE - 0x138));
                     this.addVictoryCondition(obj);
                 } else if (condType === 9) {
                     // fscanf(fp, 0x49ecb7 " %d %d %d ", &[ebp-0x12c], &[ebp-0x12a], &[ebp-0x128])
-                    res = fscanf(epFile, 0x49ecb7, stackDwordRef(frame, FR - 0x12c), stackDwordRef(frame, FR - 0x12a),
-                        stackDwordRef(frame, FR - 0x128));
+                    res = fscanf(epFile, 0x49ecb7, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
+                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x128));
                     if (res !== 3) {
                         appendErrorLog(0x49edd6, 0xcf);                      // "Syntax error in vcond 9", 0xcf
                         fclose(epFile);                             // fclose(fp)
                         return 0;
                     }
                     obj = new CUnitTypeBelowCountCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x12c));
-                    obj = obj.initUnitTypeBelowCountCondition(res, rd16s(frame, FR - 0x12a), rd32(frame, FR - 0x128));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x12c));
+                    obj = obj.initUnitTypeBelowCountCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x12a), rd32(frame, EPISODE_FRAME_SIZE - 0x128));
                     this.addVictoryCondition(obj);
                 }
                 // fscanf(fp, 0x49ec97 " %s ", buf)
@@ -7586,37 +7580,37 @@ export class CWorld {
             do {
                 // fscanf(fp, 0x49ecc2 " %d %d %d %d %d %d", &[ebp-0x124], &[ebp-0x122], &[ebp-0x120],
                 // &[ebp-0x11e], &[ebp-0x11c], &[ebp-0x11a]); add esp, 0x20
-                res = fscanf(epFile, 0x49ecc2, stackDwordRef(frame, FR - 0x124), stackDwordRef(frame, FR - 0x122),
-                    stackDwordRef(frame, FR - 0x120), stackDwordRef(frame, FR - 0x11e), stackDwordRef(frame, FR - 0x11c),
-                    stackDwordRef(frame, FR - 0x11a));
+                res = fscanf(epFile, 0x49ecc2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
+                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x120), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11c),
+                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11a));
                 if (res !== 6) {
                     appendErrorLog(0x49edee, 0xe1);                          // "Syntax error in unit desc.", 0xe1
                     fclose(epFile);                                 // fclose(fp)
                     return 0;
                 }
-                if (rd16s(frame, FR - 0x124) === 5) {
+                if (rd16s(frame, EPISODE_FRAME_SIZE - 0x124) === 5) {
                     obj2 = new CCadillac();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
                     // (ret 8 pops only [ebp-0x120]/[ebp-0x11e]; the pushed sub_467050 result stays as a slot of the next call)
                     const owner = res;
-                    res = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                    res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
                     obj2 = obj2.initCadillac(this, res, owner);
                     lastUnit = obj2;
-                    if (rd16s(frame, FR - 0x11c) === 0) {
+                    if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
                         obj2.setSalary(0);
                     }
-                    obj2.setAiControlDisabled(rd32(frame, FR - 0x11a));
+                    obj2.setAiControlDisabled(rd32(frame, EPISODE_FRAME_SIZE - 0x11a));
                     this.registerObject(obj2);
                     let passengerIdx = 0;
                     do {
                         obj = new CCharacter();
-                        res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                        res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
                         const owner = res;                         // stays for sub_42a150
                         // stays for sub_42a150
-                        res = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                        res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
                         // (ret 0x10: esi, eax, slot @0x467f9d = 2, slot @0x467f9c = sub_467050 result)
                         obj = obj.initCharacter(this, res, 2, owner);
-                        if (rd16s(frame, FR - 0x11c) === 0) {
+                        if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
                             obj.setSalary(0);
                         }
                         obj.setAiControlDisabled(1);
@@ -7626,24 +7620,24 @@ export class CWorld {
                     } while (!(passengerIdx >= 4));
                 } else {
                     obj = new CCharacter();
-                    res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
                     const owner = res;                             // stays for sub_42a150
-                    const unitType = rd16s(frame, FR - 0x124);
-                    res = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                    const unitType = rd16s(frame, EPISODE_FRAME_SIZE - 0x124);
+                    res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
                     // (ret 0x10: esi, eax, slot @0x4675c2 = movsx word [ebp-0x124], slot @0x4675ba = sub_467050 result)
                     obj = obj.initCharacter(this, res, unitType, owner);
                     lastUnit = obj;
-                    if (rd16s(frame, FR - 0x11c) === 0) {
+                    if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
                         obj.setSalary(0);
                     }
-                    obj.setAiControlDisabled(rd32(frame, FR - 0x11a));
+                    obj.setAiControlDisabled(rd32(frame, EPISODE_FRAME_SIZE - 0x11a));
                     this.registerObject(obj);
                 }
                 // fscanf(fp, 0x49ecd5 "%*[ ]%[^\n] \n", &[ebp-0x118])
                 // UNVERIFIED: original can overflow [ebp-0x118] (0x100 bytes) into [ebp-0x18] here (unbounded %[, X8)
-                res = fscanf(epFile, 0x49ecd5, frame.subarray(FR - 0x118));
+                res = fscanf(epFile, 0x49ecd5, frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 if (res > 0) {
-                    lastUnit.setUnitName(frame.subarray(FR - 0x118));
+                    lastUnit.setUnitName(frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 }
                 // fscanf(fp, 0x49ec97 " %s ", buf)
                 fscanf(epFile, 0x49ec97, buf);
@@ -7658,14 +7652,14 @@ export class CWorld {
         if (strcmp(buf, 0x49ec1a) === 0 && feof(epFile) === 0) {
             do {
                 // fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x10], &[ebp-0xe])
-                res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, FR - 0x10), stackDwordRef(frame, FR - 0xe));
+                res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (res !== 2) {
                     appendErrorLog(0x49ee09, 0x10b);                         // "Syntax error in alliance desc.", 0x10b
                     fclose(epFile);                                 // fclose(fp)
                     return 0;
                 }
-                obj = this.findPlayerByEpisodeId(rd32(frame, FR - 0x10));
-                obj2 = this.findPlayerByEpisodeId(rd32(frame, FR - 0xe));
+                obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x10));
+                obj2 = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (obj === 0 || obj2 === 0) {                            // test ebx/edi
                     appendErrorLog(0x49ee09, 0x116);                         // "Syntax error in alliance desc.", 0x116
                     fclose(epFile);                                 // fclose(fp)
@@ -7686,21 +7680,21 @@ export class CWorld {
         if (strcmp(buf, 0x49ec23) === 0 && feof(epFile) === 0) {
             do {
                 // fscanf(fp, 0x49ee28 " %d %d %f %ld ", &[ebp-0xc], &[ebp-0xa], &[ebp-0x4], &[ebp-0x8])
-                res = fscanf(epFile, 0x49ee28, stackDwordRef(frame, FR - 0xc), stackDwordRef(frame, FR - 0xa),
-                    stackFloatRef(frame, FR - 4), stackDwordRef(frame, FR - 8));
+                res = fscanf(epFile, 0x49ee28, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
+                    stackFloatRef(frame, EPISODE_FRAME_SIZE - 4), stackDwordRef(frame, EPISODE_FRAME_SIZE - 8));
                 if (res !== 4) {
                     appendErrorLog(0x49ee9c, 0x128);                         // "Syntax error in bribeadvance desc.", 0x128
                     fclose(epFile);                                 // fclose(fp)
                     return 0;
                 }
-                obj = this.findPlayerByEpisodeId(rd32(frame, FR - 0xc));
+                obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xc));
                 if (obj === 0) {
                     appendErrorLog(0x49eebf, 0x132);                         // "Invalid player id in bribeadvance desc.", 0x132
                     fclose(epFile);                                 // fclose(fp)
                     return 0;
                 }
-                obj.setFavourPoints(rd16s(frame, FR - 0xa), stackFloatRef(frame, FR - 4).get());
-                obj.setBribeTotal(rd16s(frame, FR - 0xa), rd32(frame, FR - 8));
+                obj.setFavourPoints(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), stackFloatRef(frame, EPISODE_FRAME_SIZE - 4).get());
+                obj.setBribeTotal(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), rd32(frame, EPISODE_FRAME_SIZE - 8));
                 // fscanf(fp, 0x49ee37 " %s ", buf)
                 fscanf(epFile, 0x49ee37, buf);
                 // strcmp(buf, 0x49ec23 "BRIBEADVANCE")
@@ -8098,7 +8092,29 @@ export class CWorld {
         return uint16(level16);
     }
 
+    probeCellSeeThroughRadius8(xy: any) {
+        if (this.isCellInMapBounds(xy) === 0) {            // call 0x43bfb0 (CWorld, ret 4); test eax, eax; je L0
+            return 0;                                 // L0: xor eax, eax
+        }
+        const idx = this.getCellObjectId(xy);            // CWorld, ret 4
+        const cell = this.getObjectById(idx);   // CWorld vt 0x48d2f0+0x4 = sub_43ab22
+        if (cell.isSeeThrough() !== 0) {         // mov ecx, eax; call [vt+0x168]; test eax, eax; jne L1
+            return 1;                                 // L1: mov eax, 0x1
+        }
+        return 0;
+    }
 
+    probeCellSeeThroughRadius3(xy: any) {
+        if (this.isCellInMapBounds(xy) === 0) {            // call 0x43bfb0 (CWorld, ret 4); test eax, eax; je L0
+            return 0;                                 // L0: xor eax, eax
+        }
+        const idx = this.getCellObjectId(xy);            // CWorld, ret 4
+        const cell = this.getObjectById(idx);   // CWorld vt 0x48d2f0+0x4 = sub_43ab22
+        if (cell.isSeeThrough() !== 0) {         // mov ecx, eax; call [vt+0x168]; test eax, eax; jne L1
+            return 1;                                 // L1: mov eax, 0x1
+        }
+        return 0;
+    }
 }
 
 // Original: sub_43ad83 at 0x43ad83

@@ -26,8 +26,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, rd16u, ref, wr16 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, mmioAscend, mmioClose, mmioDescend, mmioOpenA, mmioRead } from "../runtime/win32.js";
 import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf } from "./crt.js";
-import { waveStartDataRead } from "./free_433b20.js";
-import { waveReadFile } from "./free_4399f3.js";
+import { waveReadFile, waveStartDataRead } from "./wave.js";
 // </imports>
 import type { Ref } from "../runtime/types.ts";
 
@@ -36,7 +35,6 @@ export class CSoundSlot {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_408550 at 0x408550
     // CSoundSlot ctor (vector-ctor callback, pushed @0x419347). ecx = this, plain `ret`. Returns this.

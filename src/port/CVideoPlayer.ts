@@ -7,7 +7,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, localRef } from "../runtime/mem.js";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
 import { sprintf } from "./crt.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
@@ -15,7 +15,6 @@ export class CVideoPlayer {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_4681e0 at 0x4681e0
     // ctor. __thiscall: ecx = this (spilled @0x4681e4), one stack slot s0 = file name (ret 4 @0x4681f5). Returns this.

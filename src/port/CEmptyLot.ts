@@ -2,8 +2,8 @@
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
 import { int16, ult } from "../runtime/mem.js";
+import { clearGameHudButton } from "./app.js";
 import { CStaticObject, setClass } from "./classes.ts";
-import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

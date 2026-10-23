@@ -100,16 +100,13 @@ import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { CCreditsScreen, CMainMenuScreen, CGameEndScreen, CScenarioScreen, CVideoPlayer, CDatagram, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CVoiceMessageCommand, CMapSetupControl, CAddPlayerControl, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CNewGameScreen, CPacket, CPreferencesScreen, CStartNetScreen, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
+import { restoreAppSurfaces, setCdMusicMode, shutdownAppWindow } from "./app.js";
+import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
-import { destructAppConfig } from "./free_402000.js";
-import { readTickCount, setCdMusicMode } from "./free_407e51.js";
-import { copyTextLineAlt, drawShadowedTextAligned, getGameRecordAddress, getGameRecordId, getListCountSigned, getPlayerEntryName, restoreAppSurfaces, shutdownAppWindow } from "./free_4167a0.js";
-import { copyPacketPeerAddress, getGameRecordVersion } from "./free_41bf1c.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { parseChatMessage, parseValuePairMessage } from "./free_4431c0.js";
-import { popFirstPlayerItem } from "./free_443ae4.js";
-import { emptyProcedure, translateCharCode } from "./free_4670a5.js";
+import { readTickCount } from "./gameTime.js";
+import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
+import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
 
@@ -118,7 +115,6 @@ export class CApp {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_4072c0 at 0x4072c0
     // thiscall (this, s0), ret 4 (0x4072d6). Setter for +0xd874.
@@ -482,7 +478,7 @@ export class CApp {
         this.packetQueue.destroyPacketQueue();
         // call 0x405766. sub_405766 (0x405766..0x40576a: push ebp;
         // mov ebp, esp; pop ebp; ret) never reads ecx, so it takes no params (_abi.json params []).
-        destructAppConfig();
+        emptyAppConfigDtor();
         destroySoundSlotArray(this.soundSlots);
         return this.gameList.destroySortedList();
     }
@@ -2189,13 +2185,13 @@ export class CApp {
             this.startNetScreen.clearChosenButton();
             return 0;
         };
-        if (uint16(getGameRecordVersion(esi)) !== highUint16(G.data_476970)) {
+        if (uint16(esi.getVersionCode()) !== highUint16(G.data_476970)) {
             const nextVersion = highInt16(G.data_476970) + 1;
-            if (nextVersion !== int16(getGameRecordVersion(esi))) {
+            if (nextVersion !== int16(esi.getVersionCode())) {
                 return loc_41c711();
             }
             // signed remainder v % 2
-            const v = int16(getGameRecordVersion(esi));
+            const v = int16(esi.getVersionCode());
             const sign = v >> 31;
             if ((sign + ((v ^ sign) & 1)) !== 0) {
                 return loc_41c711();
@@ -2211,9 +2207,9 @@ export class CApp {
             return 1;
         }
         const t_164 = this.listCommunication.getClientId();
-        const t_8 = getGameRecordId(esi);
+        const t_8 = esi.getSessionId();
         edi.buildMsg01(t_8, t_164);
-        const t_f8 = getGameRecordAddress(esi);
+        const t_f8 = esi.getHostAddress();
         edi.setPeerAddress(t_f8);
         this.listCommunication.queueOutgoingMessage(edi);
         this.hostAddress[0] = 0;
@@ -2867,7 +2863,7 @@ export class CApp {
                 case 5:
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         const msgPos = pack16(0xffff, 0xffff);  // the dword [ebp-0x158] pushed below = both words
-                        parseChatMessage(packetRef.get(), chatSender, chatText);
+                        packetRef.get().readChatMessage(chatSender, chatText);
                         sprintf(chatLine, 0x478e90, chatSender, chatText);
                         const c4c = this.gameScreen;
                         if (c4c) {
@@ -2888,7 +2884,7 @@ export class CApp {
                 }
                 case 8:
                     if (this.isInGame !== 0 && this.world !== 0) {
-                        parseValuePairMessage(packetRef.get(), firstRef, secondRef);
+                        packetRef.get().readValuePairMessage(firstRef, secondRef);
                         this.world.dropPlayerById(rd32(pairBytes, 0), rd32(pairBytes, 2));
                     }
                     break;
@@ -2927,7 +2923,7 @@ export class CApp {
         const mapPath = new Int8Array(0x100);               // stack char [ebp-0x134..ebp-0x35]; written by sprintf below
         let ebx: any = 0;
         let edi: any = 0;
-        let entryList = 0;                                     // [ebp-0x30]
+        let entryList: any = 0;                                     // [ebp-0x30]
         if (this.isHost === 0) {
             // sub_467000 pops 2 slots
             // (9, 0x42); the push 0 @0x41e3d1 stays as s2 of sub_419c00 (pushes 0x41e3d1, 0x41e3e1, 0x41e3e2).
@@ -2944,11 +2940,11 @@ export class CApp {
             this.world.setNotifyCallback(0x4192f5, this);
             entryList = this.joinGameScreen.getPlayerSlotList();
             this.playerList.clearItems();
-            ebx = popFirstPlayerItem(entryList);
+            ebx = entryList.popFirstItem();
             if (ebx) {
                 do {
                     this.playerList.appendItem(ebx);
-                    ebx = popFirstPlayerItem(entryList);
+                    ebx = entryList.popFirstItem();
                 } while (ebx);
             }
             if (this.joinGameScreen) {
@@ -2980,7 +2976,7 @@ export class CApp {
         const r0e0 = this.newGameScreen.getPlayerEntryList();
         // call 0x419040. r0e0 = &CNewGameScreen+0x480 (CLobbyPlayerList); X5: sub_419040
         // is CList-typed (ecx straight to sub_414d80) → pass the wrapper's CList directDraw (+0x0)
-        const r040 = getListCountSigned(r0e0.field_0x0);
+        const r040 = r0e0.field_0x0.getSignedCount();
         edi.buildMsg66(r040);
         this.listCommunication.queueOutgoingMessage(edi);
         // sub_467000 pops 2 slots
@@ -3026,16 +3022,16 @@ export class CApp {
         crtSleep(1);
         entryList = this.newGameScreen.getPlayerEntryList();
         this.playerList.clearItems();
-        ebx = popFirstPlayerItem(entryList);
+        ebx = entryList.popFirstItem();
         if (ebx) {
             do {
                 edi = new CAddPlayerControl();
-                const r0a0 = getPlayerEntryName(ebx);
+                const r0a0 = ebx.getPlayerName();
                 const r080 = ebx.getPlayerId();
                 edi = edi.initAddPlayerControl(r080, 0, r0a0);
                 this.world.issueCommand(edi);
                 this.playerList.appendItem(ebx);
-                ebx = popFirstPlayerItem(entryList);
+                ebx = entryList.popFirstItem();
             } while (ebx);
         }
         if (this.newGameScreen) {
@@ -3578,7 +3574,7 @@ export class CApp {
                             // write ecx (0x41ee70..0x41ee80), CApp.md §0 (d)
                             this.packetQueue.markConnected();
                             const blk = this.packetQueue.getServerAddress();
-                            copyPacketPeerAddress(pktRef.get(), blk);
+                            pktRef.get().copyPeerAddressTo(blk);
                         }
                     }
                     this.packetQueue.handleServerReply(pktRef.get());

@@ -6,10 +6,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { postGameMessage } from "./app.js";
+import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { postGameMessage } from "./free_407e51.js";
-import { getBusinessValueTier } from "./free_41bf1c.js";
 // </imports>
 
 // vtable 0x483948

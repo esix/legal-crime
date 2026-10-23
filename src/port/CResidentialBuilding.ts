@@ -15,11 +15,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, int16, ult } from "../runtime/mem.js";
+import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { memmove, sprintf } from "./crt.js";
-import { getWeekLengthMinutes } from "./free_402000.js";
-import { addGameTime } from "./free_402d20.js";
-import { clearGameHudButton } from "./free_433b20.js";
+import { addGameTime, getWeekLengthMinutes } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -289,7 +288,6 @@ export class CResidentialBuilding extends CStaticObject {
       setClass(this, CResidentialBuilding);
       return this;
     }
-
 
 }
 

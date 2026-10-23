@@ -7,7 +7,7 @@
 import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcpy } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48d48c

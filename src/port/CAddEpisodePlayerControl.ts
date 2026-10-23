@@ -3,8 +3,8 @@
 // Read/Write/type-id slots are inherited from CAddPlayerControl (sub_4042f5 / sub_4042c6 / sub_404091).
 // <imports>
 import { localRef } from "../runtime/mem.js";
-import { CAIPlayer, CCharacter, CAddPlayerControl, CHotelHQ, CLocalPlayer, CPlayerEliminatedCondition, CPlayer, setClass } from "./classes.ts";
-import { isNetPlayerStatusNegative } from "./free_407e51.js";
+import { isNetPlayerStatusNegative } from "./app.js";
+import { CAIPlayer, CAddPlayerControl, CCharacter, CHotelHQ, CLocalPlayer, CPlayer, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47613c

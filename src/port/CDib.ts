@@ -24,9 +24,9 @@
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, idiv32, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { StretchDIBits } from "../runtime/win32.js";
+import { getDibHeaderColorCount } from "./bitmaps.js";
 import { setClass } from "./classes.ts";
 import { fclose, fopen, fread, free, fseek, malloc, memmove, memset, msize } from "./crt.js";
-import { getDibHeaderColorCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4768d8
@@ -488,13 +488,33 @@ export class CDib {
         return this;
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getPixelColor(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).createBlank(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).loadBmp(...args); }   // call sites not yet resolved
+
+    // Original: sub_407df3 at 0x407df3
+    // __thiscall, ret 4: arg1 = ecx (CDib), s0 = source CDib. Frees this blob and replaces it with a copy of the
+    // source blob (CDib assignment). No reference to 0x407df3 exists in the binary.
+    /** Replaces this DIB's data blob with a freshly allocated copy of the source's. */
+    assignBlobFrom(sourceDib: any) {
+        const oldBlob = this.dibBlob;
+        if (oldBlob) {
+            free(oldBlob);
+        }
+        this.dibBlob = malloc(msize(sourceDib.field_0x4));
+        const n = msize(sourceDib.field_0x4);
+        memmove(this.dibBlob, sourceDib.field_0x4, n);
+        return this;
+    }
+
+    // Original: sub_408226 at 0x408226
+    // CDib method with no direct call site (_abi.json Q10: ecx taken as param). Returns the palette entry
+    // count of the DIB blob's header.
+    /** Returns the palette entry count of a CDib's header blob. */
+    getColorCount() {
+        return getDibHeaderColorCount(this.dibBlob);      // eax passed through
+    }
 }
 

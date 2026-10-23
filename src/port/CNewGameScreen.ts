@@ -62,15 +62,13 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { formatNumberWithSpaces, isPlayerSlotStatusNegative, readTickCount } from "./free_407e51.js";
-import { drawShadowedTextAligned, getGameRecordId, getListCountSigned, getPlayerEntryInfoText, getPlayerEntryName, restoreAppSurfaces } from "./free_4167a0.js";
-import { isPlayerEntrySelected, setPlayerEntrySelected } from "./free_41bf1c.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { parsePlayerIdMessage } from "./free_4431c0.js";
-import { pruneStalePlayerItems } from "./free_443ae4.js";
+import { readTickCount } from "./gameTime.js";
+import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
@@ -78,7 +76,6 @@ export class CNewGameScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_41eef0 at 0x41eef0
     // Getter. __thiscall: ecx = this (spilled @0x41eef4), plain `ret` (0x41ef03).
@@ -332,9 +329,9 @@ export class CNewGameScreen {
     getPlayerEntryCount() {
       const entries = this.playerEntries;
       // call sub_419040. X5: var_4 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
-      const count = getListCountSigned(entries.field_0x0);
+      const count = entries.field_0x0.getSignedCount();
       if (count !== 0) {
-        return getListCountSigned(entries.field_0x0);
+        return entries.field_0x0.getSignedCount();
       }
       return 1;
     }
@@ -431,7 +428,7 @@ export class CNewGameScreen {
       if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
           // X5: var_4c = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
-          const count = getListCountSigned(entries.field_0x0);
+          const count = entries.field_0x0.getSignedCount();
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
             if (!((playersSpin.getValue() | 0) < count)) {
@@ -449,11 +446,11 @@ export class CNewGameScreen {
       let item = entries2.getFirstOrNextItem(1);
       this.hasSelectedPlayer = 0;
       if (item !== 0) {
-        if (isPlayerEntrySelected(item) === 0) {
+        if (item.isSelected() === 0) {
           do {
             item = entries2.getFirstOrNextItem(0);
             if (item === 0) break;
-          } while (isPlayerEntrySelected(item) === 0);
+          } while (item.isSelected() === 0);
         }
       }
       if (item !== 0) {
@@ -461,7 +458,7 @@ export class CNewGameScreen {
       }
 
       // X5: +0x480 is a CLobbyPlayerList; sub_419040 is CList-typed → backgroundSurface (+0x0)
-      let count = (getListCountSigned(this.playerEntries.field_0x0) + -8) | 0;
+      let count = (this.playerEntries.field_0x0.getSignedCount() + -8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
         playerBar.setMaxValue(count);
@@ -636,27 +633,27 @@ export class CNewGameScreen {
               drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
             } else {
               let textColor;
-              if (isPlayerSlotStatusNegative(item) !== 0) {
+              if (item.isStatusNegative() !== 0) {
                 textColor = 1;
               } else {
                 textColor = 2;
               }
-              if (isPlayerEntrySelected(item) !== 0) {
+              if (item.isSelected() !== 0) {
                 srcRect.field_0x0 = ro_i32(0x480cbc);
                 srcRect.field_0x4 = rowY;
                 srcRect.field_0x8 = ro_i32(0x480cc4);
                 srcRect.field_0xc = (rowY + 0xf) | 0;
                 FillRect(hdcRef.get(), srcRect, brush);
               }
-              if (cbyte(getPlayerEntryName(item), 0) !== 0) {
-                if (isPlayerSlotStatusNegative(item) !== 0) {
+              if (cbyte(item.getPlayerName(), 0) !== 0) {
+                if (item.isStatusNegative() !== 0) {
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (
                   // unbounded sprintf of an entry string)
-                  const entryName = getPlayerEntryName(item);
+                  const entryName = item.getPlayerName();
                   sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
                 } else {
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
-                  sprintf(textBuf, 0x480e03, getPlayerEntryName(item));
+                  sprintf(textBuf, 0x480e03, item.getPlayerName());
                 }
               } else {
                 sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
@@ -677,10 +674,10 @@ export class CNewGameScreen {
               } else {
                 drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
               }
-              if (cbyte(getPlayerEntryInfoText(item), 0) !== 0) {
+              if (cbyte(item.getInfoText(), 0) !== 0) {
                 // its 3 slots are popped by the add esp, 0xc @0x4256f2
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
-                sprintf(textBuf, 0x480e03, getPlayerEntryInfoText(item));
+                sprintf(textBuf, 0x480e03, item.getInfoText());
                 drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x480cac), rowY, 0x154, 1, 2);
               }
               rowY = (rowY + 0xf) | 0;
@@ -861,9 +858,9 @@ export class CNewGameScreen {
             let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
-                if (isPlayerEntrySelected(item) !== 0) {
+                if (item.isSelected() !== 0) {
                   // ecx is still ebx (sub_426990 @0x426990 never writes ecx)
-                  setPlayerEntrySelected(item, 0);
+                  item.setSelected(0);
                   let esi = new CPacket().initPacket();
                   if (esi !== 0) {
                     const peerId = item.getPlayerId();
@@ -980,7 +977,7 @@ export class CNewGameScreen {
         const index = (scrollPos + ((((clickY - ro_i32(0x480cc0)) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;
         // X5: var_10 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
-        if (((getListCountSigned(entries3.field_0x0) - 1) | 0) <= index) {
+        if (((entries3.field_0x0.getSignedCount() - 1) | 0) <= index) {
           return 0;
         }
         let esi = 0;
@@ -993,14 +990,14 @@ export class CNewGameScreen {
           if (uint16(item.getPlayerId()) !== uint16(edi.field_0x47c)) {
             if (index === esi) {
               G.data_477994.playSound(0, 0);
-              if (isPlayerEntrySelected(item) !== 0) {
-                setPlayerEntrySelected(item, 0);
+              if (item.isSelected() !== 0) {
+                item.setSelected(0);
               } else {
                 // ecx is still ebx (sub_426990 never writes ecx)
-                setPlayerEntrySelected(item, 1);
+                item.setSelected(1);
               }
             } else {
-              setPlayerEntrySelected(item, 0);
+              item.setSelected(0);
             }
             esi = (esi + 1) | 0;
           }
@@ -1094,7 +1091,7 @@ export class CNewGameScreen {
     handleControlMessage(message: any) {
       let result = message.getControlMessageType();
       if (result === 2) {
-        result = parsePlayerIdMessage(message, ref(this, 'field_0x47c'));
+        result = message.readPlayerIdMessage(ref(this, 'field_0x47c'));
         // falls through to 0x4262b3
       } else if (result === 7 || result === 4) {
         return this.playerEntries.applyPlayerPacket(message);
@@ -1286,7 +1283,7 @@ export class CNewGameScreen {
           }
         }
         if (this.pruneCounter > 0xf) {
-          result = pruneStalePlayerItems(this.playerEntries);
+          result = this.playerEntries.pruneStaleItems();
           this.pruneCounter = 0;
         } else {
           this.pruneCounter = (this.pruneCounter + 1) | 0;
@@ -1304,7 +1301,7 @@ export class CNewGameScreen {
       // every iteration; ebx->titleText (+0x37c) is passed as the strcpy destination)
       const title = this.titleText;
       do {
-        result = getGameRecordId(esi);
+        result = esi.getSessionId();
         if (result === this.registeredPeerId) {
           result = esi.getSessionComment();
           // UNVERIFIED: original can overflow +0x37c (char[0x100]) here (X8: unbounded strcpy)

@@ -4,7 +4,7 @@
 // isValid (+0x74) = sub_43f643 result.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { ref } from "../runtime/mem.js";
+import { localRef, ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcpy } from "./crt.js";
 // </imports>
@@ -68,6 +68,42 @@ export class CLobbyPlayer extends CRefItem {
     clearPresentMark() {
         this.presentMark = 0;
         return this;
+    }
+
+    // Original: sub_436d90 at 0x436d90
+    // Returns this+0x59 (start of the embedded char array field_0x59; CLobbyPlayer at 0x43569d, where the same
+    // ecx is then passed to its +8 getter sub_436db0).
+    /** Returns the secondary text field (+0x59) of a lobby player entry. */
+    getInfoText() {
+        return this.infoText;                              // pointer to the char[] = the array itself, §12b
+    }
+
+    // Original: sub_45fa40 at 0x45fa40
+    // __thiscall, ret 4: ecx = CLobbyPlayer, s0 = message object (ecx of sub_43f643; deleted on match).
+    // Decodes s0 with sub_43f643; when it succeeds and its id matches +0x68, refreshes the item
+    // (+0x70 = 1, name +0x8, text +0x59), deletes s0 and returns 1. Otherwise returns 0 (s0 not deleted).
+    /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
+    updateFromPacket(packet: any) {
+        const unusedOut = localRef(0);                          // [ebp-0x8] dword (written by sub_43f643, never read here)
+        const playerId = localRef(0);                          // [ebp-0x4] dword
+        const nameBuf = new Int8Array(0x50);                 // [ebp-0x64..ebp-0x15]: 0x50-byte stack char buffer (sub esp, 0x64 frame)
+        const infoBuf = new Int8Array(0xc);                  // [ebp-0x14..ebp-0x9]: 0xc-byte stack char buffer
+        const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, nameBuf, infoBuf);
+        if (ok === 0) {
+            return 0;
+        }
+        if (this.infoValue !== playerId.get()) {
+            return 0;
+        }
+        this.presentMark = 1;
+        // UNVERIFIED: original can overflow field_0x8 (20 bytes, Network.md:1873) here — the source is a 0x50-byte buffer (X8).
+        strcpy(this.nameText, nameBuf);
+        strcpy(this.infoText, infoBuf);
+        if (packet !== 0) {
+            packet.destroy(1);
+        }
+        // two strcpy calls
+        return 1;
     }
 }
 

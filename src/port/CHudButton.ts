@@ -11,7 +11,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, ugt } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { crtOperatorDelete, strlen, strncpy, tolower, toupper } from "./crt.js";
-import { destructHudButtonBase } from "./free_402000.js";
+import { emptyHudButtonBaseDtor } from "./trivial.js";
 // </imports>
 import type { CTileSet } from "./classes.ts";
 
@@ -20,7 +20,6 @@ export class CHudButton {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_402010 at 0x402010
     // thiscall (this), plain ret (0x402046), returns this.
@@ -223,7 +222,7 @@ export class CHudButton {
     destroyHudButton(deleteFlags: number) {
       // call 0x402047. sub_402047 never reads ecx (0x402047..0x40204b),
       // so _abi.json gives it no params; the ecx value is not passed.
-      destructHudButtonBase();
+      emptyHudButtonBaseDtor();
       if ((deleteFlags & 1) !== 0) {
         crtOperatorDelete(this);                             // operator delete(ebx)
       }

@@ -23,9 +23,9 @@
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
-import { CCadillac, CCharacter, CUpgradeBusinessCommand, CRecruitCommand, CRepairCommand, CHotelHQ, CMapObject, CNetIncomeCondition, CRecruitUnitTypeCondition, CCaptureInDistrictCondition, CMarketShareCondition, CBusinessCountCondition, CUnitTypeEliminatedCondition, CReachLocationCondition, CBusinessesInAreaCondition, CPlayerEliminatedCondition, CLastPlayerStandingCondition, CUnitTypeBelowCountCondition, CLocalPlayerDeadCondition, CPtr } from '../port/classes.ts';
-import { playGameSound, postGameMessage } from '../port/free_407e51.js';
-import { readEpisodeSection } from '../port/free_4670a5.js';
+import { playGameSound, postGameMessage } from '../port/app.js';
+import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
+import { readEpisodeSection } from '../port/episode.js';
 import { G } from '../runtime/globals.js';
 import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
 import { int16, pack16 } from '../runtime/mem.js';

@@ -1,128 +1,18 @@
-// free_464460.js — free functions (no owning class per _owners_final.json), batch B_464460.
-// Strict port of: sub_464460, sub_465130, sub_465160, sub_465174, sub_465186, sub_4651b0, sub_466288,
-// sub_466450, sub_466491, sub_466620, sub_466640, sub_466666, sub_4666d0 (with its jump-table fragment
-// sub_46681e ported inline), sub_466a74, sub_466c21, sub_466d42, sub_466d64, sub_467050.
-//
-// sub_466491 .. sub_466d64 are the methods of an unnamed "help window" object (Pics\HelpWin.bmp + TIPTEXT tips)
-// that has no class in _layouts.json and no direct call site (_abi.md Q10: ecx taken as the first param).
-// Its fields are named by byte offset exactly as the instructions access them:
-//   +0x0   ptr    IDirectDrawSurface (Pics\HelpWin.bmp)          (sub_466666 0x466697, sub_466620, sub_466d42)
-//   +0x4   int32  page mode 0/1/2 (sub_466d64 0x466d78/0x466d89/0x466d98; read sub_4666d0 0x466747/0x46686d)
-//   +0x8   char[0x100] title text (strcpy target sub_466491 0x466603; sub_41a648 text sub_4666d0 0x46685b)
-//   +0x108 int32  hovered button 0..5 (sub_466c21 0x466c37..0x466d13; jump index sub_4666d0 0x46679d)
-//   +0x10c int32  tip index 0..0x15 (sub_466d64 0x466d72/0x466d83/0x466d92; row of G.data_4e4068)
-// UNVERIFIED: no allocation site exists in the binary, so the object's JS form cannot be zeroInit'ed from a
-// layout; field_0x8 must be a byte array (Int8Array(0x100)) for the strcpy at 0x466603.
-//
-// Mutable static table G.data_4e4068: char*[22][18] (_globals.md 0x4e4068, stride 0x48), rows are JS Arrays of 18
-// entries, each a Uint8Array(0x100) raw buffer or 0. Built once (guard word G.data_4919f0) by sub_466491.
-// Read-only image data (_globals.json "mutable": false):
-//   0x49198c char*[22] episode file names ("episode\ep1.epi" .. "episode\ep22.epi"); loop end 0x4919e4;
-//   0x491a34 jump table [0x4667b6, 0x4667d0, 0x4667ea, 0x466804, 0x46681e] (sub_4666d0, read from Capone.EXE).
-// Strings (Capone.EXE): 0x4919f2 "TIPTEXT", 0x4919fa "Pics\HelpWin.bmp", 0x491a0b "Couldn't load bitmap Pics\HelpWin.bmp".
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`. IDirectDrawSurface
-// slots: 0x8 Release, 0x1c BltFast, 0x44 GetDC, 0x68 ReleaseDC, 0x6c Restore.
+// The in-game help window with the episode tips.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, highUint16, localRef, uint16, ule, ult } from "../runtime/mem.js";
+import { cbyte, localRef, uint16, ule, ult } from "../runtime/mem.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
-import { ddLoadBitmap } from "./free_402000.js";
-import { readTickCount } from "./free_407e51.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { readEpisodeSection } from "./free_4670a5.js";
+import { readEpisodeSection } from "./episode.js";
+import { readTickCount } from "./gameTime.js";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
-
-// Original: sub_464460 at 0x464460
-// cdecl (s0 = dest char*, s1 = src char*), plain `ret`. Copies src up to (not including) the first NUL or '\n'
-// into dest, NUL-terminates dest and returns the number of characters copied.
-// Called by sub_4644a1 with dest = a 0x100-byte raw buffer (Uint8Array) and src = a view into a 0x1000-byte buffer.
-/** Copies src up to the first NUL or newline into dest, NUL-terminates, returns the count. */
-export function copyTextLine(dest, src) {
-  let len = 0;
-  let ch = cbyte(src, 0);
-  if (ch !== 0 && ch !== 0xa) {
-    let srcPos = 0;                                      // kept as the offset ebx - esi
-    for (;;) {
-      ch = cbyte(src, srcPos);
-      const dstPos = srcPos;
-      // UNVERIFIED: original can overflow dest here (X8): no capacity check; a typed-array store past the end is dropped.
-      dest[dstPos] = ch;
-      srcPos = (srcPos + 1) | 0;
-      len = (len + 1) | 0;
-      ch = cbyte(src, srcPos);
-      if (ch === 0) break;
-      if (ch === 0xa) break;
-    }
-  }
-  // UNVERIFIED: original can overflow dest here (X8).
-  dest[len] = 0;
-  return len;
-}
-
-// Original: sub_465130 at 0x465130
-// LCG on G.data_491738 (_globals.md Group 26): seed = seed * 0x41c64e6d + 0x3039; returns word [0x49173a] & 0x7fff.
-/** Advances the LCG seed at 0x491738 and returns a 15-bit random value. */
-export function nextLcgRandom() {
-  G.data_491738 = Math.imul(G.data_491738, 0x41c64e6d);
-  G.data_491738 = (G.data_491738 + 0x3039) | 0;
-  // clears the stale upper bits
-  return highUint16(G.data_491738) & 0x7fff;
-}
-
-// Original: sub_465160 at 0x465160
-// cdecl (s0, s1): returns 1 when s0 <= s1 (unsigned, jbe), else 0.
-/** Returns 1 when sequence <= reference (unsigned), else 0. */
-export function isSequenceAtOrBefore(sequence, reference) {
-  let result = 1;
-  if (!ule(sequence, reference)) {
-    result = 0;
-  }
-  return result;
-}
-
-// Original: sub_465174 at 0x465174
-// cdecl (s0, s1): returns 1 when s0 < s1 (unsigned), else 0.
-/** Returns 1 when sequence < reference (unsigned), else 0. */
-export function isSequenceBefore(sequence, reference) {
-  return ult(sequence, reference) ? 1 : 0;
-}
-
-// Original: sub_465186 at 0x465186
-// cdecl (s0, s1): returns 1 when (s0 == 0 && s1 == -2) or s1 + 1 == s0, else 0.
-/** Returns 1 when sequence == previous + 1 (or 0 after -2), else 0. */
-export function isSequenceSuccessor(sequence, previous) {
-  if (sequence === 0 && (previous | 0) === -2) {
-    return 1;
-  }
-  if (((previous + 1) | 0) === (sequence | 0)) {
-    return 1;
-  }
-  return 0;
-}
-
-// Original: sub_4651b0 at 0x4651b0
-// cdecl (s0 = string object). Returns 1 when its length (sub_405230) is >= 3 and its buffer (sub_405250) has
-// '5' (0x35) at [1] and ' ' (0x20) at [2], else 0.
-/** Returns 1 if the packet's payload text starts with message type "5 ", else 0. */
-export function isTurnSequencePacket(packet) {
-  const payload = packet.getPayloadBuffer();
-  const len = packet.getPayloadLength();
-  if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {
-    return 1;
-  }
-  return 0;
-}
-
-// Original: sub_466288 at 0x466288
-// Empty body (push ebp; mov ebp, esp; pop ebp; ret).
-/** Empty function with no effect. */
-export function doNothing() {
-  return;                                             // eax not set: original returns caller's stale eax
-}
 
 // Original: sub_466450 at 0x466450
 // cdecl (s0 = dest char*, s1 = src char*), plain `ret`. Byte-identical copy of sub_464460: copies src up to the
@@ -512,4 +402,3 @@ export function setHelpWindowTip(helpWin, tipIndex) {
   helpWin.field_0x4 = 1;
   return result;
 }
-

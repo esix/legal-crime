@@ -14,14 +14,12 @@
 // static ctors), CRT clock base, game static constructors in table order, WinMain, CRT exit (sub_46ca50 throws
 // HostExit; only the top level here catches it, _conventions.md §12e).
 // <imports>
-import { crtOperatorNew, clock, crtExit } from '../port/crt.js';
-import { initStringTableAndCountdown } from '../port/free_407e51.js';
-import { destroyGlobalApp } from '../port/free_4167a0.js';
-import { parseCommandLineOption } from '../port/free_41bf1c.js';
-import { constructCDAudioGlobal } from '../port/free_41edf3.js';
-import { initMapObjectTagTable } from '../port/free_42ff42.js';
-import { initGameSessionPool, initPlayerNodePool } from '../port/free_4427a0.js';
+import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.js';
+import { initMapObjectTagTable } from '../port/cityMap.js';
+import { clock, crtExit, crtOperatorNew } from '../port/crt.js';
+import { initStringTableAndCountdown } from '../port/random.js';
 import { initRegistry } from '../port/registry.js';
+import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
 import { initImage } from '../runtime/image.js';

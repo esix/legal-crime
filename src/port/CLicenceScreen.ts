@@ -22,12 +22,13 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, localRef, setLo16, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { destroyLicenceTextWidgets } from "./free_457d79.js";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
+import { destroyLicenceTextWidgets } from "./textWidgets.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
 
@@ -36,7 +37,6 @@ export class CLicenceScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_45c600 at 0x45c600
     // ctor. __fastcall: ecx = this (@0x45c609), plain `ret` (0x45c8b0). Builds the 7 CTextWidget input fields (vector

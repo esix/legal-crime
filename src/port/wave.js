@@ -1,31 +1,4 @@
-// free_4399f3.js — free functions (no owning class per _owners_final.json), batch B_4399f3.
-// Strict port of: sub_4399f3, sub_439ab0, sub_439af0, sub_439c08, sub_439c46, sub_439cc0, sub_439dc2,
-// sub_439ec3, sub_439fa0, sub_43a077, sub_43af56, sub_43afa5, sub_43c2e3.
-// Dead-code stubs: sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58.
-//
-// Win32 imports (crt-library.json thunks / IAT): 0x401d80 mmioOpenA, 0x401d84 mmioGetInfo, 0x401d88 mmioAdvance,
-// 0x401d8c mmioSetInfo, 0x401d90 mmioSeek, 0x401d94 mmioDescend, 0x401d98 mmioCreateChunk, 0x401d9c mmioRead,
-// 0x401da0 mmioWrite, 0x401da4 mmioAscend, 0x401da8 mmioClose, 0x401ee0 GlobalLock, 0x401ee4 GlobalUnlock,
-// 0x401ee8 GlobalHandle, 0x401eec GlobalAlloc, 0x401ef4 GlobalFree.
-//
-// Representations used in this file (_conventions.md §4, §12; same choices as free_433b20.js, which ports the
-// neighbouring WaveOpenFile sub_439830 / WaveStartDataRead sub_4399b0):
-//  - Scalar out-params (HMMIO*, WAVEFORMATEX**, BYTE**, UINT*) are refs from mem.js: .get() / .set(v).
-//  - MMCKINFO pointers are struct objects with the 'MMCKINFO' layout; a local one is zeroInit({}, 'MMCKINFO').
-//  - MMIOINFO (0x48 bytes) is a struct object with the 'CMmioInfo' layout (Audio.md §7.1, "size_note: MMIOINFO").
-//    That layout lists only +0x4/+0x8/+0x14/+0x18/+0x30; the MMIOINFO (mmsystem.h) fields used here — +0x0 dwFlags,
-//    +0x1c pchNext, +0x20 pchEndRead, +0x24 pchEndWrite — are accessed as field_0x0 / field_0x1c / field_0x20 /
-//    field_0x24 and are written by the mmioGetInfo / mmioAdvance host shims (src/host/mm.js fillInfo) before any
-//    read (mmioGetInfo @0x439a09 precedes the first read @0x439a6b).
-//  - pchNext / pchEndRead / pchEndWrite are byte views into the mmio buffer (§12b; fillInfo stores
-//    h.buf.subarray(off)); C pointer equality of two such pointers is ported as bytePtrEq (same buffer and
-//    byte offset), `*p` as cbyte(p, 0) / `p[0] = v`, and `p++` as cadd(p, 1).
-//  - The WAVEFORMATEX block and the wave data block are GlobalAlloc'd byte buffers (Uint8Array, §12c, as in
-//    sub_439830; src/host/kernel32.js GlobalAlloc / GlobalLock); their 16-bit fields are read with rd16u.
-//  - A byte pointer that the original advances through a caller buffer (`ebx++`, `esi++`) is kept as an integer
-//    offset from the buffer start; the original's unsigned end-pointer compare becomes ugt(endOffset, offset).
-//  - COM-free game objects are called through their vtables: obj.vtable[off](obj, ...).
-// Byte-pointer equality for two byte views (C `p == q` on char* into the same block). Helper, not in the original.
+// Reading and writing RIFF WAVE files through the mmio API.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, rd16u, ugt, wr32 } from "../runtime/mem.js";
@@ -33,13 +6,23 @@ import { GlobalAlloc, GlobalFree, GlobalHandle, GlobalLock, GlobalUnlock, mmioAd
 import { CMmioInfo } from "./classes.ts";
 // </imports>
 
-function bytePtrEq(a, b) {
-    return a.buffer === b.buffer && a.byteOffset === b.byteOffset;
+// Original: sub_4399b0 at 0x4399b0
+// cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* (data chunk, out), s2 = MMCKINFO* (RIFF parent chunk).
+// WaveStartDataRead: seeks to the parent's data offset + 4 and descends into the 'data' chunk.
+// Returns -1 if the seek failed, otherwise mmioDescend's result.
+/** Seeks into a RIFF WAVE file and descends into its 'data' chunk. */
+export function waveStartDataRead(mmioRef, outDataChunk, riffChunk) {
+    let result = mmioSeek(mmioRef.get(), (riffChunk.field_0xc + 4) | 0, 0);
+    if ((result | 0) !== -1) {
+        outDataChunk.field_0x0 = 0x61746164;
+        result = mmioDescend(mmioRef.get(), outDataChunk, riffChunk, 0x10);
+    }
+    return result;
 }
 
-// ===================================================================================
-// RIFF/WAVE file helpers (DirectX SDK wave.c style), 0x4399f3..0x43a0fe
-// ===================================================================================
+export function bytePtrEq(a, b) {
+    return a.buffer === b.buffer && a.byteOffset === b.byteOffset;
+}
 
 // Original: sub_4399f3 at 0x4399f3
 // cdecl (plain ret): s0 = HMMIO, s1 = cbRead, s2 = pbDest (byte buffer), s3 = MMCKINFO* (data chunk; its cksize
@@ -340,8 +323,3 @@ export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) 
     result = waveCloseWriteFile(hmmioRef, chunk, riffChunk, info, sampleCount);
     return result;
 }
-
-// ===================================================================================
-// Misc free functions, 0x43ad95..0x43afff
-// ===================================================================================
-

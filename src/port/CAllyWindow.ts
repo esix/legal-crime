@@ -11,10 +11,11 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
-import { CSetAllianceCommand, CDib, CAllyWindowIcon } from "./classes.ts";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
+import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 import type { IDirectDraw } from "../host/comtypes.ts";
@@ -24,7 +25,6 @@ export class CAllyWindow {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_45b796 at 0x45b796
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45b79f), one stack slot s0 = CWorld* (ret 4 @0x45b874).

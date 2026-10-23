@@ -6,10 +6,10 @@ import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
 import { int16, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { CMovementCommand, CPoliceCar, CPtr, randomBelow, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { playGameSound, postGameMessage, readTickCount, stopGameSound } from "./free_407e51.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48da88

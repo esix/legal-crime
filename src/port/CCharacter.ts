@@ -111,15 +111,13 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
-import { getMinutesPerWeek } from "./free_402000.js";
-import { addGameTime } from "./free_402d20.js";
-import { formatNumberWithSpaces, getAppTicksPerSecond, playGameSound, postGameMessage, readTickCount, tickRandomCountdown } from "./free_407e51.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
-import { getConst10080Indirect, isUnsignedGreater } from "./free_427c28.js";
-import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
+import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.js";
+import { isUnsignedGreater, isUnsignedLess } from "./math.js";
+import { tickRandomCountdown } from "./random.js";
+import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
 
@@ -260,7 +258,7 @@ export class CCharacter extends CMobileObject {
             } else {
               // (type 7)
               const t_5d9 = this.world.copyGameTimeTo(unpaidNowPtr).getValue();
-              const r_5ed = getConst10080Indirect();
+              const r_5ed = getMinutesPerWeekIndirect();
               const unpaidNext = (t_5d9 + (((r_5ed >>> 0) / 7) >>> 0)) | 0;
               const unpaidNextVal = unpaidNextPtr.setValue(unpaidNext).field_0x0;
               this.world.scheduleEvent(this, 1, unpaidNextVal);
@@ -269,7 +267,7 @@ export class CCharacter extends CMobileObject {
             const q_2 = (this.salary / 7) | 0;
             this.owner.spendMoney(q_2);
             const t_78e = this.world.copyGameTimeTo(payNowPtr).getValue();
-            const r_7b9 = getConst10080Indirect();
+            const r_7b9 = getMinutesPerWeekIndirect();
             const payNext = (t_78e + (((r_7b9 >>> 0) / 7) >>> 0)) | 0;
             const payNextVal = payNextPtr.setValue(payNext).value;
             this.world.scheduleEvent(this, 1, payNextVal);

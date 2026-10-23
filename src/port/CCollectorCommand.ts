@@ -6,12 +6,10 @@
 import { ro_f32, ro_i32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CMovementCommand, CUnitOrderCommand, CPtr, setClass } from "./classes.ts";
+import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { getMinutesPerWeek } from "./free_402000.js";
-import { addGameTime } from "./free_402d20.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { isUnsignedGreater } from "./free_427c28.js";
+import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";
+import { isUnsignedGreater } from "./math.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
 

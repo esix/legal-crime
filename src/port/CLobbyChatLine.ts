@@ -92,4 +92,36 @@ export class CLobbyChatLine extends CRefItem {
         SelectObject(hdc, oldFont);
         return this;
     }
+
+    // Original: sub_436dd0 at 0x436dd0
+    // Returns the dword at +0x130 (CLobbyChatLine line count; same objects as sub_436df0 at 0x435dec/0x45e691).
+    /** Returns the number of word-wrapped lines in a chat text item. */
+    getLineCount() {
+        return this.lineCount;
+    }
+
+    // Original: sub_436df0 at 0x436df0
+    // __thiscall, ret 4: ecx = CLobbyChatLine (wrapped text item), s0 = line index. Returns a char* to the start
+    // of line s0 inside the text field_0x8 (offset table dword[] at +0x108, line count at +0x130), or the text start
+    // when s0 >= count.
+    /** Returns a pointer to the start of the given wrapped line of a chat text item. */
+    getLineText(lineIndex: any) {
+        const lineCount = this.lineCount;
+        if ((lineCount | 0) > (lineIndex | 0)) {
+            // +0x108 is int32[10]: indexed here as [edx+4*eax+0x108] (0x436e06) and in the ctor sub_45f5a0, whose loop
+            // 0x45f5dc..0x45f5f4 zeroes the 10 dwords +0x108..+0x12c and which indexes it by the line count +0x130 (< 10,
+            // 0x45f629 / 0x45f6bb) at 0x45f666 / 0x45f66b. sub_45f5a0 creates it as Int32Array(10) (CLobbyChatLine.js);
+            // the scalar i32 in _layouts.json is a gap in the layout file only.
+            const off = this.lineOffsets[lineIndex];
+            return this.text.subarray(off);             // this + 8 + off: interior pointer into char[0x100]
+        }
+        return this.text;
+    }
+
+    // Original: sub_45f9b0 at 0x45f9b0
+    // __fastcall getter: CLobbyChatLine +0x134 (stored from the ctor's s2, sub_45f5a0 0x45f5d6).
+    /** Returns the message id (+0x134) of a chat text item. */
+    getMessageId() {
+        return this.messageId;
+    }
 }

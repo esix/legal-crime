@@ -3,9 +3,9 @@
 // +0x13 char[0x65] player name (Int8Array(101), NUL-terminated).
 // <imports>
 import { localRef, ref } from "../runtime/mem.js";
+import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { strcpy } from "./crt.js";
-import { isNetPlayerStatusNegative } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4760d0

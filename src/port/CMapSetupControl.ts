@@ -8,9 +8,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { elemPtr, int16, localRef, pack16, rd16s, rd32, ref, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
 import { clock, crtOperatorDelete, fclose, feof, fopen, fscanf, memmove, srand, strcmp } from "./crt.js";
-import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./free_41bf1c.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -443,11 +443,6 @@ export class CMapSetupControl extends CControl {
       this.startingMoney = x7874 | 0;
       return this;
     }
-
-
-
-
-
 
 }
 

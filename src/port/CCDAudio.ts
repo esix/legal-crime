@@ -214,6 +214,5 @@ export class CCDAudio {
       return this.musicMode;
     }
 
-
 }
 

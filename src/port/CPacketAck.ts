@@ -13,10 +13,10 @@
 // address, dwords 2..3 = the 8 zero bytes); here that is a field-by-field copy of the nested struct.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { highUint16, localRef, uint16, wr16, wr32 } from "../runtime/mem.js";
-import { CPacket, setClass } from "./classes.ts";
+import { highUint16, localRef, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { CNetPlayerSlot, CPacket, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48df48
@@ -436,6 +436,191 @@ export class CPacketAck extends CPacket {
     /** Returns the resend counter byte at +0x118. */
     getResendCount() {
         return this.resendCount;
+    }
+
+    // Original: sub_45a230 at 0x45a230
+    // __thiscall (ecx = CPacket, spilled @0x45a236), 3 stack slots (ret 0xc): s0 = byte out-ref, s1 = byte out-ref,
+    // s2 = word out-ref. Only caller: sub_458ce0 @0x458f43 (lea of its locals [ebp-0x28], [ebp-0x27], [ebp-0x26]).
+    // Parses the payload text with "%*d %*ld %u %u %d" (0x48de55, _globals.md) into three dword locals and stores
+    // their low byte / byte / word.
+    /** Parses a type-14 drop notice payload into slot id, drop turn and reason out-refs. */
+    readPlayerDroppedNotice(outSlotId: any, outDropTurn: any, outReason: any) {
+      // UNVERIFIED: [ebp-0xc], [ebp-0x8], [ebp-0x4] are uninitialised stack dwords; when sscanf assigns fewer than three
+      // fields the original stores stack garbage. The cells start at 0 here.
+      const slotRef = localRef(0);
+      const turnRef = localRef(0);
+      const reasonRef = localRef(0);
+      let retVal = sscanf(this.payload.subarray(1), 0x48de55, slotRef, turnRef, reasonRef);
+      retVal = (retVal & ~0xff) | (slotRef.get() & 0xff);
+      outSlotId.set(slotRef.get() & 0xff);
+      retVal = (retVal & ~0xff) | (turnRef.get() & 0xff);
+      outDropTurn.set(turnRef.get() & 0xff);
+      retVal = (retVal & ~0xffff) | (reasonRef.get() & 0xffff);
+      outReason.set(reasonRef.get() & 0xffff);
+      // ret 0xc. eax = upper half of the sscanf result | the word; the only caller
+      // (0x458f48) does not read it.
+      return retVal | 0;
+    }
+
+    // Original: sub_45a320 at 0x45a320
+    // __thiscall (ecx = CPacket), 2 stack slots (ret 8): s0 = byte out-ref, s1 = byte out-ref. Only caller:
+    // sub_458ce0 @0x459077 (lea of its locals [ebp-0x1c], [ebp-0x1b]). Parses "%*d %*ld %u %u" (0x48de75), then builds
+    // a CPacketAck (new 0x134 + sub_45a000) and loads it (sub_443150) from the bytes that follow the text's NUL:
+    // length byte at this+0xa+len, data at this+0xb+len. Returns the new packet.
+    /** Parses a type-15 relay header and returns a new CPacketAck built from the embedded bytes. */
+    unwrapRelayedPacket(outRecoveryPeerId: any, outSlotId: any) {
+      // UNVERIFIED: [ebp-0x10], [ebp-0xc] are uninitialised stack dwords (garbage if sscanf does not assign them).
+      const peerRef = localRef(0);
+      const slotRef = localRef(0);
+      const text = this.payload.subarray(1);
+      sscanf(text, 0x48de75, peerRef, slotRef);
+      outRecoveryPeerId.set(peerRef.get() & 0xff);
+      outSlotId.set(slotRef.get() & 0xff);
+      const textLen = strlen(text);
+      let ack = new CPacketAck().initPacketAck();
+      const textOff = (textLen << 16) >> 16;
+      // C this+0xa+di = field_0x8[2+di]
+      const len = (this.payload[2 + textOff] << 24) >> 24;
+      // C this+0xb+di = field_0x8 + 3+di
+      // (called even when ebx is NULL, as in the original)
+      ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
+      // sscanf 4 slots + strlen 1 slot
+      return ack;
+    }
+
+    // Original: sub_45a6e0 at 0x45a6e0
+    // __thiscall (ecx = CPacket), 1 stack slot (ret 4): s0 = byte out-ref. Callers: sub_458ce0 @0x458e56 (lea [ebp-0x3c]),
+    // sub_465a60 @0x465a8c. Parses "%*d %*ld %u" (0x48deb4) and stores the low byte of the value.
+    /** Parses the third payload field ("%*d %*ld %u") into a player id byte out-ref. */
+    readControlPlayerId(outPlayerId: any) {
+      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      const idRef = localRef(0);
+      let result = sscanf(this.payload.subarray(1), 0x48deb4, idRef);
+      result = (result & ~0xff) | (idRef.get() & 0xff);
+      outPlayerId.set(idRef.get() & 0xff);
+      return result | 0;
+    }
+
+    // Original: sub_45a710 at 0x45a710
+    // __thiscall (ecx = CPacket, spilled @0x45a719), 2 stack slots (ret 8): s0 = the CCUDPGameCommunication (esi),
+    // s1 = its byte +0x2a8 pushed as a dword (only caller: sub_458ce0 @0x458ec8..0x458ed2).
+    // Rebuilds the player-slot list (s0 vt+0x54 → CList +0x188, items CNetPlayerSlot) from a player-table packet:
+    // marks every slot (slot vt+0xa0(0)), then for each of the word count of records after the text (each record =
+    // id byte + 16-byte SOCKADDR_IN) marks the slot found by id (s0 vt+0x50) or creates one, then deletes the slots
+    // that stayed unmarked (slot vt+0x9c == 0).
+    // Words [ebp-0xc] (read offset), [ebp-0xa] (record count), [ebp-0x8] (index); bytes [ebp-0x4] (record id),
+    // [ebp-0x3] (search id).
+    /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
+    applyPlayerTable(comm: any, ownPlayerId: any) {
+      // call [vt+0x54] (sub_458cc8 for CCUDPGameCommunication: no stack args,
+      // returns &this+0x188). The `push 4` is left on the stack and is the s0 of the following sub_41f3c2 call
+      // (_abi.md §8: stack-sharing 0x45a71f → 0x45a72d).
+      let retVal = comm.getSlotList();
+      const slotList = retVal;
+      retVal = slotList.navigate(4);                       // s0 = 4 pushed @0x45a71f
+      let slotItem = retVal;
+      // ---- 0x45a734: test ebx, ebx; jne 0x45a7c5 — first pass: mark every slot
+      while (slotItem !== 0) {
+        slotItem.setListed(0);
+        retVal = slotList.navigate(5);
+        slotItem = retVal;
+      }
+      retVal = strlen(this.payload.subarray(1));
+      retVal = (retVal + 2) | 0;
+      let readPos = retVal & 0xffff;
+      retVal = (retVal << 16) >> 16;
+      // C this+8+eax = field_0x8[eax]
+      const recordCount = rd16s(this.payload, retVal);
+      readPos = (readPos + 2) & 0xffff;
+      let recordIndex = 0;
+      let slotId = 0;                                     // byte [ebp-0x4]
+      let searchId = 0;                                     // byte [ebp-0x3]
+      if (recordCount > 0) {
+        for (;;) {
+          // ---- 0x45a7e6: record loop
+          const recId = this.payload[(readPos << 16) >> 16];
+          slotId = recId;
+          readPos = (readPos + 1) & 0xffff;
+          // call [vt+0x50] (sub_458c70: find slot by id). The pushed dword is
+          // ecx = (sign-extended offset with cl in its low byte); the callee reads only that byte (0x458ca8
+          // `cmp al, byte [ebp+8]`), so the byte is passed.
+          retVal = comm.findSlotById(recId);
+          slotItem = retVal;
+          if (slotItem !== 0) {
+            slotItem.setListed(1);
+          } else {
+            searchId = (slotId - 1) & 0xff;
+            if (slotItem === 0) {
+              // ---- 0x45a88c: search downward for an id that has a slot
+              do {
+                // call [vt+0x50]. The dword's upper three bytes
+                // are [ebp-0x2], [ebp-0x1] and the low byte of the saved ebp (_abi.json unverified ebp read 0x45a893);
+                // the callee reads only the low byte (0x458ca8), so the byte is passed.
+                retVal = comm.findSlotById(searchId);
+                slotItem = retVal;
+                searchId = (searchId - 1) & 0xff;
+              } while (slotItem === 0);
+            }
+            let newSlot = new CNetPlayerSlot();
+            const off = (readPos << 16) >> 16;
+            // push dword [ebp-0x4]; ecx = edi; call sub_45ab40 (ret 0x18). The 16 payload bytes are the by-value
+            // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
+            // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
+            // byte is passed. s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
+            newSlot = newSlot.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
+              rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
+            slotList.insertItem(5, newSlot);
+            // edi NULL if operator new failed: literal, X9
+            newSlot.setListed(1);
+          }
+          readPos = (readPos + 0x10) & 0xffff;
+          recordIndex = (recordIndex + 1) & 0xffff;
+          if (!(((recordIndex << 16) >> 16) < recordCount)) break;
+        }
+      }
+      // ---- 0x45a76f: second pass: delete the slots that stayed unmarked
+      retVal = slotList.navigate(4);
+      slotItem = retVal;
+      if (slotItem !== 0) {
+        do {
+          retVal = slotItem.isListed();
+          if ((retVal & 0xffff) === 0) {
+            retVal = slotList.removeCurrent();
+            if (slotItem !== 0) {
+              retVal = slotItem.destroy(1);
+            }
+            retVal = slotList.navigate(4);
+          }
+          retVal = slotList.navigate(5);
+          slotItem = retVal;
+        } while (slotItem !== 0);
+      }
+      // ---- 0x45a7bc..0x45a7c2: ret 0x8; eax = the last sub_41f3c2 result (0)
+      return retVal;
+    }
+
+    // Original: sub_45a908 at 0x45a908
+    // __thiscall (ecx = CPacketAck), 3 stack slots (ret 0xc): s0 = dword out-ref, s1 = byte out-ref, s2 = dword
+    // out-ref. Callers: sub_45ae60 @0x45ae82, sub_465ff0 @0x466046. Copies +0x10c, +0x110 (byte), +0x114.
+    /** Copies a CPacketAck's sequence, player id byte and ack sequence into out-refs. */
+    readHeader(outSequence: any, outPlayerId: any, outAckSequence: any) {
+      outSequence.set(this.sequence);
+      outPlayerId.set(this.playerId);
+      const ackSeq = this.ackNumber;
+      outAckSequence.set(ackSeq);
+      return ackSeq;
+    }
+
+    // Original: sub_45aa08 at 0x45aa08
+    // __fastcall (ecx = CPacketAck; _abi.json Q10: no direct call site), plain `ret`. Returns the ticks elapsed since
+    // +0x130 (sub_408b87() - +0x130) when +0x130 > 0 (signed), else 0.
+    /** Returns ticks elapsed since the packet's first-send tick, or 0 if never sent. */
+    getTicksSinceFirstSend() {
+      if (!(this.firstSendTick > 0)) {
+        return 0;
+      }
+      const now = readTickCount();
+      return (now - this.firstSendTick) | 0;
     }
 }
 

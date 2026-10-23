@@ -4,9 +4,9 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CMovementCommand, CUnitOrderCommand, CPtr, setClass } from "./classes.ts";
+import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
@@ -123,6 +123,5 @@ export class CExtortCommand extends CUnitOrderCommand {
       this.attemptCount = 0;
       return this;
     }
-
 
 }

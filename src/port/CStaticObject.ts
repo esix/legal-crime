@@ -583,10 +583,5 @@ export class CStaticObject extends CMapObject {
       return this;
     }
 
-
-
-
-
-
 }
 

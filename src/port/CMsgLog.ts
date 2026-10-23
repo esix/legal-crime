@@ -10,7 +10,7 @@
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, int16, uint16 } from "../runtime/mem.js";
 import { CMessageLogEntry } from "./classes.ts";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 import type { Ref } from "../runtime/types.ts";
 
@@ -19,7 +19,6 @@ export class CMsgLog {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_43c505 at 0x43c505
     // ABI: ecx = this; plain `ret`; returns this (0x43c514: mov eax, [ebp-4]).

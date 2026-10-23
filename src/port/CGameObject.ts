@@ -16,7 +16,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { int16, ult } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
@@ -221,20 +221,11 @@ export class CGameObject {
         return this;
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getObjectId(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).drawInfoPanel(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).getDescription(...args); }   // call sites not yet resolved
-
-
-
-
-
-
 
     vt30(...args: any[]): any { return (this as any).notifyChange(...args); }   // call sites not yet resolved
 
@@ -247,9 +238,6 @@ export class CGameObject {
     vt40(...args: any[]): any { return (this as any).loadFromBuffer(...args); }   // call sites not yet resolved
 
     vt44(...args: any[]): any { return (this as any).getSaveTag(...args); }   // call sites not yet resolved
-
-
-
 
     vt58(...args: any[]): any { return (this as any).canBeDeleted(...args); }   // call sites not yet resolved
 }

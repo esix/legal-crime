@@ -7,7 +7,7 @@
 import { initLayout } from "../runtime/layouts.js";
 import { irem32 } from "../runtime/mem.js";
 import { atoi, crtOperatorDelete, strlen } from "./crt.js";
-import { readNextToken } from "./free_433b20.js";
+import { readNextToken } from "./text.js";
 // </imports>
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
@@ -15,7 +15,6 @@ export class CTile {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_4372c0 at 0x4372c0
     // ABI: ecx = this; plain `ret`; returns this (0x4372d8: mov eax, edx).

@@ -26,13 +26,13 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { copyTextLine } from "./free_464460.js";
-import { readEpisodeMapName, readEpisodeSection } from "./free_4670a5.js";
+import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
+import { copyTextLine, drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
 
@@ -41,7 +41,6 @@ export class CScenarioScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_41f180 at 0x41f180
     // Getter of +0x10 (selected scenario index). __thiscall: ecx = this (spilled @0x41f184), plain `ret` (0x41f190).

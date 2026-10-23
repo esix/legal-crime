@@ -1,50 +1,118 @@
-// free_45dff0.js — free functions (no owning class per _owners_final.json), batch B_45dff0.
-// Strict port of: sub_45dff0, sub_45e0b0, sub_45e0d0, sub_45e240, sub_45e326, sub_45e340, sub_45e733, sub_45e870,
-// sub_45e894, sub_45e906, sub_45eab1, sub_45ec08, sub_45ec60, sub_45ee60, sub_45f0b6, sub_45f0e3, sub_45f1e3,
-// sub_45f400, sub_45f416.
-//
-// Representations used in this file (_conventions.md §4, §11 X2/X4/X5, §12):
-//  - sub_45dff0..sub_45ec60 (except sub_45ee60) are methods of an unnamed "chat" screen object (bitmaps
-//    "Pics\ChatDisp.bmp" / "Pics\ChatDiBu.bmp", strings 0x48e409/0x48e41b). It has NO entry in _layouts.json, and its
-//    methods have no direct call site and no dword reference in the image (searched for every address of this batch);
-//    _abi.json takes ecx as `this` by decision Q10. Its ctor sub_45dd50 / dtor sub_45df10 are in free_457d79.js.
-//    The offsets used here mirror CStartNetScreen (ctor sub_45dd50 calls the same member ctors as sub_433db0):
-//      +0x0 / +0x4  IDirectDrawSurface* (ChatDisp / ChatDiBu), +0x8 IDirectDrawPalette*, +0xc int32 hover state,
-//      +0x10  embedded CScrollBar (sub_418f40/sub_419060/sub_418f60/sub_407228/sub_406c00/sub_406f90, vtable slot 0),
-//      +0xb0  embedded CTextWidget (sub_414e00/sub_406960/sub_406928/sub_4072e0, vtable slot 0),
-//      +0xf8  int16 (movsx / `cmp word ..., 0; jns`), +0xfc / +0x104 int32 counters,
-//      +0x108 embedded CList (sub_45f730 init @0x45dd72; sub_45f860/sub_45f8f4/sub_45f935/sub_45f790),
-//      +0x118 embedded SOCKADDR_IN (decision X4; passed by address to sub_4191e0),
-//      +0x128 embedded CList (sub_45fab8 init @0x45dd7d; sub_436cf0/sub_45fbb5/sub_45fbe2/sub_45fc61),
-//      +0x138 int32 sequence counter, +0x13c embedded CList (sub_45f400 init @0x45dd88; sub_45f460/sub_45f540/
-//      sub_436c90/sub_45f4d0). Embedded members are nested objects: `lea ecx, [this+0xNN]` → this.field_0xNN.
-//  - sub_45ee60: ecx = CGameServerEntry (only call 0x45f13f in sub_45f0f8); +0xbc is its SOCKADDR_IN (X4):
-//    +0xbe = field_0xbc.field_0x2 (sin_port), +0xc0 = field_0xbc.field_0x4 (sin_addr).
-//  - sub_45f0b6 / sub_45f0e3: ecx = CServerList (every call site loads [CStartNetScreen+0xe4]); its CList is
-//    field_0x0 (decision X5, as in CServerList.js).
-//  - sub_45f400 / sub_45f416: ecx = a CList itself (callers pass &CStartNetScreen+0x2bc / &chat+0x13c, both CList
-//    members per _layouts.json CStartNetScreen 0x2bc).
-//  - WSOCK32 / GDI / KERNEL32 imports are called by their import names (crt-library.md import table): thunk
-//    0x472c68 = #52 gethostbyname, 0x472c50 = #10 inet_addr, 0x472c6e = #9 htons; 0x401f50 CreatePalette,
-//    0x401f54 GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep.
-//  - DirectDraw COM calls: IDirectDrawSurface +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore,
-//    +0x7c SetPalette; IDirectDrawPalette +0x10 GetEntries.
-//  - Read-only image data (_globals.json "mutable": false) is read with ro_i32: 0x48e3a8..0x48e3b4 (table, stride 16)
-//    and 0x48e3b8..0x48e3d4 (layout coordinates).
+// The network chat screen: drawing, input and chat messages.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
-import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDatagram, CDib } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { readTickCount } from "./free_407e51.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog, countLobbyPlayers, countPendingPackets, getPlayerInfoText, getWrappedLineCount, getWrappedLineText } from "./free_433b20.js";
-import { addChatLine, addOrUpdatePlayer, addPendingPacket, hasChatMessageId, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./free_45f460.js";
+import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf } from "./crt.js";
+import { readTickCount } from "./gameTime.js";
+import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
+
+// Original: sub_45dd50 at 0x45dd50
+// ctor. __thiscall (ecx = this; _abi.json Q10: no direct call site), 1 stack slot (ret 4): s0 = SOCKADDR_IN pointer
+// or NULL. Returns this.
+/** Constructs the chat display object: members, address/port, scrollbar and text input. */
+export function initChatDisplay(chat, address) {
+  chat.field_0x10.initScrollBar();                        // CScrollBar ctor
+  chat.field_0xb0.initTextWidget();                        // CTextWidget ctor
+  initChatLineList(chat.field_0x108);                       // CList init
+  initPlayerList(chat.field_0x128);                       // CList init
+  initReliableMessageList(chat.field_0x13c);                       // CList init
+  if (address !== 0) {
+    memmove(chat.field_0x118, address, 0x10);
+  } else {
+    memset(chat.field_0x118, 0, 0x10);
+  }
+  chat.field_0x118.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
+  chat.field_0x0 = 0;
+  chat.field_0x4 = 0;
+  chat.field_0x8 = 0;
+  chat.field_0xc = -1;
+  const slider = chat.field_0x10;
+  slider.setMaxValue(0);
+  slider.setValue(0);
+  slider.setStep(6);
+  slider.setVertical(1);
+  slider.setBarRect(0x2f0, 0x51, 0x304, 0x1c3, 1);
+  slider.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
+  slider.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
+  slider.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
+  // Read-only image dwords (_globals.json mutable: false): 0x48e3e8 = 0x91, 0x48e3ec = 0x1d9, 0x48e3f0 = 0x302,
+  // 0x48e3f4 = 0x1f2 (a rectangle left, top, right, bottom).
+  const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;
+  const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;
+  const textBox = chat.field_0xb0;
+  textBox.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
+  textBox.setScrollWhenFull(0);
+  textBox.setText(0x48e408);                       // image string, empty
+  textBox.setFocused(1);
+  textBox.setNextWidget(textBox);
+  textBox.setPrevWidget(textBox);
+  G.data_477994.setFocusedWidget(textBox);
+  chat.field_0xfc = 0;
+  chat.field_0xf8 = -1;
+  chat.field_0x100 = readTickCount();
+  chat.field_0x104 = 0;
+  chat.field_0x138 = 0;
+  return chat;
+}
+
+// Original: sub_45df10 at 0x45df10
+// dtor/cleanup. __fastcall (ecx = this; _abi.json Q10: no direct call site), plain `ret`. Clears the focus
+// (sub_4072c0(app, 0)), releases the surfaces +0x0/+0x4 and the palette +0x8 (detached from the primary surface
+// first), then destroys the embedded members in reverse order. Returns the CScrollBar dtor's eax.
+/** Releases the chat display's surfaces and palette and destroys its embedded members. */
+export function destroyChatDisplay(chat) {
+  const primarySurf = G.data_477994.getPrimarySurface();
+  G.data_477994.setFocusedWidget(0);
+  let comObj = chat.field_0x0;
+  if (comObj !== 0) {
+    comObj.release();
+    chat.field_0x0 = 0;
+  }
+  comObj = chat.field_0x4;
+  if (comObj !== 0) {
+    comObj.release();
+    chat.field_0x4 = 0;
+  }
+  if (chat.field_0x8 !== 0) {
+    if (primarySurf !== 0) {
+      primarySurf.setPalette(0);
+    }
+    const eax = chat.field_0x8;
+    eax.release();
+    chat.field_0x8 = 0;
+  }
+  destroyReliableMessageList(chat.field_0x13c);
+  destroyPlayerList(chat.field_0x128);
+  destroyChatLineList(chat.field_0x108);
+  chat.field_0xb0.destructTextBox();                        // CTextWidget dtor
+  const eax = chat.field_0x10.destructSlider();            // CScrollBar dtor
+  return eax;
+}
+
+// Original: sub_45dfb1 at 0x45dfb1
+// __thiscall (ecx = this; _abi.json Q10: no direct call site), 1 stack slot (ret 4) that is never read.
+// Calls sub_406f74 on the CScrollBar +0x10 with the surface +0x4, then loads the bitmaps (sub_45e0d0); on success
+// runs sub_45eab1 and returns 1, else returns 0.
+/** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
+export function loadChatDisplay(chat, unused1) {
+  G.data_477994.getPrimarySurface();
+  chat.field_0x10.setSourceSurface(chat.field_0x4);
+  const loaded = loadChatSurfaces(chat);
+  if (loaded === 0) {
+    return 0;
+  }
+  updateChatPresence(chat);
+  return 1;
+}
 
 // Original: sub_45dff0 at 0x45dff0
 // Send the text of the +0xb0 edit widget as a chat message, then clear the widget. ecx = this, plain `ret`.
@@ -277,16 +345,16 @@ export function drawChatScreen(chatScreen) {
   let entry;
   if ((totalLines | 0) > 0x17) {
     line = iterateChatLines(chatScreen.field_0x108, 1);
-    result = getWrappedLineCount(line);
+    result = line.getLineCount();
     row = (totalLines - 0x17) | 0;
     if ((result | 0) > row) {
       do {
-        entry = getWrappedLineText(line, row);
+        entry = line.getLineText(row);
         const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
         drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
         row = (row + 1) | 0;
         y = (y + 0xf) | 0;
-        result = getWrappedLineCount(line);
+        result = line.getLineCount();
       } while ((result | 0) > row);
     }
     line = iterateChatLines(chatScreen.field_0x108, 0);
@@ -295,10 +363,10 @@ export function drawChatScreen(chatScreen) {
   }
   while (row < (totalLines | 0)) {
     let wrapIdx = 0;
-    result = getWrappedLineCount(line);
+    result = line.getLineCount();
     if ((result | 0) > 0) {
       do {
-        entry = getWrappedLineText(line, wrapIdx);
+        entry = line.getLineText(wrapIdx);
         if (wrapIdx !== 0) {
           const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
           drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
@@ -308,7 +376,7 @@ export function drawChatScreen(chatScreen) {
         row = (row + 1) | 0;
         wrapIdx = (wrapIdx + 1) | 0;
         y = (y + 0xf) | 0;
-        result = getWrappedLineCount(line);
+        result = line.getLineCount();
       } while ((result | 0) > wrapIdx);
     }
     line = iterateChatLines(chatScreen.field_0x108, 0);
@@ -334,7 +402,7 @@ export function drawChatScreen(chatScreen) {
       const s_1 = entry.getName();
       drawShadowedTextAligned(hdc.get(), s_1, ro_i32(0x48e3c8), y, nameWidth, 3, 0);
       const infoX = (ro_i32(0x48e3d0) + -0x64) | 0;
-      const s_2 = getPlayerInfoText(entry);
+      const s_2 = entry.getInfoText();
       drawShadowedTextAligned(hdc.get(), s_2, infoX, y, 0x64, 3, 0);
       y = (y + 0xf) | 0;
       entry = iteratePlayerList(players, 0);
@@ -562,37 +630,4 @@ export function restoreChatSurfaces(chatScreen) {
 /** Returns the chat screen's sign-extended 16-bit player id. */
 export function getChatPlayerId(chatScreen) {
   return int16(chatScreen.field_0xf8);
-}
-
-// Original: sub_45f1e3 at 0x45f1e3
-// Empty function (push ebp; mov ebp, esp; pop ebp; ret).
-/** Empty function that does nothing. */
-export function emptyStub45f1e3() {
-  return; // eax not set: original returns caller's stale eax
-}
-
-// Original: sub_45f400 at 0x45f400
-// Ctor: CList init on this. __fastcall (ecx = CList member, see header), plain `ret`. Returns this.
-/** Initializes a list of pending reliable network messages and returns it. */
-export function initReliableMessageList(list) {
-  list.initList();
-  return list;
-}
-
-// Original: sub_45f416 at 0x45f416
-// Dtor: pop every item (deleting dtor on each), then CList destroy. __fastcall (ecx = CList member), plain `ret`.
-/** Deletes every pending reliable message in the list, then destroys the list. */
-export function destroyReliableMessageList(list) {
-  let item = list.navigate(4);
-  if (item !== 0) {
-    do {
-      list.removeCurrent();
-      if (item !== 0) {
-        item.destroy(1);
-      }
-      item = list.navigate(4);
-    } while (item !== 0);
-  }
-  list.destroyList();
-  return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
 }

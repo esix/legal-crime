@@ -66,4 +66,28 @@ export class CGameSessionInfo extends CRefItem {
       this.chosenFlag = 0;
       return this;
     }
+
+    // Original: sub_4191a0 at 0x4191a0
+    // __thiscall, plain ret. Getter of dword +0x8.
+    /** Returns the game id of a network game record. */
+    getSessionId() {
+        return this.sessionId;
+    }
+
+    // Original: sub_4191c0 at 0x4191c0
+    // __thiscall, plain ret. Returns this + 0xf8 (CGameSessionInfo +0xf8 is an embedded SOCKADDR_IN, Network.md:1228).
+    /** Returns the host socket address embedded in a network game record. */
+    getHostAddress() {
+        return this.address;
+    }
+
+    // Original: sub_41eff0 at 0x41eff0
+    // __thiscall (ecx = CGameSessionInfo item, e.g. from CApp+0x68 via sub_43e305 @0x41c464), plain ret.
+    // Returns the word at +0xc. Only ax is loaded: the upper 16 bits of eax are the upper half of `this`
+    // (0x41eff7: mov eax,[ebp-0x4]). All 9 callers use ax only (_abi.json caller_use "ax").
+    /** Returns the 16-bit game version word of a network game record. */
+    getVersionCode() {
+        // UNVERIFIED: returns the 16-bit value only; eax's upper half (pointer bits) cannot be represented.
+        return this.versionCode;
+    }
 }

@@ -1,212 +1,11 @@
-// free_402000.js — free functions (no owning class per _owners_final.json), batch B_402000.
-// Strict port of: sub_402000, sub_402047, sub_402ca0, sub_402cd0, sub_402ce0, sub_402d30, sub_403165,
-// sub_404920, sub_404fd8, sub_4051a0, sub_4052b5, sub_4052e0, sub_405305, sub_405328, sub_405360,
-// sub_405381, sub_405766, sub_407830, sub_4078d2, sub_407932, sub_407a35, sub_407c20, sub_407ce7,
-// sub_407d14, sub_407df3.
-//
-// Representations used in this file:
-//  - A `char*` / byte pointer that points INTO a game byte array (e.g. CGameInput_Packet.field_0xc + cursor)
-//    is a typed-array view starting at that byte (callers pass `arr.subarray(off)`, §12b); `p[k]` is C `p[k]`.
-//  - Win32 / DirectDraw structs (BITMAP, DDSURFACEDESC, DDCOLORKEY, BITMAPINFOHEADER, PALETTEENTRY) are
-//    zeroInit({}, 'W32_...') objects with the SDK byte offsets as `field_0xNN` keys.
-//  - Raw byte memory (locked resource data, surface bits, the never-read BITMAPFILEHEADER) is a Uint8Array;
-//    multi-byte reads go through rd16u / rd32 from mem.js.
-//  - x87 values are X87 objects.
-//  - Out-params (`lea eax,[ebp-x]; push eax` of a scalar local) are localRef().
-//  - DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
+// Loading bitmaps and palettes into DirectDraw surfaces, colour keys, DIB headers and blits.
 // <imports>
 import { loadPictureBitmap } from "../host/gdi.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, highInt16, int16, localRef, rd16u, rd32, sbyteN, ult } from "../runtime/mem.js";
+import { cbyte, localRef, rd16u, rd32, ult } from "../runtime/mem.js";
 import { CreateCompatibleDC, DeleteDC, DeleteObject, FindResourceA, GetObjectA, GetPixel, LoadResource, LockResource, OutputDebugStringA, SelectObject, SetPixel, StretchBlt, _lclose, _lopen, _lread } from "../runtime/win32.js";
-import { add, sqrt } from "../runtime/x87.js";
-import { crtFtoUint16, fclose, fflush, fprintf, free, fsopen, malloc, memmove, memset, msize, pow, strncpy } from "./crt.js";
-import { sleepMs } from "./free_402d20.js";
+import { memset } from "./crt.js";
 // </imports>
-
-// Original: sub_402047 at 0x402047
-// Empty body (push ebp / mov ebp,esp / pop ebp / ret). Caller 0x414c7c sets ecx, but ecx is never read → no params.
-/** Empty destructor body called by the HUD button dtor; does nothing. */
-export function destructHudButtonBase() {
-    return; // eax not set: original returns caller's stale eax
-}
-
-// Original: sub_402ca0 at 0x402ca0
-// Returns eax of sub_402cd0 (no params).
-/** Returns the week length in game minutes (10080) via getMinutesPerWeek. */
-export function getWeekLengthMinutes() {
-    return getMinutesPerWeek(); // eax passed through
-}
-
-// Original: sub_402cd0 at 0x402cd0
-/** Returns 10080, the number of game minutes in a week. */
-export function getMinutesPerWeek() {
-    return 0x2760;
-}
-
-// Original: sub_403165 at 0x403165
-// cdecl (plain ret), 4 stack slots, each a packed dword of two int16 words (lo = [ebp+8+4k], hi = [ebp+0xa+4k]).
-// Builds 4 corner points A[] from (s0,s1) and B[] from (s2,s3); returns the minimum over all 16 pairs of
-// trunc16(sqrt(pow(dx,2) + pow(dy,2))), starting from 0x2710. Caller 0x4032f7 pushes edx:eax of two vt+0x18c calls.
-/** Returns the minimum distance between the corners of two rectangles (capped at 10000). */
-export function getMinRectCornerDistance(xRangeA, yRangeA, xRangeB, yRangeB) {
-    let minDist = 0x2710;
-    // A[] at [ebp-0x3c] (stride 4: x at +0, y at +2) → A[2*i] = x, A[2*i+1] = y
-    const A = new Int16Array(8);
-    // B[] at [ebp-0x2c] (stride 4)
-    const B = new Int16Array(8);
-    A[0] = int16(xRangeA);
-    A[2] = int16(xRangeA);
-    A[4] = highInt16(xRangeA);
-    A[6] = highInt16(xRangeA);
-    B[0] = int16(xRangeB);
-    B[2] = int16(xRangeB);
-    B[4] = highInt16(xRangeB);
-    B[6] = highInt16(xRangeB);
-    A[1] = int16(yRangeA);
-    A[3] = highInt16(yRangeA);
-    A[5] = int16(yRangeA);
-    A[7] = highInt16(yRangeA);
-    B[1] = int16(yRangeB);
-    B[3] = highInt16(yRangeB);
-    B[5] = int16(yRangeB);
-    B[7] = highInt16(yRangeB);
-    // loop test 0x403276..0x40327e: inc word
-    for (let i = 0; i < 4; i = (i + 1) & 0xffff) {
-        // index movsx word i * 4
-        const pAx = 2 * i;
-        const pAy = 2 * i + 1;
-        // loop test 0x403266..0x403270: inc bx
-        for (let j = 0; j < 4; j = (j + 1) & 0xffff) {
-            // push 0 → y = 2.0 (double)
-            const deltaX = (A[pAx] - B[2 * j]) | 0;
-            // int32 -> double, exact; pow, returns X87
-            const st0_1 = pow(deltaX, 2.0);
-            const dy = (A[pAy] - B[2 * j + 1]) | 0;
-            // fstp tbyte [ebp-0x10] (first pow result kept as the X87 value)
-            const st0_2 = pow(dy, 2.0);
-            // fld tbyte [ebp-0x10] → st0 = st0_1, st1 = st0_2
-            // faddp st(1),st → st1 = st1 + st0 (one x87 rounding, §12a)
-            // x87 sqrt on the 80-bit sum, §12a / §11 pow decision
-            const r = sqrt(add(st0_2, st0_1));
-            const dist = crtFtoUint16(r);       // ST0 X87 → uint16 chop
-            if (int16(dist) < int16(minDist)) {
-                minDist = dist;
-            }
-        }
-    }
-    return minDist;
-}
-
-// Original: sub_404920 at 0x404920
-// No params; returns al only (`mov al, 0x12`). No reference to 0x404920 exists in the binary.
-/** Unreferenced stub that returns 0x12 in al. */
-export function returnConst18() {
-    return 0x12; // al-only; upper eax bits are the caller's stale eax
-}
-
-// Original: sub_404fd8 at 0x404fd8
-// cdecl, 1 slot: s0 = char* (callers 0x40504d/0x40509e/0x4050ed pass CGameInput_Packet+0xc+cursor).
-// Returns the count of leading spaces plus the length of the following non-space, non-NUL token.
-// s0 is a byte view starting at the pointed-to byte (e.g. field_0xc.subarray(cursor), §12b).
-/** Returns leading-space count plus the length of the next space-delimited token. */
-export function measureNextToken(text) {
-    let len = 0;
-    if (text[0] === 0x20) {
-        let spacePos = 0;
-        do {
-            spacePos = spacePos + 1;
-            len = (len + 1) | 0;
-        } while (text[spacePos] === 0x20);
-    }
-    const firstCh = text[len];
-    if (firstCh !== 0 && firstCh !== 0x20) {           // je → 0x40500c
-        let wordPos = len;
-        let ch;
-        do {
-            wordPos = wordPos + 1;
-            len = (len + 1) | 0;
-            ch = text[wordPos];
-        } while (ch !== 0 && ch !== 0x20);
-    }
-    return len;
-}
-
-// Original: sub_4051a0 at 0x4051a0
-// No params; returns 0. No reference to 0x4051a0 exists in the binary.
-/** Unreferenced stub that returns 0. */
-export function returnConstZero() {
-    return 0;
-}
-
-// Original: sub_4052b5 at 0x4052b5
-// __thiscall, ret 4: arg1 = ecx (object with FILE* at +0x4), s0 = value whose low byte is written.
-// UNVERIFIED: owning class unknown — no vtable or call references 0x4052b5; field names follow the byte offsets
-// (+0x4 FILE*, +0x8 char[0x20] name) of the unreferenced text-file output object (sub_405328/sub_405360/sub_405381).
-/** Writes a signed byte followed by a space to the text log file. */
-export function writeTextLogInt8(textLog, value) {
-    return fprintf(textLog.field_0x4, 0x476538, sbyteN(value, 0)); // add esp,0xc; ret 4
-}
-
-// Original: sub_4052e0 at 0x4052e0
-// __thiscall, ret 4: arg1 = ecx (FILE* at +0x4), s0 = value whose low word is written.
-// UNVERIFIED: owning class unknown (no references to 0x4052e0); see sub_4052b5.
-/** Writes a signed word followed by a space to the text log file. */
-export function writeTextLogInt16(textLog, value) {
-    return fprintf(textLog.field_0x4, 0x476538, int16(value));
-}
-
-// Original: sub_405305 at 0x405305
-// __thiscall, ret 4: arg1 = ecx (FILE* at +0x4), s0 = int32 value.
-// UNVERIFIED: owning class unknown (no references to 0x405305); see sub_4052b5.
-/** Writes a long followed by a space to the text log file. */
-export function writeTextLogInt32(textLog, value) {
-    return fprintf(textLog.field_0x4, 0x47653c, value);
-}
-
-// Original: sub_405328 at 0x405328
-// __thiscall, plain ret: arg1 = ecx. Writes "\n", flushes and closes the FILE* at +0x4.
-// UNVERIFIED: owning class unknown (no references to 0x405328); see sub_4052b5.
-/** Writes a newline, flushes and closes the text log file. */
-export function closeTextLog(textLog) {
-    fprintf(textLog.field_0x4, 0x476541);
-    fflush(textLog.field_0x4);
-    return fclose(textLog.field_0x4);       // eax kept
-}
-
-// Original: sub_405360 at 0x405360
-// __thiscall, ret 4: arg1 = ecx, s0 = source char*. strncpy(this+0x8, s0, 0x20).
-// UNVERIFIED: owning class unknown (no references to 0x405360); +0x8 taken as an embedded char array (Int8Array).
-/** Copies up to 32 chars of the file name into the text log object. */
-export function setTextLogFileName(textLog, fileName) {
-    return strncpy(textLog.field_0x8, fileName, 0x20);
-}
-
-// Original: sub_405381 at 0x405381
-// __thiscall, plain ret: arg1 = ecx. Opens this+0x8 with _fsopen(name, "at", 0x10) into +0x4, retrying with
-// sub_408a60(0x32) until it succeeds.
-// UNVERIFIED: owning class unknown (no references to 0x405381); see sub_4052b5.
-/** Opens the text log file for shared append, retrying every 50 ms until it succeeds. */
-export function openTextLogAppend(textLog) {
-    const name = textLog.field_0x8;
-    let file = fsopen(name, 0x476543, 0x10);
-    textLog.field_0x4 = file;
-    if (!file) {
-        do {
-            sleepMs(0x32);
-            file = fsopen(name, 0x476543, 0x10);
-            textLog.field_0x4 = file;
-        } while (!file);
-    }
-    return file;
-}
-
-// Original: sub_405766 at 0x405766
-// Empty body. Caller 0x419883 sets ecx = CApp+0xd450, but ecx is never read → no params.
-/** Empty destructor body for the CApp config sub-object; does nothing. */
-export function destructAppConfig() {
-    return; // eax not set: original returns caller's stale eax
-}
 
 // Original: sub_407830 at 0x407830
 // cdecl: s0 = IDirectDraw*, s1 = bitmap name. Loads a picture (loadPictureBitmap), creates an offscreen surface of its
@@ -487,17 +286,42 @@ export function getSurfacePixel(surface, x, y) {
     return pixel;
 }
 
-// Original: sub_407df3 at 0x407df3
-// __thiscall, ret 4: arg1 = ecx (CDib), s0 = source CDib. Frees this blob and replaces it with a copy of the
-// source blob (CDib assignment). No reference to 0x407df3 exists in the binary.
-/** Replaces this DIB's data blob with a freshly allocated copy of the source's. */
-export function assignDibBlob(dib, sourceDib) {
-    const oldBlob = dib.field_0x4;
-    if (oldBlob) {
-        free(oldBlob);
+// Original: sub_407e51 at 0x407e51
+// cdecl; s0 = BITMAPINFOHEADER bytes. Returns 1 if biSize == 0x28 (BITMAPINFOHEADER) else 0.
+/** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */
+export function isBitmapInfoHeader(header) {
+    if (rd32(header, 0) === 0x28) {
+        return 1;
     }
-    dib.field_0x4 = malloc(msize(sourceDib.field_0x4));
-    const n = msize(sourceDib.field_0x4);
-    memmove(dib.field_0x4, sourceDib.field_0x4, n);
-    return dib;
+    return 0;
+}
+
+// Original: sub_407e65 at 0x407e65
+// cdecl; s0 = BITMAPINFOHEADER (biSize 0x28) or BITMAPCOREHEADER bytes. Returns the palette entry count:
+// bit count 1/4/8 → 2/0x10/0x100, anything else → 0; then, for a BITMAPINFOHEADER with biClrUsed != 0,
+// biClrUsed.
+/** Returns the palette entry count of a DIB header from its bit count or biClrUsed. */
+export function getDibHeaderColorCount(header) {
+    let count;
+    if (isBitmapInfoHeader(header) !== 0) {
+        count = rd16u(header, 0xe);
+    } else {
+        count = rd16u(header, 0xa);
+    }
+    const bitCount = count;
+    if (bitCount === 1) {
+        count = 2;
+    } else if (bitCount === 4) {
+        count = 0x10;
+    } else if (bitCount === 8) {
+        count = 0x100;
+    } else {                                 // je / jmp 0x407eaf (both)
+        count = 0;
+    }
+    if (isBitmapInfoHeader(header) !== 0) {
+        if (rd32(header, 0x20) !== 0) {
+            count = rd32(header, 0x20);
+        }
+    }
+    return count;
 }

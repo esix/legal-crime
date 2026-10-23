@@ -6,8 +6,7 @@ import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { copyPacketPeerAddress } from "./free_41bf1c.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48e4a4
@@ -86,7 +85,7 @@ export class CPendingLobbyMessage extends CRefItem {
         const r_d0 = this.packet.getPayloadLength();
         const r_f0 = this.packet.getPayloadBytes();
         outMsg.loadRawPayload(r_f0, r_d0);
-        copyPacketPeerAddress(this.packet, peerAddr);
+        this.packet.copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = commList.queueOutgoingMessage(outMsg);
         if (rc === 0) {

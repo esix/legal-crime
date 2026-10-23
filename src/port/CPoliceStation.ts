@@ -7,8 +7,8 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
-import { CCopMoveCommand, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
-import { clearGameHudButton } from "./free_433b20.js";
+import { clearGameHudButton } from "./app.js";
+import { CCop, CCopMoveCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 

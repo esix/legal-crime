@@ -5,8 +5,7 @@
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { addGameTime } from "./free_402d20.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 
 // vtable 0x483c98

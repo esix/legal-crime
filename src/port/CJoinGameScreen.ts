@@ -28,14 +28,13 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { formatNumberWithSpaces, isPlayerSlotStatusNegative, readTickCount } from "./free_407e51.js";
-import { drawShadowedTextAligned, getGameRecordAddress, getGameRecordId, getListCountSigned, getPlayerEntryInfoText, getPlayerEntryName, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { parseKickPlayerMessage, parsePlayerIdMessage } from "./free_4431c0.js";
-import { parseGameSetupPacket, pruneStalePlayerItems } from "./free_443ae4.js";
+import { readTickCount } from "./gameTime.js";
+import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
@@ -43,7 +42,6 @@ export class CJoinGameScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_417860 at 0x417860
     // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
@@ -217,7 +215,7 @@ export class CJoinGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // X5: +0xfc is a CLobbyPlayerList and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
-      let res = (getListCountSigned(this.playerList.field_0x0) + -8) | 0;
+      let res = (this.playerList.field_0x0.getSignedCount() + -8) | 0;
       let count = res;
       if (res > 0) {
         const scrollBar = this.playerListScrollBar;
@@ -327,21 +325,21 @@ export class CJoinGameScreen {
               drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, 0x73, 0x5f, 2, 2);
             } else {
               let nameColor;
-              if (isPlayerSlotStatusNegative(entry) !== 0) {
+              if (entry.isStatusNegative() !== 0) {
                 nameColor = 1;
               } else {
                 nameColor = 2;
               }
-              if (cbyte(getPlayerEntryName(entry), 0) !== 0) {
-                if (isPlayerSlotStatusNegative(entry) !== 0) {
+              if (cbyte(entry.getPlayerName(), 0) !== 0) {
+                if (entry.isStatusNegative() !== 0) {
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (
                   // unbounded sprintf of a packet string)
-                  const entryName = getPlayerEntryName(entry);
+                  const entryName = entry.getPlayerName();
                   sprintf(textBuf, G.data_4a0cc0.getString(8, 2), entryName);
                 } else {
                   // "%s", _globals.md B.4
                   // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here
-                  sprintf(textBuf, 0x47795b, getPlayerEntryName(entry));
+                  sprintf(textBuf, 0x47795b, entry.getPlayerName());
                 }
               } else {
                 sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
@@ -362,10 +360,10 @@ export class CJoinGameScreen {
               } else {
                 drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, rowY, 0x5f, 1, 1);
               }
-              if (cbyte(getPlayerEntryInfoText(entry), 0) !== 0) {
+              if (cbyte(entry.getInfoText(), 0) !== 0) {
                 // its 3 slots are popped by the add esp, 0xc @0x418412
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here
-                sprintf(textBuf, 0x47795b, getPlayerEntryInfoText(entry));
+                sprintf(textBuf, 0x47795b, entry.getInfoText());
                 drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x4778d0), rowY, (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 1, 2);
               }
               rowY = (rowY + 0xf) | 0;
@@ -550,7 +548,7 @@ export class CJoinGameScreen {
       switch (target) {
         case 0x418828: {                                  // type 2
           // writes a word to +0xf8
-          res = parsePlayerIdMessage(packet, ref(this, 'field_0xf8'));
+          res = packet.readPlayerIdMessage(ref(this, 'field_0xf8'));
           break;
         }
         case 0x41883c: {                                  // types 4 and 7
@@ -559,7 +557,7 @@ export class CJoinGameScreen {
         case 0x418853: {                                  // type 3
           // [ebp-0x8] out-int; UNVERIFIED: stack-uninitialised in the original if sub_443ae4 does not write it
           const optFlagRef = localRef(0);
-          res = parseGameSetupPacket(packet, ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.mapName, this.gameDescription,
+          res = packet.readGameSettingsMessage(ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.mapName, this.gameDescription,
             ref(this, 'field_0x290'), optFlagRef);
           if (optFlagRef.get() !== 0) {
             this.hostOptionFlag = 1;
@@ -574,7 +572,7 @@ export class CJoinGameScreen {
         case 0x4188b1: {                                  // type 6
           // [ebp-0x14] out-word (sub_4438d6 writes `mov word [ecx], ax` @0x443934); upper bytes never compared
           const kickIdRef = localRef(0);
-          res = parseKickPlayerMessage(packet, kickIdRef);
+          res = packet.readKickPlayerMessage(kickIdRef);
           if (res === 0) break;
           if (uint16(this.playerSlotId) !== uint16(kickIdRef.get())) break;
           obj = new CInfoWindow();
@@ -755,10 +753,10 @@ export class CJoinGameScreen {
           return res;
         }
         const clientId = listComm.getClientId();
-        res = getGameRecordId(obj);
+        res = obj.getSessionId();
         ptr.buildMsg01(res, clientId);
         // eax not set by sub_43edc7 (_abi.json returns "none"): eax still holds the sub_4191a0 result
-        res = getGameRecordAddress(obj);
+        res = obj.getHostAddress();
         res = ptr.setPeerAddress(res);
         res = listComm.queueOutgoingMessage(ptr);
         self.field_0x284 = (self.field_0x284 + 1) | 0;
@@ -799,7 +797,7 @@ export class CJoinGameScreen {
           }
         }
         if (self.field_0x10c > 0xf) {
-          res = pruneStalePlayerItems(self.field_0xfc);
+          res = self.field_0xfc.pruneStaleItems();
           self.field_0x10c = 0;
           return res;
         }

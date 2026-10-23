@@ -6,9 +6,8 @@ import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, localRef } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
+import { playGameSound } from "./app.js";
 import { CGameSetupPlayer } from "./classes.ts";
-import { playGameSound } from "./free_407e51.js";
-import { parseNoticeMessage } from "./free_4431c0.js";
 // </imports>
 
 // CLobbyPlayerList has no vtable; its member functions are methods of this class (create one with new CLobbyPlayerList()).
@@ -16,7 +15,6 @@ export class CLobbyPlayerList {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_444920 at 0x444920
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -149,7 +147,7 @@ export class CLobbyPlayerList {
       b64: {
         res = msg.getControlMessageType();
         if (res === 7) {
-          res = parseNoticeMessage(msg, nameBuf, textBuf, idRef);
+          res = msg.readNoticeMessage(nameBuf, textBuf, idRef);
           if (res === 0) {
             break b64;
           }
@@ -254,6 +252,55 @@ export class CLobbyPlayerList {
         item = result;
       }
       return allReady;
+    }
+
+    // Original: sub_444c75 at 0x444c75
+    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CLobbyPlayerList (CJoinGameScreen
+    // +0xfc / CNewGameScreen +0x480): 0x418ed8 (+0xfc), 0x426481 (+0x480).
+    // __fastcall (ecx = CLobbyPlayerList), plain ret. Removes and deletes every item whose sub_444d50 returns 0
+    // (restarting from the first item after each removal), then calls sub_444d70 on every remaining item.
+    // Returns the final sub_41f3c2 result (0).
+    /** Deletes player items not marked present, then clears the present flag on the rest. */
+    pruneStaleItems() {
+      let result = this.items.navigate(4);
+      let item = result;
+      for (;;) {
+        if (item === 0) {
+          result = this.items.navigate(4);
+          item = result;
+          if (item !== 0) {
+            do {
+              item.clearPresent();
+              result = this.items.navigate(5);
+              item = result;
+            } while (item !== 0);
+          }
+          return result;
+        }
+        result = item.isPresent();
+        if (result === 0) {
+          this.items.removeCurrent();
+          if (item !== 0) {
+            item.destroy(1);
+          }
+          result = this.items.navigate(4);
+          item = result;
+        } else {
+          result = this.items.navigate(5);
+          item = result;
+        }
+      }
+    }
+
+    // Original: sub_444cf0 at 0x444cf0
+    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CLobbyPlayerList (CJoinGameScreen
+    // +0xfc / CNewGameScreen +0x480): 0x41e38e, 0x41e459, 0x41e546, 0x41e57c (sub_41f0e0 / sub_41f160 results).
+    // __fastcall (ecx = CLobbyPlayerList), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
+    /** Unlinks and returns the first item of the player list (not deleted), or 0. */
+    popFirstItem() {
+      const item = this.items.navigate(4);
+      this.items.removeCurrent();
+      return item;
     }
 }
 

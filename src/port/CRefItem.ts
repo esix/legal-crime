@@ -7,8 +7,7 @@ import { csbyte, fieldPtr, int16, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CDatagram, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { copyPacketPeerAddress } from "./free_41bf1c.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x477800
@@ -315,7 +314,7 @@ export class CRefItem {
         const b = this.field_0xc.getPayloadBytes();
         outMsg.loadRawPayload(b, a);
         const peerAddr = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
-        copyPacketPeerAddress(this.field_0xc, peerAddr);
+        this.field_0xc.copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = commList.queueOutgoingMessage(outMsg);
         if (rc === 0) {
@@ -450,7 +449,6 @@ export class CRefItem {
     getSessionVersionText() {
       return this.field_0x4e;                            // pointer to the embedded char[0xa]
     }
-
 
 }
 

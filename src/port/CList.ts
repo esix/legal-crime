@@ -18,7 +18,6 @@ export class CList {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_414d80 at 0x414d80
     // Count getter. __thiscall (ecx = this), plain ret.
     /** Returns the 16-bit node count. */
@@ -353,6 +352,19 @@ export class CList {
             } while (first !== 0);
         }
         return res;
+    }
+
+    // Original: sub_419040 at 0x419040
+    // __thiscall (ecx = a CList), plain ret. Returns the sign-extended count.
+    // X5 choice: CList-typed. ecx goes unchanged to the CList count getter sub_414d80. Every caller passes the address of a
+    // CLobbyPlayerList (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
+    // sub_41f0e0 result = CNewGameScreen+0x480 @0x41e222), whose CList shares that address, so every JS caller passes
+    // `wrapper.field_0x0`.
+    /** Returns the list's item count sign-extended from 16 bits. */
+    getSignedCount() {
+        // CList count getter, ax
+        const cnt = this.getCount();
+        return (cnt << 16) >> 16;
     }
 }
 

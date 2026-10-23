@@ -15,12 +15,10 @@ import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { localRef, uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CObjectActionCommand, CRepairCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
+import { CObjectActionCommand, CPtr, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
-import { addGameTime } from "./free_402d20.js";
-import { playGameSound, postGameMessage } from "./free_407e51.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
-import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRecruitCommand, CPlayer, CWorld } from "./classes.ts";
 

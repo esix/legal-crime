@@ -20,9 +20,9 @@
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
+import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.js";
 import { CCharacter, CObjectActionCommand, CPtr, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
-import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
-import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
+import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
 

@@ -15,7 +15,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CGameObject } from "./classes.ts";
 
@@ -229,15 +229,11 @@ export class CScheduler {
         return this;
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getCurrentEvent(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).advanceCursorHour(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).removeCurrentEvent(...args); }   // call sites not yet resolved
-
 
 }
 

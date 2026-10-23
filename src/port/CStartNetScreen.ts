@@ -69,15 +69,14 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
+import { restoreAppSurfaces } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { readTickCount } from "./free_407e51.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { copyPacketPeerAddress, getGameRecordVersion } from "./free_41bf1c.js";
-import { appendErrorLog, countLobbyPlayers, countPendingPackets, getPlayerInfoText, getServerEntrySockAddr, getWrappedLineCount, getWrappedLineText, isServerEntrySelected, setServerEntrySelected } from "./free_433b20.js";
-import { destroyReliableMessageList, initReliableMessageList } from "./free_45dff0.js";
-import { addChatLine, addOrUpdatePlayer, addPendingPacket, destroyChatLineList, destroyPlayerList, hasChatMessageId, initChatLineList, initPlayerList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./free_45f460.js";
+import { readTickCount } from "./gameTime.js";
+import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
 // </imports>
 
@@ -692,7 +691,7 @@ export class CStartNetScreen {
         if (item !== 0) {
           // alias of &this->serverList (+0xe4); `mov ecx,[esi]` re-reads the field
           do {
-            if (isServerEntrySelected(item) !== 0) {
+            if (item.isSelected() !== 0) {
               if (G.data_488c64 < 3) {
                 sprintf(textBuf, 0x488c7b, item.getEntryName());
                 drawShadowedTextAligned(hdc.get(), textBuf, ro_i32(0x488b98), (ro_i32(0x488b8c) + 1) | 0,
@@ -725,7 +724,7 @@ export class CStartNetScreen {
         let textY = ro_i32(0x488bac);
         if (item !== 0 && ((ro_i32(0x488bb4) + -0xe) | 0) > textY) {
           for (;;) {
-            const playerInfo = getPlayerInfoText(item);
+            const playerInfo = item.getInfoText();
             const playerName = item.getName();
             sprintf(textBuf, 0x488c68, playerName, playerInfo);
             drawShadowedTextAligned(hdc.get(), textBuf, ro_i32(0x488ba8), textY, (ro_i32(0x488bb0) - ro_i32(0x488ba8)) | 0, 3, 0);
@@ -743,16 +742,16 @@ export class CStartNetScreen {
         let lineGroup;                                      // [ebp-0x188] current line group
         if ((lineTotal | 0) > 0xa) {
           lineGroup = iterateChatLines(this.chatLines, 1);
-          eax = getWrappedLineCount(lineGroup);
+          eax = lineGroup.getLineCount();
           n = ((lineTotal | 0) + -0xa) | 0;
           if ((eax | 0) > n) {
             do {
-              esi = getWrappedLineText(lineGroup, n);
+              esi = lineGroup.getLineText(n);
               const textX = (ro_i32(0x488bb8) + 0x14) | 0;
               drawShadowedTextAligned(hdc.get(), esi, textX, textY, (ro_i32(0x488bc0) - textX) | 0, 1, 0);
               n = (n + 1) | 0;
               textY = (textY + 0xf) | 0;
-            } while ((getWrappedLineCount(lineGroup) | 0) > n);
+            } while ((lineGroup.getLineCount() | 0) > n);
           }
           // 0x435df9 / 0x435753 fallthrough: jmp 0x435759
           lineGroup = iterateChatLines(this.chatLines, 0);
@@ -761,9 +760,9 @@ export class CStartNetScreen {
         }
         while (n < (lineTotal | 0)) {
           let lineIdx = 0;
-          if ((getWrappedLineCount(lineGroup) | 0) > 0) {
+          if ((lineGroup.getLineCount() | 0) > 0) {
             do {
-              esi = getWrappedLineText(lineGroup, lineIdx);
+              esi = lineGroup.getLineText(lineIdx);
               if (lineIdx !== 0) {
                 const textX2 = (ro_i32(0x488bb8) + 0x14) | 0;
                 drawShadowedTextAligned(hdc.get(), esi, textX2, textY, (ro_i32(0x488bc0) - textX2) | 0, 1, 0);
@@ -793,7 +792,7 @@ export class CStartNetScreen {
               n = (n + 1) | 0;
               lineIdx = (lineIdx + 1) | 0;
               textY = (textY + 0xf) | 0;
-            } while ((getWrappedLineCount(lineGroup) | 0) > lineIdx);
+            } while ((lineGroup.getLineCount() | 0) > lineIdx);
           }
           lineGroup = iterateChatLines(this.chatLines, 0);
         }
@@ -820,13 +819,13 @@ export class CStartNetScreen {
             }
             // [ebp-0x19c] text colour/style for this row
             let textStyle;
-            if (uint16(getGameRecordVersion(item)) === highUint16(G.data_476970)) {
+            if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
               textStyle = 0;
             } else {
               const nextVersion = highInt16(G.data_476970) + 1;
-              if (nextVersion === int16(getGameRecordVersion(item))) {
+              if (nextVersion === int16(item.getVersionCode())) {
                 // zero iff the value is even
-                const v = int16(getGameRecordVersion(item));
+                const v = int16(item.getVersionCode());
                 const signMask = v >> 31;
                 if ((signMask + ((v ^ signMask) & 1)) !== 0) {
                   textStyle = 1;
@@ -852,7 +851,7 @@ export class CStartNetScreen {
             const playerCount = int16(item.getSessionPlayerCount());
             sprintf(textBuf, 0x488c6e, playerCount, maxPlayers, description);
             drawShadowedTextAligned(hdc.get(), textBuf, 0xbd, esi, 0x82, 1, textStyle);
-            if (uint16(getGameRecordVersion(item)) === highUint16(G.data_476970)) {
+            if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
               if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
                 sprintf(textBuf, 0x488c7b, G.data_488c10[int16(item.getSessionGameOption())]);
               } else {
@@ -861,8 +860,8 @@ export class CStartNetScreen {
             } else {
               let isEven = false;
               const nextVersion2 = highInt16(G.data_476970) + 1;
-              if (nextVersion2 === int16(getGameRecordVersion(item))) {
-                const v = int16(getGameRecordVersion(item));
+              if (nextVersion2 === int16(item.getVersionCode())) {
+                const v = int16(item.getVersionCode());
                 const signMask = v >> 31;
                 isEven = (signMask + ((v ^ signMask) & 1)) === 0;
               }
@@ -918,7 +917,7 @@ export class CStartNetScreen {
             // &esi->buttonsSurface (+0x4), re-read each pass
             const serverAddr = esi;
             do {
-              const entryAddr = getServerEntrySockAddr(item);
+              const entryAddr = item.getSockAddr();
               if (serverAddr.field_0x4 === entryAddr.field_0x4) {
                 drawShadowedTextAligned(hdc.get(), item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
                 item = 0;
@@ -1094,14 +1093,14 @@ export class CStartNetScreen {
             if (i === index) {
               G.data_477994.playSound(0, 0);
               // sign of the 16-bit value
-              if (isServerEntrySelected(entry) === 0 && int16(this.joinedSlot) >= 0) {
+              if (entry.isSelected() === 0 && int16(this.joinedSlot) >= 0) {
                 this.serverSelectTick = readTickCount() >>> 0;
                 this.leaveState = 0;
               }
-              setServerEntrySelected(entry, 1);
+              entry.setSelected(1);
               this.isServerListOpen = 0;
             } else {
-              setServerEntrySelected(entry, 0);
+              entry.setSelected(0);
             }
             i = (i + 1) | 0;
             entry = this.serverList.iterateEntries(0);
@@ -1325,7 +1324,7 @@ export class CStartNetScreen {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
           packet.readMsg3cTo40PlayerId(playerId);
-          copyPacketPeerAddress(packet, peerAddr);
+          packet.copyPeerAddressTo(peerAddr);
           reply.buildMsg40(playerId.get());
           reply.setPeerAddress(peerAddr);
           if (listComm.queueOutgoingMessage(reply) === 0) {
@@ -1430,23 +1429,23 @@ export class CStartNetScreen {
         return result;
       }
       let esi = this.serverList.iterateEntries(1);
-      if (esi !== 0 && isServerEntrySelected(esi) === 0) {
+      if (esi !== 0 && esi.isSelected() === 0) {
         for (;;) {
           esi = this.serverList.iterateEntries(0);
           if (esi === 0) break;
-          if (isServerEntrySelected(esi) !== 0) break;
+          if (esi.isSelected() !== 0) break;
         }
       }
       if (esi === 0) {
         esi = this.serverList.getLastEntry();
         result = esi;
         if (esi !== 0) {
-          result = setServerEntrySelected(esi, 1);
+          result = esi.setSelected(1);
         }
         return result;
       }
       // memcpy; its 3 slots are popped @0x4369cb
-      const r_6f20 = getServerEntrySockAddr(esi);
+      const r_6f20 = esi.getSockAddr();
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, r_6f20, 0x10);
       result = htons(0x31df);

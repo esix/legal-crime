@@ -6,9 +6,9 @@
 import { ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
 import { idiv32, int16 } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { playGameSound } from "./app.js";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { playGameSound } from "./free_407e51.js";
 // </imports>
 import type { CHotelHQ, CWorld } from "./classes.ts";
 

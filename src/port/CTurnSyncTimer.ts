@@ -3,9 +3,10 @@
 // +0x18 int32 "local-player notice created" flag, +0x1c int8 snapshot of CWorld byte +0x1a6 (sub_414ba0).
 // <imports>
 import { int16 } from "../runtime/mem.js";
-import { CTurnAckControl, CGameObject, CPtr, setClass } from "./classes.ts";
+import { queryCommStatus } from "./app.js";
+import { CGameObject, CPtr, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { queryCommStatus, readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

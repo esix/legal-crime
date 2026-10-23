@@ -13,7 +13,6 @@ export class CMmio {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_446f90 at 0x446f90
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x446fad): s0 = MMCKINFO* ck, s1 = flags.
     // Returns mmioDescend(*this, ck, NULL, flags).

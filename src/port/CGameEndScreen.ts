@@ -32,12 +32,13 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
+import { playGameSound, restoreAppSurfaces, setCdMusicMode } from "./app.js";
+import { ddLoadBitmap, ddSetColorKey } from "./bitmaps.js";
 import { CDib, CPacket } from "./classes.ts";
 import { crtFtol, crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
-import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
-import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { readTickCount } from "./gameTime.js";
+import { drawShadowedTextAligned } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { IDirectDraw } from "../host/comtypes.ts";
 
@@ -46,7 +47,6 @@ export class CGameEndScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_43c7f0 at 0x43c7f0
     // ctor. __thiscall: ecx = this (@0x43c7f5), one stack slot s0 (ret 4 @0x43c88e) → +0x7c. The `push eax` @0x43c7f3

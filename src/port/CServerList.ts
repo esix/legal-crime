@@ -3,7 +3,7 @@
 // by the mode in sortMode (+0x10) (0 / 1: string compare, 5: int compare).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { CList, CGameServerEntry } from "./classes.ts";
+import { CGameServerEntry, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
 
@@ -12,7 +12,6 @@ export class CServerList {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_45ef50 at 0x45ef50
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.

@@ -76,20 +76,11 @@ export class CGameCommunication {
       return this;                                       // left from 0x444847
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
-
-
-
-
-
-
 
     vt30(...args: any[]): any { return (this as any).setKeepAliveInterval(...args); }   // call sites not yet resolved
 

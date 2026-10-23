@@ -9,7 +9,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
-import { getAppTicksPerSecond } from "./free_407e51.js";
+import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48d928

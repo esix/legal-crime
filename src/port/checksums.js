@@ -1,12 +1,4 @@
-// free_468de0.js — free functions (no owning class per _owners_final.json), batch B_468de0.
-// Strict port of: sub_468de0, sub_468e50.
-//
-// Representations used in this file:
-//  - Image addresses (file names from table 0x49f2bc, mode "r" 0x49f2de, message strings 0x49f2e0..0x49f32c)
-//    are VAs as numbers. Table 0x49f2bc (4 x char*), 0x49f2cc (4 x dword checksum) and the int16 count
-//    0x49f2dc are read-only (_globals.json mutable:false) and read with ro_u32 / ro_i16.
-//    reko Capone_CRT_XIA_0000.asm 0x49f2bc: 7C F2 49 00 8C F2 49 00 9C F2 49 00 AC F2 49 00 (0x49f27c,
-//    0x49f28c, 0x49f29c, 0x49f2ac); 0x49f2cc: C0 00 00 00 B3 04 00 00 AF 00 00 00 EB 05 00 00; 0x49f2dc: 04 00.
+// Checksums of the game's data files.
 // <imports>
 import { ro_i16, ro_u32 } from "../runtime/image.js";
 import { fclose, feof, fgetc, fopen } from "./crt.js";

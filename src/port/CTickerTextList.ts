@@ -6,7 +6,6 @@
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { crtOperatorNew } from "./crt.js";
-import { nameItemMatchesRecord } from "./free_457d79.js";
 // </imports>
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
@@ -14,7 +13,6 @@ export class CTickerTextList {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_45c350 at 0x45c350
     // ABI: ecx = this; plain `ret`; returns this.
@@ -85,7 +83,7 @@ export class CTickerTextList {
       let state = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
       for (;;) {
         if (state === 0x45c536) {
-          value = nameItemMatchesRecord(nameItem, record);
+          value = nameItem.matchesRecord(record);
           if (value === 0) {
             value = this.names.navigate(5);
             nameItem = value;

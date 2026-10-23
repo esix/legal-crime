@@ -41,5 +41,4 @@ export class CTextWidgetBase {
       return this;
     }
 
-
 }

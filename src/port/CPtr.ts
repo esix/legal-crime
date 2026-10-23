@@ -4,8 +4,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { udiv32 } from "../runtime/mem.js";
-import { getWeekLengthMinutes } from "./free_402000.js";
-import { getConst60Indirect } from "./free_427c28.js";
+import { getBaseTimeIntervalIndirect, getWeekLengthMinutes } from "./gameTime.js";
 // </imports>
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
@@ -13,7 +12,6 @@ export class CPtr {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_402cb0 at 0x402cb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.
@@ -52,9 +50,9 @@ export class CPtr {
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
     roundUpToNextPeriod(outPtr: CPtr) {
-        const periodA = getConst60Indirect();         // does not read ecx
+        const periodA = getBaseTimeIntervalIndirect();         // does not read ecx
         const curValue = this.value;
-        const periodB = getConst60Indirect();
+        const periodB = getBaseTimeIntervalIndirect();
         // unsigned 32-bit division
         const q = udiv32(curValue, periodB, 0x42988d);
         const count = (q + 1) | 0;

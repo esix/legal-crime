@@ -105,4 +105,27 @@ export class CGameServerEntry extends CRefItem {
     getEntryComment() {
         return this.commentText;
     }
+
+    // Original: sub_436d10 at 0x436d10
+    // Returns the dword at +0xb4 (CGameServerEntry field_0xb4 for the list items read by sub_45f0b6 @0x43693e).
+    /** Returns the selected flag (+0xb4) of a server address-book entry. */
+    isSelected() {
+        return this.unknownB4;
+    }
+
+    // Original: sub_436f20 at 0x436f20
+    // Returns this+0xbc: the embedded SOCKADDR_IN of CGameServerEntry (caller 0x436980 copies 0x10 bytes from it;
+    // 0x4350bf compares its +4 sin_addr). A pointer to an embedded struct is the nested object.
+    /** Returns the embedded SOCKADDR_IN of a server address-book entry. */
+    getSockAddr() {
+        return this.address;
+    }
+
+    // Original: sub_436f40 at 0x436f40
+    // __thiscall, ret 4: stores s0 to the dword at +0xb4 (CGameServerEntry field_0xb4).
+    /** Sets the selected flag (+0xb4) of a server address-book entry. */
+    setSelected(selected: any) {
+        this.unknownB4 = selected | 0;
+        return selected;
+    }
 }

@@ -25,7 +25,6 @@ export class CMapList {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-
     // Original: sub_4269b0 at 0x4269b0
     // ABI: ecx = this; plain `ret`. Returns the CList count sign-extended (cwde @0x4269bf).
     /** Returns the number of maps in the list. */

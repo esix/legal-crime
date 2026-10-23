@@ -13,9 +13,8 @@
 import { G } from "../runtime/globals.js";
 import { highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
+import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
-import { playGameSound } from "./free_407e51.js";
-import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x480858

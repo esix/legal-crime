@@ -7,9 +7,9 @@
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, sprintf, sscanf } from "./crt.js";
-import { measureNextToken } from "./free_402000.js";
-import { createObjectByTypeId } from "./free_427c28.js";
-import { appendErrorLog } from "./free_433b20.js";
+import { createObjectByTypeId } from "./objectFactory.js";
+import { measureNextToken } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // vtable 0x476514

@@ -8,8 +8,7 @@
 import { ro_u32 } from "../runtime/image.js";
 import { highInt16, idiv32, int16, irem32, localRef, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
 import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
-import { addGameTime } from "./free_402d20.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRoad, CWorld } from "./classes.ts";
 
@@ -271,8 +270,5 @@ export class CMobileObject extends CMapObject {
       this.animFrame = 0;
       return this;
     }
-
-
-
 
 }

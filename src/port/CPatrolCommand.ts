@@ -2,10 +2,9 @@
 // (ControlsCommands.md §3.7). Own fields: +0x60 ptr, +0x64 ptr (the two alternating destinations,
 // not initialised by either ctor). Heap buffers (§3.1.1): +0x14 int16[1], +0x18 int16[3], +0x1c int32[1].
 // <imports>
-import { CCommand, CMovementCommand, CUnitOrderCommand, CPtr, setClass } from "./classes.ts";
+import { CCommand, CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { addGameTime } from "./free_402d20.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CRoad, CWorld } from "./classes.ts";
 

@@ -32,13 +32,12 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
+import { modularExponentiate } from "./bigNumber.js";
 import { CDatagram, CNetAddress } from "./classes.ts";
 import { crtBeginThread, fclose, fopen, fscanf, memmove, memset, strcpy } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
-import { copyPacketPeerAddress } from "./free_41bf1c.js";
-import { setSocketNonBlocking } from "./free_42ff42.js";
-import { appendErrorLog } from "./free_433b20.js";
-import { modularExponentiate } from "./free_440430.js";
+import { readTickCount } from "./gameTime.js";
+import { setSocketNonBlocking } from "./sockets.js";
+import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
@@ -46,7 +45,6 @@ export class CCListCommunication {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_419180 at 0x419180
     // Getter. __thiscall (ecx = this), plain ret. Returns +0x164.
@@ -1132,7 +1130,7 @@ export class CCListCommunication {
         switch (pc) {
           case 0x441b20: {
             // copy msg +0x10c → local
-            copyPacketPeerAddress(message, peerAddr);
+            message.copyPeerAddressTo(peerAddr);
             // call sub_472c98 (ntohs). The dword push covers sin_port and the
             // low half of sin_addr; ntohs reads only the low 16 bits (sin_port).
             result = Ordinal_WSOCK32_15(peerAddr.field_0x2);
@@ -1156,7 +1154,7 @@ export class CCListCommunication {
             break;
           }
           case 0x441b7a: {
-            copyPacketPeerAddress(message, peerAddr);
+            message.copyPeerAddressTo(peerAddr);
             // ntohs; low 16 bits = sin_port, decision X1
             result = Ordinal_WSOCK32_15(peerAddr.field_0x2);
             if ((result & 0xffff) === 0) { pc = 0x441b38; break; }
@@ -1313,7 +1311,7 @@ export class CCListCommunication {
       }
       if (pc === 0x441db5) {
         // copy msg +0x10c → local
-        copyPacketPeerAddress(message, addr);
+        message.copyPeerAddressTo(addr);
         // tolen, to, flags of sendto
         const len = message.getPayloadLength();
         // call sub_4421f0 (ecx still = ebx). The length pushed at 0x441dcf is a leftover slot consumed by

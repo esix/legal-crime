@@ -12,8 +12,6 @@
 import { rd32, ref, wr32 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { isPacketForPlayer } from "./free_4427a0.js";
-import { parsePlayerInfoMessage } from "./free_4431c0.js";
 // </imports>
 
 // vtable 0x48d8c4
@@ -38,7 +36,7 @@ export class CGameSetupPlayer extends CRefItem {
       wr32(this.infoText, 0x34, 1);                    // inside the +0x24 block, see header
       wr32(this.infoText, 0x38, 0);                    // inside the +0x24 block, see header
       // last pushed = s0
-      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
+      packet.readPlayerInfoMessage(ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
         this.infoText, ref(this, 'field_0x60'));
       if (packet !== 0) {
         packet.destroy(1);
@@ -72,14 +70,14 @@ export class CGameSetupPlayer extends CRefItem {
     updateFromPacket(packet: any) {
       // push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
       // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
-      const matches = isPacketForPlayer(packet, this.playerId);
+      const matches = packet.isForPlayer(this.playerId);
       if (matches === 0) {
         return 0;
       }
       const ecx1 = 1;
       wr32(this.infoText, 0x34, ecx1);                 // inside the +0x24 block, see header
       // last pushed = s0
-      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
+      packet.readPlayerInfoMessage(ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
         this.infoText, ref(this, 'field_0x60'));
       if (packet !== 0) {
         packet.destroy(1);
@@ -100,6 +98,58 @@ export class CGameSetupPlayer extends CRefItem {
     clearPresent() {
       wr32(this.infoText, 0x34, 0);                    // inside the +0x24 block, see header
       return this;
+    }
+
+    // Original: sub_408e40 at 0x408e40
+    // __thiscall getter on the object returned by sub_41ad91 (sub_408c71 0x408c91).
+    /** Returns the dword at +0x60 of a network player slot. */
+    getStatus() {
+        return this.infoValue60;
+    }
+
+    // Original: sub_408e60 at 0x408e60
+    // __thiscall; returns the sign bit of the dword at +0x60.
+    /** Returns the sign bit of a network player slot's +0x60 dword. */
+    isStatusNegative() {
+        return this.infoValue60 >>> 31;
+    }
+
+    // Original: sub_4190a0 at 0x4190a0
+    // __thiscall, plain ret. Returns this + 0xc (callers use it as char*: `cmp byte [eax],0` @0x41829a/0x425552;
+    // CGameSetupPlayer +0xc is char[20], Network.md:1406).
+    /** Returns the name string of a network player list entry. */
+    getPlayerName() {
+        return this.playerName;
+    }
+
+    // Original: sub_4190c0 at 0x4190c0
+    // __thiscall, plain ret. Returns this + 0x24 (callers use it as char*: `cmp byte [eax],0` @0x4183c4/0x4256ac;
+    // CGameSetupPlayer +0x24 is char[60], Network.md:1408).
+    /** Returns the 60-char info string of a network player list entry. */
+    getInfoText() {
+        return this.infoText;
+    }
+
+    // Original: sub_426990 at 0x426990
+    // __thiscall (ecx = list item returned by sub_444a70, e.g. 0x424d09 in sub_424c51), plain ret.
+    // Returns the dword at +0x5c.
+    /** Returns the selected flag of a network player list entry. */
+    isSelected() {
+        // The items are CGameSetupPlayer: every caller (0x424d20, 0x424d3d, 0x425505, 0x425fae, 0x42604c) takes ecx from
+        // sub_444a70 on a CLobbyPlayerList, whose only item constructor is sub_444aa0 (new 0x64 @0x444aff -> sub_444860).
+        // _layouts.json makes +0x24 one char[0x3c] block covering +0x5c, so (as in CGameSetupPlayer.js, whose ctor stores
+        // dword +0x5c = 0 @0x444880 as wr32(field_0x24, 0x38, 0)) the dword is read from that block at offset 0x38.
+        return rd32(this.infoText, 0x38);
+    }
+
+    // Original: sub_426a10 at 0x426a10
+    // __thiscall (ecx = list item, same objects as sub_426990), 1 stack slot (ret 4): s0 = new value of +0x5c.
+    /** Sets the selected flag of a network player list entry and returns it. */
+    setSelected(selected: any) {
+        // Dword +0x5c of CGameSetupPlayer = offset 0x38 of the char[0x3c] block field_0x24 (same representation as
+        // sub_444860 @0x444880 and sub_426990; callers 0x425e0f, 0x425fbd, 0x426057 are on the same list items).
+        wr32(this.infoText, 0x38, selected);
+        return selected;
     }
 }
 

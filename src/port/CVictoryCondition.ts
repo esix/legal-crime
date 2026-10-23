@@ -42,7 +42,5 @@ export class CVictoryCondition {
       return this;                                       // left from 0x4635b7
     }
 
-
-
     vt8(...args: any[]): any { return (this as any).getConditionFlag(...args); }   // call sites not yet resolved
 }

@@ -7,9 +7,9 @@
 // CPacket (part 2) — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
 // Payload +0x8 is a Uint8Array(256); `this + 0xc` is payload (+0x8).subarray(4).
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { cadd, cbyte, int16, localRef, uge } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { atol, crtOperatorDelete, memmove, memset, sprintf, strlen } from "./crt.js";
+import { atoi, atol, crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x48d81c
@@ -302,5 +302,1073 @@ export class CPacket extends CRefItem {
     getControlMessageType() {
         const msgType = atol(this.payload.subarray(4));
         return msgType;
+    }
+
+    // Original: sub_442c32 at 0x442c32
+    // thiscall on CPacket, ret 4: returns 1 if the packet text (field_0x8 from [1]) contains two spaces and the
+    // number after the second one (atoi) equals the low word of s0; else 0.
+    /** True if the packet's third token parses to the given player number. */
+    isForPlayer(playerNumber: any) {
+      let pos = 1;
+      let spaces = 0;
+      if (this.payload[1] !== 0) {
+        let ecxIdx = 1;
+        for (;;) {
+          // UNVERIFIED: if field_0x8 holds no NUL after [1] before the second space, the original reads past the
+          // 256-byte array (into +0x108 and beyond) here.
+          if (this.payload[ecxIdx] === 0x20) {
+            spaces = (spaces + 1) | 0;
+          }
+          ecxIdx = ecxIdx + 1;
+          pos = (pos + 1) | 0;
+          if (uge(spaces, 2)) break;
+          if (this.payload[ecxIdx] === 0) break;
+        }
+      }
+      if (spaces === 2) {
+        if (this.payload[pos] !== 0) {
+          const value = atoi(this.payload.subarray(pos));
+          if ((value & 0xffff) === (playerNumber & 0xffff)) {
+            return 1;
+          }
+        }
+      }
+      return 0;
+    }
+
+    // Original: sub_4431c0 at 0x4431c0
+    // __thiscall (ecx = CPacket, s0 = int16 out-param). For a type-2 message: skip past the second space of the
+    // text at field_0x8[1..] and store atoi of the rest into *s0; returns 1, else 0.
+    /** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
+    readPlayerIdMessage(outPlayerId: any) {
+      let pos = 1;
+      let spaceCount = 0;
+      const msgType = this.getControlMessageType();
+      if (msgType !== 2) {
+        return 0;
+      }
+      if (cbyte(this.payload, 1) !== spaceCount) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(this.payload, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 2)) break;
+          if (cbyte(this.payload, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 2) {
+        return 0;
+      }
+      // the pointer this+esi+8 is
+      // tested against NULL (it never is one).
+      const ptr = cadd(this.payload, pos);
+      if (ptr !== 0) {
+        // add esp, 0x4 @0x443221
+        const playerId = atoi(cadd(this.payload, pos));
+        outPlayerId.set((playerId << 16) >> 16);
+        return 1;
+      }
+      return 0;
+    }
+
+    // Original: sub_443230 at 0x443230
+    // __thiscall (ecx = CPacket, s0/s1 = int out-params). For a type-8 message:
+    // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
+    /** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
+    readValuePairMessage(outFirstValue: any, outSecondValue: any) {
+      const msgType = this.getControlMessageType();
+      if (msgType !== 8) {
+        return 0;
+      }
+      // "%*d %*ld %d %d\n", PseudoC line 13
+      // eax = [ebp-0x4] + 0x9; push eax; call sub_46a404 (sscanf); add esp, 0x10 @0x443263 (4 slots pushed).
+      // The sscanf result is discarded.
+      sscanf(cadd(this.payload, 1), 0x48d7e3, outFirstValue, outSecondValue);
+      return 1;
+    }
+
+    // Original: sub_443271 at 0x443271
+    // __thiscall (ecx = CPacket; s0, s1 = int16 out-params; s2 = char* out-buffer; s3 = int32 out-param;
+    // s4 = char* out-buffer; s5 = int32 out-param). Parses a type-4 message "<x> <x> <s0> <s1> <len> <s2 bytes>
+    // <s3> <len> <s4 bytes> <s5>" (fields after the second space, separated by single spaces; the two strings are
+    // length-prefixed and copied byte by byte, then NUL-terminated). Returns 1 on success, 0 on a malformed message.
+    // Network.md: sub_444860 calls it with (this+8, this+0xa, this+0xc, this+0x20, this+0x24, this+0x60).
+    /** Parses a type-4 player-info control packet with its two length-prefixed strings. */
+    readPlayerInfoMessage(outPlayerSlot: any, outShortValue: any, outPlayerName: any, outReservedValue: any, outExtraText: any, outLongValue: any) {
+      let pos = 1;
+      let count = 0;
+      let value = this.getControlMessageType();
+      if (value !== 4) {
+        return 0;
+      }
+      const buf = this.payload;                     // this + 8 (payload base)
+      if (cbyte(buf, 1) !== count) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 2)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 2) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- field 1: int16 -> *s0 ----
+      const slotPos = pos;
+      value = atoi(cadd(buf, pos));
+      outPlayerSlot.set((value << 16) >> 16);
+      count = 0;                                          // add esp, 0x4 @0x4432d1
+      if (cbyte(buf, slotPos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- field 2: int16 -> *s1 ----
+      const shortPos = pos;
+      value = atoi(cadd(buf, pos));
+      outShortValue.set((value << 16) >> 16);
+      count = 0;                                          // add esp, 0x4 @0x44330f
+      if (cbyte(buf, shortPos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- field 3: length of string 1 ----
+      const len1Pos = pos;
+      let strLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x44334a
+      if (cbyte(buf, len1Pos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 1: var_20 bytes -> s2, NUL-terminated ----
+      count = 0;
+      if (strLen > count) {
+        let srcPos = pos;
+        const str1Start = pos;
+        do {
+          const ch = cbyte(buf, srcPos);
+          const dstIdx = srcPos - str1Start;
+          // UNVERIFIED: original can overflow s2 here (length comes from the packet, no capacity check; X8)
+          outPlayerName[dstIdx] = ch;
+          srcPos = srcPos + 1;
+          count = count + 1;
+        } while (count < strLen);
+      }
+      outPlayerName[count] = 0;
+      pos = (pos + (strLen + 1)) | 0;
+
+      // ---- field 4: int32 -> *s3 ----
+      const reservedPos = pos;
+      value = atol(cadd(buf, pos));
+      outReservedValue.set(value | 0);
+      count = 0;                                          // add esp, 0x4 @0x4433bf
+      if (cbyte(buf, reservedPos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- field 5: length of string 2 ----
+      const len2Pos = pos;
+      strLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x4433fa
+      if (cbyte(buf, len2Pos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 2: var_20 bytes -> s4, NUL-terminated ----
+      count = 0;
+      if (strLen > count) {
+        let srcPos = pos;
+        const str2Start = pos;
+        do {
+          const ch = cbyte(buf, srcPos);
+          const dstIdx = srcPos - str2Start;
+          // UNVERIFIED: original can overflow s4 here (length comes from the packet, no capacity check; X8)
+          outExtraText[dstIdx] = ch;
+          srcPos = srcPos + 1;
+          count = count + 1;
+        } while (count < strLen);
+      }
+      outExtraText[count] = 0;
+      pos = (pos + (strLen + 1)) | 0;
+
+      // ---- field 6: int32 -> *s5 ----
+      value = atol(cadd(buf, pos));
+      outLongValue.set(value | 0);
+      return 1;
+    }
+
+    // Original: sub_443550 at 0x443550
+    // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers; s2 = the third stack slot, see below). Parses a
+    // type-7 message "<x> <x> <len> <s0 bytes> <len> <s1 bytes> [<int>]". Returns 1 once both strings are copied,
+    // 0 on a malformed message.
+    // The original overwrites its own third argument slot with 0 (`mov [ebp+0x10], ebx` @0x44367b) and later
+    // stores the trailing atoi result through that slot (@0x4436ab) — a word store to address 0. The caller's
+    // s2 (sub_444aa0 pushes `lea ecx,[ebp-0x2]` @0x444aba) is therefore never written.
+    /** Parses a type-7 notice packet (sender, text, value); the value is never stored. */
+    readNoticeMessage(outSenderName: any, outText: any, unusedValueSlot: any) {
+      let pos = 1;
+      let count = 0;
+      let value = this.getControlMessageType();
+      if (value !== 7) {
+        return 0;
+      }
+      const buf = this.payload;                     // this + 8 (payload base)
+      if (cbyte(buf, 1) !== count) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 2)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 2) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- length of string 1 ----
+      const len1Pos = pos;
+      let strLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x4435ad
+      if (cbyte(buf, len1Pos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 1: var_14 bytes -> s0, NUL-terminated ----
+      count = 0;
+      if (strLen > count) {
+        let srcPos = pos;
+        const str1Start = pos;
+        do {
+          const ch = cbyte(buf, srcPos);
+          const dstIdx = srcPos - str1Start;
+          // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
+          outSenderName[dstIdx] = ch;
+          srcPos = srcPos + 1;
+          count = count + 1;
+        } while (count < strLen);
+      }
+      outSenderName[count] = 0;
+      pos = (pos + (strLen + 1)) | 0;
+
+      // ---- length of string 2 ----
+      const len2Pos = pos;
+      strLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x443620
+      if (cbyte(buf, len2Pos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 2: var_14 bytes -> s1, NUL-terminated ----
+      count = 0;
+      if (strLen > count) {
+        let srcPos = pos;
+        const str2Start = pos;
+        do {
+          const ch = cbyte(buf, srcPos);
+          const dstIdx = srcPos - str2Start;
+          // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
+          outText[dstIdx] = ch;
+          srcPos = srcPos + 1;
+          count = count + 1;
+        } while (count < strLen);
+      }
+      outText[count] = 0;
+      pos = (pos + (strLen + 1)) | 0;
+
+      // ---- optional trailing int ----
+      count = 0;
+      const arg_10 = 0;                                 // s2's slot is overwritten with 0
+      if (cbyte(buf, pos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count === 1) {
+        if (cbyte(buf, pos) !== 0) {
+          value = atoi(cadd(buf, pos));
+          // ecx is arg_10 = 0 (PseudoC: `*0 = ...`).
+          // UNVERIFIED: the original stores a word to address 0 here (access violation in Win32); a store
+          // through NULL cannot be represented, so the port throws.
+          throw new Error('sub_443550: word store through NULL at 0x4436ab (arg_10 = ' + arg_10 + ', ax = ' + (value & 0xffff) + ')');
+        }
+      }
+      return 1;
+    }
+
+    // Original: sub_443752 at 0x443752
+    // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Parses a type-11 message
+    // "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
+    /** Parses a type-11 ping control packet into player id and send tick. */
+    readPingMessage(outPlayerId: any, outSendTick: any) {
+      let pos = 1;
+      let spaceCount = 0;
+      let value = this.getControlMessageType();
+      if (value !== 0xb) {
+        return 0;
+      }
+      const buf = this.payload;                        // this + 8 (payload base)
+      if (cbyte(buf, 1) !== spaceCount) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 2)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 2) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      const idPos = pos;
+      value = atoi(cadd(buf, pos));
+      outPlayerId.set((value << 16) >> 16);
+      spaceCount = 0;                                          // add esp, 0x4 @0x443797
+      if (cbyte(buf, idPos) !== spaceCount) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      value = atol(cadd(buf, pos));
+      outSendTick.set(value | 0);
+      return 1;
+    }
+
+    // Original: sub_443814 at 0x443814
+    // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Same as sub_443752 for a type-12
+    // message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
+    /** Parses a type-12 ping reply control packet into player id and echoed tick. */
+    readPingReplyMessage(outPlayerId: any, outEchoedTick: any) {
+      let pos = 1;
+      let spaceCount = 0;
+      let value = this.getControlMessageType();
+      if (value !== 0xc) {
+        return 0;
+      }
+      const buf = this.payload;                        // this + 8 (payload base)
+      if (cbyte(buf, 1) !== spaceCount) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 2)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 2) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      const idPos = pos;
+      value = atoi(cadd(buf, pos));
+      outPlayerId.set((value << 16) >> 16);
+      spaceCount = 0;                                          // add esp, 0x4 @0x443859
+      if (cbyte(buf, idPos) !== spaceCount) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      value = atol(cadd(buf, pos));
+      outEchoedTick.set(value | 0);
+      return 1;
+    }
+
+    // Original: sub_4438d6 at 0x4438d6
+    // __thiscall (ecx = CPacket, s0 = int16 out-param). Same as sub_4431c0 for a type-6 message: skip past the
+    // second space and store atoi of the rest into *s0; returns 1, else 0.
+    /** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
+    readKickPlayerMessage(outPlayerId: any) {
+      let pos = 1;
+      let spaceCount = 0;
+      const msgType = this.getControlMessageType();
+      if (msgType !== 6) {
+        return 0;
+      }
+      if (cbyte(this.payload, 1) !== spaceCount) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(this.payload, p) === 0x20) {
+            spaceCount = spaceCount + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(spaceCount, 2)) break;
+          if (cbyte(this.payload, p) === 0) break;
+        }
+      }
+      if (spaceCount !== 2) {
+        return 0;
+      }
+      // the pointer this+esi+8 is
+      // tested against NULL (it never is one).
+      const ptr = cadd(this.payload, pos);
+      if (ptr !== 0) {
+        // add esp, 0x4 @0x443937
+        const playerId = atoi(cadd(this.payload, pos));
+        outPlayerId.set((playerId << 16) >> 16);
+        return 1;
+      }
+      return 0;
+    }
+
+    // Original: sub_443946 at 0x443946
+    // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers). Parses a type-5 message
+    // "<x> <x> <len> <s0 bytes> <len> <s1 bytes>" (both strings copied byte by byte and NUL-terminated).
+    // Returns 1 on success, else 0.
+    /** Parses a type-5 chat control packet into sender name and text strings. */
+    readChatMessage(outSenderName: any, outText: any) {
+      let pos = 1;
+      let count = 0;
+      const msgType = this.getControlMessageType();
+      if (msgType !== 5) {
+        return 0;
+      }
+      const buf = this.payload;                     // this + 8 (payload base)
+      if (cbyte(buf, 1) !== count) {
+        let p = 1;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 2)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 2) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- length of string 1 ----
+      const nameLenPos = pos;
+      let fieldLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x4439a3
+      if (cbyte(buf, nameLenPos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 1: var_14 bytes -> s0, NUL-terminated ----
+      count = 0;
+      if (fieldLen > count) {
+        let src = pos;
+        const nameStart = pos;
+        do {
+          const ch = cbyte(buf, src);
+          const dst = src - nameStart;
+          // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
+          outSenderName[dst] = ch;
+          src = src + 1;
+          count = count + 1;
+        } while (count < fieldLen);
+      }
+      outSenderName[count] = 0;
+      pos = (pos + (fieldLen + 1)) | 0;
+
+      // ---- length of string 2 ----
+      const textLenPos = pos;
+      fieldLen = atol(cadd(buf, pos));
+      count = 0;                                          // add esp, 0x4 @0x443a16
+      if (cbyte(buf, textLenPos) !== count) {
+        let p = pos;
+        for (;;) {
+          if (cbyte(buf, p) === 0x20) {
+            count = count + 1;
+          }
+          p = p + 1;
+          pos = pos + 1;
+          if (uge(count, 1)) break;
+          if (cbyte(buf, p) === 0) break;
+        }
+      }
+      if (count !== 1) return 0;
+      if (cbyte(buf, pos) === 0) return 0;
+
+      // ---- string 2: var_14 bytes -> s1, NUL-terminated ----
+      count = 0;
+      if (fieldLen > count) {
+        let src = pos;
+        const textStart = pos;
+        do {
+          const ch = cbyte(buf, src);
+          const dst = src - textStart;
+          // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
+          outText[dst] = ch;
+          src = src + 1;
+          count = count + 1;
+        } while (count < fieldLen);
+      }
+      outText[count] = 0;
+      return 1;
+    }
+
+    // Original: sub_443ae4 at 0x443ae4
+    // __thiscall (ecx = CPacket), 6 stack slots (ret 0x18). Parses a type-3 packet body
+    // "<x> <y> <n1> <str1> <n2> <str2> <a> <b>": skips two space-separated words, then
+    // s0 = atoi, s1 = atoi, s2 = n1 bytes copied + NUL, s3 = n2 bytes copied + NUL, s4 = atol, s5 = atol.
+    // Returns 1 on success, 0 on any parse failure.
+    // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
+    // UNVERIFIED: s2/s3 copies are unbounded (original can overflow the caller's buffers).
+    /** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
+    readGameSettingsMessage(outNum0: any, outNum1: any, outName: any, outText: any, outValue0: any, outValue1: any) {
+      let pos = 1;
+      let count = 0;
+      let tmp;
+      let fieldLen;
+      if (this.getControlMessageType() !== 3) {
+        return 0;
+      }
+      if (this.payload[1] !== 0) {
+        tmp = 1;                                            // index 1 of field_0x8
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 2)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 2) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s0 = atoi ----
+      const num0Str = this.payload.subarray(pos);
+      tmp = atoi(num0Str);                             // add esp, 4 @0x443b43
+      outNum0.set(tmp);
+      count = 0;
+      if (num0Str[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s1 = atoi ----
+      const num1Str = this.payload.subarray(pos);
+      tmp = atoi(num1Str);                             // add esp, 4 @0x443b80
+      outNum1.set(tmp);
+      count = 0;
+      if (num1Str[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- n1 = atoi ----
+      const nameLenStr = this.payload.subarray(pos);
+      fieldLen = atoi(nameLenStr);
+      count = 0;
+      if (nameLenStr[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s2 = n1 bytes ----
+      count = 0;
+      if (fieldLen > count) {
+        let src = pos;
+        const nameStart = pos;
+        do {
+          const ch = this.payload[src];
+          const dst = (src - nameStart) | 0;
+          outName[dst] = ch;
+          src = (src + 1) | 0;
+          count = (count + 1) | 0;
+        } while (count < fieldLen);
+      }
+      outName[count] = 0;
+      pos = (pos + ((fieldLen + 1) | 0)) | 0;
+      // A negative n1 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // represent that pointer.
+      if (pos < 0) {
+        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+      }
+      // ---- n2 = atoi ----
+      const textLenStr = this.payload.subarray(pos);
+      fieldLen = atoi(textLenStr);
+      count = 0;
+      if (textLenStr[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s3 = n2 bytes ----
+      count = 0;
+      if (fieldLen > count) {
+        let src = pos;
+        const textStart = pos;
+        do {
+          const ch = this.payload[src];
+          const dst = (src - textStart) | 0;
+          outText[dst] = ch;
+          src = (src + 1) | 0;
+          count = (count + 1) | 0;
+        } while (count < fieldLen);
+      }
+      outText[count] = 0;
+      pos = (pos + ((fieldLen + 1) | 0)) | 0;
+      // A negative n2 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // represent that pointer.
+      if (pos < 0) {
+        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+      }
+      // ---- s4 = atol ----
+      const value0Str = this.payload.subarray(pos);
+      tmp = atol(value0Str);                              // add esp, 4 @0x443ca3
+      outValue0.set(tmp);
+      count = 0;
+      if (value0Str[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s5 = atol ----
+      // add esp, 4 @0x443cd7
+      tmp = atol(this.payload.subarray(pos));
+      outValue1.set(tmp);
+      return 1;
+    }
+
+    // Original: sub_443dc2 at 0x443dc2
+    // __thiscall (ecx = CPacket), 3 stack slots (ret 0xc): s0 = id (only the low word is compared), s1/s2 = char*.
+    // Parses a type-9 packet body "<x> <y> <n1> <str1> <n2> <str2> <id> <id> ...": skips two words, copies
+    // n1 bytes to s1 and n2 bytes to s2 (each NUL-terminated), then scans the remaining words and returns 1 if
+    // any word's atoi low word equals s0's low word, else 0.
+    // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
+    // UNVERIFIED: s1/s2 copies are unbounded (original can overflow the caller's buffers).
+    /** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
+    readTargetedChatMessage(playerId: any, outSender: any, outText: any) {
+      let pos = 1;
+      let count = 0;
+      let tmp;
+      let fieldLen;
+      tmp = this.getControlMessageType();
+      if (tmp !== 9) {
+        return 0;
+      }
+      if (this.payload[1] !== 0) {
+        tmp = 1;                                            // index 1 of field_0x8
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 2)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 2) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- n1 = atol ----
+      const senderLenStr = this.payload.subarray(pos);
+      fieldLen = atol(senderLenStr);
+      count = 0;
+      if (senderLenStr[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s1 = n1 bytes ----
+      count = 0;
+      if (fieldLen > count) {
+        let senderSrc = pos;
+        const senderStart = pos;
+        do {
+          const ch = this.payload[senderSrc];
+          const idx = (senderSrc - senderStart) | 0;
+          outSender[idx] = ch;
+          senderSrc = (senderSrc + 1) | 0;
+          count = (count + 1) | 0;
+        } while (count < fieldLen);
+      }
+      outSender[count] = 0;
+      pos = (pos + ((fieldLen + 1) | 0)) | 0;
+      // A negative n1 can move ebx before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // represent that pointer.
+      if (pos < 0) {
+        throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
+      }
+      // ---- n2 = atol ----
+      const textLenStr = this.payload.subarray(pos);
+      fieldLen = atol(textLenStr);
+      count = 0;
+      if (textLenStr[0] !== 0) {
+        tmp = pos;
+        do {
+          if (this.payload[tmp] === 0x20) {
+            count = (count + 1) | 0;
+          }
+          tmp = (tmp + 1) | 0;
+          pos = (pos + 1) | 0;
+          if (uge(count, 1)) {
+            break;
+          }
+        } while (this.payload[tmp] !== 0);
+      }
+      if (count !== 1) {
+        return 0;
+      }
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- s2 = n2 bytes ----
+      count = 0;
+      if (fieldLen > count) {
+        let textSrc = pos;
+        const textStart = pos;
+        do {
+          const ch = this.payload[textSrc];
+          const idx = (textSrc - textStart) | 0;
+          outText[idx] = ch;
+          textSrc = (textSrc + 1) | 0;
+          count = (count + 1) | 0;
+        } while (count < fieldLen);
+      }
+      outText[count] = 0;
+      pos = (pos + ((count + 1) | 0)) | 0;                    // esi, not n2
+      if (this.payload[pos] === 0) {
+        return 0;
+      }
+      // ---- scan the remaining words for s0 ----
+      for (;;) {
+        if (this.payload[pos] === 0x20) {
+          let idx = pos;
+          do {
+            idx = (idx + 1) | 0;
+            pos = (pos + 1) | 0;
+          } while (this.payload[idx] === 0x20);
+        }
+        if (this.payload[pos] === 0) {
+          return 0;
+        }
+        tmp = atoi(this.payload.subarray(pos));
+        if ((tmp & 0xffff) === (playerId & 0xffff)) {
+          return 1;
+        }
+        const cur = this.payload[pos];
+        if (cur !== 0) {
+          if (cur !== 0x20) {
+            let idx = pos;
+            for (;;) {
+              idx = (idx + 1) | 0;
+              pos = (pos + 1) | 0;
+              const ch = this.payload[idx];
+              if (ch === 0) {
+                break;
+              }
+              if (ch === 0x20) {
+                break;
+              }
+            }
+          }
+        }
+        if (this.payload[pos] === 0) {
+          return 0;
+        }
+      }
+    }
+
+    // Original: sub_45a440 at 0x45a440
+    // __thiscall (ecx = CPacket; _abi.json Q10: no direct call site), 1 stack slot (ret 4): s0 read as a word.
+    // Clears the payload and formats message type 2: sprintf(this+9, "%d %d 0 \n" (0x48de8d), 2, (int16)s0); stores the
+    // text length at +0x8 and length+1 at +0x108.
+    /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
+    writeType2Message(value: any) {
+      memset(this.payload, 0, 0x100);
+      const text = this.payload.subarray(1);
+      sprintf(text, 0x48de8d, 2, int16(value));
+      let len = strlen(text);
+      this.payload[0] = len & 0xff;
+      len = ((len << 24) >> 24) + 1;
+      this.payloadLength = len;
+      return len;
+    }
+
+    // Original: sub_45a530 at 0x45a530
+    // __thiscall (ecx = CPacket), 1 stack slot (ret 4): s0 = byte out-ref. Only caller: sub_4593e5 @0x459580.
+    // Parses "%*d %*d %d" (0x48de9e) and stores the low byte of the value.
+    /** Parses the third payload number ("%*d %*d %d") into a sequence byte out-ref. */
+    readTurnEndSequence(outSequence: any) {
+      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      const seqRef = localRef(0);
+      let result = sscanf(this.payload.subarray(1), 0x48de9e, seqRef);
+      result = (result & ~0xff) | (seqRef.get() & 0xff);
+      outSequence.set(seqRef.get() & 0xff);
+      return result | 0;
+    }
+
+    // Original: sub_45a560 at 0x45a560
+    // __fastcall (ecx = CPacket), plain `ret`. Parses the message type ("%d", 0x48dea9); returns 1 if its low word is 4
+    // (acknowledge), else 0.
+    /** Returns 1 if the payload's message type is 4, else 0. */
+    isTurnEndMessage() {
+      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      const typeRef = localRef(0);
+      sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
+      let result = 1;
+      if ((typeRef.get() & 0xffff) !== 4) {
+        result = 0;
+      }
+      return result;
+    }
+
+    // Original: sub_45a593 at 0x45a593
+    // __fastcall (ecx = CPacket), plain `ret`. Parses the message type ("%d", 0x48dea9); returns 1 if its low word is one
+    // of 1, 0x1f, 0x20, 2, 3, 7, 0x13, 0x32, else 0.
+    /** Returns 1 if the payload's message type is one of 1,2,3,7,0x13,0x1f,0x20,0x32, else 0. */
+    isImmediateType() {
+      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      const typeRef = localRef(0);
+      sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
+      const type = typeRef.get() & 0xffff;
+      let result;
+      if (type === 1 ||
+          type === 0x1f ||
+          type === 0x20 ||
+          type === 2 ||
+          type === 3 ||
+          type === 7 ||
+          type === 0x13 ||
+          type === 0x32) {
+        result = 1;
+      } else {
+        result = 0;
+      }
+      // inc eax → 0 if eax == 0, else 1
+      result = ((result < 1) ? -1 : 0) + 1;
+      return result;
+    }
+
+    // Original: sub_4651b0 at 0x4651b0
+    // cdecl (s0 = string object). Returns 1 when its length (sub_405230) is >= 3 and its buffer (sub_405250) has
+    // '5' (0x35) at [1] and ' ' (0x20) at [2], else 0.
+    /** Returns 1 if the packet's payload text starts with message type "5 ", else 0. */
+    isTurnSequenceMessage() {
+      const payload = this.getPayloadBuffer();
+      const len = this.getPayloadLength();
+      if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {
+        return 1;
+      }
+      return 0;
     }
 }

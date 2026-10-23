@@ -2,8 +2,7 @@
 // <imports>
 import { int16, urem32 } from "../runtime/mem.js";
 import { CBribeAllocationCommand, CPlayer, CPtr, setClass } from "./classes.ts";
-import { addGameTime } from "./free_402d20.js";
-import { getBaseTimeInterval } from "./free_40f126.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

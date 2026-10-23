@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.js";
-import { readTickCount } from "./free_407e51.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
@@ -15,7 +15,6 @@ export class CListServerLink {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_461180 at 0x461180
     // Ctor. __fastcall (ecx = this), plain ret. Returns this. replyTick (+0x1c) is not written (CApp.md §6).

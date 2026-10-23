@@ -1,27 +1,51 @@
-// free_45f460.js — free functions (no owning class per _owners_final.json), batch B_45f460.
-// Strict port of: sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860,
-// sub_45f8b8, sub_45f8f4, sub_45f935, sub_45f9b0, sub_45fa40, sub_45fab8, sub_45fad0, sub_45fb13,
-// sub_45fbb5, sub_45fbe2, sub_45fc61, sub_4603a2, sub_4610c8, sub_4614f0, sub_461660, sub_4643a0,
-// sub_4643c0, sub_464440.
-//
-// Representations used in this file:
-//  - Most functions here are __thiscall helpers whose ecx is an embedded CList (the lobby lists at
-//    +0x288 / +0x2a8 / +0x2bc of the UIObjectsBig owner, UIObjectsBig.md:578..583). The list items are
-//    CPendingLobbyMessage (0x14), CLobbyChatLine (0x138) and CLobbyPlayer (0x88) (Network.md:1776..1877).
-//  - `call [[obj]]` with push 1 is the deleting destructor: obj.vtable[0x0](obj, 1).
-//  - Class allocations are zeroInit(sub_46a378(size), 'Class') followed by the ctor; the
-//    original NULL check after operator new is ported literally (X9).
-//  - Stack char buffers are Int8Array of the stack-frame size; scalar out-params are localRef().
-//  - Where the original's eax at `ret` is the result of the last call, the port tracks it in a local
-//    `eax` and returns it, because _abi.json lists returns: eax for these functions.
+// Lobby lists: players, chat lines and messages waiting for acknowledgement.
 // <imports>
-import { G } from "../runtime/globals.js";
-import { ro_i32 } from "../runtime/image.js";
-import { cbyte, highUint16, localRef } from "../runtime/mem.js";
-import { CPendingLobbyMessage, CLobbyChatLine, CLobbyPlayer } from "./classes.ts";
-import { strcmp, strcpy } from "./crt.js";
-import { getWrappedLineCount } from "./free_433b20.js";
+import { cbyte, int16 } from "../runtime/mem.js";
+import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
+import { strcmp } from "./crt.js";
 // </imports>
+
+// Original: sub_436c90 at 0x436c90
+// callers pass &CStartNetScreen+0x2bc @0x434627 and &obj+0x13c @0x45e2d5/0x45e310
+// Returns the CList count (sub_414d80, ax) sign-extended.
+/** Returns the number of unacknowledged packets in the pending-packet list. */
+export function countPendingPackets(pendingList) {
+    return int16(pendingList.getCount());
+}
+
+// Original: sub_436cf0 at 0x436cf0
+// Same body as sub_436c90 (ecx = CList; callers pass &CStartNetScreen+0x2a8 @0x43483c/0x4354f4/0x435559 and
+// &obj+0x128 @0x45e35d).
+/** Returns the number of entries in the lobby player list. */
+export function countLobbyPlayers(playerList) {
+    return int16(playerList.getCount());
+}
+
+// Original: sub_45f400 at 0x45f400
+// Ctor: CList init on this. __fastcall (ecx = CList member, see header), plain `ret`. Returns this.
+/** Initializes a list of pending reliable network messages and returns it. */
+export function initReliableMessageList(list) {
+  list.initList();
+  return list;
+}
+
+// Original: sub_45f416 at 0x45f416
+// Dtor: pop every item (deleting dtor on each), then CList destroy. __fastcall (ecx = CList member), plain `ret`.
+/** Deletes every pending reliable message in the list, then destroys the list. */
+export function destroyReliableMessageList(list) {
+  let item = list.navigate(4);
+  if (item !== 0) {
+    do {
+      list.removeCurrent();
+      if (item !== 0) {
+        item.destroy(1);
+      }
+      item = list.navigate(4);
+    } while (item !== 0);
+  }
+  list.destroyList();
+  return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
+}
 
 // Original: sub_45f460 at 0x45f460
 // __thiscall, ret 8: ecx = CList (+0x2bc list), s0/s1 = CPendingLobbyMessage ctor args.
@@ -167,7 +191,7 @@ export function sumChatLineCounts(chatList, skipFirst) {
         item = iterateChatLines(chatList, total);
     }
     while (item !== 0) {
-        total = (total + getWrappedLineCount(item)) | 0;
+        total = (total + item.getLineCount()) | 0;
         item = iterateChatLines(chatList, 0);
     }
     return total;
@@ -197,47 +221,12 @@ export function iterateChatLines(chatList, first) {
 export function hasChatMessageId(chatList, messageId) {
     let item = iterateChatLines(chatList, 1);
     while (item !== 0) {
-        if (getChatLineMessageId(item) === messageId) {
+        if (item.getMessageId() === messageId) {
             return 1;
         }
         item = iterateChatLines(chatList, 0);
     }
     return 0;
-}
-
-// Original: sub_45f9b0 at 0x45f9b0
-// __fastcall getter: CLobbyChatLine +0x134 (stored from the ctor's s2, sub_45f5a0 0x45f5d6).
-/** Returns the message id (+0x134) of a chat text item. */
-export function getChatLineMessageId(textItem) {
-    return textItem.field_0x134;
-}
-
-// Original: sub_45fa40 at 0x45fa40
-// __thiscall, ret 4: ecx = CLobbyPlayer, s0 = message object (ecx of sub_43f643; deleted on match).
-// Decodes s0 with sub_43f643; when it succeeds and its id matches +0x68, refreshes the item
-// (+0x70 = 1, name +0x8, text +0x59), deletes s0 and returns 1. Otherwise returns 0 (s0 not deleted).
-/** Refreshes a lobby player from a matching player-info packet and frees the packet. */
-export function updatePlayerFromPacket(player, packet) {
-    const unusedOut = localRef(0);                          // [ebp-0x8] dword (written by sub_43f643, never read here)
-    const playerId = localRef(0);                          // [ebp-0x4] dword
-    const nameBuf = new Int8Array(0x50);                 // [ebp-0x64..ebp-0x15]: 0x50-byte stack char buffer (sub esp, 0x64 frame)
-    const infoBuf = new Int8Array(0xc);                  // [ebp-0x14..ebp-0x9]: 0xc-byte stack char buffer
-    const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, nameBuf, infoBuf);
-    if (ok === 0) {
-        return 0;
-    }
-    if (player.field_0x68 !== playerId.get()) {
-        return 0;
-    }
-    player.field_0x70 = 1;
-    // UNVERIFIED: original can overflow field_0x8 (20 bytes, Network.md:1873) here — the source is a 0x50-byte buffer (X8).
-    strcpy(player.field_0x8, nameBuf);
-    strcpy(player.field_0x59, infoBuf);
-    if (packet !== 0) {
-        packet.destroy(1);
-    }
-    // two strcpy calls
-    return 1;
 }
 
 // Original: sub_45fab8 at 0x45fab8
@@ -332,7 +321,7 @@ export function addOrUpdatePlayer(playerList, packet) {
     let result = playerList.navigate(4);
     let item = result;
     while (item !== 0) {
-        result = updatePlayerFromPacket(item, msg);
+        result = item.updateFromPacket(msg);
         if (result !== 0) {
             msg = 0;
             item = 0;
@@ -390,33 +379,3 @@ export function pruneAbsentPlayers(playerList) {
     }
     return result;
 }
-
-// Original: sub_4603a2 at 0x4603a2
-// __stdcall, ret 8: s0 = x (low word read, movzx), s1 = y (low word read, movzx). If the point lies
-// strictly inside the rectangle (0x48e4dc, 0x48e4e0)-(0x48e4e4, 0x48e4e8) (read-only int32 globals,
-// file values 350, 468, 450, 493), calls sub_41d670(app, 0, 0) and returns 1; else returns 0.
-/** If the point is inside the game-rank window's close box, plays a click and returns 1. */
-export function handleGameRankClick(x, y) {
-    let coord = y & 0xffff;
-    if (coord <= ro_i32(0x48e4e0)) return 0;
-    if (coord >= ro_i32(0x48e4e8)) return 0;
-    coord = x & 0xffff;
-    if (coord <= ro_i32(0x48e4dc)) return 0;
-    if (coord >= ro_i32(0x48e4e4)) return 0;
-    G.data_477994.playSound(0, 0);
-    return 1;
-}
-
-// Original: sub_461660 at 0x461660
-// cdecl, no params, plain ret. AI LCG (state 0x491178, Players.md:275): s = s*0x41c64e6d + 0x3039;
-// return hi16(s) & 0x7fff.
-/** Advances the AI linear congruential generator and returns a 15-bit random value. */
-export function aiRand() {
-    const state = Math.imul(G.data_491178, 0x41c64e6d);
-    G.data_491178 = state;
-    G.data_491178 = (G.data_491178 + 0x3039) | 0;
-    // high word of the state
-    // (the and clears eax's upper half, which held the imul result)
-    return highUint16(G.data_491178) & 0x7fff;
-}
-

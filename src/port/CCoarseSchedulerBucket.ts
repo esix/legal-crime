@@ -129,9 +129,7 @@ export class CCoarseSchedulerBucket {
         return this;
     }
 
-
     vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
-
 
     vt10(...args: any[]): any { return (this as any).addEvent(...args); }   // call sites not yet resolved
 
