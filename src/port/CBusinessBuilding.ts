@@ -1559,7 +1559,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423990 at 0x423990
-    isDistantFromCell(cellPos: any) {
+    isInRangeOfCell(cellPos: any) {
       return 1;
     }
 

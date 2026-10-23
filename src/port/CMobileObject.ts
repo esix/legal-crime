@@ -17,7 +17,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424040 at 0x424040
-    isDistantFromCell(cellPos: any) {
+    isInRangeOfCell(cellPos: any) {
       return 0;
     }
 
@@ -86,7 +86,6 @@ export class CMobileObject extends CMapObject {
       const zero = 0;
       outDx.set(zero);
       outDy.set(zero);
-      return zero;
     }
 
     // Original: sub_424210 at 0x424210

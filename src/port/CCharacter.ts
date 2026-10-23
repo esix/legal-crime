@@ -1947,7 +1947,6 @@ export class CCharacter extends CMobileObject {
         clearGameHudButton(5);
       }
       // the original returns a stale value here
-      return;
     }
 
     // Original: sub_42d890 at 0x42d890
@@ -2643,7 +2642,6 @@ export class CCharacter extends CMobileObject {
         default:
           throw new Error('sub_42e511: no block at 0x' + (tgt >>> 0).toString(16));
       }
-      return value;
     }
 
     // Original: sub_42e600 at 0x42e600

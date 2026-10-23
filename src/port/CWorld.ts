@@ -871,9 +871,9 @@ export class CWorld {
     }
 
     // Original: sub_43b340 at 0x43b340
-    /** Returns the game-over/result flag */
-    isGameOver() {
-        return this.gameOverFlag;
+    /** Returns 1 while a game is running: set when the welcome message is shown, cleared when the game ends. */
+    isGameRunning() {
+        return this.gameRunning;
     }
 
     // Original: sub_43b354 at 0x43b354
@@ -1009,7 +1009,7 @@ export class CWorld {
                     postGameMessage(3, msgPos, G.data_4a0cc0.getString(0x13, 3));
                 }
             }
-            this.gameOverFlag = 0;
+            this.gameRunning = 0;
             this.notifyCallback = 0;
             return this;
         }
@@ -1068,7 +1068,7 @@ export class CWorld {
         if (this.localPlayer.isAlive() !== 0) {
             postGameMessage(3, msgPos, G.data_4a0cc0.getString(0x13, 4));
         }
-        this.gameOverFlag = 0;
+        this.gameRunning = 0;
         this.notifyCallback = 0;
         return this;
     }
@@ -1269,7 +1269,7 @@ export class CWorld {
     /** Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position. */
     showWelcomeMessageAtLocalHq() {
         const msgBuffer = new Int8Array(0x100);
-        this.gameOverFlag = 1;
+        this.gameRunning = 1;
         // read-only, 0
         let hqPos = ro_i32(0x48d2cc);
         if (this.getLocalPlayer() !== 0) {
@@ -1386,7 +1386,7 @@ export class CWorld {
             readEpisodeSection(0x48d2e4, fileName, failureText, 0x1000);
             postGameMessage(2, msgParam, failureText, 0x48d2e4, fileName, failureText, 0x1000);
         }
-        this.gameOverFlag = 0;
+        this.gameRunning = 0;
         this.notifyCallback = 0;
         return; // the original returns a stale value here
     }
@@ -7192,7 +7192,7 @@ export class CWorld {
         this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.field_0x0);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
-        this.gameOverFlag = 0;
+        this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
         this.isLocalPlayerJoined = 0;
         this.isMapLoaded = 0;
@@ -7264,7 +7264,7 @@ export class CWorld {
         this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.field_0x0);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
-        this.gameOverFlag = 0;
+        this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
         this.isLocalPlayerJoined = 0;
         this.isMapLoaded = 0;
@@ -7336,7 +7336,7 @@ export class CWorld {
         this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.value);
         this.syncIntervalMs = 0x3e8;
         this.isHost = hostFlag | 0;
-        this.gameOverFlag = 0;
+        this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
         this.isLocalPlayerJoined = 0;
         this.isMapLoaded = 0;

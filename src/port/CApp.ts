@@ -1163,7 +1163,7 @@ export class CApp {
                         loc_41b174();
                         break dflt;
                     }
-                    if (this.hasGameStarted !== 0 && this.world.isGameOver() === 0 && this.infoWindow === 0) {
+                    if (this.hasGameStarted !== 0 && this.world.isGameRunning() === 0 && this.infoWindow === 0) {
                         ebx = this.world.getStartingMoney();
                         const str = G.data_4a0cc0.getString(9, 1);
                         // UNVERIFIED: original can overflow gameEndMessage here (unbounded strcpy)

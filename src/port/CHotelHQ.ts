@@ -411,7 +411,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415ed7 at 0x415ed7
     // Returns 1 when the object at the cell is closer than 2.1, else 0 (also for NaN).
-    isDistantFromCell(cellPos: any) {
+    isInRangeOfCell(cellPos: any) {
       // float out-parameter; getDistanceTo writes it before it is read
       const distOut = localRef(0);   // UNVERIFIED: holds a stale value in the original; never read before the callee writes it
       // map cell object id
@@ -421,13 +421,13 @@ export class CHotelHQ extends CStaticObject {
       const st0 = fromDouble(distPtr.get());  // float32 value, exact
       // read-only float64 2.1
       const sw = fcomSW(st0, fromDouble(ro_f64(0x477614)));
-      let isFar = 1;
+      let inRange = 1;
       if ((sw & 0x400) !== 0) {             // C2: unordered
-        isFar = 0;
+        inRange = 0;
       } else if ((sw & 0x100) === 0) {      // C0 clear: value >= 2.1
-        isFar = 0;
+        inRange = 0;
       }
-      return isFar;
+      return inRange;
     }
 
     // Original: sub_415f20 at 0x415f20

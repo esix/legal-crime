@@ -33,40 +33,40 @@ export class CPoliceCar extends CMobileObject {
           result = stepY;
           tmp = outDy;
           tmp.set(result);
-          if (flag !== 0) return result;
-          if (stepX <= 0xa) return result;
+          if (flag !== 0) return;
+          if (stepX <= 0xa) return;
           outDx.set((outDx.get() + -0x14) | 0);
           tmp.set((tmp.get() + -0xa) | 0);
-          return result;
+          return;
         case 0x445a99:
           outDx.set((stepX + 0xb) | 0);
           result = (-stepY) | 0;
           tmp = outDy;
           tmp.set(result);
-          if (flag !== 0) return result;
-          if (stepX <= 0xa) return result;
+          if (flag !== 0) return;
+          if (stepX <= 0xa) return;
           outDx.set((outDx.get() + -0x14) | 0);
           tmp.set((tmp.get() + 0xa) | 0);
-          return result;
+          return;
         case 0x445aca:
           outDx.set((-((stepX + 0xc) | 0)) | 0);
           result = (-stepY) | 0;
           tmp = outDy;
           tmp.set(result);
-          if (flag !== 0) return result;
-          if (stepX <= 0xa) return result;
+          if (flag !== 0) return;
+          if (stepX <= 0xa) return;
           outDx.set((outDx.get() + 0x14) | 0);
           tmp.set((tmp.get() + 0xa) | 0);
-          return result;
+          return;
         case 0x445afa:
           outDx.set((0xb - stepX) | 0);
           tmp = outDy;
           tmp.set(result);
-          if (flag !== 0) return result;
-          if (stepX <= 0xa) return result;
+          if (flag !== 0) return;
+          if (stepX <= 0xa) return;
           outDx.set((outDx.get() + 0x14) | 0);
           tmp.set((tmp.get() + -0xa) | 0);
-          return result;
+          return;
         case 0x445b1d: {
           const parentBlock = this.hostObject.getParentBlock();
           // The block rect comes back as two packed dwords: [x0 lo16 / x1 hi16, y0 lo16 / y1 hi16].
@@ -96,12 +96,12 @@ export class CPoliceCar extends CMobileObject {
             outDx.set(-0xc);
             result = outDy;
             result.set(0);
-            return result;
+            return;
           }
           outDx.set(0xb);
           result = outDy;
           result.set(0);
-          return result;
+          return;
         }
         default:
           throw new Error('sub_445a10: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only

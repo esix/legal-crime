@@ -81,7 +81,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4308f0 at 0x4308f0
-    /** True if the player owns any unit that is not a Cadillac (type 7). */
+    /** True if the player owns any unit that is not a money collector (type 7). */
     hasGangsters() {
       const list = this.world.getCategoryList(1);
       let unit = list.seek(4, 0);
@@ -1166,7 +1166,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432800 at 0x432800
-    // Posts message 0x14/0x1c, then every living non-Cadillac unit of this player loses its owner with a 30% roll
+    // Posts message 0x14/0x1c, then every living unit except money collectors (type 7) of this player loses its owner with a 30% roll
     // (sound 0x2c first if this is the local player).
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {

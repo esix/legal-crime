@@ -58,7 +58,10 @@ export class CResidentialBuilding extends CStaticObject {
       // UNVERIFIED: the only objects inserted into world list 0 are CHotelHQ and CBusinessBuilding.
       //  - CHotelHQ has no methods at the vtable slots used here (the original would jump into string bytes);
       //    in JS the call throws.
-      //  - For CBusinessBuilding the original's calls leave the stack unbalanced, so after a few qualifying
+      //  - For CBusinessBuilding these vtable slots are setBusinessName, getFirstLinkedObject and getBusinessPrice:
+      //    this routine apparently expects an older business class whose slots meant "accepts customers from
+      //    the cell", "price" and "pay". The names below are what the shipped slots do.
+      //    The original's calls also leave the stack unbalanced, so after a few qualifying
       //    items its registers and locals are corrupted. That corruption is not reproduced; the JS passes
       //    exactly the arguments the compiler pushed for each call.
       let bestPrice: any = 0x2710;

@@ -532,8 +532,8 @@ export class CMapObject extends CGameObject {
     }
 
     // Original: sub_402970 at 0x402970
-    /** Tests whether the object at a cell is far enough away (HQ: distance >= 2.1). */
-    isDistantFromCell(cellPos: any) {
+    /** Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never). */
+    isInRangeOfCell(cellPos: any) {
       return 1;
     }
 

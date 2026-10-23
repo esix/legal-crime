@@ -123,7 +123,7 @@ export class CCop extends CMobileObject {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
               const obj = this.world.getObjectById(objectId);
-              if (obj.isDistantFromCell(this.mobileCellPos) &&
+              if (obj.isInRangeOfCell(this.mobileCellPos) &&
                   !obj.getKind() &&
                   obj.getOwner() &&
                   obj.getIllegalKind() &&

@@ -357,7 +357,7 @@ export class CCadillac extends CCharacter {
               outDx.set((outDx.get() + -0x14) | 0);
               outDy.set((outDy.get() + -0xa) | 0);
             }
-            return offY;
+            return;
           }
           case 0x42f5c4: {                    // actionState 3
             outDx.set((offX + 0xb) | 0);
@@ -367,7 +367,7 @@ export class CCadillac extends CCharacter {
               outDx.set((outDx.get() + -0x14) | 0);
               outDy.set((outDy.get() + 0xa) | 0);
             }
-            return negY;
+            return;
           }
           case 0x42f5f5: {                    // actionState 2
             outDx.set((-((offX + 0xc) | 0)) | 0);
@@ -377,7 +377,7 @@ export class CCadillac extends CCharacter {
               outDx.set((outDx.get() + 0x14) | 0);
               outDy.set((outDy.get() + 0xa) | 0);
             }
-            return negY;
+            return;
           }
           case 0x42f625: {                    // actionState 1
             outDx.set((0xb - offX) | 0);
@@ -386,7 +386,7 @@ export class CCadillac extends CCharacter {
               outDx.set((outDx.get() + 0x14) | 0);
               outDy.set((outDy.get() + -0xa) | 0);
             }
-            return offY;
+            return;
           }
           default:
             throw new Error('sub_42f540: unexpected jump-table target 0x' + tgt.toString(16));
@@ -416,11 +416,10 @@ export class CCadillac extends CCharacter {
       if (toCe) {
         outDx.set(0xb);
         outDy.set(0);
-        return outDy;
+        return;
       }
       outDx.set(-0xc);
       outDy.set(0);
-      return outDy;
     }
 
     // Original: sub_42fd30 at 0x42fd30..0x42fd42

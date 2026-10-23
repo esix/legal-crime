@@ -34,7 +34,7 @@ export class CTurnSyncTimer extends CGameObject {
       let res = 0;
       const code = int16(eventCode);
       if (code === 2) {
-        if (this.world.isGameOver() === 0) {
+        if (this.world.isGameRunning() === 0) {
           this.world.receiveRelayedCommand();
           return 0;
         }
@@ -99,7 +99,7 @@ export class CTurnSyncTimer extends CGameObject {
         }
       } else if (code === 1) {
         this.world.receiveRelayedCommand();            // result unused
-        res = this.world.isGameOver();
+        res = this.world.isGameRunning();
       }
       return res;
     }
