@@ -18,7 +18,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { int16, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
+import { int16, localRef, rd16s, rd32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CNetPlayerSlot, CPacketAck } from "./classes.ts";
 import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf, sscanf, strcmp, strlen } from "./crt.js";
@@ -126,11 +126,6 @@ export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
   // (0x4478e7: jmp 0x4478c6; ret), and no caller of sub_447870 (0x42357a, 0x42ab79, 0x4393f8) reads eax afterwards.
   return;
 }
-
-// Original: sub_458edc at 0x458edc
-// Not a function: _abi.json "fragment_of": ["sub_458ce0"]. It is a jump-table case body inside sub_458ce0 (CPacket
-// allocation, 0x458edc..0x458f2f, jumps back to 0x4590ea), reached only from that function's dispatch.
-export const sub_458edc = unported('sub_458edc'); // fragment of sub_458ce0 (jump-table case), not an entry point
 
 // Original: sub_45a230 at 0x45a230
 // __thiscall (ecx = CPacket, spilled @0x45a236), 3 stack slots (ret 0xc): s0 = byte out-ref, s1 = byte out-ref,

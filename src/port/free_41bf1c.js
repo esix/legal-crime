@@ -27,28 +27,12 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, csbyte, highUint16, int16, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
+import { cbyte, csbyte, highUint16, int16, rd32, setLo16, uge, ult, wr32 } from "../runtime/mem.js";
 import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "../runtime/win32.js";
 import { CApp } from "./classes.ts";
 import { memmove, strstr } from "./crt.js";
 import { destroyGlobalApp } from "./free_4167a0.js";
 // </imports>
-
-// Original: sub_41bf1c at 0x41bf1c
-// Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 5 of the jump table at 0x478df4
-// (dispatch 0x41bd79). Its code belongs to sub_41adb0 (CApp_part3.js). Kept as a throwing stub.
-export const sub_41bf1c = unported('sub_41bf1c'); // fragment of sub_41adb0 (jump-table case), not an entry point
-
-// Original: sub_41c131 at 0x41c131
-// Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 11 of the jump table at 0x478df4
-// (dispatch 0x41bd79). Its code belongs to sub_41adb0 (CApp_part3.js). Kept as a throwing stub.
-export const sub_41c131 = unported('sub_41c131'); // fragment of sub_41adb0 (jump-table case), not an entry point
-
-// Original: sub_41c1e7 at 0x41c1e7
-// Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 2 of the jump table at 0x478df4 (dispatch
-// 0x41bd79) and entry 6 of the jump table at 0x478de4 (dispatch 0x41bc8d). Its code belongs to sub_41adb0
-// (CApp_part3.js). Kept as a throwing stub.
-export const sub_41c1e7 = unported('sub_41c1e7'); // fragment of sub_41adb0 (jump-table case), not an entry point
 
 // Original: sub_41eae8 at 0x41eae8
 // cdecl (s0 = string to search, s1 = option name, s2 = output buffer or NULL, s3 = max chars), plain ret.
@@ -196,16 +180,6 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     destroyGlobalApp();
     return msg.field_0x8;
 }
-
-// Original: sub_41ed90 at 0x41ed90
-// Not a function: _abi.json "fragment_of": ["sub_41ebd5"]; entries 2..4 of the jump table at 0x478f1c
-// (dispatch 0x41ed36). Ported inline in sub_41ebd5 above. Kept as a throwing stub.
-export const sub_41ed90 = unported('sub_41ed90'); // fragment of sub_41ebd5 (jump-table case), not an entry point
-
-// Original: sub_41edba at 0x41edba
-// Not a function: _abi.json "fragment_of": ["sub_41ebd5"]; entries 2..4 of the jump table at 0x478f08
-// (dispatch 0x41ec32). Ported inline in sub_41ebd5 above. Kept as a throwing stub.
-export const sub_41edba = unported('sub_41edba'); // fragment of sub_41ebd5 (jump-table case), not an entry point
 
 // Original: sub_41ede4 at 0x41ede4
 // atexit callback (registered by `push 0x41ede4; call 0x46c1c0` @0x41ee00 in sub_41edf3): destroys the

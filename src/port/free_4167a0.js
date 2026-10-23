@@ -24,7 +24,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, unported } from "../runtime/mem.js";
+import { cbyte } from "../runtime/mem.js";
 import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { crtOperatorDelete, strlen } from "./crt.js";
 // </imports>
@@ -40,21 +40,6 @@ export function invokeListItemSlot8(owner, position, unused1) {
     // UNVERIFIED: class of the returned item unknown; slot +0x8 called with ecx = item and no stack args.
     return listItem.vt8();
 }
-
-// Original: sub_41883c at 0x41883c
-// Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entries 2 and 5 of the jump table at 0x477960
-// (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
-export const sub_41883c = unported('sub_41883c'); // fragment of sub_4187d7 (jump-table case), not an entry point
-
-// Original: sub_418853 at 0x418853
-// Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entry 1 of the jump table at 0x477960
-// (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
-export const sub_418853 = unported('sub_418853'); // fragment of sub_4187d7 (jump-table case), not an entry point
-
-// Original: sub_418a57 at 0x418a57
-// Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entry 8 of the jump table at 0x477960
-// (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
-export const sub_418a57 = unported('sub_418a57'); // fragment of sub_4187d7 (jump-table case), not an entry point
 
 // Original: sub_419040 at 0x419040
 // __thiscall (ecx = a CList), plain ret. Returns the sign-extended count.
@@ -244,37 +229,3 @@ export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, co
     return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = SelectObject result here)
 }
 
-// Original: sub_41a803 at 0x41a803
-// Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 1 of the jump table at 0x478cfc
-// (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
-export const sub_41a803 = unported('sub_41a803'); // fragment of sub_41a7d6 (jump-table case), not an entry point
-
-// Original: sub_41a96c at 0x41a96c
-// Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 0 of the jump table at 0x478cfc
-// (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
-export const sub_41a96c = unported('sub_41a96c'); // fragment of sub_41a7d6 (jump-table case), not an entry point
-
-// Original: sub_41a9db at 0x41a9db
-// Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 2 of the jump table at 0x478cfc
-// (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
-export const sub_41a9db = unported('sub_41a9db'); // fragment of sub_41a7d6 (jump-table case), not an entry point
-
-// Original: sub_41aa47 at 0x41aa47
-// Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 3 of the jump table at 0x478cfc
-// (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
-export const sub_41aa47 = unported('sub_41aa47'); // fragment of sub_41a7d6 (jump-table case), not an entry point
-
-// Original: sub_41aabb at 0x41aabb
-// Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 4 of the jump table at 0x478cfc
-// (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
-export const sub_41aabb = unported('sub_41aabb'); // fragment of sub_41a7d6 (jump-table case), not an entry point
-
-// Original: sub_41b2f7 at 0x41b2f7
-// Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entries 0..3 of the jump table at 0x478db4
-// (dispatch 0x41b294). Its code belongs to sub_41adb0. Kept as a throwing stub.
-export const sub_41b2f7 = unported('sub_41b2f7'); // fragment of sub_41adb0 (jump-table case), not an entry point
-
-// Original: sub_41bd80 at 0x41bd80
-// Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 0 of the jump table at 0x478df4
-// (dispatch 0x41bd79). Its code belongs to sub_41adb0. Kept as a throwing stub.
-export const sub_41bd80 = unported('sub_41bd80'); // fragment of sub_41adb0 (jump-table case), not an entry point

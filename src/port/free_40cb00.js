@@ -25,25 +25,9 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { byteN, highInt16, int16, irem32, localRef, setByteN, setHi16, setLo16, unported } from "../runtime/mem.js";
+import { byteN, highInt16, int16, irem32, localRef, setByteN, setHi16, setLo16 } from "../runtime/mem.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
-
-// Original: sub_40cb00 at 0x40cb00
-// Jump-table case body of sub_40c2c2 (table 0x476e9c index 1); not a function (_abi.json fragment_of sub_40c2c2).
-export const sub_40cb00 = unported('sub_40cb00'); // not a function: case body of sub_40c2c2, ported inline there
-
-// Original: sub_40cbbb at 0x40cbbb
-// Jump-table case body of sub_40c2c2 (table 0x476e9c index 2); not a function (_abi.json fragment_of sub_40c2c2).
-export const sub_40cbbb = unported('sub_40cbbb'); // not a function: case body of sub_40c2c2, ported inline there
-
-// Original: sub_40ce4a at 0x40ce4a
-// Jump-table case body of sub_40c2c2 (table 0x476f04 index 1); not a function (_abi.json fragment_of sub_40c2c2).
-export const sub_40ce4a = unported('sub_40ce4a'); // not a function: case body of sub_40c2c2, ported inline there
-
-// Original: sub_40cf3d at 0x40cf3d
-// Jump-table case body of sub_40c2c2 (table 0x476f04 index 2); not a function (_abi.json fragment_of sub_40c2c2).
-export const sub_40cf3d = unported('sub_40cf3d'); // not a function: case body of sub_40c2c2, ported inline there
 
 // Original: sub_40d3a4 at 0x40d3a4
 // arg1 = ecx (this, [ebp-0xc0]). Scroll step: adjusts scroll speed +0xaec from the tick delta, shifts the

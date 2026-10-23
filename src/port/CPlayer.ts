@@ -35,9 +35,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
-import { int16, localRef, setLo16, ugt, uint16, ult, unported, urem32 } from "../runtime/mem.js";
+import { int16, localRef, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CRecruitCommand, CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";
 import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -1612,67 +1612,5 @@ export class CPlayer extends CGameObject {
       return this;
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-// Original: sub_432439 at 0x432439
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 0 of the jump table at 0x48881c
-// (dispatch 0x432432 `jmp dword [4*ebx + 0x48881c]`). Its code is ported inline in sub_4323f0 above.
-export const sub_432439 = unported('sub_432439'); // fragment of sub_4323f0 (jump-table case 0), not an entry point
-
-// Original: sub_432466 at 0x432466
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 1 of the jump table at 0x48881c.
-export const sub_432466 = unported('sub_432466'); // fragment of sub_4323f0 (jump-table case 1), not an entry point
-
-// Original: sub_432493 at 0x432493
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 2 of the jump table at 0x48881c.
-export const sub_432493 = unported('sub_432493'); // fragment of sub_4323f0 (jump-table case 2), not an entry point
-
-// Original: sub_4324c0 at 0x4324c0
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 3 of the jump table at 0x48881c.
-export const sub_4324c0 = unported('sub_4324c0'); // fragment of sub_4323f0 (jump-table case 3), not an entry point
-
-// Original: sub_4324ed at 0x4324ed
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 4 of the jump table at 0x48881c.
-export const sub_4324ed = unported('sub_4324ed'); // fragment of sub_4323f0 (jump-table case 4), not an entry point
-
-// Original: sub_43251a at 0x43251a
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 5 of the jump table at 0x48881c.
-export const sub_43251a = unported('sub_43251a'); // fragment of sub_4323f0 (jump-table case 5), not an entry point
-
-// Original: sub_432544 at 0x432544
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 6 of the jump table at 0x48881c.
-export const sub_432544 = unported('sub_432544'); // fragment of sub_4323f0 (jump-table case 6), not an entry point
-
-// Original: sub_43256e at 0x43256e
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 7 of the jump table at 0x48881c.
-export const sub_43256e = unported('sub_43256e'); // fragment of sub_4323f0 (jump-table case 7), not an entry point
-
-// Original: sub_432598 at 0x432598
-// Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 8 of the jump table at 0x48881c.
-export const sub_432598 = unported('sub_432598');

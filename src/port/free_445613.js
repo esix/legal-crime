@@ -25,7 +25,7 @@
 //  - x87 values are X87 objects.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cadd, highInt16, int16, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
+import { cadd, highInt16, int16, pack16, rd16u, rd32, uge, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
 import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
 import { crtBeginThread, memmove, pow } from "./crt.js";
@@ -326,9 +326,3 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
   return result;
 }
 
-// Original: sub_4479e0 at 0x4479e0
-// Not a function: _abi.json "fragment_of": ["sub_447962"]; entry 7 of the jump table at 0x48db54 (_globals.md:
-// targets 44797e 44798c 44799a 4479a8 4479b6 4479c4 4479d2 4479e0; dispatch 0x447977 `jmp dword [4*ebx + 0x48db54]`).
-// Its code (push 0; push 0x16; call sub_408a92; add esp, 8; then the common tail 0x4479ec) is ported inline in
-// sub_447962 (CVoiceMessageCommand.js).
-export const sub_4479e0 = unported('sub_4479e0'); // fragment of sub_447962 (jump-table case 7), not an entry point

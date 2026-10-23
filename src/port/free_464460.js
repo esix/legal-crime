@@ -26,7 +26,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, highUint16, localRef, uint16, ule, ult, unported } from "../runtime/mem.js";
+import { cbyte, highUint16, localRef, uint16, ule, ult } from "../runtime/mem.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { ddLoadBitmap } from "./free_402000.js";
@@ -377,11 +377,6 @@ export function drawHelpWindow(helpWin) {
   rc = backBuffer.releaseDC(hdc.get());
   return rc;
 }
-
-// Original: sub_46681e at 0x46681e
-// Not a function: _abi.json "fragment_of": ["sub_4666d0"]; entry 4 of the jump table at 0x491a34
-// (dispatch 0x4667af `jmp dword [4*ebx + 0x491a34]`). Its code is ported inline in sub_4666d0 above.
-export const sub_46681e = unported('sub_46681e'); // fragment of sub_4666d0 (jump-table case 4), not an entry point
 
 // Original: sub_466a74 at 0x466a74
 // Click. __thiscall: ecx = this (mov edi, ecx @0x466a7a; _abi.json Q10), s0 = x, s1 = y (each read as a word;

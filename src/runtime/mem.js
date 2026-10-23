@@ -53,6 +53,12 @@ export function unported(name) {
     return function (..._args) { throw new Error('unported ' + name); };
 }
 
+// Body of a method whose original function is dead code and was never ported.
+/** @returns {never} */
+export function deadCode(name) {
+    throw new Error('unported ' + name);
+}
+
 // ---- interior pointers ----
 // Pointer into a JS Array (array of structs, or a scalar array stored as an Array): element k of
 // the pointed-to block is p.arr[p.i + k]; `size` is the C element stride in bytes (used by the CRT

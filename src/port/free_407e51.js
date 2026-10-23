@@ -16,7 +16,7 @@
 //  - Image addresses (format string 0x476974 "%ld") are VAs as numbers.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { int16, rd16u, rd32, unported } from "../runtime/mem.js";
+import { int16, rd16u, rd32 } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
 import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
@@ -285,24 +285,3 @@ export function isPlayerSlotStatusNegative(slot) {
     return slot.field_0x60 >>> 31;
 }
 
-// Original: sub_40c433 at 0x40c433
-// Not a function: _abi.json "fragment_of": ["sub_40c2c2"]. 0x40c433 is entry 1 of the jump table at
-// 0x476e78 (image dwords: 0x40c3d0, 0x40c433, 0x40c512, 0x40c5f1, 0x40c6d0, 0x40c989) used by
-// `jmp dword [4*ebx + 0x476e78]` at 0x40c3c9 inside sub_40c2c2; no call, vtable slot or code pointer refers
-// to it. Its code belongs to sub_40c2c2 (assigned to CGameScreen_part3.js, wave 0 batch 6). Kept as a throwing stub.
-export const sub_40c433 = unported('sub_40c433'); // fragment of sub_40c2c2 (jump-table case 1), not an entry point
-
-// Original: sub_40c512 at 0x40c512
-// Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 2 of the jump table at 0x476e78
-// (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
-export const sub_40c512 = unported('sub_40c512'); // fragment of sub_40c2c2 (jump-table case 2), not an entry point
-
-// Original: sub_40c5f1 at 0x40c5f1
-// Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 3 of the jump table at 0x476e78
-// (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
-export const sub_40c5f1 = unported('sub_40c5f1'); // fragment of sub_40c2c2 (jump-table case 3), not an entry point
-
-// Original: sub_40c6d0 at 0x40c6d0
-// Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 4 of the jump table at 0x476e78
-// (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
-export const sub_40c6d0 = unported('sub_40c6d0'); // fragment of sub_40c2c2 (jump-table case 4), not an entry point

@@ -109,9 +109,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
-import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, unported, wr32 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CPoliceArrestCommand, CUnitOrderCommand, CObjectActionCommand, CExtortCommand, CBoardCarCommand, CPatrolCommand, CStealCommand, CGameObject, CMobileObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -3476,104 +3476,7 @@ export class CCharacter extends CMobileObject {
       return this;
     }
 
-
-
-
-
-
-
-
     vt1a0(...args: any[]): any { return (this as any).arrest(...args); }   // call sites not yet resolved
-
 
 }
 
-// Original: sub_42a5ce at 0x42a5ce
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; reached by the fall-through at 0x42a5cb, the jne at
-// 0x42a5ab and the tail jumps of the 0x4845a8 cases. Its code is ported inline in sub_42a535 above.
-export const sub_42a5ce = unported('sub_42a5ce'); // fragment of sub_42a535, not an entry point
-
-// Original: sub_42a6de at 0x42a6de
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 5 of the jump table at 0x484590.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a6de = unported('sub_42a6de'); // fragment of sub_42a535 (jump-table 0x484590 case 5), not an entry point
-
-// Original: sub_42a7e7 at 0x42a7e7
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 1 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a7e7 = unported('sub_42a7e7'); // fragment of sub_42a535 (jump-table 0x4845a8 case 1), not an entry point
-
-// Original: sub_42a7fb at 0x42a7fb
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 8 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a7fb = unported('sub_42a7fb'); // fragment of sub_42a535 (jump-table 0x4845a8 case 8), not an entry point
-
-// Original: sub_42a80f at 0x42a80f
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 4 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a80f = unported('sub_42a80f'); // fragment of sub_42a535 (jump-table 0x4845a8 case 4), not an entry point
-
-// Original: sub_42a823 at 0x42a823
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 9 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a823 = unported('sub_42a823'); // fragment of sub_42a535 (jump-table 0x4845a8 case 9), not an entry point
-
-// Original: sub_42a834 at 0x42a834
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 3 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a834 = unported('sub_42a834'); // fragment of sub_42a535 (jump-table 0x4845a8 case 3), not an entry point
-
-// Original: sub_42a845 at 0x42a845
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 2 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a845 = unported('sub_42a845'); // fragment of sub_42a535 (jump-table 0x4845a8 case 2), not an entry point
-
-// Original: sub_42a859 at 0x42a859
-// Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 11 of the jump table at 0x4845a8.
-// Its code is ported inline in sub_42a535 above.
-export const sub_42a859 = unported('sub_42a859');
-
-// Original: sub_42c0f2 at 0x42c0f2
-// Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entry 3 of the jump table at 0x484648
-// (dispatch 0x42c0eb `jmp dword [4*ebx + 0x484648]`). Its code is ported inline in sub_42c0c0 above.
-export const sub_42c0f2 = unported('sub_42c0f2'); // fragment of sub_42c0c0 (jump-table case 3), not an entry point
-
-// Original: sub_42c11b at 0x42c11b
-// Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entry 10 of the jump table at 0x484648.
-// Its code is ported inline in sub_42c0c0 above.
-export const sub_42c11b = unported('sub_42c11b'); // fragment of sub_42c0c0 (jump-table case 10), not an entry point
-
-// Original: sub_42c144 at 0x42c144
-// Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entries 11, 12 of the jump table at 0x484648.
-// Its code is ported inline in sub_42c0c0 above.
-export const sub_42c144 = unported('sub_42c144');
-
-// Original: sub_42c3be at 0x42c3be
-// Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 5 of the jump table at 0x48467c
-// (dispatch 0x42c251 `jmp dword [4*ebx + 0x48467c]`). Its code is ported inline in sub_42c1f6 above.
-export const sub_42c3be = unported('sub_42c3be'); // fragment of sub_42c1f6 (jump-table case 5), not an entry point
-
-// Original: sub_42c3ec at 0x42c3ec
-// Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 6 of the jump table at 0x48467c.
-// Its code is ported inline in sub_42c1f6 above.
-export const sub_42c3ec = unported('sub_42c3ec'); // fragment of sub_42c1f6 (jump-table case 6), not an entry point
-
-// Original: sub_42c41a at 0x42c41a
-// Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 4 of the jump table at 0x48467c.
-// Its code is ported inline in sub_42c1f6 above.
-export const sub_42c41a = unported('sub_42c41a'); // fragment of sub_42c1f6 (jump-table case 4), not an entry point
-
-// Original: sub_42c445 at 0x42c445
-// Not a function: _abi.json "fragment_of": ["sub_42c1f6"] (Mobiles.md §9); a jump-table case body of
-// sub_42c1f6 (CCharacter slot +0xc0, ported in CCharacter_part2.js) that uses its esi/[ebp-0x14] frame.
-export const sub_42c445 = unported('sub_42c445'); // fragment of sub_42c1f6 (jump-table case), not an entry point
-
-// Original: sub_42c470 at 0x42c470
-// Not a function: _abi.json "fragment_of": ["sub_42c1f6"] (Mobiles.md §9); a jump-table case body of
-// sub_42c1f6 (ported in CCharacter_part2.js); it ends in sub_42c1f6's epilogue 0x42c4a4 (ret 8).
-export const sub_42c470 = unported('sub_42c470');
-
-// Original: sub_42e712 at 0x42e712
-// Not a function: _abi.json "fragment_of": ["sub_42e660"] (Mobiles.md §9); jump-table 0x484a1c case 2 of
-// sub_42e660 (ported inline above), using its esi/edi/[ebp+8] frame.
-export const sub_42e712 = unported('sub_42e712');

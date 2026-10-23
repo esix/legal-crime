@@ -69,7 +69,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
-import { sub_472c6e } from "./_stubs.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
@@ -79,6 +78,7 @@ import { copyPacketPeerAddress, getGameRecordVersion } from "./free_41bf1c.js";
 import { appendErrorLog, countLobbyPlayers, countPendingPackets, getPlayerInfoText, getServerEntrySockAddr, getWrappedLineCount, getWrappedLineText, isServerEntrySelected, setServerEntrySelected } from "./free_433b20.js";
 import { destroyReliableMessageList, initReliableMessageList } from "./free_45dff0.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, destroyChatLineList, destroyPlayerList, hasChatMessageId, initChatLineList, initPlayerList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./free_45f460.js";
+import { htons } from "./winsock.js";
 // </imports>
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
@@ -86,7 +86,6 @@ export class CStartNetScreen {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
-
 
     // Original: sub_41f070 at 0x41f070
     // Setter of +0x18c. __thiscall: ecx = this (spilled @0x41f074), one stack slot (ret 4 @0x41f086).
@@ -182,7 +181,7 @@ export class CStartNetScreen {
       this.onlinePlayerCount = 0;
       // memset; popped @0x434218
       memset(this.hostSockAddr, 0, 0x10);
-      this.hostSockAddr.field_0x2 = sub_472c6e(0x31df) & 0xffff;
+      this.hostSockAddr.field_0x2 = htons(0x31df) & 0xffff;
       const lobbyBar = this.lobbyScrollBar;
       lobbyBar.setMaxValue(0);
       lobbyBar.setValue(0);
@@ -389,7 +388,7 @@ export class CStartNetScreen {
         this.joinedSlot = -1;
         // memset; popped @0x434675
         memset(this.hostSockAddr, 0, 0x10);
-        result = sub_472c6e(0x31df);
+        result = htons(0x31df);
         this.hostSockAddr.field_0x2 = result & 0xffff;
         this.leaveState = -1;
         // pops the memset arguments
@@ -1450,7 +1449,7 @@ export class CStartNetScreen {
       const r_6f20 = getServerEntrySockAddr(esi);
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, r_6f20, 0x10);
-      result = sub_472c6e(0x31df);
+      result = htons(0x31df);
       this.hostSockAddr.field_0x2 = result & 0xffff;
       this.joinedSlot = 0;
       let msg: any = new CDatagram();

@@ -46,9 +46,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
-import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, unported, urem32 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CPoliceArrestCommand, CUpgradeBusinessCommand, CObjectActionCommand, CRepairCommand, CPoliceRaidCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -1850,14 +1850,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this;
     }
 
-
-
-
-
-
-
     vt1a0(...args: any[]): any { return (this as any).getDistrictIncomeFactor(...args); }   // call sites not yet resolved
-
 
 }
 
@@ -1940,26 +1933,6 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   building.field_0x8.scheduleEvent(building, 1, wakePtr.field_0x0);
   return 1;
 }
-
-// Original: sub_421d17 at 0x421d17
-// Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 0 of the jump table at 0x4802bc
-// (dispatch 0x421d10 `jmp dword [4*ebx + 0x4802bc]`). Its code is ported inline in sub_421cf5 above.
-export const sub_421d17 = unported('sub_421d17'); // fragment of sub_421cf5 (jump-table case 0), not an entry point
-
-// Original: sub_421d42 at 0x421d42
-// Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 1 of the jump table at 0x4802bc.
-// Its code is ported inline in sub_421cf5 above.
-export const sub_421d42 = unported('sub_421d42'); // fragment of sub_421cf5 (jump-table case 1), not an entry point
-
-// Original: sub_421d9b at 0x421d9b
-// Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 8 of the jump table at 0x4802bc.
-// Its code is ported inline in sub_421cf5 above.
-export const sub_421d9b = unported('sub_421d9b'); // fragment of sub_421cf5 (jump-table case 8), not an entry point
-
-// Original: sub_421dcf at 0x421dcf
-// Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entries 10, 11, 13 of the jump table at 0x4802bc.
-// Its code is ported inline in sub_421cf5 above.
-export const sub_421dcf = unported('sub_421dcf');
 
 // Helper (not an original function): the shared tail at 0x422aac of sub_422276, reached by `je 0x422aac` from
 // 0x422547, 0x42281d and 0x4223ef when the block's vt+0x18c returns 0. Draws with frame -1 and returns the eax of

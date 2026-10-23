@@ -65,9 +65,9 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { highUint16, int16, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } from "./crt.js";
+import { htonl, htons, ntohl, ntohs } from "./winsock.js";
 // </imports>
 
 // vtable 0x48d6b8
@@ -394,9 +394,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
     buildMsg01(value0: any, value1: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(1));
-      wr32(this.payload, 2, sub_472c2c(value0));
-      wr32(this.payload, 6, sub_472c2c(value1));
+      wr16(this.payload, 0, htons(1));
+      wr32(this.payload, 2, htonl(value0));
+      wr32(this.payload, 6, htonl(value1));
       this.payloadLength = 0xa;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
@@ -407,10 +407,10 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
     buildMsg3d(playerId: any, value: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x3d));
-      wr32(this.payload, 2, sub_472c2c(playerId));
-      wr32(this.payload, 6, sub_472c2c(0));
-      wr32(this.payload, 0xa, sub_472c2c(value));
+      wr16(this.payload, 0, htons(0x3d));
+      wr32(this.payload, 2, htonl(playerId));
+      wr32(this.payload, 6, htonl(0));
+      wr32(this.payload, 0xa, htonl(value));
       this.payloadLength = 0xe;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
@@ -422,26 +422,26 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7d game announcement (ids, names, version, texts); returns length. */
     buildMsg7dGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x7d));
-      wr32(this.payload, 2, sub_472c2c(0));
-      wr16(this.payload, 6, sub_472c6e(0));
-      wr32(this.payload, 8, sub_472c2c(gameId));
-      wr32(this.payload, 0xc, sub_472c2c(value0));
-      wr32(this.payload, 0x10, sub_472c2c(value1));
+      wr16(this.payload, 0, htons(0x7d));
+      wr32(this.payload, 2, htonl(0));
+      wr16(this.payload, 6, htons(0));
+      wr32(this.payload, 8, htonl(gameId));
+      wr32(this.payload, 0xc, htonl(value0));
+      wr32(this.payload, 0x10, htonl(value1));
       // X1 narrow read, see header
-      wr16(this.payload, 0x14, sub_472c6e(highUint16(G.data_476970)));
+      wr16(this.payload, 0x14, htons(highUint16(G.data_476970)));
       const title = G.data_4a0cc0.getString(0xb, 0);
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), title);
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x3e), playerName);
       this.payload[0x51] = 0;
-      wr16(this.payload, 0x52, sub_472c6e(word0));
-      wr16(this.payload, 0x54, sub_472c6e(word1));
+      wr16(this.payload, 0x52, htons(word0));
+      wr16(this.payload, 0x54, htons(word1));
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
-      wr16(this.payload, 0x60, sub_472c6e(word2));
+      wr16(this.payload, 0x60, htons(word2));
       strcpy(this.payload.subarray(0x62), ro_u32(0x47696c));
       this.payload[0x6b] = 0;
       let len = strlen(longText);
@@ -469,9 +469,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
     buildMsg79(word: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x79));
-      wr32(this.payload, 2, sub_472c2c(0));
-      wr16(this.payload, 6, sub_472c6e(word));
+      wr16(this.payload, 0, htons(0x79));
+      wr32(this.payload, 2, htonl(0));
+      wr16(this.payload, 6, htons(word));
       this.payloadLength = 8;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -484,34 +484,34 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7f game announcement (0x7d fields plus extra string/word); returns length. */
     buildMsg7fGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any, extraText: any, extraWord: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x7f));
-      wr32(this.payload, 2, sub_472c2c(0));
-      wr16(this.payload, 6, sub_472c6e(0));
-      wr32(this.payload, 8, sub_472c2c(gameId));
-      wr32(this.payload, 0xc, sub_472c2c(value0));
-      wr32(this.payload, 0x10, sub_472c2c(value1));
+      wr16(this.payload, 0, htons(0x7f));
+      wr32(this.payload, 2, htonl(0));
+      wr16(this.payload, 6, htons(0));
+      wr32(this.payload, 8, htonl(gameId));
+      wr32(this.payload, 0xc, htonl(value0));
+      wr32(this.payload, 0x10, htonl(value1));
       // only cx is defined; the upper 16 bits of ecx
       // are whatever the htonl import left there (_abi.json sub_472c2c note: "callers read ecx after the call without
       // setting it: sub_43f020@0x43f077"). htons reads only the low 16 bits of its slot (X1), so the slot is passed as
       // the 16-bit cx value.
       // UNVERIFIED: upper 16 bits of the pushed slot are stale ecx (WSOCK32 htonl clobber); not reproduced.
       const cx = (highUint16(G.data_476970) + 1) & 0xffff;
-      wr16(this.payload, 0x14, sub_472c6e(cx));
+      wr16(this.payload, 0x14, htons(cx));
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), extraText);
-      wr16(this.payload, 0x26, sub_472c6e(extraWord));
+      wr16(this.payload, 0x26, htons(extraWord));
       const title = G.data_4a0cc0.getString(0xb, 0);
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x28), title);
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x50), playerName);
       this.payload[0x63] = 0;
-      wr16(this.payload, 0x64, sub_472c6e(word0));
-      wr16(this.payload, 0x66, sub_472c6e(word1));
+      wr16(this.payload, 0x64, htons(word0));
+      wr16(this.payload, 0x66, htons(word1));
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
-      wr16(this.payload, 0x72, sub_472c6e(word2));
+      wr16(this.payload, 0x72, htons(word2));
       strcpy(this.payload.subarray(0x74), ro_u32(0x47696c));
       this.payload[0x7d] = 0;
       let len = strlen(longText);
@@ -539,7 +539,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x101 message; length 2. */
     buildMsg101() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x101));
+      wr16(this.payload, 0, htons(0x101));
       this.payloadLength = 2;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -550,11 +550,11 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
     buildMsg7b(value0: any, value1: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x7b));
-      wr32(this.payload, 2, sub_472c2c(0));
-      wr16(this.payload, 6, sub_472c6e(0));
-      wr32(this.payload, 8, sub_472c2c(value0));
-      wr32(this.payload, 0xc, sub_472c2c(value1));
+      wr16(this.payload, 0, htons(0x7b));
+      wr32(this.payload, 2, htonl(0));
+      wr16(this.payload, 6, htons(0));
+      wr32(this.payload, 8, htonl(value0));
+      wr32(this.payload, 0xc, htonl(value1));
       this.payloadLength = 0x22;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
@@ -565,20 +565,20 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
     buildMsg78(value0: any, value1: any, playerName: any, locationName: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x78));
-      wr32(this.payload, 2, sub_472c2c(0));
+      wr16(this.payload, 0, htons(0x78));
+      wr32(this.payload, 2, htonl(0));
       // X1 narrow read, see header
-      wr16(this.payload, 6, sub_472c6e(highUint16(G.data_476970)));
-      wr32(this.payload, 8, sub_472c2c(value0));
-      wr32(this.payload, 0xc, sub_472c2c(value1));
-      wr16(this.payload, 0x10, sub_472c6e(0));
+      wr16(this.payload, 6, htons(highUint16(G.data_476970)));
+      wr32(this.payload, 8, htonl(value0));
+      wr32(this.payload, 0xc, htonl(value1));
+      wr16(this.payload, 0x10, htons(0));
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x12), playerName);
       this.payload[0x25] = 0;
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x26), locationName);
       this.payload[0x2f] = 0;
-      wr16(this.payload, 0x30, sub_472c6e(1));
+      wr16(this.payload, 0x30, htons(1));
       this.payloadLength = 0x32;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -588,8 +588,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x64 message holding htons word 1; length 4. */
     buildMsg64() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x64));
-      wr16(this.payload, 2, sub_472c6e(1));
+      wr16(this.payload, 0, htons(0x64));
+      wr16(this.payload, 2, htons(1));
       this.payloadLength = 4;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -599,8 +599,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x100 message holding one htons word; length 4. */
     buildMsg100(word: any) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x100));
-      wr16(this.payload, 2, sub_472c6e(word));
+      wr16(this.payload, 0, htons(0x100));
+      wr16(this.payload, 2, htons(word));
       this.payloadLength = 4;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -611,21 +611,21 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
     buildMsg28() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, sub_472c6e(0x28));
-      wr16(this.payload, 2, sub_472c6e(0));
+      wr16(this.payload, 0, htons(0x28));
+      wr16(this.payload, 2, htons(0));
       // X1 narrow read, see header
-      wr16(this.payload, 4, sub_472c6e(highUint16(G.data_476970)));
+      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
       // Stack sharing: 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
       // the stack and is popped by the first sub_442170 call (ret 4) as its s0.
       const config = G.data_477994.getConfig();
       // s0 = the 0 pushed @0x43f52c
-      wr16(this.payload, 6, sub_472c6e(config.getUsageCounter(0)));
-      wr16(this.payload, 8, sub_472c6e(config.getUsageCounter(1)));
-      wr16(this.payload, 0xa, sub_472c6e(config.getUsageCounter(2)));
-      wr16(this.payload, 0xc, sub_472c6e(config.getUsageCounter(3)));
+      wr16(this.payload, 6, htons(config.getUsageCounter(0)));
+      wr16(this.payload, 8, htons(config.getUsageCounter(1)));
+      wr16(this.payload, 0xa, htons(config.getUsageCounter(2)));
+      wr16(this.payload, 0xc, htons(config.getUsageCounter(3)));
       // the whole int32 slot is pushed
       // (_globals.md group 0x476970, width-4 read at 0x43f585); htons uses its low 16 bits.
-      wr16(this.payload, 0xe, sub_472c6e(G.data_476970));
+      wr16(this.payload, 0xe, htons(G.data_476970));
       this.payloadLength = 0x10;
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
@@ -670,8 +670,8 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
         return 0;
       }
-      outPlayerId.set(sub_472c26(rd32(this.payload, 2)));
-      outValue.set(sub_472c26(rd32(this.payload, 6)));
+      outPlayerId.set(ntohl(rd32(this.payload, 2)));
+      outValue.set(ntohl(rd32(this.payload, 6)));
       memmove(outName, this.payload.subarray(0xa), 0x14);
       outName[0x13] = 0;
       memmove(outText, this.payload.subarray(0x1e), (this.payloadLength + -0x1e) | 0);
@@ -689,9 +689,9 @@ export class CDatagram extends CRefItem {
         return 0;
       }
       // ntohs reads only the low 16 bits of its dword slot, so the slot is the word [ebx+0xa].
-      outWord.set(sub_472c98(rd16u(this.payload, 2)) & 0xffff);
-      outValue0.set(sub_472c26(rd32(this.payload, 4)));
-      outValue1.set(sub_472c26(rd32(this.payload, 8)));
+      outWord.set(ntohs(rd16u(this.payload, 2)) & 0xffff);
+      outValue0.set(ntohl(rd32(this.payload, 4)));
+      outValue1.set(ntohl(rd32(this.payload, 8)));
       return 1;
     }
 
@@ -704,8 +704,8 @@ export class CDatagram extends CRefItem {
         return 0;
       }
       // ntohs reads only the low 16 bits of its dword slot, so the slot is the word [ebx+0xa].
-      outWord.set(sub_472c98(rd16u(this.payload, 2)) & 0xffff);
-      outValue.set(sub_472c26(rd32(this.payload, 4)));
+      outWord.set(ntohs(rd16u(this.payload, 2)) & 0xffff);
+      outValue.set(ntohl(rd32(this.payload, 4)));
       return 1;
     }
 
@@ -717,7 +717,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6 || this.getMessageType() !== 0x40) {
         return 0;
       }
-      outPlayerId.set(sub_472c26(rd32(this.payload, 2)));
+      outPlayerId.set(ntohl(rd32(this.payload, 2)));
       return 1;
     }
 
@@ -730,8 +730,8 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
         return 0;
       }
-      outPlayerId.set(sub_472c26(rd32(this.payload, 2)));
-      outValue.set(sub_472c26(rd32(this.payload, 6)));
+      outPlayerId.set(ntohl(rd32(this.payload, 2)));
+      outValue.set(ntohl(rd32(this.payload, 6)));
       // UNVERIFIED: original can overflow s2 here (unbounded strcpy from received data, X8)
       strcpy(outName, this.payload.subarray(0xa));
       outName[0x13] = 0;

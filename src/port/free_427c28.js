@@ -14,9 +14,9 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { highInt16, int16, setHi16, setLo16, ugt, ult, unported } from "../runtime/mem.js";
+import { highInt16, int16, setHi16, setLo16, ugt } from "../runtime/mem.js";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CBuyBusinessCommand, CUpgradeBusinessCommand, CRecruitCommand, CUnitOrderCommand, CObjectActionCommand, CBribeAllocationCommand, CBuildHQCommand, CRepairCommand, CPoliceRaidCommand, CExtortCommand, CVoiceMessageCommand, CSetAllianceCommand, CBoardCarCommand, CPatrolCommand, CStealCommand, CGiveMoneyCommand, CDemoTimeoutCommand, CMapSetupControl, CAddPlayerControl, CStartGameControl, CTurnAckControl, CTurnBeginControl, CJoinRequestControl, CAssignPlayerNumberControl, CJoinConfirmedControl, CMapBlockChunkControl, CMapStartPointChunkControl, CNoOpControl, CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
+import { CAddPlayerControl, CAssignPlayerNumberControl, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBuyBusinessCommand, CDemoTimeoutCommand, CEmptyLot, CExtortCommand, CGiveMoneyCommand, CJoinConfirmedControl, CJoinRequestControl, CMapBlockChunkControl, CMapSetupControl, CMapStartPointChunkControl, CNoOpControl, CObjectActionCommand, CPatrolCommand, CPoliceRaidCommand, CRecruitCommand, CRepairCommand, CResidentialBuilding, CRoad, CSetAllianceCommand, CStartGameControl, CStealCommand, CTurnAckControl, CTurnBeginControl, CUnitOrderCommand, CUpgradeBusinessCommand, CVoiceMessageCommand } from "./classes.ts";
 import { crtAssert, pow, strcmp } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
@@ -120,11 +120,6 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     // fld tbyte [ebp-0x18] → st0 = var_18, st1 = st0_2
     return sqrt(add(st0_2, st0_1));
 }
-
-// Original: sub_428686 at 0x428686
-// Not a function: _abi.json "fragment_of": ["sub_428500"] (reached only by jumps / the jump table inside
-// sub_428500). Its code belongs to sub_428500's port; kept as a throwing stub (not an entry point).
-export const sub_428686 = unported('sub_428686'); // fragment of sub_428500, not an entry point
 
 // Original: sub_4298d0 at 0x4298d0
 // No params; returns sub_416790()'s eax.
@@ -337,35 +332,3 @@ export function createObjectByTypeId(typeId) {
     return obj;
 }
 
-// Original: sub_42fe3f at 0x42fe3f
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 0 of the jump table at 0x485890 (id 1).
-// Its code is ported inline in sub_42fe20.
-export const sub_42fe3f = unported('sub_42fe3f'); // fragment of sub_42fe20 (jump-table case 0), not an entry point
-
-// Original: sub_42fe62 at 0x42fe62
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 1 of the jump table at 0x485890 (id 2).
-export const sub_42fe62 = unported('sub_42fe62'); // fragment of sub_42fe20 (jump-table case 1), not an entry point
-
-// Original: sub_42fe82 at 0x42fe82
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 2 of the jump table at 0x485890 (id 3).
-export const sub_42fe82 = unported('sub_42fe82'); // fragment of sub_42fe20 (jump-table case 2), not an entry point
-
-// Original: sub_42fea2 at 0x42fea2
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 3 of the jump table at 0x485890 (id 4).
-export const sub_42fea2 = unported('sub_42fea2'); // fragment of sub_42fe20 (jump-table case 3), not an entry point
-
-// Original: sub_42fec2 at 0x42fec2
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 4 of the jump table at 0x485890 (id 5).
-export const sub_42fec2 = unported('sub_42fec2'); // fragment of sub_42fe20 (jump-table case 4), not an entry point
-
-// Original: sub_42fee2 at 0x42fee2
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 5 of the jump table at 0x485890 (id 6).
-export const sub_42fee2 = unported('sub_42fee2'); // fragment of sub_42fe20 (jump-table case 5), not an entry point
-
-// Original: sub_42ff02 at 0x42ff02
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 6 of the jump table at 0x485890 (id 7).
-export const sub_42ff02 = unported('sub_42ff02'); // fragment of sub_42fe20 (jump-table case 6), not an entry point
-
-// Original: sub_42ff22 at 0x42ff22
-// Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 18 of the jump table at 0x485890 (id 19).
-export const sub_42ff22 = unported('sub_42ff22'); // fragment of sub_42fe20 (jump-table case 18), not an entry point

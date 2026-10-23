@@ -19,8 +19,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
-import { highInt16, idiv32, int16, ugt, ult, unported } from "../runtime/mem.js";
-import { CCharacter, CUnitOrderCommand, CObjectActionCommand, CPtr, randomBelow, setClass } from "./classes.ts";
+import { highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
+import { CCharacter, CObjectActionCommand, CPtr, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
@@ -506,7 +506,3 @@ export class CCadillac extends CCharacter {
     }
 }
 
-// Original: sub_42f10a at 0x42f10a
-// Not a function: _abi.json "fragment_of": ["sub_42f0e0"]; entry 9 of the jump table at 0x4852d8
-// (dispatch 0x42f103 `jmp dword [4*ebx + 0x4852d8]`). Its code is ported inline in sub_42f0e0 above.
-export const sub_42f10a = unported('sub_42f10a');

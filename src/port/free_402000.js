@@ -17,19 +17,12 @@
 // <imports>
 import { loadPictureBitmap } from "../host/gdi.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, highInt16, int16, localRef, rd16u, rd32, sbyteN, ult, unported } from "../runtime/mem.js";
+import { cbyte, highInt16, int16, localRef, rd16u, rd32, sbyteN, ult } from "../runtime/mem.js";
 import { CreateCompatibleDC, DeleteDC, DeleteObject, FindResourceA, GetObjectA, GetPixel, LoadResource, LockResource, OutputDebugStringA, SelectObject, SetPixel, StretchBlt, _lclose, _lopen, _lread } from "../runtime/win32.js";
 import { add, sqrt } from "../runtime/x87.js";
 import { crtFtoUint16, fclose, fflush, fprintf, free, fsopen, malloc, memmove, memset, msize, pow, strncpy } from "./crt.js";
 import { sleepMs } from "./free_402d20.js";
 // </imports>
-
-// Original: sub_402000 at 0x402000
-// Not a function: 0x402000..0x40200f is 16 zero bytes of section padding (reko Capone_TEXT_0000.asm line 2:
-// "00402000 00 00 ..."); PseudoC decoded them as `add [eax],al` x8 and fell through into the CHudButton ctor
-// sub_402010 (0x402010..0x402046). No `call 0x402000` exists in capone_text.dis and no code pointer refers to it.
-// Not listed in _open_questions.md §X6; kept as a throwing stub because there is no code to port (spec gap reported).
-export const sub_402000 = unported('sub_402000'); // not code: section padding, not an entry point
 
 // Original: sub_402047 at 0x402047
 // Empty body (push ebp / mov ebp,esp / pop ebp / ret). Caller 0x414c7c sets ecx, but ecx is never read → no params.

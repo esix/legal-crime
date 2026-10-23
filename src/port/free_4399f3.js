@@ -28,7 +28,7 @@
 // Byte-pointer equality for two byte views (C `p == q` on char* into the same block). Helper, not in the original.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, localRef, rd16u, ugt, unported, wr32 } from "../runtime/mem.js";
+import { cadd, cbyte, localRef, rd16u, ugt, wr32 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, GlobalHandle, GlobalLock, GlobalUnlock, mmioAdvance, mmioAscend, mmioClose, mmioCreateChunk, mmioDescend, mmioGetInfo, mmioOpenA, mmioRead, mmioSeek, mmioSetInfo, mmioWrite } from "../runtime/win32.js";
 import { CMmioInfo } from "./classes.ts";
 // </imports>
@@ -344,12 +344,4 @@ export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) 
 // ===================================================================================
 // Misc free functions, 0x43ad95..0x43afff
 // ===================================================================================
-
-// sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58: dead code. None of the four has a
-// `call`/`jmp` to its address in docs/disasm/capone_text.dis, none is a slot in _vtables.json, and none of the VAs
-// 0x43ad95 / 0x43ade0 / 0x43ade5 / 0x43ae58 occurs as a little-endian dword anywhere in Capone.EXE (no data pointer).
-export const sub_43ad95 = unported('sub_43ad95'); // dead code (X6)
-export const sub_43ade0 = unported('sub_43ade0'); // dead code (X6)
-export const sub_43ade5 = unported('sub_43ade5'); // dead code (X6)
-export const sub_43ae58 = unported('sub_43ae58'); // dead code (X6)
 
