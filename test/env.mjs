@@ -110,6 +110,7 @@ export const audio = [];
 const round = (v) => Math.round(v * 1e6) / 1e6;
 const bufHash = new WeakMap();
 function hashBuffer(ab) {
+    if (ab && ab.label) return ab.label;                  // sounds from the audio sprite carry their name
     let h = bufHash.get(ab);
     if (!h) {
         const sha = createHash('sha1').update(`${ab.numberOfChannels}/${ab.length}/${ab.sampleRate}`);
@@ -127,6 +128,21 @@ function gainChain(n) {
     for (let x = n.out; x && x.gain; x = x.out) g.push(round(x.gain.value));
     return g.join('*');
 }
+// Decoding an audio file is not emulated: the decoded buffer is silent. Sounds are told apart by their label.
+class FakeAudioBuffer {
+    constructor({ numberOfChannels = 1, length = 1, sampleRate = 22050 } = {}) {
+        this.numberOfChannels = numberOfChannels; this.length = length; this.sampleRate = sampleRate;
+        this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+    }
+    get duration() { return this.length / this.sampleRate; }
+    getChannelData(c) { return this.channels[c]; }
+    copyToChannel(src, c, start = 0) { this.channels[c].set(src.subarray(0, this.length - start), start); }
+}
+globalThis.AudioBuffer = win.AudioBuffer = FakeAudioBuffer;
+globalThis.OfflineAudioContext = win.OfflineAudioContext = class {
+    constructor(ch, length, sampleRate) { this.sampleRate = sampleRate; }
+    decodeAudioData(data) { return track(Promise.resolve(new FakeAudioBuffer({ length: 0, sampleRate: this.sampleRate }))); }
+};
 win.AudioContext = class {
     constructor() { this.state = 'suspended'; this.destination = node({}); }
     get currentTime() { return vnow / 1000; }

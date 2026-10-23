@@ -127,7 +127,10 @@ async function runChild(name, { shots, every, dist }) {
 // Digest of the game state: a walk from the globals over game objects (those with a layout, __cls) and arrays, in
 // property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio) and Windows SDK
 // structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
+// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer) are
+// left out, so the port can drop them.
 function stateDigest(G) {
+    const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90']);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
     const seen = new Map();
@@ -143,7 +146,7 @@ function stateDigest(G) {
         if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x); return; }
         for (const k of Object.keys(v)) { if (k === 'vtable') continue; visit(v[k]); }
     };
-    for (const k of Object.keys(G)) visit(G[k]);
+    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k]);
     return (h >>> 0).toString(16);
 }
 
