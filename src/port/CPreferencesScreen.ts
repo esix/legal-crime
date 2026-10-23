@@ -4,12 +4,12 @@
 // loops walk it with a pointer to the `bottom` member (start 0x4889b0, end bound 0x4889d0).
 // Original: size 0x288, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -138,9 +138,8 @@ export class CPreferencesScreen {
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();                                 // CDib ctor
-      const dd = G.data_477994.getDirectDraw();
       // "Pics\Preferen.bmp"
-      let bmpSurface = ddLoadBitmap(dd, 0x4889c4, 0, 0);
+      let bmpSurface = loadPictureSurface(0x4889c4);
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\Preferen.bmp"
@@ -150,7 +149,7 @@ export class CPreferencesScreen {
         return 0;
       }
       // "Pics\PreferBu.bmp"
-      bmpSurface = ddLoadBitmap(dd, 0x4889d6, 0, 0);
+      bmpSurface = loadPictureSurface(0x4889d6);
       this.buttonSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\PreferBu.bmp"

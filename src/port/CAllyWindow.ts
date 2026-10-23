@@ -4,11 +4,11 @@
 // 0x48e0e0 / 0x48e148 (stride 8) and the drop-zone bounds 0x48e1e8..0x48e224.
 // Original: size 0x20, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CAllyWindowIcon, CDib, CSetAllianceCommand } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -122,7 +122,7 @@ export class CAllyWindow {
       const dib = new CDib();                 // stack-local CDib
       dib.initDib();                                  // CDib ctor
       // "Pics\AllyWin.bmp"
-      const surf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e1b0, 0, 0);
+      const surf = loadPictureSurface(0x48e1b0);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\AllyWin.bmp"

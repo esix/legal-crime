@@ -3,12 +3,12 @@
 // buttons' left x at 0x4769b4 and right x at 0x4769b8. The palette field is never set to a non-zero value.
 // Original: size 0x40, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
@@ -81,13 +81,12 @@ export class CMainMenuScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
       // "Pics\MainMenu.bmp". ddLoadBitmap reads only the first two arguments.
-      let surf = ddLoadBitmap(directDraw, 0x476a8c, 0, 0);
+      let surf = loadPictureSurface(0x476a8c);
       this.backgroundSurface = surf;
       if (surf !== 0) {
         // "Pics\MainMeBu.bmp"
-        surf = ddLoadBitmap(directDraw, 0x476a9e, 0, 0);
+        surf = loadPictureSurface(0x476a9e);
         this.buttonSurface = surf;
         if (surf !== 0) {
           dib2.destructDib();

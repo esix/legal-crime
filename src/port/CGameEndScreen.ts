@@ -2,6 +2,7 @@
 // and the per-player history graphs (income, cash, unit count) with a tab to switch between them.
 // Original: size 0x80, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
@@ -10,7 +11,6 @@ import { cbyte, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CPacket } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -128,24 +128,23 @@ export class CGameEndScreen {
       dib2.initDib();
       const dib3 = new CDib();
       dib3.initDib();
-      const dd = G.data_477994.getDirectDraw();
       if (G.data_477994.isGameWon() !== 0) {
-        this.backgroundSurface = ddLoadBitmap(dd, 0x48d505, 0, 0);
+        this.backgroundSurface = loadPictureSurface(0x48d505);
       } else {
-        this.backgroundSurface = ddLoadBitmap(dd, 0x48d516, 0, 0);
+        this.backgroundSurface = loadPictureSurface(0x48d516);
       }
       if (this.backgroundSurface !== 0) {
         if (G.data_477994.isGameWon() !== 0) {
-          this.buttonSurface = ddLoadBitmap(dd, 0x48d528, 0, 0);
+          this.buttonSurface = loadPictureSurface(0x48d528);
         } else {
-          this.buttonSurface = ddLoadBitmap(dd, 0x48d53a, 0, 0);
+          this.buttonSurface = loadPictureSurface(0x48d53a);
         }
         const btnSurf = this.buttonSurface;
         if (btnSurf !== 0) {
           if (G.data_477994.isGameWon() !== 0) {
-            this.animSurface = ddLoadBitmap(dd, 0x48d54c, 0, 0);
+            this.animSurface = loadPictureSurface(0x48d54c);
           } else {
-            this.animSurface = ddLoadBitmap(dd, 0x48d55e, 0, 0);
+            this.animSurface = loadPictureSurface(0x48d55e);
           }
           if (this.animSurface !== 0) {
             dib3.destructDib();

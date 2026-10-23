@@ -1,11 +1,11 @@
 // The network chat screen: drawing, input and chat messages.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib } from "./classes.ts";
 import { memmove, memset, sprintf } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -145,9 +145,8 @@ export function loadChatSurfaces(chatScreen) {
   dibA.initDib();
   const dibB = new CDib();
   dibB.initDib();
-  const directDraw = G.data_477994.getDirectDraw();
   // "Pics\ChatDisp.bmp"
-  let surface = ddLoadBitmap(directDraw, 0x48e409, 0, 0);
+  let surface = loadPictureSurface(0x48e409);
   chatScreen.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDisp.bmp"
@@ -157,7 +156,7 @@ export function loadChatSurfaces(chatScreen) {
     return 0;
   }
   // "Pics\ChatDiBu.bmp"
-  surface = ddLoadBitmap(directDraw, 0x48e41b, 0, 0);
+  surface = loadPictureSurface(0x48e41b);
   chatScreen.field_0x4 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDiBu.bmp"

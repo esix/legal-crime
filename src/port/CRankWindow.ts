@@ -4,12 +4,12 @@
 // 0x48e4ec (5 entries of 0x10 bytes, starting with x, y).
 // Original: size 0x1c, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
@@ -226,7 +226,7 @@ export class CRankWindow {
       const dib = new CDib();                 // stack-local CDib, unused apart from its ctor/dtor
       dib.initDib();
       // 0x48e550 = "Pics\GameRank.bmp"
-      const surf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
+      const surf = loadPictureSurface(0x48e550);
       this.surface = surf;
       if (surf === 0) {
         // 0x48e562 = "Couldn't load surface"

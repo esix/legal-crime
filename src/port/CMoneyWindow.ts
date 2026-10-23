@@ -2,10 +2,10 @@
 // columns, with OK and Cancel buttons. Drawn from Pics\MoneyWin.bmp.
 // Original: size 0xbc, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -86,7 +86,7 @@ export class CMoneyWindow {
       const dib = new CDib();                 // stack-local CDib
       dib.initDib();                                  // CDib ctor
       // "Pics\MoneyWin.bmp"
-      const loadedSurf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x491330, 0, 0);
+      const loadedSurf = loadPictureSurface(0x491330);
       this.surface = loadedSurf;
       if (loadedSurf === 0) {
         // "Couldn't load surface"

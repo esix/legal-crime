@@ -4,10 +4,10 @@
 // passed as their VA.
 // Original: size 0x2c, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CTile } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, fclose, fgets, fopen, sprintf, strlen } from "./crt.js";
 import { readNextToken } from "./text.js";
@@ -223,7 +223,6 @@ export class CTileSet {
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const pathBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
       dib.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
       const fp = fopen(fileName, 0x488d6a);
       if (!fp) {
         // "File %s do not open!"
@@ -298,7 +297,7 @@ export class CTileSet {
             dib.destructDib();
             return 7;
           }
-          const esi = ddLoadBitmap(directDraw, pathBuf, 0, 0);
+          const esi = loadPictureSurface(pathBuf);
           if (!esi) {
             // (no fclose on this path in the original)
             appendErrorLog(0x488e71, 0);      // "Couldn't load surface"

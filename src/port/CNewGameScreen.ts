@@ -2,13 +2,13 @@
 // game description inputs; announces the hosted game on the network and keeps the player list current.
 // Original: size 0x510, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -278,13 +278,12 @@ export class CNewGameScreen {
       dib1.initDib();
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();
-      const dd = G.data_477994.getDirectDraw();
       // "Pics\NewGame.bmp"
-      let surface = ddLoadBitmap(dd, 0x480dc1, 0, 0);
+      let surface = loadPictureSurface(0x480dc1);
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\NewGameB.bmp"
-        surface = ddLoadBitmap(dd, 0x480dd2, 0, 0);
+        surface = loadPictureSurface(0x480dd2);
         this.buttonSurface = surface;
         if (surface !== 0) {
           this.newGameOptionSpinner.setSourceSurface(this.buttonSurface);

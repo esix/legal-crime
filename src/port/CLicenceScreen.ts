@@ -2,11 +2,11 @@
 // OK button writes them to LCData.bin; Cancel sets the low word of G.data_476970 instead.
 // Original: size 0x228, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { atol, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -115,9 +115,8 @@ export class CLicenceScreen {
       dib1.initDib();
       const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
       // "Pics\Licence.bmp"
-      let surf = ddLoadBitmap(directDraw, 0x48e24e, 0, 0);
+      let surf = loadPictureSurface(0x48e24e);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\Licence.bmp"
@@ -127,7 +126,7 @@ export class CLicenceScreen {
         return 0;
       }
       // "Pics\LicencB.bmp"
-      surf = ddLoadBitmap(directDraw, 0x48e25f, 0, 0);
+      surf = loadPictureSurface(0x48e25f);
       this.buttonSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\LicencB.bmp"

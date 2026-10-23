@@ -3,12 +3,12 @@
 // The button rectangles at 0x477890 are a read-only RECT[5] table (left, top, right, bottom; stride 16).
 // Original: size 0x29c, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -108,9 +108,8 @@ export class CJoinGameScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
       // "Pics\JoinGame.bmp"
-      let surf = ddLoadBitmap(directDraw, 0x4778f3, 0, 0);
+      let surf = loadPictureSurface(0x4778f3);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGame.bmp"
@@ -120,7 +119,7 @@ export class CJoinGameScreen {
         return 0;
       }
       // "Pics\JoinGaBu.bmp"
-      surf = ddLoadBitmap(directDraw, 0x477905, 0, 0);
+      surf = loadPictureSurface(0x477905);
       this.buttonSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGaBu.bmp"

@@ -9,6 +9,8 @@
 import { H } from './state.js';
 import { ElemPtr, FieldPtr } from '../runtime/mem.js';
 import { createSurfaceDC } from './dc.js';
+import { findPicture } from './pictures.ts';
+import { cstrToJs } from './text.js';
 import { PIXEL_BITS, R_MASK, G_MASK, B_MASK, RGBA_FROM_PIXEL, cssFromPixel, pixelFromBGR } from './color16.js';
 
 // ---- HRESULTs (DirectX SDK ddraw.h: MAKE_DDHRESULT(code) = 0x88760000 | code) ----
@@ -30,6 +32,7 @@ const DDSD_PIXELFORMAT = 0x1000;
 const DDSCAPS_BACKBUFFER = 0x4;
 const DDSCAPS_COMPLEX = 0x8;
 const DDSCAPS_FLIP = 0x10;
+const DDSCAPS_OFFSCREENPLAIN = 0x40;
 const DDSCAPS_PRIMARYSURFACE = 0x200;
 const DDPF_RGB = 0x40;
 const DDBLT_COLORFILL = 0x400;
@@ -268,6 +271,17 @@ function presentPrimary(surf) {
         H.ctx2d.imageSmoothingEnabled = false;
     }
     H.ctx2d.drawImage(surf.canvas, 0, 0);
+}
+
+// A new surface holding the picture `name` ("Pics\\X.bmp", shipped as assets/PICS/X.png, transparency kept), or 0
+// when there is no such picture.
+export function loadPictureSurface(name) {
+    const pic = findPicture(cstrToJs(name));
+    if (!pic) return 0;
+    const surf = new Surface(pic.width, pic.height, DDSCAPS_OFFSCREENPLAIN, false);
+    surf.ctx.clearRect(0, 0, pic.width, pic.height);
+    surf.ctx.drawImage(pic.image, 0, 0);
+    return surf;
 }
 
 // ======================================================================================================

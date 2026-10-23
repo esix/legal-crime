@@ -3,11 +3,11 @@
 // Button boxes, zone origins (16-byte stride, indexed by message group) and zone bounds are read-only image tables.
 // Original: size 0x20, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { int16, uint16, ult } from "../runtime/mem.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib, CMessageSendIcon } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -116,7 +116,7 @@ export class CMessageSendWindow {
       const dib = new CDib();                 // unused local CDib
       dib.initDib();
       // "Pics\MessSend.bmp"
-      const surf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
+      const surf = loadPictureSurface(0x48e35c);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\MessSend.bmp"

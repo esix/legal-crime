@@ -6,12 +6,12 @@
 // 0x491488 are the index-up and index-down click areas.
 // Original: size 0xc8, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, uge, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy, strlen } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
@@ -218,11 +218,10 @@ export class CScenarioScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
-      let surf = ddLoadBitmap(directDraw, 0x4916ed, 0, 0);
+      let surf = loadPictureSurface(0x4916ed);
       this.backgroundSurface = surf;
       if (surf !== 0) {
-        surf = ddLoadBitmap(directDraw, 0x4916ff, 0, 0);
+        surf = loadPictureSurface(0x4916ff);
         this.buttonSurface = surf;
         if (surf !== 0) {
           dib2.destructDib();

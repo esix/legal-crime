@@ -4,11 +4,11 @@
 // (byte offset r*0x48 + j*4 in the original).
 // Original: size 0x6c4, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
@@ -129,8 +129,7 @@ export class CInfoWindow {
       const dib = new CDib();                 // unused local CDib
       dib.initDib();
       // "Pics\InfoWin.bmp"
-      const directDraw = G.data_477994.getDirectDraw();
-      const surf = ddLoadBitmap(directDraw, 0x48dd56, 0, 0);
+      const surf = loadPictureSurface(0x48dd56);
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\InfoWin.bmp"

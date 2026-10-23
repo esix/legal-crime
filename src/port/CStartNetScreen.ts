@@ -6,13 +6,13 @@
 // it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { ddLoadBitmap } from "./bitmaps.js";
 import { CDatagram, CDib, CInfoWindow } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -221,13 +221,12 @@ export class CStartNetScreen {
       dib1.initDib();
       const dib2 = new CDib();
       dib2.initDib();
-      const directDraw = G.data_477994.getDirectDraw();
       // "Pics\StartNet.bmp"
-      let surface = ddLoadBitmap(directDraw, 0x488c29, 0, 0);
+      let surface = loadPictureSurface(0x488c29);
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\StartNBu.bmp"
-        surface = ddLoadBitmap(directDraw, 0x488c3b, 0, 0);
+        surface = loadPictureSurface(0x488c3b);
         this.buttonsSurface = surface;
         if (surface !== 0) {
           this.peerScrollBar.setSourceSurface(this.buttonsSurface);

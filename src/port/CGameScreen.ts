@@ -10,6 +10,7 @@
 // G.data_477994 is the application object, G.data_4a0cc0 the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
+import { loadPictureSurface } from "../host/ddraw.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
@@ -18,7 +19,7 @@ import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, 
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
-import { ddColorMatch, ddLoadBitmap } from "./bitmaps.js";
+import { ddColorMatch } from "./bitmaps.js";
 import { CAllyWindow, CDib, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
 import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -2815,8 +2816,7 @@ export class CGameScreen {
         dib2.initDib();
         const dib3 = new CDib();
         dib3.initDib();
-        const ddraw = G.data_477994.getDirectDraw();
-        let loadedSurf = ddLoadBitmap(ddraw, 0x476f9a, 0, 0);
+        let loadedSurf = loadPictureSurface(0x476f9a);
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477002, 0);                            // "Couldn't load surface Pics\GameBack.bmp"
@@ -2826,7 +2826,7 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        loadedSurf = ddLoadBitmap(ddraw, 0x476fac, 0, 0);
+        loadedSurf = loadPictureSurface(0x476fac);
         this.buttonSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x47702a, 0);                            // "Couldn't load surface Pics\GameButt.bmp"
@@ -2836,7 +2836,7 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        loadedSurf = ddLoadBitmap(ddraw, 0x476fbe, 0, 0);
+        loadedSurf = loadPictureSurface(0x476fbe);
         this.bloodSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477052, 0);                            // "Couldn't load surface Pics\Blood.bmp"
@@ -2846,7 +2846,7 @@ export class CGameScreen {
             dib0.destructDib();
             return 0;
         }
-        loadedSurf = ddLoadBitmap(ddraw, 0x476fcd, 0, 0);
+        loadedSurf = loadPictureSurface(0x476fcd);
         this.menuSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477077, 0);                            // "Couldn't load surface Pics\Menu.bmp"
@@ -2925,10 +2925,9 @@ export class CGameScreen {
     // Loads Pics\SyncWin.bmp into syncSurface. Returns 1, or 0 after an error message.
     /** Loads Pics\SyncWin.bmp into syncSurface; returns 1, or 0 after an error message. */
     loadSyncWindow() {
-        const ddraw = G.data_477994.getDirectDraw();
         const dib = new CDib();                     // stack-local CDib
         dib.initDib();
-        const loadedSurf = ddLoadBitmap(ddraw, 0x47709b, 0, 0);
+        const loadedSurf = loadPictureSurface(0x47709b);
         this.syncSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x4770ac, 0);                            // "Couldn't load surface"
