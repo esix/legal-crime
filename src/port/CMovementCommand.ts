@@ -1,7 +1,7 @@
-// CMovementCommand — vtable 0x480bac, base CCommand 0x483830, occupies +0x00..+0x5b (ControlsCommands.md §3.2).
-// Movement / path-following command base: +0x28 actor, +0x2c destination, +0x30 captured actor position,
-// +0x34 detour flag, +0x38 detour waypoint, +0x3c 6-entry position history, +0x54 CPtr timestamp, +0x58 one-shot flag.
-// Also holds the free cdecl helper sub_428244 (ControlsCommands.md §4: CMovementCommand static helper).
+// Base of the movement / path-following commands: steps an actor toward a destination object, taking a detour
+// waypoint when blocked and remembering the last 6 positions to avoid loops. Extends CCommand.
+// Positions are packed: low 16 bits x, high 16 bits y.
+// Original: vtable 0x480bac, size 0x5c.
 // <imports>
 import { highInt16, highUint16, int16, ref } from "../runtime/mem.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
@@ -12,18 +12,17 @@ import type { CWorld } from "./classes.ts";
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
     // Original: sub_424310 at 0x424310
-    // vtable slot +0x8c; fastcall (ecx = this), plain ret (0x424320). Returns +0x2c (destination).
-    /** Returns the destination/target object pointer (+0x2c). */
+    /** Returns the destination/target object. */
     getTargetObject() {
       return this.destination;
     }
 
     // Original: sub_424330 at 0x424330
-    // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42435a).
+    // Deleting destructor.
     destroyCommand(flags: any) {
       if (this) {
         setClass(this, CMovementCommand);
-        this.destructCommand();                      // CCommand dtor
+        this.destructCommand();                      // base destructor
         if (flags & 1) {
           crtOperatorDelete(this);
         }
@@ -32,14 +31,13 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_4279e7 at 0x4279e7
-    // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x427b88 / 0x427ba7).
-    // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
-    // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
+    // Execute: one path-following step. Asks the world for the move direction toward the destination, looks for a
+    // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
     onTimerEvent(eventCode: number) {
-      const nowBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const startBuf = new CPtr();    // [ebp-0x10] stack CPtr
-      const nowBuf2 = new CPtr();     // [ebp-0xc] stack CPtr
-      const wakeBuf = new CPtr();     // [ebp-0x8] stack CPtr
+      const nowBuf = new CPtr();
+      const startBuf = new CPtr();
+      const nowBuf2 = new CPtr();
+      const wakeBuf = new CPtr();
       if (int16(eventCode) === 1) {
         this.actorStartPos = this.actor.getPosition() | 0;
       }
@@ -52,7 +50,6 @@ export class CMovementCommand extends CCommand {
       } else {
         tmp = this.destination.getPosition();
       }
-      // pointer to the +0x2c field, re-read below
       let step = this.destination.getPosition();
       step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
       let dir = (step << 16) >> 16;
@@ -81,17 +78,13 @@ export class CMovementCommand extends CCommand {
           this.isDetouring = 1;
           tmp = this.detourWaypoint;
           this.pushPositionHistory(tmp);
-          // ecx is not reloaded; sub_427940 never writes ecx
-          // (it copies ecx to edx @0x427943), so ecx is still ebx.
           this.pushPositionHistory(curPos);
           step = this.destination.getPosition();
           step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
           dir = (step << 16) >> 16;
         }
-        // The `push dword [ebp-0x18]` below pushes the int16 local as a dword; its upper half ([ebp-0x16]) is
-        // never written in this frame. The actor's slot +0x140 (CCharacter sub_42a9d0) reads `movsx word [ebp+8]`
-        // (0x42a9d7) but also forwards the whole dword (`push dword [ebp+8]` 0x42aa4e).
-        // UNVERIFIED: upper 16 bits of the pushed dword are stack garbage; passed here as the int16 value (X1).
+        // UNVERIFIED: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits
+        // are stack garbage (the callee forwards the whole dword); here it is passed as the int16 value.
         if (this.resumeStepPending !== 0) {
           if (this.actor.getKind() === 5) {
             tmp = this.actor.getStepDuration();
@@ -119,20 +112,17 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_428470 at 0x428470
-    // vtable slot +0x7c; fastcall (ecx = this), plain ret (0x42848b).
     cancelCommand() {
       this.world.unregisterObject(this);
       return this.finishCommand();
     }
 
     // Original: sub_428490 at 0x428490
-    // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4284aa).
     finishCommand() {
       return this.world.addToCategoryList(this, 0xf);
     }
 
     // Original: sub_427910 at 0x427910
-    // fastcall (ecx = this), plain ret (0x42793d). Clears +0x58/+0x34 and fills the +0x3c history with 0xffff.
     /** Clears the detour/one-shot flags and fills the 6-entry position history with -1. */
     resetPositionHistory() {
       this.resumeStepPending = 0;
@@ -143,15 +133,14 @@ export class CMovementCommand extends CCommand {
         this.positionHistory[(i << 16) >> 16].field_0x2 = -1;
         i = (i + 1) & 0xffff;
       } while (i < 6);
-      return this;                             // 0x427914, not changed afterwards
+      return this;
     }
 
     // Original: sub_427940 at 0x427940
-    // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279a6). Shifts history entries 0..4 to 1..5 and
-    // stores the new point in entry 0. Returns ax-only (last value loaded into ax = y word @0x42799d).
+    // Returns the y word of the new point (only the low 16 bits are meaningful in the original).
     /** Shifts the position history down and stores the new packed position at entry 0. */
     pushPositionHistory(packedPos: number) {
-      const h = this.positionHistory;               // +0x3c history array (6 × {int16 +0, int16 +2})
+      const h = this.positionHistory;               // 6 entries of {x: field_0x0, y: field_0x2}
       h[5].field_0x0 = h[4].field_0x0;
       h[5].field_0x2 = h[4].field_0x2;
       h[4].field_0x0 = h[3].field_0x0;
@@ -164,11 +153,10 @@ export class CMovementCommand extends CCommand {
       h[1].field_0x2 = h[0].field_0x2;
       h[0].field_0x0 = int16(packedPos);
       h[0].field_0x2 = highInt16(packedPos);
-      return highUint16(packedPos);                     // ax-only: ax = word [ebp+0xa] (upper eax bits are stale)
+      return highUint16(packedPos);
     }
 
     // Original: sub_4279b0 at 0x4279b0
-    // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
     countPositionInHistory(packedPos: number) {
       let count = 0;
@@ -186,10 +174,10 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_4278b5 at 0x4278b5
-    // ctor (world = 0); fastcall (ecx = this), plain ret (0x4278dd).
+    // Constructor with no world.
     /** Constructor (CMovementCommand). */
     initMovementCommandDefault(): any {
-      this.initCommand(0);                     // CCommand ctor, ret 4
+      this.initCommand(0);
       this.moveStartTime.clearValue();
       setClass(this, CMovementCommand);
       this.resetPositionHistory();
@@ -197,7 +185,6 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_4278e0 at 0x4278e0
-    // ctor; thiscall (this, world), ret 4 (0x427909).
     /** Constructor (CMovementCommand). */
     initMovementCommand(world: CWorld): any {
       this.initCommand(world);

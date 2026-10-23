@@ -1,11 +1,7 @@
-// CMsgLog.js — 16-byte message-log wrapper embedded at CGameEndScreen+0x68 and C4094b0+0x914.
-// Layout: docs/specs/structs/_layouts.json "CMsgLog" (CList at +0x0); spec UIObjectsSmall.md §19.1;
-// decision X5 (CList held as messages (+0x0)). The CList sits at offset 0, so every `ecx = this` handed
-// to a CList routine (sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670, sub_414d80)
-// is arg1.messages (+0x0).
-// Items are CMessageLogEntry (new(0x114) + ctor sub_43c4b0): +0x8 char[0x100] text,
-// +0x108 creation tick, +0x10c dword, +0x110 dword (Network.md:1156).
-// CList iteration modes for sub_41f3c2: 4 = first, 5 = next; sub_41f3e0 mode 8 = append.
+// On-screen message log: a list of at most 20 CMessageLogEntry items (text, creation tick, map cell, kind),
+// embedded in CGameEndScreen and the game screen. Messages expire after 15 seconds.
+// List navigation modes: 4 = first, 5 = next; insert mode 8 = append.
+// Original: size 0x10, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, int16, uint16 } from "../runtime/mem.js";
@@ -21,15 +17,13 @@ export class CMsgLog {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_43c505 at 0x43c505
-    // ABI: ecx = this; plain `ret`; returns this (0x43c514: mov eax, [ebp-4]).
     /** Constructs the embedded empty message list; returns this. */
     initMsgLog(): any {
-      this.messages.initList();      // CList ctor
+      this.messages.initList();
       return this;
     }
 
     // Original: sub_43c520 at 0x43c520
-    // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every message, then resets the list. */
     clearMessages() {
       let msgItem = this.messages.navigate(4);
@@ -46,15 +40,13 @@ export class CMsgLog {
     }
 
     // Original: sub_43c563 at 0x43c563
-    // ABI: ecx = this; s0 = text (char*); s1 = packed dword (forwarded to the item ctor, which stores its
-    // two words at +0x10c/+0x10e); s2 = dword (item +0x110); ret 0xc.
-    // Returns 0 (ok / empty text), 1 (allocation failed), 2 (append failed).
+    // `location` is a packed map cell (two 16-bit words). An empty text is ignored and returns 0.
     /** Appends a non-empty message, trimming to 20 entries; returns 0 ok, 1 alloc fail, 2 append fail. */
     addMessage(text: any, location: number, kind: number) {
       if (text === 0) {
         return 0;
       }
-      // arg2 is an image VA or a byte view: read through cbyte
+      // text is an image address or a byte view: read through cbyte
       if (cbyte(text, 0) === 0) {
         return 0;
       }
@@ -81,8 +73,6 @@ export class CMsgLog {
     }
 
     // Original: sub_43c688 at 0x43c688
-    // ABI: ecx = this; s0 = out-param (int32*, a ref per §4); s1 = first flag; ret 0x8.
-    // Returns the item's text (sub_43c7b0 = item+8) and writes item+0x110 (sub_43c790) through s0, or 0.
     /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
     iterateMessages(outKind: Ref, fromFirst: number) {
       if (uint16(this.messages.getCount()) === 0) {
@@ -90,7 +80,6 @@ export class CMsgLog {
       }
       let msgItem;
       if (fromFirst !== 0) {
-        // ecx is still esi (sub_414d80 keeps ecx)
         msgItem = this.messages.navigate(4);
       } else {
         msgItem = this.messages.navigate(5);
@@ -103,8 +92,7 @@ export class CMsgLog {
     }
 
     // Original: sub_43c6e0 at 0x43c6e0
-    // ABI: ecx = this; plain `ret`. Drops leading items whose tick (sub_43c7d0 = item+0x108) + 0x3a98
-    // (15000 ms) is below the current tick (sub_408b87).
+    // Drops leading items whose creation tick + 15000 ms is below the current tick.
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages() {
       const now = readTickCount();
@@ -126,14 +114,11 @@ export class CMsgLog {
     }
 
     // Original: sub_43c620 at 0x43c620
-    // ABI: ecx = this; s0 = n ([ebp+8]); ret 0x4. Returns dword +0x10c of item n (sub_43c770), or -1.
     /** Returns the map cell stored with the index-th message, or -1 if none. */
     getMessageCell(index: any) {
-      // mov word [ebp-2], ax -> dword [ebp-4] = -1
       let location = -1;
       if (int16(this.messages.getCount()) > index) {
         let i = 0;
-        // ecx is still edi (sub_414d80 keeps ecx)
         let msgItem = this.messages.navigate(4);
         if (index > i && msgItem !== 0) {
           do {

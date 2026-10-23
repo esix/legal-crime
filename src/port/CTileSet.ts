@@ -1,22 +1,8 @@
-// CTileSet.js — CTileSet "CTileSet" (sprite and tile manager; 0x2c bytes, no vtable).
-// Layout: docs/specs/structs/_layouts.json "CTileSet"; spec UIObjectsSmall.md §5.
-// Strict port of: sub_414ca0, sub_414d10, sub_414e30, sub_437693, sub_4376c3, sub_437780, sub_437910,
-// sub_437950, sub_438085.
-//
-// Fields: imageSurfaces (+0x0) image surfaces (ptr → array of IDirectDrawSurface* × imageCount (+0x4)), imageCount (+0x4) image count,
-// tiles (+0x8) tiles (ptr → array of CTile* × tileCount (+0xc)), tileCount (+0xc) tile count, globalFrame (+0x10) global animation frame,
-// maxFrameCount (+0x14) max frame count, clipLeft (+0x18)/0x1c/0x20/0x24 clip left/top/right/bottom, colorKey (+0x28) colour key (u8).
-//
-// Representations used in this file:
-//  - The two pointer arrays (`operator new(count*4)` @0x437a11 / @0x437aa1) are raw buffers of pointers;
-//    as in CScheduler.js / CWorld_part1.js they are JS Arrays of `count` slots filled with 0 (NULL, X2). Byte
-//    offsets used by the original loops (`[base + ebx]`, ebx += 4) are kept as `ebx >> 2` element indices.
-//  - Stack text buffers: [ebp-0x530]/[ebp-0x520] line buffer (0x400 bytes) and [ebp-0x130]/[ebp-0x120] file
-//    name buffer (0x100 bytes) are Int8Array (§11 Strings). `lea [ebp-0x12b]` / `lea [ebp-0x11b]` (name + 5,
-//    right after "Pics\") is `name.subarray(5)`.
-//  - Image-section string literals are passed as their VA.
-//  - IDirectDrawSurface methods (§12d, DirectX 5 SDK slot order): +0x8 Release, +0x1c BltFast, +0x44 GetDC,
-//    +0x68 ReleaseDC, +0x6c Restore, +0x74 SetColorKey.
+// Sprite and tile manager: loads the tile file (Chicago.tile) and its images into DirectDraw surfaces, and
+// draws clipped sprite frames. The image and tile arrays are JS Arrays of pointers (0 = NULL); loops that
+// stepped by byte offsets in the original index them with `offset >> 2`. Image-section string literals are
+// passed as their VA.
+// Original: size 0x2c, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -35,13 +21,12 @@ export class CTileSet {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_414ca0 at 0x414ca0
-    // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.
     /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
     advanceGlobalFrame() {
       let eax = this.globalFrame;
       eax = (eax + 1) | 0;
-      // idiv dword [ecx+0x14] -> eax = quotient, edx = signed remainder
-      // (maxFrameCount (+0x14): the ctor sets 1 and sub_437950 only raises it.)
+      // signed quotient and remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only
+      // raises it)
       const wrapped = irem32(eax, this.maxFrameCount, 0x414ca8);
       eax = idiv32(eax, this.maxFrameCount, 0x414ca8);
       this.globalFrame = wrapped;
@@ -49,7 +34,7 @@ export class CTileSet {
     }
 
     // Original: sub_414d10 at 0x414d10
-    // ABI: ecx = this; s0..s3 = clip left/top/right/bottom; ret 0x10. Returns eax = s3 (last value loaded).
+    // Returns bottom.
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
     setClipRect(left: number, top: number, right: number, bottom: number) {
       this.clipLeft = left | 0;
@@ -60,7 +45,6 @@ export class CTileSet {
     }
 
     // Original: sub_414e30 at 0x414e30
-    // ABI: ecx = this; s0 = colour key index (byte read); ret 0x4; returns al-only.
     /** Sets the colour-key palette index byte used for transparency. */
     setColorKey(colorKey: number) {
       const keyByte = colorKey & 0xff;
@@ -69,7 +53,6 @@ export class CTileSet {
     }
 
     // Original: sub_437693 at 0x437693
-    // CTileSet ctor. ABI: ecx = this; plain `ret`; returns this (0x4376bf: mov eax, edx).
     /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
     initTileSet(): any {
       const zero = 0;
@@ -88,23 +71,21 @@ export class CTileSet {
     }
 
     // Original: sub_4376c3 at 0x4376c3
-    // CTileSet cleanup. ABI: ecx = this; plain `ret`; eax is whatever the last load / operator delete left
-    // (no caller reads it: _abi.json "0 used" at 0x409ad6 and 0x414605). X7: operator delete is a no-op shim and
-    // the freed pointers stay in the object.
+    // The result is whatever the last call left (no caller reads it). operator delete is a no-op shim and the freed
+    // pointers stay in the object.
     /** Destroys all tiles and releases all image surfaces, freeing both pointer arrays. */
     destroyTileSet() {
       let res = this.tiles;
       if (res !== 0) {
-        const tiles = res;                // element pointer into the tile array loaded @0x4376ce
-        let ebx = 0;                      // ebx kept as an element index into `tiles`
+        const tiles = res;
+        let ebx = 0;                      // element index into `tiles`
         let esi = 0;
         if (this.tileCount > esi) {
-          // local pointer to the tile count
           do {
             const tileObj = tiles[ebx];
             if (tileObj !== 0) {
               if (tileObj !== 0) {            // redundant second test
-                tileObj.destroyTile();          // CTile dtor body, ecx = tile
+                tileObj.destroyTile();
                 res = crtOperatorDelete(tiles[ebx]);
               }
             }
@@ -117,7 +98,6 @@ export class CTileSet {
       if (this.imageSurfaces !== 0) {
         res = 0;
         if (this.imageCount > res) {
-          // local pointer to the image count
           let ebx = res;                  // byte offset into the image array
           do {
             const esi = this.imageSurfaces[ebx >> 2];
@@ -133,17 +113,14 @@ export class CTileSet {
     }
 
     // Original: sub_437780 at 0x437780
-    // Draw sprite. ABI: ecx = this; s0 = tile index, s1 = x (centre), s2 = y (bottom), s3 = frame (-1 → global
-    // frame globalFrame (+0x10)); ret 0x10. Clips against clipLeft (+0x18)..clipBottom (+0x24) and BltFasts onto the surface returned by
-    // sub_41ab62(APP). The CTile getters leave ecx unchanged, so every getter call without a reload of ecx
-    // (0x4377d7, 0x4377e1 ... 0x437868) still receives the tile (ebx).
+    // Clips against the clip rectangle and BltFasts onto the app's back buffer.
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
     drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
       let destX = centerX | 0;
-      let arg_y = bottomY | 0;                 // [ebp+0x10] (written below)
-      let arg_frame = frame | 0;             // [ebp+0x14] (written below)
-      // [ebp-0x10] left, [ebp-0xc] top, [ebp-0x8] right, [ebp-0x4] bottom: a RECT (its address is pushed @0x4378c7)
-      const rect = zeroInit({}, 'W32_RECT'); // §12d; every field is written before the BltFast reads it
+      let arg_y = bottomY | 0;
+      let arg_frame = frame | 0;
+      // source RECT: left, top, right, bottom
+      const rect = zeroInit({}, 'W32_RECT'); // every field is written before the BltFast reads it
       const backBuffer = G.data_477994.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
       let eax = tileObj.getImageIndex();
@@ -171,13 +148,13 @@ export class CTileSet {
       // x -= width / 2, signed, toward zero
       eax = (eax - (eax >> 31)) >> 1;
       destX = (destX - eax) | 0;
-      eax = tileObj.getHeight();              // height; ecx still = ebx
+      eax = tileObj.getHeight();
       arg_y = (arg_y - eax) | 0;
       let edx = this.clipRight;
       if (edx < destX) {
         return eax;
       }
-      eax = tileObj.getWidth();              // ecx still = ebx
+      eax = tileObj.getWidth();
       eax = (eax + destX) | 0;
       if (eax < this.clipLeft) {
         return eax;
@@ -186,7 +163,7 @@ export class CTileSet {
       if (edx < arg_y) {
         return eax;
       }
-      eax = tileObj.getHeight();              // ecx still = ebx
+      eax = tileObj.getHeight();
       eax = (eax + arg_y) | 0;
       if (eax < this.clipTop) {
         return eax;
@@ -224,41 +201,40 @@ export class CTileSet {
     }
 
     // Original: sub_437910 at 0x437910
-    // Frame count of a tile. ABI: ecx = this; s0 = tile index; ret 0x4; returns sub_437342's eax.
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
     getTileFrameCount(tileIndex: number) {
       let index = tileIndex | 0;
       const count = this.tileCount;
       if (!(count > index)) {
-        appendErrorLog(0x488d56, index);        // push 0x488d56 "Too big icon number"
-        appendErrorLog(0x488d46, this.tileCount); // push 0x488d46 "Max icon number"
+        appendErrorLog(0x488d56, index);        // "Too big icon number"
+        appendErrorLog(0x488d46, this.tileCount); // "Max icon number"
         index = 0;
       }
       return this.tiles[index].getFrameCount();
     }
 
     // Original: sub_437950 at 0x437950
-    // Load the tile file. ABI: ecx = this; s0 = file name (char*); ret 0x4. Returns 0 on success or an error code
-    // (1..0xf). Error messages go to lc.err through sub_437280(text, lineNo).
+    // Returns 0 on success or an error code (1..0xf). Error messages go to lc.err through appendErrorLog(text,
+    // lineNo).
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
     loadTileFile(fileName: number) {
       let edi: any = this;
-      const dib = new CDib(); // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
-      const lineBuf = new Int8Array(0x400); // char [ebp-0x530..ebp-0x131] line buffer (stack, uninitialised)
-      const pathBuf = new Int8Array(0x100); // char [ebp-0x130..ebp-0x31] file name buffer (stack, uninitialised)
-      dib.initDib();                 // CDib ctor
+      const dib = new CDib(); // stack-local CDib in the original
+      const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
+      const pathBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
+      dib.initDib();
       const directDraw = G.data_477994.getDirectDraw();
       const fp = fopen(fileName, 0x488d6a);
       if (!fp) {
-        // push 0x488d6c "File %s do not open!"
+        // "File %s do not open!"
         sprintf(lineBuf, 0x488d6c, fileName);
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();               // CDib dtor
+        dib.destructDib();
         return 1;
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488d81);    // push 0x488d81 "Can't read first line (image count)!"
+        sprintf(lineBuf, 0x488d81);    // "Can't read first line (image count)!"
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 2;
@@ -267,18 +243,18 @@ export class CTileSet {
       edi.imageCount = eax | 0;
       if (eax < 1) {
         fclose(fp);
-        // push 0x488da6 "Image count is wrong (%ld)!"
+        // "Image count is wrong (%ld)!"
         sprintf(lineBuf, 0x488da6, edi.field_0x4);
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 3;
       }
-      // operator new(n) @0x437a11: raw buffer of imageCount (+0x4) surface pointers; zero-filled (X2).
+      // raw buffer of imageCount surface pointers, zero-filled
       // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
       const imageArr = new Array(edi.imageCount).fill(0);
       if (!imageArr) {
         fclose(fp);
-        sprintf(lineBuf, 0x488dc2);    // push 0x488dc2 "Can't allocate memory to images!"
+        sprintf(lineBuf, 0x488dc2);    // "Can't allocate memory to images!"
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 4;
@@ -286,7 +262,7 @@ export class CTileSet {
       edi.imageSurfaces = imageArr;
       let ebx = 0;
       if (edi.imageCount > ebx) {
-        let j = 0;                      // element pointer; kept as index
+        let j = 0;
         do {
           imageArr[j] = 0;
           j = j + 1;
@@ -296,11 +272,11 @@ export class CTileSet {
       let lineNo = 1;                     // line number for lc.err
       ebx = 0;
       if (edi.imageCount > ebx) {
-        let slotIdx = 0;                   // slot pointer; kept as index
+        let slotIdx = 0;
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e37); // push 0x488e37 "Can't read line!"
+            sprintf(lineBuf, 0x488e37); // "Can't read line!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 5;
@@ -308,30 +284,29 @@ export class CTileSet {
           eax = strlen(lineBuf);
           if (ult(eax, 7)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e48); // push 0x488e48 "Line is too short!"
+            sprintf(lineBuf, 0x488e48); // "Line is too short!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 6;
           }
           sprintf(pathBuf, 0x488de3);
-          // copy file-name token
+          // copy the file-name token right after "Pics\"
           if (!readNextToken(lineBuf, pathBuf.subarray(5))) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e5b); // push 0x488e5b "Can't find file name!"
+            sprintf(lineBuf, 0x488e5b); // "Can't find file name!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 7;
           }
-          // load bitmap surface
           const esi = ddLoadBitmap(directDraw, pathBuf, 0, 0);
           if (!esi) {
             // (no fclose on this path in the original)
-            appendErrorLog(0x488e71, 0);      // push 0x488e71 "Couldn't load surface"
+            appendErrorLog(0x488e71, 0);      // "Couldn't load surface"
             dib.destructDib();
             return 9;
           }
           if (ebx === 0x34) {
-            ddSetColorKey(esi, 0x4a374f);    // immediate COLORREF, _globals.md
+            ddSetColorKey(esi, 0x4a374f);    // immediate COLORREF
           } else if (ebx === 0x35) {
             ddSetColorKey(esi, -1);
           } else if (ebx === 0x14) {
@@ -352,7 +327,7 @@ export class CTileSet {
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488de9);    // push 0x488de9 "Can't read tile count!"
+        sprintf(lineBuf, 0x488de9);    // "Can't read tile count!"
         appendErrorLog(lineBuf, lineNo);
         dib.destructDib();
         return 2;
@@ -361,18 +336,18 @@ export class CTileSet {
       edi.tileCount = eax | 0;
       if (eax < 2) {
         fclose(fp);
-        // push 0x488e00 "Tile count is wrong (%ld)!"
+        // "Tile count is wrong (%ld)!"
         sprintf(lineBuf, 0x488e00, edi.field_0xc);
         appendErrorLog(lineBuf, lineNo);
         dib.destructDib();
         return 0xa;
       }
-      // operator new(n) @0x437aa1: raw buffer of tileCount (+0xc) CTile pointers; zero-filled (X2).
+      // raw buffer of tileCount CTile pointers, zero-filled
       // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
       edi.tiles = new Array(edi.tileCount).fill(0);
       if (!edi.tiles) {
         fclose(fp);
-        sprintf(lineBuf, 0x488e1b);    // push 0x488e1b "Can't allocate memory tile!"
+        sprintf(lineBuf, 0x488e1b);    // "Can't allocate memory tile!"
         appendErrorLog(lineBuf, lineNo);
         dib.destructDib();
         return 0xb;
@@ -388,14 +363,12 @@ export class CTileSet {
       lineNo = (lineNo + 1) | 0;
       eax = 0;
       if (edi.tileCount > eax) {
-        const tileSet = edi;             // ebx -> this->tiles (+0x8)
-        // -> this->maxFrameCount (+0x14)
-        // edi is reused for the new tile below; the CTileSet is reached only through these three pointers.
+        const tileSet = edi;             // edi is reused for the new tile below
         let esi = eax;                    // byte offset into the tile array
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e87); // push 0x488e87 "Can't read tile line!"
+            sprintf(lineBuf, 0x488e87); // "Can't read tile line!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 0xc;
@@ -403,7 +376,7 @@ export class CTileSet {
           eax = strlen(lineBuf);
           if (ult(eax, 0xc)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e9d); // push 0x488e9d "Tile line is too short!"
+            sprintf(lineBuf, 0x488e9d); // "Tile line is too short!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 0xd;
@@ -412,16 +385,15 @@ export class CTileSet {
           tileSet.tiles[esi >> 2] = edi;
           if (edi === 0) {
             fclose(fp);
-            sprintf(lineBuf, 0x488eb5); // push 0x488eb5 "Memory allocation to tile failed!"
+            sprintf(lineBuf, 0x488eb5); // "Memory allocation to tile failed!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 0xe;
           }
-          // parse tile line
           const parseErr = edi.parseTileLine(lineBuf);
           if (parseErr !== 0) {
             fclose(fp);
-            // push 0x488ed7 "Tile loading failed (%ld)!"
+            // "Tile loading failed (%ld)!"
             sprintf(lineBuf, 0x488ed7, parseErr);
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
@@ -441,27 +413,26 @@ export class CTileSet {
     }
 
     // Original: sub_438085 at 0x438085
-    // Reload the image bitmaps into the existing surfaces. ABI: ecx = this; s0 = tile file name (char*); ret 0x4.
     // Returns 0 on success or an error code (1, 2, 5..8). The first line (image count) is read but not parsed.
     /** Re-reads the tile file's image list and redraws each bitmap into its existing surface. */
     reloadTileImages(fileName: any) {
       let ebx: any = this;
-      const dib = new CDib(); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-      const lineBuf = new Int8Array(0x400); // char [ebp-0x520..ebp-0x121] line buffer (stack, uninitialised)
-      const nameBuf = new Int8Array(0x100); // char [ebp-0x120..ebp-0x21] file name buffer (stack, uninitialised)
-      dib.initDib();                 // CDib ctor
+      const dib = new CDib(); // stack-local CDib in the original
+      const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
+      const nameBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
+      dib.initDib();
       G.data_477994.getDirectDraw();
       const fp = fopen(fileName, 0x488ef2);
       if (!fp) {
-        // push 0x488ef4 "File %s do not open!"
+        // "File %s do not open!"
         sprintf(lineBuf, 0x488ef4, fileName);
         appendErrorLog(lineBuf, 0);
-        dib.destructDib();               // CDib dtor
+        dib.destructDib();
         return 1;
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488f09);    // push 0x488f09 "Can't read first line (image count)!"
+        sprintf(lineBuf, 0x488f09);    // "Can't read first line (image count)!"
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 2;
@@ -470,53 +441,50 @@ export class CTileSet {
       const images = ebx.field_0x0;
       let i = 0;
       if (ebx.field_0x4 > i) {
-        // ebx is reused for the surface below; the CTileSet is reached only through edi (+0x28) and [ebp-0x8] (+0x4).
-        let imageIdx = 0;                    // pointer into the image array eax; kept as index
+        let imageIdx = 0;
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e37); // push 0x488e37 "Can't read line!"
+            sprintf(lineBuf, 0x488e37); // "Can't read line!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 5;
           }
           if (ult(strlen(lineBuf), 7)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e48); // push 0x488e48 "Line is too short!"
+            sprintf(lineBuf, 0x488e48); // "Line is too short!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 6;
           }
           sprintf(nameBuf, 0x488de3);
-          // copy file-name token
+          // copy the file-name token right after "Pics\"
           if (!readNextToken(lineBuf, nameBuf.subarray(5))) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e5b); // push 0x488e5b "Can't find file name!"
+            sprintf(lineBuf, 0x488e5b); // "Can't find file name!"
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 7;
           }
-          // CDib load .bmp
           if (!CDib.prototype.loadBmp.call(dib, nameBuf)) {
             fclose(fp);
-            // push 0x488f2e "Image load failed (%s)!"
+            // "Image load failed (%s)!"
             sprintf(lineBuf, 0x488f2e, nameBuf);
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 8;
           }
-          ebx = images[imageIdx];               // array pointer loaded @0x438120
+          ebx = images[imageIdx];
           ebx.restore();
-          // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
-          const ckey = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
+          // DDCOLORKEY: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
+          const ckey = zeroInit({}, 'W32_DDCOLORKEY');
           ckey.field_0x0 = this.colorKey & 0xff;
           ckey.field_0x4 = this.colorKey & 0xff;
           ebx.setColorKey(8, ckey);
-          const hdcRef = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
+          const hdcRef = localRef(0);     // HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
           if (ebx.getDC(hdcRef) === 0) {
             const h = CDib.prototype.getHeight.call(dib);
             const w = CDib.prototype.getWidth.call(dib);
-            // draw DIB into hdc
             CDib.prototype.stretchToDc.call(dib, hdcRef.get(), 0, 0, w, h);
             ebx.releaseDC(hdcRef.get());
           }

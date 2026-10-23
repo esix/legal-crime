@@ -1,10 +1,10 @@
-// CCTCPGameCommunication — vtable 0x48d824, base CGameCommunication.
+// TCP game communication (extends CGameCommunication). Unused in the original; its methods are not ported.
+// Original: vtable 0x48d824.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CGameCommunication } from "./classes.ts";
 // </imports>
 
-// vtable 0x48d824
 export class CCTCPGameCommunication extends CGameCommunication {
     destroy(..._args: any[]) { return deadCode('sub_444790'); }   // not ported (dead code)
 

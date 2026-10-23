@@ -1,5 +1,6 @@
-// CGameOutput — vtable 0x47654c, base none, abstract (size 0x4) (UIObjectsSmall.md §17.1; _layouts.json "CGameOutput").
-// Fields: +0x0 vtable only. All six vtable slots are empty stubs.
+// Abstract output stream for game messages (no base class); every method is an empty stub that
+// subclasses override.
+// Original: vtable 0x47654c, size 0x4.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
@@ -12,50 +13,43 @@ export class CGameOutput {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_405270 at 0x405270
-    // vtable 0x47654c slot +0x14: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite() {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_405275 at 0x405275
-    // vtable 0x47654c slot +0x8: empty, ret 4 (0x405279): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int8 value as a decimal text token. */
     writeInt8(value: any) {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_405280 at 0x405280
-    // vtable 0x47654c slot +0xc: empty, ret 4 (0x405284): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int16 value as a decimal text token. */
     writeInt16(value: any) {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_405287 at 0x405287
-    // vtable 0x47654c slot +0x10: empty, ret 4 (0x40528b): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int32 value as a decimal text token. */
     writeInt32(value: any) {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_405290 at 0x405290
-    // vtable 0x47654c slot +0x4: empty, ret 4 (0x405294): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes a length-prefixed string at the cursor. */
     writeString(text: any) {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_4052b0 at 0x4052b0
-    // vtable 0x47654c slot +0x0: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Resets the output buffer write cursor for a new message. */
     beginWrite() {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
     }
 
     // Original: sub_405297 at 0x405297
-    // ctor (fastcall: ecx = this, spilled to [ebp-4]), plain `ret`. Stores the vtable; returns this
-    // (eax = [ebp-4] loaded @0x40529e, not overwritten before ret).
+    // Returns this.
     /** Constructor (CGameOutput). */
     initGameOutput(): any {
         setClass(this, CGameOutput);

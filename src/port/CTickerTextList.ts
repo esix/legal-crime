@@ -1,7 +1,5 @@
-// CTickerTextList.js — player-name pool embedded at CStartNetScreen+0xc8 (0x14 bytes).
-// Layout: docs/specs/structs/_layouts.json "CTickerTextList" (CList at +0x0, int32 at +0x10);
-// spec UIObjectsBig.md:565, :597 (CList held as names (+0x0)).
-// The CList sits at offset 0, so every `ecx = this` handed to a CList routine is arg1.names (+0x0).
+// Player-name pool embedded in CStartNetScreen: a CList of names plus the selected index.
+// Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -15,26 +13,24 @@ export class CTickerTextList {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45c350 at 0x45c350
-    // ABI: ecx = this; plain `ret`; returns this.
     /** Constructs the list and loads the 8 default player-name strings into the global table. */
     initTickerTextList(): any {
-      this.names.initList();                         // CList ctor (ecx = this+0)
+      this.names.initList();
       const zero = 0;
       this.selectedIndex = zero;
-      // data_4e3a08[i] = sub_467000(0x4a0cc0, 0, i), i = 0..7 (string group 0)
+      // The 8 default names are strings 0..7 of string group 0
       G.data_4e3a08[0] = G.data_4a0cc0.getString(0, 0);
-      G.data_4e3a08[1] = G.data_4a0cc0.getString(0, 1);   // 0x45c373..0x45c381 (data_4e3a0c)
-      G.data_4e3a08[2] = G.data_4a0cc0.getString(0, 2);   // 0x45c386..0x45c394 (data_4e3a10)
-      G.data_4e3a08[3] = G.data_4a0cc0.getString(0, 3);   // 0x45c399..0x45c3a7 (data_4e3a14)
-      G.data_4e3a08[4] = G.data_4a0cc0.getString(0, 4);   // 0x45c3ac..0x45c3ba (data_4e3a18)
-      G.data_4e3a08[5] = G.data_4a0cc0.getString(0, 5);   // 0x45c3bf..0x45c3cd (data_4e3a1c)
-      G.data_4e3a08[6] = G.data_4a0cc0.getString(0, 6);   // 0x45c3d2..0x45c3e0 (data_4e3a20)
-      G.data_4e3a08[7] = G.data_4a0cc0.getString(0, 7);   // 0x45c3e5..0x45c3f3 (data_4e3a24)
+      G.data_4e3a08[1] = G.data_4a0cc0.getString(0, 1);
+      G.data_4e3a08[2] = G.data_4a0cc0.getString(0, 2);
+      G.data_4e3a08[3] = G.data_4a0cc0.getString(0, 3);
+      G.data_4e3a08[4] = G.data_4a0cc0.getString(0, 4);
+      G.data_4e3a08[5] = G.data_4a0cc0.getString(0, 5);
+      G.data_4e3a08[6] = G.data_4a0cc0.getString(0, 6);
+      G.data_4e3a08[7] = G.data_4a0cc0.getString(0, 7);
       return this;
     }
 
     // Original: sub_45c400 at 0x45c400
-    // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyTickerTextList() {
       let nameItem = this.names.navigate(4);
@@ -51,7 +47,6 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c472 at 0x45c472
-    // ABI: ecx = this; plain `ret`. Returns the name of entry #(+0x10), or a round-robin default name.
     /** Returns the selected entry name, or a round-robin default name if none. */
     getCurrentName() {
       let index = 0;
@@ -74,7 +69,6 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c4e4 at 0x45c4e4
-    // ABI: ecx = this, s0 = item (vtable object; deleted via slot 0 if not inserted); ret 0x4.
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any) {
       let record = item;
@@ -97,7 +91,7 @@ export class CTickerTextList {
         if (record === 0) {
           return value;
         }
-        value = crtOperatorNew(0x108);                         // operator new(0x108)
+        value = crtOperatorNew(0x108);
         nameItem = value;
         if (nameItem !== 0) {
           zeroInit(nameItem, 'CTickerText');              // new memory is zero-filled
@@ -105,7 +99,6 @@ export class CTickerTextList {
           nameItem = value;
         }
         if (nameItem !== 0) {
-          // sub_45c443 hands its ecx to the CList routine sub_41f3e0, so ecx is the CList at this+0.
           value = this.names.appendOrDeleteItem(nameItem);
           return value;
         }
@@ -117,11 +110,9 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c563 at 0x45c563
-    // ABI: ecx = this; plain `ret`. Advances the selected index (+0x10), wrapping past the item count.
     /** Increments the selected index, wrapping to 0 when past the item count. */
     advanceSelection() {
       this.selectedIndex = (this.selectedIndex + 1) | 0;
-      // count via sub_414d80 -> CList +0xc
       const itemCount = this.names.countItems();
       if (itemCount < this.selectedIndex) {
         this.selectedIndex = 0;

@@ -7,8 +7,8 @@ import { CMmioInfo } from "./classes.ts";
 // </imports>
 
 // Original: sub_4399b0 at 0x4399b0
-// cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* (data chunk, out), s2 = MMCKINFO* (RIFF parent chunk).
-// WaveStartDataRead: seeks to the parent's data offset + 4 and descends into the 'data' chunk.
+// WaveStartDataRead: seeks to the RIFF parent chunk's data offset + 4 and descends into the 'data' chunk
+// (outDataChunk receives its MMCKINFO).
 // Returns -1 if the seek failed, otherwise mmioDescend's result.
 /** Seeks into a RIFF WAVE file and descends into its 'data' chunk. */
 export function waveStartDataRead(mmioRef, outDataChunk, riffChunk) {
@@ -25,15 +25,13 @@ export function bytePtrEq(a, b) {
 }
 
 // Original: sub_4399f3 at 0x4399f3
-// cdecl (plain ret): s0 = HMMIO, s1 = cbRead, s2 = pbDest (byte buffer), s3 = MMCKINFO* (data chunk; its cksize
-// is decremented), s4 = UINT* cbActualRead (ref, out). WaveReadFile: copies min(cbRead, cksize) bytes through
-// the MMIO buffer (mmioGetInfo / mmioAdvance / mmioSetInfo).
-// Returns 0, an MMIO error, 0xe103 (EOF in the buffer), or 1 when mmioGetInfo failed (neg/sbb/neg @0x439a11).
+// Copies min(bytesToRead, cksize) bytes through the MMIO buffer (mmioGetInfo / mmioAdvance / mmioSetInfo) and
+// decrements the data chunk's cksize. Returns 0, an MMIO error, 0xe103 (EOF in the buffer), or 1 when
+// mmioGetInfo failed.
 /** WaveReadFile: reads up to bytesToRead bytes of the data chunk via the MMIO buffer. */
 export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytesRead) {
-    const info = new CMmioInfo();           // [ebp-0x50] MMIOINFO (0x48 bytes, -0x50..-0x9)
+    const info = new CMmioInfo();           // MMIOINFO
     let result = mmioGetInfo(hmmio, info, 0);
-    // neg esi  → esi = (eax != 0) ? 1 : 0
     result = (result !== 0) ? 1 : 0;
     if (result !== 0) {
         outBytesRead.set(0);
@@ -46,8 +44,8 @@ export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytes
     }
     dataChunk.field_0x4 = (dataChunk.field_0x4 - count) >>> 0;
     if (count !== 0) {
-        let pos = 0;                                    // offset 0 into s2
-        const endPos = count;                            // end = s2 + var_8
+        let pos = 0;
+        const endPos = count;
         do {
             if (bytePtrEq(info.bufferNext, info.bufferEndRead)) {
                 result = mmioAdvance(hmmio, info, 0);
@@ -72,12 +70,11 @@ export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytes
         return result;
     }
     outBytesRead.set(count);
-    return result;                                         // jmp 0x439a22: mov eax, esi
+    return result;
 }
 
 // Original: sub_439ab0 at 0x439ab0
-// cdecl (plain ret): s0 = HMMIO* (ref), s1 = WAVEFORMATEX** (ref). WaveCloseReadFile: frees the format block
-// and closes the file, clearing both. Returns 0.
+// Returns 0.
 /** WaveCloseReadFile: frees the format block, closes the file and clears both refs. */
 export function waveCloseReadFile(hmmioRef, waveFormatRef) {
     const format = waveFormatRef.get();
@@ -94,13 +91,12 @@ export function waveCloseReadFile(hmmioRef, waveFormatRef) {
 }
 
 // Original: sub_439af0 at 0x439af0
-// cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX* (byte buffer), s3 = MMCKINFO* ckOut,
-// s4 = MMCKINFO* ckOutRIFF. WaveCreateFile: creates the file, the RIFF/WAVE chunk, writes the 'fmt ' chunk and a
-// 'fact' chunk holding -1. Returns 0, an MMIO error, or 0xe104.
+// Creates the file and the RIFF/WAVE chunk, writes the 'fmt ' chunk (waveFormat is a WAVEFORMATEX byte buffer)
+// and a 'fact' chunk holding -1. Returns 0, an MMIO error, or 0xe104.
 /** WaveCreateFile: creates a RIFF/WAVE file with 'fmt ' and 'fact' chunks. */
 export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChunkOut) {
-    const factChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x14] 'fact' MMCKINFO (0x14 bytes, -0x14..-0x1)
-    const factData = new Uint8Array(4);                   // [ebp-0x18] dword dwFactChunk (written by mmioWrite)
+    const factChunk = zeroInit({}, 'MMCKINFO');            // 'fact' MMCKINFO
+    const factData = new Uint8Array(4);                   // dword dwFactChunk (written by mmioWrite)
     wr32(factData, 0, 0xffffffff);
     let status;
     fail: {
@@ -132,15 +128,14 @@ export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChu
         if (eax2 !== 4) break fail;
         status = mmioAscend(outHmmio.get(), factChunk, 0);
         if (status === 0) return status;
-        // a nonzero mmioAscend result falls through to 0x439bfa (0xe104), as in the original
+        // a nonzero mmioAscend result falls through to the 0xe104 return, as in the original
     }
     status = 0xe104;
     return status;
 }
 
 // Original: sub_439c08 at 0x439c08
-// cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* ckOut, s2 = MMIOINFO* (CMmioInfo). WaveStartDataWrite:
-// creates the 'data' chunk and fetches the MMIO buffer info. Returns 0 or an MMIO error.
+// Returns 0 or an MMIO error.
 /** WaveStartDataWrite: creates the 'data' chunk and fetches the MMIO buffer info. */
 export function waveStartDataWrite(hmmioRef, chunkOut, mmioInfo) {
     chunkOut.field_0x0 = 0x61746164;
@@ -153,21 +148,20 @@ export function waveStartDataWrite(hmmioRef, chunkOut, mmioInfo) {
 }
 
 // Original: sub_439c46 at 0x439c46
-// cdecl (plain ret): s0 = HMMIO, s1 = cbWrite, s2 = pbSrc (char*), s3 = MMCKINFO* (not read), s4 = UINT*
-// cbActualWrite (ref, out), s5 = MMIOINFO* (CMmioInfo). WaveWriteFile: copies s1 bytes into the MMIO buffer,
-// flushing it with mmioAdvance(MMIO_WRITE) when full. Returns 0 or the mmioAdvance error.
+// Copies bytesToWrite bytes into the MMIO buffer, flushing it with mmioAdvance(MMIO_WRITE) when full. The
+// fourth argument (an MMCKINFO) is not read. Returns 0 or the mmioAdvance error.
 /** WaveWriteFile: copies bytes into the MMIO buffer, flushing it when full. */
 export function waveWriteFile(hmmio, bytesToWrite, srcBuffer, unused1, outBytesWritten, mmioInfo) {
     let result = 0;
     outBytesWritten.set(0);
     if (bytesToWrite !== 0) {
-        let pos = 0;                                    // offset 0 into s2
+        let pos = 0;
         do {
             if (bytePtrEq(mmioInfo.field_0x1c, mmioInfo.field_0x24)) {
                 mmioInfo.field_0x0 = (mmioInfo.field_0x0 | 0x10000000) >>> 0;
                 const status = mmioAdvance(hmmio, mmioInfo, 1);
                 result = status;
-                if (status !== 0) break;                   // 0x439c98 test eax, eax; 0x439c9d: jne 0x439cb4
+                if (status !== 0) break;
             }
             mmioInfo.field_0x1c[0] = cbyte(srcBuffer, pos);
             mmioInfo.field_0x1c = cadd(mmioInfo.field_0x1c, 1);
@@ -179,11 +173,8 @@ export function waveWriteFile(hmmio, bytesToWrite, srcBuffer, unused1, outBytesW
 }
 
 // Original: sub_439cc0 at 0x439cc0
-// cdecl (plain ret), variadic per _abi.json (it takes the address of its 5th slot): s0 = HMMIO* (ref),
-// s1 = MMCKINFO* ckOut, s2 = MMCKINFO* ckOutRIFF, s3 = MMIOINFO* (CMmioInfo), s4 = cSamples (the slot at [ebp+0x18],
-// pushed by the only caller 0x43a0db; written to the file through its address @0x439d6d).
-// WaveCloseWriteFile: flushes the buffer, ascends out of both chunks, rewrites the 'fact' chunk with cSamples and
-// closes the file. Returns 0 or an MMIO error.
+// Flushes the buffer, ascends out of both chunks, rewrites the 'fact' chunk with sampleCount and closes the file.
+// The original writes sampleCount straight from its stack argument slot. Returns 0 or an MMIO error.
 /** WaveCloseWriteFile: flushes, ascends chunks, rewrites 'fact' with the sample count, closes. */
 export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, sampleCount) {
     if (hmmioRef.get() === 0) {
@@ -207,7 +198,7 @@ export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, s
             status = 0;
             break done;
         }
-        const slot_18 = new Uint8Array(4);              // the 4 bytes of the stack slot [ebp+0x18]
+        const slot_18 = new Uint8Array(4);              // the 4 bytes of the sampleCount argument slot
         wr32(slot_18, 0, sampleCount);
         mmioWrite(hmmioRef.get(), slot_18, 4);                // result unused
         // result unused
@@ -223,10 +214,9 @@ export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, s
 }
 
 // Original: sub_439dc2 at 0x439dc2
-// cdecl (plain ret), no direct caller: s0 = HMMIO* (ref, source file), s1 = MMCKINFO* (child chunk), s2 = MMCKINFO*
-// (parent chunk), s3 = HMMIO* (ref, destination file). Walks the parent's sub-chunks and copies every 'plst' and
-// 'DISP' chunk to the destination (sub_439ec3); then seeks the source back to the parent's data offset + 4.
-// Returns 0, or 0xe102 if the first seek failed.
+// No direct caller. Walks the parent's sub-chunks and copies every 'plst' and 'DISP' chunk to the destination
+// (riffCopyChunk); then seeks the source back to the parent's data offset + 4. Returns 0, or 0xe102 if the first
+// seek failed.
 /** Copies every 'plst' and 'DISP' sub-chunk of the parent chunk to the destination file. */
 export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, destHmmioRef) {
     let status;
@@ -243,15 +233,14 @@ export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, dest
             const parentEnd = (parentChunk.field_0xc + parentChunk.field_0x4) >>> 0;
             if (childEnd > parentEnd) break tail;
             const chunkId = childChunk.field_0x0 >>> 0;
-            // compare chain; 'fmt ', 'data', 'fact', 'JUNK', 'PAD ', 'cue ' → 0x439e9f
-            // 'plst', 'DISP' → 0x439e8f; anything else → 0x439e9f
-            if (chunkId === 0x20746d66) {
+            // compare chain: only 'plst' and 'DISP' are copied
+            if (chunkId === 0x20746d66) {                   // 'fmt '
             } else if (chunkId === 0x61746164) {            // 'data'
             } else if (chunkId === 0x74636166) {            // 'fact'
             } else if (chunkId === 0x4b4e554a) {            // 'JUNK'
             } else if (chunkId === 0x20444150) {            // 'PAD '
             } else if (chunkId === 0x20657563) {            // 'cue '
-            } else if (chunkId === 0x74736c70 || chunkId === 0x50534944) {   // 'plst'; 0x439e86: 'DISP'
+            } else if (chunkId === 0x74736c70 || chunkId === 0x50534944) {   // 'plst', 'DISP'
                 riffCopyChunk(srcHmmioRef.get(), destHmmioRef.get(), childChunk);
             }
             // result unused
@@ -264,13 +253,12 @@ export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, dest
 }
 
 // Original: sub_439ec3 at 0x439ec3
-// cdecl (plain ret): s0 = HMMIO (source), s1 = HMMIO (destination), s2 = MMCKINFO* (source chunk).
 // Copies the chunk's data into a new chunk with the same ckid/cksize in the destination, through a
 // GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT) block. Returns 1 on success, 0 on failure.
 /** Copies a RIFF chunk's data into a new identical chunk in the destination; returns 1 or 0. */
 export function riffCopyChunk(srcHmmio, destHmmio, srcChunk) {
-    // [ebp-0x18] MMCKINFO (0x14 bytes, -0x18..-0x5). Only ckid and cksize are written (0x439ef5, 0x439efd);
-    // UNVERIFIED: fccType / dwDataOffset / dwFlags are uninitialised stack in the original (kept 0, §12d).
+    // Only ckid and cksize are written.
+    // UNVERIFIED: fccType / dwDataOffset / dwFlags are uninitialised stack in the original (kept 0 here).
     const chunk = zeroInit({}, 'MMCKINFO');
     const buffer = GlobalLock(GlobalAlloc(0x42, srcChunk.field_0x4));
     if (!buffer) {
@@ -303,23 +291,21 @@ export function riffCopyChunk(srcHmmio, destHmmio, srcChunk) {
 }
 
 // Original: sub_43a077 at 0x43a077
-// cdecl (plain ret), no direct caller: s0 = file name, s1 = cbSize, s2 = cSamples, s3 = WAVEFORMATEX* (byte buffer),
-// s4 = pbData (char*). WaveSaveFile: WaveCreateFile → WaveStartDataWrite → WaveWriteFile → WaveCloseWriteFile.
+// No direct caller. WaveCreateFile → WaveStartDataWrite → WaveWriteFile → WaveCloseWriteFile.
 // Returns the first nonzero result, else WaveCloseWriteFile's result.
 /** WaveSaveFile: creates, writes and closes a WAV file in one call. */
 export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) {
-    const hmmioRef = localRef(0);                         // [ebp-0x78] HMMIO (written first thing by sub_439af0 @0x439b16)
-    const chunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x74] ckOut (0x14 bytes, -0x74..-0x61)
-    const riffChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x60] ckOutRIFF (0x14 bytes, -0x60..-0x4d)
-    const info = new CMmioInfo();           // [ebp-0x4c] MMIOINFO (0x48 bytes, -0x4c..-0x5)
-    const bytesWrittenRef = localRef(0);                          // [ebp-0x4] cbActualWrite (set to 0 first by sub_439c46 @0x439c5c)
+    const hmmioRef = localRef(0);                         // HMMIO (written first thing by waveCreateFile)
+    const chunk = zeroInit({}, 'MMCKINFO');            // ckOut
+    const riffChunk = zeroInit({}, 'MMCKINFO');            // ckOutRIFF
+    const info = new CMmioInfo();           // MMIOINFO
+    const bytesWrittenRef = localRef(0);                          // cbActualWrite (set to 0 first by waveWriteFile)
     let result = waveCreateFile(fileName, hmmioRef, waveFormat, chunk, riffChunk);
     if (result !== 0) return result;
     result = waveStartDataWrite(hmmioRef, chunk, info);
     if (result !== 0) return result;
     result = waveWriteFile(hmmioRef.get(), dataSize, data, chunk, bytesWrittenRef, info);
     if (result !== 0) return result;
-    // WaveCloseWriteFile, 5 slots
     result = waveCloseWriteFile(hmmioRef, chunk, riffChunk, info, sampleCount);
     return result;
 }

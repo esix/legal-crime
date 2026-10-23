@@ -1,68 +1,10 @@
-// CStartNetScreen_part1.js — CStartNetScreen (no vtable, 0x2dc bytes; ctor sub_433db0), batch B_41f070.
-// Layout: docs/specs/structs/_layouts.json "CStartNetScreen"; spec UIObjectsBig.md §CStartNetScreen (lines 534-627).
-// Strict port of: sub_41f070, sub_433db0, sub_434260, sub_434322, sub_434340, sub_434366, sub_434420, sub_434440,
-// sub_434460, sub_4345f1, sub_434700.
-//
-// Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0x234 a nested CTextWidget, +0xc8 a nested
-//    CTickerTextList, +0x288/+0x2a8/+0x2bc nested CList objects, +0x298 a nested SOCKADDR_IN
-//    (all created by zeroInit at the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
-//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
-//  - +0x190 and +0x27c are int16 fields (every access is 16-bit, UIObjectsBig.md "Overlapping access groups: None").
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x8 Release, +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
-//    0x4a0cc0); G.data_488c10 = char*[6] (_globals.md 0x488c10); G.data_4a13b4 = char[0x100] (_globals.md 0x4a13b4).
-//  - 0x488a7c/0x488a80/0x488a84/0x488b50/0x488b9c/0x488ba0/0x488ba4 are read-only int32 image data (_globals.md
-//    numeric table, no writer) → ro_i32. 0x488c28 (""), 0x488c29 ("Pics\StartNet.bmp"), 0x488c3b
-//    ("Pics\StartNBu.bmp"), 0x488c4d ("Couldn't load surface") are image strings passed by VA (_globals.md B.4).
-//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
-//    GetNearestPaletteIndex, 0x401f5c DeleteObject. sub_472c6e is the WSOCK32 #9 (htons) import thunk.
-//
-// CStartNetScreen_part2.js — CStartNetScreen (no vtable, 0x2dc bytes; ctor sub_433db0), batch B_434720.
-// Layout: docs/specs/structs/_layouts.json "CStartNetScreen"; spec UIObjectsBig.md §CStartNetScreen (lines 534-627).
-// Strict port of: sub_434720.
-//
-// Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0x234 a nested CTextWidget, +0xc8 a nested
-//    CTickerTextList, +0x288/+0x2a8 nested CList objects (zeroInit'ed at the allocation site, X2).
-//    `lea ecx,[this+off]` → `this.field_0xoff`. Local aliases of such addresses ([ebp-0x50], [ebp-0x2c], ...) are
-//    the same nested object; `mov ecx,[alias]` of a scalar field alias re-reads the field.
-//  - +0x190 is int16 (every access 16-bit; read here with movsx @0x4353df). +0xc4 / +0xe0 / +0x2d8 are uint32
-//    fields; the compares this function does on +0xe0 / +0x2d8 are signed (jle/jl/jge) and are
-//    ported as `| 0` compares at those sites.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
-//    0x4a0cc0); G.data_488c10 = char*[6] (_globals.md 0x488c10; [0x488c24] = G.data_488c10[5]);
-//    G.data_4a13b4 = char[0x100] Uint8Array (_globals.md 0x4a13b4); G.data_488c64 = int32 cycle counter
-//    (_globals.md 0x488c64, written only here). The word 0x476972 is the high half of the int32 property
-//    G.data_476970 (_globals.md 0x476970: hi16 = word 0x476972) → hi16u / hi16s.
-//  - 0x488a48..0x488bc0 are read-only int32 image data (_globals.json "mutable": false) → ro_i32. 0x488a48 is a
-//    RECT-like table with stride 16 (_globals.json 0x488a48 "stride": 16). 0x488c68 ("%s/%s"), 0x488c6e
-//    ("(%ld/%ld) %s"), 0x488c7b ("%s"), 0x488c7e ("%s (S)"), 0x488c85 ("%ld") are image strings passed by VA
-//    (_globals.md B.4 rows 1898-1902).
-//  - Win32 imports are host shims named after the import (§8; crt-library.md import table): IAT 0x401f58
-//    CreateSolidBrush, 0x401f5c DeleteObject, 0x401f70 SelectObject, 0x401f74 GetTextExtentPoint32A,
-//    0x401fdc FillRect.
-//
-// CStartNetScreen_part3.js — CStartNetScreen (no vtable, 0x2dc bytes; ctor sub_433db0), batch B_435f75.
-// Layout: docs/specs/structs/_layouts.json "CStartNetScreen"; spec UIObjectsBig.md §CStartNetScreen (lines 534-627).
-// Strict port of: sub_435f75, sub_436502, sub_436560, sub_436674, sub_4366a5, sub_4368a0, sub_436ae2.
-//
-// Representations used in this file:
-//  - +0x20, +0xe8, +0x194 are nested CScrollBar objects, +0xc8 a nested CTickerTextList, +0x288/+0x2a8/+0x2bc
-//    nested CList objects, +0x298 a nested SOCKADDR_IN. `lea ecx,[this+off]` → `this.field_0xoff`.
-//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
-//  - +0x190 and +0x27c are int16 fields (UIObjectsBig.md "Overlapping access groups: None").
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0.
-//  - 0x488a48.. (16-byte rows {x, y, x2, y2}, stride 0x10) and the scalars 0x488a78..0x488ba4 are read-only
-//    image data (_globals.json "mutable": false) → ro_i32. Every compare on them is signed (jl/jg/jle).
-//    0x488ca0 is the image string "%s: %s" (_globals.md line 1903), passed by VA.
-//  - IAT 0x401f14 = KERNEL32 Sleep (crt-library.md import table) → Sleep host shim.
-//  - sub_472c6e is the WSOCK32 #9 (htons) import thunk (_abi.json note).
+// The "start network game" screen: the game sessions and servers lists, the joined game's player list and chat,
+// a scrolling ticker text, and the reliable message queue to the joined host.
+// serverStatus and joinedSlot are int16 fields. The ticker text is the global char[0x100] G.data_4a13b4;
+// G.data_488c10 holds 6 strings of string group 0xe.
+// The read-only image table at 0x488a48 holds 16-byte rows { x, y, x2, y2 } of screen areas; every compare on
+// it is signed.
+// Original: size 0x2dc, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
@@ -87,39 +29,35 @@ export class CStartNetScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_41f070 at 0x41f070
-    // Setter of +0x18c. __thiscall: ecx = this (spilled @0x41f074), one stack slot (ret 4 @0x41f086).
-    // Returns s0 (eax = [ebp+0x8] @0x41f077).
-    /** Stores the server-reported player count (+0x18c) shown on the screen; returns it. */
+    /** Stores the server-reported player count shown on the screen; returns it. */
     setOnlinePlayerCount(playerCount: any) {
       this.onlinePlayerCount = playerCount | 0;
       return playerCount;
     }
 
     // Original: sub_433db0 at 0x433db0
-    // ctor. __thiscall/fastcall: ecx = this (@0x433db9), plain `ret` (0x434223). Returns this (0x43421b).
-    // Also fills the globals data_488c10..data_488c24 with strings group 0xe, idx 0..5.
+    // Returns this. Also fills G.data_488c10[0..5] with strings 0..5 of string group 0xe.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
     initStartNetScreen(): any {
-      this.peerScrollBar.initScrollBar();                         // CScrollBar ctor
+      this.peerScrollBar.initScrollBar();
       this.tickerNames.initTickerTextList();
       this.serverScrollBar.initScrollBar();
       this.lobbyScrollBar.initScrollBar();
-      this.chatInput.initTextWidget();                        // CTextWidget ctor
-      initChatLineList(this.chatLines);                        // CList init
-      initPlayerList(this.lobbyPlayers);                        // CList init
-      initReliableMessageList(this.pendingMessages);                        // CList init
+      this.chatInput.initTextWidget();
+      initChatLineList(this.chatLines);
+      initPlayerList(this.lobbyPlayers);
+      initReliableMessageList(this.pendingMessages);
       const gameList = G.data_477994.getGameList();
-      G.data_488c10[0] = G.data_4a0cc0.getString(0xe, 0); // 0x433e1d..0x433e2b → [0x488c10]
-      G.data_488c10[1] = G.data_4a0cc0.getString(0xe, 1); // 0x433e30..0x433e3e → [0x488c14]
-      G.data_488c10[2] = G.data_4a0cc0.getString(0xe, 2); // 0x433e43..0x433e51 → [0x488c18]
-      G.data_488c10[3] = G.data_4a0cc0.getString(0xe, 3); // 0x433e56..0x433e64 → [0x488c1c]
-      G.data_488c10[4] = G.data_4a0cc0.getString(0xe, 4); // 0x433e69..0x433e77 → [0x488c20]
-      G.data_488c10[5] = G.data_4a0cc0.getString(0xe, 5); // 0x433e7c..0x433e8a → [0x488c24]
+      G.data_488c10[0] = G.data_4a0cc0.getString(0xe, 0);
+      G.data_488c10[1] = G.data_4a0cc0.getString(0xe, 1);
+      G.data_488c10[2] = G.data_4a0cc0.getString(0xe, 2);
+      G.data_488c10[3] = G.data_4a0cc0.getString(0xe, 3);
+      G.data_488c10[4] = G.data_4a0cc0.getString(0xe, 4);
+      G.data_488c10[5] = G.data_4a0cc0.getString(0xe, 5);
       this.backgroundSurface = 0;
       this.buttonsSurface = 0;
       this.palette = 0;
       this.hoveredButton = -1;
-      // saved to [ebp-0x14] @0x433ec9; a local alias of &this->hasChosenSession (+0x10)
       this.hasChosenSession = 0;
       this.isServerListOpen = 0;
       this.serverStatus = 0;
@@ -127,7 +65,6 @@ export class CStartNetScreen {
       this.chosenButton = -1;
       let peer = gameList.getFirstOrNextItem(1);
       if (peer !== 0 && this.hasChosenSession === 0) {
-        // another alias of &this->hasChosenSession (+0x10)
         for (;;) {
           if (peer.isSessionChosen() !== 0) {
             this.hasChosenSession = 1;
@@ -159,10 +96,10 @@ export class CStartNetScreen {
       this.tickerCharIndex = 0;
       const localAddress = G.data_477994.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
-        // UNVERIFIED: original can overflow 0x4a13b4 (char[0x100]) here (unbounded strcpy)
+        // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
         strcpy(G.data_4a13b4, G.data_4a0cc0.getString(0xe, 6));
       } else {
-        // UNVERIFIED: original can overflow 0x4a13b4 (char[0x100]) here (unbounded strcpy)
+        // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
         strcpy(G.data_4a13b4, this.tickerNames.getCurrentName());
       }
       this.animFrame = 0;
@@ -178,7 +115,6 @@ export class CStartNetScreen {
       serverBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
       serverBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.onlinePlayerCount = 0;
-      // memset; popped @0x434218
       memset(this.hostSockAddr, 0, 0x10);
       this.hostSockAddr.field_0x2 = htons(0x31df) & 0xffff;
       const lobbyBar = this.lobbyScrollBar;
@@ -194,7 +130,7 @@ export class CStartNetScreen {
       chatBox.initLayout(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
       chatBox.setScrollWhenFull(0);
       chatBox.setText(0x488c28);
-      chatBox.setFocused(0);                               // al result unused
+      chatBox.setFocused(0);
       chatBox.setNextWidget(chatBox);
       chatBox.setPrevWidget(chatBox);
       this.keepaliveCounter = 0;
@@ -203,13 +139,11 @@ export class CStartNetScreen {
       this.messageSequence = 0;
       this.lastKeepaliveTick = 0;
       this.serverSelectTick = readTickCount() >>> 0;
-      // pops the memset arguments pushed @0x4340d2..0x4340dc
       return this;
     }
 
     // Original: sub_434260 at 0x434260
-    // Cleanup ("dtor"). __thiscall: ecx = this (@0x434265), plain `ret` (0x434321). Releases both surfaces and the
-    // palette, then destroys the embedded lists, widgets and the name list. Returns sub_406a34's eax.
+    // Returns the last scroll bar destructor's result.
     /** Dtor: releases surfaces and palette, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
       const primary = G.data_477994.getPrimarySurface();
@@ -235,36 +169,32 @@ export class CStartNetScreen {
       destroyReliableMessageList(this.pendingMessages);
       destroyPlayerList(this.lobbyPlayers);
       destroyChatLineList(this.chatLines);
-      this.chatInput.destructTextBox();                        // CTextWidget dtor
-      this.lobbyScrollBar.destructSlider();                        // CScrollBar dtor
+      this.chatInput.destructTextBox();
+      this.lobbyScrollBar.destructSlider();
       this.serverScrollBar.destructSlider();
-      this.tickerNames.destroyTickerTextList();                         // name list destroy
+      this.tickerNames.destroyTickerTextList();
       return this.peerScrollBar.destructSlider();
     }
 
     // Original: sub_434322 at 0x434322
-    // __thiscall: ecx = this (spilled @0x434326), plain `ret` (0x434339). Sets +0x2d4 = −1. Returns this
-    // (eax = [ebp-0x4] @0x434329).
-    /** Resets the chosen menu button (+0x2d4) to -1; returns this. */
+    /** Resets the chosen menu button to -1; returns this. */
     clearChosenButton() {
       this.chosenButton = -1;
       return this;
     }
 
     // Original: sub_434366 at 0x434366
-    // __thiscall: ecx = this (@0x43436f), plain `ret` (0x43441e). If the text input (+0x234) holds a non-empty string,
-    // builds a CDatagram message from it and queues it in +0x2bc; then clears the text input. Returns sub_406960's eax.
+    // If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
+    // pendingMessages; then clears the input. Returns setText's result.
     /** Queues the typed chat text as a reliable msg 0x3f to the joined host, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.data_477994.getConfig();
       G.data_477994.getListCommunication();
       if (cbyte(text, 0) !== 0) {
-        let msg = new CDatagram().initDatagram(); // new memory is zero-filled
+        let msg = new CDatagram().initDatagram();
         if (msg !== 0) {
           const seq = this.nextMessageSequence();
-          // Stack sharing (_abi.md §8 row sub_434366 @0x4343e6): `push edi` @0x4343c6 and `push eax` @0x4343cf stay on
-          // the stack across sub_41eeb0 / sub_414e20 (both take ecx only) and become slots s4 / s3 of sub_43eae0.
           const location = config.getLocationName();
           const playerName = config.getPlayerName();
           msg.buildMsg3fPlayerInfo(seq, int16(this.joinedSlot), playerName, location, text);
@@ -276,16 +206,13 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434420 at 0x434420
-    // __thiscall: ecx = this (spilled @0x434424), plain `ret` (0x43443d). Clears the text input (+0x234).
-    // Returns sub_406960's eax.
-    /** Clears the chat text input widget (+0x234). */
+    /** Clears the chat text input widget. */
     clearChatInput() {
       return this.chatInput.setText(0x488c28);
     }
 
     // Original: sub_434440 at 0x434440
-    // __thiscall: ecx = this (spilled @0x434444), plain `ret` (0x43445b). Returns +0x2b8, then increments it.
-    /** Returns the outgoing message sequence counter (+0x2b8) and post-increments it. */
+    /** Returns the outgoing message sequence counter and post-increments it. */
     nextMessageSequence() {
       const seq = this.messageSequence;
       this.messageSequence = (this.messageSequence + 1) | 0;
@@ -293,50 +220,44 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434460 at 0x434460
-    // Loader. __thiscall: ecx = this (@0x434468), plain `ret` (0x4344d7/0x4345c9/0x4345f0).
-    // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
-    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\StartNet.bmp into +0x0 and
-    // Pics\StartNBu.bmp into +0x4, sets the buttons' colour key and hands +0x4 to the three scroll widgets.
+    // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
+    // LOGPALETTE to build/delete a GDI palette. Then loads Pics\StartNet.bmp into backgroundSurface and
+    // Pics\StartNBu.bmp into buttonsSurface, sets the buttons' colour key and hands them to the three scroll bars.
     // Returns 1, or 0 on failure.
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
     loadScreenSurfaces() {
-      const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
-      dib1.initDib();                                 // CDib ctor
-      const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-      dib2.initDib();                                 // CDib ctor
+      const dib1 = new CDib();                // stack CDibs, otherwise unused
+      dib1.initDib();
+      const dib2 = new CDib();
+      dib2.initDib();
       const primary = G.data_477994.getPrimarySurface();
       const directDraw = G.data_477994.getDirectDraw();
       const pal = this.palette;
       if (pal !== 0) {
         primary.setPalette(pal);
-        // mov esi, eax.
-        // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
-        // "The 0x408-byte allocations", site 0x4344b2). The 4 bytes past palPalEntry[255] have no SDK field and are not
-        // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
+        // The block is a LOGPALETTE with 256 entries (0x404 bytes). The 4 bytes past palPalEntry[255] have no SDK
+        // field and are not represented. Every field is written (below, and by GetEntries) before CreatePalette.
         const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (logPal === 0) {
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
+          dib2.destructDib();
+          dib1.destructDib();
           return 0;
         }
         logPal.field_0x0 = 0x300;
         logPal.field_0x2 = 0x100;
         const ddPalette = this.palette;
-        // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
+        // &palPalEntry is an interior pointer into the struct.
         ddPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPalette = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPalette, 0x24a374f);
         DeleteObject(hPalette);
-        // pops the sub_46af0c argument
       }
-      // "Pics\StartNet.bmp", _globals.md B.4
-      // 4 slots pushed, passed literally per _abi.json s0..s3
+      // "Pics\StartNet.bmp"
       let surface = ddLoadBitmap(directDraw, 0x488c29, 0, 0);
       this.backgroundSurface = surface;
       if (surface !== 0) {
-        // "Pics\StartNBu.bmp", _globals.md B.4
-        // 4 slots pushed, as above
+        // "Pics\StartNBu.bmp"
         surface = ddLoadBitmap(directDraw, 0x488c3b, 0, 0);
         this.buttonsSurface = surface;
         if (surface !== 0) {
@@ -345,27 +266,22 @@ export class CStartNetScreen {
           this.peerScrollBar.setSourceSurface(this.buttonsSurface);
           this.serverScrollBar.setSourceSurface(this.buttonsSurface);
           this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
-          // pops the sub_407ce7 arguments
+          dib2.destructDib();
+          dib1.destructDib();
           return 1;
         }
       }
-      // "Couldn't load surface", _globals.md B.4
+      // "Couldn't load surface"
       appendErrorLog(0x488c4d, 0);
-      dib2.destructDib();                                 // CDib dtor
-      dib1.destructDib();                                 // CDib dtor
-      // pops the sub_437280 arguments
+      dib2.destructDib();
+      dib1.destructDib();
       return 0;
     }
 
     // Original: sub_4345f1 at 0x4345f1
-    // __thiscall: ecx = this (@0x4345f7), plain `ret` (0x434617/0x43467d/0x4346ea/0x4346fa).
-    // State machine on +0x2d0 (−1/0/1) while +0x27c >= 0: state 0 queues a new CDatagram message in +0x2bc (state 1 if
-    // that fails); state 1 waits until +0x2bc has entries, then resets +0x288, +0x27c, the sockaddr +0x298 and the state.
-    // Returns the eax left by the last instruction on each path (_abi.json returns_detail):
-    // sub_408b87's result; 0x43467d: +0x2d0 value / sub_436c90's result / sub_472c6e's result
-    // the virtual call's result (or sub_45f460's when esi == 0); 0x4346fa: 0.
+    // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a new CDatagram message in
+    // pendingMessages (state 1 if that fails); state 1 waits until pendingMessages has entries, then resets chatLines,
+    // joinedSlot, hostSockAddr and the state. Returns the result of the last call on each path, as the original.
     /** Leave state machine: queues msg 0x3d, then once acked resets chat, slot and host sockaddr. */
     stepLeaveGameHandshake() {
       let result: any = readTickCount();
@@ -385,30 +301,24 @@ export class CStartNetScreen {
         }
         this.chatLines.deleteAllItems();
         this.joinedSlot = -1;
-        // memset; popped @0x434675
         memset(this.hostSockAddr, 0, 0x10);
         result = htons(0x31df);
         this.hostSockAddr.field_0x2 = result & 0xffff;
         this.leaveState = -1;
-        // pops the memset arguments
         return result;
       }
-      let msg: any = new CDatagram(); // new memory is zero-filled
+      let msg: any = new CDatagram();
       result = msg;
       result = msg.initDatagram();
       msg = result;
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
-        // ecx is still ebx: sub_434440 only spills ecx to its frame (0x434444) and never
-        // writes it, so the ecx this call receives is the ecx set @0x43469e.
         const slot = this.getJoinedSlot();
-        // returns none; eax not used
         msg.buildMsg3d(seq, slot);
         msg.setPeerAddress(this.hostSockAddr);
         result = addPendingPacket(this.pendingMessages, msg, seq);
         if (result !== 0) {
           if (msg !== 0) {
-            // CDatagram vtable slot 0x0
             result = msg.destroy(1);
           }
           return result;
@@ -419,25 +329,23 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434700 at 0x434700
-    // __thiscall: ecx = this (spilled @0x434704), plain `ret` (0x434718). Returns sub_45f540(+0x2bc)'s eax.
-    /** Runs the resend check on every queued reliable outgoing message (+0x2bc). */
+    /** Runs the resend check on every queued reliable outgoing message. */
     resendPendingMessages() {
       return resendDuePackets(this.pendingMessages);
     }
 
     // Original: sub_434720 at 0x434720
-    // Per-frame draw/update of the "start network game" screen. __thiscall/fastcall: ecx = this (@0x43472c, mov edi, ecx),
-    // plain `ret` (0x434906 / 0x43554f / 0x435558). Returns 3 when the back buffer or a surface is missing (al = 3 with
-    // eax zeroed @0x4348cb), else +0x2d4 when +0x2d0 < 0 after sub_4345f1, else 0.
+    // Per-frame draw/update of the screen. Returns 3 when the back buffer or a surface is missing, else chosenButton
+    // when leaveState < 0 after stepLeaveGameHandshake, else 0.
     /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
     updateAndDraw() {
       const backBuffer = G.data_477994.getBackBuffer();
       const gameList = G.data_477994.getGameList();
       const packetQueue = G.data_477994.getPacketQueue();
-      let n;                                        // [ebp-0x1a0] int32 scratch
+      let n;                                        // int32 scratch
       let eax;
 
-      // ---- scroll bar #1 (+0x20) range from sub_436cb0(var_7c) ----
+      // ---- peer scroll bar range from the game list ----
       if ((gameList.getItemCount() | 0) > 8) {
         eax = (gameList.getItemCount() + -8) | 0;
         n = eax;
@@ -453,8 +361,8 @@ export class CStartNetScreen {
       }
       this.peerScrollBar.autoRepeatPressedButton();
 
-      // ---- scroll bar #2 (+0xe8) range from sub_436cd0(+0xe4) ----
-      // X5: +0xe4 points to CServerList (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
+      // ---- server scroll bar range from the server list ----
+      // serverList points to a CServerList whose CList sits at offset 0 (field_0x0)
       if ((this.serverList.field_0x0.getCountSigned() | 0) > 0xd) {
         eax = (this.serverList.field_0x0.getCountSigned() + -0xd) | 0;
         n = eax;
@@ -470,7 +378,7 @@ export class CStartNetScreen {
       }
       this.serverScrollBar.autoRepeatPressedButton();
 
-      // ---- scroll bar #3 (+0x194) range from sub_436cf0(+0x2a8) ----
+      // ---- lobby scroll bar range from the lobby player list ----
       eax = (countLobbyPlayers(this.lobbyPlayers) + -0xc) | 0;
       n = eax;
       if (eax > 0) {
@@ -486,7 +394,7 @@ export class CStartNetScreen {
       }
       this.lobbyScrollBar.autoRepeatPressedButton();
 
-      // ---- blink cycle counter data_488c64 ----
+      // ---- blink cycle counter G.data_488c64 ----
       if ((readTickCount() | 0) < ((this.serverSelectTick + 0x2710) | 0)) {
         if ((countLobbyPlayers(this.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((this.serverSelectTick + 0x3e8) | 0)) {
           G.data_488c64 = 0;
@@ -499,7 +407,7 @@ export class CStartNetScreen {
         G.data_488c64 = 0;
       }
 
-      // [ebp-0x1bc] RECT: +0x0 left [ebp-0x1bc], +0x4 top [ebp-0x1b8], +0x8 right [ebp-0x1b4], +0xc bottom [ebp-0x1b0]
+      // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const rect = zeroInit({}, 'W32_RECT');           // stack-local SDK struct
       rect.field_0x0 = 0;
       rect.field_0x4 = 0;
@@ -509,7 +417,7 @@ export class CStartNetScreen {
         return 3;
       }
 
-      // ---- +0x10 = any entry of the var_7c list satisfies sub_419140 ----
+      // ---- hasChosenSession = any game list entry has its session chosen ----
       this.hasChosenSession = 0;
       let item = gameList.getFirstOrNextItem(1);
       if (item !== 0 && this.hasChosenSession === 0) {
@@ -529,17 +437,15 @@ export class CStartNetScreen {
         if (item === 0) break;
         if ((item | 0) === (0x887601c2 | 0)) {
           item = restoreAppSurfaces();
-          if (item !== 0) break;                           // else fall to 0x434992
+          if (item !== 0) break;
         }
         if ((item | 0) !== (0x8876021c | 0)) break;
       }
 
-      // 0x434992 — button highlight blits
-      // [ebp-0x1a8] / [ebp-0x1a4]: indices into the 0x488a48 table (stride 16).
-      // Both are uninitialized stack slots, but they are always written before 0x434aef / 0x434b28 read them: +0xc is
-      // written only by the ctor (-1, 0x433e9a) and sub_436560 (0x4365cb: -1 or the loop index 0..2, 0x436659), so when
-      // 0x434a93 (+0xc >= 0 or 1) passes, +0xc is 0, 1 or 2 and 0x434aaf / 0x434ac5 / 0x434adb set both. The initial 0
-      // is never read.
+      // ---- button highlight blits ----
+      // srcRow / dstRow: rows of the 0x488a48 table. Both are uninitialised stack slots in the original, but they are
+      // always written before they are read: hoveredButton is only ever -1 or 0..2, so whenever the hover branch below
+      // is taken one of its cases sets both. The initial 0 is never read.
       let srcRow = 0;
       let dstRow = 0;
       if (this.hasChosenSession !== 0 && this.hoveredButton !== 0) {
@@ -574,11 +480,11 @@ export class CStartNetScreen {
         } else if (eax === 1) {
           srcRow = 6;
           dstRow = 1;
-        } else if (eax === 2) {                           // else jmp 0x434aef
+        } else if (eax === 2) {
           srcRow = 8;
           dstRow = 2;
         }
-        // rect = dwords [ecx+0x488a48 .. ecx+0x488a54]
+        // rect = table row srcRow
         let rowOff = srcRow << 4;
         rect.field_0x0 = ro_i32(0x488a48 + rowOff);
         rect.field_0x4 = ro_i32(0x488a4c + rowOff);
@@ -587,14 +493,13 @@ export class CStartNetScreen {
         rowOff = dstRow << 4;
         item = ro_i32(0x488a48 + rowOff);
         const dstY = ro_i32(0x488a4c + rowOff);
-        // je 0x4355ca → 0x4355ca..0x4355d4: cmp dword [edi+0x14], 0x0
         if (this.hoveredButton !== 1 || this.hasServerReply !== 0) {
           // BltFast; result unused
           backBuffer.bltFast(item, dstY, this.buttonsSurface, rect, 0x11);
         }
       }
 
-      // 0x434b66 — animation frame (+0xdc)
+      // ---- animation frame ----
       if (this.hasServerReply === 0) {
         if (this.animFrame > 0x11) {
           this.animFrame = 0;
@@ -617,30 +522,28 @@ export class CStartNetScreen {
         } else {
           rect.field_0x0 = 0;
           item = (this.animFrame - 7) | 0;
-          // jump table 0x488c8c = {0x434bba, 0x434bd0, 0x434be6, 0x434bfc, 0x434c12} (reko Capone_CRT_XIA_0000.asm
-          // l.5564-5565; _globals.md row 1709)
           switch (ugt(item, 4) ? -1 : item) {
-          case 0:                                         // → 0x434bba
+          case 0:
             rect.field_0x4 = 0x42;
             rect.field_0x8 = 0x91;
             break;
-          case 1:                                         // → 0x434bd0
+          case 1:
             rect.field_0x4 = 0x84;
             rect.field_0x8 = 0xd1;
             break;
-          case 2:                                         // → 0x434be6
+          case 2:
             rect.field_0x4 = 0xc6;
             rect.field_0x8 = 0x114;
             break;
-          case 3:                                         // → 0x434bfc
+          case 3:
             rect.field_0x4 = 0x108;
             rect.field_0x8 = 0x14f;
             break;
-          case 4:                                         // → 0x434c12
+          case 4:
             rect.field_0x4 = 0x14a;
             rect.field_0x8 = 0x185;
             break;
-          default:                                        // → 0x434c28 (ebx >u 4, i.e. +0xdc == 6)
+          default:                                        // animFrame == 6
             rect.field_0x4 = 0;
             rect.field_0x8 = 0x49;
             break;
@@ -674,22 +577,21 @@ export class CStartNetScreen {
         this.animFrame = (this.animFrame + 1) | 0;
       }
       const w_20 = this.peerScrollBar;
-      w_20.draw();                             // CScrollBar slot 0
+      w_20.draw();
       const w_234 = this.chatInput;
-      w_234.draw();                           // CTextWidget slot 0
+      w_234.draw();
       const w_194 = this.lobbyScrollBar;
-      w_194.draw();                           // CScrollBar slot 0
+      w_194.draw();
 
-      const hdc = localRef(0);                        // [ebp-0x184] HDC out-param (written by GetDC before any read)
-      // [ebp-0x180] char buffer: 0x100 bytes up to the next local [ebp-0x80] (stack frame layout of sub_434720).
+      const hdc = localRef(0);                        // HDC out-param (written by GetDC before any read)
+      // char[0x100] stack buffer
       const textBuf = new Int8Array(0x100);
       let esi;
 
       if (backBuffer.getDC(hdc) === 0) {
-        // ---- status line of the +0xe4 list entry that matches sub_436d10 ----
+        // ---- status line of the selected server list entry ----
         item = this.serverList.iterateEntries(1);
         if (item !== 0) {
-          // alias of &this->serverList (+0xe4); `mov ecx,[esi]` re-reads the field
           do {
             if (item.isSelected() !== 0) {
               if (G.data_488c64 < 3) {
@@ -699,7 +601,6 @@ export class CStartNetScreen {
                 sprintf(textBuf, 0x488c85, item.getEntryNumber());
                 drawShadowedTextAligned(hdc.get(), textBuf, (ro_i32(0x488ba0) + -0x14) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x28, 0x67,
                   5);
-                // pops both sprintf calls
               }
               sprintf(textBuf, 0x488c7b, item.getEntryComment());
               drawShadowedTextAligned(hdc.get(), textBuf, (ro_i32(0x488b90) + 8) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x190, 3, 0);
@@ -710,7 +611,7 @@ export class CStartNetScreen {
           } while (item !== 0);
         }
 
-        // 0x434e51 — skip the first sub_419060(+0x194) entries of +0x2a8
+        // ---- lobby players, skipping the first lobbyScrollBar.getValue() entries ----
         item = iteratePlayerList(this.lobbyPlayers, 1);
         n = 0;
         if ((this.lobbyScrollBar.getValue() | 0) > 0 && item !== 0) {
@@ -735,11 +636,11 @@ export class CStartNetScreen {
           }
         }
 
-        // 0x434ea8 — chat text lines (+0x288 list of line groups)
+        // ---- chat text lines (chatLines is a list of line groups) ----
         const lineTotal = sumChatLineCounts(this.chatLines, 0);
         n = 0;
         textY = ro_i32(0x488bbc);
-        let lineGroup;                                      // [ebp-0x188] current line group
+        let lineGroup;                                      // current line group
         if ((lineTotal | 0) > 0xa) {
           lineGroup = iterateChatLines(this.chatLines, 1);
           eax = lineGroup.getLineCount();
@@ -753,7 +654,6 @@ export class CStartNetScreen {
               textY = (textY + 0xf) | 0;
             } while ((lineGroup.getLineCount() | 0) > n);
           }
-          // 0x435df9 / 0x435753 fallthrough: jmp 0x435759
           lineGroup = iterateChatLines(this.chatLines, 0);
         } else {
           lineGroup = iterateChatLines(this.chatLines, 1);
@@ -771,9 +671,9 @@ export class CStartNetScreen {
                   0);
                 let prefixLen = 0;
                 if (strlen(esi) !== 0 && cbyte(esi, 0) !== 0x3a) {
-                  // copy the prefix up to the first ':' (ebx = esi + k)
-                  // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x180] here (
-                  // the copy is bounded only by strlen(esi)).
+                  // copy the prefix up to the first ':'
+                  // UNVERIFIED: original can overflow the 0x100-byte stack buffer here (the copy is bounded only by
+                  // strlen(esi)).
                   let k = 0;
                   for (;;) {
                     textBuf[k] = cbyte(esi, k);
@@ -797,7 +697,7 @@ export class CStartNetScreen {
           lineGroup = iterateChatLines(this.chatLines, 0);
         }
 
-        // 0x434eff — player rows of the var_7c list
+        // ---- session rows of the game list ----
         const brush = CreateSolidBrush(0x2000000);
         esi = ro_i32(0x488a7c);
         item = gameList.getFirstOrNextItem(1);
@@ -817,7 +717,7 @@ export class CStartNetScreen {
               rect.field_0xc = (esi + 0xf) | 0;
               FillRect(hdc.get(), rect, brush);
             }
-            // [ebp-0x19c] text colour/style for this row
+            // text colour/style for this row
             let textStyle;
             if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
               textStyle = 0;
@@ -866,14 +766,13 @@ export class CStartNetScreen {
                 isEven = (signMask + ((v ^ signMask) & 1)) === 0;
               }
               if (isEven) {
-                // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past data_488c10[6].
+                // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.data_488c10[6].
                 sprintf(textBuf, 0x488c7e, G.data_488c10[int16(item.getSessionGameOption())]);
               } else {
                 sprintf(textBuf, 0x488c7b, item.getSessionVersionText());
               }
             }
             drawShadowedTextAligned(hdc.get(), textBuf, 0x144, esi, 0x50, 1, textStyle);
-            //                     (popped @0x435a37)
             sprintf(textBuf, 0x488c7b, item.getSessionComment());
             drawShadowedTextAligned(hdc.get(), textBuf, 0x199, esi, 0x14f, 1, textStyle);
             esi = (esi + 0xf) | 0;
@@ -884,14 +783,13 @@ export class CStartNetScreen {
         }
         DeleteObject(brush);
 
-        // ---- scrolling ticker text (global char[0x100] 0x4a13b4, index +0xc4, x offset +0xc0) ----
+        // ---- scrolling ticker text (G.data_4a13b4 from tickerCharIndex, at tickerX) ----
         const startX = this.tickerX;
         drawShadowedTextAligned(hdc.get(), cadd(G.data_4a13b4, this.tickerCharIndex), startX, ro_i32(0x488b4c), (0x320 - startX) | 0, 0,
           0);
         this.tickerX = (this.tickerX + -3) | 0;
         if (this.tickerX < 0) {
           esi = SelectObject(hdc.get(), G.data_477994.getFont(0));
-          // [ebp-0x78] SIZE (8 bytes up to [ebp-0x70])
           const textSize = zeroInit({}, 'W32_SIZE');        // stack-local SDK struct
           GetTextExtentPoint32A(hdc.get(), cadd(G.data_4a13b4, this.tickerCharIndex), 1, textSize);
           SelectObject(hdc.get(), esi);
@@ -902,19 +800,17 @@ export class CStartNetScreen {
             this.tickerCharIndex = 0;
             if (cbyte(G.data_477994.getConfig().getLocalAddress(), 0) === 0) {
               this.tickerNames.advanceSelection();
-              //                     (strcpy); add esp, 0x8
-              // UNVERIFIED: original can overflow 0x4a13b4 (char[0x100]) here (unbounded strcpy)
+              // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
               strcpy(G.data_4a13b4, this.tickerNames.getCurrentName());
             }
           }
         }
 
-        // 0x43507f — highlight the +0xe4 entry whose +0xbc block matches var_70's +0x20 block (dword +0x4)
+        // ---- comment of the server list entry whose address matches the packet queue's server address ----
         if (packetQueue !== 0) {
           esi = packetQueue.getServerAddress();
           item = this.serverList.iterateEntries(1);
           if (item !== 0) {
-            // &esi->buttonsSurface (+0x4), re-read each pass
             const serverAddr = esi;
             do {
               const entryAddr = item.getSockAddr();
@@ -928,7 +824,7 @@ export class CStartNetScreen {
           }
         }
 
-        // 0x4350db — player count text (+0x18c)
+        // ---- online player count text ----
         eax = this.onlinePlayerCount;
         if (eax > 1) {
           sprintf(textBuf, G.data_4a0cc0.getString(0xe, 7), eax);
@@ -955,7 +851,7 @@ export class CStartNetScreen {
         backBuffer.bltFast(ro_i32(0x488b50), ro_i32(0x488b4c), this.backgroundSurface, rect, 0x10);
       }
 
-      // 0x435218 — second panel (+0x188)
+      // ---- server list panel ----
       if (this.isServerListOpen !== 0) {
         rect.field_0x0 = ro_i32(0x488b78);
         rect.field_0x4 = ro_i32(0x488b7c);
@@ -963,7 +859,6 @@ export class CStartNetScreen {
         rect.field_0xc = ro_i32(0x488b84);
         // BltFast; result unused
         backBuffer.bltFast(ro_i32(0x488b88), ro_i32(0x488b94), this.buttonsSurface, rect, 0x10);
-        // CScrollBar slot 0
         const listBar = this.serverScrollBar;
         listBar.draw();
         if (backBuffer.getDC(hdc) === 0) {
@@ -994,11 +889,11 @@ export class CStartNetScreen {
         }
       }
 
-      // 0x435339 — bottom message panel when sub_41ef30(APP) == 0
+      // ---- bottom message panel while there is no server reply ----
       if (G.data_477994.hasServerReply() === 0) {
         if (G.data_477994.getFocusedWidget() !== 0) {
           G.data_477994.setFocusedWidget(0);
-          this.chatInput.setFocused(0);                 // al result unused
+          this.chatInput.setFocused(0);
         }
         rect.field_0x0 = 0;
         rect.field_0x4 = 0x252;
@@ -1018,19 +913,16 @@ export class CStartNetScreen {
           } else {
             idx = 0xc;
           }
-          // 0x4353fa..0x435428 (and the three sibling blocks): push 0x0; push 0x68; push 0x244; push 0x118; push 0x190;
-          // the five leading pushes are slots s2..s6 of sub_41a648, _abi.md §8 rows 1527-1530
           drawShadowedTextAligned(hdc.get(), G.data_4a0cc0.getString(0xe, idx), 0x190, 0x118, 0x244, 0x68, 0);
           // ReleaseDC; result unused
           backBuffer.releaseDC(hdc.get());
         }
       }
 
-      // sign of +0x2d0
       if (this.leaveState >= 0) {
         if (G.data_477994.getFocusedWidget() !== 0) {
           G.data_477994.setFocusedWidget(0);
-          this.chatInput.setFocused(0);                 // al result unused
+          this.chatInput.setFocused(0);
         }
         rect.field_0x0 = 0;
         rect.field_0x4 = 0x252;
@@ -1039,7 +931,6 @@ export class CStartNetScreen {
         // BltFast; result unused
         backBuffer.bltFast(0x64, 0xfa, this.buttonsSurface, rect, 0x10);
         if (backBuffer.getDC(hdc) === 0) {
-          // sign of +0x2d4
           if (this.chosenButton < 0) {
             drawShadowedTextAligned(hdc.get(), G.data_4a0cc0.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
           } else {
@@ -1051,7 +942,7 @@ export class CStartNetScreen {
       } else {
         if ((countLobbyPlayers(this.lobbyPlayers) | 0) > 0 && G.data_477994.getFocusedWidget() === 0) {
           G.data_477994.setFocusedWidget(this.chatInput);
-          this.chatInput.setFocused(1);                 // al result unused
+          this.chatInput.setFocused(1);
         }
       }
 
@@ -1063,8 +954,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_435f75 at 0x435f75
-    // Mouse click. __thiscall: ecx = this (spilled to [ebp-0x68] @0x435f7e), 2 stack slots (ret 0x8):
-    // s0 = x (word [ebp+0x8], read movzx), s1 = y (word [ebp+0xc] → si @0x435f81). Every exit returns eax = 0.
+    // x and y are read as zero-extended words. Every exit returns 0.
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
     handleMouseDown(x: any, y: any) {
       const mouseY = uint16(y);
@@ -1079,8 +969,7 @@ export class CStartNetScreen {
           let index = this.serverScrollBar.getValue();
           const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
           index = (index + eax) | 0;
-          // local alias of &this->serverList (+0xe4)
-          // X5: [this+0xe4] = CServerList (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
+          // serverList points to a CServerList whose CList sits at offset 0 (field_0x0)
           if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
             return 0;
           }
@@ -1138,7 +1027,6 @@ export class CStartNetScreen {
         let i = 0;
         this.hasChosenSession = i;
         if (entry !== 0) {
-          // local alias of &this->hasChosenSession (+0x10)
           for (;;) {
             if (i === index) {
               this.hasChosenSession = 1;
@@ -1167,7 +1055,7 @@ export class CStartNetScreen {
       let i = index;
       if (index < 3) {
         const mouseX = uint16(x);
-        // row pointer: {x, y, x2, y2} ends at edx
+        // points at the y2 field of the {x, y, x2, y2} row
         let rowPtr = (index << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(uint16(x) > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
@@ -1189,7 +1077,7 @@ export class CStartNetScreen {
             srcRect.field_0x4 = ro_i32(0x488a4c + (spriteRow << 4));
             srcRect.field_0x8 = ro_i32(0x488a50 + (spriteRow << 4));
             srcRect.field_0xc = ro_i32(0x488a54 + (spriteRow << 4));
-            // IDirectDrawSurface::BltFast; result unused
+            // BltFast; result unused
             primary.bltFast(ro_i32(0x488a48 + (i << 4)), ro_i32(0x488a4c + (i << 4)), this.buttonsSurface,
               srcRect, 0x11);
             this.leaveState = 0;
@@ -1202,31 +1090,26 @@ export class CStartNetScreen {
         } while (i < 3);
       }
       const eax2 = uint16(x);
-      // [0x488af8] <= x <= [0x488b00] && [0x488afc] <= y <= [0x488b04] → 0x436445
+      // sort mode buttons
       if (eax2 >= ro_i32(0x488af8) && eax2 <= ro_i32(0x488b00) && mouseY >= ro_i32(0x488afc) && mouseY <= ro_i32(0x488b04)) {
         G.data_477994.playSound(0, 0);
         if (gameList.getSortMode() !== 0) {
           gameList.setSortMode(0);
         } else {
-          // ecx is not reloaded: it is still [ebp-0x64], because
-          // sub_436e20 only spills ecx to its frame (0x436e24) and never writes it.
           gameList.setSortMode(2);
         }
         return 0;
       }
-      // [0x488b18] <= x <= [0x488b20] && [0x488b1c] <= y <= [0x488b24] → 0x43647d
       if (eax2 >= ro_i32(0x488b18) && eax2 <= ro_i32(0x488b20) && mouseY >= ro_i32(0x488b1c) && mouseY <= ro_i32(0x488b24)) {
         G.data_477994.playSound(0, 0);
         gameList.setSortMode(3);
         return 0;
       }
-      // [0x488b28] <= x <= [0x488b30] && [0x488b2c] <= y <= [0x488b34] → 0x4364a1
       if (eax2 >= ro_i32(0x488b28) && eax2 <= ro_i32(0x488b30) && mouseY >= ro_i32(0x488b2c) && mouseY <= ro_i32(0x488b34)) {
         G.data_477994.playSound(0, 0);
         gameList.setSortMode(5);
         return 0;
       }
-      // x < [0x488b38] || x > [0x488b40] || y < [0x488b3c] || y > [0x488b44] → 0x435ffb
       if (eax2 < ro_i32(0x488b38) || eax2 > ro_i32(0x488b40) || mouseY < ro_i32(0x488b3c) || mouseY > ro_i32(0x488b44)) {
         return 0;
       }
@@ -1236,8 +1119,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436502 at 0x436502
-    // __thiscall: ecx = this (ebx @0x43650b), 2 stack slots (ret 0x8): s0 = x (word, si), s1 = y (word, di).
-    // Forwards (x, y, 1) to sub_406c00 of the three CScrollBar members. Returns the last sub_406c00 result.
+    // x and y are read as words. Returns the last dragThumb result.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
     handleMouseUp(x: any, y: any) {
       const mouseX = uint16(x);
@@ -1248,8 +1130,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436560 at 0x436560
-    // Mouse move. __thiscall: ecx = this (spilled to [ebp-0x1c] @0x436569), 2 stack slots (ret 0x8):
-    // s0 = x (word, di), s1 = y (word, si). _abi.json returns: none.
+    // x and y are read as words. Returns nothing.
     /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
     handleMouseMove(x: any, y: any) {
       const mouseX = uint16(x);
@@ -1257,14 +1138,14 @@ export class CStartNetScreen {
       let hovered = -1;
       let firstButton = 1;
       if ((this.chosenButton | 0) >= 0) {
-        return;                                           // returns: none; eax not set for the caller
+        return;
       }
       if (this.hasChosenSession !== 0) {
         firstButton = 0;
       }
       let i = firstButton;
       if (firstButton < 3) {
-        // local alias of &this->hasServerReply (+0x14)
+        // points at the y2 field of the {x, y, x2, y2} row
         let rowPtr = (firstButton << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
@@ -1285,12 +1166,11 @@ export class CStartNetScreen {
       this.peerScrollBar.dragThumb(mouseX, mouseY, 0);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 0);
       this.lobbyScrollBar.dragThumb(mouseX, mouseY, 0);
-      return;                                             // returns: none; eax not set for the caller
+      return;
     }
 
     // Original: sub_436674 at 0x436674
-    // Surface restore. __thiscall: ecx = this (ebx @0x436679), plain `ret` (0x4366a4). Calls Restore (vt+0x6c) on
-    // both surfaces; when both return 0 the loader sub_434460 reloads them. Returns the last Restore result (esi).
+    // Returns the last Restore result.
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
     restoreSurfaces() {
       let surface = this.backgroundSurface;
@@ -1306,20 +1186,18 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4366a5 at 0x4366a5
-    // Network message handler. __thiscall: ecx = this (edi @0x4366b1), 1 stack slot (ret 0x4): s0 = message
-    // (CDatagram packet, ebx @0x4366b3). Returns eax as left by the path taken.
+    // packet is a CDatagram. Returns the result of the last call on the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: any) {
       const backBuffer = G.data_477994.getBackBuffer();
       const listComm = G.data_477994.getListCommunication();
-      // Stack locals shared by both blocks below ([ebp-0x20] is written by sub_43ff54 and by sub_43f7b0).
-      // [ebp-0x20] / [ebp-0x1c] / [ebp-0x114] are uninitialised stack slots until a callee writes them; they start as 0.
-      // [ebp-0x114] is read only after GetDC returned DD_OK (0x4367f5), [ebp-0x1c] is never read here, and in the 0x3f
-      // path [ebp-0x20] is read only after sub_43f7b0 returned 1 (it stores it at 0x43f7dd first).
-      // UNVERIFIED: in the first block sub_43ff54 leaves [ebp-0x20] unwritten when [ebx+0x108] < 4 (0x43ff5a..0x43ff61,
-      // returns 0), and 0x436723 then pushes the original's stack garbage; 0 is passed here.
-      const playerId = localRef(0);                         // [ebp-0x20] int32 (out-param)
-      const peerAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..-0x5] 16-byte sockaddr_in
+      // playerId, outValue and hdc are uninitialised stack slots in the original until a callee writes them; here they
+      // start as 0. hdc is read only after GetDC returned DD_OK, outValue is never read here, and in the 0x3f path
+      // playerId is read only after readMsg3fPlayerInfo returned 1 (it writes it first).
+      // UNVERIFIED: in the first block readMsg3cTo40PlayerId leaves playerId unwritten when the packet is shorter than
+      // 4 bytes, and the original then sends its stack garbage; 0 is sent here.
+      const playerId = localRef(0);                         // int32 out-param
+      const peerAddr = zeroInit({}, 'SOCKADDR_IN');
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
@@ -1329,19 +1207,17 @@ export class CStartNetScreen {
           reply.setPeerAddress(peerAddr);
           if (listComm.queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
-              // CDatagram vtable slot 0x0
               reply.destroy(1);
             }
           }
         }
       }
       let result = packet.getMessageType();
-      // compare chain on eax (0x100, 0xb, 0x7a, 0x7b, 0x3e, 0x3f, 0x40; default → 0x43679e)
       if (result === 0x100) {
         if (this.hasServerReply === 0) {
           this.silentTickCount = 0;
         }
-        // out int16* → +0x190
+        // writes the int16 serverStatus
         result = packet.readMsg100Word(ref(this, 'field_0x190'));
       } else if (result === 0xb) {
         return this.tickerNames.addItemIfAbsent(packet);
@@ -1350,21 +1226,19 @@ export class CStartNetScreen {
       } else if (result === 0x3e) {
         return addOrUpdatePlayer(this.lobbyPlayers, packet);
       } else if (result === 0x3f) {
-        const hdc = localRef(0);                      // [ebp-0x114] HDC (out-param of GetDC)
-        //                     (IDirectDrawSurface::GetDC)
+        const hdc = localRef(0);                      // HDC (out-param of GetDC)
         result = backBuffer.getDC(hdc);
         if (result === 0) {
-          const outValue = localRef(0);                     // [ebp-0x1c] int32 (out-param)
-          const playerName = new Int8Array(0x1c);            // [ebp-0x10c..-0xf1] char buffer (frame layout)
-          const shortBuf = new Int8Array(0xc);              // [ebp-0x2c..-0x21] char buffer (frame layout)
-          const chatText = new Int8Array(0x54);             // [ebp-0xf0..-0x9d] char buffer (frame layout)
+          const outValue = localRef(0);                     // int32 out-param
+          const playerName = new Int8Array(0x1c);            // stack char buffers
+          const shortBuf = new Int8Array(0xc);
+          const chatText = new Int8Array(0x54);
           result = packet.readMsg3fPlayerInfo(playerId, outValue, playerName, shortBuf, chatText);
           if (result !== 0) {
             const chatList = this.chatLines;
             result = hasChatMessageId(chatList, playerId.get());
             if (result === 0) {
-              const lineBuf = new Int8Array(0x70);         // [ebp-0x9c..-0x2d] char buffer (frame layout)
-              // sprintf; its 4 slots are popped @0x43686a
+              const lineBuf = new Int8Array(0x70);         // stack char buffer
               sprintf(lineBuf, 0x488ca0, playerName, chatText);
               result = addChatLine(chatList, lineBuf, hdc.get(), playerId.get());
             }
@@ -1375,15 +1249,13 @@ export class CStartNetScreen {
         return removeAckedPacket(this.pendingMessages, packet);
       }
       if (packet !== 0) {
-        // CDatagram vtable slot 0x0
         result = packet.destroy(1);
       }
       return result;
     }
 
     // Original: sub_4368a0 at 0x4368a0
-    // Periodic connect/retry step. __thiscall: ecx = this (ebx @0x4368a9), plain `ret`. Returns eax as left by the
-    // path taken.
+    // Periodic connect/retry step. Returns the result of the last call on the path taken.
     /** Joins the chosen session (msg 0x3c) or every 5 s sends keepalive 0x3e and prunes players. */
     updateGameConnection() {
       const config = G.data_477994.getConfig();
@@ -1409,9 +1281,6 @@ export class CStartNetScreen {
           if (esi !== 0) {
             const seq = this.nextMessageSequence();
             const r_eeb0 = config.getLocationName();
-            // sub_414e20 reads no stack slot, so this push stays on the stack
-            // and becomes the 4th stack argument of sub_43e9e6 below (stack-sharing, §7a).
-            // ecx is still [ebp-0xc]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
             const r_4e20 = config.getPlayerName();
             esi.buildMsg3ePlayerInfo(seq, int16(this.joinedSlot), r_4e20, r_eeb0);
             esi.setPeerAddress(this.hostSockAddr);
@@ -1444,7 +1313,6 @@ export class CStartNetScreen {
         }
         return result;
       }
-      // memcpy; its 3 slots are popped @0x4369cb
       const r_6f20 = esi.getSockAddr();
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, r_6f20, 0x10);
@@ -1455,13 +1323,9 @@ export class CStartNetScreen {
       result = msg;
       result = msg.initDatagram();
       msg = result;
-      // pops the memcpy arguments
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
         const r_eeb0 = config.getLocationName();
-        // sub_414e20 reads no stack slot, so this push stays on the stack
-        // and becomes the 3rd stack argument of sub_43ed50 below (stack-sharing, §7a).
-        // ecx is still [ebp-0xc]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
         const r_4e20 = config.getPlayerName();
         msg.buildMsg3cPlayerInfo(seq, r_4e20, r_eeb0);
         msg.setPeerAddress(hostAddr);
@@ -1473,7 +1337,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436ae2 at 0x436ae2
-    // Periodic state check. __thiscall: ecx = this (ebx @0x436aea), plain `ret`. Returns eax as left by the path taken.
+    // Periodic state check. Returns the result of the last call on the path taken.
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
     checkServerReachable() {
       G.data_477994.getListCommunication();
@@ -1498,7 +1362,6 @@ export class CStartNetScreen {
       let infoWindow: any = new CInfoWindow();
       result = infoWindow;
       const s_f = G.data_4a0cc0.getString(0xe, 0xf);
-      // CInfoWindow ctor
       result = infoWindow.initInfoWindow(s_f, 1);
       infoWindow = result;
       if (infoWindow === 0) {
@@ -1514,35 +1377,30 @@ export class CStartNetScreen {
         return result;
       }
       const s_10 = G.data_4a0cc0.getString(0xe, 0x10);
-      const msgBuffer = new Int8Array(0x54);                 // [ebp-0x54..-0x1] char buffer (frame: sub esp, 0x54)
-      // call sub_46956c (sprintf, no extra args;
-      //                     its 2 slots are popped @0x436c27)
+      const msgBuffer = new Int8Array(0x54);                 // stack char buffer
+      // sprintf with no extra arguments
       sprintf(msgBuffer, s_10);
       infoWindow.setBodyLine(0, msgBuffer);
       const s_11 = G.data_4a0cc0.getString(0xe, 0x11);
       infoWindow.setBodyLine(2, s_11);
       result = G.data_477994.replaceInfoWindow(infoWindow, 1);
-      // pops the sprintf arguments
       return result;
     }
 
     // Original: sub_436c70 at 0x436c70
-    // sign-extended int16 at +0x27c.
-    /** Returns the int16 joined-game slot at +0x27c (-1 when not in a game). */
+    /** Returns the int16 joined-game slot, sign-extended (-1 when not in a game). */
     getJoinedSlot() {
         return int16(this.joinedSlot);
     }
 }
 
 // Original: sub_434340 at 0x434340
-// Init. __thiscall: ecx = this (spilled @0x434344), one stack slot s0 (ret 4 @0x434363), never read.
-// The `push eax` @0x434343 only reserves the local [ebp-0x4]; eax is not a param. Returns 1 if the loader
-// sub_434460 returned nonzero, else 0.
+// The second argument is never read.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
 export function prepareStartNetScreen(screen: any, unused1: any) {
   G.data_477994.getPrimarySurface();
   const loaded = screen.loadScreenSurfaces();
-  // inc eax → 0 if eax == 0, else 1
+  // 0 if loaded == 0, else 1
   return ult(loaded, 1) ? 0 : 1;
 }
 

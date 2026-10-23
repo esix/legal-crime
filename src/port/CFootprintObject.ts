@@ -1,10 +1,11 @@
-// CFootprintObject — vtable 0x475c48, base CStaticObject.
+// A static map object with a footprint (base CStaticObject). All of its methods are dead code in the
+// game and are not ported.
+// Original: vtable 0x475c48.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CStaticObject } from "./classes.ts";
 // </imports>
 
-// vtable 0x475c48
 export class CFootprintObject extends CStaticObject {
     getKind(..._args: any[]) { return deadCode('sub_403340'); }   // not ported (dead code)
 

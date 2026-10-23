@@ -1,22 +1,15 @@
-// resources.js — PE resource directory of Capone.EXE (.rsrc at VA 0x4e5000, vsize 0xc00; src/runtime/image.js)
-// and the cursor / icon lookups used by LoadCursorA / LoadIconA (docs/specs/host-layer.md §7 "Cursor shapes",
-// §10 LoadCursorA / LoadIconA, host-layer.json "cursors").
+// Reads the PE resource directory of Capone.EXE (.rsrc section) and implements the cursor and icon lookups behind
+// LoadCursorA / LoadIconA (user32.js delegates to rsrcLoadCursor / rsrcLoadIcon). Registers H.rsrc.
 //
-// Owns the H key `rsrc` (src/host/state.js): { findResource, loadCursor, loadIcon } (the functions below).
-// LoadCursorA / LoadIconA themselves are USER32 imports (core); they can delegate to rsrcLoadCursor /
-// rsrcLoadIcon, which implement the whole §10 host behaviour of those imports.
-//
-// Resource tree of the image (read from the bytes, matches §7 / host-layer.json):
-//   RT_CURSOR (1):        #1 rva 0xe52a8, #2 rva 0xe53f0, #4 rva 0xe5834, #5 rva 0xe597c (308 bytes each, lang 1033)
-//   RT_ICON (3):          #3 rva 0xe5538 (744 bytes: 32x32, 4 bpp)
+// Resources in the image:
+//   RT_CURSOR (1):        #1, #2, #4, #5 (308 bytes each, lang 1033)
+//   RT_ICON (3):          #3 (744 bytes: 32x32, 4 bpp)
 //   RT_GROUP_CURSOR (12): ARROWCUR -> #2, ATTACKCU -> #4, GOTOCUR -> #1, PROTECTCU -> #5
 //   RT_GROUP_ICON (14):   LCICON -> #3
-// FindResourceA / LoadResource / LockResource are dead imports (only the unreferenced sub_407a35 calls them,
-// §10) and stay throwing stubs; rsrcFindResource is the host-side lookup, not those imports.
 import { ro_u8, ro_u16, ro_u32 } from '../runtime/image.js';
 import { H } from './state.js';
 
-const RSRC_VA = 0x4e5000;                              // .rsrc section VA (image.js section table)
+const RSRC_VA = 0x4e5000;                              // .rsrc section VA
 const IMAGE_BASE = 0x400000;                           // data-entry OffsetToData is an RVA
 const RT_CURSOR = 1, RT_ICON = 3, RT_GROUP_CURSOR = 12, RT_GROUP_ICON = 14;   // winuser.h
 
@@ -128,9 +121,8 @@ function decodeCursor(res) {
 const cursorCache = new Map();                         // LoadCursor returns the same shared handle per resource
 const iconCache = new Map();
 
-// Host behaviour of LoadCursorA: sub_419f10 calls LoadCursorA(hInst, "ArrowCur" 0x478a53 / "GotoCur"
-// 0x478a4b / "AttackCu" 0x478a42 / "ProtectCu" 0x478a38) -> CApp+0x10..+0x1c, and LoadCursorA(NULL, "ARRORCUR"
-// 0x478a86) for the class cursor.
+// Host behaviour of LoadCursorA. The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own
+// module, and LoadCursorA(NULL, "ARRORCUR") for the window class cursor.
 //   hInst = game module: case-insensitive RT_GROUP_CURSOR lookup -> cursor object
 //     ARROWCUR -> id 2 hotspot (1,1); GOTOCUR -> id 1 (1,1); ATTACKCU -> id 4 (10,10); PROTECTCU -> id 5 (1,1).
 //   hInst = NULL with a string that is not a system cursor -> 0 (NULL).
@@ -156,8 +148,8 @@ export function rsrcLoadCursor(hInstance, lpCursorName) {
     return obj;
 }
 
-// Host behaviour of LoadIconA: sub_419f10 LoadIconA(hInst, "LCICON" 0x478a8f) for WNDCLASSA.hIcon only
-// ("no visible use in a fullscreen popup"). Returns { kind: 'icon', name, id, bytes } (RT_ICON #3 raw DIB) or 0.
+// Host behaviour of LoadIconA. The game loads "LCICON" only for WNDCLASSA.hIcon, which has no visible use in a
+// fullscreen popup. Returns { kind: 'icon', name, id, bytes } (RT_ICON #3 raw DIB) or 0.
 export function rsrcLoadIcon(hInstance, lpIconName) {
     const name = resName(lpIconName);
     if (hInstance === 0) {

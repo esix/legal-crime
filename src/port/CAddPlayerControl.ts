@@ -1,6 +1,7 @@
-// CAddPlayerControl — vtable 0x4760d0, base CControl 0x475ec4, size 0x78, factory id 2 (create player)
-// (ControlsCommands.md §2.4). Fields: +0x10 int16 player id, +0x12 int8 player kind,
-// +0x13 char[0x65] player name (Int8Array(101), NUL-terminated).
+// Control that adds a player to the game: creates the player object, its hotel HQ and its first two
+// characters (base CControl, factory id 2). Player kind 0 = local human, 1 = AI; the name is a
+// NUL-terminated char[0x65].
+// Original: vtable 0x4760d0, size 0x78.
 // <imports>
 import { localRef, ref } from "../runtime/mem.js";
 import { isNetPlayerStatusNegative } from "./app.js";
@@ -8,43 +9,40 @@ import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setCl
 import { strcpy } from "./crt.js";
 // </imports>
 
-// vtable 0x4760d0
 export class CAddPlayerControl extends CControl {
     // Original: sub_404091 at 0x404091
-    // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
-    // inputs. Returns al only.
+    // Factory type id.
     getFactoryId() {
       return 2;
     }
 
     // Original: sub_404098 at 0x404098
-    // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404221). s0 is never read.
-    // the world pointer is re-read through them at every use.
+    // Execute. eventCode is never read. Players other than the local machine's own become plain CPlayer
+    // objects.
     onTimerEvent(eventCode: any) {
-      // [ebp-0x14]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
+      // Written by pickFreeStartPosition only when it succeeds.
       const startPosRef = localRef(0);
       if (!this.world.pickFreeStartPosition(startPosRef)) {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
       const zf = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
-      // je +2
       const isLocal = zf ? 1 : 0;
-      // UNVERIFIED: when the equal branch finds createdPlayerKind (+0x12) neither 0 nor 1, the original leaves esi = the
-      // caller's esi (never written in this function before 0x404118) and uses it below. Ported as 0.
+      // UNVERIFIED: for the local player with a kind other than 0 or 1, the original uses an uninitialized
+      // player pointer below. Ported as 0.
       let player: any = 0;
       if (!zf) {
         let obj: any = new CPlayer();
         const playerId = this.createdPlayerId;
         const gameWorld = this.world;
-        const money = gameWorld.getStartingMoney();          // plain `ret`: no slot
+        const money = gameWorld.getStartingMoney();
         obj = obj.initPlayer(money, gameWorld, playerId);
         player = obj;
         this.world.registerObject(player);
       } else {
         if (this.createdPlayerKind === 0) {
           let obj: any = new CLocalPlayer();
-          const playerId = this.createdPlayerId;       // int16 widened push, forwarded to sub_4305a0
+          const playerId = this.createdPlayerId;
           const gameWorld = this.world;
           const money = gameWorld.getStartingMoney();
           obj = obj.initLocalPlayer(money, gameWorld, playerId);
@@ -52,7 +50,7 @@ export class CAddPlayerControl extends CControl {
           this.world.registerObject(player);
         } else if (this.createdPlayerKind === 1) {
           let obj: any = new CAIPlayer();
-          const playerId = this.createdPlayerId;       // int16 widened push, forwarded to sub_4305a0
+          const playerId = this.createdPlayerId;
           const gameWorld = this.world;
           const money = gameWorld.getStartingMoney();
           obj = obj.initAIPlayer(money, gameWorld, playerId);
@@ -65,8 +63,6 @@ export class CAddPlayerControl extends CControl {
           }
         }
       }
-      // push dword [ebx+0x10] (int16 widened push; sub_408ca0 -> sub_41ad91 -> sub_444a21
-      //                     reads `word [ebp+8]` @0x444a29); call sub_408ca0 (cdecl); add esp, 4
       const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
       if ((netStatus & 0xffff) !== 0) {
         this.world.schedulePlayerTimeoutCommand(player);
@@ -94,28 +90,22 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Original: sub_4042c6 at 0x4042c6
-    // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4042f2).
+    // Serializes the control: player id (int16), kind (int8), name.
     writeToStream(stream: any) {
-      // push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
-      //                     @0x405457); ecx = ebx; call [vt+0xc]
       stream.writeInt16(this.createdPlayerId);
-      // push dword [esi+0x12] (int8 widened push; stream +0x08 reads `movsx byte [ebp+8]`
-      //                     @0x405407); ecx = ebx; call [vt+8]
       stream.writeInt8(this.createdPlayerKind);
       return stream.writeString(this.createdPlayerName);
     }
 
     // Original: sub_4042f5 at 0x4042f5
-    // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x404323).
+    // Deserializes the control (see writeToStream).
     readFromStream(stream: any) {
       stream.readInt16(ref(this, 'field_0x10'));
       stream.readInt8(ref(this, 'field_0x12'));
-      // string into char[0x65]
       return stream.readString(this.createdPlayerName);
     }
 
     // Original: sub_404326 at 0x404326
-    // factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
     /** Default constructor (CAddPlayerControl). */
     initAddPlayerControlDefault(): any {
       this.initFactoryObject();                       // CFactoryObject ctor
@@ -129,7 +119,6 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Original: sub_404352 at 0x404352
-    // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
     /** Constructor (CAddPlayerControl). */
     initAddPlayerControl(id: number, kind: number, name: any): any {
       this.initFactoryObject();                       // CFactoryObject ctor
@@ -137,7 +126,7 @@ export class CAddPlayerControl extends CControl {
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = (id << 16) >> 16;
       this.createdPlayerKind = (kind << 24) >> 24;
-      // UNVERIFIED: original can overflow createdPlayerName (+0x13) (char[0x65]) here (X8, strcpy with no length limit).
+      // UNVERIFIED: the original can overflow createdPlayerName (char[0x65]) here (strcpy with no length limit).
       strcpy(this.createdPlayerName, name);
       return this;
     }

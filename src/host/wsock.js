@@ -1,9 +1,7 @@
-// wsock.js — the pure byte-order functions of WSOCK32 (Winsock 1.1). They open no socket, so they are implemented
-// (decision 2026-10-13, _conventions.md §11 update: network game code is ported; only socket-opening imports
-// stay throwing stubs). Capone.EXE imports them by ordinal; Winsock 1.1 WSOCK32.DLL ordinals:
-//   8 htonl, 9 htons, 14 ntohl, 15 ntohs.
-// The host is little-endian like x86, so each one byte-swaps. u_long results are returned as int32 (eax bits);
-// u_short results are zero-extended 16-bit values (the DLL returns them in ax with the upper eax bits zero).
+// The byte-order functions of WSOCK32 (Winsock 1.1). They open no socket, so they are implemented for real.
+// Capone.EXE imports them by ordinal: 8 htonl, 9 htons, 14 ntohl, 15 ntohs.
+// The host is little-endian like x86, so each one byte-swaps. 32-bit results are returned as int32;
+// 16-bit results are zero-extended.
 
 function bswap32(v) {
     return (((v & 0xff) << 24) | ((v & 0xff00) << 8) | ((v >>> 8) & 0xff00) | ((v >>> 24) & 0xff)) | 0;

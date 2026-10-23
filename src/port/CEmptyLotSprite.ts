@@ -1,4 +1,5 @@
-// CEmptyLotSprite — vtable 0x48d30c, base CEmptyLot.
+// An empty-lot variant (base CEmptyLot); its only method is dead code in the original.
+// Original: vtable 0x48d30c.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CEmptyLot } from "./classes.ts";

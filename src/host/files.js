@@ -1,27 +1,17 @@
-// files.js — virtual file store, persistence and the Win32 file imports (docs/specs/host-layer.md §9, §10,
-// §3.5 "Assets", Q-FS-1 = preload, Q-FS-2 = sorted).
+// Virtual file system: the in-memory file store, its preloading from assets/, persistence of written files in
+// IndexedDB, and the Win32 file imports CloseHandle, FindFirstFileA, FindNextFileA and FindClose.
 //
 // The store is crt.js CRT_FILES (key = path relative to the game directory with '\' separators and the on-disk
-// case of js-port/assets, value = Uint8Array). The CRT shims (fopen & co.) and the Win32 shims below
-// (FindFirstFileA, and mmioOpenA in the audio module) use this same table.
-// Lookup is case-insensitive with '/' == '\' (the rule of crt.js crtFileKey).
-//
-// Owns the H key (src/host/state.js) `files` (= CRT_FILES). Sets the thread last-error value only where §10 says
-// the shim does (FindNextFileA end = 18), through core's setLastError (kernel32.js);
-// GetLastError (kernel32.js) returns it.
-//
-// Imports implemented here: CloseHandle (throws: only network handles reach it), FindFirstFileA,
-// FindNextFileA, FindClose. Game pictures are not in this store: see pictures.ts.
-// Not implemented (stay throwing stubs, §10/§11): GetFileSize, _lopen, _lread, _lclose (dead, X6 / unreferenced
-// sub_407a35, sub_4467a0); SetFilePointer, WriteFile, DeleteFileA, GetFileType (CRT-internal: crt.js implements
-// their effect directly, "Keep a throwing stub").
+// case of assets/, value = Uint8Array). The CRT shims (fopen & co.), the find functions below and mmioOpenA use
+// this same table. Lookup is case-insensitive with '/' == '\' (the rule of crt.js crtFileKey).
+// Registers H.files (= CRT_FILES). Game pictures are not in this store: see pictures.ts.
 import { CRT_FILES, crtSetPersistHook } from '../port/crt.js';
 import { ro_u8 } from '../runtime/image.js';
 import { H } from './state.js';
 import { setLastError } from './kernel32.js';
 import { ASSET_MANIFEST } from './asset_manifest.js';
 
-// state.js "files" (files module) = CRT_FILES. Assigned in preloadAssets(), not at module top level: crt.js and
+// H.files = CRT_FILES is assigned in preloadAssets(), not at module top level: crt.js and
 // this module can sit on one ES import cycle (src/port -> runtime/win32.js barrel -> src/host), and reading the
 // CRT_FILES binding during module evaluation could then hit its temporal dead zone.
 
@@ -29,7 +19,7 @@ import { ASSET_MANIFEST } from './asset_manifest.js';
 // Names and keys
 // ---------------------------------------------------------------------------------------------------------------
 
-// char* operand (image VA or cp1251 byte view, _conventions.md §12b) -> JS string, one char per byte (the key
+// char* operand (image VA or cp1251 byte view) -> JS string, one char per byte (the key
 // form crt.js uses: crtJsName).
 export function hostCString(p) {
     let s = '';
@@ -48,9 +38,8 @@ export function hostCString(p) {
     return s;
 }
 
-// §9: "Leading .\ or the game directory prefix must be stripped; absolute paths outside it miss."
-// The port never builds an absolute game-directory path (GetModuleFileNameA / GetCurrentDirectory are not called
-// by game code, §11), so only the leading ".\" form is stripped; any absolute path (drive letter or leading '\')
+// The game never builds an absolute game-directory path (it does not call GetModuleFileNameA or
+// GetCurrentDirectory), so only a leading ".\" is stripped; any absolute path (drive letter or leading '\')
 // misses.
 function normName(name) {
     let n = name.replace(/\//g, '\\');
@@ -67,12 +56,12 @@ export function hostFileKey(name) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Persistence (§9: IndexedDB "capone-files", key = CRT key; written on CRT close/fflush of a written file and at
+// Persistence (IndexedDB "capone-files", key = CRT key; written on CRT close/fflush of a written file and at
 // exit (fcloseall -> close); overlaid on the store at startup, before WinMain).
 // ---------------------------------------------------------------------------------------------------------------
 
-const IDB_NAME = 'capone-files';                       // §9
-const IDB_STORE = 'files';                             // UNVERIFIED: object-store name not given by the spec
+const IDB_NAME = 'capone-files';
+const IDB_STORE = 'files';                             // UNVERIFIED: object-store name chosen by the port
 let idb = null;                                        // IDBDatabase, null when unavailable
 
 function idbOpen() {
@@ -81,8 +70,7 @@ function idbOpen() {
         try {
             req = indexedDB.open(IDB_NAME, 1);
         } catch (e) {
-            // UNVERIFIED: no persistence when IndexedDB is unavailable (private mode / blocked storage);
-            // the spec does not say what to do then.
+            // UNVERIFIED: no persistence when IndexedDB is unavailable (private mode / blocked storage).
             console.warn('files: IndexedDB unavailable, writes will not persist', e);
             resolve(null);
             return;
@@ -132,7 +120,7 @@ export function persistFile(key) {
 }
 
 // Overlay one persisted file: replace the existing key that matches case-insensitively, else add it under the
-// persisted key (a file the game created, e.g. LCData.bin, sub_45cd91 @0x45cf5a).
+// persisted key (a file the game created, e.g. LCData.bin).
 function overlayFile(key, value) {
     if (!(value instanceof Uint8Array)) return;
     const k = hostFileKey(key);
@@ -140,15 +128,15 @@ function overlayFile(key, value) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Preload (§3.5 "Assets": every file of the §9 table is fetched before bootstrap step 4; Q-FS-1 = preload)
+// Preload (every asset file is fetched before the game starts)
 // ---------------------------------------------------------------------------------------------------------------
 
-const FETCH_PARALLEL = 8;                              // host detail (not game-visible)
+const FETCH_PARALLEL = 8;
 
 // Fetch every manifest file (relative to the page: 'assets/<path>') into CRT_FILES, then overlay the persisted
 // files, then install the crt.js persistence hook. onProgress(done, total) is optional (bootstrap loading text).
 export async function preloadAssets(onProgress) {
-    H.files = CRT_FILES;                               // state.js "files"
+    H.files = CRT_FILES;
     const total = ASSET_MANIFEST.length;
     let next = 0, done = 0;
     const worker = async () => {
@@ -158,7 +146,7 @@ export async function preloadAssets(onProgress) {
             const resp = await fetch(url);
             if (!resp.ok) throw new Error('preloadAssets: ' + url + ' -> HTTP ' + resp.status);
             const bytes = new Uint8Array(await resp.arrayBuffer());
-            CRT_FILES[path.replace(/\//g, '\\')] = bytes;       // §9 key: '\' separators, on-disk case
+            CRT_FILES[path.replace(/\//g, '\\')] = bytes;       // key: '\' separators, on-disk case
             done++;
             if (onProgress) onProgress(done, total);
         }
@@ -176,8 +164,8 @@ export async function preloadAssets(onProgress) {
 // CloseHandle
 // ---------------------------------------------------------------------------------------------------------------
 
-// CloseHandle — IAT 0x401ecc. Only the network classes call it (mutex/thread handles, e.g. CCListCommunication
-// sub_4400f6 @0x440174), and networking is not implemented.
+// CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication), and
+// networking is not implemented.
 export function CloseHandle(hObject) {
     throw new Error('CloseHandle: not a file handle (network handles are deferred)');
 }
@@ -186,13 +174,13 @@ export function CloseHandle(hObject) {
 // FindFirstFileA / FindNextFileA / FindClose
 // ---------------------------------------------------------------------------------------------------------------
 
-class HostFindHandle {                                 // §10 FindFirstFileA: "a find-handle object {matches, i}"
+class HostFindHandle {                                 // find handle returned by FindFirstFileA
     constructor(matches) { this.matches = matches; this.i = 0; this.open = true; }
 }
 
-// Case-insensitive '*' / '?' match of a file name against a pattern (§10 FindFirstFileA).
+// Case-insensitive '*' / '?' match of a file name against a pattern.
 // UNVERIFIED: the Win32 8.3 short-name matching (e.g. "*.map" also matching "x.mapx" via "X~1.MAP") and the
-// DOS wildcard quirks are not emulated; no file in js-port/assets is affected.
+// DOS wildcard quirks are not emulated; no file in assets/ is affected.
 function wildMatch(pat, name) {
     const p = pat.toLowerCase(), s = name.toLowerCase();
     let pi = 0, si = 0, starP = -1, starS = 0;
@@ -206,14 +194,14 @@ function wildMatch(pat, name) {
     return pi === p.length;
 }
 
-// Q-FS-2 = sorted (NTFS directory order): names compared after upper-casing, by code unit.
+// Find results are sorted like an NTFS directory: names compared after upper-casing, by code unit.
 // UNVERIFIED: the exact NTFS upcase-table collation for bytes >= 0x80 (all asset names are ASCII).
 function ntfsCompare(a, b) {
     const x = a.toUpperCase(), y = b.toUpperCase();
     return x < y ? -1 : (x > y ? 1 : 0);
 }
 
-// Fill W32_WIN32_FIND_DATAA (§10: cFileName = cp1251 bytes + NUL, file name only, original case;
+// Fill W32_WIN32_FIND_DATAA (cFileName = cp1251 bytes + NUL, file name only, original case;
 // dwFileAttributes 0x20 FILE_ATTRIBUTE_ARCHIVE; nFileSizeLow = size; others 0).
 function fillFindData(fd, key) {
     const name = key.slice(key.lastIndexOf('\\') + 1);
@@ -230,8 +218,8 @@ function fillFindData(fd, key) {
     fd.field_0x130.fill(0);                            // cAlternateFileName char[14] ("others 0")
 }
 
-// FindFirstFileA — IAT 0x401ea8. Live site: CMapList sub_4483d4 @0x4483ee:
-//   FindFirstFileA("Maps\\*.map" 0x48dd9c, W32_WIN32_FIND_DATAA); result compared with -1. Only cFileName is read.
+// FindFirstFileA. The only caller is CMapList, with "Maps\\*.map"; it compares the result with -1 and reads
+// only cFileName.
 export function FindFirstFileA(lpFileName, lpFindFileData) {
     const pat = hostCString(lpFileName).replace(/\//g, '\\');
     const cut = pat.lastIndexOf('\\');
@@ -243,8 +231,8 @@ export function FindFirstFileA(lpFileName, lpFindFileData) {
         const kdir = normName(kc >= 0 ? k.slice(0, kc) : '');
         if (kdir === dir && wildMatch(namePat, k.slice(kc + 1))) matches.push(k);
     }
-    // UNVERIFIED: FindFirstFileA's own last-error on "no match" (ERROR_FILE_NOT_FOUND) is not set: §10 lists only
-    // CreateFileA and FindNextFileA as setting it, and sub_4483d4 does not read it after FindFirstFileA.
+    // UNVERIFIED: the last-error on "no match" (ERROR_FILE_NOT_FOUND) is not set; the caller does not read it
+    // after FindFirstFileA.
     if (matches.length === 0) return -1;               // INVALID_HANDLE_VALUE
     matches.sort((a, b) => ntfsCompare(a.slice(a.lastIndexOf('\\') + 1), b.slice(b.lastIndexOf('\\') + 1)));
     const h = new HostFindHandle(matches);
@@ -252,9 +240,8 @@ export function FindFirstFileA(lpFileName, lpFindFileData) {
     return h;
 }
 
-// FindNextFileA — IAT 0x401eac. Live site: sub_4483d4 @0x448492: nonzero -> next file; 0 -> GetLastError()
-// compared with 0x12 (ERROR_NO_MORE_FILES) @0x4484a0.
-// §10: advance; write the next match and return 1; at the end set the last-error to 18 (0x12) and return 0.
+// FindNextFileA: writes the next match and returns 1; at the end sets the last-error to ERROR_NO_MORE_FILES
+// (0x12), which CMapList checks, and returns 0.
 export function FindNextFileA(hFindFile, lpFindFileData) {
     if (!(hFindFile instanceof HostFindHandle) || !hFindFile.open) throw new Error('FindNextFileA: not an open find handle');
     for (;;) {
@@ -270,8 +257,7 @@ export function FindNextFileA(hFindFile, lpFindFileData) {
     return 1;
 }
 
-// FindClose — IAT 0x401eb0. Live sites: sub_4483d4 @0x4484b5, @0x448555, @0x44856a (result ignored).
-// §10: drop the find handle; return 1.
+// FindClose: drops the find handle and returns 1 (CMapList ignores the result).
 export function FindClose(hFindFile) {
     if (!(hFindFile instanceof HostFindHandle) || !hFindFile.open) throw new Error('FindClose: not an open find handle');
     hFindFile.open = false;

@@ -1,11 +1,7 @@
-// CPacket — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
-// Fields: +0x8 u8[0x100] payload (byte +0x8 = text length, text from +0x9), +0x108 i32 payload length.
-// The payload is a Uint8Array(256) (zeroInit); `this + 8 + k` is payload (+0x8).subarray(k).
-// Text builders all follow one shape: memset(this+8, 0, 0x100); sprintf(this+9, fmt, ...);
-// byte +0x8 = strlen(this+9); +0x108 = strlen + 1 (Network.md §CPacket notes).
-//
-// CPacket (part 2) — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
-// Payload +0x8 is a Uint8Array(256); `this + 0xc` is payload (+0x8).subarray(4).
+// Network packet: a 256-byte payload and its length; extends CRefItem. Pointers into the payload are
+// payload.subarray(k). Control messages are text "-1 <type> ..." written with sprintf at payload[1], with
+// payload[0] = text length and payloadLength = text length + 1.
+// Original: vtable 0x48d81c, size 0x10c.
 // <imports>
 import { cadd, cbyte, int16, localRef, uge } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -15,9 +11,9 @@ import { atoi, atol, crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen
 // vtable 0x48d81c
 export class CPacket extends CRefItem {
     // Original: sub_444740 at 0x444740
-    // CPacket deleting dtor (vtable 0x48d81c slot +0). __thiscall (ecx = this), ret 4: s0 = flags.
+    // Deleting destructor.
     destroy(flags: any) {
-            this.destructPacket();                                // CPacket dtor
+            this.destructPacket();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
@@ -25,10 +21,9 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442b70 at 0x442b70
-    // CPacket ctor. __thiscall (ecx = this), plain ret; returns this.
     /** Constructor (CPacket). */
     initPacket(): any {
-        this.initRefItem(0);                                 // CRefItem ctor, tag 0
+        this.initRefItem(0);                                 // tag 0
         setClass(this, CPacket);
         this.payloadLength = 0;
         memset(this.payload, 0, 0x100);
@@ -36,29 +31,26 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442ba4 at 0x442ba4
-    // CPacket dtor (non-deleting). __thiscall (ecx = this), plain ret; eax = sub_417710's result.
     /** Destructor (CPacket); does not free the object. */
     destructPacket(): any {
         setClass(this, CPacket);
-        return this.destructRefItem();                             // CRefItem dtor
+        return this.destructRefItem();
     }
 
     // Original: sub_405230 at 0x405230
-    // Getter of +0x108 (payload length). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload length (+0x108). */
     getPayloadLength() {
         return this.payloadLength;
     }
 
     // Original: sub_405250 at 0x405250
-    // Returns &this+8 (payload). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload byte buffer (+0x8). */
     getPayloadBuffer() {
         return this.payload;
     }
 
     // Original: sub_442bc0 at 0x442bc0
-    // Append " %d" to a type-9 text packet. __thiscall (ecx = this), ret 4: s0 (callee reads the low word, movsx).
+    // Only the low 16 bits of the recipient id are used.
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
     appendChatRecipientId(recipientId: any) {
         const msgType = this.getControlMessageType();
@@ -71,7 +63,7 @@ export class CPacket extends CRefItem {
         }
 
         if (len < 0) {
-            // UNVERIFIED: +0x108 < 0 makes the original write before the payload buffer (this + 8 + len);
+            // UNVERIFIED: a negative length makes the original write before the payload buffer;
             // a pointer before the start of a buffer cannot be represented.
             throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
         }
@@ -84,7 +76,6 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442c91 at 0x442c91
-    // Build "-1 2 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
     writePlayerIdMessage(playerId: any) {
         memset(this.payload, 0, 0x100);
@@ -95,12 +86,11 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 4
+        return totalLen;
     }
 
     // Original: sub_442ce0 at 0x442ce0
-    // Build "-1 4 ..." (fmt 0x48d72c). __thiscall (ecx = this), ret 0x18: s0 (low word, movsx), s1 (char*), s2,
-    // s3 (char*), s4 (low word, movsx), s5. Returns strlen+1 (= the new +0x108).
+    // playerSlot and shortValue are used as int16.
     /** Fills the payload with type-4 player-info control message; returns the new length. */
     writePlayerInfoMessage(playerSlot: any, playerName: any, reservedValue: any, extraText: any, shortValue: any, longValue: any) {
         memset(this.payload, 0, 0x100);
@@ -108,17 +98,16 @@ export class CPacket extends CRefItem {
         const len1 = strlen(playerName);
         // "-1 %ld %d %d %lu %s %ld %lu %s %ld \n"
         const body = this.payload.subarray(1);
-        // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
+        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
         sprintf(body, 0x48d72c, 4, int16(playerSlot), int16(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 0x18
+        return totalLen;
     }
 
     // Original: sub_442d60 at 0x442d60
-    // Build "-1 7 ..." (fmt 0x48d751). __thiscall (ecx = this), ret 0xc: s0 (char*), s1 (char*), s2 (low word, movsx).
-    // Returns strlen+1 (= the new +0x108).
+    // value is used as int16.
     /** Fills the payload with type-7 control message (name, text, value); returns new length. */
     writeNoticeMessage(senderName: any, text: any, value: any) {
         memset(this.payload, 0, 0x100);
@@ -126,16 +115,15 @@ export class CPacket extends CRefItem {
         const len0 = strlen(senderName);
         // "-1 %ld %lu %s %lu %s %d\n"
         const body = this.payload.subarray(1);
-        // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
+        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
         sprintf(body, 0x48d751, 7, len0, senderName, len1, text, int16(value));
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 0xc
+        return totalLen;
     }
 
     // Original: sub_442e77 at 0x442e77
-    // Build "-1 6 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
     writeKickPlayerMessage(playerId: any) {
         memset(this.payload, 0, 0x100);
@@ -146,12 +134,10 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 4
+        return totalLen;
     }
 
     // Original: sub_442ec6 at 0x442ec6
-    // Build "-1 5 ..." (fmt 0x48d779). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
-    // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
     writeChatMessage(senderName: any, text: any) {
         memset(this.payload, 0, 0x100);
@@ -159,17 +145,15 @@ export class CPacket extends CRefItem {
         const len0 = strlen(senderName);
         // "-1 %ld %lu %s %lu %s \n"
         const body = this.payload.subarray(1);
-        // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
+        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
         sprintf(body, 0x48d779, 5, len0, senderName, len1, text);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 8
+        return totalLen;
     }
 
     // Original: sub_442f34 at 0x442f34
-    // Build "-1 3 ..." (fmt 0x48d790). __thiscall (ecx = this), ret 0x18: s0, s1, s2 (char*), s3 (char*), s4, s5
-    // (all pushed as full dwords). Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-3 game-settings control message; returns the new length. */
     writeGameSettingsMessage(settingsMode: any, firstValue: any, firstText: any, secondText: any, cashAmount: any, lastValue: any) {
         memset(this.payload, 0, 0x100);
@@ -177,17 +161,15 @@ export class CPacket extends CRefItem {
         const len2 = strlen(firstText);
         // "-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n"
         const body = this.payload.subarray(1);
-        // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
+        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
         sprintf(body, 0x48d790, 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 0x18
+        return totalLen;
     }
 
     // Original: sub_442fb0 at 0x442fb0
-    // Build "-1 9 ..." (fmt 0x48d7b6). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
-    // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
     writeTargetedChatMessage(senderName: any, text: any) {
         memset(this.payload, 0, 0x100);
@@ -195,16 +177,15 @@ export class CPacket extends CRefItem {
         const len0 = strlen(senderName);
         // "-1 %ld %lu %s %lu %s "
         const body = this.payload.subarray(1);
-        // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
+        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
         sprintf(body, 0x48d7b6, 9, len0, senderName, len1, text);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 8
+        return totalLen;
     }
 
     // Original: sub_443020 at 0x443020
-    // Build "-1 10 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with argument-less control message "-1 10 \n"; returns new length. */
     writeControlMessage10() {
         memset(this.payload, 0, 0x100);
@@ -214,11 +195,10 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret
+        return totalLen;
     }
 
     // Original: sub_443068 at 0x443068
-    // Build "-1 1 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
     writeJoinRequestMessage() {
         memset(this.payload, 0, 0x100);
@@ -228,11 +208,10 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret
+        return totalLen;
     }
 
     // Original: sub_4430b0 at 0x4430b0
-    // Build "-1 0 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 0 \n" (leave game); returns new length. */
     writeQuitMessage() {
         memset(this.payload, 0, 0x100);
@@ -242,11 +221,11 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret
+        return totalLen;
     }
 
     // Original: sub_4430f8 at 0x4430f8
-    // Build "-1 8 <s0> <s1>\n". __thiscall (ecx = this), ret 8: s0, s1 (low words, movsx). Returns the new +0x108.
+    // Both values are used as int16.
     /** Fills the payload with control message "-1 8 <a> <b>\n"; returns the new length. */
     writeValuePairMessage(firstValue: any, secondValue: any) {
         memset(this.payload, 0, 0x100);
@@ -257,12 +236,11 @@ export class CPacket extends CRefItem {
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
-        return totalLen;                                         // eax at ret 8
+        return totalLen;
     }
 
     // Original: sub_443150 at 0x443150
-    // Raw payload copy. __thiscall (ecx = this), ret 8: s0 = src bytes, s1 = length (int32).
-    // Returns memcpy's result (eax = this+8).
+    // Returns memmove's result (the payload).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
     setPayloadBytes(sourceBytes: any, byteCount: any) {
         const count = byteCount | 0;
@@ -273,15 +251,14 @@ export class CPacket extends CRefItem {
             copyLen = count;
         }
 
-        // UNVERIFIED: a negative s1 passes the signed clamp and memmove gets a huge size_t (original overruns
-        // the payload; the crt.js shim throws on the first out-of-bounds write).
+        // UNVERIFIED: a negative byteCount passes the signed clamp and memmove gets a huge size_t (the original
+        // overruns the payload; the memmove shim throws on the first out-of-bounds write).
         const result = memmove(dest, sourceBytes, copyLen);
         this.payloadLength = count;
         return result;
     }
 
     // Original: sub_443197 at 0x443197
-    // Validity test of a "-1 ..." text packet. __thiscall (ecx = this), plain ret.
     /** Returns 1 if the payload is a "-1 ..." text control message of length >= 6. */
     isTextControlMessage() {
         if (this.payloadLength < 6) {
@@ -297,7 +274,6 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443fd0 at 0x443fd0
-    // Message type = atoi(this+0xc) (the number after "-1 "). __thiscall (ecx = this), plain ret.
     /** Returns the control message type parsed (atoi) after the "-1 " prefix. */
     getControlMessageType() {
         const msgType = atol(this.payload.subarray(4));
@@ -305,8 +281,8 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442c32 at 0x442c32
-    // thiscall on CPacket, ret 4: returns 1 if the packet text (field_0x8 from [1]) contains two spaces and the
-    // number after the second one (atoi) equals the low word of s0; else 0.
+    // Returns 1 if the packet text contains two spaces and the number after the second one equals the low word of
+    // playerNumber; else 0.
     /** True if the packet's third token parses to the given player number. */
     isForPlayer(playerNumber: any) {
       let pos = 1;
@@ -314,8 +290,8 @@ export class CPacket extends CRefItem {
       if (this.payload[1] !== 0) {
         let ecxIdx = 1;
         for (;;) {
-          // UNVERIFIED: if field_0x8 holds no NUL after [1] before the second space, the original reads past the
-          // 256-byte array (into +0x108 and beyond) here.
+          // UNVERIFIED: if the payload holds no NUL after [1] before the second space, the original reads past the
+          // 256-byte array (into payloadLength and beyond) here.
           if (this.payload[ecxIdx] === 0x20) {
             spaces = (spaces + 1) | 0;
           }
@@ -337,8 +313,8 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_4431c0 at 0x4431c0
-    // __thiscall (ecx = CPacket, s0 = int16 out-param). For a type-2 message: skip past the second space of the
-    // text at field_0x8[1..] and store atoi of the rest into *s0; returns 1, else 0.
+    // For a type-2 message: skips past the second space of the text and stores atoi of the rest into
+    // outPlayerId (int16); returns 1, else 0.
     /** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
     readPlayerIdMessage(outPlayerId: any) {
       let pos = 1;
@@ -362,11 +338,9 @@ export class CPacket extends CRefItem {
       if (spaceCount !== 2) {
         return 0;
       }
-      // the pointer this+esi+8 is
-      // tested against NULL (it never is one).
+      // the pointer is tested against NULL (it never is one)
       const ptr = cadd(this.payload, pos);
       if (ptr !== 0) {
-        // add esp, 0x4 @0x443221
         const playerId = atoi(cadd(this.payload, pos));
         outPlayerId.set((playerId << 16) >> 16);
         return 1;
@@ -375,27 +349,21 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443230 at 0x443230
-    // __thiscall (ecx = CPacket, s0/s1 = int out-params). For a type-8 message:
-    // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
     /** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
     readValuePairMessage(outFirstValue: any, outSecondValue: any) {
       const msgType = this.getControlMessageType();
       if (msgType !== 8) {
         return 0;
       }
-      // "%*d %*ld %d %d\n", PseudoC line 13
-      // eax = [ebp-0x4] + 0x9; push eax; call sub_46a404 (sscanf); add esp, 0x10 @0x443263 (4 slots pushed).
-      // The sscanf result is discarded.
+      // "%*d %*ld %d %d\n"; the sscanf result is discarded.
       sscanf(cadd(this.payload, 1), 0x48d7e3, outFirstValue, outSecondValue);
       return 1;
     }
 
     // Original: sub_443271 at 0x443271
-    // __thiscall (ecx = CPacket; s0, s1 = int16 out-params; s2 = char* out-buffer; s3 = int32 out-param;
-    // s4 = char* out-buffer; s5 = int32 out-param). Parses a type-4 message "<x> <x> <s0> <s1> <len> <s2 bytes>
-    // <s3> <len> <s4 bytes> <s5>" (fields after the second space, separated by single spaces; the two strings are
-    // length-prefixed and copied byte by byte, then NUL-terminated). Returns 1 on success, 0 on a malformed message.
-    // Network.md: sub_444860 calls it with (this+8, this+0xa, this+0xc, this+0x20, this+0x24, this+0x60).
+    // Message layout: "<x> <x> <slot> <short> <len> <name> <reserved> <len> <extra> <long>" (fields separated by
+    // single spaces; the two strings are length-prefixed and copied byte by byte, then NUL-terminated).
+    // Returns 1 on success, 0 on a malformed message.
     /** Parses a type-4 player-info control packet with its two length-prefixed strings. */
     readPlayerInfoMessage(outPlayerSlot: any, outShortValue: any, outPlayerName: any, outReservedValue: any, outExtraText: any, outLongValue: any) {
       let pos = 1;
@@ -404,7 +372,7 @@ export class CPacket extends CRefItem {
       if (value !== 4) {
         return 0;
       }
-      const buf = this.payload;                     // this + 8 (payload base)
+      const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
         let p = 1;
         for (;;) {
@@ -420,11 +388,11 @@ export class CPacket extends CRefItem {
       if (count !== 2) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- field 1: int16 -> *s0 ----
+      // ---- field 1: int16 -> *outPlayerSlot ----
       const slotPos = pos;
       value = atoi(cadd(buf, pos));
       outPlayerSlot.set((value << 16) >> 16);
-      count = 0;                                          // add esp, 0x4 @0x4432d1
+      count = 0;
       if (cbyte(buf, slotPos) !== count) {
         let p = pos;
         for (;;) {
@@ -440,11 +408,11 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- field 2: int16 -> *s1 ----
+      // ---- field 2: int16 -> *outShortValue ----
       const shortPos = pos;
       value = atoi(cadd(buf, pos));
       outShortValue.set((value << 16) >> 16);
-      count = 0;                                          // add esp, 0x4 @0x44330f
+      count = 0;
       if (cbyte(buf, shortPos) !== count) {
         let p = pos;
         for (;;) {
@@ -463,7 +431,7 @@ export class CPacket extends CRefItem {
       // ---- field 3: length of string 1 ----
       const len1Pos = pos;
       let strLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x44334a
+      count = 0;
       if (cbyte(buf, len1Pos) !== count) {
         let p = pos;
         for (;;) {
@@ -479,7 +447,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 1: var_20 bytes -> s2, NUL-terminated ----
+      // ---- string 1 -> outPlayerName, NUL-terminated ----
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
@@ -487,7 +455,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, srcPos);
           const dstIdx = srcPos - str1Start;
-          // UNVERIFIED: original can overflow s2 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outPlayerName here (length comes from the packet, no capacity check)
           outPlayerName[dstIdx] = ch;
           srcPos = srcPos + 1;
           count = count + 1;
@@ -496,11 +464,11 @@ export class CPacket extends CRefItem {
       outPlayerName[count] = 0;
       pos = (pos + (strLen + 1)) | 0;
 
-      // ---- field 4: int32 -> *s3 ----
+      // ---- field 4: int32 -> *outReservedValue ----
       const reservedPos = pos;
       value = atol(cadd(buf, pos));
       outReservedValue.set(value | 0);
-      count = 0;                                          // add esp, 0x4 @0x4433bf
+      count = 0;
       if (cbyte(buf, reservedPos) !== count) {
         let p = pos;
         for (;;) {
@@ -519,7 +487,7 @@ export class CPacket extends CRefItem {
       // ---- field 5: length of string 2 ----
       const len2Pos = pos;
       strLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x4433fa
+      count = 0;
       if (cbyte(buf, len2Pos) !== count) {
         let p = pos;
         for (;;) {
@@ -535,7 +503,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 2: var_20 bytes -> s4, NUL-terminated ----
+      // ---- string 2 -> outExtraText, NUL-terminated ----
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
@@ -543,7 +511,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, srcPos);
           const dstIdx = srcPos - str2Start;
-          // UNVERIFIED: original can overflow s4 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outExtraText here (length comes from the packet, no capacity check)
           outExtraText[dstIdx] = ch;
           srcPos = srcPos + 1;
           count = count + 1;
@@ -552,19 +520,17 @@ export class CPacket extends CRefItem {
       outExtraText[count] = 0;
       pos = (pos + (strLen + 1)) | 0;
 
-      // ---- field 6: int32 -> *s5 ----
+      // ---- field 6: int32 -> *outLongValue ----
       value = atol(cadd(buf, pos));
       outLongValue.set(value | 0);
       return 1;
     }
 
     // Original: sub_443550 at 0x443550
-    // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers; s2 = the third stack slot, see below). Parses a
-    // type-7 message "<x> <x> <len> <s0 bytes> <len> <s1 bytes> [<int>]". Returns 1 once both strings are copied,
+    // Message layout: "<x> <x> <len> <sender> <len> <text> [<int>]". Returns 1 once both strings are copied,
     // 0 on a malformed message.
-    // The original overwrites its own third argument slot with 0 (`mov [ebp+0x10], ebx` @0x44367b) and later
-    // stores the trailing atoi result through that slot (@0x4436ab) — a word store to address 0. The caller's
-    // s2 (sub_444aa0 pushes `lea ecx,[ebp-0x2]` @0x444aba) is therefore never written.
+    // The original overwrites its own third argument with 0 and later stores the trailing atoi result through
+    // it, a word store to address 0. The caller's value slot is therefore never written.
     /** Parses a type-7 notice packet (sender, text, value); the value is never stored. */
     readNoticeMessage(outSenderName: any, outText: any, unusedValueSlot: any) {
       let pos = 1;
@@ -573,7 +539,7 @@ export class CPacket extends CRefItem {
       if (value !== 7) {
         return 0;
       }
-      const buf = this.payload;                     // this + 8 (payload base)
+      const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
         let p = 1;
         for (;;) {
@@ -592,7 +558,7 @@ export class CPacket extends CRefItem {
       // ---- length of string 1 ----
       const len1Pos = pos;
       let strLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x4435ad
+      count = 0;
       if (cbyte(buf, len1Pos) !== count) {
         let p = pos;
         for (;;) {
@@ -608,7 +574,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 1: var_14 bytes -> s0, NUL-terminated ----
+      // ---- string 1 -> outSenderName, NUL-terminated ----
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
@@ -616,7 +582,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, srcPos);
           const dstIdx = srcPos - str1Start;
-          // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outSenderName here (length comes from the packet, no capacity check)
           outSenderName[dstIdx] = ch;
           srcPos = srcPos + 1;
           count = count + 1;
@@ -628,7 +594,7 @@ export class CPacket extends CRefItem {
       // ---- length of string 2 ----
       const len2Pos = pos;
       strLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x443620
+      count = 0;
       if (cbyte(buf, len2Pos) !== count) {
         let p = pos;
         for (;;) {
@@ -644,7 +610,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 2: var_14 bytes -> s1, NUL-terminated ----
+      // ---- string 2 -> outText, NUL-terminated ----
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
@@ -652,7 +618,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, srcPos);
           const dstIdx = srcPos - str2Start;
-          // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outText here (length comes from the packet, no capacity check)
           outText[dstIdx] = ch;
           srcPos = srcPos + 1;
           count = count + 1;
@@ -663,7 +629,7 @@ export class CPacket extends CRefItem {
 
       // ---- optional trailing int ----
       count = 0;
-      const arg_10 = 0;                                 // s2's slot is overwritten with 0
+      const arg_10 = 0;                                 // the third argument is overwritten with 0
       if (cbyte(buf, pos) !== count) {
         let p = pos;
         for (;;) {
@@ -679,7 +645,6 @@ export class CPacket extends CRefItem {
       if (count === 1) {
         if (cbyte(buf, pos) !== 0) {
           value = atoi(cadd(buf, pos));
-          // ecx is arg_10 = 0 (PseudoC: `*0 = ...`).
           // UNVERIFIED: the original stores a word to address 0 here (access violation in Win32); a store
           // through NULL cannot be represented, so the port throws.
           throw new Error('sub_443550: word store through NULL at 0x4436ab (arg_10 = ' + arg_10 + ', ax = ' + (value & 0xffff) + ')');
@@ -689,8 +654,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443752 at 0x443752
-    // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Parses a type-11 message
-    // "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
+    // Message layout: "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
     /** Parses a type-11 ping control packet into player id and send tick. */
     readPingMessage(outPlayerId: any, outSendTick: any) {
       let pos = 1;
@@ -699,7 +663,7 @@ export class CPacket extends CRefItem {
       if (value !== 0xb) {
         return 0;
       }
-      const buf = this.payload;                        // this + 8 (payload base)
+      const buf = this.payload;
       if (cbyte(buf, 1) !== spaceCount) {
         let p = 1;
         for (;;) {
@@ -718,7 +682,7 @@ export class CPacket extends CRefItem {
       const idPos = pos;
       value = atoi(cadd(buf, pos));
       outPlayerId.set((value << 16) >> 16);
-      spaceCount = 0;                                          // add esp, 0x4 @0x443797
+      spaceCount = 0;
       if (cbyte(buf, idPos) !== spaceCount) {
         let p = pos;
         for (;;) {
@@ -740,8 +704,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443814 at 0x443814
-    // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Same as sub_443752 for a type-12
-    // message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
+    // Same as readPingMessage for a type-12 message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
     /** Parses a type-12 ping reply control packet into player id and echoed tick. */
     readPingReplyMessage(outPlayerId: any, outEchoedTick: any) {
       let pos = 1;
@@ -750,7 +713,7 @@ export class CPacket extends CRefItem {
       if (value !== 0xc) {
         return 0;
       }
-      const buf = this.payload;                        // this + 8 (payload base)
+      const buf = this.payload;
       if (cbyte(buf, 1) !== spaceCount) {
         let p = 1;
         for (;;) {
@@ -769,7 +732,7 @@ export class CPacket extends CRefItem {
       const idPos = pos;
       value = atoi(cadd(buf, pos));
       outPlayerId.set((value << 16) >> 16);
-      spaceCount = 0;                                          // add esp, 0x4 @0x443859
+      spaceCount = 0;
       if (cbyte(buf, idPos) !== spaceCount) {
         let p = pos;
         for (;;) {
@@ -791,8 +754,8 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_4438d6 at 0x4438d6
-    // __thiscall (ecx = CPacket, s0 = int16 out-param). Same as sub_4431c0 for a type-6 message: skip past the
-    // second space and store atoi of the rest into *s0; returns 1, else 0.
+    // Same as readPlayerIdMessage for a type-6 message: skips past the second space and stores atoi of the rest
+    // into outPlayerId; returns 1, else 0.
     /** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
     readKickPlayerMessage(outPlayerId: any) {
       let pos = 1;
@@ -816,11 +779,9 @@ export class CPacket extends CRefItem {
       if (spaceCount !== 2) {
         return 0;
       }
-      // the pointer this+esi+8 is
-      // tested against NULL (it never is one).
+      // the pointer is tested against NULL (it never is one)
       const ptr = cadd(this.payload, pos);
       if (ptr !== 0) {
-        // add esp, 0x4 @0x443937
         const playerId = atoi(cadd(this.payload, pos));
         outPlayerId.set((playerId << 16) >> 16);
         return 1;
@@ -829,8 +790,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443946 at 0x443946
-    // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers). Parses a type-5 message
-    // "<x> <x> <len> <s0 bytes> <len> <s1 bytes>" (both strings copied byte by byte and NUL-terminated).
+    // Message layout: "<x> <x> <len> <sender> <len> <text>" (both strings copied byte by byte and NUL-terminated).
     // Returns 1 on success, else 0.
     /** Parses a type-5 chat control packet into sender name and text strings. */
     readChatMessage(outSenderName: any, outText: any) {
@@ -840,7 +800,7 @@ export class CPacket extends CRefItem {
       if (msgType !== 5) {
         return 0;
       }
-      const buf = this.payload;                     // this + 8 (payload base)
+      const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
         let p = 1;
         for (;;) {
@@ -859,7 +819,7 @@ export class CPacket extends CRefItem {
       // ---- length of string 1 ----
       const nameLenPos = pos;
       let fieldLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x4439a3
+      count = 0;
       if (cbyte(buf, nameLenPos) !== count) {
         let p = pos;
         for (;;) {
@@ -875,7 +835,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 1: var_14 bytes -> s0, NUL-terminated ----
+      // ---- string 1 -> outSenderName, NUL-terminated ----
       count = 0;
       if (fieldLen > count) {
         let src = pos;
@@ -883,7 +843,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, src);
           const dst = src - nameStart;
-          // UNVERIFIED: original can overflow s0 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outSenderName here (length comes from the packet, no capacity check)
           outSenderName[dst] = ch;
           src = src + 1;
           count = count + 1;
@@ -895,7 +855,7 @@ export class CPacket extends CRefItem {
       // ---- length of string 2 ----
       const textLenPos = pos;
       fieldLen = atol(cadd(buf, pos));
-      count = 0;                                          // add esp, 0x4 @0x443a16
+      count = 0;
       if (cbyte(buf, textLenPos) !== count) {
         let p = pos;
         for (;;) {
@@ -911,7 +871,7 @@ export class CPacket extends CRefItem {
       if (count !== 1) return 0;
       if (cbyte(buf, pos) === 0) return 0;
 
-      // ---- string 2: var_14 bytes -> s1, NUL-terminated ----
+      // ---- string 2 -> outText, NUL-terminated ----
       count = 0;
       if (fieldLen > count) {
         let src = pos;
@@ -919,7 +879,7 @@ export class CPacket extends CRefItem {
         do {
           const ch = cbyte(buf, src);
           const dst = src - textStart;
-          // UNVERIFIED: original can overflow s1 here (length comes from the packet, no capacity check; X8)
+          // UNVERIFIED: the original can overflow outText here (length comes from the packet, no capacity check)
           outText[dst] = ch;
           src = src + 1;
           count = count + 1;
@@ -930,12 +890,11 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443ae4 at 0x443ae4
-    // __thiscall (ecx = CPacket), 6 stack slots (ret 0x18). Parses a type-3 packet body
-    // "<x> <y> <n1> <str1> <n2> <str2> <a> <b>": skips two space-separated words, then
-    // s0 = atoi, s1 = atoi, s2 = n1 bytes copied + NUL, s3 = n2 bytes copied + NUL, s4 = atol, s5 = atol.
+    // Message layout: "<x> <y> <num0> <num1> <n1> <name> <n2> <text> <value0> <value1>": skips two words, then
+    // reads two atoi values, the n1-byte name and n2-byte text (each NUL-terminated) and two atol values.
     // Returns 1 on success, 0 on any parse failure.
-    // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
-    // UNVERIFIED: s2/s3 copies are unbounded (original can overflow the caller's buffers).
+    // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
+    // UNVERIFIED: the name/text copies are unbounded (the original can overflow the caller's buffers).
     /** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
     readGameSettingsMessage(outNum0: any, outNum1: any, outName: any, outText: any, outValue0: any, outValue1: any) {
       let pos = 1;
@@ -946,7 +905,7 @@ export class CPacket extends CRefItem {
         return 0;
       }
       if (this.payload[1] !== 0) {
-        tmp = 1;                                            // index 1 of field_0x8
+        tmp = 1;                                            // index 1 of the payload
         do {
           if (this.payload[tmp] === 0x20) {
             count = (count + 1) | 0;
@@ -964,9 +923,9 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s0 = atoi ----
+      // ---- outNum0 = atoi ----
       const num0Str = this.payload.subarray(pos);
-      tmp = atoi(num0Str);                             // add esp, 4 @0x443b43
+      tmp = atoi(num0Str);
       outNum0.set(tmp);
       count = 0;
       if (num0Str[0] !== 0) {
@@ -988,9 +947,9 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s1 = atoi ----
+      // ---- outNum1 = atoi ----
       const num1Str = this.payload.subarray(pos);
-      tmp = atoi(num1Str);                             // add esp, 4 @0x443b80
+      tmp = atoi(num1Str);
       outNum1.set(tmp);
       count = 0;
       if (num1Str[0] !== 0) {
@@ -1035,7 +994,7 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s2 = n1 bytes ----
+      // ---- outName = n1 bytes ----
       count = 0;
       if (fieldLen > count) {
         let src = pos;
@@ -1050,7 +1009,7 @@ export class CPacket extends CRefItem {
       }
       outName[count] = 0;
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
         throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
@@ -1078,7 +1037,7 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s3 = n2 bytes ----
+      // ---- outText = n2 bytes ----
       count = 0;
       if (fieldLen > count) {
         let src = pos;
@@ -1093,14 +1052,14 @@ export class CPacket extends CRefItem {
       }
       outText[count] = 0;
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n2 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
         throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
       }
-      // ---- s4 = atol ----
+      // ---- outValue0 = atol ----
       const value0Str = this.payload.subarray(pos);
-      tmp = atol(value0Str);                              // add esp, 4 @0x443ca3
+      tmp = atol(value0Str);
       outValue0.set(tmp);
       count = 0;
       if (value0Str[0] !== 0) {
@@ -1122,20 +1081,18 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s5 = atol ----
-      // add esp, 4 @0x443cd7
+      // ---- outValue1 = atol ----
       tmp = atol(this.payload.subarray(pos));
       outValue1.set(tmp);
       return 1;
     }
 
     // Original: sub_443dc2 at 0x443dc2
-    // __thiscall (ecx = CPacket), 3 stack slots (ret 0xc): s0 = id (only the low word is compared), s1/s2 = char*.
-    // Parses a type-9 packet body "<x> <y> <n1> <str1> <n2> <str2> <id> <id> ...": skips two words, copies
-    // n1 bytes to s1 and n2 bytes to s2 (each NUL-terminated), then scans the remaining words and returns 1 if
-    // any word's atoi low word equals s0's low word, else 0.
-    // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
-    // UNVERIFIED: s1/s2 copies are unbounded (original can overflow the caller's buffers).
+    // Message layout: "<x> <y> <n1> <sender> <n2> <text> <id> <id> ...": skips two words, copies the sender and
+    // text (each NUL-terminated), then scans the remaining words and returns 1 if any word's low 16 bits equal
+    // playerId's, else 0.
+    // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
+    // UNVERIFIED: the sender/text copies are unbounded (the original can overflow the caller's buffers).
     /** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
     readTargetedChatMessage(playerId: any, outSender: any, outText: any) {
       let pos = 1;
@@ -1147,7 +1104,7 @@ export class CPacket extends CRefItem {
         return 0;
       }
       if (this.payload[1] !== 0) {
-        tmp = 1;                                            // index 1 of field_0x8
+        tmp = 1;                                            // index 1 of the payload
         do {
           if (this.payload[tmp] === 0x20) {
             count = (count + 1) | 0;
@@ -1188,7 +1145,7 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s1 = n1 bytes ----
+      // ---- outSender = n1 bytes ----
       count = 0;
       if (fieldLen > count) {
         let senderSrc = pos;
@@ -1203,7 +1160,7 @@ export class CPacket extends CRefItem {
       }
       outSender[count] = 0;
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move ebx before the start of field_0x8 (into the CPacket header); a byte view cannot
+      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
         throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
@@ -1231,7 +1188,7 @@ export class CPacket extends CRefItem {
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- s2 = n2 bytes ----
+      // ---- outText = n2 bytes ----
       count = 0;
       if (fieldLen > count) {
         let textSrc = pos;
@@ -1245,11 +1202,11 @@ export class CPacket extends CRefItem {
         } while (count < fieldLen);
       }
       outText[count] = 0;
-      pos = (pos + ((count + 1) | 0)) | 0;                    // esi, not n2
+      pos = (pos + ((count + 1) | 0)) | 0;                    // advances by count, not n2
       if (this.payload[pos] === 0) {
         return 0;
       }
-      // ---- scan the remaining words for s0 ----
+      // ---- scan the remaining words for playerId ----
       for (;;) {
         if (this.payload[pos] === 0x20) {
           let idx = pos;
@@ -1289,9 +1246,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a440 at 0x45a440
-    // __thiscall (ecx = CPacket; _abi.json Q10: no direct call site), 1 stack slot (ret 4): s0 read as a word.
-    // Clears the payload and formats message type 2: sprintf(this+9, "%d %d 0 \n" (0x48de8d), 2, (int16)s0); stores the
-    // text length at +0x8 and length+1 at +0x108.
+    // No direct call site. Format "%d %d 0 \n" with type 2 and value as int16.
     /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
     writeType2Message(value: any) {
       memset(this.payload, 0, 0x100);
@@ -1305,11 +1260,10 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a530 at 0x45a530
-    // __thiscall (ecx = CPacket), 1 stack slot (ret 4): s0 = byte out-ref. Only caller: sub_4593e5 @0x459580.
-    // Parses "%*d %*d %d" (0x48de9e) and stores the low byte of the value.
+    // Stores the low byte of the value.
     /** Parses the third payload number ("%*d %*d %d") into a sequence byte out-ref. */
     readTurnEndSequence(outSequence: any) {
-      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const seqRef = localRef(0);
       let result = sscanf(this.payload.subarray(1), 0x48de9e, seqRef);
       result = (result & ~0xff) | (seqRef.get() & 0xff);
@@ -1318,11 +1272,10 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a560 at 0x45a560
-    // __fastcall (ecx = CPacket), plain `ret`. Parses the message type ("%d", 0x48dea9); returns 1 if its low word is 4
-    // (acknowledge), else 0.
+    // Type 4 is the acknowledge message.
     /** Returns 1 if the payload's message type is 4, else 0. */
     isTurnEndMessage() {
-      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const typeRef = localRef(0);
       sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
       let result = 1;
@@ -1333,11 +1286,10 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a593 at 0x45a593
-    // __fastcall (ecx = CPacket), plain `ret`. Parses the message type ("%d", 0x48dea9); returns 1 if its low word is one
-    // of 1, 0x1f, 0x20, 2, 3, 7, 0x13, 0x32, else 0.
+    // Compares the low 16 bits of the message type.
     /** Returns 1 if the payload's message type is one of 1,2,3,7,0x13,0x1f,0x20,0x32, else 0. */
     isImmediateType() {
-      // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
+      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const typeRef = localRef(0);
       sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
       const type = typeRef.get() & 0xffff;
@@ -1354,14 +1306,12 @@ export class CPacket extends CRefItem {
       } else {
         result = 0;
       }
-      // inc eax → 0 if eax == 0, else 1
       result = ((result < 1) ? -1 : 0) + 1;
       return result;
     }
 
     // Original: sub_4651b0 at 0x4651b0
-    // cdecl (s0 = string object). Returns 1 when its length (sub_405230) is >= 3 and its buffer (sub_405250) has
-    // '5' (0x35) at [1] and ' ' (0x20) at [2], else 0.
+    // Checks for payload length >= 3 with '5' at [1] and ' ' at [2].
     /** Returns 1 if the packet's payload text starts with message type "5 ", else 0. */
     isTurnSequenceMessage() {
       const payload = this.getPayloadBuffer();

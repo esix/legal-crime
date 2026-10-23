@@ -1,4 +1,4 @@
-// x87.js — 80-bit extended-precision soft-float for the faithful Capone port.
+// 80-bit extended-precision soft-float emulating the x87 FPU.
 //
 // Why this exists:
 //   The original computes pow(x,2) and the distance expression
@@ -6,10 +6,10 @@
 //   entirely on the x87 FPU in 80-bit extended precision (64-bit significand, PC=64,
 //   round-to-nearest-even) via a log2/exp algorithm. That algorithm is NOT exact for
 //   integer squares: e.g. pow(5,2) = 25 - 2^-58, and after the truncating conversion
-//   sub_469eda the distance 5 comes out as 4. Reproducing this requires emulating each
-//   x87 step at 64-bit-significand precision. Exact `x*x` is forbidden (user decision).
+//   (crtFtoUint16) the distance 5 comes out as 4. Reproducing this requires emulating each
+//   x87 step at 64-bit-significand precision, so an exact `x*x` must not be used instead.
 //
-// Representation (what game-code porters use):
+// Representation:
 //   An X87 value is an instance of class X87 with fields:
 //     k : kind  — 0 normal, 1 zero, 2 inf, 3 NaN
 //     s : sign  — 0 (+) or 1 (-)
@@ -19,13 +19,13 @@
 //   (1.0 is m = 2^63, e = 0.  sqrt(2) is m = 0xb504f333f9de6484, e = 0.)
 //
 //   All operations are MODULE-LEVEL exports (not static methods of the class).
-//   _conventions.md §12a: EVERY value on the x87 register stack is an X87 object; JS doubles
-//   are only used for values stored to memory.
+//   EVERY value on the x87 register stack is an X87 object; JS doubles are only used for
+//   values stored to memory.
 //   Construct (loads, all exact):
 //     fromDouble(x)  fld qword [m]; also fld dword [m] (pass the f32 value, exactly representable)
 //     fromInt32(n)   fild word/dword [m] (sign-extended value), fld1 = fromInt32(1), fldz = fromInt32(0)
 //   Arithmetic (each ONE x87 step, correctly rounded to a 64-bit significand, round-to-nearest-
-//   even, i.e. the main-thread control word 0x13BF — crt-library.md §3.5; all exceptions masked):
+//   even, i.e. the main-thread control word 0x13BF; all exceptions masked):
 //     add(a,b) (fadd), sub(a,b) (fsub; fsubr = sub(b,a)), mul(a,b) (fmul),
 //     div(a,b) (fdiv; fdivr = div(b,a); x/0 -> signed inf, 0/0 and inf/inf -> NaN),
 //     sqrt(a) (fsqrt), neg(a) (fchs), abs(a) (fabs, exact).
@@ -35,7 +35,7 @@
 //     toFloat32(a)  fst/fstp dword: ONE rounding straight from the 64-bit significand to binary32
 //                   (incl. denormals and overflow to inf); returns a JS number holding the
 //                   binary32 value. Never write Math.fround(toDouble(a)) (double rounding).
-//     a.toInt32Trunc() (sub_469efb), a.toUint16Trunc() (sub_469eda).
+//     a.toInt32Trunc() (crtFtol), a.toUint16Trunc() (crtFtoUint16).
 //   Compare:
 //     fcomSW(a,b)   fcom/fcomp/fcompp/fucompp/ficomp(ftst = fcomSW(a, fromInt32(0))) + fnstsw ax:
 //                   the condition bits of the status word: a > b -> 0, a < b -> 0x100 (C0),
@@ -44,7 +44,7 @@
 //                   exactly the mask the original tests (e.g. test ah,0x41 -> (sw & 0x4100) === 0).
 //   Exponent range: the 15-bit x87 exponent is not clamped (no x87-format overflow/underflow);
 //   no game value comes near 2^±16383.
-//   pow primitives (used only by sub_469fd4 / sub_46dd95 in crt.js):
+//   pow primitives (used only by pow / crtPowCore in crt.js):
 //     fyl2x(y,x)    = y*log2(x)                (one rounding, as the single fyl2x instruction)
 //     log2(a)       = log2(a)                  (correctly rounded to 64-bit significand)
 //     exp2m1(a)     = 2^a - 1                  (f2xm1, correctly rounded to 64-bit significand)
@@ -53,9 +53,9 @@
 //     scale2(a,n)   = a * 2^n                  (fscale; exact exponent adjust)
 //     SQRT2         = the tbyte 0x49fafe constant (3fff b504f333f9de6484)
 //
-// Precision note (crt-library.md Q1): fyl2x/f2xm1 on real Pentium-class hardware are
-// specified to within 1 ulp, not exactly rounded. This module follows the spec's model
-// "each step correctly rounded to a 64-bit significand", computed with BigInt fixed-point
+// Precision note: fyl2x/f2xm1 on real Pentium-class hardware are specified to within 1 ulp,
+// not exactly rounded. This module follows the model "each step correctly rounded to a
+// 64-bit significand", computed with BigInt fixed-point
 // using 192 guard fraction bits. The documented inexact results (pow(5,2)=25-2^-58,
 // distance 5->4, 15,20 -> 25-2^-59) come out of this model.
 
@@ -205,8 +205,8 @@ export function toDouble(a) {
 }
 
 // fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
-// gradual underflow to a denormal and overflow to inf (both masked). §12a forbids
-// Math.fround(toDouble(a)), which rounds twice. Returns the binary32 value as a JS number.
+// gradual underflow to a denormal and overflow to inf (both masked). Never use
+// Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
 export function toFloat32(a) {
     if (a.k === 1) return a.s ? -0 : 0;
     if (a.k === 2) return a.s ? -Infinity : Infinity;
@@ -359,7 +359,7 @@ export function sqrt(a) {
     return fromScaled(0, root, (exp >> 1) - G, rem !== B0);
 }
 
-// --- pow primitives (crt-library.md §3.5) ----------------------------------
+// --- pow primitives --------------------------------------------------------
 
 // floor to integer (x87 frndint with RC=down). Returns an integral X87 value.
 export function floorDown(a) {
@@ -506,8 +506,8 @@ export const SQRT2 = new X87(0, 0, 0xb504f333f9de6484n, 0);
 // Self-check (reference only — commented out; running has no side effects by design).
 // =====================================================================================
 // import { fromInt32 as I, mul, add, sqrt, toDouble } from './x87.js';
-// // pow(5,2) via the crt.js sub_46dd95 pipeline is expected to be 25 - 2^-58 (not exactly 25).
-// // distance(0,5): sqrt(0 + pow(5,2)) truncated by sub_469eda gives 4, and dist < 5 is true.
+// // pow(5,2) via the crt.js crtPowCore pipeline is expected to be 25 - 2^-58 (not exactly 25).
+// // distance(0,5): sqrt(0 + pow(5,2)) truncated by crtFtoUint16 gives 4, and dist < 5 is true.
 // // A direct exact check of the primitives:
 // //   const d = sqrt(add(mul(I(3),I(3)), mul(I(4),I(4))));  // 3-4-5 triangle
 // //   toDouble(d)  // ~5.0 (fsqrt(25) here is exact; (0,5) and (15,20) are the inexact cases)

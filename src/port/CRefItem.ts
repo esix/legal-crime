@@ -1,5 +1,6 @@
-// CRefItem — vtable 0x477800, size 8 (docs/specs/structs/WorldScheduler.md §K; _layouts.json "CRefItem").
-// Fields: vtable (+0x0), tag (+0x4) int16 tag, refCount (+0x6) int16 reference count.
+// Reference-counted list item with a 16-bit tag; base of many list-held records. Accessors of several of those
+// records (game-session info, server entries, pending packets, message history, window icons) live here too.
+// Original: vtable 0x477800, size 8.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -17,29 +18,23 @@ export class CRefItem {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_417590 at 0x417590
-    // Vtable slot +0x4 shared by 26 vtables (WorldScheduler.md §K). Reads no register and no stack slot
-    // (plain ret). As a vtable-slot target it still takes ecx first (_conventions.md §7a Q1; _abi.json
-    // vslot_ecx_added); virtual callers pass the object, which is ignored.
+    // Shared by 26 vtables.
     /** Return the key used for ordered list insertion (always 0) */
     getSortKey() {
         return 0;
     }
 
     // Original: sub_417730 at 0x417730
-    // CRefItem deleting dtor (vtable 0x477800 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Scalar deleting destructor; frees memory when flags bit 0 set */
     destroy(flags: any) {
             this.destructRefItem();
             if ((flags & 1) !== 0) {
-                // add esp, 4.
-                // ecx is still this here: sub_417710 does not modify ecx (it only spills it to [ebp-4]).
                 crtOperatorDelete(this);
             }
         return this;
     }
 
     // Original: sub_417710 at 0x417710
-    // CRefItem dtor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Non-deleting destructor: resets vtable to CRefItem and clears the tag. */
     destructRefItem(): any {
         setClass(this, CRefItem);
@@ -48,7 +43,6 @@ export class CRefItem {
     }
 
     // Original: sub_41f7a0 at 0x41f7a0
-    // AddRef. __thiscall (ecx = this), no stack slots (plain ret).
     /** Increments the reference count (+0x6). */
     addRef() {
         this.refCount = ((this.refCount + 1) << 16) >> 16;
@@ -56,7 +50,7 @@ export class CRefItem {
     }
 
     // Original: sub_41f7f0 at 0x41f7f0
-    // Release. __thiscall (ecx = this), no stack slots (plain ret). Nothing frees the object at 0.
+    // Nothing frees the object at 0.
     /** Decrements the reference count (+0x6) without freeing. */
     release() {
         this.refCount = ((this.refCount - 1) << 16) >> 16;
@@ -64,7 +58,7 @@ export class CRefItem {
     }
 
     // Original: sub_4176c0 at 0x4176c0
-    // CRefItem ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = tag (callee reads only the low word).
+    // Only the low 16 bits of the tag are used.
     /** Constructor (CRefItem). */
     initRefItem(tagValue: number): any {
         setClass(this, CRefItem);
@@ -74,25 +68,23 @@ export class CRefItem {
     }
 
     // Original: sub_436ea0 at 0x436ea0
-    // Returns the word at +0x24 (CGameSessionInfo field_0x24; only caller 0x43589f, followed by cwde).
+    // CGameSessionInfo accessor.
     /** Returns the 16-bit max player count (+0x24) of this game-session record. */
     getSessionMaxPlayers() {
-        // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
-        // UNVERIFIED: upper 16 bits of eax not representable; the only caller (0x4358a4: cwde) uses ax alone.
+        // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
         return this.field_0x24;
     }
 
     // Original: sub_436ec0 at 0x436ec0
-    // Returns the word at +0x22 (CGameSessionInfo field_0x22; only caller 0x4358a8, followed by cwde).
+    // CGameSessionInfo accessor.
     /** Returns the 16-bit current player count (+0x22) of this game-session record. */
     getSessionPlayerCount() {
-        // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
-        // UNVERIFIED: upper 16 bits of eax not representable; the only caller (0x4358ad: cwde) uses ax alone.
+        // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
         return this.field_0x22;
     }
 
     // Original: sub_436f60 at 0x436f60
-    // __thiscall, ret 4: stores s0 to the dword at +0xf0 (CGameSessionInfo field_0xf0).
+    // CGameSessionInfo accessor.
     /** Sets the chosen-session flag (+0xf0) of this game-session record; returns it. */
     setSessionChosen(chosen: any) {
         this.field_0xf0 = chosen | 0;
@@ -100,26 +92,21 @@ export class CRefItem {
     }
 
     // Original: sub_43c770 at 0x43c770
-    // __thiscall (ecx = this), plain ret. Returns dword +0x10c (both words).
     /** Returns the packed map location (+0x10c) stored with a message-log entry. */
     getMessageLocation() {
         return this.field_0x10c;
     }
 
     // Original: sub_43dff1 at 0x43dff1
-    // __thiscall (ecx = CGameSessionInfo this), 1 stack slot (ret 4): s0 = received packet (CDatagram).
-    // If the packet matches this item (sub_43e670), re-parse it into this item's fields (sub_43fc66), delete the
-    // packet and return 1; otherwise return 0.
+    // CGameSessionInfo method. Returns 0 if the packet does not match (the packet is kept).
     /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
     refreshSessionFromPacket(packet: any) {
-      // int16 field; sub_43e670 reads this slot as a word (movsx word [ebp+0x10]
-      // @0x43e6e4), so it is a narrow read.
-      const hostName = this.field_0x108;          // &this->field_0x108 (char[0x10], pointer to offset 0 = the array)
+      const hostName = this.field_0x108;          // the embedded char[0x10]
       const matched = packet.matchesGameHostKey(this.field_0x8, hostName, this.field_0x118);
       if (matched === 0) {
         return 0;
       }
-      // [ebp-4] (= &+0x108), &+0xc, &+0x8; mov ecx, esi; call sub_43fc66 (ret 0x34). Result ignored.
+      // result ignored
       packet.readMsg7aGameRecord(ref(this, 'field_0x8'),                // s0, int32 out
         ref(this, 'field_0xc'),                // s1, int16 out
         hostName,                                // s2, char[0x10] at +0x108
@@ -140,42 +127,36 @@ export class CRefItem {
     }
 
     // Original: sub_43e080 at 0x43e080
-    // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = destination object (ecx of sub_43e670).
-    // Returns 1 if sub_43e670(s0, +0x8, &+0x108, +0x118) is nonzero, else 0.
+    // CGameSessionInfo method.
     /** Returns 1 if the packet's session id, host name and port match this game-session record. */
     matchesSessionPacket(packet: any) {
-      // s2; dword push of the int16 field, callee uses the low 16 bits
       const matched = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
-      // inc eax -> (eax !== 0) ? 1 : 0
       return matched !== 0 ? 1 : 0;
     }
 
     // Original: sub_45c2a0 at 0x45c2a0
-    // __thiscall (ecx = this), plain ret. Returns +0x8.
     /** Returns the player object (+0x8) represented by this alliance-window icon. */
     getAllianceIconPlayer() {
       return this.field_0x8;
     }
 
     // Original: sub_45dd30 at 0x45dd30
-    // Getter. __thiscall (ecx = this), plain `ret`. Returns +0x8.
     /** Returns the player object (+0x8) of this dragged message-send recipient icon. */
     getDraggedRecipientPlayer() {
         return this.field_0x8;
     }
 
     // Original: sub_45edb6 at 0x45edb6
-    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CDatagram* (record type 0x7b; not deleted here).
-    // Returns 1 when the buffer's host/port resolves to this item's SOCKADDR_IN address and port, else 0.
+    // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: any) {
-        // UNVERIFIED: [ebp-0x1c], [ebp-0x18] and [ebp-0x14..-0x1] are uninitialised stack until sub_43fde0 writes them
+        // UNVERIFIED: in the original these locals are uninitialised until readMsg7bHostKey writes them
         // (nothing is written when it fails); they start as 0 here.
-        const keyRef = localRef(0);         // [ebp-0x1c] int32 (out-param s0 of sub_43fde0, never read here)
-        const portRef = localRef(0);         // [ebp-0x18] int16 port (out-param s2 of sub_43fde0)
-        const hostBuf = new Int8Array(0x14); // [ebp-0x14..-0x1] host string buffer (frame layout)
-        const addr = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x2c..-0x1d] SOCKADDR_IN
-        let hostEnt: any = 0;                        // ebx: HOSTENT* (gethostbyname result); read only on the path that sets it
+        const keyRef = localRef(0);         // never read here
+        const portRef = localRef(0);
+        const hostBuf = new Int8Array(0x14);
+        const addr = zeroInit({}, 'SOCKADDR_IN');
+        let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
         packet.readMsg7bHostKey(keyRef, hostBuf, portRef);
         let firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
@@ -187,17 +168,17 @@ export class CRefItem {
         addr.field_0x0 = 2;
         firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            // (h_addr_list[0]); lea eax, [ebp-0x28]; push eax; call sub_469380 (memmove); add esp, 0xc
-            // UNVERIFIED: no W32_HOSTENT layout exists; as in free_433b20.js the gethostbyname host shim's HOSTENT is
-            // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
-            // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-            // sub_469380 struct<->bytes rule.
+            // copy h_addr_list[0] into sin_addr
+            // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
+            // with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
+            // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
+            // memmove's struct<->bytes rule.
             memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
         } else {
             addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }
 
-        // htons; reads the low word
+        // htons
         const netPort = Ordinal_WSOCK32_9(portRef.get());
         addr.field_0x2 = netPort & 0xffff;
         if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
@@ -211,18 +192,17 @@ export class CRefItem {
     }
 
     // Original: sub_45ee60 at 0x45ee60
-    // Update a CGameServerEntry from a 0x7a packet if the packet's host/port matches the item's SOCKADDR_IN.
-    // __thiscall (ecx = CGameServerEntry), 1 stack slot (ret 0x4): s0 = packet (CDatagram).
-    // Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
+    // CGameServerEntry method: updates the entry from a 0x7a packet if the packet's host/port matches the entry's
+    // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
     // deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
     refreshHostFromPacket(packet: any) {
-      // UNVERIFIED: [ebp-0x18] and [ebp-0x14..-0x1] are uninitialised stack slots until sub_43f8b0 writes them (it
+      // UNVERIFIED: in the original these locals are uninitialised until readMsg7aHostPort writes them (it
       // writes nothing when it fails); they start as 0 here.
-      const portRef = localRef(0);                         // [ebp-0x18] int16 port (out-param of sub_43f8b0 / sub_43f833)
-      const hostBuf = new Int8Array(0x14);                 // [ebp-0x14..-0x1] host string buffer (frame layout)
-      const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x28..-0x19] SOCKADDR_IN
-      let hostEnt: any = 0;                                        // edi: HOSTENT* (gethostbyname result); read only on the path that sets it
+      const portRef = localRef(0);
+      const hostBuf = new Int8Array(0x14);
+      const addr = zeroInit({}, 'SOCKADDR_IN');
+      let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
       packet.readMsg7aHostPort(portRef, hostBuf);
       let firstChar = csbyte(hostBuf, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
@@ -234,16 +214,16 @@ export class CRefItem {
       addr.field_0x0 = 2;
       firstChar = csbyte(hostBuf, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
-        // (h_addr_list[0]); lea ecx, [ebp-0x24]; push ecx; call sub_469380 (memmove); add esp, 0xc
-        // UNVERIFIED: no W32_HOSTENT layout exists; as in free_433b20.js the gethostbyname host shim's HOSTENT is assumed
-        // to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
-        // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-        // sub_469380 struct<->bytes rule.
+        // copy h_addr_list[0] into sin_addr
+        // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
+        // with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
+        // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
+        // memmove's struct<->bytes rule.
         memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
       } else {
         addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
       }
-      // htons; reads the low word
+      // htons
       const netPort = Ordinal_WSOCK32_9(portRef.get());
       addr.field_0x2 = netPort & 0xffff;
       if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
@@ -264,18 +244,14 @@ export class CRefItem {
     }
 
     // Original: sub_461085 at 0x461085
-    // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CDatagram packet. Reads a dword from the packet at +0xc and
-    // from s0 with sub_43fe40 (record types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are
-    // equal, else 0.
+    // CPendingServerPacket method. Reads a dword from the stored packet (+0xc) and from the given packet (record
+    // types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are equal, else 0.
     /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
     matchesPendingPacketSequence(packet: any) {
-        // [ebp-0x8] would be stack garbage only if the first sub_43fe40 failed, which cannot happen: +0xc is set only by
-        // the ctor (0x46104f) from sub_4611f3 (0x46122c), whose six callers pass packets just built by sub_43f386 (type
-        // 0x78, length 0x32; 0x419b6c), sub_43f328 (type 0x7b, length 0x22; 0x419dc9, 0x41e1d6), sub_43ee63 (type 0x7d,
-        // length strlen + 0xa5; 0x42665f) and sub_43efd4 (type 0x79, length 8; 0x441e91, 0x461453): all length >= 6 and
-        // type 0x78..0x7f, which is what sub_43fe40 checks (0x43fe46..0x43fe65). The 0 is never observed.
+        // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
+        // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
         const pendingSeq = localRef(0);
-        // [ebp-0x4]: only compared after the second sub_43fe40 returned nonzero (it is then written)
+        // only compared after the second read returned nonzero (it is then written)
         const packetSeq = localRef(0);
         this.field_0xc.readMsg78to7fDword(pendingSeq);
         if (packet.readMsg78to7fDword(packetSeq) !== 0) {
@@ -287,9 +263,8 @@ export class CRefItem {
     }
 
     // Original: sub_4610c8 at 0x4610c8
-    // __fastcall (ecx = CPendingServerPacket pending-packet record: +0x8 last send tick, +0xc packet,
-    // +0x10 send count). Resends the packet when >2000 ms have passed: builds a CDatagram copy and
-    // submits it to the app's communication object (sub_419160). Plain ret.
+    // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
+    // more than 2000 ms have passed: builds a CDatagram copy and queues it on the app's communication object.
     /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
     resendPendingPacketIfDue() {
         let rc = G.data_477994.getListCommunication();
@@ -309,11 +284,10 @@ export class CRefItem {
         if (outMsg === 0) {
             return rc;
         }
-        // var_4 = &esi->field_0xc, only dereferenced
         const a = this.field_0xc.getPayloadLength();
         const b = this.field_0xc.getPayloadBytes();
         outMsg.loadRawPayload(b, a);
-        const peerAddr = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
+        const peerAddr = new Int8Array(0x10);
         this.field_0xc.copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = commList.queueOutgoingMessage(outMsg);
@@ -321,7 +295,7 @@ export class CRefItem {
             if (outMsg !== 0) {
                 rc = outMsg.destroy(1);
             }
-            return rc;                                     // 0x46116b -> 0x461178..0x46117e: ret
+            return rc;
         }
         rc = readTickCount();
         this.field_0x8 = rc | 0;
@@ -330,21 +304,19 @@ export class CRefItem {
     }
 
     // Original: sub_4614f0 at 0x4614f0
-    // __fastcall getter: CPendingServerPacket +0x10 (send count; caller sub_461350 0x46149c compares with 5).
+    // CPendingServerPacket accessor; the caller compares the count with 5.
     /** Returns how many times this pending packet has been resent (+0x10). */
     getPendingResendCount() {
         return this.field_0x10;
     }
 
     // Original: sub_463570 at 0x463570
-    // Getter. __thiscall (ecx = this), plain `ret`. Returns +0x8.
     /** Returns the recipient player object (+0x8) of this money-transfer list entry. */
     getRecipientPlayer() {
         return this.field_0x8;
     }
 
     // Original: sub_463590 at 0x463590
-    // Setter. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns s0 (eax = [ebp+0x8]).
     /** Sets the recipient's checked flag (+0xc) in the money-transfer window; returns it. */
     setRecipientChecked(checked: any) {
         this.field_0xc = checked | 0;
@@ -352,99 +324,86 @@ export class CRefItem {
     }
 
     // Original: sub_4643a0 at 0x4643a0
-    // __fastcall getter: CGameSessionInfo +0x118 (16-bit).
+    // CGameSessionInfo accessor.
     /** Returns the 16-bit port (+0x118) of this game-session record. */
     getSessionPort() {
-        // UNVERIFIED: only ax is written; the upper 16 bits of eax are the high half of the `this` pointer
-        // (not representable). _abi.json lists returns: eax; the caller sub_464213 (0x464236) pushes the full
-        // eax to sub_464160. The stored 16-bit value is returned.
+        // UNVERIFIED: the original leaves garbage in the upper 16 bits, and its caller passes on the full 32-bit
+        // value. The stored 16-bit value is returned.
         return this.field_0x118;
     }
 
     // Original: sub_4643c0 at 0x4643c0
-    // __fastcall: returns &this->field_0x108 (CGameSessionInfo 16-byte char array, Network.md:1229).
+    // CGameSessionInfo accessor.
     /** Returns the host name buffer (+0x108) of this game-session record. */
     getSessionHostName() {
-        return this.field_0x108;                             // pointer to the start of the embedded array
+        return this.field_0x108;                             // the embedded char[0x10]
     }
 
     // Original: sub_4643e0 at 0x4643e0
-    // Getter. __thiscall (ecx = this), plain `ret`. Returns +0x8.
     /** Returns the session id (+0x8) stored in this message-history record. */
     getHistorySessionId() {
         return this.field_0x8;
     }
 
     // Original: sub_464400 at 0x464400
-    // Getter. __thiscall (ecx = this), plain `ret`. Writes only ax (word +0x1c); the upper half of eax keeps the
-    // high word of `this` (stale, 0x464407: mov eax, [ebp-0x4]). The 16-bit value is returned; the only caller
-    // (sub_464280 0x4642bb) compares it as a word (_abi.json caller_use: ax).
+    // The original leaves garbage in the upper 16 bits; the only caller compares the low 16 bits.
     /** Returns the 16-bit port (+0x1c) stored in this message-history record. */
     getHistorySessionPort() {
         return this.field_0x1c;
     }
 
     // Original: sub_464420 at 0x464420
-    // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0xc (the embedded char[0x10]).
+    // Returns the embedded char[0x10].
     /** Returns the host name buffer (+0xc) stored in this message-history record. */
     getHistoryHostName() {
         return this.field_0xc;
     }
 
     // Original: sub_464440 at 0x464440
-    // __fastcall getter: CKickedGameEntry +0x20 (timestamp; caller sub_464307 0x464350 adds 0x927c0).
+    // CKickedGameEntry accessor; the caller adds 0x927c0 (10 minutes).
     /** Returns the GetTickCount time (+0x20) when this message-history record was made. */
     getHistoryTimestamp() {
         return this.field_0x20;
     }
 
     // Original: sub_419140 at 0x419140
-    // __thiscall, plain ret. Getter of dword +0xf0.
     /** Returns the game-session record's chosen flag (+0xf0). */
     isSessionChosen() {
         return this.field_0xf0;
     }
 
     // Original: sub_426a70 at 0x426a70
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x64 (char[0x28]).
     /** Returns the game-session record's comment string buffer (+0x64). */
     getSessionComment() {
       return this.field_0x64;                            // pointer to the embedded char[0x28]
     }
 
     // Original: sub_436e40 at 0x436e40
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0xe (char[0x14]).
     /** Returns the game-session record's host player name buffer (+0xe). */
     getHostPlayerName() {
       return this.field_0xe;                             // pointer to the embedded char[0x14]
     }
 
     // Original: sub_436e60 at 0x436e60
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x58 (char[0xa]).
     /** Returns the game-session record's host location string buffer (+0x58). */
     getHostLocation() {
       return this.field_0x58;                            // pointer to the embedded char[0xa]
     }
 
     // Original: sub_436e80 at 0x436e80
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x8c (char[0x36]).
     /** Returns the game-session record's description string buffer (+0x8c). */
     getSessionDescription() {
       return this.field_0x8c;                            // pointer to the embedded char[0x36]
     }
 
     // Original: sub_436ee0 at 0x436ee0
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x62 in ax.
     /** Returns the game-session record's int16 game option index (+0x62). */
     getSessionGameOption() {
-      // mov ax, word [eax+0x62]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
-      // pointer. UNVERIFIED: not modelled; every caller (0x435900.., 0x43e2a2, 0x43e2b1) uses ax only (_abi.json
-      // caller_use "ax").
+      // UNVERIFIED: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
       return this.field_0x62;
     }
 
     // Original: sub_436f00 at 0x436f00
-    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x4e (char[0xa]).
     /** Returns the game-session record's short text (+0x4e) shown on version mismatch. */
     getSessionVersionText() {
       return this.field_0x4e;                            // pointer to the embedded char[0xa]

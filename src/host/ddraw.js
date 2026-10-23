@@ -1,15 +1,12 @@
-// ddraw.js — DirectDraw host layer: DirectDrawCreate and the IDirectDraw / IDirectDrawSurface / IDirectDrawPalette
-// methods the game calls. Spec: docs/specs/host-layer.md §4 (binding), §1 COM table, §3.5 (main thread: Flip
-// presents immediately), §3.6 (Q-GFX-1 RGB565, Q-GFX-2, Q-GFX-3 SDK no-clip semantics, Q-GFX-4 copy unkeyed),
-// Appendix B (call sites); _conventions.md §12d (COM objects: obj.vtable[0xNN](obj, ...), SDK structs are
-// zeroInit'ed W32_* objects), §12b (Lock's lpSurface is a byte view, subarray at the rect origin).
+// DirectDraw host layer: DirectDrawCreate and the IDirectDraw / IDirectDrawSurface / IDirectDrawPalette methods
+// the game calls, on 16-bit RGB565 surfaces presented to a canvas. Flip presents immediately.
 //
-// COM objects are host objects { vtable, ... }; every vtable slot takes the interface object first. Slots are the
-// DirectX 3/5 SDK ddraw.h order (IUnknown 0x0/0x4/0x8 first). A slot the game never calls is bound to a throwing
-// stub (host-layer.md §1 "Every slot not listed above must be bound to a throwing stub", _conventions.md §5).
+// COM objects are built by comObject: each implementation takes the interface object first, slots follow the
+// DirectX 3/5 SDK ddraw.h order (IUnknown first), and a slot the game never calls is bound to a throwing stub.
+// SDK structs are zeroInit'ed W32_* objects; Lock's lpSurface is a byte view starting at the rect origin.
 //
-// H keys owned here (src/host/state.js "Owner: ddraw"): H.ctx2d (canvas 2D context, created lazily from H.canvas
-// at the first Flip) and H.primary (primary surface, set by CreateSurface). H.canvas is read only.
+// H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
+// (primary surface, set by CreateSurface). H.canvas is read only.
 import { comObject } from './com.ts';
 import { H } from './state.js';
 import { unported, ElemPtr, FieldPtr } from '../runtime/mem.js';
@@ -18,9 +15,9 @@ import { PIXEL_BITS, R_MASK, G_MASK, B_MASK, RGBA_FROM_PIXEL } from './color16.j
 
 // ---- HRESULTs (DirectX SDK ddraw.h: MAKE_DDHRESULT(code) = 0x88760000 | code) ----
 const DD_OK = 0;
-const DDERR_INVALIDRECT = 0x88760096 | 0;      // MAKE_DDHRESULT(150); §4.4 Blt/BltFast (Q-GFX-3)
-const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; §4.1 CreateSurface with width or height 0
-const DDERR_DCALREADYCREATED = 0x8876026c | 0; // MAKE_DDHRESULT(620); §4.4 GetDC while a DC is outstanding
+const DDERR_INVALIDRECT = 0x88760096 | 0;      // MAKE_DDHRESULT(150); Blt/BltFast
+const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface with width or height 0
+const DDERR_DCALREADYCREATED = 0x8876026c | 0; // MAKE_DDHRESULT(620); GetDC while a DC is outstanding
 const DDERR_INVALIDMODE = 0x88760078 | 0;      // MAKE_DDHRESULT(120); UNVERIFIED: only 800x600x16 is ever requested
 const DDERR_NOTFOUND = 0x887600ff | 0;         // MAKE_DDHRESULT(255); UNVERIFIED: GetAttachedSurface miss is not reached
 
@@ -44,9 +41,8 @@ const DDBLTFAST_WAIT = 0x10;
 const DDCKEY_SRCBLT = 0x8;
 const DDPCAPS_8BIT = 0x4;
 
-// §4.4 GetSurfaceDesc: "Fill dwFlags (HEIGHT|WIDTH|PITCH|PIXELFORMAT|CAPS ...)".
-// UNVERIFIED: the spec text gives the numeric value 0x1006, which does not equal the flags it names (0x100f); the
-// named flags are used here. The game never reads dwFlags back (sub_407932 0x4079cc, sub_407c20, sub_40dd60).
+// dwFlags reported by GetSurfaceDesc and Lock.
+// UNVERIFIED: the exact flag set real DirectDraw reports is unknown; the game never reads dwFlags back.
 const DESC_FLAGS = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PITCH | DDSD_PIXELFORMAT;
 
 function buildVtable(iface, slotNames, impl) {
@@ -59,7 +55,7 @@ function buildVtable(iface, slotNames, impl) {
 }
 
 // ---- rectangles (W32_RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom) ----
-// Q-GFX-3 (decision 2026-10-13): SDK semantics, no clipping; a rect that is not fully inside the surface is invalid.
+// SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
 // UNVERIFIED: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
 // inverted rects; whether it rejects zero-size ones was not verified).
 function rectInside(l, t, r, b, w, h) {
@@ -70,12 +66,11 @@ function rectInside(l, t, r, b, w, h) {
 // IDirectDrawSurface
 // ======================================================================================================
 
-// §4.2 surface host object: { vtable, w, h, pitch, mem: Uint8Array(pitch*h) (little-endian 16-bit pixels),
-// ck: null | {lo, hi}, isPrimary, back, dcOut: 0|hdc, locked }. Host additions: px (Uint16Array view of mem,
-// swapped together with mem by Flip), caps (ddsCaps), palette (SetPalette).
+// Surface: mem holds little-endian 16-bit pixels and px is a Uint16Array view of it (Flip swaps both);
+// ck is null or the {lo, hi} source colour key; dcOut is the outstanding HDC or 0.
 function makeSurface(w, h, caps, isPrimary) {
-    const pitch = w * 2;                   // §4.2: pitch = w*2 (host choice; the game uses the lPitch from Lock)
-    const mem = new Uint8Array(pitch * h); // §4.2: initial contents zero (UNVERIFIED: real video memory is undefined)
+    const pitch = w * 2;                   // host choice; the game uses the lPitch from Lock
+    const mem = new Uint8Array(pitch * h); // initial contents zero (UNVERIFIED: real video memory is undefined)
     return comObject(VT_IDirectDrawSurface, SURFACE_SLOTS, {
         w, h, pitch, mem,
         px: new Uint16Array(mem.buffer, mem.byteOffset, mem.length >> 1),
@@ -89,14 +84,13 @@ function makeSurface(w, h, caps, isPrimary) {
     });
 }
 
-// 0x08 Release — §4.2/§4.4: no-op (X7), returns the new refcount 0; never invalidates the object.
+// 0x08 Release: no-op, returns the new refcount 0; never invalidates the object.
 function Surface_Release(surf) {
     return 0;
 }
 
-// 0x14 Blt — §4.4: used only as a colour fill: (surf, destRect|0, 0, 0, DDBLT_WAIT|DDBLT_COLORFILL 0x1000400, fx)
-// at sub_419c00 0x419c31/0x419ce1, sub_40fa16 0x40fbe6, sub_410110 0x410184. Fill the dest rect (NULL = whole
-// surface) with fx.dwFillColor (+0x50) & 0xffff; a rect not inside the surface → DDERR_INVALIDRECT, no change.
+// 0x14 Blt: used only as a colour fill (DDBLT_WAIT|DDBLT_COLORFILL, no source). Fills the dest rect (NULL = whole
+// surface) with fx.dwFillColor & 0xffff; a rect not inside the surface → DDERR_INVALIDRECT, no change.
 function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
     if ((flags & ~DDBLT_WAIT) !== DDBLT_COLORFILL || srcSurf !== 0 || srcRect !== 0) {
         throw new Error('IDirectDrawSurface::Blt: flags 0x' + (flags >>> 0).toString(16) +
@@ -114,17 +108,16 @@ function Surface_Blt(dst, destRect, srcSurf, srcRect, flags, fx) {
     return DD_OK;
 }
 
-// 0x1c BltFast — §4.4: (dst, dwX, dwY, srcSurf, srcRect|0, dwTrans); dwTrans seen 0x0, 0x1, 0x10, 0x11
-// (DDBLTFAST_WAIT 0x10 | DDBLTFAST_SRCCOLORKEY 0x1). srcRect NULL = whole source. No clipping (Q-GFX-3): a dest
-// rect not fully inside dst or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn. With SRCCOLORKEY,
-// source pixels p with ck.lo <= p <= ck.hi are skipped. Return 0.
+// 0x1c BltFast: dwTrans is a combination of DDBLTFAST_WAIT and DDBLTFAST_SRCCOLORKEY. srcRect NULL = whole source.
+// No clipping: a dest rect not fully inside dst or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn.
+// With SRCCOLORKEY, source pixels p with ck.lo <= p <= ck.hi are skipped.
 function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     if ((trans & ~(DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT)) !== 0) {
         throw new Error('IDirectDrawSurface::BltFast: dwTrans 0x' + (trans >>> 0).toString(16) +
             ' not used by the game (host-layer.md §4.4)');
     }
     if (src === 0) {
-        // UNVERIFIED: a NULL source surface (a bitmap that failed to load, §4.5) is rejected as invalid parameters
+        // UNVERIFIED: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
         // (DirectX SDK lists DDERR_INVALIDPARAMS for BltFast); not reached with the complete asset set.
         return DDERR_INVALIDPARAMS;
     }
@@ -139,8 +132,7 @@ function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     const dx = x >>> 0, dy = y >>> 0;
     if (dx + w > dst.w || dy + h > dst.h) return DDERR_INVALIDRECT;
 
-    // Q-GFX-4 (decision 2026-10-13, UNVERIFIED, no live case): SRCCOLORKEY on a source without a colour key
-    // copies unkeyed.
+    // UNVERIFIED (no live case): SRCCOLORKEY on a source without a colour key copies unkeyed.
     const keyed = (trans & DDBLTFAST_SRCCOLORKEY) !== 0 && src.ck !== null;
     const sStride = src.pitch >> 1, dStride = dst.pitch >> 1;
     let spx = src.px, sBase = st * sStride + sl, sRowStride = sStride;
@@ -171,10 +163,9 @@ function Surface_BltFast(dst, x, y, src, srcRect, trans) {
     return DD_OK;
 }
 
-// 0x2c Flip — §4.4: (primary, 0, 0) at sub_41ea50 0x41ea70. Swap mem between the primary and its back buffer (true
-// page flip: the back buffer then holds the previous front image), present the new primary image (§4.6, §3.5:
-// putImageData immediately; the browser paints when the task yields), return 0. Never returns
-// DDERR_WASSTILLDRAWING / DDERR_SURFACELOST.
+// 0x2c Flip: swaps mem between the primary and its back buffer (true page flip: the back buffer then holds the
+// previous front image) and presents the new primary image with putImageData right away; the browser paints when
+// the task yields. Never returns DDERR_WASSTILLDRAWING / DDERR_SURFACELOST.
 function Surface_Flip(surf, override, flags) {
     if (!surf.isPrimary || surf.back === 0 || override !== 0) {
         throw new Error('IDirectDrawSurface::Flip: only Flip(primary, NULL, ...) is used by the game (host-layer.md §4.4)');
@@ -187,8 +178,7 @@ function Surface_Flip(surf, override, flags) {
     return DD_OK;
 }
 
-// 0x30 GetAttachedSurface — §4.1/§4.4: (primary, &{dwCaps 4 = DDSCAPS_BACKBUFFER}, &CApp+0x8) at 0x41a248
-// (DDSCAPS is zeroInit({}, 'W32_DDSCAPS'): key field_0x0 = dwCaps). Return the back-buffer object; 0.
+// 0x30 GetAttachedSurface: the game only asks the primary for its back buffer (caps.field_0x0 = dwCaps).
 function Surface_GetAttachedSurface(surf, caps, lplpAttached) {
     if ((caps.field_0x0 & DDSCAPS_BACKBUFFER) === 0 || surf.back === 0) {
         return DDERR_NOTFOUND;             // UNVERIFIED: not reached (only the back-buffer request exists)
@@ -197,8 +187,8 @@ function Surface_GetAttachedSurface(surf, caps, lplpAttached) {
     return DD_OK;
 }
 
-// 0x44 GetDC — §4.4: (surf, localRef); all sites test == 0. Create an HDC bound to the surface with the default DC
-// state; ref.set(hdc); return 0. A second GetDC while one is outstanding → DDERR_DCALREADYCREATED (not reached).
+// 0x44 GetDC: creates an HDC bound to the surface with the default DC state. A second GetDC while one is
+// outstanding → DDERR_DCALREADYCREATED (not reached).
 function Surface_GetDC(surf, lphDC) {
     if (surf.dcOut !== 0) return DDERR_DCALREADYCREATED;
     const hdc = createSurfaceDC(surf);
@@ -207,38 +197,36 @@ function Surface_GetDC(surf, lphDC) {
     return DD_OK;
 }
 
-// Fill a W32_DDSURFACEDESC (§4.4 GetSurfaceDesc / Lock): dwHeight +0x8, dwWidth +0xc, lPitch +0x10,
+// Fills a W32_DDSURFACEDESC for GetSurfaceDesc / Lock: dwHeight +0x8, dwWidth +0xc, lPitch +0x10,
 // ddpfPixelFormat +0x48 (W32_DDPIXELFORMAT: dwSize +0x0, dwFlags +0x4, dwRGBBitCount +0xc, masks +0x10/+0x14/+0x18,
-// alpha mask +0x1c), ddsCaps +0x68. Pixel format per §4.2: ddpf.dwSize 0x20, DDPF_RGB 0x40, 16 bits, 565 masks.
+// alpha mask +0x1c), ddsCaps +0x68. The pixel format is 16-bit RGB565.
 function fillDesc(surf, ddsd, flags) {
     ddsd.field_0x4 = flags;
     ddsd.field_0x8 = surf.h;
     ddsd.field_0xc = surf.w;
     ddsd.field_0x10 = surf.pitch;
     const pf = ddsd.field_0x48;
-    pf.field_0x0 = 0x20;                   // §4.2 ddpf.dwSize 0x20
-    pf.field_0x4 = DDPF_RGB;               // §4.2 dwFlags DDPF_RGB 0x40
+    pf.field_0x0 = 0x20;                   // dwSize
+    pf.field_0x4 = DDPF_RGB;               // dwFlags
     pf.field_0x8 = 0;                      // dwFourCC
-    pf.field_0xc = PIXEL_BITS;             // §4.2 dwRGBBitCount 16 (read by sub_407c20 @0x407c9c)
-    pf.field_0x10 = R_MASK;                // §4.2 R 0xF800
-    pf.field_0x14 = G_MASK;                // §4.2 G 0x07E0
-    pf.field_0x18 = B_MASK;                // §4.2 B 0x001F
+    pf.field_0xc = PIXEL_BITS;             // dwRGBBitCount (read by the game)
+    pf.field_0x10 = R_MASK;                // R 0xF800
+    pf.field_0x14 = G_MASK;                // G 0x07E0
+    pf.field_0x18 = B_MASK;                // B 0x001F
     pf.field_0x1c = 0;                     // no alpha
     // UNVERIFIED: real DirectDraw may report extra caps bits (e.g. VIDEOMEMORY/VISIBLE); the host reports the caps
     // the surface was created with. The game never reads ddsCaps back.
     ddsd.field_0x68 = surf.caps;
 }
 
-// 0x58 GetSurfaceDesc — §4.4: (surf, ddsd) at sub_407932 0x4079d3. Return 0.
+// 0x58 GetSurfaceDesc
 function Surface_GetSurfaceDesc(surf, ddsd) {
     fillDesc(surf, ddsd, DESC_FLAGS);
     return DD_OK;
 }
 
-// 0x64 Lock — §4.4: (surf, rect|0, ddsd, flags, 0): sub_407c20 0x407c83 (s, 0, ddsd, 0, 0); sub_40dd60 0x40ddd5 /
-// 0x40de9e (s, rect, ddsd, 0x21 = WAIT|WRITEONLY, 0). Fill the DDSURFACEDESC as GetSurfaceDesc plus
-// dwFlags |= DDSD_LPSURFACE; lpSurface (+0x24) = mem.subarray(top*pitch + left*2) (top-left of the rect, DirectDraw
-// semantics, §12b byte view); lPitch (+0x10) = pitch. Return 0.
+// 0x64 Lock: fills the DDSURFACEDESC as GetSurfaceDesc plus DDSD_LPSURFACE; lpSurface (+0x24) is a byte view
+// starting at the top-left of the rect (DirectDraw semantics), lPitch (+0x10) = pitch.
 function Surface_Lock(surf, rect, ddsd, flags, hEvent) {
     let l = 0, t = 0;
     if (rect !== 0) {
@@ -252,19 +240,18 @@ function Surface_Lock(surf, rect, ddsd, flags, hEvent) {
     return DD_OK;
 }
 
-// 0x68 ReleaseDC — §4.4: (surf, hdc); result ignored. Drop the HDC; 0.
+// 0x68 ReleaseDC: drops the HDC. The game ignores the result.
 function Surface_ReleaseDC(surf, hdc) {
     surf.dcOut = 0;
     return DD_OK;
 }
 
-// 0x6c Restore — §4.4: surfaces are never lost in the browser; return 0 (DD_OK).
+// 0x6c Restore: surfaces are never lost in the browser.
 function Surface_Restore(surf) {
     return DD_OK;
 }
 
-// 0x74 SetColorKey — §4.4: (surf, 8 = DDCKEY_SRCBLT, W32_DDCOLORKEY{lo +0x0, hi +0x4}) at sub_407ce7 0x407d0c,
-// sub_40fa16 0x40fbb6, sub_438085 0x43823e. ck = {lo: field_0x0 & 0xffff, hi: field_0x4 & 0xffff}; 0.
+// 0x74 SetColorKey: always DDCKEY_SRCBLT with a W32_DDCOLORKEY {low +0x0, high +0x4}.
 function Surface_SetColorKey(surf, flags, ck) {
     if (flags !== DDCKEY_SRCBLT) {
         throw new Error('IDirectDrawSurface::SetColorKey: flags 0x' + (flags >>> 0).toString(16) +
@@ -278,14 +265,14 @@ function Surface_SetColorKey(surf, flags, ck) {
     return DD_OK;
 }
 
-// 0x7c SetPalette — §4.4: (primary, 0) on deactivate (0x41ae80), sub_41e080, screen destructors; (primary, pal)
-// only in X9-dead branches. Store; return 0 (no visual effect at 16 bpp).
+// 0x7c SetPalette: the game clears the palette on deactivate and in screen destructors; a real palette is set only
+// in unreachable branches. Stored only; no visual effect at 16 bpp.
 function Surface_SetPalette(surf, pal) {
     surf.palette = pal;
     return DD_OK;
 }
 
-// 0x80 Unlock — §4.4: (surf, lpSurface|0). Return 0.
+// 0x80 Unlock
 function Surface_Unlock(surf, lpRect) {
     surf.locked = false;
     return DD_OK;
@@ -300,8 +287,7 @@ const SURFACE_SLOTS = [
     'SetClipper', 'SetColorKey', 'SetOverlayPosition', 'SetPalette', 'Unlock', 'UpdateOverlay',
     'UpdateOverlayDisplay', 'UpdateOverlayZOrder',
 ];
-// Slots called by the game (host-layer.md §1 COM table): 0x08 0x14 0x1c 0x2c 0x30 0x44 0x58 0x64 0x68 0x6c 0x74
-// 0x7c 0x80. IsLost (0x60) and GetColorKey (0x40) are never called (§1 note) → throwing stubs.
+// Only the slots below are called by the game; IsLost and GetColorKey are never called and stay throwing stubs.
 const VT_IDirectDrawSurface = buildVtable('IDirectDrawSurface', SURFACE_SLOTS, {
     Release: Surface_Release,                       // 0x08
     Blt: Surface_Blt,                               // 0x14
@@ -327,7 +313,7 @@ let frame32 = null;    // Uint32Array view of frame.data
 function presentPrimary(surf) {
     const canvas = H.canvas;
     if (!canvas) throw new Error('ddraw: H.canvas is not set before the first Flip (host-layer.md §4.6)');
-    if (canvas.width !== surf.w) canvas.width = surf.w;     // §4.6: canvas backing store 800 x 600
+    if (canvas.width !== surf.w) canvas.width = surf.w;     // canvas backing store 800 x 600
     if (canvas.height !== surf.h) canvas.height = surf.h;
     if (!H.ctx2d) H.ctx2d = canvas.getContext('2d');
     if (frame === null || frame.width !== surf.w || frame.height !== surf.h) {
@@ -340,12 +326,11 @@ function presentPrimary(surf) {
 }
 
 // ======================================================================================================
-// IDirectDrawPalette (reached only through X9-dead branches, §4.4 last paragraph)
+// IDirectDrawPalette (reached only through unreachable branches)
 // ======================================================================================================
 
-// Resolve a PALETTEENTRY* argument: ElemPtr into a JS Array of W32_PALETTEENTRY (CMainMenuScreen 0x40901c), FieldPtr to the
-// palPalEntry member of a W32_LOGPALETTE (CCreditsScreen 0x4074b6, fieldPtr(esi, 0x4)), or the array itself
-// (sub_407a35 0x407b20 passes `ape`). _conventions.md §12b.
+// Resolves a PALETTEENTRY* argument: an ElemPtr into a JS Array of W32_PALETTEENTRY (main menu), a FieldPtr to the
+// palPalEntry member of a W32_LOGPALETTE (credits screen), or the array itself.
 function paletteEntryArray(p) {
     if (p instanceof ElemPtr) return [p.arr, p.i];
     if (p instanceof FieldPtr) {
@@ -356,13 +341,13 @@ function paletteEntryArray(p) {
     throw new Error('ddraw: PALETTEENTRY pointer is neither an ElemPtr, a FieldPtr to an array, nor an array');
 }
 
-// 0x08 Release — §4.4: returns 0.
+// 0x08 Release
 function Palette_Release(pal) {
     return 0;
 }
 
-// 0x10 GetEntries — §4.4: (pal, 0, 0, 0x100, lpEntries) — copies its entries into W32_PALETTEENTRY elements
-// (+0x0 peRed, +0x1 peGreen, +0x2 peBlue, +0x3 peFlags). Return 0.
+// 0x10 GetEntries: copies the entries into W32_PALETTEENTRY elements (+0x0 peRed, +0x1 peGreen, +0x2 peBlue,
+// +0x3 peFlags).
 function Palette_GetEntries(pal, flags, base, count, lpEntries) {
     const [arr, i0] = paletteEntryArray(lpEntries);
     for (let k = 0; k < count; k++) {
@@ -373,7 +358,7 @@ function Palette_GetEntries(pal, flags, base, count, lpEntries) {
     return DD_OK;
 }
 
-// IDirectDrawPalette slot order, DirectX SDK ddraw.h. Only 0x08 and 0x10 are called (§1 COM table).
+// IDirectDrawPalette slot order, DirectX SDK ddraw.h. Only Release and GetEntries are called.
 const PALETTE_SLOTS = ['QueryInterface', 'AddRef', 'Release', 'GetCaps', 'GetEntries', 'Initialize', 'SetEntries'];
 const VT_IDirectDrawPalette = buildVtable('IDirectDrawPalette', PALETTE_SLOTS, {
     Release: Palette_Release,               // 0x08
@@ -384,13 +369,13 @@ const VT_IDirectDrawPalette = buildVtable('IDirectDrawPalette', PALETTE_SLOTS, {
 // IDirectDraw
 // ======================================================================================================
 
-// 0x08 Release — §4.4: (dd) at sub_4194f5 0x419848 → 0.
+// 0x08 Release
 function DD_Release(dd) {
     return 0;
 }
 
-// 0x14 CreatePalette — §1: only call site 0x407b20 in sub_407a35 (unreferenced, dead): (dd, 4 = DDPCAPS_8BIT,
-// ape (Array of 256 W32_PALETTEENTRY), &ddpal, 0). Returns a palette object holding the entries; 0.
+// 0x14 CreatePalette: called only from dead code, with DDPCAPS_8BIT and an Array of 256 W32_PALETTEENTRY.
+// Returns a palette object holding the entries.
 function DD_CreatePalette(dd, flags, lpEntries, lplpPal, pUnkOuter) {
     if ((flags & DDPCAPS_8BIT) === 0) {
         throw new Error('IDirectDraw::CreatePalette: only DDPCAPS_8BIT is used (sub_407a35 0x407b06)');
@@ -405,12 +390,11 @@ function DD_CreatePalette(dd, flags, lpEntries, lplpPal, pUnkOuter) {
     return DD_OK;
 }
 
-// 0x18 CreateSurface — §4.1:
-//   primary  (dd, &ddsd{dwSize 0x6c, dwFlags 0x21 = CAPS|BACKBUFFERCOUNT, dwBackBufferCount 1,
-//            ddsCaps 0x218 = PRIMARYSURFACE|FLIP|COMPLEX}, &CApp+0x4, 0) @0x41a228; display-mode sized.
-//   offscreen (dd, &ddsd{0x6c, dwFlags 7 = CAPS|HEIGHT|WIDTH, dwWidth, dwHeight, ddsCaps 0x40 = OFFSCREENPLAIN},
-//            &out, 0) sub_407830 @0x4078a1 and sub_40a160 @0x40a19d. Width or height 0 → DDERR_INVALIDPARAMS
-//            0x80070057 (missing bitmap file path, §4.5).
+// 0x18 CreateSurface. The game creates two kinds:
+//   primary   dwFlags CAPS|BACKBUFFERCOUNT, dwBackBufferCount 1, ddsCaps PRIMARYSURFACE|FLIP|COMPLEX;
+//             sized by the display mode.
+//   offscreen dwFlags CAPS|HEIGHT|WIDTH, ddsCaps OFFSCREENPLAIN. Width or height 0 (a missing bitmap file)
+//             → DDERR_INVALIDPARAMS.
 function DD_CreateSurface(dd, ddsd, lplpSurface, pUnkOuter) {
     const flags = ddsd.field_0x4 >>> 0;
     const caps = (flags & DDSD_CAPS) !== 0 ? (ddsd.field_0x68 >>> 0) : 0;
@@ -434,7 +418,7 @@ function DD_CreateSurface(dd, ddsd, lplpSurface, pUnkOuter) {
         }
         const w = ddsd.field_0xc | 0;      // dwWidth (+0xc)
         const h = ddsd.field_0x8 | 0;      // dwHeight (+0x8)
-        // §4.1: width or height 0 must fail with DDERR_INVALIDPARAMS. UNVERIFIED: a "negative" (huge unsigned)
+        // Width or height 0 must fail with DDERR_INVALIDPARAMS. UNVERIFIED: a "negative" (huge unsigned)
         // size is also rejected here (DirectDraw would fail with an out-of-memory or invalid-params error).
         if (w <= 0 || h <= 0) return DDERR_INVALIDPARAMS;
         surf = makeSurface(w, h, caps, false);
@@ -443,14 +427,14 @@ function DD_CreateSurface(dd, ddsd, lplpSurface, pUnkOuter) {
     return DD_OK;
 }
 
-// 0x50 SetCooperativeLevel — §4.1: (dd, hwnd, 0x11 = DDSCL_EXCLUSIVE|DDSCL_FULLSCREEN) @0x41a1d6 → 0.
+// 0x50 SetCooperativeLevel: the game asks for DDSCL_EXCLUSIVE|DDSCL_FULLSCREEN.
 function DD_SetCooperativeLevel(dd, hwnd, flags) {
     dd.hwnd = hwnd;
     dd.coopFlags = flags;
     return DD_OK;
 }
 
-// 0x54 SetDisplayMode — §4.1: (dd, 0x320, 0x258, 0x10) @0x41a1f2 = 800 x 600 x 16 bpp → 0.
+// 0x54 SetDisplayMode: the game asks for 800 x 600 x 16 bpp.
 function DD_SetDisplayMode(dd, w, h, bpp) {
     if (w !== 0x320 || h !== 0x258 || bpp !== 0x10) {
         return DDERR_INVALIDMODE;          // UNVERIFIED: no other mode is ever requested
@@ -461,7 +445,7 @@ function DD_SetDisplayMode(dd, w, h, bpp) {
     return DD_OK;
 }
 
-// IDirectDraw slot order, DirectX SDK ddraw.h. Called: 0x08, 0x14 (dead site), 0x18, 0x50, 0x54 (§1 COM table).
+// IDirectDraw slot order, DirectX SDK ddraw.h. Only the slots below are called (CreatePalette from dead code).
 const DDRAW_SLOTS = [
     'QueryInterface', 'AddRef', 'Release', 'Compact', 'CreateClipper', 'CreatePalette', 'CreateSurface',
     'DuplicateSurface', 'EnumDisplayModes', 'EnumSurfaces', 'FlipToGDISurface', 'GetCaps', 'GetDisplayMode',
@@ -480,8 +464,7 @@ const VT_IDirectDraw = buildVtable('IDirectDraw', DDRAW_SLOTS, {
 // DDRAW.DLL import
 // ======================================================================================================
 
-// DirectDrawCreate — IAT 0x401d2c; §10: DirectDrawCreate(lpGUID=0, lplpDD=ref(CApp,'field_0x0'), pUnkOuter=0)
-// @0x41a1c1 (thunk sub_472b60; port CApp_part2.js). Create the IDirectDraw host object; lplpDD.set(obj); return 0.
+// Creates the IDirectDraw host object and stores it through lplpDD. The game passes lpGUID = 0, pUnkOuter = 0.
 export function DirectDrawCreate(lpGUID, lplpDD, pUnkOuter) {
     const dd = comObject(VT_IDirectDraw, DDRAW_SLOTS, {
         hwnd: 0,

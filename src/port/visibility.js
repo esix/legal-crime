@@ -6,17 +6,16 @@ import { pow } from "./crt.js";
 // </imports>
 
 // Original: sub_447743 at 0x447743
-// cdecl, 4 slots: s0 = world, s1 = visibility buffer, s2 = packed centre cell, s3 = r (word). No direct call site
-// in capone_text.dis. Plain-disc visibility: for every (dx, dy) in [-r, r]^2 clears the buffer byte, then sets it to 1
-// when the cell is valid, its object answers vtable +0x168 nonzero and sqrt(dx^2 + dy^2) < r.
+// Plain-disc visibility (no direct call site in the original): for every (dx, dy) in [-r, r]^2 clears the buffer
+// byte, then sets it to 1 when the cell is on the map, its object is see-through and sqrt(dx^2 + dy^2) < r.
+// The radius is a 16-bit value.
 /** Marks see-through cells within radius of the centre in a (2r+1)^2 visibility buffer. */
 export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
   const r = int16(radius);
-  // only ax is used, @0x447770 movsx ecx, ax
   let result = 2 * r + 1;
   let offX = int16(-r);
   if (offX > r) {
-    // UNVERIFIED: eax = 2*edi + 1 with the caller's upper edi bits; the 16-bit-derived value is returned.
+    // UNVERIFIED: the original's return value here has stale upper bits; the 16-bit-derived value is returned.
     return result;
   }
   const startY = offX;
@@ -30,22 +29,19 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
         const visIdx = (Math.imul(offY + r, stride) + colOffset + r) | 0;
         visBuffer[visIdx] = 0;
         const cellY = (offY + highInt16(packedCenter)) & 0xffff;
-        const pos = pack16(cellX, cellY);            // dword [ebp-0x24]
+        const pos = pack16(cellX, cellY);
         result = world.isCellInMapBounds(pos);
         if (result !== 0) {
           result = world.getCellObjectId(pos);
           const cell = world.getObjectById(result);
           result = cell.isSeeThrough();
           if (result !== 0) {
-            // call sub_469fd4 (pow); add esp, 0x10 @0x447808
             const st0_1 = pow(toDouble(fromInt32(offX)), 2.0);
-            // fstp tbyte [ebp-0x14] (first result kept); call sub_469fd4
             const st0_2 = pow(toDouble(fromInt32(offY)), 2.0);
-            // fld tbyte [ebp-0x14]
             const st = sqrt(add(st0_2, st0_1));
-            // ficomp dword [ebp-0x30]
+            // x87 compare with r
             const sw = fcomSW(st, fromInt32(r));
-            // UNVERIFIED: eax = fnstsw result; only ax is defined (upper 16 bits = previous eax).
+            // UNVERIFIED: the original returns the FPU status word here; only its low 16 bits are defined.
             result = sw;
             if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
               visBuffer[visIdx] = 1;
@@ -61,17 +57,9 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
 }
 
 // Original: sub_44c237 at 0x44c237
-// cdecl, 2 stack slots (_abi.json: params [s0, s1], returns eax). Frame: enter 0x35c,0 / push ebx,esi,edi.
-// The body is straight-line code (0x44c237..0x44e2eb, no branches, no calls): 289 byte stores into s0.
-// The 0x35c-byte frame only holds spilled `s0 + k` / `s1 + k` pointers (compiler temporaries, no semantic
-// content). Each JS statement below is one byte store into s0; the comment gives the instruction range from the
-// first instruction after the previous store up to the store itself. Each operand is the byte the original
-// loads (`mov r8,[p]` / `and r8,[p]`) and each `|` is an `or r8,r8`, in the original operand order.
-// Mechanically derived by symbolic execution of the disassembly; between every load and the store that consumes
-// it there is no store to the same s0 offset, so evaluating each load at its JS statement gives the same value
-// (assuming s0 and s1 do not alias — true for the only call site: s1 is always 0x4e3058, s0 never is).
-// Cross-checked statement-for-statement against PseudoC-result/sub_44c237.c (including its trailing
-// __builtin_memset(&arg1[0x10f], 0, 0x12), i.e. s0[0x10f..0x120] = 0, which the disasm does as single byte stores).
+// Straight-line code in the original: 289 byte stores into visGrid, in the original order and operand order.
+// Mechanically derived from the original; each statement reads exactly the bytes the original reads (visGrid and
+// probeGrid never alias: probeGrid is always G.data_4e3058).
 /** Unrolled radius-8 visibility propagation from the probe grid into the 17x17 grid. */
 export function spreadVisibilityRadius8(visGrid, probeGrid) {
     visGrid[0x7e] = 1;
@@ -367,14 +355,9 @@ export function spreadVisibilityRadius8(visGrid, probeGrid) {
 }
 
 // Original: sub_453bf1 at 0x453bf1
-// cdecl (caller cleanup, 2 slots; _abi.json params [s0, s1]): s0 = dst grid ([ebp+8]), s1 = mask grid ([ebp+0xc]).
-// Straight-line code, no branches: 361 byte stores into s0, each `s0[k] = <and/or of bytes of s0 and s1>` or a
-// constant. The `enter 0x3f4` frame only holds cached element pointers (s0 + off / s1 + off) that the code reloads
-// into registers; they carry no state beyond those addresses. Every byte load reads s0/s1 memory at the point of
-// the original load, and no load is separated from the store that consumes it by a store to the same address
-// (checked mechanically over 0x453bf1..0x4565bd), so each statement below reads exactly the bytes the original
-// reads. Statements are in the original store order; each comment gives the instruction range ending at its
-// `mov byte ptr [...]` store.
+// Straight-line code in the original: 361 byte stores into visGrid, each an and/or of bytes of visGrid and
+// probeGrid, or a constant. Mechanically derived; statements are in the original store order and each reads
+// exactly the bytes the original reads.
 /** Unrolled radius-9 visibility propagation from the probe grid into the 19x19 grid. */
 export function spreadVisibilityRadius9(visGrid, probeGrid) {
   visGrid[0xa0] = 1;
@@ -738,22 +721,15 @@ export function spreadVisibilityRadius9(visGrid, probeGrid) {
   visGrid[0x166] = 0;
   visGrid[0x11] = 0;
   visGrid[0x167] = 0;
-  // UNVERIFIED: eax at ret is the pointer s0 + 0x2c (0x4561bf mov eax,[ebp+8]; 0x4561fe add eax,0x2c) with al replaced by the byte stored to
-  // s0[0x150] ((s0[0x13d] & s1[0x13d]) | (s0[0x13c] & s1[0x13c]), 0x4563e3..0x4563f5); a pointer with a replaced
-  // low byte is not representable. sub_447870 passes it on as its own eax (0x447923: jmp 0x4478c6; ret), and no
-  // caller of sub_447870 (0x42357a, 0x42ab79, 0x4393f8) reads eax afterwards.
+  // UNVERIFIED: the original returns a pointer into visGrid with its low byte replaced, which is not
+  // representable. Its caller passes it on as its own return value, and nobody reads it.
   return;
 }
 
 // Original: sub_456d98 at 0x456d98..0x456f8b
-// cdecl (caller cleans: sub_447870 0x447902 add esp, 0x14). s0 = destination byte grid ([ebp+0x8]),
-// s1 = 7x7 source grid ([ebp+0xc], G.data_4e3058 filled by sub_4565be). Both are byte buffers (row stride 7).
-// The original keeps interior pointers in registers/locals (ecx/edx/ebx/esi/edi, [ebp-0x2c..-0x4]); each is
-// a fixed offset into s0 or s1 and is written below as a direct index, with the pointer named in the comment:
-// Returns eax = 0 (0x456f3e xor eax, eax).
+// visGrid and probeGrid (G.data_4e3058) are 7x7 byte grids (row stride 7). Returns 0.
 /** Unrolled radius-3 visibility propagation from the probe grid into the 7x7 grid. */
 export function spreadVisibilityRadius3(visGrid, probeGrid) {
-    // enter 0x2c, 0
     let acc = 0, term = 0, term2 = 0;
     acc = 1;
     visGrid[0x10] = acc;
@@ -862,20 +838,13 @@ export function spreadVisibilityRadius3(visGrid, probeGrid) {
     visGrid[0x2e] = zero;
     visGrid[5] = zero;
     visGrid[0x2f] = zero;
-    // pop edi/esi/ebx
     return zero;
 }
 
 // Original: sub_457d79 at 0x457d79
-// cdecl (caller cleanup, 2 slots; _abi.json params [s0, s1]): s0 = dst grid ([ebp+8]), s1 = mask grid ([ebp+0xc]).
-// Straight-line code, no branches: 81 byte stores into s0 (a 9x9 grid, row stride 9), each
-// `s0[k] = <and/or of bytes of s0 and s1>` or a constant. The `enter 0x70` frame only holds cached element pointers
-// (s0 + off / s1 + off) that the code reloads into registers; they carry no state beyond those addresses. Every
-// byte load reads s0/s1 memory at the point of the original load, and no load is separated from the store that
-// consumes it by a store to the same address (checked mechanically over 0x457d80..0x4581f4, assuming s0 and s1 do
-// not alias — true for the only call site), so each statement below reads exactly the bytes the original reads.
-// Statements are in the original store order; each comment gives the instruction range ending at its
-// `mov byte ptr [...]` store.
+// Straight-line code in the original: 81 byte stores into visBuffer (a 9x9 grid, row stride 9), each an and/or of
+// bytes of visBuffer and seeThroughGrid, or a constant. Mechanically derived; statements are in the original store
+// order and each reads exactly the bytes the original reads.
 /** Unrolled 9x9 visibility spread for radius 4: a cell is visible if a see-through inner neighbour is. */
 export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
   visBuffer[0x1e] = 1;
@@ -959,9 +928,7 @@ export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
   visBuffer[0x4e] = 0;
   visBuffer[7] = 0;
   visBuffer[0x4f] = 0;
-  // UNVERIFIED: eax at ret is the pointer s0 + 0x3c (0x458166 mov eax,[ebp-0x24], [ebp-0x24] = s0 + 0x3c from 0x457eda)
-  // with al replaced by the byte stored to s0[0x45] ((s0[0x3c] & s1[0x3c]) | (s0[0x3b] & s1[0x3b]), 0x458166..0x458176);
-  // a pointer with a replaced low byte is not representable. sub_447870 passes it on as its own eax
-  // (0x4478e7: jmp 0x4478c6; ret), and no caller of sub_447870 (0x42357a, 0x42ab79, 0x4393f8) reads eax afterwards.
+  // UNVERIFIED: the original returns a pointer into visBuffer with its low byte replaced, which is not
+  // representable. Its caller passes it on as its own return value, and nobody reads it.
   return;
 }

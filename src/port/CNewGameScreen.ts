@@ -1,61 +1,6 @@
-// CNewGameScreen_part1.js — CNewGameScreen (no vtable, 0x510 bytes; ctor sub_424360), batch B_41eef0.
-// Layout: docs/specs/structs/_layouts.json "CNewGameScreen"; spec UIObjectsBig.md §CNewGameScreen (lines 371-469).
-// Strict port of: sub_41eef0, sub_41ef10, sub_41f0e0, sub_41f100, sub_41f120, sub_424360, sub_424880,
-// sub_424950, sub_4249a0, sub_4249e7, sub_424a68, sub_424aa0, sub_424ab6.
-//
-// Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
-//    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
-//    `lea ecx,[this+off]` → `this.field_0xoff`.
-//  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x8 Release, +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
-//    0x4a0cc0); G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
-//    G.data_4779b0 int32 flag (_globals.json 0x4779b0).
-//  - Read-only image data (_globals.md 0x480c9c..0x480d88 numeric scalars, strings 0x480d9c..0x480de4) is read with
-//    ro_i32 / passed as its VA.
-//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
-//    GetNearestPaletteIndex, 0x401f5c DeleteObject (crt-library.md import table).
-//
-// CNewGameScreen_part2.js — CNewGameScreen (no vtable, 0x510 bytes; ctor sub_424360), batch B_424c51.
-// Layout: docs/specs/structs/_layouts.json "CNewGameScreen"; spec UIObjectsBig.md §CNewGameScreen (lines 371-469).
-// Strict port of: sub_424c51, sub_425983.
-//
-// Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
-//    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
-//    `lea ecx,[this+off]` → `this.field_0xoff`. A saved `lea ecx,[this+0x47c]` / `[this+0x4]` / `[this+0x4ac]`
-//    (pointer to a scalar field, dereferenced later) is kept as the object itself and the field is read/written
-//    through it at the dereference site.
-//  - +0x47c is an int16 field (X1); every access here is a 16-bit `cmp ax, word [..]` (equality only).
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
-//    0x4a0cc0); G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
-//    G.data_4779b0 int32 flag (_globals.json 0x4779b0); G.data_488c10 = char*[6] (_globals.md 0x488c10).
-//  - Read-only image data (_globals.md §B.1 tables 0x480c4c..0x480d98: RECT-shaped tables {left, top, right, bottom};
-//    0x4779ac = pointer constant 0x47799c; strings 0x480e03 "%s", 0x480e06 "%ld") is read with ro_i32 / ro_u32 or
-//    passed as its VA.
-//  - Win32 imports are host shims named after the import: IAT 0x401f14 Sleep, 0x401f58 CreateSolidBrush,
-//    0x401f5c DeleteObject, 0x401fdc FillRect (crt-library.md import table).
-//
-// CNewGameScreen_part3.js — CNewGameScreen (no vtable, 0x510 bytes; ctor sub_424360), batch B_4260b8.
-// Layout: docs/specs/structs/_layouts.json "CNewGameScreen"; spec UIObjectsBig.md §CNewGameScreen (lines 371-469).
-// Strict port of: sub_4260b8, sub_426150, sub_426280, sub_4262e0, sub_426325, sub_426894.
-//
-// Representations used in this file:
-//  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CScrollBar objects, +0x290 and +0x4c0 nested CTextWidget
-//    objects, +0x480 and +0x49c nested CList objects. `lea ecx,[this+off]` → `this.field_0xoff`.
-//  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
-//  - Out-pointers to scalar fields (&this->localPlayerId (+0x47c), &this->registeredPeerId (+0x494), &this->registeredGameKey (+0x498)) are refs.
-//  - APP = G.data_477994 (_globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md 0x4a0cc0);
-//    G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
-//    G.data_4779b0 int32 flag (_globals.json 0x4779b0).
-//  - The hit-rectangle table at 0x480c4c (3 entries × 16 bytes, read-only, _globals.json 0x480c4c/0x480c58) is read
-//    with ro_i32 at the addresses the original computes from edx = 0x480c58.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slot +0x6c (DirectX 5 SDK order) = Restore.
+// The new-game (host lobby) screen: option spinners, the joined-player and map lists, the player info and
+// game description inputs; announces the hosted game on the network and keeps the player list current.
+// Original: size 0x510, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -78,36 +23,31 @@ export class CNewGameScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_41eef0 at 0x41eef0
-    // Getter. __thiscall: ecx = this (spilled @0x41eef4), plain `ret` (0x41ef03).
-    /** Returns +0x498, the second value from server message 0x7c (-1 until received). */
+    /** Returns the game key, the second value from server message 0x7c (-1 until received). */
     getRegisteredGameKey() {
       return this.registeredGameKey;
     }
 
     // Original: sub_41ef10 at 0x41ef10
-    // Getter. __thiscall: ecx = this (spilled @0x41ef14), plain `ret` (0x41ef23).
-    /** Returns +0x494, the peer id from server message 0x7c (-1 until received). */
+    /** Returns the peer id from server message 0x7c (-1 until received). */
     getRegisteredPeerId() {
       return this.registeredPeerId;
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
-    // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CLobbyPlayerList +0x480
-    // (the wrapper object; its CList is backgroundSurface (+0x0), decision X5).
-    /** Returns the embedded joined-player list object at +0x480. */
+    // Returns the embedded CLobbyPlayerList (the wrapper object; its CList is its field_0x0).
+    /** Returns the embedded joined-player list object. */
     getPlayerEntryList() {
       return this.playerEntries;
     }
 
     // Original: sub_41f100 at 0x41f100
-    // Getter. __thiscall: ecx = this (spilled @0x41f104), plain `ret` (0x41f113).
-    /** Returns the +0x378 tick-box toggle state. */
+    /** Returns the tick-box toggle state. */
     isTickBoxChecked() {
       return this.tickBoxState;
     }
 
     // Original: sub_41f120 at 0x41f120
-    // __thiscall: ecx = this (spilled @0x41f124), plain `ret` (0x41f13e). Returns spinner #4's value × 50000.
     /** Returns spinner #4's value multiplied by 50000. */
     getStartingMoney() {
       const value = this.startingMoneySpinner.getValue();
@@ -115,14 +55,14 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424360 at 0x424360
-    // ctor. __thiscall/fastcall: ecx = this (@0x424367), plain `ret` (0x42487b). Returns this (0x424875).
+    // Returns this.
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): any {
-      this.maxPlayersSpinner.initScrollBar();                         // CScrollBar ctor
+      this.maxPlayersSpinner.initScrollBar();
       this.newGameOptionSpinner.initScrollBar();
       this.playerListScrollBar.initScrollBar();
       this.mapListScrollBar.initScrollBar();
-      this.playerInfoTextInput.initTextWidget();                        // CTextWidget ctor
+      this.playerInfoTextInput.initTextWidget();
       this.startingMoneySpinner.initScrollBar();
       this.playerEntries.initObjList();
       this.mapList.initMapList();
@@ -226,8 +166,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424880 at 0x424880
-    // Cleanup ("dtor"). __thiscall: ecx = this (@0x424885), plain `ret` (0x42494c). Clears the focus, releases both
-    // surfaces and the palette, then destroys the embedded widgets and lists. Returns sub_406a34's eax.
+    // Returns the result of the last scroll bar's destructor.
     /** Destructor: clears focus, releases surfaces/palette, destroys widgets and lists. */
     destroyNewGameScreen() {
       const primary = G.data_477994.getPrimarySurface();
@@ -250,10 +189,10 @@ export class CNewGameScreen {
         pal.release();
         this.palette = 0;
       }
-      this.gameDescriptionInput.destructTextBox();                        // CTextWidget dtor
+      this.gameDescriptionInput.destructTextBox();
       this.mapList.clearMaps();
       this.playerEntries.destroyObjList();
-      this.startingMoneySpinner.destructSlider();                        // CScrollBar dtor
+      this.startingMoneySpinner.destructSlider();
       this.playerInfoTextInput.destructTextBox();
       this.mapListScrollBar.destructSlider();
       this.playerListScrollBar.destructSlider();
@@ -262,27 +201,23 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424950 at 0x424950
-    // Init. __thiscall: ecx = this (spilled @0x424954), one stack slot s0 (ret 4 @0x424988/0x42499c), never read.
-    // The `push eax` @0x424953 only reserves the local [ebp-0x4]; eax is not a param.
-    // Loads the game map list (+0x49c); on failure shows "Game map list loading failed!" and returns 0. Otherwise runs
-    // the loader and returns 1 if it succeeded, 0 if not.
+    // The argument is never read. If the map list fails to load, logs "Game map list loading failed!".
     /** Loads the game map list then the screen bitmaps; returns 1 on success, 0 on failure. */
     loadMapListAndBitmaps(unused1: any) {
       G.data_477994.getPrimarySurface();
       const scanned = this.mapList.scanMapFiles();
       if (scanned === 0) {
-        // "Game map list loading failed!", _globals.md 0x480d9d
+        // "Game map list loading failed!"
         appendErrorLog(0x480d9d, 1);
         return 0;
       }
       const loaded = this.loadScreenBitmaps();
-      // inc eax → 0 if eax == 0, else 1
+      // 0 if the loader returned 0, else 1
       return ult(loaded, 1) ? 0 : 1;
     }
 
     // Original: sub_4249a0 at 0x4249a0
-    // __thiscall: ecx = this (@0x4249a4), plain `ret` (0x4249e6). Clears the text of whichever of the two text inputs
-    // (+0x290, +0x4c0) is focused. Returns the last sub_419020 result, or sub_406960's result when +0x4c0 is cleared.
+    // Returns the last getFocusedWidget() result, or setText()'s result when the description input is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput() {
       let focused = G.data_477994.getFocusedWidget();
@@ -299,9 +234,8 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4249e7 at 0x4249e7
-    // __thiscall: ecx = this (spilled @0x4249ef), one stack slot s0 (ret 4). Walks the game map list (+0x49c) from the
-    // start to the first entry for which sub_426910 returns nonzero. None → "Panic" (VA 0x480dbb). Otherwise returns
-    // sub_426930(entry) when s0 != 0, else sub_426950(entry).
+    // Walks the map list to the first selected entry. None → "Panic" (string address). Otherwise returns the entry's
+    // display text when wantDisplayText != 0, else its map name.
     /** Returns the selected map's display text or file name, or "Panic" if none is selected. */
     getSelectedMapName(wantDisplayText: any) {
       const maps = this.mapList;
@@ -315,7 +249,7 @@ export class CNewGameScreen {
         }
       }
       if (entry === 0) {
-        return 0x480dbb;                                  // "Panic", _globals.md 0x480dbb
+        return 0x480dbb;                                  // "Panic"
       }
       if (wantDisplayText !== 0) {
         return entry.getDisplayText();
@@ -324,11 +258,10 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424a68 at 0x424a68
-    // __thiscall: ecx = this (spilled @0x424a6e), plain `ret`. Returns the count of list +0x480, or 1 when it is 0.
-    /** Returns the number of entries in the player list +0x480, or 1 when it is empty. */
+    /** Returns the number of entries in the player list, or 1 when it is empty. */
     getPlayerEntryCount() {
       const entries = this.playerEntries;
-      // call sub_419040. X5: var_4 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
+      // The count comes from the CList inside the CLobbyPlayerList (its field_0x0).
       const count = entries.field_0x0.getSignedCount();
       if (count !== 0) {
         return entries.field_0x0.getSignedCount();
@@ -337,59 +270,53 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424aa0 at 0x424aa0
-    // __thiscall: ecx = this (spilled @0x424aa4), plain `ret` (0x424ab5). Returns spinner #0's value.
-    /** Returns the current value of spinner widget #0 (+0x10). */
+    /** Returns the current value of spinner widget #0 (max players). */
     getFirstSpinnerValue() {
       return this.maxPlayersSpinner.getValue();
     }
 
     // Original: sub_424ab6 at 0x424ab6
-    // Loader. __thiscall: ecx = this (@0x424abe), plain `ret` (0x424b2d/0x424c29/0x424c50).
-    // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
-    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into +0x0 and
-    // Pics\NewGameB.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the five CScrollBar widgets.
+    // If a palette is held (never set, so this branch is dead), sets it on the primary surface and reads its
+    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into backgroundSurface and
+    // Pics\NewGameB.bmp into buttonSurface, sets the buttons' colour key to -1 and hands buttonSurface to the five
+    // CScrollBar widgets.
     // Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
     loadScreenBitmaps() {
-      const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
-      dib1.initDib();                                 // CDib ctor
-      const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-      dib2.initDib();                                 // CDib ctor
+      const dib1 = new CDib();                // stack-local CDib
+      dib1.initDib();
+      const dib2 = new CDib();                // stack-local CDib
+      dib2.initDib();
       const primary = G.data_477994.getPrimarySurface();
       const dd = G.data_477994.getDirectDraw();
       const curPal = this.palette;
       if (curPal !== 0) {
         primary.setPalette(curPal);
-        // mov esi, eax.
-        // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
-        // "The 0x408-byte allocations", site 0x424b08). The 4 bytes past palPalEntry[255] have no SDK field and are not
-        // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
+        // The block is a LOGPALETTE (256 entries = 0x404 bytes; the game allocates 0x408). The 4 bytes past
+        // palPalEntry[255] have no SDK field and are not represented. Every field is written (+0x0/+0x2 below,
+        // +0x4.. by GetEntries) before CreatePalette.
         const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (logPal === 0) {
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
+          dib2.destructDib();
+          dib1.destructDib();
           return 0;
         }
         logPal.field_0x0 = 0x300;
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
-        // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
+        // &logPal->palPalEntry is an interior pointer into the struct.
         palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);
         DeleteObject(hPal);
-        // pops the sub_46af0c argument
       }
-      // "Pics\NewGame.bmp", _globals.md 0x480dc1
-      // 4 slots pushed, passed literally per _abi.json s0..s3
+      // "Pics\NewGame.bmp"
       let surface = ddLoadBitmap(dd, 0x480dc1, 0, 0);
       this.backgroundSurface = surface;
       if (surface !== 0) {
-        // "Pics\NewGameB.bmp", _globals.md 0x480dd2
-        // 4 slots pushed, as above
+        // "Pics\NewGameB.bmp"
         surface = ddLoadBitmap(dd, 0x480dd2, 0, 0);
-        // var_4 = &this->buttonSurface (+0x4)
         this.buttonSurface = surface;
         if (surface !== 0) {
           ddSetColorKey(surface, -1);
@@ -398,26 +325,23 @@ export class CNewGameScreen {
           this.mapListScrollBar.setSourceSurface(this.buttonSurface);
           this.playerListScrollBar.setSourceSurface(this.buttonSurface);
           this.startingMoneySpinner.setSourceSurface(this.buttonSurface);
-          dib2.destructDib();                             // CDib dtor
-          dib1.destructDib();                             // CDib dtor
-          // pops the sub_407ce7 arguments
+          dib2.destructDib();
+          dib1.destructDib();
           return 1;
         }
       }
-      // "Couldn't load Pics\NewGame.bmp", _globals.md 0x480de4
+      // "Couldn't load Pics\NewGame.bmp"
       appendErrorLog(0x480de4, 0);
-      dib2.destructDib();                                 // CDib dtor
-      dib1.destructDib();                                 // CDib dtor
-      // pops the sub_437280 arguments
+      dib2.destructDib();
+      dib1.destructDib();
       return 0;
     }
 
     // Original: sub_424c51 at 0x424c51
-    // Draw. __thiscall/fastcall: ecx = this (@0x424c5d), plain `ret` (0x424f15). Updates the "start"/"ready" button
-    // flags (+0x4b0/+0x4b4), clamps the two scroll bars and spinner #0, blits the background, the enabled/hovered
-    // buttons, draws the widgets, then (inside GetDC/ReleaseDC) the texts and the visible rows of both lists; after
-    // ReleaseDC blits a marker per visible player row and the +0x378 tick box, and finally removes every player entry
-    // (other than +0x47c) for which var_84->vtable[0x8] returns 0. Every exit returns eax = 0 (0x424edc xor, or the
+    // Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and
+    // spinner #0, blits the background, the enabled/hovered buttons, draws the widgets, then (inside GetDC/ReleaseDC)
+    // the texts and the visible rows of both lists; after ReleaseDC blits a marker per visible player row and the tick
+    // box, and finally removes every player entry (other than the local player) whose ping is 0. Every exit returns 0.
     /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
     drawScreen() {
       const backBuf = G.data_477994.getBackBuffer();
@@ -427,7 +351,6 @@ export class CNewGameScreen {
       let flag_4b0 = false;
       if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
-          // X5: var_4c = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
           const count = entries.field_0x0.getSignedCount();
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
@@ -457,14 +380,11 @@ export class CNewGameScreen {
         this.hasSelectedPlayer = 1;
       }
 
-      // X5: +0x480 is a CLobbyPlayerList; sub_419040 is CList-typed → backgroundSurface (+0x0)
       let count = (this.playerEntries.field_0x0.getSignedCount() + -8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
         playerBar.setMaxValue(count);
         if ((playerBar.getValue() | 0) > count) {
-          // ecx is still [ebp-0x40] (sub_419060 @0x419060
-          // only spills ecx to its own frame and never writes it)
           playerBar.setValue(count);
         }
       } else {
@@ -477,7 +397,7 @@ export class CNewGameScreen {
         const mapBar = this.mapListScrollBar;
         mapBar.setMaxValue(count);
         if ((mapBar.getValue() | 0) > count) {
-          mapBar.setValue(count);                     // ecx still [ebp-0x38]
+          mapBar.setValue(count);
         }
       } else {
         const mapBar0 = this.mapListScrollBar;
@@ -500,7 +420,6 @@ export class CNewGameScreen {
         const playersSpin2 = this.maxPlayersSpinner;
         playersSpin2.setMaxValue(mapPlayers);
         const value = playersSpin2.getValue();
-        // ecx still [ebp-0x2c]: sub_419060 never writes ecx
         const maxVal = playersSpin2.getMaxValue();
         if ((value | 0) > (maxVal | 0)) {
           const clampTo = playersSpin2.getMaxValue();
@@ -516,8 +435,7 @@ export class CNewGameScreen {
       this.mapListScrollBar.autoRepeatPressedButton();
       this.playerListScrollBar.autoRepeatPressedButton();
       this.startingMoneySpinner.autoRepeatPressedButton();
-      // [ebp-0x100] RECT: +0x0 left [ebp-0x100], +0x4 top [ebp-0xfc], +0x8 right [ebp-0xf8], +0xc bottom [ebp-0xf4]
-      const srcRect = zeroInit({}, 'W32_RECT');           // stack-local SDK struct
+      const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
       srcRect.field_0x8 = 0x320;
@@ -536,9 +454,8 @@ export class CNewGameScreen {
         if (item === 0) break;
         if ((item | 0) === (0x887601c2 | 0)) {
           item = restoreAppSurfaces();
-          if (item !== 0) break;                           // else fall to 0x424f57
+          if (item !== 0) break;
         }
-        // else loop to 0x424f1e
         if ((item | 0) !== (0x8876021c | 0)) break;
       }
       if (this.hasSelectedPlayer !== 0 && this.hoveredButton !== 0) {
@@ -567,11 +484,11 @@ export class CNewGameScreen {
         backBuf.bltFast(ro_i32(0x480c4c + off), ro_i32(0x480c50 + off), this.buttonSurface, srcRect, 0x11);
       }
       const optSpin = this.newGameOptionSpinner;
-      optSpin.draw();                         // CScrollBar slot 0
+      optSpin.draw();
       const w_10 = this.maxPlayersSpinner;
       w_10.draw();
       const w_290 = this.playerInfoTextInput;
-      w_290.draw();                           // CTextWidget slot 0
+      w_290.draw();
       const w_4c0 = this.gameDescriptionInput;
       w_4c0.draw();
       const w_1f0 = this.mapListScrollBar;
@@ -580,8 +497,8 @@ export class CNewGameScreen {
       w_150.draw();
       const w_2d8 = this.startingMoneySpinner;
       w_2d8.draw();
-      const hdcRef = localRef(0);                         // [ebp-0xec] HDC out-param (written by GetDC before any read)
-      // [ebp-0xe8] char buffer: 0x54 bytes up to the next local [ebp-0x94] (stack frame layout of sub_424c51).
+      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
+      // The original's stack text buffer is 0x54 bytes.
       const textBuf = new Int8Array(0x54);
       const dcErr = backBuf.getDC(hdcRef);
       if (dcErr === 0) {
@@ -591,10 +508,9 @@ export class CNewGameScreen {
         const savedOpt = config.getNewGameOption();
         const curOpt = optSpin.getValue();
         if (savedOpt !== curOpt) {
-          // ecx is still [ebp-0x20] (sub_419060 never writes ecx)
           const value = optSpin.getValue();
           config.setNewGameOption(value);
-          // ro pointer constant 0x47799c, _globals.md 0x4779ac
+          // config file name pointer
           config.saveConfigFile(ro_u32(0x4779ac));
         }
         if (uint16(G.data_476970) !== 0) {
@@ -603,11 +519,9 @@ export class CNewGameScreen {
           const optIdx = this.newGameOptionSpinner.getValue();
           drawShadowedTextAligned(hdcRef.get(), G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
         }
-        // sprintf; its 3 slots are popped by the add esp, 0x18 @0x4252b9
         sprintf(textBuf, 0x480e06, this.maxPlayersSpinner.getValue());
         drawShadowedTextAligned(hdcRef.get(), textBuf, 0x148, 0x17c, 0x3b, 2, 2);
         const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
-        // 3 slots, popped @0x4252b9
         sprintf(textBuf, 0x480e03, moneyText);
         drawShadowedTextAligned(hdcRef.get(), textBuf, 0x125, 0x19c, 0x64, 2, 2);
         let rowY = ro_i32(0x480cc0);
@@ -615,9 +529,8 @@ export class CNewGameScreen {
         const rowEntries = this.playerEntries;
         item = rowEntries.getFirstOrNextItem(1);
         count = 0;
-        // pops the two sprintf calls @0x42520a / 0x42525e
         if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const playerBar2 = this.playerListScrollBar;                 // ecx still edi+0x150 after sub_419060
+          const playerBar2 = this.playerListScrollBar;
           do {
             item = rowEntries.getFirstOrNextItem(0);
             count = (count + 1) | 0;
@@ -628,7 +541,6 @@ export class CNewGameScreen {
           const rowEntries2 = this.playerEntries;
           for (;;) {
             if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-              // its 2 slots are popped by the add esp, 0x8 @0x425743
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
               drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
             } else {
@@ -647,12 +559,12 @@ export class CNewGameScreen {
               }
               if (cbyte(item.getPlayerName(), 0) !== 0) {
                 if (item.isStatusNegative() !== 0) {
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (
-                  // unbounded sprintf of an entry string)
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
+                  // entry string)
                   const entryName = item.getPlayerName();
                   sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
                 } else {
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
                   sprintf(textBuf, 0x480e03, item.getPlayerName());
                 }
               } else {
@@ -675,8 +587,7 @@ export class CNewGameScreen {
                 drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
               }
               if (cbyte(item.getInfoText(), 0) !== 0) {
-                // its 3 slots are popped by the add esp, 0xc @0x4256f2
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
+                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
                 sprintf(textBuf, 0x480e03, item.getInfoText());
                 drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x480cac), rowY, 0x154, 1, 2);
               }
@@ -691,7 +602,7 @@ export class CNewGameScreen {
         item = rowMaps.iterateMaps(1);
         count = 0;
         if ((this.mapListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const mapBar2 = this.mapListScrollBar;                 // ecx still edi+0x1f0 after sub_419060
+          const mapBar2 = this.mapListScrollBar;
           do {
             item = rowMaps.iterateMaps(0);
             count = (count + 1) | 0;
@@ -725,7 +636,7 @@ export class CNewGameScreen {
         count = 0;
         rowY = ro_i32(0x480cc0);
         if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-          const playerBar3 = this.playerListScrollBar;                 // ecx still edi+0x150 after sub_419060
+          const playerBar3 = this.playerListScrollBar;
           do {
             item = markEntries.getFirstOrNextItem(0);
             count = (count + 1) | 0;
@@ -766,7 +677,7 @@ export class CNewGameScreen {
       }
       for (;;) {
         if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-          // (var_84 is not NULL-checked here in the original)
+          // (comm is not NULL-checked here in the original)
           const peerId = item.getPlayerId();
           if (comm.getPlayerPing(peerId) === 0) {
             pruneEntries.deleteFirstItem();
@@ -785,12 +696,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_425983 at 0x425983
-    // Click. __thiscall: ecx = this (spilled @0x42598c), two stack slots s0 = x, s1 = y (each read as a word @0x42598f /
-    // 0x4259b2 and zero-extended with movzx; compares against the int32 tables are signed jl/jg; ret 8).
-    // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry RECT table 0x480c4c.
+    // x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
+    // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
     handleClick(x: any, y: any) {
-      const clickY = uint16(y);                               // only movzx'ed below
+      const clickY = uint16(y);
       let edi = G.data_477994.getCommObject();
       const primary = G.data_477994.getPrimarySurface();
       const xPos = uint16(x);
@@ -831,7 +741,7 @@ export class CNewGameScreen {
         G.data_477994.playSound(0, 0);
         return 0;
       }
-      // Button RECT table 0x480c4c (3 entries × 16 bytes: left, top, right, bottom); ebx points at each entry's bottom.
+      // Button RECT table (3 entries × 16 bytes: left, top, right, bottom); rectPtr points at each entry's bottom.
       let rectPtr = 0x480c58;
       for (;;) {
         hit: {
@@ -851,15 +761,13 @@ export class CNewGameScreen {
             }
           }
           G.data_477994.playSound(0, 0);
-          // [ebp-0x60] RECT: +0x0 left [ebp-0x60], +0x4 top [ebp-0x5c], +0x8 right [ebp-0x58], +0xc bottom [ebp-0x54]
-          const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
+          const srcRect = zeroInit({}, 'W32_RECT');
           if ((index) <= 0) {
             const entryList = this.playerEntries;
             let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
                 if (item.isSelected() !== 0) {
-                  // ecx is still ebx (sub_426990 @0x426990 never writes ecx)
                   item.setSelected(0);
                   let esi = new CPacket().initPacket();
                   if (esi !== 0) {
@@ -910,9 +818,7 @@ export class CNewGameScreen {
             }
             item = new CPacket().initPacket();
             if (item !== 0) {
-              // s2 of sub_442d60
               const noticeText = G.data_4a0cc0.getString(0xc, 6);
-              // pops 3: s0 = name, s1 = str, s2 = 0
               const playerName = G.data_477994.getConfig().getPlayerName();
               item.writeNoticeMessage(playerName, noticeText, 0);
               if (edi.sendPacket(item) === 0) {
@@ -959,7 +865,6 @@ export class CNewGameScreen {
               const mapPlayers = item.getMapPlayerCount();
               edi.setMaxValue(mapPlayers);
               const maxVal = edi.getMaxValue();
-              // ecx is still edi (sub_4269f0 @0x4269f0 never writes ecx)
               edi.setValue(maxVal);
             }
           } else {
@@ -976,7 +881,6 @@ export class CNewGameScreen {
         const scrollPos = this.playerListScrollBar.getValue();
         const index = (scrollPos + ((((clickY - ro_i32(0x480cc0)) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;
-        // X5: var_10 = &this+0x480 (CLobbyPlayerList); sub_419040 is CList-typed → backgroundSurface (+0x0)
         if (((entries3.field_0x0.getSignedCount() - 1) | 0) <= index) {
           return 0;
         }
@@ -985,7 +889,7 @@ export class CNewGameScreen {
         if (item === 0) {
           return 0;
         }
-        edi = this;                                     // &this->localPlayerId (+0x47c)
+        edi = this;                                     // edi.field_0x47c below is localPlayerId
         for (;;) {
           if (uint16(item.getPlayerId()) !== uint16(edi.field_0x47c)) {
             if (index === esi) {
@@ -993,7 +897,6 @@ export class CNewGameScreen {
               if (item.isSelected() !== 0) {
                 item.setSelected(0);
               } else {
-                // ecx is still ebx (sub_426990 never writes ecx)
                 item.setSelected(1);
               }
             } else {
@@ -1019,9 +922,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4260b8 at 0x4260b8
-    // __thiscall: ecx = this (@0x4260c1), two stack slots (ret 8 @0x426147); only the low words are read
-    // (mov bx, [ebp+0x8] @0x4260c3; mov di, [ebp+0xc] @0x4260c7). Sets +0x4ac = 1 and forwards the point (movzx) with
-    // flag 1 to sub_406c00 of the five CScrollBar widgets. Returns the last sub_406c00 result.
+    // Only the low 16 bits of x and y are used. Returns the last dragThumb() result.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
     handleMouseUp(x: any, y: any) {
       const px = uint16(x);
@@ -1036,20 +937,17 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426150 at 0x426150
-    // __thiscall: ecx = this (spilled @0x426159), two stack slots (ret 8 @0x426233); only the low words are read
-    // (mov si, [ebp+0x8] @0x42615c; mov bx, [ebp+0xc] @0x426160). Hit-tests the point against the three rectangles
-    // at 0x480c4c (x0,y0,x1,y1 per 16-byte entry): entry 0 counts only when +0x4b4 != 0, entry 1 only when +0x4b0 != 0,
-    // entry 2 always; the last hit index (or -1) becomes +0xc, with sound/notification sub_41d670(APP, 9, 0) when it
-    // is a hit that differs from the old +0xc. Then forwards the point with flag 0 to sub_406c00 of the five widgets.
-    // Returns the last sub_406c00 result.
+    // Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
+    // (x0,y0,x1,y1 per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
+    // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with sound 9 when it is a
+    // hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
+    // Returns the last dragThumb() result.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
     handleMouseMove(x: any, y: any) {
       const px = uint16(x);
       const py = uint16(y);
       let hit = -1;
       let i = 0;
-      // var_14 = &this->canStartGame (+0x4b0); 0x42617c..0x426184: var_10 = &this->hasSelectedPlayer (+0x4b4)
-      // (both only dereferenced for reads below, so the fields are read directly).
       let rectPtr = 0x480c58;
       do {
         if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) &&
@@ -1060,10 +958,10 @@ export class CNewGameScreen {
             }
           } else if (i === 1) {
             if (this.canStartGame !== 0) {
-              hit = i;                                  // 0x42627d → 0x426265: mov edi, ecx
+              hit = i;
             }
           } else {
-            hit = i;                                    // 0x42625b → 0x426265: mov edi, ecx
+            hit = i;
           }
         }
         rectPtr = rectPtr + 0x10;
@@ -1083,16 +981,13 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426280 at 0x426280
-    // Network message handler. __thiscall: ecx = this (spilled @0x426285), one stack slot s0 = message (ret 4).
-    // The `push eax` @0x426283 only reserves the local [ebp-0x4]; eax is not a param.
-    // Type 2 → sub_4431c0(msg, &this->localPlayerId (+0x47c)), then the message is deleted. Types 7/4 → the message is added to
-    // list +0x480 (not deleted). Other types → the message is deleted. Returns the last eax.
-    /** Handles a control packet: type 2 sets +0x47c, types 7/4 join the player list. */
+    // Network message handler. Type 2 → reads localPlayerId from the message, then the message is deleted.
+    // Types 7/4 → the message is added to the player list (not deleted). Other types → the message is deleted.
+    /** Handles a control packet: type 2 sets localPlayerId, types 7/4 join the player list. */
     handleControlMessage(message: any) {
       let result = message.getControlMessageType();
       if (result === 2) {
         result = message.readPlayerIdMessage(ref(this, 'field_0x47c'));
-        // falls through to 0x4262b3
       } else if (result === 7 || result === 4) {
         return this.playerEntries.applyPlayerPacket(message);
       }
@@ -1103,12 +998,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426325 at 0x426325
-    // Periodic update. __thiscall/fastcall: ecx = this (@0x42632e), plain `ret` (0x426406). Returns the last eax.
-    // Without a connection (sub_41ef30 == 0) and data_4779b0 == 0: unless sub_414e70(APP) is set, opens a CInfoWindow
-    // (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet (CDatagram) when the
-    // text of +0x4c0 changed and 5 s passed, or every 30 s; once per second sends a CPacket (status / join request,
-    // retrying list +0x480 reset after 16 sends); then copies the name (sub_426a70) of the entry of APP's list
-    // (sub_419120) whose sub_4191a0 value equals +0x494 into +0x37c.
+    // Periodic update. Without a server reply and data_4779b0 == 0: unless an info window is already open, opens a
+    // CInfoWindow (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet
+    // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
+    // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
+    // list entry whose session id equals registeredPeerId into titleText.
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
     updateNetworkAnnouncements() {
       let result;
@@ -1123,14 +1017,11 @@ export class CNewGameScreen {
         if (result !== 0) {
           return result;
         }
-        // this is overwritten
         let infoWin: any = new CInfoWindow(); // new memory is zero-filled
         const msgText = G.data_4a0cc0.getString(0xc, 7);
-        // s1 = the 1 pushed @0x4263b7 (stack-sharing,
-        // _abi.md §8 sub_426325 @0x4263ca)
         infoWin = infoWin.initInfoWindow(msgText, 1);
         if (infoWin === 0) {
-          return 0;                                       // operator new or sub_447a41 returned 0
+          return 0;                                       // allocation or initInfoWindow failed
         }
         result = G.data_477994.getDirectDraw();
         result = infoWin.openInfoWindow(result);
@@ -1167,10 +1058,8 @@ export class CNewGameScreen {
           return 0;
         }
         if (uint16(G.data_476970) !== 0) {
-          // Stack-sharing (_abi.md §8 sub_426325 @0x426589): the pushes below accumulate the 10 slots of sub_43ee63.
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
-          // slot s7 of sub_43ee63; sub_41eeb0 reads no stack slot
           const a6 = esi.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
@@ -1180,14 +1069,11 @@ export class CNewGameScreen {
           const a0 = listComm.getClientId();
           announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
         } else if (G.data_477994.shouldUseServerComm() !== 0) {
-          // Stack-sharing (_abi.md §8 sub_426325 @0x426605): the pushes below accumulate the 12 slots of sub_43f020.
           const a11 = esi.getServerPort();
           const a10 = esi.getHostAddress();
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
           const a7 = esi.getNewGameOption();
-          // call sub_41eeb0 without reloading ecx: sub_4268d0 (0x4268d0..0x4268e0) does not modify ecx, so
-          // ecx is still esi.
           const a6 = esi.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
@@ -1197,11 +1083,9 @@ export class CNewGameScreen {
           const a0 = listComm.getClientId();
           announce.buildMsg7fGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
         } else {
-          // Stack-sharing (_abi.md §8 sub_426325 @0x42665f): the pushes below accumulate the 10 slots of sub_43ee63.
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
           const a7 = esi.getNewGameOption();
-          // call sub_41eeb0 without reloading ecx: sub_4268d0 does not modify ecx, so ecx is still esi.
           const a6 = esi.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
@@ -1239,12 +1123,10 @@ export class CNewGameScreen {
           }
         }
       } else {
-        // the pushes build the 6 slots of sub_442ce0 (stack-sharing, _abi.md §8 sub_426325 @0x426720)
         const b5 = listComm.getClientId();
         const b3 = this.playerInfoTextInput.getText();
         const b1 = config.getPlayerName();
-        // the callee reads only the low word (movsx @0x442d20; X1 narrow read,
-        // _layouts.json 0x47c "i32-arg16"), so the int16 field is passed.
+        // the callee reads only the low word, so the int16 field is passed.
         esi.writePlayerInfoMessage(this.localPlayerId, b1, 0, b3, 1, b5);
         result = comm.sendPacket(esi);
         if (result === 0) {
@@ -1257,7 +1139,6 @@ export class CNewGameScreen {
           return 0;
         }
         if (uint16(G.data_476970) !== 0) {
-          // Stack-sharing (_abi.md §8 sub_426325 @0x4267a7): the pushes below build the 6 slots of sub_442f34.
           const c5 = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
           const c4 = Math.imul(result, 0xc350);
@@ -1266,7 +1147,6 @@ export class CNewGameScreen {
           const c1 = this.maxPlayersSpinner.getValue();
           esi.writeGameSettingsMessage(5, c1, c2, c3, c4, c5);
         } else {
-          // Stack-sharing (_abi.md §8 sub_426325 @0x4267f3): the pushes below build the 6 slots of sub_442f34.
           const c5 = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
           const c4 = Math.imul(result, 0xc350);
@@ -1297,14 +1177,13 @@ export class CNewGameScreen {
       if (esi === 0) {
         return 0;
       }
-      // var_c = &ebx->registeredPeerId (+0x494); var_8 = &ebx->titleText (+0x37c) (the field is read through var_c on
-      // every iteration; ebx->titleText (+0x37c) is passed as the strcpy destination)
+      // registeredPeerId is re-read on every iteration; titleText is the strcpy destination.
       const title = this.titleText;
       do {
         result = esi.getSessionId();
         if (result === this.registeredPeerId) {
           result = esi.getSessionComment();
-          // UNVERIFIED: original can overflow +0x37c (char[0x100]) here (X8: unbounded strcpy)
+          // UNVERIFIED: original can overflow titleText (char[0x100]) here (unbounded strcpy)
           strcpy(title, result);
         }
         esi = peers.getFirstOrNextItem(0);
@@ -1313,8 +1192,8 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426894 at 0x426894
-    // Restore surfaces. __thiscall/fastcall: ecx = this (@0x426899), plain `ret` (0x4268c4). Calls Restore on surface
-    // +0x0; if it returns 0 (DD_OK), calls Restore on +0x4; if that also returns 0, reloads the bitmaps (sub_424ab6).
+    // Calls Restore on backgroundSurface; if it returns 0 (DD_OK), calls Restore on buttonSurface; if that also
+    // returns 0, reloads the bitmaps.
     // Returns the last Restore result. No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads the screen bitmaps. */
     restoreSurfaces() {
@@ -1332,14 +1211,12 @@ export class CNewGameScreen {
 }
 
 // Original: sub_4262e0 at 0x4262e0
-// Network message handler. __thiscall: ecx = this (spilled @0x4262e5), one stack slot s0 = message (ret 4).
-// The `push eax` @0x4262e3 only reserves the local [ebp-0x4]; eax is not a param.
-// Message 0x7c → sub_43fe85(msg, &this->registeredPeerId (+0x494), &this->registeredGameKey (+0x498)). The message is always deleted.
-// Returns the last eax.
+// Network message handler. Message 0x7c → reads registeredPeerId and registeredGameKey from it.
+// The message is always deleted.
 /** Reads message 0x7c into the new-game screen's fields, then deletes the message. */
 export function handleNewGameScreenMessage(screen: any, message: any) {
   let result = message.getMessageType();
-  if (result === 0x7c) {                                 // else jmp 0x426312
+  if (result === 0x7c) {
     result = message.readMsg7c(ref(screen, 'field_0x494'), ref(screen, 'field_0x498'));
   }
   if (message !== 0) {

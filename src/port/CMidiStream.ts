@@ -1,4 +1,5 @@
-// CMidiStream — vtable 0x48db1c.
+// MIDI stream player. Not used by the game; every method is dead code.
+// Original: vtable 0x48db1c.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { deadCode } from "../runtime/mem.js";

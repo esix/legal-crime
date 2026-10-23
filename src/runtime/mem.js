@@ -1,8 +1,7 @@
-// mem.js — width/aliasing helpers for the faithful port.
-// See docs/specs/structs/_conventions.md §2–§4. These are new helpers (not original functions):
-// they express x86 sub-word reads/writes on a field stored at its widest accessed width,
-// interior pointers (§12b: ElemPtr / FieldPtr), char* reads that may hit the image (cbyte/csbyte)
-// and little-endian mixed-width access to raw byte buffers (rd16u/rd16s/rd32/wr16/wr32).
+// Integer width and memory-aliasing helpers: C type truncation, x86 sub-word reads/writes on a field stored at
+// its widest accessed width, out-param refs, interior pointers (ElemPtr / FieldPtr), char* reads that may hit
+// the image (cbyte/csbyte), little-endian mixed-width access to raw byte buffers (rd16u/rd16s/rd32/wr16/wr32)
+// and x86 integer division that faults like the original.
 import { slotKey } from './layouts.js';
 import { ro_u8, ro_i8 } from './image.js';
 
@@ -158,7 +157,6 @@ export function wrf32(buf, off, v) {
 
 // ---- pointer to a scalar inside a raw byte buffer, used as an out-param ----
 // width: 4 = int32 (rd32/wr32), 2 = int16 (rd16s/wr16), 1 = signed byte, 'f32' = float32 (rdf32/wrf32).
-// Replaces per-file {get,set} helpers over a stack frame / local char buffer (stackDwordRef, bufDwordRef, ...).
 export function bufRef(buf, off, width) {
     if (width === 4) return { get: () => rd32(buf, off), set: (v) => { wr32(buf, off, v); } };
     if (width === 2) return { get: () => rd16s(buf, off), set: (v) => { wr16(buf, off, v); } };
@@ -172,7 +170,7 @@ export function bufRef(buf, off, width) {
     throw new Error('bufRef: width must be 1, 2, 4 or \'f32\'');
 }
 
-// ---- x86 integer division (_conventions.md §12f, decision 2026-10-13) ----
+// ---- x86 integer division ----
 // idiv/div raise #DE (process crash in the original) when the divisor is 0, or for idiv when the quotient
 // overflows (INT_MIN / -1). These helpers throw a visible error instead of JS's silent 0/NaN.
 export class DivideError extends Error {

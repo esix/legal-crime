@@ -1,13 +1,7 @@
-// CScrollBar — vtable 0x476658, base CTextWidgetBase, size 0xa0 (embedded only).
-// Scroll bar / slider widget (UIObjectsSmall.md §14; _layouts.json "CScrollBar").
-// Fields: +0x14 min, +0x18 max, +0x1c value, +0x20 step, +0x24 orientation, +0x28 track origin,
-// +0x2c track length, +0x30..+0x3c bar rect, +0x40/+0x50/+0x60/+0x70/+0x80 embedded RECTs
-// (nested objects, members field_0x0..field_0xc), +0x90 source surface, +0x94 tick, +0x98 pressed part,
-// +0x9c step mode.
-// Helper (not in the original): one iteration body of the ctor zeroing loop 0x406a15..0x406a26.
-// `off` is the byte offset (relative to this) of the 16-byte group written by
-// `mov [edx+0x30],0; mov [edx+0x34],0; mov [edx+0x38],0; mov [ebx],0` with edx = this + (ebx - edi).
-// Group 0x30 is the four bar-rect scalars +0x30..+0x3c; groups 0x40..0x80 are the embedded RECTs.
+// Scroll bar / slider widget: two step buttons and a draggable thumb blitted from a source surface;
+// extends CTextWidgetBase. Only ever embedded in other widgets.
+// Pressed part: 0 none, 1 thumb, 2 decrement button, 3 increment button.
+// Original: vtable 0x476658, size 0xa0.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
@@ -16,6 +10,8 @@ import { readTickCount } from "./gameTime.js";
 // </imports>
 import type { IDirectDrawSurface } from "../host/comtypes.ts";
 
+// Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
+// 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
 function ctorZeroGroup16(obj: CScrollBar, off: number) {
   if (off === 0x30) {
     obj.field_0x30 = 0;
@@ -24,7 +20,7 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
     obj.field_0x3c = 0;
     return;
   }
-  const r = obj['field_0x' + off.toString(16)];   // embedded RECT at this+off (UIObjectsSmall.md §14)
+  const r = obj['field_0x' + off.toString(16)];   // embedded RECT at this+off
   r.field_0x0 = 0;
   r.field_0x4 = 0;
   r.field_0x8 = 0;
@@ -34,10 +30,8 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
     // Original: sub_406a95 at 0x406a95
-    // vtable 0x476658 slot +0x0 (draw). __thiscall: ecx = this (mov edi, ecx @0x406a9b), plain `ret` (0x406bf8).
-    // Blits the buttons, thumb and pressed-button rects from surface +0x90 onto the back surface
-    // (APP+8, sub_41ab62) through the COM method vt+0x1c (BltFast(this, x, y, src, rect*, 0x10)).
-    // Returns eax: the sub_41ab62 result on the early exits, otherwise the last BltFast result.
+    // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
+    // Returns the back buffer on the early exits, otherwise the last BltFast result.
     draw() {
       let result = G.data_477994.getBackBuffer();
       const backBuffer = result;
@@ -116,8 +110,6 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406a34 at 0x406a34
-    // Non-virtual dtor body. __thiscall: ecx = this (spilled @0x406a38), plain `ret` (0x406a47). Returns this (eax).
-    // The `push eax` @0x406a37 only reserves the local [ebp-0x4]; eax is not a param.
     /** Non-virtual dtor body: restores the slider vtable and returns this. */
     destructSlider(): any {
       setClass(this, CScrollBar);
@@ -125,8 +117,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406a48 at 0x406a48
-    // Auto-repeat step up (pressed part 3). __thiscall: ecx = this (mov ebx, ecx @0x406a4d), plain `ret` (0x406a94).
-    // Returns eax = the GetTickCount value (eax is not changed after the call @0x406a4f).
+    // Auto-repeat step up (pressed part 3). Returns the tick count.
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
     repeatStepUp() {
       const now = readTickCount();
@@ -152,9 +143,8 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406c00 at 0x406c00
-    // Mouse move/drag on the thumb. __thiscall: ecx = this (mov esi, ecx @0x406c09), three stack slots
-    // s0 = x ([ebp+0x8]), s1 = y ([ebp+0xc]), s2 = release flag ([ebp+0x10]); `ret 0xc` (0x406d0f).
-    // Returns eax: 0 when +0x98 == 0, the old +0x98 when it is > 1, otherwise +0x1c as read @0x406cf9.
+    // Mouse move/drag on the thumb. Returns 0 when nothing is pressed, the pressed part when it is > 1,
+    // otherwise the current value.
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
     dragThumb(mouseX: number, mouseY: number, released: number) {
       let value = this.pressedPart;
@@ -198,7 +188,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = (value + halfStep) | 0;
           step = stepY;
           value = idiv32(value, step, 0x406c88);
-          value = Math.imul(value, step);          // low 32 bits in eax
+          value = Math.imul(value, step);          // low 32 bits
           value = (value + base) | 0;
           this.currentValue = value;
         }
@@ -228,7 +218,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = (value + halfStep) | 0;
           step = stepX;
           value = idiv32(value, step, 0x406ce0);
-          value = Math.imul(value, step);          // low 32 bits in eax
+          value = Math.imul(value, step);          // low 32 bits
           value = (value + base) | 0;
           this.currentValue = value;
         }
@@ -247,9 +237,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406d24 at 0x406d24
-    // Set bar rect + step mode. __thiscall: ecx = this (mov edx, ecx @0x406d27), five stack slots
-    // s0..s3 = bar rect left/top/right/bottom, s4 = step mode; `ret 0x14` (0x406dac).
-    // Returns eax: the last rect-60 extent computed (0x406d6c / 0x406d97).
+    // Returns the thumb extent along the bar.
     /** Sets the bar rect and step mode, then recomputes track origin and length. */
     setBarRect(left: number, top: number, right: number, bottom: number, stepMode: number) {
       this.stepMode = stepMode;
@@ -286,8 +274,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406db0 at 0x406db0
-    // Set thumb source rect (+0x60). __thiscall: ecx = this (mov edx, ecx @0x406db3), four stack slots
-    // s0..s3 = left/top/right/bottom; `ret 0x10` (0x406e2f). Returns eax: the last rect-60 extent computed.
+    // Returns the thumb extent along the bar.
     /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
     setThumbSrcRect(left: number, top: number, right: number, bottom: number) {
       this.thumbSrcRect.field_0x0 = left;
@@ -323,9 +310,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406e32 at 0x406e32
-    // Set button-1 source rects (+0x40 normal, +0x70 pressed = +0x40 shifted right by s4). __thiscall: ecx = this
-    // (mov edi, ecx @0x406e37), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
-    // `ret 0x14` (0x406ec7). Returns eax: the last rect-60 extent computed.
+    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
     setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
@@ -369,9 +354,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406ed0 at 0x406ed0
-    // Set button-2 source rects (+0x50 normal, +0x80 pressed = +0x50 shifted right by s4). __thiscall: ecx = this
-    // (mov edi, ecx @0x406ed5), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
-    // `ret 0x14` (0x406f71). Returns eax: the last rect-60 extent computed.
+    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
     setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       let value = left;
@@ -415,8 +398,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406f74 at 0x406f74
-    // Set source surface. __thiscall: ecx = this (spilled @0x406f78), one stack slot s0 = surface; `ret 4` (0x406f8a).
-    // Returns eax = s0 (0x406f7b). The `push eax` @0x406f77 only reserves the local [ebp-0x4].
+    // Returns the surface.
     /** Sets the surface the slider parts are blitted from (+0x90). */
     setSourceSurface(surface: IDirectDrawSurface | 0) {
       this.sourceSurface = surface;
@@ -424,10 +406,8 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406f90 at 0x406f90
-    // Mouse button down. __thiscall: ecx = this (mov esi, ecx @0x406f99), two stack slots s0 = x ([ebp+0x8]),
-    // s1 = y ([ebp+0xc]); `ret 8` (0x406fcc / 0x4070ff / 0x407138 / 0x407174).
     // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
-    // otherwise +0x98 (1 = thumb grabbed, 0 = track click that paged the value).
+    // otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value).
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
     handleMouseDown(mouseX: number, mouseY: number) {
       let ecx = this.minValue;
@@ -501,7 +481,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = (value - ecx) | 0;
           span = mouseY;
           span = (span - this.trackOrigin) | 0;
-          value = Math.imul(value, span);          // low 32 bits; cdq follows
+          value = Math.imul(value, span);          // low 32 bits
           value = idiv32(value, this.trackLength, 0x407188);
           const pushed = value;
           value = this.stepSize;
@@ -512,7 +492,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = (value + edx) | 0;
           span = stepY;
           value = idiv32(value, span, 0x4071a0);
-          value = Math.imul(value, span);          // low 32 bits in eax
+          value = Math.imul(value, span);          // low 32 bits
           value = (value + ecx) | 0;
           this.currentValue = value;
           target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
@@ -533,13 +513,12 @@ export class CScrollBar extends CTextWidgetBase {
             target = 0x407209;
           }
         } else {
-          // 0x4070a7 (0x4071d5: jmp 0x4070a7)
           value = this.maxValue;
           ecx = this.minValue;
           value = (value - ecx) | 0;
           span = mouseX;
           span = (span - this.trackOrigin) | 0;
-          value = Math.imul(value, span);          // low 32 bits; cdq follows
+          value = Math.imul(value, span);          // low 32 bits
           value = idiv32(value, this.trackLength, 0x4070b7);
           const pushed = value;
           value = this.stepSize;
@@ -550,7 +529,7 @@ export class CScrollBar extends CTextWidgetBase {
           value = (value + edx) | 0;
           span = stepX;
           value = idiv32(value, span, 0x4070cf);
-          value = Math.imul(value, span);          // low 32 bits in eax
+          value = Math.imul(value, span);          // low 32 bits
           value = (value + ecx) | 0;
           this.currentValue = value;
           target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
@@ -586,8 +565,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_407228 at 0x407228
-    // Auto-repeat dispatcher. __thiscall: ecx = this (mov ebx, ecx @0x40722c), plain `ret` (0x407252).
-    // Returns eax: the callee's result when +0x98 is 2 or 3, otherwise +0x98.
+    // Returns the step's result when the pressed part is 2 or 3, otherwise the pressed part.
     /** While a button is held (part 2 or 3), runs its auto-repeat step. */
     autoRepeatPressedButton() {
       let result = this.pressedPart;
@@ -600,8 +578,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_407253 at 0x407253
-    // Auto-repeat step down (pressed part 2). __thiscall: ecx = this (mov ebx, ecx @0x407258), plain `ret` (0x40729f).
-    // Returns eax = the GetTickCount value (eax is not changed after the call @0x40725a).
+    // Auto-repeat step down (pressed part 2). Returns the tick count.
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
     repeatStepDown() {
       const now = readTickCount();
@@ -627,8 +604,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_418f40 at 0x418f40
-    // Set maximum (+0x18). __thiscall: ecx = this (spilled @0x418f44), one stack slot s0; `ret 4` (0x418f53).
-    // Returns eax = s0 (0x418f47). The `push eax` @0x418f43 only reserves the local [ebp-0x4].
+    // Returns the new value.
     /** Sets the slider maximum (+0x18). */
     setMaxValue(maxValue: number) {
       this.maxValue = maxValue;
@@ -636,8 +612,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_418f60 at 0x418f60
-    // Set current value (+0x1c). __thiscall: ecx = this (spilled @0x418f64), one stack slot s0; `ret 4` (0x418f73).
-    // Returns eax = s0 (0x418f67).
+    // Returns the new value.
     /** Sets the current slider value (+0x1c). */
     setValue(value: number) {
       this.currentValue = value;
@@ -645,8 +620,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_418f80 at 0x418f80
-    // Set step (+0x20). __thiscall: ecx = this (spilled @0x418f84), one stack slot s0; `ret 4` (0x418f93).
-    // Returns eax = s0 (0x418f87).
+    // Returns the new value.
     /** Sets the slider step size (+0x20). */
     setStep(step: number) {
       this.stepSize = step;
@@ -654,8 +628,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_418fa0 at 0x418fa0
-    // Set orientation (+0x24). __thiscall: ecx = this (spilled @0x418fa4), one stack slot s0; `ret 4` (0x418fb3).
-    // Returns eax = s0 (0x418fa7).
+    // Returns the new value.
     /** Sets the orientation flag (+0x24; nonzero = vertical). */
     setVertical(vertical: number) {
       this.isVertical = vertical;
@@ -663,14 +636,13 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_419060 at 0x419060
-    // Get current value (+0x1c). __thiscall: ecx = this (spilled @0x419064), plain `ret` (0x419070).
     /** Returns the current slider value (+0x1c). */
     getValue() {
       return this.currentValue;
     }
 
     // Original: sub_406996 at 0x406996
-    // ctor. __thiscall: ecx = this (mov esi, ecx @0x40699f), plain `ret` (0x406a14), no stack params. Returns this.
+    // Returns this.
     /** Constructor (CScrollBar). */
     initScrollBar(): any {
       this.initTextWidgetBase(1);
@@ -684,14 +656,14 @@ export class CScrollBar extends CTextWidgetBase {
       this.sourceSurface = zero;                   // NULL surface
       this.trackLength = 1;
       this.trackOrigin = zero;
-      // Pointers below are byte offsets relative to esi.
+      // Offsets below are byte offsets relative to this.
       let offset = 0x3c;
       const startOffset = offset;
       const endOffset = 0x9c;
       // loop body runs first
       do {
         const rel = (offset - startOffset) | 0;
-        ctorZeroGroup16(this, 0x30 + rel);   // 0x406a15..0x406a26 (ecx = 0)
+        ctorZeroGroup16(this, 0x30 + rel);
         offset = (offset + 0x10) | 0;
       } while (ugt(endOffset, offset));
       this.lastRepeatTick = readTickCount() >>> 0;
@@ -701,8 +673,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_4268f0 at 0x4268f0
-    // Set minimum (+0x14). __thiscall: ecx = this (spilled @0x4268f4), one stack slot s0; `ret 4` (0x426903).
-    // Returns eax = s0 (0x4268f7).
+    // Returns the new value.
     /** Sets the slider minimum value (+0x14). */
     setMinValue(minValue: any) {
       this.minValue = minValue;
@@ -710,14 +681,12 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_426970 at 0x426970
-    // Get minimum (+0x14). __thiscall: ecx = this (spilled @0x426974), plain `ret` (0x426980).
     /** Returns the slider minimum value (+0x14). */
     getMinValue() {
       return this.minValue;
     }
 
     // Original: sub_4269f0 at 0x4269f0
-    // Get maximum (+0x18). __thiscall: ecx = this (spilled @0x4269f4), plain `ret` (0x426a00).
     /** Returns the slider maximum value (+0x18). */
     getMaxValue() {
       return this.maxValue;

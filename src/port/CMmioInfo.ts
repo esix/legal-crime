@@ -1,5 +1,5 @@
-// CMmioInfo — 0x48-byte MMIOINFO wrapper (stack-only, used by CMidiStream::sub_446ad0 @0x446af2 and
-// sub_446b70 @0x446b96).
+// Wrapper around the Win32 MMIOINFO structure, used by CMidiStream to open MIDI data from a memory buffer.
+// Original: size 0x48, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { memset } from "./crt.js";
@@ -12,8 +12,7 @@ export class CMmioInfo {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_446ef0 at 0x446ef0
-    // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),
-    // s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.
+    // Returns this.
     /** Constructor: zeroes the struct and sets up a MEM-IOProc buffer, size and user info. */
     initMemoryBuffer(buffer: any, bufferSize: any, userInfo: any): any {
         clearMmioInfo(this);
@@ -27,7 +26,6 @@ export class CMmioInfo {
 }
 
 // Original: sub_447060 at 0x447060
-// __thiscall (ecx = this), plain ret (0x44707c). memset(this, 0, 0x48); returns this.
 /** Zeroes the 0x48-byte MMIOINFO structure; returns it. */
 export function clearMmioInfo(mmioInfo: any) {
     memset(mmioInfo, 0, 0x48);

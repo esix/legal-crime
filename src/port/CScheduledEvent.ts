@@ -1,6 +1,6 @@
-// CScheduledEvent — vtable 0x4777f0, size 0x14, scheduler event record (docs/specs/structs/WorldScheduler.md §M).
-// Base CObjectRef (+0x8 = target). scheduledTime (+0xc) = embedded CPtr (nested { field_0x0 }, decision X3),
-// eventCode (+0x10) = int16 event code.
+// A scheduler event (extends CObjectRef, which holds the target object): when it fires (scheduledTime, a CPtr
+// holding the time value) and a 16-bit event code.
+// Original: vtable 0x4777f0, size 0x14.
 // <imports>
 import { int16 } from "../runtime/mem.js";
 import { CObjectRef, setClass } from "./classes.ts";
@@ -8,11 +8,9 @@ import { crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CGameObject, CPtr } from "./classes.ts";
 
-// vtable 0x4777f0
 export class CScheduledEvent extends CObjectRef {
     // Original: sub_417680 at 0x417680
-    // Deleting dtor (vtable 0x4777f0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    // The intermediate CObjectRef dtor is inlined: two consecutive vtable stores.
+    // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
     destroy(flags: number) {
             setClass(this, CScheduledEvent);
             setClass(this, CObjectRef);
@@ -24,8 +22,7 @@ export class CScheduledEvent extends CObjectRef {
     }
 
     // Original: sub_4175e0 at 0x4175e0
-    // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
-    /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
+    /** Copies the event's scheduled time into outTime and returns it. */
     getEventTime(outTime: CPtr) {
         const time = this.scheduledTime.value;
         outTime.value = time;
@@ -33,15 +30,14 @@ export class CScheduledEvent extends CObjectRef {
     }
 
     // Original: sub_417600 at 0x417600
-    // __thiscall (ecx = this), no stack slots (plain ret). Returns word +0x10 in ax only
-    // (0x41760a: mov ax, word [eax+0x10]; upper 16 bits of eax = high half of `this`, never meaningful).
-    /** Returns the event code (+0x10). */
+    // The original returns only a 16-bit value; callers never use the upper half.
+    /** Returns the event code. */
     getEventCode() {
         return this.eventCode;
     }
 
     // Original: sub_417620 at 0x417620
-    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
+    // Only the low 16 bits of code are kept.
     /** Constructor (CScheduledEvent). */
     initScheduledEvent(targetObj: CGameObject, code: number, time: number): any {
         this.initObjectRef(targetObj);

@@ -1,19 +1,7 @@
-// CGameObject — abstract root class, vtable 0x475f9c, size 0x10
-// (docs/specs/structs/GameObjectBase.md §1, ControlsCommands.md §0; _layouts.json "CGameObject").
-// Fields: +0x0 vtable, +0x4 i16 (world object-table id), +0x8 ptr (CWorld context), +0xc i32.
-// Vtable 0x475f9c slots: +0x00 NULL (pure), +0x04 sub_402830, +0x08 sub_402850,
-// +0x0c sub_404ab0, +0x10 sub_404ac0, +0x14 sub_414f14, +0x18 sub_402c70, +0x1c sub_4028a0,
-// +0x20 sub_4028c0, +0x24 sub_414f50, +0x28 sub_414f55, +0x2c sub_414f40, +0x30 sub_414f80,
-// +0x34 sub_414fa0, +0x38 sub_4028e0, +0x3c sub_414f27, +0x40 sub_414f33, +0x44 sub_414f20,
-// +0x48 sub_414fc0, +0x4c sub_414fb6, +0x50 sub_414fc7, +0x54 sub_404ae0, +0x58 sub_402900.
-//
-// ABI note: vtable-slot targets always take ecx first (arg1), even
-// when the body never reads it, because every virtual call site passes the object first.
-//
-// CGameObject — extra vtable method (vtable 0x475f9c; slot +0x58 is shared by most game-object vtables).
-// Faithful port; see docs/specs/structs/_conventions.md.
-// No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
-// (docs/disasm/capone_text.dis) is the only evidence.
+// Abstract root of every object the world tracks (map objects, players, commands, controls): its world
+// object-table id, the world it belongs to and an auxiliary flag. Most methods here are defaults that
+// subclasses override.
+// Original: vtable 0x475f9c, size 0x10.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { int16 } from "../runtime/mem.js";
@@ -21,188 +9,167 @@ import { setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
-// vtable 0x475f9c
 export class CGameObject {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_402830 at 0x402830
-    // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
-    /** Stores the int16 world object-table index (+0x04). */
+    /** Stores the int16 world object-table index. */
     setObjectId(objectId: number) {
-        const id = int16(objectId);             // low word of s0
+        const id = int16(objectId);
         this.objectId = id;
-        // ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
-        // UNVERIFIED: returns the 16-bit value only (ax-only); a caller using eax's upper bits would see stale data.
+        // UNVERIFIED: the original returns only a 16-bit value (the upper 16 bits are stale); the port returns
+        // the int16.
         return id;
     }
 
     // Original: sub_402850 at 0x402850
-    // Slot +0x08: Get CGameObject +0x04 (int16). fastcall (ecx = this). Returns ax only.
-    /** Returns the int16 world object-table index (+0x04). */
+    /** Returns the int16 world object-table index. */
     getObjectId() {
-        // UNVERIFIED: ax-only return — upper 16 bits of eax hold the upper half of the `this` pointer (eax = this @0x402857);
-        // callers are expected to extend ax themselves (movsx/movzx at each call site).
+        // UNVERIFIED: the original returns only a 16-bit value (the upper 16 bits are garbage) and every
+        // caller extends it itself.
         return this.objectId;
     }
 
     // Original: sub_4028a0 at 0x4028a0
-    // Slot +0x1c: forwards to this->vt[+0x18](). fastcall (ecx = this).
-    /** Returns the display name; defaults to getName, businesses return their own name. */
+    /** Returns the display name; defaults to getTypeName, businesses return their own name. */
     getDisplayName() {
-        return this.getTypeName();     // eax passes through
+        return this.getTypeName();
     }
 
     // Original: sub_4028c0 at 0x4028c0
-    // Slot +0x20: Set CGameObject +0x08 (context ptr). thiscall, ret 4. params: ecx=arg1, s0=arg2.
-    /** Stores the CWorld context pointer (+0x08). */
+    /** Stores the CWorld context pointer. */
     setWorld(world: CWorld) {
         this.world = world;
         return world;
     }
 
     // Original: sub_4028e0 at 0x4028e0
-    // Slot +0x38: Get CGameObject +0x0c (int32). fastcall (ecx = this).
-    /** Returns the int32 flag at +0x0c. */
+    /** Returns the int32 auxiliary flag. */
     getAuxFlag() {
         return this.auxFlag;
     }
 
     // Original: sub_402c70 at 0x402c70
-    // Slot +0x18: returns image address 0x475768 (_globals.md: "address only"; _vtables.json: GetName,
-    // empty string). No register/stack inputs; ecx (arg1) not read.
+    // Returns the image address of an empty string.
     /** Returns the object's type name string. */
     getTypeName() {
         return 0x475768;
     }
 
     // Original: sub_404ab0 at 0x404ab0
-    // Slot +0x0c: returns 0. No inputs; ecx (arg1) not read.
     /** Map placement category: 0 none, 1 static (occupies cells), 2 mobile. */
     getPlacementKind() {
         return 0;
     }
 
     // Original: sub_404ac0 at 0x404ac0
-    // Slot +0x10: empty, ret 8 (two stack slots s0 = arg2, s1 = arg3, never read). ecx (arg1) not read.
+    // Empty in the base class.
     /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
     drawInfoPanel(surface: any, shiftHeld: any) {
-        return; // eax not set: original returns caller's stale eax   (0x404ac4: ret 8)
+        return; // the original returns a stale value here
     }
 
     // Original: sub_404ae0 at 0x404ae0
-    // Slot +0x54: returns 1. No inputs; ecx (arg1) not read.
     /** Returns nonzero while the object is alive/active (map objects: HP > 0). */
     isAlive() {
         return 1;
     }
 
     // Original: sub_414f14 at 0x414f14
-    // Slot +0x14: returns image address 0x477252 (_globals.md: string "Kokeilu\nKok", 11 bytes). No inputs; ecx (arg1) not read.
+    // Returns the image address of the placeholder string "Kokeilu\nKok".
     /** Returns the multi-line description text for the object. */
     getDescription() {
         return 0x477252;
     }
 
     // Original: sub_414f20 at 0x414f20
-    // Slot +0x44: returns 0. No inputs; ecx (arg1) not read.
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag() {
         return 0;
     }
 
     // Original: sub_414f27 at 0x414f27
-    // Slot +0x3c: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Serialises object state into a save buffer; returns bytes written. */
     saveToBuffer(buffer: any) {
         return 4;
     }
 
     // Original: sub_414f33 at 0x414f33
-    // Slot +0x40: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Restores object state from a save buffer; returns bytes read. */
     loadFromBuffer(buffer: any) {
         return 4;
     }
 
     // Original: sub_414f40 at 0x414f40
-    // Slot +0x2c: returns 1. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Handles a scheduled world event (commands: execute); nonzero result removes the event. */
     onTimerEvent(eventCode: any) {
         return 1;
     }
 
     // Original: sub_414f50 at 0x414f50
-    // Slot +0x24: empty, plain ret. No inputs; ecx (arg1) not read.
+    // Empty in the base class.
     /** Called after insertion into the world; schedules initial timer events. */
     onAddedToWorld() {
-        return; // eax not set: original returns caller's stale eax   (0x414f54: ret)
+        return; // the original returns a stale value here
     }
 
     // Original: sub_414f55 at 0x414f55
-    // Slot +0x28: for i = 0..14 call sub_43ae84(ecx = this->+0x08 (CWorld), this, i). fastcall (ecx = this).
-    // sub_43ae84 ABI: ecx + 2 stack slots (ret 8 @0x43aeed; reads [ebp+8], [ebp+0xc]).
+    // Returns the result of the last removeFromCategoryList call.
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld() {
-        let i = 0;                         // 16-bit counter bx
+        let i = 0;                         // 16-bit counter
         let res;
         do {
             const category = int16(i);
             res = this.world.removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
         } while (i < 0xf);
-        // pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
         return res;
     }
 
     // Original: sub_414f80 at 0x414f80
-    // Slot +0x30: sub_43b271(ecx = this->+0x08 (CWorld), this, arg2). thiscall, ret 4. params: ecx=arg1, s0=arg2.
-    // sub_43b271 ABI: ecx + 2 stack slots (ret 8 @0x43b294; pushes [ebp+0xc], [ebp+8]).
     /** Forwards a change notification with flags to the world's UI callback. */
     notifyChange(changeFlags: number) {
-        return this.world.invokeNotifyCallback(this, changeFlags); // eax passes through
+        return this.world.invokeNotifyCallback(this, changeFlags);
     }
 
     // Original: sub_414fa0 at 0x414fa0
-    // Slot +0x34: Set CGameObject +0x0c (int32). thiscall, ret 4. params: ecx=arg1, s0=arg2.
-    /** Sets the int32 flag at +0x0c (set to 1 for local-player-related objects). */
+    /** Sets the int32 auxiliary flag (set to 1 for local-player-related objects). */
     setAuxFlag(value: any) {
         this.auxFlag = value | 0;
         return value;
     }
 
     // Original: sub_414fb6 at 0x414fb6
-    // Slot +0x4c: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
+    // Empty in the base class.
     /** Writes network/command payload fields to an output stream. */
     writeToStream(stream: any) {
-        return; // eax not set: original returns caller's stale eax   (0x414fba: ret 4)
+        return; // the original returns a stale value here
     }
 
     // Original: sub_414fc0 at 0x414fc0
-    // Slot +0x48: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
+    // Empty in the base class.
     /** Reads network/command payload fields from an input stream. */
     readFromStream(stream: any) {
-        return; // eax not set: original returns caller's stale eax   (0x414fc4: ret 4)
+        return; // the original returns a stale value here
     }
 
     // Original: sub_414fc7 at 0x414fc7
-    // Slot +0x50: type id, returns 0 (ControlsCommands.md §0). No inputs; ecx (arg1) not read.
     /** Returns the object-factory type id used to recreate it from a stream. */
     getFactoryId() {
         return 0;
     }
 
     // Original: sub_402900 at 0x402900
-    // Vtable slot +0x58. No stack args (ret at 0x402909); ecx not read.
-    // _abi.json: params [ecx].
     /** Asked before freeing a purged object; nonzero allows deletion. */
     canBeDeleted() {
       return 1;
     }
 
     // Original: sub_404bc0 at 0x404bc0
-    // CGameObject default ctor (fastcall, ecx = this). Does NOT touch +0x08 / +0x0c (GameObjectBase.md §1).
+    // Does not touch world or auxFlag.
     /** Default constructor (CGameObject). */
     initGameObjectDefault(): any {
         setClass(this, CGameObject);
@@ -211,7 +178,6 @@ export class CGameObject {
     }
 
     // Original: sub_414ef0 at 0x414ef0
-    // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
     initGameObject(gameWorld: CWorld): any {
         this.world = gameWorld;

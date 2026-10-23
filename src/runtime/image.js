@@ -1,17 +1,10 @@
-// image.js — read-only view of the data sections of the original Capone.EXE image, mapped at their virtual
-// addresses. Static (never-written) tables, vtable slot values and embedded strings are read from the
-// original bytes instead of hand-copied (CLAUDE.md rule 7; docs/specs/structs/_conventions.md §6).
+// Read-only view of the data sections of the original Capone.EXE image, addressed by virtual address. Static
+// tables, vtable slot values and embedded strings are read from the original bytes instead of being hand-copied.
 //
-// PE section table of Capone.EXE (imagebase 0x400000), read from the file's headers:
-//   .idata    VA 0x401000 vsize 0x1000   raw 0x400    rsize 0x1000
-//   _TEXT     VA 0x402000 vsize 0x71000  raw 0x1400   rsize 0x71000
-//   .CRT$XIA  VA 0x473000 vsize 0x72000  raw 0x72400  rsize 0x2dc00   (data; tail beyond rsize = .bss, zero)
-//   .rsrc     VA 0x4e5000 vsize 0xc00    raw 0xa0000  rsize 0xc00
-//   .reloc    VA 0x4e6000 vsize 0x6e00   raw 0xa0c00  rsize 0x6e00
-// The executable itself is not shipped. assets/Capone.data (194560 bytes) holds the raw bytes of .idata,
-// .CRT$XIA and .rsrc, concatenated in that order: file[raw .. raw+rsize) of each section. `off` below is
-// each section's offset in that file. _TEXT (code) and .reloc are not included; a read there throws
-// "VA outside image".
+// The executable itself is not shipped. assets/Capone.data holds the raw bytes of the .idata, .CRT$XIA and .rsrc
+// sections, concatenated in that order; `off` below is each section's offset in that file. Code (_TEXT) and
+// .reloc are not included, so a read there throws "VA outside image". Inside a section, addresses past its raw
+// data (the .bss tail) read as zero.
 const SECTIONS = [
     { va: 0x401000, vsize: 0x1000,  off: 0x0,     rsize: 0x1000 },    // .idata
     { va: 0x473000, vsize: 0x72000, off: 0x1000,  rsize: 0x2dc00 },   // .CRT$XIA
@@ -54,7 +47,7 @@ export function ro_f64(va) {
     dv.setInt32(4, ro_i32(va + 4), true);
     return dv.getFloat64(0, true);
 }
-// NUL-terminated byte string at va, decoded as cp1251 (game strings are cp1251; see CONTEXT.md).
+// NUL-terminated byte string at va, decoded as cp1251 (game strings are cp1251).
 export function ro_cstr(va) {
     const out = [];
     for (let a = va; ; a++) { const b = ro_u8(a); if (b === 0) break; out.push(b); }

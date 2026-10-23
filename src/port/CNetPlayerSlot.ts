@@ -1,18 +1,7 @@
-// CNetPlayerSlot (part 1) — vtable 0x48df50, base CRefItem 0x477800, size 0xe0 (docs/specs/structs/Network.md
-// §CNetPlayerSlot; _layouts.json "CNetPlayerSlot"). One slot per remote player (CCUDPGameCommunication +0x188).
-// Fields: CList +0x8/+0x18/+0x28/+0x38/+0x48 (nested, X5/§4), +0x58 out seq, +0x5c last acked seq, +0x60/+0x64 ticks,
-// i16 +0x68..+0x6e, i8 +0x70/+0x71, SOCKADDR_IN +0x78 (nested, X4), i8 +0x88 id, i8 +0x89, i32[10] +0x8c / +0xb4,
-// +0xdc ring index.
-//
-// CNetPlayerSlot (part 2) — vtable 0x48df50, base CRefItem, size 0xe0 (docs/specs/structs/Network.md §CNetPlayerSlot;
-// _layouts.json "CNetPlayerSlot"). Virtual getters/setters and list helpers 0x45b218..0x45b5a0.
-//
-// CNetPlayerSlot_part3.js — CNetPlayerSlot (vtable 0x48df50, size 0xe0, Network.md §CNetPlayerSlot), batch N_45b5c0.
-// Strict port of: sub_45b5c0, sub_45b5e0, sub_45b600, sub_45b620, sub_45b640, sub_45b660, sub_45b680, sub_45b6a0,
-// sub_45b6c0. All are vtable 0x48df50 slot targets (ecx = this, _abi.md Q1).
-//
-// Fields (per _layouts.json CNetPlayerSlot): +0x64 i32, +0x6e i16, +0x71 i8, +0x72 i16, +0x74 i16 (all sign
-// "undetermined"; stored in the canonical signed form, §2).
+// One slot per remote player of a UDP network game (owned by CCUDPGameCommunication), a CRefItem with tag 0.
+// Keeps the reliable-delivery state for that peer: outgoing / unacknowledged / received / turn / archived packet
+// lists, send and acknowledge sequence numbers, ping round-trip samples and drop/recovery bookkeeping.
+// Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { highUint16, int16, localRef, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
@@ -25,7 +14,7 @@ import { readTickCount } from "./gameTime.js";
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45ac41 at 0x45ac41
-    // vt+0x4c. __thiscall (ecx = this), 1 stack slot (ret 4). Sets +0x5c (last acknowledged sequence); returns s0.
+    // Returns seq.
     /** Set last in-order received sequence (+0x5c). */
     setAckSequence(seq: any) {
       this.lastInOrderSeq = seq | 0;
@@ -33,15 +22,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ac57 at 0x45ac57
-    // vt+0x08 (send). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacketAck to send. Stamps it with
-    // (+0x58 seq, +0x89 byte, +0x5c ack), queues it in the unacknowledged list +0x8, advances +0x58 modulo 0xffffffff, and
-    // for message types 0xb / 0xc forwards it to the comm object data_4e3a04 (sub_459c60).
+    // Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
+    // queue, advances the send sequence modulo 0xffffffff, and for message types 0xb / 0xc (ping / ping reply)
+    // hands it straight to the communication object G.data_4e3a04.
     /** Stamp seq/sender/ack, queue in outgoing list; send types 0xb/0xc immediately. */
     sendPacket(packet: any) {
-      // push dword [esi+0x89] (s1). The dword push covers +0x89..+0x8c; sub_45a8e4 reads only the low byte
-      // (mov al, byte [ebp+0xc]) — decision X1, _layouts.json 0x89:i32-arg8.
+      // setHeader reads only the low byte of the player id.
       packet.setHeader(this.nextSendSeq, this.localPlayerId, this.lastInOrderSeq);
-      // ecx is still edi (sub_45a8e4 uses edx and leaves ecx unchanged, disasm 0x45a8e4..0x45a905)
       this.outgoingQueue.insertItem(8, packet);
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;
@@ -56,16 +43,15 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45acc6 at 0x45acc6
-    // vt+0x10. __thiscall (ecx = this), plain ret. Returns op 4 (first item) of the unacknowledged list +0x8.
     /** Return first packet of the outgoing queue (+0x8). */
     peekOutgoingPacket() {
       return this.outgoingQueue.navigate(4);
     }
 
     // Original: sub_45ace0 at 0x45ace0
-    // vt+0x28. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = object whose vt+0x58 (1 slot: byte) gives a
-    // timeout and vt+0x5c (no slot) a count. Walks list +0x18 while sub_408b87() <= item+0x12c + s0->vt58(item+0x118);
-    // returns the last item reached if s0->vt5c() > number of items walked, else 0.
+    // comm.vt58(resendCount) gives a timeout and comm.getSendWindow() a count. Walks the unacknowledged list while
+    // now <= item.lastSendTick + comm.vt58(item.resendCount); returns the last item reached if the send window is
+    // larger than the number of items walked, else 0.
     /** Return an awaiting-ack packet whose retry timeout expired within the send window. */
     findPacketToResend(comm: any) {
       let walked = 0;
@@ -76,7 +62,6 @@ export class CNetPlayerSlot extends CRefItem {
         {
           const tick = readTickCount();
           const v = packet.getLastSendTick();
-          // ecx is still esi (sub_45a0f8 leaves ecx unchanged, disasm 0x45a0f8..0x45a10b)
           const resends = packet.getResendCount() & 0xff;
           const r = comm.vt58(resends);
           const deadline = (v + r) | 0;
@@ -111,9 +96,8 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ada7 at 0x45ada7
-    // vt+0x2c. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = acknowledged sequence number. Pops and deletes every
-    // item at the head of list +0x18 whose id (+0x10c) satisfies this->vt90(id, s0) (sub_45b170: id <= s0 unsigned),
-    // formatting the debug text "Msg %ld (player %d) acknowledged." (0x48dec0) into a stack buffer for each.
+    // Pops and deletes every item at the head of the unacknowledged list whose sequence is <= ackSeq (unsigned),
+    // formatting the debug text "Msg %ld (player %d) acknowledged." into a local buffer for each (never shown).
     /** Delete awaiting-ack packets with sequence <= ackSeq. */
     acknowledgeUpTo(ackSeq: any) {
       const unacked = this.unackedList;
@@ -125,13 +109,12 @@ export class CNetPlayerSlot extends CRefItem {
       if ((value & 0xffff) === 0) {
         return value;
       }
-      const msgBuffer = new Uint8Array(0x208);            // [ebp-0x208] char[0x208] stack buffer (sprintf destination)
+      const msgBuffer = new Uint8Array(0x208);            // char[0x208] sprintf destination
       for (;;) {
-        // movsx ecx, cx (byte zero-extended,
-        // since ch = 0)
+        // the id byte is zero-extended
         const playerByte = this.playerId & 0xff;
         // "Msg %ld (player %d) acknowledged."
-        sprintf(msgBuffer, 0x48dec0, packet.getSequence(), playerByte); // sprintf; 4 slots, popped @0x45ae29
+        sprintf(msgBuffer, 0x48dec0, packet.getSequence(), playerByte);
         unacked.removeCurrent();
         if (packet !== 0) {
           packet.destroy(1);
@@ -148,16 +131,16 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ae60 at 0x45ae60
-    // vt+0x0c (receive). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received CPacketAck. Records the receive
-    // tick, acknowledges up to its ack field (vt+0x2c), and if it is not already delivered (vt+0x90 against +0x5c)
-    // inserts it in order into list +0x28, then advances +0x5c over the in-order run (vt+0x98). Message type 0xb is
-    // answered with a type-0xc CPacketAck (sub_442e25) sent through vt+0x08; type 0xc is passed to vt+0xa8.
+    // Records the receive tick, acknowledges up to the packet's ack field, and if it is not already delivered
+    // (seq <= last in-order seq) inserts it in order into the received list, then advances the last in-order seq over
+    // the in-order run. Message type 0xb (ping) is answered with a type-0xc CPacketAck sent through sendPacket;
+    // type 0xc (ping reply) is passed to recordPingReply. A packet already delivered is deleted.
     /** Record receive, process ack, insert in order, answer pings. */
     receivePacket(packet: any) {
       this.lastReceiveTick = readTickCount() | 0;
-      const seqRef = localRef(0);                       // [ebp-0x28] dword (sequence +0x10c)
-      const senderRef = localRef(0);                       // [ebp-0x24] byte (+0x110)
-      const ackRef = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
+      const seqRef = localRef(0);                       // dword sequence
+      const senderRef = localRef(0);                       // byte sender id
+      const ackRef = localRef(0);                       // dword ack
       packet.readHeader(seqRef, senderRef, ackRef);
       this.acknowledgeUpTo(ackRef.get());
       let result = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
@@ -178,7 +161,7 @@ export class CNetPlayerSlot extends CRefItem {
         }
         if (item === 0) {
           this.receivedList.insertItem(8, packet);
-        } else {                                        // skips this branch
+        } else {
           result = item.getSequence();
           if (result === seqRef.get()) break L86;
           this.receivedList.insertItem(6, packet);
@@ -197,10 +180,10 @@ export class CNetPlayerSlot extends CRefItem {
         }
         result = packet.getControlMessageType();
         if (result === 0xb) {
-          const pingWordRef = localRef(0);                   // [ebp-0x18] int16 out-param of sub_443752
-          const pingStampRef = localRef(0);                   // [ebp-0x1c] int32 out-param of sub_443752
-          // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
-          // stack garbage at 0x45b010. The port keeps the zero.
+          const pingWordRef = localRef(0);                   // int16 out-param
+          const pingStampRef = localRef(0);                   // int32 out-param
+          // UNVERIFIED: when readPingMessage fails to parse it returns 0 without writing the stamp; the original then
+          // uses stack garbage. The port keeps the zero.
           packet.readPingMessage(pingWordRef, pingStampRef);
           let reply = new CPacketAck().initPacketAck();
           reply.buildPingReply(this.localPlayerId & 0xff, pingStampRef.get());
@@ -210,10 +193,10 @@ export class CNetPlayerSlot extends CRefItem {
         if (result !== 0xc) {
           return result;
         }
-        const replyWordRef = localRef(0);                     // [ebp-0x10] int16 out-param of sub_443814
-        const replyStampRef = localRef(0);                     // [ebp-0x14] int32 out-param of sub_443814
-        // UNVERIFIED: when sub_443814 fails to parse it returns 0 without writing [ebp-0x14]; the original then pushes
-        // stack garbage at 0x45af70. The port keeps the zero.
+        const replyWordRef = localRef(0);                     // int16 out-param
+        const replyStampRef = localRef(0);                     // int32 out-param
+        // UNVERIFIED: when readPingReplyMessage fails to parse it returns 0 without writing the stamp; the original
+        // then uses stack garbage. The port keeps the zero.
         packet.readPingReplyMessage(replyWordRef, replyStampRef);
         return this.recordPingReply(replyStampRef.get());
       }
@@ -224,8 +207,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b030 at 0x45b030
-    // vt+0x1c. __thiscall (ecx = this), plain ret. Pops the head of list +0x28 if this->vt90(head id, +0x5c) holds
-    // (sub_45b170: id <= +0x5c unsigned) and returns it; else 0.
+    // In sequence means head seq <= last in-order seq (unsigned).
     /** Pop head of received list if in sequence, else 0. */
     popReceivedPacket() {
       const list = this.receivedList;
@@ -242,8 +224,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b080 at 0x45b080
-    // vt+0x20. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet. Inserts it in list +0x38 and counts it in
-    // +0x68 when sub_45a560 (payload type field == 4) is true.
+    // End-of-turn packets have payload type 4.
     /** Append to turn packet list, counting end-of-turn packets. */
     queueTurnPacket(packet: any) {
       this.turnPacketList.insertItem(8, packet);
@@ -256,8 +237,6 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b0b0 at 0x45b0b0
-    // vt+0x34. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = argument of sub_45a956. Builds a new CPacketAck
-    // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any) {
       let copy = new CPacketAck().initPacketAck();
@@ -266,8 +245,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b0f3 at 0x45b0f3
-    // vt+0x24. __thiscall (ecx = this), plain ret. Pops the head of list +0x38 (uncounting it from +0x68 when
-    // sub_45a560 is true) and returns it; 0 if the list is empty.
+    // Returns 0 if the list is empty.
     /** Pop head of turn packet list, uncounting end-of-turn packets. */
     popTurnPacket() {
       const packet = this.turnPacketList.navigate(4);
@@ -283,14 +261,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b130 at 0x45b130
-    // vt+0x7c. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flag (word compare). Returns op 4 (first) of list
-    // +0x48 if the low word of s0 is nonzero, else op 5 (next); 0 if none.
+    // Only the low word of restart is tested. Returns 0 if there is no item.
     /** Iterate archived turn list: first if restart nonzero, else next. */
     nextArchivedPacket(restart: any) {
       let packet;
       if ((restart & 0xffff) !== 0) {
         packet = this.archivedTurnList.navigate(4);
-      } else {                                          // skips this branch
+      } else {
         packet = this.archivedTurnList.navigate(5);
       }
       if (packet === 0) {
@@ -300,7 +277,6 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b170 at 0x45b170
-    // vt+0x90. 2 stack slots (ret 8); ecx unread (Q1: vtable-slot target takes ecx). Returns 1 if s0 <= s1 (unsigned).
     /** Returns 1 if seq <= ref (unsigned). */
     isSeqAtOrBefore(seq: any, ref: any) {
       if (ule(seq, ref)) {
@@ -310,15 +286,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b186 at 0x45b186
-    // vt+0x94. 2 stack slots (ret 8); ecx unread. Returns 1 if s0 < s1 (unsigned), else 0.
     /** Returns 1 if seq < ref (unsigned). */
     isSeqBefore(seq: any, ref: any) {
       return ult(seq, ref) ? 1 : 0;
     }
 
     // Original: sub_45b1a0 at 0x45b1a0
-    // vt+0x98. 2 stack slots (ret 8); ecx unread. Returns 1 if s0 is the successor of s1 (s0 == s1 + 1, or the
-    // wrap case s0 == 0 && s1 == -2), else 0.
+    // seq == ref + 1, or the wrap case seq == 0 && ref == -2.
     /** Returns 1 if seq is the successor of ref (with wrap). */
     isNextSeq(seq: any, ref: any) {
       if (!((seq | 0) !== 0) && (ref | 0) === -2) {
@@ -332,7 +306,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b1c7 at 0x45b1c7
-    // vt+0x18. __thiscall (ecx = this), plain ret. Stores sub_408b87() at +0x64 and returns it.
+    // Returns the tick.
     /** Store current tick as last send time (+0x64). */
     touchSendTime() {
       const tick = readTickCount();
@@ -341,8 +315,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b1e0 at 0x45b1e0
-    // vt+0x14. __thiscall (ecx = this), plain ret. Moves the head of list +0x8 to list +0x18 (no NULL check on the
-    // popped item, as in the original) and stores sub_408b87() at +0x64; returns it.
+    // No NULL check on the popped item, as in the original. Returns the tick.
     /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
     markHeadSent() {
       const queue = this.outgoingQueue;
@@ -355,26 +328,23 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b218 at 0x45b218
-    // Vtable slot +0x3c (0x48df50). __fastcall (ecx = this), plain ret. Returns &this->peerAddress (+0x78) (embedded SOCKADDR_IN).
+    // Returns the embedded SOCKADDR_IN object itself.
     /** Return pointer to the slot's SOCKADDR_IN (+0x78). */
     getAddress() {
       return this.peerAddress;
     }
 
     // Original: sub_45b230 at 0x45b230
-    // Vtable slot +0x40 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = byte stored to +0x89.
-    // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
+    // The original sets only the low byte of the return value.
     /** Set own player id byte stamped into packets sent to this slot. */
     setSenderId(id: any) {
       const idByte = id & 0xff;
       this.localPlayerId = (idByte << 24) >> 24;
-      return idByte;                                        // al-only result
+      return idByte;
     }
 
     // Original: sub_45b250 at 0x45b250
-    // Vtable slot +0x44 (0x48df50). __fastcall (ecx = this), plain ret. Getter of byte +0x88 (player id).
-    // _abi.json says returns eax, but only al is written: bits 8..31 of eax are the upper bytes of the `this` pointer
-    // (mov eax, [ebp-0x4] @0x45b257). JS returns the byte only.
+    // The original sets only the low byte of the return value; the upper bits hold part of the object pointer.
     // UNVERIFIED: a caller that uses bits 8..31 of the result would see the pointer's upper bytes in the original.
     /** Return the remote player's id byte (+0x88). */
     getPlayerId() {
@@ -382,36 +352,33 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b264 at 0x45b264
-    // Vtable slot +0x88 (0x48df50). __fastcall (ecx = this), plain ret. Getter of dword +0x60 (tick of last receive).
     /** Return tick of the last received packet (+0x60). */
     getLastReceiveTime() {
       return this.lastReceiveTick;
     }
 
     // Original: sub_45b275 at 0x45b275
-    // Vtable slot +0xac (0x48df50). __fastcall (ecx = this), plain ret.
-    // Sums the 10 dwords of the array +0x8c (+0x8c..+0xb3) and returns sum / 10 (signed idiv).
+    // Sums the 10 samples and returns sum / 10 (signed division).
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip() {
       let sum = 0;
-      let i = 0;                                        // &roundTripSamples (+0x8c)[0]
-      const end = 10;                                   // &roundTripSamples (+0x8c)[10]
+      let i = 0;
+      const end = 10;
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;
         i = i + 1;
-      } while (end > i);                                // unsigned pointer compare
+      } while (end > i);
       // signed, truncates toward zero
       return (sum / 0xa) | 0;
     }
 
     // Original: sub_45b2b0 at 0x45b2b0
-    // Vtable slot +0xa4 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value.
-    // Stores s0 into the ring +0xb4 at index +0xdc, then +0xdc = (+0xdc + 1) % 10.
-    // Returns eax = the idiv quotient ((+0xdc + 1) / 10).
+    // Stores timestamp into pingSendTimes at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % 10.
+    // Returns the division quotient ((pingRingIndex + 1) / 10).
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: any) {
       const idx = this.pingRingIndex;
-      // No bounds check in the original (index taken from +0xdc as is).
+      // No bounds check in the original.
       this.pingSendTimes[idx] = timestamp | 0;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
       const ringSize = 0xa;
@@ -423,14 +390,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b2e0 at 0x45b2e0
-    // Vtable slot +0xa8 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value to match.
-    // Finds the first slot of +0xb4 equal to s0; stores (sub_408b87() - slot) into the same index of +0x8c and resets
-    // the slot to -1000. Returns that difference; if nothing matches, eax = the last slot read (pingSendTimes (+0xb4)[9]).
+    // Finds the first pingSendTimes entry equal to timestamp; stores (now - entry) into the same index of
+    // roundTripSamples and resets the entry to -1000. Returns that difference; if nothing matches, returns the last
+    // entry read (pingSendTimes[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any) {
-      const stamp = timestamp | 0;                               // 32-bit register; cmp eax, edx is a 32-bit equality
-      let i = 0;                                      // index into pingSendTimes (+0xb4)
-      const end = 10;                                   // &pingSendTimes (+0xb4)[10]
+      const stamp = timestamp | 0;                               // 32-bit equality
+      let i = 0;                                      // index into pingSendTimes
+      const end = 10;
       let value;
       do {
         value = this.pingSendTimes[i];
@@ -443,14 +410,12 @@ export class CNetPlayerSlot extends CRefItem {
           return value;
         }
         i = i + 1;
-      } while (end > i);                              // unsigned pointer compare
+      } while (end > i);
       return value;
     }
 
     // Original: sub_45b350 at 0x45b350
-    // Vtable slot +0x30 (0x48df50). __fastcall (ecx = this), plain ret.
-    // Drains the CList +0x48: repeatedly takes op 4 (sub_41f3c2), removes the cursor node (sub_41f670) and deletes the
-    // item through its vtable slot +0x0 (deleting dtor, flag 1). Returns eax = 0 (the final sub_41f3c2 result).
+    // Returns 0 (the final list-call result).
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory() {
       const archive = this.archivedTurnList;
@@ -468,9 +433,8 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b440 at 0x45b440
-    // Vtable slot +0x0 (0x48df50): deleting destructor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    // Destroys the five embedded CLists (+0x48, +0x38, +0x28, +0x18, +0x8), then the CRefItem base (sub_417710);
-    // operator delete if (flags & 1). Returns this.
+    // Deleting destructor. Destroys the five embedded CLists, then the CRefItem base; frees the object if
+    // (flags & 1). Returns this.
     destroy(flags: any) {
         setClass(this, CNetPlayerSlot);
         this.archivedTurnList.destroyList();                     // CList dtor
@@ -486,99 +450,88 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b4a0 at 0x45b4a0
-    // Vtable slot +0x38 (0x48df50). __fastcall (ecx = this), plain ret. Forwards to sub_414d80 on the CList +0x18;
     /** Return number of packets awaiting acknowledgement. */
     getUnackedCount() {
       return this.unackedList.getCount();
     }
 
     // Original: sub_45b4c0 at 0x45b4c0
-    // Vtable slot +0x48 (0x48df50). __fastcall (ecx = this), plain ret. Getter of dword +0x5c (last acknowledged sequence).
     /** Return last in-order received sequence (+0x5c), sent as ack. */
     getAckSequence() {
       return this.lastInOrderSeq;
     }
 
     // Original: sub_45b4e0 at 0x45b4e0
-    // Vtable slot +0x50 (0x48df50). __fastcall (ecx = this), plain ret.
-    // If word +0x6a != 0 returns word +0x68 (ax only), else eax = 1.
     /** If in game, return count of queued end-of-turn packets; else 1. */
     isTurnReady() {
       if ((this.inGameFlag & 0xffff) !== 0) {
-        // UNVERIFIED: only ax is written on this path; bits 16..31 of eax are the upper half of the `this` pointer in the
-        // original (JS returns the int16 value only). A caller using the upper bits would differ.
+        // UNVERIFIED: the original sets only the low 16 bits of the return value on this path; the upper bits hold
+        // part of the object pointer. JS returns the int16 value only; a caller using the upper bits would differ.
         return this.turnEndCount;
       }
       return 1;
     }
 
     // Original: sub_45b500 at 0x45b500
-    // Vtable slot +0x54 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = word stored to +0x6a.
-    // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
+    // The original sets only the low 16 bits of the return value.
     /** Set the in-game flag word (+0x6a). */
     setInGame(value: any) {
       const flag = int16(value);
       this.inGameFlag = flag;
-      return flag;                                        // ax-only result
+      return flag;
     }
 
     // Original: sub_45b520 at 0x45b520
-    // Vtable slot +0x58 (0x48df50). __fastcall (ecx = this), plain ret. Getter of word +0x6a.
-    // _abi.json says returns eax, but only ax is written: bits 16..31 of eax are the upper half of the `this` pointer.
-    // UNVERIFIED: JS returns the int16 value only; a caller using the upper bits would differ.
+    // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer. JS returns the int16 value
+    // only; a caller using the upper bits would differ.
     /** Return the in-game flag word (+0x6a). */
     isInGame() {
       return this.inGameFlag;
     }
 
     // Original: sub_45b540 at 0x45b540
-    // Vtable slot +0x5c (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = word stored to +0x6c.
-    // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
+    // The original sets only the low 16 bits of the return value.
     /** Set the connected flag word (+0x6c); cleared on drop. */
     setConnected(value: any) {
       const flag = int16(value);
       this.connectedFlag = flag;
-      return flag;                                        // ax-only result
+      return flag;
     }
 
     // Original: sub_45b560 at 0x45b560
-    // Vtable slot +0x60 (0x48df50). __fastcall (ecx = this), plain ret. Getter of word +0x6c.
-    // _abi.json says returns eax, but only ax is written: bits 16..31 of eax are the upper half of the `this` pointer.
-    // UNVERIFIED: JS returns the int16 value only; a caller using the upper bits would differ.
+    // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer. JS returns the int16 value
+    // only; a caller using the upper bits would differ.
     /** Return the connected flag word (+0x6c). */
     isConnected() {
       return this.connectedFlag;
     }
 
     // Original: sub_45b580 at 0x45b580
-    // Vtable slot +0x64 (0x48df50). __fastcall (ecx = this), plain ret. Returns byte +0x70 zero-extended.
+    // Zero-extended.
     /** Return turn sequence byte recorded when the player dropped (+0x70). */
     getDropTurn() {
       return this.dropTurn & 0xff;
     }
 
     // Original: sub_45b5a0 at 0x45b5a0
-    // Vtable slot +0x68 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = byte stored to +0x70.
-    // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
+    // The original sets only the low byte of the return value.
     /** Record turn sequence byte at which the player dropped (+0x70). */
     setDropTurn(turn: any) {
       const turnByte = turn & 0xff;
       this.dropTurn = (turnByte << 24) >> 24;
-      return turnByte;                                        // al-only result
+      return turnByte;
     }
 
     // Original: sub_45b5c0 at 0x45b5c0
-    // Slot 0x48df50+0x6c. thiscall: returns the word at +0x6e.
     /** Return number of drop notices received for this player (+0x6e). */
     getDropNoticeCount() {
-      // mov ax, word [eax+0x6e]. _abi.json returns "eax": the upper 16 bits of eax are the high half of the
-      // object pointer. UNVERIFIED: that pointer half is not modelled (JS returns the int16 only); a caller that uses
-      // the upper bits must be marked there.
+      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
+      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
       return this.dropNoticeCount;
     }
 
     // Original: sub_45b5e0 at 0x45b5e0
-    // Slot 0x48df50+0x70. thiscall: ++(int16)+0x6e. eax still holds `this` on return (PseudoC: return arg1).
+    // Returns this.
     /** Increment drop notice counter word (+0x6e). */
     incrementDropNoticeCount() {
       this.dropNoticeCount = ((this.dropNoticeCount + 1) << 16) >> 16;
@@ -586,8 +539,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b600 at 0x45b600
-    // Slot 0x48df50+0x74. thiscall, ret 4: (int8)+0x71 = low byte of s0. Returns al-only (the stored byte); the
-    // upper 24 bits of eax are the caller's stale eax (0x45b603 push eax does not change it).
+    // Stores the low byte of id. The original sets only the low byte of the return value (the stored byte).
     /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
     setRecoveryPeerId(id: any) {
       const idByte = (id << 24) >> 24;
@@ -596,27 +548,23 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b620 at 0x45b620
-    // Slot 0x48df50+0x78. thiscall: returns the byte at +0x71.
     /** Return id of peer resupplying this dropped player's turns (+0x71). */
     getRecoveryPeerId() {
-      // mov al, byte [eax+0x71]. _abi.json returns "eax": the upper 24 bits of eax are the object pointer's.
-      // UNVERIFIED: that pointer part is not modelled (JS returns the int8 only); a caller that uses the upper bits
-      // must be marked there.
+      // UNVERIFIED: the original sets only the low byte of the return value; the upper bits hold part of the object
+      // pointer. JS returns the int8 only; a caller that uses the upper bits must be marked there.
       return this.recoveryPeerId;
     }
 
     // Original: sub_45b640 at 0x45b640
-    // Slot 0x48df50+0x80. thiscall: returns the word at +0x72.
     /** Return drop reason word (+0x72). */
     getDropReason() {
-      // mov ax, word [eax+0x72]. _abi.json returns "eax": the upper 16 bits of eax are the high half of the
-      // object pointer. UNVERIFIED: not modelled (JS returns the int16 only); a caller that uses them must be marked.
+      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
+      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
       return this.dropReason;
     }
 
     // Original: sub_45b660 at 0x45b660
-    // Slot 0x48df50+0x84. thiscall, ret 4: (int16)+0x72 = low word of s0. Returns ax-only (the stored word); the
-    // upper 16 bits of eax are the caller's stale eax.
+    // Stores the low word of reason. The original sets only the low 16 bits of the return value (the stored word).
     /** Store drop reason word (+0x72). */
     setDropReason(reason: any) {
       const reasonWord = int16(reason);
@@ -625,24 +573,21 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b680 at 0x45b680
-    // Slot 0x48df50+0x8c. thiscall: returns the dword at +0x64.
     /** Return tick of the last send (+0x64). */
     getLastSendTime() {
       return this.lastSendTick | 0;
     }
 
     // Original: sub_45b6a0 at 0x45b6a0
-    // Slot 0x48df50+0x9c. thiscall: returns the word at +0x74.
     /** Return mark word set while rebuilding from the player table (+0x74). */
     isListed() {
-      // mov ax, word [eax+0x74]. _abi.json returns "eax": the upper 16 bits of eax are the high half of the
-      // object pointer. UNVERIFIED: not modelled (JS returns the int16 only); a caller that uses them must be marked.
+      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
+      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
       return this.listedMark;
     }
 
     // Original: sub_45b6c0 at 0x45b6c0
-    // Slot 0x48df50+0xa0. thiscall, ret 4: (int16)+0x74 = low word of s0. Returns ax-only (the stored word); the
-    // upper 16 bits of eax are the caller's stale eax.
+    // Stores the low word of value. The original sets only the low 16 bits of the return value (the stored word).
     /** Set player-table mark word (+0x74); unmarked slots get deleted. */
     setListed(value: any) {
       const flag = int16(value);
@@ -651,8 +596,8 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45aa34 at 0x45aa34
-    // Ctor. __thiscall (ecx = this), 4 stack slots (ret 0x10): s0 = id (byte), s1 = host string (char*, inet_addr),
-    // s2 = port (dword push, htons reads the low word), s3 = byte stored at +0x89.
+    // Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
+    // the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
     initNetPlayerSlotFromHost(id: any, host: any, port: any, senderId: any): any {
       this.initRefItem(0);                               // CRefItem ctor
@@ -679,24 +624,22 @@ export class CNetPlayerSlot extends CRefItem {
       flag = flag >> 8;
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
-      // jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
       let k = 0;
       do {
         this.roundTripSamples[k] = 0x3e8;
         this.pingSendTimes[k] = -1000;
         k = k + 1;
-      } while (ugt(0x28, Math.imul(k, 4)));             // &+0xdc > ebx, unsigned
+      } while (ugt(0x28, Math.imul(k, 4)));             // unsigned
       this.pingRingIndex = 0;
       return this;
     }
 
     // Original: sub_45ab40 at 0x45ab40
-    // Ctor. __thiscall (ecx = this), 6 stack slots (ret 0x18): s0 = id (byte), s1..s4 = SOCKADDR_IN by value (4 dwords:
-    // s1 = sin_family | sin_port << 16, s2 = sin_addr, s3/s4 = sin_zero[0..3]/[4..7]), s5 = byte stored at +0x89.
+    // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
+    // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
     initNetPlayerSlot(id: any, familyPort: any, addr: any, zero0: any, zero1: any, senderId: any): any {
       this.initRefItem(0);                            // CRefItem ctor
-      // ecx after sub_4176c0 is still this: sub_4176c0 uses edx only, disasm 0x4176c0..0x4176dc
       this.outgoingQueue.initList();                     // CList ctor
       this.unackedList.initList();
       this.receivedList.initList();
@@ -710,14 +653,13 @@ export class CNetPlayerSlot extends CRefItem {
       const tick = readTickCount();
       this.lastReceiveTick = tick | 0;
       this.turnEndCount = 0;
-      // 4 x movsd (16-byte copy into the nested
-      // SOCKADDR_IN at +0x78)
+      // 16-byte copy into the embedded SOCKADDR_IN
       const sockAddr = this.peerAddress;
-      sockAddr.field_0x0 = uint16(familyPort);                        // movsd -> +0x78 sin_family (low word of slot 1)
-      sockAddr.field_0x2 = highUint16(familyPort);                        // movsd -> +0x7a sin_port (high word of slot 1)
-      sockAddr.field_0x4 = addr >>> 0;                         // movsd -> +0x7c sin_addr
-      wr32(sockAddr.field_0x8, 0, zero0);                       // movsd -> +0x80 sin_zero[0..3]
-      wr32(sockAddr.field_0x8, 4, zero1);                       // movsd -> +0x84 sin_zero[4..7]
+      sockAddr.field_0x0 = uint16(familyPort);                        // sin_family (low word)
+      sockAddr.field_0x2 = highUint16(familyPort);                        // sin_port (high word)
+      sockAddr.field_0x4 = addr >>> 0;                         // sin_addr
+      wr32(sockAddr.field_0x8, 0, zero0);                       // sin_zero[0..3]
+      wr32(sockAddr.field_0x8, 4, zero1);                       // sin_zero[4..7]
       let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;
@@ -725,7 +667,6 @@ export class CNetPlayerSlot extends CRefItem {
       flag = flag >> 8;
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
-      // k = (ebx - [ebp-0xc]) / 4.
       let k = 0;
       do {
         this.roundTripSamples[k] = 0x3e8;

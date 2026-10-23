@@ -8,10 +8,9 @@ import { memset } from "./crt.js";
 // </imports>
 
 // Original: sub_407830 at 0x407830
-// cdecl: s0 = IDirectDraw*, s1 = bitmap name. Loads a picture (loadPictureBitmap), creates an offscreen surface of its
-// size through s0->vt[0x18] (CreateSurface), copies the bitmap in (sub_407932) and returns the surface (or 0).
-// s2, s3: every caller pushes 4 slots (_abi.json slots_pushed_by_callers {4: 30}); the body reads only
-// [ebp+8] and [ebp+0xc], so s2/s3 are never read (§7a: one param per pushed slot).
+// Loads a picture (loadPictureBitmap), creates an offscreen surface of its size (CreateSurface), copies the
+// bitmap in (ddCopyBitmap) and returns the surface (or 0). Every caller passes two extra arguments that are never
+// read.
 /** Loads a bitmap into a new offscreen DirectDraw surface and returns it (or 0). */
 export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
     // the original called the XOR-BMP file loader sub_468ed0 here
@@ -19,20 +18,20 @@ export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
     if (!hbm) {
         return 0;
     }
-    // BITMAP at [ebp-0x88] (0x18 bytes): +0x4 bmWidth ([ebp-0x84]), +0x8 bmHeight ([ebp-0x80])
+    // BITMAP: +0x4 bmWidth, +0x8 bmHeight
     // UNVERIFIED: stack-uninitialised in the original; if GetObjectA fails the original reads stack garbage (0 here)
-    const bm = zeroInit({}, 'W32_BITMAP');   // §12d
+    const bm = zeroInit({}, 'W32_BITMAP');
     GetObjectA(hbm, 0x18, bm);
-    // DDSURFACEDESC at [ebp-0x70] (0x6c bytes)
-    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC'); // §12d
+    // DDSURFACEDESC (0x6c bytes)
+    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC');
     memset(ddsd, 0, 0x6c);
     ddsd.field_0x0 = 0x6c;
     ddsd.field_0x4 = 7;
     ddsd.field_0x68 = 0x40;
     ddsd.field_0xc = bm.field_0x4;
     ddsd.field_0x8 = bm.field_0x8;
-    // [ebp-0x4]: stack-uninitialised in the original, but read (0x4078b8, 0x4078ca) only after CreateSurface
-    // returned DD_OK (0x4078a4 test eax,eax; je 0x4078af), which stores the new surface through it.
+    // Stack-uninitialised in the original, but read only after CreateSurface returned DD_OK, which stores the new
+    // surface through it.
     const pdds = localRef(0);
     if (directDraw.createSurface(ddsd, pdds, 0)) {
         return 0;
@@ -43,7 +42,7 @@ export function ddLoadBitmap(directDraw, bitmapName, unused1, unused2) {
 }
 
 // Original: sub_4078d2 at 0x4078d2
-// cdecl: s0 = IDirectDrawSurface*, s1 = bitmap name. Reloads the bitmap into s0. No reference to 0x4078d2 exists.
+// Nothing in the original binary references this function.
 /** Reloads a bitmap into an existing DirectDraw surface; returns an HRESULT. */
 export function ddReloadBitmap(surface, bitmapName) {
     const hbm = loadPictureBitmap(bitmapName);              // was the BMP file loader sub_468ed0
@@ -60,8 +59,7 @@ export function ddReloadBitmap(surface, bitmapName) {
 }
 
 // Original: sub_407932 at 0x407932
-// cdecl, 6 slots: s0 = IDirectDrawSurface*, s1 = HBITMAP, s2 = x, s3 = y, s4 = dx, s5 = dy.
-// StretchBlt the bitmap onto the surface (DDCopyBitmap). Returns the HRESULT of s0->vt[0x44] (GetDC) or E_FAIL.
+// DDCopyBitmap. Returns the HRESULT of the surface's GetDC, or E_FAIL.
 /** StretchBlts a GDI bitmap onto a DirectDraw surface; returns an HRESULT. */
 export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
     let width = srcWidth;
@@ -75,9 +73,9 @@ export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
         OutputDebugStringA(0x4768a1);
     }
     SelectObject(hdcImage, bitmap);
-    // BITMAP at [ebp-0x88]: +0x4 bmWidth ([ebp-0x84]), +0x8 bmHeight ([ebp-0x80])
+    // BITMAP: +0x4 bmWidth, +0x8 bmHeight
     // UNVERIFIED: stack-uninitialised in the original; if GetObjectA fails the original reads stack garbage (0 here)
-    const bm = zeroInit({}, 'W32_BITMAP');   // §12d
+    const bm = zeroInit({}, 'W32_BITMAP');
     GetObjectA(bitmap, 0x18, bm);
     let widthSel;
     if (width === 0) {
@@ -93,14 +91,14 @@ export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
         heightSel = height;
     }
     height = heightSel;
-    // DDSURFACEDESC at [ebp-0x70]; not memset in the original (other members are stack garbage until
-    // GetSurfaceDesc fills them). UNVERIFIED: the unset members are 0 here.
-    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC'); // §12d
+    // DDSURFACEDESC; not memset in the original (other members are stack garbage until GetSurfaceDesc fills
+    // them). UNVERIFIED: the unset members are 0 here.
+    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC');
     ddsd.field_0x0 = 0x6c;
     ddsd.field_0x4 = 6;
     surface.getSurfaceDesc(ddsd);
-    // [ebp-0x8c]: stack-uninitialised in the original, but read (0x407a07, 0x407a13) only when GetDC returned
-    // DD_OK (0x4079e3 test eax,eax; 0x4079e8 jne 0x407a1f), which stores the HDC through it.
+    // Stack-uninitialised in the original, but read only when GetDC returned DD_OK, which stores the HDC through
+    // it.
     const hdc = localRef(0);
     const hr = surface.getDC(hdc);
     if (hr === 0) {
@@ -112,22 +110,22 @@ export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
 }
 
 // Original: sub_407a35 at 0x407a35
-// cdecl: s0 = IDirectDraw*, s1 = bitmap name (resource or file). Builds a 332 default palette, overrides it with the
-// bitmap's colour table (resource via FindResourceA/LoadResource/LockResource, else file via _lopen/_lread), and
-// returns the palette created by s0->vt[0x14] (CreatePalette). No reference to 0x407a35 exists in the binary.
+// Builds a 332 default palette, overrides it with the bitmap's colour table (resource via
+// FindResourceA/LoadResource/LockResource, else file via _lopen/_lread), and returns the palette created by
+// CreatePalette. Nothing in the original binary references this function.
 /** Creates a DirectDraw palette from a bitmap's colour table (resource or file). */
 export function ddLoadPalette(directDraw, bitmapName) {
-    // PALETTEENTRY ape[256] at [ebp-0x438] (+0 peRed, +1 peGreen, +2 peBlue, +3 peFlags; §12d W32_PALETTEENTRY).
+    // PALETTEENTRY ape[256] (+0 peRed, +1 peGreen, +2 peBlue, +3 peFlags).
     // Byte offset k into ape[] is entry k >> 2, member k & 3.
     const ape = Array.from({ length: 256 }, () => zeroInit({}, 'W32_PALETTEENTRY'));
-    // BITMAPFILEHEADER at [ebp-0x38] (0xe bytes): no W32 layout; filled by _lread and never read → raw bytes
+    // BITMAPFILEHEADER (0xe bytes): filled by _lread and never read → raw bytes
     const bf = new Uint8Array(0xe);
-    // BITMAPINFOHEADER at [ebp-0x28]: +0 biSize, +0xe biBitCount, +0x20 biClrUsed. Stack-uninitialised in the
+    // BITMAPINFOHEADER: +0 biSize, +0xe biBitCount, +0x20 biClrUsed. Stack-uninitialised in the
     // original; only read after _lread filled it.
     const bi = zeroInit({}, 'W32_BITMAPINFOHEADER');
-    const ddpal = localRef(0);               // [ebp-0x440]; UNVERIFIED: stack-uninitialised in original
+    const ddpal = localRef(0);               // UNVERIFIED: stack-uninitialised in original
     let i = 0;
-    let peOffs = 3;                             // lea edi, [ebp-0x435] (= &ape[0].peFlags) → byte offset 3
+    let peOffs = 3;                             // byte offset of ape[0].peFlags
     do {
         let level = (i >> 5) & 7;
         ape[(peOffs - 3) >> 2].field_0x0 = (((level * 0xff) / 7) | 0) & 0xff;
@@ -148,8 +146,8 @@ export function ddLoadPalette(directDraw, bitmapName) {
                 OutputDebugStringA(0x4768bd); // "lock resource failed\n"
             }
             // colour table = lpbi + biSize
-            // UNVERIFIED: when ebx is NULL the original faults reading address 0 here; rd32 throws instead.
-            const edx = rd32(src, 0);        // byte offset of the colour table inside ebx
+            // UNVERIFIED: when src is NULL the original faults reading address 0 here; rd32 throws instead.
+            const edx = rd32(src, 0);        // byte offset of the colour table inside src
             let bitCount = 0;
             if (!src || ult(rd32(src, 0), 0x28)
                 || (bitCount = rd16u(src, 0xe)) > 8) {
@@ -161,7 +159,7 @@ export function ddLoadPalette(directDraw, bitmapName) {
             }
             i = 0;
             if (n > 0) {
-                let d = 3;                   // lea ebx, [ebp-0x435] (= &ape[0].peFlags) → byte offset 3
+                let d = 3;                   // byte offset of ape[0].peFlags
                 let colorOffs = edx;
                 // UNVERIFIED: original writes past the end of ape[] (and reads past the resource) here when n
                 // (biClrUsed) > 256 (no bound check); here ape[256..] is undefined / cbyte throws.
@@ -176,7 +174,6 @@ export function ddLoadPalette(directDraw, bitmapName) {
                     if (i >= n) break;
                 }
             }
-            // → 0x407b06
             directDraw.createPalette(4, ape, ddpal, 0);
             return ddpal.get();
         }
@@ -199,7 +196,7 @@ export function ddLoadPalette(directDraw, bitmapName) {
             }
             i = 0;
             if (n > 0) {
-                let b = 2;                   // lea ebx, [ebp-0x436] (= &ape[0].peBlue) → byte offset 2
+                let b = 2;                   // byte offset of ape[0].peBlue
                 // UNVERIFIED: original reads/writes past the end of ape[] here when n (biClrUsed) > 256 (no bound
                 // check); here ape[256..] is undefined and the access throws.
                 do {
@@ -218,15 +215,15 @@ export function ddLoadPalette(directDraw, bitmapName) {
 }
 
 // Original: sub_407c20 at 0x407c20
-// cdecl: s0 = IDirectDrawSurface*, s1 = COLORREF (CLR_INVALID = -1 skips the GDI pixel write).
-// Returns the surface's physical value of colour s1 read from pixel (0,0) (DDColorMatch), or -1 if Lock fails.
+// DDColorMatch. rgbColor CLR_INVALID (-1) skips the GDI pixel write. Returns the surface's physical value of the
+// colour read from pixel (0,0), or -1 if Lock fails.
 /** Returns the surface's physical pixel value for an RGB colour, or -1 on failure. */
 export function ddColorMatch(surface, rgbColor) {
     let color = -1;
-    // [ebp-0x70]: stack-uninitialised in the original, but every read (0x407c4a, 0x407c5d, 0x407c66, 0x407ccc,
-    // 0x407cd5) follows a GetDC that returned DD_OK (jne at 0x407c44 / 0x407cc3), which stores the HDC through it.
+    // Stack-uninitialised in the original, but every read follows a GetDC that returned DD_OK, which stores the
+    // HDC through it.
     const hdc = localRef(0);
-    let rgbT = 0;                            // [ebp-0x74]; UNVERIFIED: stack garbage in original if the first GetDC fails
+    let rgbT = 0;                            // UNVERIFIED: stack garbage in original if the first GetDC fails
     if ((rgbColor | 0) !== color) {
         if (surface.getDC(hdc) === 0) {
             rgbT = GetPixel(hdc.get(), 0, 0);
@@ -234,17 +231,17 @@ export function ddColorMatch(surface, rgbColor) {
             surface.releaseDC(hdc.get());
         }
     }
-    // DDSURFACEDESC at [ebp-0x6c]: +0x24 lpSurface ([ebp-0x48]), +0x54 = ddpfPixelFormat (+0x48) .dwRGBBitCount (+0xc)
-    // ([ebp-0x18]). Members other than dwSize are stack garbage until Lock fills them; they are read (0x407c94,
-    // 0x407c9e) only when Lock returned DD_OK (0x407c90 test esi,esi; jne 0x407cb1), so the zeros are never observed.
-    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC'); // §12d
+    // DDSURFACEDESC: +0x24 lpSurface, +0x48 ddpfPixelFormat (its +0xc is dwRGBBitCount). Members other than
+    // dwSize are stack garbage until Lock fills them; they are read only when Lock returned DD_OK, so the zeros are
+    // never observed.
+    const ddsd = zeroInit({}, 'W32_DDSURFACEDESC');
     ddsd.field_0x0 = 0x6c;
     let hr;
     do {
         hr = surface.lock(0, ddsd, 0, 0);
     } while ((hr | 0) === (0x8876021c | 0));
     if (hr === 0) {
-        // lpSurface is raw surface memory: a Uint8Array supplied by the host Lock shim (§12b rd32)
+        // lpSurface is raw surface memory: a Uint8Array supplied by the host Lock shim
         color = rd32(ddsd.field_0x24, 0);
         const mask = ((1 << ddsd.field_0x48.field_0xc) - 1) | 0;
         color = color & mask;
@@ -260,24 +257,23 @@ export function ddColorMatch(surface, rgbColor) {
 }
 
 // Original: sub_407ce7 at 0x407ce7
-// cdecl: s0 = IDirectDrawSurface*, s1 = COLORREF. Sets the source colour key to sub_407c20(s0, s1) (DDSetColorKey).
+// DDSetColorKey: the key is ddColorMatch(surface, rgbColor).
 /** Sets the surface's source-blit colour key to the given RGB colour. */
 export function ddSetColorKey(surface, rgbColor) {
     const key = ddColorMatch(surface, rgbColor);
-    // DDCOLORKEY at [ebp-0x8]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
-    const ddck = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
+    // DDCOLORKEY: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
+    const ddck = zeroInit({}, 'W32_DDCOLORKEY');
     ddck.field_0x0 = key;
     ddck.field_0x4 = key;
-    return surface.setColorKey(8, ddck);   // eax of the virtual call is returned
+    return surface.setColorKey(8, ddck);
 }
 
 // Original: sub_407d14 at 0x407d14
-// cdecl: s0 = IDirectDrawSurface*, s1 = x, s2 = y. Returns GetPixel(hdc, x, y) of the surface's DC.
 /** Returns the GDI colour of the surface pixel at (x, y). */
 export function getSurfacePixel(surface, x, y) {
-    let pixel = 0;                             // UNVERIFIED: esi is not set when GetDC fails; original returns caller's stale esi
-    // [ebp-0x4]: stack-uninitialised in the original, but read (0x407d31, 0x407d3c) only when GetDC returned
-    // DD_OK (0x407d29 jne 0x407d45), which stores the HDC through it.
+    let pixel = 0;                             // UNVERIFIED: when GetDC fails the original returns a stale value
+    // Stack-uninitialised in the original, but read only when GetDC returned DD_OK, which stores the HDC through
+    // it.
     const hdc = localRef(0);
     if (surface.getDC(hdc) === 0) {
         pixel = GetPixel(hdc.get(), x, y);
@@ -287,7 +283,6 @@ export function getSurfacePixel(surface, x, y) {
 }
 
 // Original: sub_407e51 at 0x407e51
-// cdecl; s0 = BITMAPINFOHEADER bytes. Returns 1 if biSize == 0x28 (BITMAPINFOHEADER) else 0.
 /** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */
 export function isBitmapInfoHeader(header) {
     if (rd32(header, 0) === 0x28) {
@@ -297,7 +292,7 @@ export function isBitmapInfoHeader(header) {
 }
 
 // Original: sub_407e65 at 0x407e65
-// cdecl; s0 = BITMAPINFOHEADER (biSize 0x28) or BITMAPCOREHEADER bytes. Returns the palette entry count:
+// header is BITMAPINFOHEADER (biSize 0x28) or BITMAPCOREHEADER bytes. Returns the palette entry count:
 // bit count 1/4/8 → 2/0x10/0x100, anything else → 0; then, for a BITMAPINFOHEADER with biClrUsed != 0,
 // biClrUsed.
 /** Returns the palette entry count of a DIB header from its bit count or biClrUsed. */
@@ -315,7 +310,7 @@ export function getDibHeaderColorCount(header) {
         count = 0x10;
     } else if (bitCount === 8) {
         count = 0x100;
-    } else {                                 // je / jmp 0x407eaf (both)
+    } else {
         count = 0;
     }
     if (isBitmapInfoHeader(header) !== 0) {

@@ -1,4 +1,6 @@
-// CExactUnitReachLocationCondition — vtable 0x4913f4, base CVictoryCondition.
+// Victory condition: a specific unit reaches a location. Extends CVictoryCondition. Never used by the game,
+// so its methods are not ported.
+// Original: vtable 0x4913f4.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CVictoryCondition } from "./classes.ts";

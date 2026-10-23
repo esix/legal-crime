@@ -1,4 +1,4 @@
-// cheat.js — DEVELOPER CHEAT CONSOLE (user-requested dev tool; NOT part of the faithful port).
+// Developer cheat console (a dev tool, not part of the game).
 //
 // README
 // ======
@@ -12,15 +12,15 @@
 //     cheat.addInfluence('police', 50) // +50 favour points (and the matching bribe level); cheat.maxInfluence()
 //
 // Rules this module follows:
-//   * It never edits src/port or src/host. It only calls ORIGINAL game functions (sub_XXXXXX from src/port) in
-//     the same order the original code calls them, or writes a field exactly the way an original instruction does.
-//     Every step cites the original address it mirrors.
+//   * It never edits src/port or src/host. It only calls game methods from src/port in the same order the original
+//     code calls them, or writes a field exactly the way an original instruction does. Comments name the original
+//     routine (sub_xxxxxx) each step mirrors.
 //   * Console input runs between host pump tasks (src/host/winmain.js), never inside a game message handler, so
 //     calling game functions directly is safe. Nothing here draws or flips: the HUD/map refresh on the game's next
 //     WM_TIMER as usual. The two "keep on" cheats (revealMap, instantBuild) re-apply from a setInterval, which
 //     also runs between pump tasks.
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
-//   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
+//   * Single-player testing only: the cheats act locally and bypass the world's command stream, so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
 import { playGameSound, postGameMessage } from '../port/app.js';
@@ -36,11 +36,11 @@ const log = (...a) => console.log(TAG, ...a);
 const err = (...a) => { console.error(TAG, ...a); return false; };
 
 // ---------------------------------------------------------------------------------------------------------------
-// State access (globals and fields named by docs/specs/structs/*.md)
+// State access
 // ---------------------------------------------------------------------------------------------------------------
 
-// G.data_477994 = CApp (_globals.md 0x477994); CApp +0xd878 = CWorld* (CApp.md row 0xd878); CWorld +0x162 = local
-// player (sub_43c184, WorldScheduler.md row 0x162). Returns null (after printing why) when no mission is running.
+// G.data_477994 is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
+// running.
 function game(needAliveLocal = true) {
     const app = G.data_477994;
     if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
@@ -48,13 +48,12 @@ function game(needAliveLocal = true) {
     if (!world || typeof world !== 'object') { err('no mission is running (CApp +0xd878 world is NULL)'); return null; }
     const local = world.getLocalPlayer();
     if (!local) { err('no local player in this world (CWorld +0x162 is NULL)'); return null; }
-    // Player slot +0x54 = sub_432b60 (alive flag +0x88, Players.md slot table).
     if (needAliveLocal && !local.isAlive()) { err('the local player has been eliminated'); return null; }
     return { app, world, local };
 }
 
-// Iterates CWorld list k exactly as the game does: sub_43aef0(world, k) then CObList slot +0 with (4,0) = first and
-// (5,0) = next (e.g. sub_463f00 @0x463f0a..0x463f58). Returns a JS array snapshot so callers may change the world.
+// Iterates CWorld list k exactly as the game does: seek(4, 0) = first, seek(5, 0) = next. Returns a JS array
+// snapshot so callers may change the world.
 function worldList(world, k) {
     const list = world.getCategoryList(k);
     const out = [];
@@ -68,18 +67,18 @@ function isInt(v) { return typeof v === 'number' && Number.isInteger(v); }
 // Unit types
 // ---------------------------------------------------------------------------------------------------------------
 
-// Unit stats rows: 0x34-byte table, salary at 0x484050 + type*0x34 (sub_42a150 @0x42a2ac), HP at
-// 0x48403e + type*0x34 (@0x42a2ef). Mobiles.md §5: rows exist for unit types 0..12 (row 13 is not a unit).
+// Unit stats rows: 0x34-byte table, salary at 0x484050 + type*0x34, HP at 0x48403e + type*0x34. Rows exist for
+// unit types 0..12 (row 13 is not a unit).
 const UNIT_TYPE_MAX = 12;
-// Recruit cost: dword 0x480e38 + type*0x34 (sub_427505 @0x427566).
+// Recruit cost: dword 0x480e38 + type*0x34 (read by the recruit command, sub_427505).
 const unitCost = (t) => ro_i32(0x480e38 + t * 0x34);
 
-// Type -> display name: the unit info panel (CGameScreen, disasm 0x40b11c..0x40b2c8) switches on unit vt+0x18c
-// (the type) through jump table 0x476dc4 (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5, index:
+// Type -> display name: the unit info panel (CGameScreen) switches on the unit type through jump table 0x476dc4
+// (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5 at this index for each case target:
 const NAME_CASE_TO_INDEX = {
     0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
     0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
-};  // case bodies 0x40b138..0x40b2b6: push idx; push 5; call sub_467000
+};
 function unitTypeName(t) {
     const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);
     const idx = NAME_CASE_TO_INDEX[target];
@@ -95,7 +94,7 @@ function parseType(type) {
     return isInt(type) && type >= 0 && type <= UNIT_TYPE_MAX ? type : -1;
 }
 
-// Recruit voice: sub_427505 @0x42765c..0x427844 (local player only): jump table 0x4837c0 for type <= 9, else 0x42767d.
+// Recruit voice (local player only), as in sub_427505: jump table 0x4837c0 for type <= 9, else 0x42767d.
 const RECRUIT_SOUND = {
     0x42767d: 0xc1, 0x4277c9: 0x38, 0x4277da: 0x7c, 0x4277eb: 0x91, 0x4277ff: 0x70, 0x427810: 0x9d, 0x427824: 0xb5,
     0x427838: 0x5c,
@@ -109,11 +108,11 @@ function addMoney(amount) {
     if (!isInt(amount)) return err('addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)');
     const g = game(); if (!g) return false;
     const p = g.local;
-    const next = p.field_0x10 + amount;   // CPlayer +0x10 = cash (int32, Players.md field table)
+    const next = p.field_0x10 + amount;   // CPlayer +0x10 = cash (int32)
     if (next > 0x7fffffff || next < -0x80000000) return err('addMoney: result would overflow the int32 cash field');
-    // Same store as the cash update at the end of CPlayer slot +0x68 sub_430790 (0x430850: add [ebx+0x10], eax).
-    // The +0x68 path itself is not used because it diverts part of the sum into the category budgets (0x4307a0..).
-    // The HUD reads cash through slot +0x60 (sub_432b80 returns +0x10) on its next redraw.
+    // Same store as the cash update at the end of the player's income method (sub_430790). That method itself is
+    // not used because it diverts part of the sum into the category budgets. The HUD picks the cash up on its next
+    // redraw.
     p.field_0x10 = next | 0;
     log('cash is now $' + p.field_0x10);
     return p.field_0x10;
@@ -131,13 +130,13 @@ function troopTypes() {
 }
 
 // Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
-// CObList at +0x8b8, UIObjectsBig.md), else the player's HQ (CPlayer slot +0x8c = sub_431e63, as sub_4323f0 @0x432419).
+// CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
 function troopAnchor(g) {
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
         const sel = scr.field_0x8b8;
         for (let o = sel.seek(4, 0); o; o = sel.seek(5, 0)) {
-            if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
+            if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };
         }
     }
     const hq = g.local.findHeadquarters();
@@ -152,18 +151,18 @@ function addTroop(type, count = 1) {
     const anchor = troopAnchor(g);
     if (!anchor) return err('addTroop: no own selected object and no HQ to place the troops next to');
     const { world, local } = g;
-    // Creation = the completion branch of the HQ recruit command CRecruitCommand Execute(0x3e8), sub_427505
-    // 0x4275c8..0x427657, without its cost / requirement checks (0x427566..0x4275c5).
+    // Creation = the completion branch of the HQ recruit command (CRecruitCommand Execute(0x3e8), sub_427505),
+    // without its cost / requirement checks.
     for (let i = 0; i < count; i++) {
         let unit;
-        if (t !== 5) {                                       // cmp type, 5
-            unit = new CCharacter(); // operator new(0xfc)
+        if (t !== 5) {                                       // type 5 is the car
+            unit = new CCharacter();
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // free road cell near the anchor
-            unit = unit.initCharacter(world, host, t, local);  // CCharacter ctor
+            unit = unit.initCharacter(world, host, t, local);
         } else {
-            unit = new CCadillac(); // operator new(0x10c)
+            unit = new CCadillac();
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // free road cell (car variant)
-            unit = unit.initCadillac(world, host, local);     // CCadillac ctor
+            unit = unit.initCadillac(world, host, local);
         }
         world.registerObject(unit);                             // insert into the world
     }
@@ -182,28 +181,27 @@ function win() {
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
     const rivals = worldList(world, 2).filter((p) => p !== local && p.isAlive());   // list 2 = players
     for (const p of rivals) {
-        const hq = p.findHeadquarters();                    // CPlayer slot +0x8c sub_431e63: find the player's HQ
+        const hq = p.findHeadquarters();
         if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.isAlive()) {
-            // CHotelHQ slot +0xec = sub_438710 (HP += int16 delta, clamped); at 0 HP it calls slot +0xfc =
-            // sub_415f20 (HQ destroyed: messages, then sub_43b677(world, owner) @0x415fae).
+            // adjustHitPoints adds an int16 delta, clamped; at 0 HP the HQ is destroyed (messages, then the owner is
+            // eliminated).
             let guard = 4;
             while (hq.isAlive() && guard--) {
-                const hp = hq.getHitPoints();              // slot +0xf4 sub_4387c0: current HP (uint16)
-                hq.adjustHitPoints(-Math.min(hp, 0x7fff), 0);   // s0 is read as a word (0x438717)
+                const hp = hq.getHitPoints();              // current HP (uint16)
+                hq.adjustHitPoints(-Math.min(hp, 0x7fff), 0);   // the delta is read as a word
             }
         }
         if (p.isAlive()) {
-            // No CHotelHQ (or it did not eliminate the owner): the elimination the game applies on bankruptcy,
-            // CPlayer slot +0x6c sub_430860 @0x4308d6: sub_43b677(world, player).
+            // No CHotelHQ (or it did not eliminate the owner): the elimination the game applies on bankruptcy.
             world.eliminatePlayerWithMessage(p);
         }
     }
-    // sub_43b711 (reached through sub_43b677) posts the victory text 0x13/3 as message type 3 once fewer than two
-    // players remain alive; sub_41d3e0 then opens the game-over window (+0xd884, victory flag +0xe890 = 1).
+    // Elimination posts the victory text 0x13/3 as message type 3 once fewer than two players remain alive; the
+    // game then opens the game-over window (CApp +0xd884, victory flag +0xe890 = 1).
     if (!app.field_0xd884) {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
-        // result check sub_43c1b2 (0x43c201..0x43c2a0).
-        const buf = new Uint8Array(0x1000);                                  // [ebp-0x2008] char[0x1000]
+        // result check (sub_43c1b2).
+        const buf = new Uint8Array(0x1000);                                  // char[0x1000]
         const fileName = ro_u32(0x48d1f4 + int16(world.field_0x50a) * 4);
         readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
         postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);
@@ -216,7 +214,7 @@ function win() {
     return true;
 }
 
-// Characters/cars (list 1, GetKind 5 = CCharacter/CCadillac, Mobiles.md §1) owned by a player.
+// Characters/cars (list 1, getKind 5 = CCharacter/CCadillac) owned by a player.
 function ownedUnits(world, pred) {
     return worldList(world, 1).filter((u) => u.getKind() === 5 && u.isAlive() && pred(u.getOwner()));
 }
@@ -225,8 +223,7 @@ function killEnemyUnits() {
     const g = game(false); if (!g) return false;
     const victims = ownedUnits(g.world, (owner) => owner && owner !== g.local);
     for (const u of victims) {
-        // Unit slot +0xec = sub_42bc00 (take damage -> sub_438710; at 0 HP slot +0xfc sub_42b8a3 = death, killer 0
-        // handled there @0x42b8df / 0x42b96e).
+        // The unit's own damage path; at 0 HP it dies (killer 0 is handled there).
         let guard = 4;
         while (u.isAlive() && guard--) u.adjustHitPoints(-Math.min(u.getHitPoints(), 0x7fff), 0);
     }
@@ -239,10 +236,9 @@ function heal() {
     const units = ownedUnits(g.world, (owner) => owner === g.local);
     let n = 0;
     for (const u of units) {
-        const max = u.getMaxHitPoints();                       // slot +0xf8 sub_42ca90: max HP
+        const max = u.getMaxHitPoints();
         if (u.getHitPoints() >= max) continue;
-        // Same call as the unit's own regeneration in sub_42a535 @0x42a690: sub_438710(unit, +delta, 0)
-        // (adds and clamps to slot +0xf8).
+        // Same call as the unit's own regeneration: the base adjustHitPoints adds and clamps to the max HP.
         CMapObject.prototype.adjustHitPoints.call(u, Math.min(max, 0x7fff), 0);
         n++;
     }
@@ -251,12 +247,11 @@ function heal() {
 }
 
 // --- revealMap -------------------------------------------------------------------------------------------------
-// Fog of war in this game is per object, not a grid: slot +0xd8 (sub_438b50) stamps +0x1c = now ("last seen") and
-// slot +0xdc (sub_438b80) reports visible while now < +0x1c + 0x3d (or the local player owns it); slot +0xe0
-// refreshes the remembered owner relation / business data. A unit's vision pass (CCharacter sub_42aa86,
-// 0x42ac9f..0x42ad88) does, for every in-range cell: obj = world->vt[4](sub_43ab00(pos)); obj->vt[0xd8]();
-// obj->vt[0xe0](); m = obj->vt[0x130](); if (m) { m->vt[0xd8](); m->vt[0xe0](); }. revealMap does that for every
-// in-bounds cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
+// Fog of war in this game is per object, not a grid: markSeen stamps "last seen" = now, and the object reports
+// visible while now < last seen + 0x3d (or the local player owns it); updateRelation refreshes the remembered owner
+// relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
+// obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
+// cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
 let revealTimer = 0;
 function revealPass(quiet) {
     const app = G.data_477994;
@@ -264,7 +259,7 @@ function revealPass(quiet) {
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
-    const W = int16(world.field_0x6), H = int16(world.field_0x8);   // map bounds used by sub_43bfb0
+    const W = int16(world.field_0x6), H = int16(world.field_0x8);   // map bounds used by isCellInMapBounds
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
@@ -287,17 +282,15 @@ function revealMap(on = true) {
 }
 
 // --- instantBuild ----------------------------------------------------------------------------------------------
-// The game's timed actions are three commands that a building holds while they run (building slot +0x9c sets,
-// +0xa0 returns the command; CBusinessBuilding +0xc4 sub_4239a0/sub_4239c0, CHotelHQ +0x48 sub_416710):
-//   CRecruitCommand (0x4839d4) HQ recruit: completion event 0x3e8 at +0x34 (sub_427505 @0x42778a / 0x4277b2)
-//   CUpgradeBusinessCommand (0x483948) business conversion: completion event 0x3e8 at +0x34 (sub_427050 @0x42711c / 0x427368)
-//   CRepairCommand (0x483c98) building repair: repeating step event 0x3eb (+5 HP per step, sub_4289e8 @0x428b21)
+// The game's timed actions are three commands that a building holds while they run (getCurrentCommand):
+//   CRecruitCommand          HQ recruit: completion event 0x3e8, end time at +0x34
+//   CUpgradeBusinessCommand  business conversion: completion event 0x3e8, end time at +0x34
+//   CRepairCommand           building repair: repeating step event 0x3eb (+5 HP per step)
 // There is no other construction timer. instantBuild moves the pending event of every such command on a building
 // owned by the local player to the time of the scheduler's next due event, so the game's own handler runs on the
-// next world tick: remove = scheduler slot +0x18 sub_416da0 (as CWorld sub_43ab50 @0x43abbd), re-add = sub_43af10
-// (as the commands themselves do). "Next due time" = the time of the current bucket's first record, read exactly
-// like the world tick sub_43abd0 (0x43ad19..0x43ad24: sched->vt[8](), sub_4175e0). The completion handlers still
-// run their own checks (e.g. recruit cost, sub_427505 @0x427578), so nothing is free.
+// next world tick: removeEventsFor, then scheduleEvent (as the commands themselves do). "Next due time" = the time
+// of the current bucket's first record, read exactly like the world tick does. The completion handlers still run
+// their own checks (e.g. recruit cost), so nothing is free.
 let buildTimer = 0;
 const rushed = new WeakMap();   // command -> time it was moved to
 const TIMED = new Map([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
@@ -306,18 +299,18 @@ function buildPass(quiet) {
     const world = app && app.field_0xd878;
     const local = world && world.getLocalPlayer();
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
-    const sched = world.field_0x15a;                                            // CScheduler (WorldScheduler.md)
+    const sched = world.field_0x15a;                                            // CScheduler
     let n = 0;
     for (const obj of worldList(world, 0)) {
-        if (obj.getOwner() !== local) continue;                          // owner
+        if (obj.getOwner() !== local) continue;
         const cmd = obj.getCurrentCommand();                                      // running command or 0
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
-        const now = world.getGameTimeValue();                                          // CWorld +0x166 game time
+        const now = world.getGameTimeValue();
         if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
-        const when = head.getEventTime(new CPtr()).field_0x0 >>> 0;    // its time (record +0xc)
+        const when = head.getEventTime(new CPtr()).field_0x0 >>> 0;    // its time
         if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.field_0x34.setValueAndCopyTo(new CPtr(), when);   // end stamp
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
@@ -336,9 +329,9 @@ function instantBuild(on = true) {
 }
 
 // --- goals (read-only) -----------------------------------------------------------------------------------------
-// Episode goal objects live in CWorld list 0xe (filled by the episode loader sub_4670a5 and sub_4043d0). The
-// result check sub_43c1b2 ends the episode at the first goal whose slot +0 (world) is non-zero; its slot +4
-// (local player) then picks SUCCESSTEXT (1) or FAILURETEXT (0). Descriptions from the src/port class headers.
+// Episode goal objects live in CWorld list 0xe (filled by the episode loader). The episode result check ends the
+// episode at the first goal whose isEpisodeEndMet(world) is non-zero; its isVictoryFor(local player) then picks
+// SUCCESSTEXT (1) or FAILURETEXT (0).
 const GOAL_DESC = new Map([
     [CNetIncomeCondition.prototype, 'first player (list 2) vt+0x64 > value'], [CBusinessCountCondition.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
     [CUnitTypeEliminatedCondition.prototype, 'VCOND 3: no living unit of a type'], [CRecruitUnitTypeCondition.prototype, 'VCOND 4: a unit of a type exists'],
@@ -352,33 +345,32 @@ function goals() {
     const rows = worldList(g.world, 0xe).map((c) => ({
         class: Object.getPrototypeOf(c).constructor.name,
         goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
-        reachedNow: c.isEpisodeEndMet(g.world),       // slot +0 (as sub_43c1b2 @0x43c1df)
-        localWins: c.isVictoryFor(g.local),        // slot +4 (as sub_43c1b2 @0x43c20d)
+        reachedNow: c.isEpisodeEndMet(g.world),
+        localWins: c.isVictoryFor(g.local),
     }));
     console.table(rows);
     return rows;
 }
 
 // --- influence (favour with the authorities) -------------------------------------------------------------------
-// CPlayer keeps five spending categories (Players.md field table; the HUD spending panel CGameScreen 0x40c3d0..
-// 0x40c7c9 labels them): 0 = savings, 1 = army, 2 = FBI, 3 = politician (the Mayor), 4 = police. Per faction i=1..4:
+// CPlayer keeps five spending categories (the HUD spending panel labels them): 0 = savings, 1 = army, 2 = FBI,
+// 3 = politician (the Mayor), 4 = police. Per faction i=1..4:
 //   +0xa4[i] int32  total money paid to that faction ("bribe level"). Each favour action (row of the 0xc-byte table
-// int16 category, int32 minimum level @+4, f32 point cost @+8) needs +0xa4[cat] >= the
-//                   minimum (sub_4310a0 @0x4310c4). The police level also feeds the police curve 0x48817c in
-//                   sub_430fc6 (0 -> -10 -> -20 -> -30 at 1 000 000 / 6 500 000 / 19 500 000). Asking the Mayor for
-//                   bribing investigations multiplies every alive player's levels except the politician's by 0.75
-//                   (CHotelHQ 0x4163a4 -> player slot +0x11c sub_432a61).
-//   +0xb8[i] float  favour points: action cost is subtracted by sub_4310f6 (0x431121) after the sub_4310a0 check.
-//                   The HUD shows floor(points) with "<Faction> own %1.0f points worth of favour" (0x40c491..0x40c79f).
-// Income is split by the slider weights +0x90[i] (%) in sub_430790: +0xa4[i] += share (0x4307fd) and
-// +0xb8[i] += share / int32[0x488254+4i] (= 5000 $ per point, 0x43081e). The game applies NO cap to either value.
+//                   at 0x488268: int16 category, int32 minimum level @+4, f32 point cost @+8) needs +0xa4[cat] >= the
+//                   minimum. The police level also feeds the police curve 0x48817c (0 -> -10 -> -20 -> -30 at
+//                   1 000 000 / 6 500 000 / 19 500 000). Asking the Mayor for bribing investigations multiplies every
+//                   alive player's levels except the politician's by 0.75.
+//   +0xb8[i] float  favour points: the action cost is subtracted after the minimum-level check.
+//                   The HUD shows floor(points) with "<Faction> own %1.0f points worth of favour".
+// Income is split by the slider weights +0x90[i] (%) in the player's income method: +0xa4[i] += share and
+// +0xb8[i] += share / int32[0x488254+4i] (= 5000 $ per point). The game applies NO cap to either value.
 const FACTIONS = [
     { cat: 1, keys: ['army'], many: 0x41, one: 0x42 },
     { cat: 2, keys: ['fbi'], many: 0x44, one: 0x45 },
     { cat: 3, keys: ['politician', 'mayor', 'politics', 'cityhall'], many: 0x47, one: 0x48 },
     { cat: 4, keys: ['police', 'cops'], many: 0x4a, one: 0x4b },
 ];
-const FAVOUR_ROWS = 0x36;   // rows 0..0x35 of 0x488268 hold categories 1..4 (CPlayer_part2.js sub_4310a0 note)
+const FAVOUR_ROWS = 0x36;   // rows 0..0x35 of 0x488268 hold categories 1..4
 function favourRows(cat) {
     const out = [];
     for (let r = 0; r < FAVOUR_ROWS; r++) {
@@ -393,8 +385,8 @@ function parseFaction(f) {
     return null;
 }
 function favourLine(fac, points) {
-    const shown = Math.floor(points);                                    // sub_46ba5c floor (0x40c4aa)
-    const id = shown > 1.5 ? fac.many : fac.one;                         // fcomp qword [0x476e70] = 1.5 (0x40c4b5)
+    const shown = Math.floor(points);
+    const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
     return ro_cstr(G.data_4a0cc0.getString(5, id)).replace('%1.0f', String(shown)).replace('%%', '%');
 }
 
@@ -403,9 +395,9 @@ function influence() {
     const p = g.local;
     const rows = FACTIONS.map((fac) => ({
         faction: fac.keys[0], index: fac.cat,
-        favourPoints: p.field_0xb8[fac.cat],                             // slot +0xc0 sub_432d20 reads this
+        favourPoints: p.field_0xb8[fac.cat],
         bribeLevel: p.field_0xa4[fac.cat],
-        incomeSharePct: p.field_0x90[fac.cat],                           // slider weight (sub_432d00 writes it)
+        incomeSharePct: p.field_0x90[fac.cat],                           // slider weight
         hud: favourLine(fac, p.field_0xb8[fac.cat]),
         maxActionLevel: Math.max(...favourRows(fac.cat).map((r) => r.minLevel)),
     }));
@@ -413,10 +405,10 @@ function influence() {
     return rows;
 }
 
-// Adds `amount` favour points to a faction exactly as if that much had been bribed through sub_430790:
-// points += amount (0x43081e, float store) and level += amount * int32[0x488254+4*cat] (0x4307fd, int32 store).
+// Adds `amount` favour points to a faction exactly as if that much had been bribed through the income split:
+// points += amount (float store) and level += amount * int32[0x488254+4*cat] (int32 store).
 // Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
-// sub_4310a0 check, decay is x0.75).
+// minimum-level check, decay is x0.75).
 function addInfluence(faction, amount) {
     const fac = parseFaction(faction);
     if (!fac) return err("addInfluence(faction, amount): faction is 'army' | 'fbi' | 'politician' (mayor) | 'police' or 1..4");
@@ -469,8 +461,8 @@ function help() {
 }
 
 // Gives the local player every selected object (owner field +0x14), to test the panels of owned buildings.
-// Fields only: CApp +0x4c screen, +0x8b8 selection CObList, its CList +0x4 (head +0x0; node next +0x8, item +0x10),
-// item = list wrapper whose +0x8 is the object; CWorld +0x162 local player.
+// Fields only: each selection list item is a wrapper whose field_0x8 is the object; world.field_0x162 is the local
+// player.
 function ownSelected() {
     const app = G.data_477994, world = app && app.world, local = world && world.field_0x162;
     if (!local || !app.gameScreen) return err('no mission is running');

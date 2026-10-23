@@ -1,7 +1,5 @@
-// CListNode — vtable 0x478f70, size 0x18 (docs/specs/structs/WorldScheduler.md §N; _layouts.json "CListNode").
-// Base CRefItem (vtable, tag (+0x4) tag, refCount (+0x6) refcount). Fields: next (+0x8) next, prev (+0xc) prev,
-// item (+0x10) item (CRefItem), sortKey (+0x14) key.
-// Vtable 0x478f70 (reko Capone_CRT_XIA_0000.asm l.1515): +0 sub_41f7c0, +4 sub_417590.
+// Node of a doubly linked, sorted list (base CRefItem); holds a reference-counted item and a sort key.
+// Original: vtable 0x478f70, size 0x18.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -10,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 // vtable 0x478f70
 export class CListNode extends CRefItem {
     // Original: sub_41f7c0 at 0x41f7c0
-    // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
+    // Deleting destructor.
     destroy(flags: number) {
             this.destructNode();
             if ((flags & 1) !== 0) {
@@ -20,7 +18,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f1e0 at 0x41f1e0
-    // Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
+    // Returns this.
     /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
     destructNode(): any {
         setClass(this, CListNode);
@@ -29,7 +27,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f810 at 0x41f810
-    // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
+    // Returns the value stored.
     /** Sets the previous-node link (+0xc). */
     setPrev(prevNode: CListNode | 0) {
         this.prev = prevNode;
@@ -37,7 +35,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f830 at 0x41f830
-    // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
+    // Returns the value stored.
     /** Sets the next-node link (+0x8). */
     setNext(nextNode: CListNode | 0) {
         this.next = nextNode;
@@ -45,28 +43,24 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f850 at 0x41f850
-    // getNext. __thiscall (ecx = this), plain ret.
     /** Returns the next node (+0x8). */
     getNext() {
         return this.next;
     }
 
     // Original: sub_41f870 at 0x41f870
-    // getItem. __thiscall (ecx = this), plain ret.
     /** Returns the held CRefItem (+0x10). */
     getItem() {
         return this.item;
     }
 
     // Original: sub_41f890 at 0x41f890
-    // getPrev. __thiscall (ecx = this), plain ret.
     /** Returns the previous node (+0xc). */
     getPrev() {
         return this.prev;
     }
 
     // Original: sub_41f1a0 at 0x41f1a0
-    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
     /** Constructor (CListNode). */
     initListNode(tag: number, refItem: CRefItem, key: number): any {
         this.initRefItem(tag);              // CRefItem ctor
@@ -80,8 +74,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f200 at 0x41f200
-    // insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
-    // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
+    // Dead code in the original (no callers).
     /** Links node directly after this one; returns 0 if this was the tail, else 1. */
     insertAfter(node: any) {
         if (this.next === 0) {
@@ -99,8 +92,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f258 at 0x41f258
-    // insertBefore (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
-    // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
+    // Dead code in the original (no callers).
     /** Links node directly before this one; returns 2 if this was the head, else 1. */
     insertBefore(node: any) {
         if (this.prev === 0) {

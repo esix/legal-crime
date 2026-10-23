@@ -1,5 +1,6 @@
-// CGameInput — vtable 0x4764a0 (9 slots), base none, abstract (UIObjectsSmall.md §16.1; _layouts.json "CGameInput").
-// Fields: +0x0 vtable, +0x4 ptr CWorld.
+// Abstract source of game input (saved-game file or network packet): typed reads of ints and strings within a
+// read pass. The base methods are empty.
+// Original: vtable 0x4764a0, no base class.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
@@ -12,72 +13,61 @@ export class CGameInput {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_404cb7 at 0x404cb7
-    // vtable 0x4764a0 slot +0x10. Empty body; ecx not read; ret 4 (0x404cbb) → one stack slot (never read).
-    // Vtable-slot target: takes ecx first (§7a Q1, decided 2026-10-12) although it is not read.
     /** Parses the next integer token and stores it as int16. */
     readInt16(out: any) {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404cc0 at 0x404cc0
-    // vtable 0x4764a0 slot +0x14. Empty body; ecx not read; ret 4 (0x404cc4) → one stack slot (never read).
     /** Parses the next long integer token and stores it as int32. */
     readInt32(out: any) {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404cc7 at 0x404cc7
-    // vtable 0x4764a0 slot +0x18. Empty body; ecx not read; ret 4 (0x404ccb) → one stack slot (never read).
     /** Parses the next integer token and stores it as int8. */
     readInt8(out: any) {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404cd0 at 0x404cd0
-    // vtable 0x4764a0 slot +0xc. Empty body; ecx not read; ret 4 (0x404cd4) → one stack slot (never read).
     /** Reads a length-prefixed (or line) string into the destination buffer. */
     readString(dest: any) {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404cd7 at 0x404cd7
-    // vtable 0x4764a0 slot +0x1c. Empty body; ecx not read; ret 4 (0x404cdb) → one stack slot (never read).
     /** Sets maximum string width used by readString (text input). */
     setMaxStringLength(maxLength: any) {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404ce0 at 0x404ce0
-    // vtable 0x4764a0 slot +0x8. No register/stack inputs (ecx not read), plain `ret` (0x404ce6).
     /** Starts a read pass (packet: receive into buffer; file: open and seek); 1 if data. */
     beginRead() {
       return 0;
     }
 
     // Original: sub_404ce7 at 0x404ce7
-    // vtable 0x4764a0 slot +0x4. Empty body; no register/stack inputs (ecx not read), plain `ret` (0x404ceb).
     /** Ends a read pass (file: consume newline, save position, close). */
     endRead() {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404cf0 at 0x404cf0
-    // vtable 0x4764a0 slot +0x0. __thiscall: ecx = this (spilled @0x404cf4), plain `ret` (0x404d00).
-    // The `push eax` @0x404cf3 only reserves the local [ebp-0x4]; eax is not a param.
-    /** Returns the world pointer (+0x4). */
+    /** Returns the world pointer. */
     getWorld() {
       return this.world;
     }
 
     // Original: sub_405220 at 0x405220
-    // vtable 0x4764a0 slot +0x20. Empty body; no register/stack inputs (ecx not read), plain `ret` (0x405224).
     /** Logs the packet length and data for debugging. */
     dumpDebug() {
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 
     // Original: sub_404ca0 at 0x404ca0
-    // ctor. __thiscall: ecx = this (read @0x404ca3), one stack slot s0 = CWorld* (ret 4 @0x404cb4). Returns this.
+    // Returns this.
     /** Constructor (CGameInput). */
     initGameInput(gameWorld: any): any {
       setClass(this, CGameInput);

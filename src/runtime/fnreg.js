@@ -1,6 +1,6 @@
-// fnreg.js — address → ported-function registry, used for code pointers stored as numbers
-// (callbacks, function-pointer fields, image dispatch tables). _conventions.md §4.
-// The registry is filled by the generated src/port/_fnreg_gen.js at startup.
+// Address -> function registry, used for code pointers stored as numbers
+// (callbacks, function-pointer fields, image dispatch tables).
+// The registry is filled by initRegistry() in src/port/registry.js at startup.
 const FN = new Map();
 
 export function registerFns(entries) {

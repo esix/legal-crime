@@ -1,6 +1,5 @@
-// CTextWidgetBase.js — abstract base of the text widgets (vtable 0x476648, 2 slots).
-// Layout: docs/specs/structs/_layouts.json "CTextWidgetBase" (packed: dwords at +0x7/+0xb/+0xf);
-// spec UIObjectsSmall.md §12. Slots: +0x0 sub_4072a0, +0x4 sub_4072b0 (_vtables.json 0x476648).
+// Abstract base of the text widgets (text box, scroll bar). Widgets are linked in a circular list.
+// Original: vtable 0x476648.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
@@ -13,24 +12,19 @@ export class CTextWidgetBase {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4072a0 at 0x4072a0
-    // ABI: no register or stack slot is read; plain `ret` (0x4072a4). Vtable 0x476648 slot +0x0, so it takes
-    // ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Draws the widget (text box with caret, or scroll bar). */
     draw() {
       // empty body
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns no value here
     }
 
     // Original: sub_4072b0 at 0x4072b0
-    // ABI: ecx not read; two stack slots (ret 0x8 @0x4072b6), neither read. Vtable 0x476648/0x476658 slot +0x4,
-    // so it takes ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
     handleKey(keyCode: any, keyFlags: any) {
       return 0;
     }
 
     // Original: sub_406080 at 0x406080
-    // ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
     /** Constructor (CTextWidgetBase). */
     initTextWidgetBase(kind: number): any {
       setClass(this, CTextWidgetBase);

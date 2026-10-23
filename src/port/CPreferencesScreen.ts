@@ -1,22 +1,8 @@
-// CPreferencesScreen.js — CPreferencesScreen (no vtable, 0x288 bytes; ctor sub_432ee0), batch B_432ee0.
-// Layout: docs/specs/structs/_layouts.json "CPreferencesScreen"; spec UIObjectsBig.md §CPreferencesScreen (lines 721-772).
-// Strict port of: sub_432ee0, sub_433250, sub_4332f0, sub_433316, sub_4334b7, sub_433705, sub_433986, sub_4339e7,
-// sub_433ab3.
-//
-// Representations used in this file:
-//  - +0x10 / +0x58 are nested CTextWidget objects, +0xa0 / +0x140 / +0x1e0 nested CScrollBar objects (zeroInit'ed
-//    by the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
-//    slots (DirectX 5 SDK order): +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore,
-//    +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
-//  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
-//    0x4a0cc0); CD-audio object = G.data_4a0e54 (_globals.md 0x4a0e54, embedded CCDAudio); flag G.data_4779b4
-//    (_globals.md 0x4779b4, "-name" command-line switch).
-//  - Read-only image data (_globals.md §B.1): 0x4889a4 is RECT[2] (left, top, right, bottom; stride 0x10) of the two
-//    buttons; the hit-test loops walk it with a pointer to the `bottom` member (start 0x4889b0, end bound 0x4889d0).
-//    0x4779ac is a read-only char* (→ 0x47799c "Capone.config"), passed as its value (ro_u32).
-//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
-//    GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (crt-library.md import table).
+// The Preferences screen: player and location name text boxes, view-inset / sound / music sliders, and the
+// OK / Cancel buttons (OK saves the settings to "Capone.config").
+// 0x4889a4 is a read-only RECT[2] table (left, top, right, bottom; stride 0x10) of the two buttons; the hit-test
+// loops walk it with a pointer to the `bottom` member (start 0x4889b0, end bound 0x4889d0).
+// Original: size 0x288, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -39,7 +25,7 @@ export class CPreferencesScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_432ee0 at 0x432ee0
-    // ctor. __thiscall/fastcall: ecx = this (@0x432ee7), plain `ret` (0x43324c). Returns this (0x433246).
+    // Returns this.
     /** Constructs the two name text boxes and three volume/speed sliders from the app config. */
     initPreferencesScreen(): any {
       this.playerNameInput.initTextWidget();                         // CTextWidget ctor
@@ -81,7 +67,7 @@ export class CPreferencesScreen {
         locInput3.setPrevWidget(nameInput3);
         G.data_477994.setFocusedWidget(nameInput3);
       }
-      // Slider #1 (+0xa0)
+      // Slider #1
       const insetSlider = this.viewInsetSlider;
       insetSlider.setMaxValue(0xc8);
       insetSlider.setStep(0x28);
@@ -90,7 +76,7 @@ export class CPreferencesScreen {
       insetSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       insetSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
       insetSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
-      // Slider #2 (+0x140)
+      // Slider #2
       const soundSlider = this.soundVolumeSlider;
       soundSlider.setMaxValue(0xf);
       soundSlider.setValue(G.data_477994.getConfig().getSoundVolume());
@@ -98,7 +84,7 @@ export class CPreferencesScreen {
       soundSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       soundSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
       soundSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
-      // Slider #3 (+0x1e0)
+      // Slider #3
       const musicSlider = this.musicVolumeSlider;
       musicSlider.setMaxValue(0xf);
       musicSlider.setValue(G.data_477994.getConfig().getMusicVolume());
@@ -112,8 +98,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433250 at 0x433250
-    // Cleanup ("dtor"). __thiscall: ecx = this (@0x433255), plain `ret` (0x4332ed). Clears the app's focused widget,
-    // releases both surfaces and the palette, then destroys the embedded widgets. Returns sub_406114's eax.
+    // Returns the result of the last text box destructor.
     /** Clears app focus, releases surfaces and palette, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
       const primary = G.data_477994.getPrimarySurface();
@@ -144,37 +129,34 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4332f0 at 0x4332f0
-    // __thiscall: ecx = this (spilled @0x4332f4), one stack slot s0 (ret 4 @0x433313), never read.
-    // The `push eax` @0x4332f3 only reserves the local [ebp-0x4]; eax is not a param.
+    // unusedHwnd is never read.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
     openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const ok = this.loadSurfaces();
-      // inc eax → 0 if eax == 0, else 1
+      // 0 if ok == 0, else 1
       return ult(ok, 1) ? 0 : 1;
     }
 
     // Original: sub_433316 at 0x433316
-    // Loader. __thiscall: ecx = this (@0x43331e), plain `ret` (0x43338d/0x433468/0x43348f/0x4334b6).
-    // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
-    // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Preferen.bmp into +0x0 and
-    // Pics\PreferBu.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the three sliders.
+    // If a palette is held (never set, so a dead branch), sets it on the primary surface and reads its entries into a
+    // LOGPALETTE to build/delete a GDI palette. Then loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp
+    // as the button surface, sets the buttons' colour key to -1 and hands the button surface to the three sliders.
     // Returns 1, or 0 on failure.
     /** Loads Preferen.bmp and PreferBu.bmp, sets colour key and slider surfaces; returns 1 or 0. */
     loadSurfaces() {
-      const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
+      const dib1 = new CDib();                // stack-local CDib
       dib1.initDib();                                 // CDib ctor
-      const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
+      const dib2 = new CDib();                // stack-local CDib
       dib2.initDib();                                 // CDib ctor
       const primary = G.data_477994.getPrimarySurface();
       const dd = G.data_477994.getDirectDraw();
       const curPal = this.palette;
       if (curPal !== 0) {
         primary.setPalette(curPal);
-        // mov esi, eax.
-        // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
-        // "The 0x408-byte allocations", site 0x433368). The 4 bytes past palPalEntry[255] have no SDK field and are not
-        // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
+        // The 0x408-byte block is a LOGPALETTE (256 entries = 0x404 bytes). The 4 bytes past palPalEntry[255] have no
+        // SDK field and are not represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before
+        // CreatePalette.
         const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (logPal === 0) {
           dib2.destructDib();                             // CDib dtor
@@ -184,38 +166,31 @@ export class CPreferencesScreen {
         logPal.field_0x0 = 0x300;
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
-        // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
+        // &logPal->palPalEntry is an interior pointer into the struct.
         palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);
         DeleteObject(hPal);
-        // pops the sub_46af0c argument
       }
-      // "Pics\Preferen.bmp", _globals.md B.4
-      // 4 slots pushed, passed literally per _abi.json s0..s3
+      // "Pics\Preferen.bmp"
       let bmpSurface = ddLoadBitmap(dd, 0x4889c4, 0, 0);
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
-        // "Couldn't load surface Pics\Preferen.bmp", _globals.md B.4
+        // "Couldn't load surface Pics\Preferen.bmp"
         appendErrorLog(0x4889e8, 0);
         dib2.destructDib();                               // CDib dtor
         dib1.destructDib();                               // CDib dtor
-        // pops the sub_437280 arguments
         return 0;
       }
-      // "Pics\PreferBu.bmp", _globals.md B.4
-      // 4 slots pushed, as above
+      // "Pics\PreferBu.bmp"
       bmpSurface = ddLoadBitmap(dd, 0x4889d6, 0, 0);
-      // mov [ebp-0x4], ecx (var_4 = &this->+0x4, a local alias;
-      // each `push dword [eax]` below re-reads ebx.buttonSurface (+0x4) through it)
       this.buttonSurface = bmpSurface;
       if (bmpSurface === 0) {
-        // "Couldn't load surface Pics\PreferBu.bmp", _globals.md B.4
+        // "Couldn't load surface Pics\PreferBu.bmp"
         appendErrorLog(0x488a10, 0);
         dib2.destructDib();                               // CDib dtor
         dib1.destructDib();                               // CDib dtor
-        // pops the sub_437280 arguments
         return 0;
       }
       ddSetColorKey(bmpSurface, -1);
@@ -224,22 +199,20 @@ export class CPreferencesScreen {
       this.musicVolumeSlider.setSourceSurface(this.buttonSurface);
       dib2.destructDib();                                 // CDib dtor
       dib1.destructDib();                                 // CDib dtor
-      // pops the sub_407ce7 arguments
       return 1;
     }
 
     // Original: sub_4334b7 at 0x4334b7
-    // Draw. __thiscall: ecx = this (@0x4334c0), plain `ret` (0x4336f3, the only exit). Updates the three sliders, blits
-    // the background and the hovered button, draws the five widgets, pushes changed slider #2 / #3 values to the app
-    // (sub_41e9c0 + sound 9) and the CD audio (sub_460a44), and with the "-name" flag draws string-table text 0xd/0
-    // inside a GetDC/ReleaseDC pair. Returns whatever eax holds at 0x4336ed (tracked in `eax` below; callers ignore it).
+    // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
+    // sound / music values to the app (plus sound 9) and the CD audio, and with the "-name" command-line flag
+    // (G.data_4779b4) draws string-table text 0xd/0 inside a GetDC/ReleaseDC pair. Returns the result of the last
+    // call (tracked in `result`; callers ignore it).
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
     drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
       let result = this.musicVolumeSlider.autoRepeatPressedButton();
-      // [ebp-0x28] RECT: +0x0 left [ebp-0x28], +0x4 top [ebp-0x24], +0x8 right [ebp-0x20], +0xc bottom [ebp-0x1c]
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
@@ -261,16 +234,15 @@ export class CPreferencesScreen {
         if (hr === 0) break;
         if ((hr | 0) === (0x887601c2 | 0)) {
           hr = restoreAppSurfaces();
-          if (hr !== 0) break;                           // else fall to 0x433560
+          if (hr !== 0) break;
         }
         if ((hr | 0) !== (0x8876021c | 0)) break;
       }
       const hovered = this.hoveredButton;
-      if (!(hovered < 0)) {                                   // sign of ecx - 0
-        // [ebp-0x14] / [ebp-0x10]: BltFast destination x / y.
-        // For hoveredButton (+0xc) >= 2 the original would reach 0x4335ca with [ebp-0x14]/[ebp-0x10] unwritten, but that cannot
-        // happen: +0xc is written only by the ctor (-1, 0x432f24) and sub_4339e7 (edi = -1/0/1, 0x433a2d)
-        // (UIObjectsBig.md CPreferencesScreen +0xc writers). 0 is only a placeholder.
+      if (!(hovered < 0)) {
+        // BltFast destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
+        // cannot happen: hoveredButton is written only by the ctor (-1) and handleMouseMove (-1/0/1). 0 is only a
+        // placeholder.
         let dstX = 0;
         let dstY = 0;
         if (hovered === 0) {
@@ -280,7 +252,7 @@ export class CPreferencesScreen {
           srcRect.field_0xc = 0x2a;
           dstX = ro_i32(0x4889a4);
           dstY = ro_i32(0x4889a8);
-        } else if (hovered === 1) {                           // else jmp 0x4335ca
+        } else if (hovered === 1) {
           srcRect.field_0x0 = 0;
           srcRect.field_0x4 = 0x54;
           srcRect.field_0x8 = 0xc8;
@@ -288,7 +260,7 @@ export class CPreferencesScreen {
           dstX = ro_i32(0x4889b4);
           dstY = ro_i32(0x4889b8);
         }
-        // local alias of &this->+0x4, re-read every pass
+        // buttonSurface is re-read every pass
         for (;;) {
           hr = backBuffer.bltFast(dstX, dstY, this.buttonSurface, srcRect, 1);
           if (hr === 0) break;
@@ -296,7 +268,6 @@ export class CPreferencesScreen {
             hr = restoreAppSurfaces();
             if (hr !== 0) break;
           }
-          // else fall to 0x433608
           if ((hr | 0) !== (0x8876021c | 0)) break;
         }
       }
@@ -312,7 +283,6 @@ export class CPreferencesScreen {
       w_1e0.draw();                           // CScrollBar slot 0
       result = soundSlider.getValue();
       if ((result | 0) !== this.lastSoundVolume) {
-        // call sub_419060 with ecx still = this+0x140 (sub_419060 @0x419060 does not modify ecx)
         result = soundSlider.getValue();
         this.lastSoundVolume = result | 0;
         G.data_477994.setSoundVolume(result);
@@ -320,30 +290,25 @@ export class CPreferencesScreen {
       }
       result = this.musicVolumeSlider.getValue();
       if ((result | 0) !== this.lastMusicVolume) {
-        // call sub_419060 with ecx still = this+0x1e0 (sub_419060 does not modify ecx)
         result = this.musicVolumeSlider.getValue();
         this.lastMusicVolume = result | 0;
         result = G.data_4a0e54.setMusicLevel(result);
       }
       if (G.data_4779b4 !== 0) {
-        const hdcRef = localRef(0);                       // [ebp-0x18] HDC out-param (written by GetDC before any read)
+        const hdcRef = localRef(0);                       // HDC out-param (written by GetDC before any read)
         result = backBuffer.getDC(hdcRef);
         if (result === 0) {
-          // Stack sharing: 0x4336b7..0x4336c9 push 2; push 3; push 0x32; push 0x91; push 0x2d0; push 0; push 0xd.
-          // sub_467000 (ret 8) pops only 0xd and 0; the remaining 0x2d0, 0x91, 0x32, 3, 2 become slots s2..s6 of sub_41a648.
           const str = G.data_4a0cc0.getString(0xd, 0);
-          // not read: _abi.json has no ecx
           drawShadowedTextAligned(hdcRef.get(), str, 0x2d0, 0x91, 0x32, 3, 2);
-          // sub_41a648 returns none (eax stale); eax is overwritten by ReleaseDC below.
+          // drawShadowedTextAligned returns nothing; result is overwritten by ReleaseDC below.
           result = backBuffer.releaseDC(hdcRef.get());
         }
       }
-      return result;                                         // eax as left by the last call on the path
+      return result;                                         // the result of the last call on the path
     }
 
     // Original: sub_433705 at 0x433705
-    // Click. __thiscall: ecx = this (@0x43370e), two stack slots s0 = x, s1 = y (each read as a word @0x433710 /
-    // 0x433714 and zero-extended with movzx; compares against the int32 RECT table 0x4889a4 are signed jl/jg; ret 8).
+    // x and y are read as 16-bit values and compared signed against the int32 RECT table 0x4889a4.
     // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
     // and saves it to "Capone.config").
     /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
@@ -373,15 +338,12 @@ export class CPreferencesScreen {
         G.data_477994.playSound(0, 0);
         return 0;
       }
-      // edx points at RECT[i].bottom of the RECT[2] table 0x4889a4 (stride 0x10)
+      // rectPtr points at RECT[i].bottom of the RECT[2] table 0x4889a4 (stride 0x10)
       let rectPtr = 0x4889b0;
       do {
-        // cmp [edx-0xc] (left), eax; jg next; jg next
-        //                     movzx ecx, bx; cmp ecx, [edx-0x8] (top); jl next; cmp ecx, [edx] (bottom); jg next (all signed)
         if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
           !(py > ro_i32(rectPtr))) {
           G.data_477994.setFocusedWidget(0);
-          // edx survives the call: sub_4072c0 (0x4072c0..0x4072d6) never writes edx.
           const button = (rectPtr - 0x4889b0) >>> 4;
           if (button === 0) {
             const cfg = G.data_477994.getConfig();
@@ -393,7 +355,6 @@ export class CPreferencesScreen {
             // read-only ptr → 0x47799c "Capone.config"
             cfg.saveConfigFile(ro_u32(0x4779ac));
           }
-          // [ebp-0x2c] RECT: +0x0 left [ebp-0x2c], +0x4 top [ebp-0x28], +0x8 right [ebp-0x24], +0xc bottom [ebp-0x20]
           const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           srcRect.field_0x0 = 0;
           srcRect.field_0x4 = (Math.imul(button, 0x54) + 0x2a) | 0;
@@ -416,9 +377,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433986 at 0x433986
-    // Mouse button down. __thiscall: ecx = this (@0x43398f), two stack slots s0 = x, s1 = y (each read as a word
-    // @0x433991 / 0x433995, zero-extended with movzx; ret 8). Forwards (x, y, 1) to the three sliders. Returns the last
-    // sub_406c00's eax.
+    // x and y are read as 16-bit values. Returns the last slider's result.
     /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
@@ -429,10 +388,9 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4339e7 at 0x4339e7
-    // Mouse move. __thiscall: ecx = this (spilled @0x4339f0), two stack slots s0 = x, s1 = y (each read as a word
-    // @0x4339f3 / 0x4339f7, zero-extended with movzx; ret 8). Hit-tests the 2 button RECTs at 0x4889a4 (the last hit
-    // wins), plays sound 9 when the hovered button changes to another button, stores it in +0xc and forwards (x, y, 0)
-    // to the three sliders. Returns the last sub_406c00's eax.
+    // x and y are read as 16-bit values. Hit-tests the 2 button RECTs at 0x4889a4 (the last hit wins), plays sound 9
+    // when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
+    // Returns the last slider's result.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
@@ -441,16 +399,13 @@ export class CPreferencesScreen {
       let i = 0;
       let rectPtr = 0x4889b0;                                 // RECT[0].bottom of table 0x4889a4
       do {
-        // jg next
-        //                     (right); jg next; movzx eax, bx; cmp eax, [edx-0x8] (top); jl next; cmp eax, [edx] (bottom);
-        //                     jg next (all signed)
         if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
           !(py > ro_i32(rectPtr))) {
           hovered = i;
         }
         rectPtr = (rectPtr + 0x10) | 0;
         i = (i + 1) | 0;
-      } while (ult(i, 2));                              // else jmp 0x433a0f
+      } while (ult(i, 2));
       if (hovered !== -1 && this.hoveredButton !== hovered) {
         G.data_477994.playSound(9, 0);
       }
@@ -461,9 +416,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433ab3 at 0x433ab3
-    // Restore. __thiscall: ecx = this (@0x433ab8), plain `ret` (0x433ae3). Calls Restore (IDirectDrawSurface slot 0x6c)
-    // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_433316 (result discarded).
-    // Returns the last Restore result (esi).
+    // The reload result is discarded. Returns the last Restore result.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces() {
       let surface = this.backgroundSurface;

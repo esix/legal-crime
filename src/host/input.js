@@ -1,4 +1,4 @@
-// input.js — DOM input capture → USER32 input queue (docs/specs/host-layer.md §7, §3.3 step 1, §2.3).
+// DOM input capture -> the emulated USER32 input queue.
 //
 // Mouse: client coordinates of the 800x600 popup at (0,0) = screen coordinates. x = floor(cssX * 800 / cssWidth),
 // y likewise, clamped to 0..799 / 0..599. mousedown 0 → WM_LBUTTONDOWN, mouseup 0 → WM_LBUTTONUP,
@@ -6,18 +6,18 @@
 // wParam = MK_ flags (unused by the game). Right button up / middle / wheel: not generated. contextmenu suppressed.
 // Keyboard: WM_KEYDOWN / WM_KEYUP (WM_SYSKEYDOWN / WM_SYSKEYUP for F10 and Alt combinations); wParam = VK from
 // KeyboardEvent.code (layout-independent US-101 table); lParam = repeat 1 | Set-1 scancode << 16 | KF_EXTENDED
-// (bit 24, load-bearing @0x41b259 / 0x41b279) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
-// The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (§7 WM_CHAR).
+// (bit 24, read by the game's key handling) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
+// The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (WM_CHAR).
 import { H } from './state.js';
 import {
     enqueueInput, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN,
 } from './msgqueue.js';
 
-const SCREEN_W = 800;   // display mode 800x600 (sub_419f10 SetDisplayMode, §4.1; GetSystemMetrics §10)
+const SCREEN_W = 800;   // display mode 800x600
 const SCREEN_H = 600;
 
-// KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. §7 lists: letters 0x41..0x5A, digits 0x30..0x39,
+// KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. Keys the game uses: letters 0x41..0x5A, digits 0x30..0x39,
 // F1..F12 0x70..0x7B, Esc 0x1B, Enter 0x0D, Tab 0x09, Backspace 0x08, Space 0x20, PgUp/PgDn/End/Home/arrows
 // 0x21..0x28 (extended), Insert 0x2D, Delete 0x2E, Shift 0x10, Ctrl 0x11, ScrollLock 0x91, numpad 0x60..0x69 with
 // NumLock; extended: grey navigation cluster, arrows, right Ctrl/Alt, numpad Enter and '/'.
@@ -53,7 +53,7 @@ const KEYMAP = {
     NumpadMultiply: [0x6a, 0x37, 0], NumpadSubtract: [0x6d, 0x4a, 0], NumpadAdd: [0x6b, 0x4e, 0],
     NumpadDivide: [0x6f, 0x35, 1], NumpadEnter: [0x0d, 0x1c, 1],
 };
-// Numpad digit keys: [VK with NumLock on (0x60..0x69, §7), VK with NumLock off (non-extended navigation keys),
+// Numpad digit keys: [VK with NumLock on (0x60..0x69), VK with NumLock off (non-extended navigation keys),
 // scancode]. NumLock state is taken from KeyboardEvent.key (a digit → NumLock on).
 const NUMPAD = {
     Numpad0: [0x60, 0x2d, 0x52], Numpad1: [0x61, 0x23, 0x4f], Numpad2: [0x62, 0x28, 0x50], Numpad3: [0x63, 0x22, 0x51],
@@ -94,7 +94,7 @@ function mkFlags(e) {
            (e.ctrlKey ? 0x8 : 0) | ((e.buttons & 4) ? 0x10 : 0);
 }
 
-// Key-state resync (host-layer.md §7 "lost key-up"). GetKeyState reads H.keyState, which only WM_KEYDOWN/WM_KEYUP
+// Key-state resync ("lost key-up"). GetKeyState reads H.keyState, which only WM_KEYDOWN/WM_KEYUP
 // update. A key-up the page never receives (window switched or a system shortcut taken while the key is held)
 // would leave the key "down" for good; Win32 resynchronises a thread's key state with the physical keyboard, so the
 // game never sees that. Every DOM mouse / keydown event carries the physical Shift / Ctrl / Alt state, so a
@@ -111,7 +111,7 @@ function windowReady() {
 function mouseRecord(message, canvas, e) {
     resyncModifiers(e);
     const [x, y] = surfacePos(canvas, e);
-    H.cursorPos.x = x;                                 // real-time position (GetCursorPos, §10)
+    H.cursorPos.x = x;                                 // real-time position (GetCursorPos)
     H.cursorPos.y = y;
     if (!windowReady()) return;
     enqueueInput({ hwnd: H.hwnd, message, wParam: mkFlags(e), lParam: ((x & 0xffff) | ((y & 0xffff) << 16)) | 0,
@@ -119,8 +119,8 @@ function mouseRecord(message, canvas, e) {
 }
 
 // Install the DOM listeners. Mouse down on the canvas; move/up on the window so that positions outside the
-// canvas clamp to the screen edge (the original popup covers the whole 800x600 screen, §7 "clamped").
-// Keyboard on the window (the fullscreen popup always has the focus; Q-UI-6 never deactivated).
+// canvas clamp to the screen edge (the original popup covers the whole 800x600 screen).
+// Keyboard on the window (the fullscreen popup always has the focus and is never deactivated).
 export function installInput(canvas) {
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     canvas.addEventListener('mousedown', (e) => {
@@ -143,7 +143,7 @@ export function installInput(canvas) {
         if (!up) resyncModifiers(e);                   // keydown only: a modifier's own keyup reports it released
         const alt = e.altKey;
         const ctrl = e.ctrlKey;
-        // §7: F10 (0x79) and any key with Alt held → WM_SYSKEY*. Alt with Ctrl (AltGr) stays WM_KEY* (Win32 rule).
+        // F10 (0x79) and any key with Alt held → WM_SYSKEY*. Alt with Ctrl (AltGr) stays WM_KEY* (Win32 rule).
         const sys = k.vk === 0x79 || (k.vk === 0x12 && !ctrl) || (alt && !ctrl);
         const message = up ? (sys ? WM_SYSKEYUP : WM_KEYUP) : (sys ? WM_SYSKEYDOWN : WM_KEYDOWN);
         const lParam = keyLParam(k.sc, k.ext, sys && alt, up ? true : e.repeat, up);

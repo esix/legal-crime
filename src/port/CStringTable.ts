@@ -1,21 +1,18 @@
-// CStringTable.js — localized string table; static instance at 0x4a0cc0 (G.data_4a0cc0, BSS, 0x12c bytes).
-// Layout: docs/specs/structs/_layouts.json "CStringTable" (groupTables (+0x0) = ptr[0x25] group bases,
-// groupCounts (+0x94) = int32[0x25] group entry counts, language (+0x128) = int32 language column);
-// spec UIObjectsSmall.md §18. The group tables themselves (0x49201c.., 0xc bytes/entry = 3 char*)
-// are never written (_globals.json: mutable=false) and are read from the image with ro_u32.
+// Localized string table: 37 groups of entries, each entry holding one string per language (3 columns).
+// The group tables live in the read-only part of the image and are read with ro_u32; strings are returned as
+// image addresses. Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 // </imports>
 
-// CStringTable has no vtable; its member functions are methods of this class (create one with new CStringTable()).
 export class CStringTable {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_466db0 at 0x466db0
-    // ABI: ecx = this; s0 = lang ([ebp+8]); ret 0x4; returns this (0x466ff5: mov eax, esi).
+    // Returns this.
     /** Constructor: sets the language column and the 37 string group tables and counts. */
     initStringTable(language: number): any {
       this.language = language | 0;
@@ -97,15 +94,14 @@ export class CStringTable {
     }
 
     // Original: sub_467000 at 0x467000
-    // ABI: ecx = this; s0 = group ([ebp+8]); s1 = idx ([ebp+0xc]); ret 0x8.
-    // Returns a char* image VA: the entry, or 0x49ebd8 ("** Error: No text defined! **").
+    // Returns an image address of a string: the entry, or 0x49ebd8 ("** Error: No text defined! **").
     /** Returns the localized string for group/index, or the 'No text defined' error string. */
     getString(group: number, index: number) {
       if (group >= 0x25) {
         return 0x49ebd8;
       }
       // UNVERIFIED: a negative group passes the signed check above; the original then reads before the
-      // struct ([ebx+4*esi+0x94]). Ported literally as an out-of-range array index.
+      // counts array. Ported literally as an out-of-range array index.
       const count = this.groupCounts[group];
       if (count <= index) {
         return 0x49ebd8;

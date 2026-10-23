@@ -1,4 +1,5 @@
-// CMidiMusic — vtable 0x48e7b8, base CMidiStream.
+// MIDI music player (base CMidiStream); all of its own methods are dead code in the original.
+// Original: vtable 0x48e7b8.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CMidiStream } from "./classes.ts";

@@ -9,18 +9,16 @@ import { strcmp } from "./crt.js";
 // </imports>
 
 // Original: sub_4207d0 at 0x4207d0
-// cdecl, no params, plain ret. ax-only return: the word at 0x47ca90 (read-only, file value 0x26 =
-// number of block types). The upper 16 bits of eax are the caller's stale eax.
+// Reads the read-only word at 0x47ca90 (0x26 in the file).
 /** Returns the number of city block types (16-bit). */
 export function getBlockTypeCount() {
-    // UNVERIFIED: returns the 16-bit value only (ax-only); eax's upper bits are stale and not representable. The only
-    // caller (0x403a7e in sub_4037b6) uses ax alone (0x403a83: cmp ax, word [ebp-0x32]).
+    // UNVERIFIED: returns the 16-bit value only; the original leaves stale upper bits, which its only caller ignores.
     return ro_u16(0x47ca90);
 }
 
 // Original: sub_4207e0 at 0x4207e0
-// cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c830 + type*16
-// (block type table data_47C830, +0); upper 16 bits of eax = upper half of (type << 4).
+// Only the low 16 bits of the block type are used. Returns the word at +0 of the 16-byte entry in the block type
+// table 0x47c830; the upper 16 bits of the result are those of (type << 4).
 /** Returns the cell width of a city block type from the block type table. */
 export function getBlockTypeWidth(blockType) {
     let offset = int16(blockType);
@@ -29,8 +27,8 @@ export function getBlockTypeWidth(blockType) {
 }
 
 // Original: sub_4207f3 at 0x4207f3
-// cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c832 + type*16
-// (block type table data_47C830, +2); upper 16 bits of eax = upper half of (type << 4).
+// Only the low 16 bits of the block type are used. Returns the word at +2 of the 16-byte entry in the block type
+// table 0x47c830; the upper 16 bits of the result are those of (type << 4).
 /** Returns the cell height of a city block type from the block type table. */
 export function getBlockTypeHeight(blockType) {
     let offset = int16(blockType);
@@ -39,10 +37,8 @@ export function getBlockTypeHeight(blockType) {
 }
 
 // Original: sub_420806 at 0x420806
-// cdecl, 6 slots (caller 0x403aff pushes 6, cleans 0x18): s0 = block type (word), s1 = byte grid (char*),
-// s2 = grid row stride (word), s3 = never read, s4 = column offset (word), s5 = row offset (word).
-// Stamps the block's character grid (row pointers at *(0x47c83c + type*16)) into s1 at (s4, s5);
-// returns 0 as soon as a destination byte is already non-zero, 1 when done.
+// Stamps the block's character grid (row pointers at +0xc of its block type entry) into grid at (column, row);
+// returns 0 as soon as a destination byte is already non-zero, 1 when done. The fourth argument is never read.
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
 export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, row) {
     let colIdx = 0;
@@ -73,15 +69,14 @@ export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, 
 }
 
 // Original: sub_4212c2 at 0x4212c2
-// cdecl (s0 = business index into the 0x30-byte table 0x47ddc0), plain ret. Returns a 0/1/2 class from the
-// entry's +0x24 category (0x47dde4) and +0x04 value (0x47ddc4, compared unsigned).
+// Reads the business's 0x30-byte entry in the table 0x47ddc0: category at +0x24, value at +0x04 (unsigned).
 /** Returns a 0/1/2 value tier for a business from its category and price. */
 export function getBusinessValueTier(businessIndex) {
     const offset = Math.imul(businessIndex, 0x30);
     let tmp = ro_i32((offset + 0x47dde4) | 0);
     const category = tmp;
     tmp = (tmp === 0) ? 1 : 0;
-    const val = ro_u32((offset + 0x47ddc4) | 0);           // [eax+0x47ddc4] (compared unsigned: jb / jae)
+    const val = ro_u32((offset + 0x47ddc4) | 0);           // compared unsigned
     if (tmp !== 0) {
         if (ult(val, 0x186a0)) return 0;
     }
@@ -108,7 +103,6 @@ export function getBusinessValueTier(businessIndex) {
 }
 
 // Original: sub_42fd50 at 0x42fd50
-// No params. Factory entry 0 of the table 0x485858 (+4 code pointer 0x42fd50 in the file): new CResidentialBuilding.
 /** Factory: allocates and default-constructs a CResidentialBuilding (tag table entry 0). */
 export function createResidentialBuilding() {
     let building = new CResidentialBuilding().initResidentialBuildingDefault();
@@ -116,7 +110,6 @@ export function createResidentialBuilding() {
 }
 
 // Original: sub_42fd72 at 0x42fd72
-// No params. Factory entry 1 of the table 0x485858 (+4 code pointer 0x42fd72 in the file): new CRoad.
 /** Factory: allocates and default-constructs a CRoad (tag table entry 1). */
 export function createRoad() {
     let road = new CRoad().initRoadDefault();
@@ -124,7 +117,6 @@ export function createRoad() {
 }
 
 // Original: sub_42fd94 at 0x42fd94
-// No params. Factory entry 2 of the table 0x485858 (+4 code pointer 0x42fd94 in the file): new CEmptyLot.
 /** Factory: allocates and default-constructs a CEmptyLot (tag table entry 2). */
 export function createEmptyLot() {
     let lot = new CEmptyLot().initEmptyLotDefault();
@@ -132,12 +124,10 @@ export function createEmptyLot() {
 }
 
 // Original: sub_42fdb6 at 0x42fdb6
-// cdecl (s0 = char* tag), plain ret. Looks s0 up in the {char* tag; code ptr} table 0x485858 (G.data_485858,
-// _globals.md: tags patched by sub_4301d6, terminator {0,0}) with strcmp and calls the matching factory
-// (no arguments); returns its eax, or 0 if no tag matches.
+// G.data_485858 is a {tag; factory} table terminated by {0, 0}; the tags are filled in by initMapObjectTagTable.
 /** Looks the tag up in the factory table 0x485858 and returns the created object, or 0. */
 export function createCityObjectByTag(tag) {
-    let index = 0;                                          // only bx is used
+    let index = 0;                                          // 16-bit
     if (G.data_485858[0].field_0x0 !== 0) {
         if (strcmp(G.data_485858[0].field_0x0, tag) !== 0) {
             for (;;) {
@@ -160,9 +150,7 @@ export function createCityObjectByTag(tag) {
 }
 
 // Original: sub_4301d6 at 0x4301d6
-// cdecl, no params, plain ret. Fills the tag pointers (+0x0) of entries 0..2 of the {char* tag; fn} table
-// G.data_485858 (_globals.md 0x485858) with the read-only image pointers at 0x475764 ("BUIL"),
-// 0x488990 ("ROAD") and 0x476ae0 ("FRPL") (_globals.md: ptr file fixups, mutable: false).
+// The tag pointers come from the read-only image: 0x475764 ("BUIL"), 0x488990 ("ROAD") and 0x476ae0 ("FRPL").
 /** Fills the BUIL/ROAD/FRPL tag pointers of the map object tag table. */
 export function initMapObjectTagTable() {
     let ptr = ro_i32(0x475764);

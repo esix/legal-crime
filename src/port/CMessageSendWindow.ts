@@ -1,10 +1,7 @@
-// CMessageSendWindow "CMessSend" — no vtable, size 0x20 (UIObjectsSmall.md §8; _layouts.json "CMessageSendWindow").
-// Fields: +0x0 ptr surface (Pics\MessSend.bmp), +0x4 int32 hovered button, +0x8 ptr CWorld, +0xc ptr dragged item
-// (CMessageSendIcon, ctor sub_45d0b0), +0x10 embedded CList (nested object, §4).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`, as in CRankWindow.js.
-// Read-only image data used here (_globals.json "mutable": false): button boxes 0x48e2fc..0x48e314, the 16-byte-stride
-// slot table 0x48e31c/0x48e320 (indexed by the player's slot +0xe4 value), the drop-zone bounds 0x48e324..0x48e354,
-// strings 0x48e35c "Pics\MessSend.bmp" and 0x48e36e "Couldn't load Pics\MessSend.bmp" (_globals.md l.2004-2005).
+// The send-message window ("CMessSend"): the other living players appear as icons (CMessageSendIcon) that are
+// dragged into one of four zones; OK gives each player the message group of the zone its icon is in.
+// Button boxes, zone origins (16-byte stride, indexed by message group) and zone bounds are read-only image tables.
+// Original: size 0x20, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
@@ -26,29 +23,23 @@ export class CMessageSendWindow {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45d146 at 0x45d146
-    // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45d14f), one stack slot s0 = CWorld* (ret 4 @0x45d224).
-    // For every player of CWorld list 2 except the local one (sub_43c184) whose slot +0x54 is nonzero, creates a
-    // CMessageSendIcon (new 0x18 + sub_45d0b0), inserts it into the CList at +0x10 (sub_41f3e0 mode 8) and positions it
-    // (sub_45dcd0) from the per-slot table 0x48e31c/0x48e320 and a per-slot running counter (local int32[4]).
-    // Returns this.
+    // For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and
+    // positions it from the zone-origin table of the player's message group and a per-group running counter.
     /** Constructor: builds a draggable icon per other living player, placed by its message zone. */
     initMessSend(world: CWorld): any {
-      this.playerItems.initList();                      // CList ctor
+      this.playerItems.initList();
       this.surface = 0;
       this.hoveredButton = -1;
       this.world = world;
       this.draggedItem = 0;
       const localPlayer = this.world.getLocalPlayer();
-      // Local int32 array at [ebp-0x14..ebp-0x5]: var_14[k] = dword [ebp-0x14 + 4*k], k = 0..3.
-      // Int32Array stores truncate to int32 like the dword stores.
+      // Icons placed so far per message group.
       const zoneCounters = new Int32Array(4);
       let k = 0;
       do {
         zoneCounters[k] = 0;
         k = k + 1;
       } while (k < 4);
-      // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
-      // _abi.md §8 proven: sub_45d146 0x45d1a9).
       const playerList = this.world.getCategoryList(2);
       let otherPlayer = playerList.seek(4, 0);
       if (otherPlayer !== 0) {
@@ -59,31 +50,21 @@ export class CMessageSendWindow {
             if (item !== 0) {
               if (uint16(items.insertItem(8, item)) === 1) {
                 let group = int16(otherPlayer.getMessageGroup());
-                // The slot +0xe4 value is always 0..3: ebx comes from world list 2, filled only by sub_43ae61(.., 2) at
-                // 0x430994 in sub_430980 (CPlayer slot +0x24, also called from the derived players at 0x43847f / 0x46248b,
-                // `this` = the player), and players' slot +0xe4 is sub_432d80 = word +0x1d0, written only by the
-                // ctor (0x43070e, 0) and the slot +0xe8 setter sub_432da0. The vt+0xe8 calls on players pass 2/3/0/1
-                // (0x45d7ce/0x45d7e5/0x45d81f/0x45d836 in sub_45d686); the other vt+0xe8 sites (0x423559, 0x42ab51..0x42abc9,
-                // 0x42b794, 0x4393d7) call it on `this` inside map-object methods.
+                // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown).
                 let t = zoneCounters[group];
-                // sar eax → signed t / 2 (truncating)
-                // idiv ecx → edx = signed remainder
+                // two columns per zone: row = (t / 2) % 6, column = t % 2 (signed, truncating)
                 let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
-                // register save; popped @0x45d255
                 group = int16(otherPlayer.getMessageGroup());
                 const var_y = (pos + ro_i32(0x48e320 + (group << 4))) | 0;
-                // s1 of sub_45dcd0 @0x45d295
                 group = int16(otherPlayer.getMessageGroup());
-                t = zoneCounters[group];                          // index 0..3, see above
+                t = zoneCounters[group];
                 const sgn = t >> 31;
                 pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
-                // register save; popped @0x45d288
                 group = int16(otherPlayer.getMessageGroup());
                 pos = (((pos + ro_i32(0x48e31c + (group << 4))) | 0) + 0x16) | 0;
                 item.setIconPosition(pos, var_y);
                 group = int16(otherPlayer.getMessageGroup());
                 const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
-                // register save; popped @0x45d2be
                 group = int16(otherPlayer.getMessageGroup());
                 zoneCounters[group] = nextCount;
               } else if (item !== 0) {
@@ -98,8 +79,6 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d2c8 at 0x45d2c8
-    // Cleanup. __thiscall: ecx = this (@0x45d2cf), plain `ret` (0x45d304). Deletes every list item, releases the
-    // surface, then destroys the CList (sub_41f2c7).
     /** Deletes all player icon items, releases the surface and destroys the item list. */
     destroyMessSend() {
       const items = this.playerItems;
@@ -118,57 +97,49 @@ export class CMessageSendWindow {
         surf.release();
         this.surface = 0;
       }
-      this.playerItems.destroyList();                         // CList dtor
+      this.playerItems.destroyList();
       return;
-      // eax not set: original returns caller's stale eax (_abi.json sub_45d2c8 returns "none")
+      // the original returns a stale value here
     }
 
     // Original: sub_45d330 at 0x45d330
-    // __thiscall: ecx = this (spilled @0x45d334), one stack slot s0 (ret 4 @0x45d353), never read.
-    // The `push eax` @0x45d333 only reserves the local [ebp-0x4]; eax is not a param.
+    // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
     openWindow(unused1: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
-      // inc eax → 0 if eax == 0, else 1
       return ult(loaded, 1) ? 0 : 1;
     }
 
     // Original: sub_45d356 at 0x45d356
-    // __thiscall: ecx = this (@0x45d35d), plain `ret` (0x45d3a7/0x45d3d8). Loads Pics\MessSend.bmp into +0x0 and
-    // sets its colour key from pixel (0xea, 0x1a4). Returns 1, or 0 if the surface could not be loaded.
+    // The colour key is taken from pixel (0xea, 0x1a4).
     /** Loads Pics\MessSend.bmp and sets its colour key; returns 1, or 0 on failure. */
     loadSurface() {
-      const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-      dib.initDib();                                  // CDib ctor
-      // "Pics\MessSend.bmp", _globals.md l.2004
-      //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
-      // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 proven: sub_45d356 0x45d37c). All pushed
-      // values are passed literally.
+      const dib = new CDib();                 // unused local CDib
+      dib.initDib();
+      // "Pics\MessSend.bmp"
       const surf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
       this.surface = surf;
       if (surf === 0) {
-        // "Couldn't load Pics\MessSend.bmp", _globals.md l.2005
+        // "Couldn't load Pics\MessSend.bmp"
         appendErrorLog(0x48e36e, 0);
-        dib.destructDib();                                // CDib dtor
+        dib.destructDib();
         return 0;
       }
       const colorKey = getSurfacePixel(this.surface, 0xea, 0x1a4);
       ddSetColorKey(this.surface, colorKey);
-      dib.destructDib();                                  // CDib dtor
+      dib.destructDib();
       return 1;
     }
 
     // Original: sub_45d3e0 at 0x45d3e0
-    // Draw. __thiscall: ecx = this (@0x45d3e9), plain `ret` (0x45d53f). Returns the final eax (see return sites).
-    // Pass A drops list items whose sub_45d0e6 is 0; pass B blits each item's icon (the dragged one, +0xc, with the
-    // alternate source rect); pass C draws each item's text (sub_41a648) inside GetDC/ReleaseDC.
+    // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
+    // rect); pass 3 draws each player's name inside GetDC/ReleaseDC. Returns the result of the last call.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       let obj: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
-      // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
-      // Stack-local Win32 RECT, passed by reference to BltFast.
+      // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to BltFast.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
@@ -178,7 +149,7 @@ export class CMessageSendWindow {
         return backBuffer;
       }
       if (obj.surface === 0) {
-        return backBuffer;                                       // eax still = sub_41ab62 result
+        return backBuffer;
       }
       let value;
       for (;;) {
@@ -186,7 +157,7 @@ export class CMessageSendWindow {
         if (value === 0) break;
         if ((value | 0) === (0x887601c2 | 0)) {
           value = restoreAppSurfaces();
-          if (value !== 0) break;                           // else fall to 0x45d451
+          if (value !== 0) break;
         }
         if ((value | 0) !== (0x8876021c | 0)) break;
       }
@@ -226,27 +197,24 @@ export class CMessageSendWindow {
       const iconList = obj.playerItems;
       value = iconList.navigate(4);
       if (value !== 0) {
-        // re-read as [[ebp-0x18]] = edi.draggedItem (+0xc) each pass
         do {
           if (obj.draggedItem === value) {
             srcRect.field_0x0 = 0xe6;
             srcRect.field_0x8 = 0x104;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
-            // BltFast; _abi.md §8 proven: sub_45d3e0 0x45d670
             backBuffer.bltFast(x_1, y_1, obj.field_0x0, srcRect, 0x11);
             srcRect.field_0x0 = 0xc8;
             srcRect.field_0x8 = 0xe6;
           } else {
             const y_2 = value.getIconY();
             const x_2 = value.getIconX();
-            // BltFast; _abi.md §8 proven: sub_45d3e0 0x45d5ab
             backBuffer.bltFast(x_2, y_2, obj.surface, srcRect, 0x11);
           }
           value = iconList.navigate(5);
         } while (value !== 0);
       }
-      const hdcRef = localRef(0);                         // [ebp-0x20] HDC out-param (written by GetDC before any read)
+      const hdcRef = localRef(0);                         // HDC out-param (written by GetDC before any read)
       const hr = backBuffer.getDC(hdcRef);
       if (hr !== 0) {
         return hr;
@@ -259,8 +227,6 @@ export class CMessageSendWindow {
           if (obj !== 0) {
             const nameY = (value.getIconY() + 0x1e) | 0;
             const nameX = (value.getIconX() + 0xf) | 0;
-            // not a param per _abi.json
-            // (ret 0x1c; _abi.md §8 proven: sub_45d3e0 0x45d5ff)
             drawShadowedTextAligned(hdcRef.get(), obj, nameX, nameY, 0x96, 0x65, 0);
           }
           value = nameList.navigate(5);
@@ -270,9 +236,8 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d686 at 0x45d686
-    // Mouse down. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45d68f), two stack slots s0 = x, s1 = y (each read as a
-    // word: di = [ebp+0x8], si = [ebp+0xc]; ret 8). Returns 2 (button 2 box), 1 (button 1 box: every list item's player
-    // gets slot +0xe8 with its zone 0..3), or 0 (an item under the cursor becomes the dragged item +0xc, or none).
+    // x and y are read as 16 bits. Returns 2 (Cancel), 1 (OK: every icon's player gets the message group 0..3 of its
+    // zone), or 0 (an icon under the cursor becomes the dragged item, or nothing was hit).
     /** OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0). */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
@@ -282,7 +247,7 @@ export class CMessageSendWindow {
       if (coord > ro_i32(0x48e300) && coord < ro_i32(0x48e308)) {
         coord = clickX;
         if (coord > ro_i32(0x48e2fc) && coord < ro_i32(0x48e304)) {
-          box1 = true;                                    // → 0x45d70e
+          box1 = true;
         } else if (coord > ro_i32(0x48e30c) && coord < ro_i32(0x48e314)) {
           G.data_477994.playSound(0, 0);
           return 2;
@@ -296,25 +261,16 @@ export class CMessageSendWindow {
           do {
             let recipient;
             if ((item.getIconX() | 0) < ro_i32(0x48e324)) {
-              // pops nothing; the 0 stays for slot +0xe8
               recipient = item.getDraggedRecipientPlayer();
-              // _abi.md §8 proven: sub_45d686 0x45d81f
               recipient.setMessageGroup(0);
             } else if ((item.getIconX() | 0) < ro_i32(0x48e334)) {
-              // ecx still = ebx: sub_45dd10 preserves ecx
-              // the 1 stays for slot +0xe8
               recipient = item.getDraggedRecipientPlayer();
-              // _abi.md §8 proven: sub_45d686 0x45d836
               recipient.setMessageGroup(1);
             } else if ((item.getIconX() | 0) < ro_i32(0x48e344)) {
-              // ecx still = ebx, preserved by sub_45dd10; the 2 stays
               recipient = item.getDraggedRecipientPlayer();
-              // _abi.md §8 proven: sub_45d686 0x45d7ce
               recipient.setMessageGroup(2);
             } else {
-              // the 3 stays for slot +0xe8
               recipient = item.getDraggedRecipientPlayer();
-              // _abi.md §8 proven: sub_45d686 0x45d7e5
               recipient.setMessageGroup(3);
             }
             item = okList.navigate(5);
@@ -340,16 +296,15 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d840 at 0x45d840
-    // Mouse up. __thiscall: ecx = this (@0x45d845), two stack slots s0 = x, s1 = y (each read as a word: dx = [ebp+0x8],
-    // bx = [ebp+0xc]; ret 8). If an item is being dragged (+0xc), clamps (x-0xf, y-0xf) into the drop zone that x falls
-    // in, moves the item there (sub_45dcd0) and clears +0xc.
+    // x and y are read as 16 bits. If an icon is being dragged, clamps (x-0xf, y-0xf) into the zone that x falls
+    // in, moves the icon there and ends the drag.
     /** Drops the dragged icon clamped into the zone under x and clears the drag. */
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
       if (this.draggedItem === 0) {
         return;
-        // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
+        // the original returns a stale value here
       }
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
@@ -414,13 +369,12 @@ export class CMessageSendWindow {
       this.draggedItem.setIconPosition(dropX, dropY);
       this.draggedItem = 0;
       return;
-      // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
+      // the original returns a stale value here
     }
 
     // Original: sub_45da20 at 0x45da20
-    // Mouse move. __thiscall: ecx = this (@0x45da26), two stack slots s0 = x, s1 = y (each read as a word: dx = [ebp+0x8],
-    // bx = [ebp+0xc]; ret 8). Dragging (+0xc set): clamps (x-0xf, y-0xf) into the zone of x and moves the item
-    // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
+    // x and y are read as 16 bits. While dragging: clamps (x-0xf, y-0xf) into the zone of x and moves the icon.
+    // Otherwise updates hoveredButton and plays sound 9 when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
     handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
@@ -509,7 +463,6 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45dc74 at 0x45dc74
-    // Restore surfaces. __thiscall: ecx = this (@0x45dc79), plain `ret` (0x45dc95).
     /** Restores the window surface and reloads its bitmap on success. */
     restoreSurface() {
       const surf = this.surface;

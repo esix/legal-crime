@@ -1,4 +1,6 @@
-// CGameInput_File — vtable 0x4764c4, base CGameInput.
+// Game input read from a file; extends CGameInput. None of its methods are reachable,
+// so they are left as dead-code stubs.
+// Original: vtable 0x4764c4.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CGameInput } from "./classes.ts";

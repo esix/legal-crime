@@ -1,5 +1,6 @@
-// CAppStats — embedded struct at CApp+0xe8b8, size 0x1f18, no vtable (CApp.md §5).
-// Per-player history graphs: player names, player pointers and three int32[20][31] sample tables.
+// Per-player history for the statistics graphs: player names, player pointers and three int32[20][31]
+// sample tables (cash, unit count, net income). Embedded in CApp as `stats`.
+// Original: size 0x1f18, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -8,17 +9,13 @@ import { strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
-// CAppStats has no vtable; its member functions are methods of this class (create one with new CAppStats()).
 export class CAppStats {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_43ddf0 at 0x43ddf0
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Returns dword [this + 4*k + 0x1f04] (no bound check).
-    // The dword sequence at +0x1f04 is playerCount (+0x1f04), sampleColumn (+0x1f08), samplesPerColumn (+0x1f0c), columnSamples (+0x1f10), lastSampleTick (+0x1f14)
-    // (CApp.md §5.1). All callers (sub_43ccd0 @0x43d2c6, 0x43d4ff, 0x43d5fb, 0x43d6c5, 0x43d6d7, 0x43d98c,
-    // 0x43db3c) push k = 0 or 1.
+    // The original indexes the five consecutive counter dwords without a bound check. All callers pass 0 or 1.
     /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
     getCounter(index: number) {
       switch (index) {
@@ -28,42 +25,38 @@ export class CAppStats {
         case 3: return this.columnSamples;   // +0x1f10
         case 4: return this.lastSampleTick;   // +0x1f14
         default:
-          // UNVERIFIED: k outside 0..4 reads before +0x1f04 (into the +0x1554 table) or past the end of
-          // CAppStats (0x1f18); no caller passes such k (all push 0 or 1).
+          // UNVERIFIED: an index outside 0..4 reads into the preceding table or past the end of the struct in
+          // the original; no caller passes one.
           throw new Error('UNVERIFIED sub_43ddf0: index ' + index + ' outside the +0x1f04..+0x1f14 dwords');
       }
     }
 
     // Original: sub_43de10 at 0x43de10
-    // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0xba4[i][j].
     /** Returns the recorded net-income sample for a player at a history column. */
     getIncomeSample(playerIndex: number, sampleIndex: number) {
       return this.incomeHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de40 at 0x43de40
-    // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1f4[i][j].
     /** Returns the recorded cash sample for a player at a history column. */
     getCashSample(playerIndex: number, sampleIndex: number) {
       return this.cashHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de70 at 0x43de70
-    // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1554[i][j].
     /** Returns the recorded unit-count sample for a player at a history column. */
     getUnitCountSample(playerIndex: number, sampleIndex: number) {
       return this.unitCountHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43dea0 at 0x43dea0
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Returns this + 0x15*i = &name[i] (char[0x15] row).
+    // Names are char[0x15] rows.
     /** Returns the stored name buffer of a tracked player. */
     getPlayerName(playerIndex: number) {
       return this.playerNames[playerIndex];
     }
 
     // Original: sub_460b20 at 0x460b20
-    // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: resets all history tables; returns this. */
     initStats(): any {
       this.resetStats();
@@ -71,15 +64,14 @@ export class CAppStats {
     }
 
     // Original: sub_460b36 at 0x460b36
-    // Reset. __fastcall (ecx = this), plain ret. eax at return = the GetTickCount value (0x460b76).
+    // Returns the tick count it stored.
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats() {
       let nameIdx = 0;                          // row index of the char[0x15] name table
       let playerIdx = 0;
       let rowOff = 0;                          // row byte offset, step 0x7c
       for (;;) {
-        // inner loop, edx = 0..0x78 step 4 (unsigned jb 0x7c), ecx = 0
-        const r = (rowOff / 0x7c) | 0;         // row of the int32[20][31] tables (ebx = r*0x7c)
+        const r = (rowOff / 0x7c) | 0;         // row of the int32[20][31] tables
         let colOff = 0;
         do {
           this.cashHistory[r][colOff >>> 2] = 0;
@@ -106,21 +98,20 @@ export class CAppStats {
     }
 
     // Original: sub_460be4 at 0x460be4
-    // Update. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world (CWorld). _abi.json returns "none".
     /** Registers players once, then every 30 s samples cash, income and units, compacting when full. */
     recordSamples(world: any) {
       if (world === 0) {
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
       }
       if (world.getLocalPlayer() === 0) {
-        return; // eax not set by this function on this path (eax = sub_43c184 result 0)
+        return;
       }
       const playerList = world.getCategoryList(2);
       let playerObj;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
         if (((phase << 24) >> 24) < 2) {
-          return; // eax not set by this function on this path (eax = sub_414ba0 result)
+          return;
         }
         this.playerCount = 1;
         this.players[0] = world.getLocalPlayer();
@@ -140,16 +131,16 @@ export class CAppStats {
           } while (playerObj !== 0);
         }
       }
-      // GetTickCount is unsigned; cmp/jle is a signed 32-bit compare, so the result is read as int32
+      // GetTickCount is unsigned, but the original compares as signed 32-bit
       if (!((readTickCount() | 0) > ((this.lastSampleTick + 0x7530) | 0))) {
-        return; // eax not set by this function on this path (eax = sub_408b87 result)
+        return;
       }
       this.lastSampleTick = readTickCount() | 0;
       if (this.sampleColumn > 0x1e) {
         if (this.playerCount > 0) {
           let ebx = 0;                      // row byte offset, step 0x7c
           do {
-            const r = (ebx / 0x7c) | 0;     // row (ebx = r*0x7c)
+            const r = (ebx / 0x7c) | 0;     // row
             let esi = 0;                    // source column byte offset, step 8
             let dstOff = 0;                    // destination column byte offset, step 4
             do {
@@ -184,9 +175,9 @@ export class CAppStats {
       }
       if (this.playerCount > 0) {
         let rowOff = 0;                     // row byte offset, step 0x7c
-        let playerIdx = 0;                     // index into players (+0x1a4) (pointer [ebp-0x18], step 4)
+        let playerIdx = 0;                     // index into players
         do {
-          const r = (rowOff / 0x7c) | 0;    // row (var_1c = r*0x7c)
+          const r = (rowOff / 0x7c) | 0;    // row
           playerObj = playerList.seek(4, 0);
           if (playerObj !== 0 && this.players[playerIdx] !== playerObj) {
             for (;;) {
@@ -197,8 +188,6 @@ export class CAppStats {
           }
           let unitCount = 0;
           const esi = world.getCategoryList(1);
-          // stack-sharing: its args are the 4 and 0
-          // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
           let ebx = esi.seek(4, 0);
           while (ebx !== 0) {
             if (ebx.getOwner() === playerObj) {
@@ -208,8 +197,8 @@ export class CAppStats {
             }
             ebx = esi.seek(5, 0);
           }
-          // UNVERIFIED: if the player search above ended with var_50 = 0, the original calls through a NULL
-          // object below (0x460f04 / 0x460f43); ported literally (the JS access throws).
+          // UNVERIFIED: if the player search above ended with playerObj = 0, the original calls through a NULL
+          // object below; ported literally (the JS access throws).
           if (this.columnSamples === 0) {
             let value = playerObj.getCash();
             this.cashHistory[r][this.sampleColumn] = value | 0;
@@ -241,12 +230,11 @@ export class CAppStats {
         this.sampleColumn = (this.sampleColumn + 1) | 0;
         this.columnSamples = 0;
       }
-      return; // eax not set: original returns caller's stale eax (0x460d5e..0x460d64: ret 4)
+      return; // the original returns a stale value here
     }
 
     // Original: sub_43dec0 at 0x43dec0
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Returns the player pointer +0x1a4[i].
-    /** Returns the player pointer at slot index of the +0x1a4 array. */
+    /** Returns the player pointer at slot index of the players array. */
     getPlayer(index: any) {
       return this.players[index];
     }

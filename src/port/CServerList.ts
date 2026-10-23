@@ -1,6 +1,6 @@
-// CServerList — embedded struct at CApp+0x10810, size 0x14, no vtable (CApp.md §7).
-// Holds a CList (records (+0x0), composition per X5) of CGameServerEntry records (new(0xcc) + sub_45ec80) kept sorted
-// by the mode in sortMode (+0x10) (0 / 1: string compare, 5: int compare).
+// The list of known multiplayer game servers, embedded in CApp. Holds a CList (records) of CGameServerEntry
+// items kept sorted by sortMode (0: by name, 1: by comment, 5: by number).
+// Original: size 0x14, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { CGameServerEntry, CList } from "./classes.ts";
@@ -14,16 +14,14 @@ export class CServerList {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45ef50 at 0x45ef50
-    // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
     initSortedList(): any {
-      this.records.initList();            // CList init at +0
+      this.records.initList();
       this.sortMode = 0;
       return this;
     }
 
     // Original: sub_45ef70 at 0x45ef70
-    // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
       let record = this.records.navigate(4);
@@ -37,25 +35,23 @@ export class CServerList {
         } while (record !== 0);
       }
       this.records.destroyList();
-      return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
+      return; // the original returns a stale value here
     }
 
     // Original: sub_45efb3 at 0x45efb3
-    // Sorted insert. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item (CGameServerEntry).
-    // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
+    // Returns the result of the last call made (the insert result, or the item's destroy result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
     insertSorted(item: any) {
       let atHead = 1;
       let result;
-      let target;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
+      let target;                           // insert to make, labelled by original address: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
       let cur = this.records.navigate(4);
       if (cur === 0) {
         target = 0x45efd7;
       } else {
-        // var_4 = &edi.sortMode (+0x10)
         for (;;) {
           const sortKind = this.sortMode;
-          let greater = false;              // true → 0x45f027 / 0x45f09a (item sorts before ebx); false → 0x45f04b
+          let greater = false;              // true: item sorts before cur
           if (sortKind === 0) {
             const itemKey = item.getEntryName();
             const curKey = cur.getEntryName();
@@ -72,9 +68,8 @@ export class CServerList {
             result = a;
             greater = (a | 0) > (c | 0);
           }
-          // any other mode: 0x45f009: jmp 0x45f04b
+          // any other mode: never greater
           if (greater) {
-            // jne 0x45f0a0 / je 0x45f02d
             target = (atHead !== 0) ? 0x45f0a0 : 0x45f02d;
             break;
           }
@@ -106,12 +101,10 @@ export class CServerList {
       if (item !== 0) {
         result = item.destroy(1);
       }
-      return result;                           // 0x45f049 → 0x45efe7..0x45efed: ret 4
+      return result;
     }
 
     // Original: sub_45f0f8 at 0x45f0f8
-    // Handle a message object. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CDatagram).
-    // Packet type 0x7a: update matching items or insert a new CGameServerEntry; other types: remove matching items.
     /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
     processGameListPacket(packet: any) {
       let pkt = packet;
@@ -131,7 +124,7 @@ export class CServerList {
             record = this.records.navigate(5);
           }
         }
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
       }
       record = this.records.navigate(4);
       while (record !== 0) {
@@ -148,25 +141,24 @@ export class CServerList {
         if (mode > 0) {
           this.setSortMode(mode);
         }
-        return; // eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
       }
-      record = new CGameServerEntry().initGameServerEntry(pkt); // decision X2 (ctor sub_45ec80 = CGameServerEntry)
+      record = new CGameServerEntry().initGameServerEntry(pkt);
       if (record !== 0) {
         this.insertSorted(record);
-        return; // 0x45f1b2 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
+        return; // the original returns a stale value here
       }
       if (pkt !== 0) {
         pkt.destroy(1);
       }
-      return; // 0x45f182 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
+      return; // the original returns a stale value here
     }
 
     // Original: sub_45f1e8 at 0x45f1e8
-    // Set sort mode and re-sort. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = new mode.
-    // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_45efb3.
+    // Moves every item into a temporary CList, then re-inserts each with insertSorted.
     /** Changes the sort mode and re-sorts all records by reinserting them. */
     setSortMode(mode: any) {
-      const tmpList = new CList(); // [ebp-0x10]: stack-local CList
+      const tmpList = new CList();
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
@@ -193,12 +185,10 @@ export class CServerList {
         }
       }
       tmpList.destroyList();
-      return; // eax not set: original returns caller's stale eax
+      return; // the original returns a stale value here
     }
 
     // Original: sub_45f0b6 at 0x45f0b6
-    // List iterator of CServerList: s0 != 0 → first item (CList mode 4), else next item (mode 5).
-    // __thiscall (ecx = CServerList, CList at records (+0x0) per X5), ret 0x4. Returns sub_41f3c2's eax.
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
     iterateEntries(restart: any) {
       if (restart !== 0) {
@@ -208,7 +198,6 @@ export class CServerList {
     }
 
     // Original: sub_45f0e3 at 0x45f0e3
-    // __thiscall (ecx = CServerList, CList at records (+0x0) per X5), plain `ret`. Returns sub_41f3c2(list, 8).
     /** Moves the list cursor to the last entry and returns it. */
     getLastEntry() {
       return this.records.navigate(8);

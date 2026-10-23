@@ -5,8 +5,8 @@ import { fclose, feof, fgetc, fopen } from "./crt.js";
 // </imports>
 
 // Original: sub_468de0 at 0x468de0
-// cdecl; s0 = file name (char*). Opens it with fopen(s0, "r") and returns the sum of all bytes read by fgetc,
-// reduced modulo 0x601 after every byte (unsigned div). Returns 0 if fopen fails.
+// Opens the file with fopen(name, "r") and returns the sum of all bytes read by fgetc, reduced modulo 0x601
+// after every byte (unsigned). Returns 0 if fopen fails.
 /** Returns the byte sum of a file modulo 0x601, or 0 if it cannot be opened. */
 export function computeFileChecksum(fileName) {
     const file = fopen(fileName, 0x49f2de);
@@ -28,8 +28,8 @@ export function computeFileChecksum(fileName) {
 }
 
 // Original: sub_468e50 at 0x468e50
-// cdecl, no params. For i in [0, *(int16*)0x49f2dc): checksum of file ro_u32(0x49f2bc + 4*i) (sub_468de0) must
-// equal ro_u32(0x49f2cc + 4*i); returns 0 on the first mismatch, else 1.
+// For i in [0, *(int16*)0x49f2dc): the checksum of file ro_u32(0x49f2bc + 4*i) must equal ro_u32(0x49f2cc + 4*i);
+// returns 0 on the first mismatch, else 1.
 /** Checks every listed data file against its expected checksum; returns 1 if all match. */
 export function verifyDataFileChecksums() {
     let fileIdx = 0;

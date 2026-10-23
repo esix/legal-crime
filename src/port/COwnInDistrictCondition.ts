@@ -1,10 +1,11 @@
-// COwnInDistrictCondition — vtable 0x4913a0, base CVictoryCondition.
+// Victory condition "own something in a district" (extends CVictoryCondition). Unused in the original;
+// its methods are not ported.
+// Original: vtable 0x4913a0.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CVictoryCondition } from "./classes.ts";
 // </imports>
 
-// vtable 0x4913a0
 export class COwnInDistrictCondition extends CVictoryCondition {
     isEpisodeEndMet(..._args: any[]) { return deadCode('sub_463814'); }   // not ported (dead code)
 

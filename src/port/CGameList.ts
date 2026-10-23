@@ -1,11 +1,6 @@
-// CGameList — embedded struct at CApp+0x68, size 0x14, no vtable (CApp.md §2).
-// Holds a CList (gameRecords (+0x0), composition per X5) of CGameSessionInfo records (new(0x11c) + sub_43dee0), kept sorted
-// by the mode in sortMode (+0x10) (0..5, dispatched through the jump table at image 0x48d608 in sub_43e113).
-//
-// Representations used in this file:
-//  - G.data_477994 is the CApp pointer (ecx of CApp::sub_43e540 / sub_43e560).
-//  - G.data_488c10 is the mutable char*[6] array at 0x488c10 (_globals.md; written by sub_433db0).
-//  - Import 0x401edc = Beep (crt-library.md import table).
+// The app's list of network game sessions (CGameSessionInfo records), kept sorted by one of six sort modes and
+// updated from game-list packets. Embedded in CApp.
+// Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
@@ -24,16 +19,15 @@ export class CGameList {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_43e0b0 at 0x43e0b0
-    // Ctor. __fastcall (ecx = this), plain ret. Returns this.
+    // Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
     initSortedList(): any {
-      this.gameRecords.initList();            // CList init at +0
+      this.gameRecords.initList();
       this.sortMode = 0;
       return this;
     }
 
     // Original: sub_43e0d0 at 0x43e0d0
-    // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
       let record = this.gameRecords.navigate(4);
@@ -47,11 +41,10 @@ export class CGameList {
         } while (record !== 0);
       }
       this.gameRecords.destroyList();
-      return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
+      return; // the original returns a stale value
     }
 
     // Original: sub_436cb0 at 0x436cb0
-    // Item count. __fastcall (ecx = this), plain ret. Returns the CList int16 count sign-extended (cwde).
     /** Returns the number of game records in the list (int16, sign-extended). */
     getItemCount() {
       const count = this.gameRecords.getCount();
@@ -59,30 +52,27 @@ export class CGameList {
     }
 
     // Original: sub_436e20 at 0x436e20
-    // __fastcall (ecx = this), plain ret. Returns sortMode (+0x10) (sort mode).
-    /** Returns the current sort mode (sortMode (+0x10)). */
+    /** Returns the current sort mode. */
     getSortMode() {
       return this.sortMode;
     }
 
     // Original: sub_43e113 at 0x43e113
-    // Sorted insert by mode. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item (CGameSessionInfo).
-    // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
+    // Returns the result of the last call made (the list insert or the item's deleting destructor).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
     insertSorted(item: any) {
       let atHead = 1;
       let result;
-      let target;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
+      let target;                           // insert site reached: 0x43e139 (insert mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
       let cur = this.gameRecords.navigate(4);
       if (cur === 0) {
         target = 0x43e139;
       } else {
-        // var_4 = &var_c.sortMode (+0x10)
         for (;;) {
           const sortKind = this.sortMode;
-          let greater = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9
+          let greater = false;              // true: item sorts before cur
           if (!ugt(sortKind, 5)) {
-            // jmp dword [4*ebx + 0x48d608]. Table (image 0x48d608, 6 dwords):
+            // The original dispatches through the 6-entry jump table at 0x48d608.
             switch (ro_u32(0x48d608 + Math.imul(sortKind, 4))) {
               case 0x43e16d: {
                 const itemKey = item.getHostLocation();
@@ -94,7 +84,7 @@ export class CGameList {
                   order = strcmp(t0, t1);
                 }
                 greater = order > 0;
-                break;                      // same test as 0x43e2ce
+                break;
               }
               case 0x43e1f9: {
                 const itemKey = item.getSessionVersionText();
@@ -133,7 +123,7 @@ export class CGameList {
                 const itemKey = G.data_488c10[int16(item.getSessionGameOption())];
                 const curKey = G.data_488c10[int16(cur.getSessionGameOption())];
                 result = strcmp(curKey, itemKey);
-                greater = result > 0;          // fall into 0x43e2ce
+                greater = result > 0;
                 break;
               }
               default:
@@ -141,7 +131,6 @@ export class CGameList {
             }
           }
           if (greater) {
-            // je 0x43e1b3 / jne 0x43e2d8
             target = (atHead !== 0) ? 0x43e2d8 : 0x43e1b3;
             break;
           }
@@ -173,18 +162,16 @@ export class CGameList {
       if (item !== 0) {
         result = item.destroy(1);
       }
-      return result;                           // 0x43e1d4 → 0x43e14a..0x43e150: ret 4
+      return result;
     }
 
     // Original: sub_43e2f2 at 0x43e2f2
-    // Remove the item at the cursor. __fastcall (ecx = this), plain ret. Returns sub_41f670's eax.
     /** Removes the record at the list cursor. */
     removeCurrentItem() {
       return this.gameRecords.removeCurrent();
     }
 
     // Original: sub_43e305 at 0x43e305
-    // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first record when first is nonzero, otherwise the next record. */
     getFirstOrNextItem(first: any) {
       if (first !== 0) {
@@ -194,9 +181,8 @@ export class CGameList {
     }
 
     // Original: sub_43e332 at 0x43e332
-    // Handle a message object. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CDatagram).
     // Type 0x7a: update matching items or insert a new CGameSessionInfo (with a sound / Beep); type 0x7b: remove
-    // matching items; the packet is deleted unless it was consumed. Returns the eax of the last call made.
+    // matching items; the packet is deleted unless it was consumed. Returns the result of the last call made.
     /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
     handleGameListPacket(packet: any) {
       let pkt = packet;
@@ -219,8 +205,8 @@ export class CGameList {
           result = this.sortMode;
           if (result > 2) {
             this.setSortMode(result);
-            // UNVERIFIED: sub_43e465 returns "none", so eax here is its stale eax; not representable.
-            return;                         // 0x43e373 → 0x43e394..0x43e398: ret 4
+            // UNVERIFIED: setSortMode returns nothing, so the original returns a stale value here; not representable.
+            return;
           }
           return result;
         }
@@ -233,7 +219,7 @@ export class CGameList {
           }
         }
 
-        record = new CGameSessionInfo(); // decision X2 (ctor sub_43dee0 = CGameSessionInfo)
+        record = new CGameSessionInfo();
         result = record;
         record = record.initGameSessionInfo(pkt);
         result = record;
@@ -255,7 +241,7 @@ export class CGameList {
           }
         }
       }
-      // any other packet type: 0x43e34e: jmp 0x43e388
+      // any other packet type falls through to here
       if (pkt !== 0) {
         result = pkt.destroy(1);
       }
@@ -263,11 +249,10 @@ export class CGameList {
     }
 
     // Original: sub_43e465 at 0x43e465
-    // Set sort mode and re-sort. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = new mode.
-    // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_43e113.
+    // Moves every item into a temporary list, then re-inserts each through insertSorted.
     /** Changes the sort mode and re-inserts every record in the new order. */
     setSortMode(mode: any) {
-      const tmpList = new CList(); // [ebp-0x10]: stack-local CList
+      const tmpList = new CList(); // stack-local CList in the original
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
@@ -294,7 +279,7 @@ export class CGameList {
         }
       }
       tmpList.destroyList();
-      return; // 0x43e4ff..: ret 4 — eax not set: original returns caller's stale eax
+      return; // the original returns a stale value
     }
 }
 

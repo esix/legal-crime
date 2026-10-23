@@ -16,15 +16,14 @@ import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // Original: sub_45dd50 at 0x45dd50
-// ctor. __thiscall (ecx = this; _abi.json Q10: no direct call site), 1 stack slot (ret 4): s0 = SOCKADDR_IN pointer
-// or NULL. Returns this.
+// `address` is a SOCKADDR_IN or 0. Returns chat.
 /** Constructs the chat display object: members, address/port, scrollbar and text input. */
 export function initChatDisplay(chat, address) {
-  chat.field_0x10.initScrollBar();                        // CScrollBar ctor
-  chat.field_0xb0.initTextWidget();                        // CTextWidget ctor
-  initChatLineList(chat.field_0x108);                       // CList init
-  initPlayerList(chat.field_0x128);                       // CList init
-  initReliableMessageList(chat.field_0x13c);                       // CList init
+  chat.field_0x10.initScrollBar();
+  chat.field_0xb0.initTextWidget();
+  initChatLineList(chat.field_0x108);
+  initPlayerList(chat.field_0x128);
+  initReliableMessageList(chat.field_0x13c);
   if (address !== 0) {
     memmove(chat.field_0x118, address, 0x10);
   } else {
@@ -44,14 +43,13 @@ export function initChatDisplay(chat, address) {
   slider.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
   slider.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
   slider.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
-  // Read-only image dwords (_globals.json mutable: false): 0x48e3e8 = 0x91, 0x48e3ec = 0x1d9, 0x48e3f0 = 0x302,
-  // 0x48e3f4 = 0x1f2 (a rectangle left, top, right, bottom).
+  // Text box rectangle (left, top, right, bottom) at 0x48e3e8: 0x91, 0x1d9, 0x302, 0x1f2.
   const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;
   const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;
   const textBox = chat.field_0xb0;
   textBox.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
   textBox.setScrollWhenFull(0);
-  textBox.setText(0x48e408);                       // image string, empty
+  textBox.setText(0x48e408);                       // empty string
   textBox.setFocused(1);
   textBox.setNextWidget(textBox);
   textBox.setPrevWidget(textBox);
@@ -65,9 +63,8 @@ export function initChatDisplay(chat, address) {
 }
 
 // Original: sub_45df10 at 0x45df10
-// dtor/cleanup. __fastcall (ecx = this; _abi.json Q10: no direct call site), plain `ret`. Clears the focus
-// (sub_4072c0(app, 0)), releases the surfaces +0x0/+0x4 and the palette +0x8 (detached from the primary surface
-// first), then destroys the embedded members in reverse order. Returns the CScrollBar dtor's eax.
+// Clears the focus, releases the surfaces field_0x0/field_0x4 and the palette field_0x8 (detached from the primary
+// surface first), then destroys the embedded members in reverse order. Returns the scroll bar destructor's result.
 /** Releases the chat display's surfaces and palette and destroys its embedded members. */
 export function destroyChatDisplay(chat) {
   const primarySurf = G.data_477994.getPrimarySurface();
@@ -93,15 +90,13 @@ export function destroyChatDisplay(chat) {
   destroyReliableMessageList(chat.field_0x13c);
   destroyPlayerList(chat.field_0x128);
   destroyChatLineList(chat.field_0x108);
-  chat.field_0xb0.destructTextBox();                        // CTextWidget dtor
-  const eax = chat.field_0x10.destructSlider();            // CScrollBar dtor
+  chat.field_0xb0.destructTextBox();
+  const eax = chat.field_0x10.destructSlider();
   return eax;
 }
 
 // Original: sub_45dfb1 at 0x45dfb1
-// __thiscall (ecx = this; _abi.json Q10: no direct call site), 1 stack slot (ret 4) that is never read.
-// Calls sub_406f74 on the CScrollBar +0x10 with the surface +0x4, then loads the bitmaps (sub_45e0d0); on success
-// runs sub_45eab1 and returns 1, else returns 0.
+// The argument is never read.
 /** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
 export function loadChatDisplay(chat, unused1) {
   G.data_477994.getPrimarySurface();
@@ -115,8 +110,7 @@ export function loadChatDisplay(chat, unused1) {
 }
 
 // Original: sub_45dff0 at 0x45dff0
-// Send the text of the +0xb0 edit widget as a chat message, then clear the widget. ecx = this, plain `ret`.
-// Returns sub_406960's eax.
+// Returns the result of clearing the edit box.
 /** Queues the chat edit-box text as a chat message to all players, then clears the edit box. */
 export function sendChatInputMessage(chatScreen) {
   const text = chatScreen.field_0xb0.getText();
@@ -126,9 +120,6 @@ export function sendChatInputMessage(chatScreen) {
     let packet = new CDatagram().initDatagram();
     if (packet !== 0) {
       const seq = nextChatSequenceNumber(chatScreen);
-      // sub_41eeb0 and sub_414e20 read no stack slot, so this push and the push of sub_41eeb0's
-      // result (0x45e059) stay on the stack and become the 5th / 4th stack arguments of sub_43eae0 (stack-sharing,
-      // §7a; _abi.md §8 row sub_45dff0 0x45e070).
       const r_eeb0 = config.getLocationName();
       const r_4e20 = config.getPlayerName();
       packet.buildMsg3fPlayerInfo(seq, int16(chatScreen.field_0xf8), r_4e20, r_eeb0, text);
@@ -136,12 +127,11 @@ export function sendChatInputMessage(chatScreen) {
       addPendingPacket(chatScreen.field_0x13c, packet, seq);
     }
   }
-  // empty string, _globals.md 0x48e408
+  // empty string
   return chatScreen.field_0xb0.setText(0x48e408);
 }
 
 // Original: sub_45e0b0 at 0x45e0b0
-// Post-increment of the int32 sequence counter at +0x138. __thiscall (ecx = this), plain `ret`.
 /** Returns the chat screen's message sequence counter and post-increments it. */
 export function nextChatSequenceNumber(chatScreen) {
   const seq = chatScreen.field_0x138;
@@ -150,73 +140,65 @@ export function nextChatSequenceNumber(chatScreen) {
 }
 
 // Original: sub_45e0d0 at 0x45e0d0
-// (Re)load the screen surfaces "Pics\ChatDisp.bmp" (+0x0) and "Pics\ChatDiBu.bmp" (+0x4), first refreshing the
-// palette from +0x8. __thiscall (ecx = this), plain `ret`.
+// Loads into field_0x0 and field_0x4, first refreshing the palette from field_0x8.
 /** Refreshes the palette and loads the ChatDisp.bmp and ChatDiBu.bmp surfaces. */
 export function loadChatSurfaces(chatScreen) {
-  const dibA = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-  dibA.initDib();                                 // CDib ctor
-  const dibB = new CDib();                // [ebp-0x18] stack CDib (decision X2 for stack-local structs)
-  dibB.initDib();                                 // CDib ctor
+  const dibA = new CDib();
+  dibA.initDib();
+  const dibB = new CDib();
+  dibB.initDib();
   const primary = G.data_477994.getPrimarySurface();
   const directDraw = G.data_477994.getDirectDraw();
   const palette = chatScreen.field_0x8;
   if (palette !== 0) {
     primary.setPalette(palette);
-    // mov esi, eax.
-    // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE lists site 0x45e11d). The 4 bytes past
-    // palPalEntry[255] have no SDK field and are not represented. Every field is written before CreatePalette.
+    // A LOGPALETTE. The 4 bytes past palPalEntry[255] have no SDK field and are not represented. Every field is
+    // written before CreatePalette.
     const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
     if (logPal === 0) {
-      dibB.destructDib();                             // CDib dtor
-      dibA.destructDib();                             // CDib dtor
+      dibB.destructDib();
+      dibA.destructDib();
       return 0;
     }
     logPal.field_0x0 = 0x300;
     logPal.field_0x2 = 0x100;
     const srcPalette = chatScreen.field_0x8;
-    // (GetEntries). &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
+    // fieldPtr(logPal, 4) is palPalEntry
     srcPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
     const hPal = CreatePalette(logPal);
     crtOperatorDelete(logPal);
     GetNearestPaletteIndex(hPal, 0x24a374f);
     DeleteObject(hPal);
-    // pops the sub_46af0c argument
   }
-  // "Pics\ChatDisp.bmp", _globals.md B.4
+  // "Pics\ChatDisp.bmp"
   let surface = ddLoadBitmap(directDraw, 0x48e409, 0, 0);
   chatScreen.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDisp.bmp"
     appendErrorLog(0x48e42d, 0);
-    dibB.destructDib();                               // CDib dtor
-    dibA.destructDib();                               // CDib dtor
-    // pops the sub_437280 arguments
+    dibB.destructDib();
+    dibA.destructDib();
     return 0;
   }
-  // "Pics\ChatDiBu.bmp", _globals.md B.4
+  // "Pics\ChatDiBu.bmp"
   surface = ddLoadBitmap(directDraw, 0x48e41b, 0, 0);
   chatScreen.field_0x4 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDiBu.bmp"
     appendErrorLog(0x48e44d, 0);
-    dibB.destructDib();                               // CDib dtor
-    dibA.destructDib();                               // CDib dtor
-    // pops the sub_437280 arguments
+    dibB.destructDib();
+    dibA.destructDib();
     return 0;
   }
   ddSetColorKey(surface, -1);
-  dibB.destructDib();                                 // CDib dtor
-  dibA.destructDib();                                 // CDib dtor
-  // mov eax, [ebp-0x10]. UNVERIFIED: [ebp-0x10] is never written in this function (the frame holds
-  // CDib [ebp-0x20..-0x19], CDib [ebp-0x18..-0x11], [ebp-0xc], [ebp-0x8], [ebp-0x4]); the original returns stack
-  // garbage here (ghidra/PseudoC agree: uninitialised local). Kept as 0 (§12d rule for unwritten stack slots).
+  dibB.destructDib();
+  dibA.destructDib();
+  // UNVERIFIED: the original returns an uninitialised local (stack garbage) here; kept as 0.
   const result = 0;
   return result;
 }
 
 // Original: sub_45e240 at 0x45e240
-// Queue a "leave" message (sub_43ee10) in the +0x13c list; if that fails, pump the list for up to 10000 ms.
 /** Queues a chat leave message; on failure pumps the pending queue for up to 10 seconds. */
 export function sendChatLeaveMessage(chatScreen) {
   const startTick = readTickCount();
@@ -228,7 +210,6 @@ export function sendChatLeaveMessage(chatScreen) {
     return result;
   }
   const seq = nextChatSequenceNumber(chatScreen);
-  // ecx is still ebx (sub_45e0b0 only spills ecx @0x45e0b4, never writes it)
   result = getChatPlayerId(chatScreen);
   packet.buildMsg3d(seq, result);
   packet.setPeerAddress(chatScreen.field_0x118);
@@ -268,9 +249,8 @@ export function resendDueChatMessages(chatScreen) {
 }
 
 // Original: sub_45e340 at 0x45e340
-// Draw the chat screen: scroll the +0x10 text widget, blit the background (+0x0) and, if +0xc == 0, the
-// highlighted button part of +0x4, draw both widgets, then text-out the message lines (+0x108) and the player
-// list (+0x128). ecx = this, plain `ret`. Returns the eax left by the path taken.
+// The highlighted button is drawn only while field_0xc (hover state) is 0. Returns the result of the last call on
+// the path taken.
 /** Draws the chat screen: background, button, widgets, message lines and the player list. */
 export function drawChatScreen(chatScreen) {
   const backBuffer = G.data_477994.getBackBuffer();
@@ -290,7 +270,7 @@ export function drawChatScreen(chatScreen) {
   }
   chatScreen.field_0x10.autoRepeatPressedButton();
   result = 0;
-  const rect = zeroInit({}, 'W32_RECT');            // [ebp-0x3c] RECT (stack-local SDK struct, §12d)
+  const rect = zeroInit({}, 'W32_RECT');
   rect.field_0x0 = result;
   rect.field_0x4 = result;
   rect.field_0x8 = 0x320;
@@ -311,8 +291,7 @@ export function drawChatScreen(chatScreen) {
     if (y === 0) break;
     if ((y >>> 0) === 0x887601c2) {
       y = restoreAppSurfaces();
-      // je 0x45e54a. ebx != 0 falls through to 0x45e42a
-      // 0x8876021c test at 0x45e54a, which fails for 0 and jumps to 0x45e42a. Either way the retry loop ends.
+      // Either way the retry loop ends after a surface restore.
       break;
     }
     if ((y >>> 0) !== 0x8876021c) break;
@@ -324,15 +303,12 @@ export function drawChatScreen(chatScreen) {
     rect.field_0x8 = 0xc8;
     rect.field_0xc = 0x2a;
     const idx = result.field_0xc << 4;
-    // BltFast; 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT
-    // read-only int32 table, stride 16 (_globals.json "mutable": false).
+    // 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT; button positions are a read-only table, stride 16
     backBuffer.bltFast(ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx), chatScreen.field_0x4, rect, 0x11);
   }
-  // CTextWidget slot 0x0
   chatScreen.field_0xb0.draw();
-  // CScrollBar slot 0x0
   chatScreen.field_0x10.draw();
-  const hdc = localRef(0);                         // [ebp-0x28] HDC (out-param of GetDC)
+  const hdc = localRef(0);                         // HDC (out-param of GetDC)
   result = backBuffer.getDC(hdc);
   if (result !== 0) {
     return result;
@@ -415,9 +391,8 @@ export function drawChatScreen(chatScreen) {
 }
 
 // Original: sub_45e733 at 0x45e733
-// Mouse click at (s0, s1) (low words, read with `mov si/di, word [ebp+8/0xc]`). ecx = this, ret 0x8.
-// Click in the +0xb0 edit widget: focus it, return 0. Click in the +0x10 widget or outside the button rectangle
-// return 0. Click on the button: blit its pressed image, Sleep(250), return 1.
+// Only the low 16 bits of x and y are used. A click on the button blits its pressed image, sleeps 250 ms and
+// returns 1; every other click returns 0.
 /** Handles a chat screen click: focuses the edit box, scrolls, or presses the button. */
 export function handleChatMouseDown(chatScreen, x, y) {
   const mx = x & 0xffff;
@@ -439,14 +414,13 @@ export function handleChatMouseDown(chatScreen, x, y) {
   if (hit !== 0) {
     return 0;
   }
-  // [ebp-0x4] < [0x48e3a8] / > [0x48e3b0], [ebp-0x8] < [0x48e3ac] / > [0x48e3b4] → 0x45e7fe
-  // (jl / jg / jl / jle: signed; 0x48e3a8..0x48e3b4 are read-only, _globals.json)
+  // button rectangle at 0x48e3a8 (signed compares)
   if (mx < ro_i32(0x48e3a8) || mx > ro_i32(0x48e3b0)
       || my < ro_i32(0x48e3ac) || my > ro_i32(0x48e3b4)) {
     return 0;
   }
   G.data_477994.playSound(0, 0);
-  const rect = zeroInit({}, 'W32_RECT');            // [ebp-0x20] RECT (stack-local SDK struct, §12d)
+  const rect = zeroInit({}, 'W32_RECT');
   rect.field_0x0 = 0;
   rect.field_0x4 = 0x2a;
   rect.field_0x8 = 0xc8;
@@ -457,20 +431,17 @@ export function handleChatMouseDown(chatScreen, x, y) {
 }
 
 // Original: sub_45e870 at 0x45e870
-// Mouse-button event at (s0, s1) for the +0x10 widget. ecx = this, ret 0x8. Returns sub_406c00's eax.
 /** Forwards a mouse release at (x, y) to the chat screen's scroll bar widget. */
 export function handleChatMouseUp(chatScreen, x, y) {
   return chatScreen.field_0x10.dragThumb(x & 0xffff, y & 0xffff, 1);
 }
 
 // Original: sub_45e894 at 0x45e894
-// Mouse move at (s0, s1): +0xc = 0 inside the button rectangle 0x48e3a8..0x48e3b4, else -1 (sound 9 on entering),
-// then forward to the +0x10 widget. ecx = this, ret 0x8. Returns sub_406c00's eax.
+// field_0xc = 0 inside the button rectangle at 0x48e3a8, else -1 (sound 9 on entering).
 /** Updates the chat button hover state (with sound) and forwards the move to the scroll bar. */
 export function handleChatMouseMove(chatScreen, x, y) {
   const mx = x & 0xffff;
   let hover = -1;
-  //                     cmp ecx, [0x48e3ac]; jl; cmp ecx, [0x48e3b4]; jg → 0x45e8ce (signed; read-only table)
   if (mx >= ro_i32(0x48e3a8) && mx <= ro_i32(0x48e3b0)
       && (y & 0xffff) >= ro_i32(0x48e3ac) && (y & 0xffff) <= ro_i32(0x48e3b4)) {
     hover = 0;
@@ -485,15 +456,14 @@ export function handleChatMouseMove(chatScreen, x, y) {
 }
 
 // Original: sub_45e906 at 0x45e906
-// Network message handler. ecx = this, 1 stack slot (ret 0x4): s0 = message (CDatagram packet).
-// Returns the eax left by the path taken.
+// Returns the result of the last call on the path taken.
 /** Handles a received chat network message (join, presence, chat text, acknowledgement). */
 export function handleChatNetMessage(chatScreen, message) {
   const backBuffer = G.data_477994.getBackBuffer();
   const listComm = G.data_477994.getListCommunication();
-  // UNVERIFIED: [ebp-0x10] / [ebp-0xc] / [ebp-0x104] are uninitialised stack slots until a callee writes them
-  // (sub_43ff54 / sub_43f7b0 / GetDC write them only on success); they start as 0 here.
-  const senderId = localRef(0);                         // [ebp-0x10] int32 (out-param)
+  // UNVERIFIED: senderId, var_c and hdc are uninitialised in the original until a callee writes them (only on
+  // success); they start as 0 here.
+  const senderId = localRef(0);                         // int32 (out-param)
   if ((message.getMessageType() | 0) >= 0x3c && (message.getMessageType() | 0) < 0x40) {
     let reply = new CDatagram().initDatagram();
     if (reply !== 0) {
@@ -511,22 +481,20 @@ export function handleChatNetMessage(chatScreen, message) {
   if (result === 0x3e) {
     return addOrUpdatePlayer(chatScreen.field_0x128, message);
   } else if (result === 0x3f) {
-    const hdc = localRef(0);                      // [ebp-0x104] HDC (out-param of GetDC)
-    //                     (IDirectDrawSurface::GetDC)
+    const hdc = localRef(0);                      // HDC (out-param of GetDC)
     result = backBuffer.getDC(hdc);
     if (result === 0) {
-      const var_c = localRef(0);                      // [ebp-0xc] int32 (out-param)
-      const senderName = new Int8Array(0x1c);             // [ebp-0xfc..-0xe1] char buffer (frame layout)
-      const var_1c = new Int8Array(0xc);              // [ebp-0x1c..-0x11] char buffer (frame layout)
-      const chatText = new Int8Array(0x54);             // [ebp-0xe0..-0x8d] char buffer (frame layout)
+      const var_c = localRef(0);                      // int32 (out-param)
+      const senderName = new Int8Array(0x1c);
+      const var_1c = new Int8Array(0xc);
+      const chatText = new Int8Array(0x54);
       result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, var_1c, chatText);
       if (result !== 0) {
         const lineList = chatScreen.field_0x108;
         result = hasChatMessageId(lineList, senderId.get());
         if (result === 0) {
-          const lineBuf = new Int8Array(0x70);         // [ebp-0x8c..-0x1d] char buffer (frame layout)
-          // "%s: %s", _globals.md B.4
-          // sprintf; its 4 slots are popped @0x45ea7d
+          const lineBuf = new Int8Array(0x70);
+          // "%s: %s"
           sprintf(lineBuf, 0x48e46d, senderName, chatText);
           result = addChatLine(lineList, lineBuf, hdc.get(), senderId.get());
         }
@@ -544,8 +512,7 @@ export function handleChatNetMessage(chatScreen, message) {
 }
 
 // Original: sub_45eab1 at 0x45eab1
-// Periodic step. __thiscall (ecx = this; only call 0x45dfe1 in sub_45dfb1), plain `ret`.
-// Returns the eax left by the path taken.
+// Returns the result of the last call on the path taken.
 /** Periodic chat step: sends join/heartbeat messages and expires stale players. */
 export function updateChatPresence(chatScreen) {
   const config = G.data_477994.getConfig();
@@ -563,9 +530,6 @@ export function updateChatPresence(chatScreen) {
     if (packet !== 0) {
       seq = nextChatSequenceNumber(chatScreen);
       const r_eeb0 = config.getLocationName();
-      // sub_414e20 reads no stack slot, so this push stays on the stack and
-      // becomes the 3rd stack argument of sub_43ed50 below (stack-sharing, §7a; _abi.md §8 row sub_45eab1 0x45eb20).
-      // ecx is still [ebp-0x4]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
       const r_4e20 = config.getPlayerName();
       packet.buildMsg3cPlayerInfo(seq, r_4e20, r_eeb0);
       packet.setPeerAddress(chatScreen.field_0x118);
@@ -584,9 +548,6 @@ export function updateChatPresence(chatScreen) {
     if (packet !== 0) {
       seq = nextChatSequenceNumber(chatScreen);
       const r_eeb0 = config.getLocationName();
-      // sub_414e20 reads no stack slot, so this push stays on the stack and
-      // becomes the 4th stack argument of sub_43e9e6 below (stack-sharing, §7a; _abi.md §8 row sub_45eab1 0x45ebc9).
-      // ecx is still [ebp-0x4] (sub_41eeb0 never writes ecx).
       const r_4e20 = config.getPlayerName();
       packet.buildMsg3ePlayerInfo(seq, int16(chatScreen.field_0xf8), r_4e20, r_eeb0);
       packet.setPeerAddress(chatScreen.field_0x118);
@@ -605,8 +566,7 @@ export function updateChatPresence(chatScreen) {
 }
 
 // Original: sub_45ec08 at 0x45ec08
-// Restore lost surfaces: clear the primary palette, Restore +0x0 then +0x4; if both succeed, reload them
-// (sub_45e0d0). ecx = this, plain `ret`. Returns the last Restore result.
+// Returns the last restore() result.
 /** Restores the lost chat surfaces and reloads their bitmaps if both restores succeed. */
 export function restoreChatSurfaces(chatScreen) {
   let result = G.data_477994.getPrimarySurface();
@@ -626,7 +586,6 @@ export function restoreChatSurfaces(chatScreen) {
 }
 
 // Original: sub_45ec60 at 0x45ec60
-// __thiscall (ecx = this), plain `ret`. Returns the int16 at +0xf8 sign-extended.
 /** Returns the chat screen's sign-extended 16-bit player id. */
 export function getChatPlayerId(chatScreen) {
   return int16(chatScreen.field_0xf8);

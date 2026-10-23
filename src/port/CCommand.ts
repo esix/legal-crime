@@ -1,9 +1,7 @@
-// CCommand — vtable 0x483830, base CFactoryObject 0x475f30, abstract, fields +0x10..+0x27
-// (ControlsCommands.md §3, §3.1, §3.1.1). Plus a few CCopMoveCommand / CMovementCommand slots that sit
-// next to it in the image (sub_424280, sub_4242d0, sub_4242f0).
-// +0x10 u16 issuing player id; +0x14 / +0x18 heap int16 lists (counts +0x20 / +0x22);
-// +0x1c heap int32 list (count +0x24). The heap lists are raw `operator new` buffers:
-// Int16Array / Int32Array, accessed only at that width.
+// Abstract base of the player commands: issued by a player, written to and read from the network stream, then
+// executed by the world. Extends CFactoryObject. Holds the issuing player id and three heap lists sized by
+// allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
+// Original: vtable 0x483830, size 0x28.
 // <imports>
 import { ro_f32 } from "../runtime/image.js";
 import { localRef, ref, setLo16 } from "../runtime/mem.js";
@@ -15,35 +13,30 @@ import { crtOperatorDelete } from "./crt.js";
 // vtable 0x483830
 export class CCommand extends CFactoryObject {
     // Original: sub_424280 at 0x424280
-    // vtable slot +0x64; no inputs; plain `ret` (0x424286). ecx param per §7a Q1 (vtable slot; unused).
     executesImmediately() {
       return 0;
     }
 
     // Original: sub_4242d0 at 0x4242d0
-    // vtable slot +0x80; stdcall-like (float* out), `ret 4` (0x4242df). ecx param per §7a Q1 (unused).
-    // arg2 is a float out-param ref; the original returns that same pointer.
+    // Returns the out-param it was given.
     /** Writes elapsed fraction (now-start)/(end-start) to out float; base writes -1.0. */
     getProgress(outProgress: any) {
-      const st0 = fromDouble(ro_f32(0x480854)); // read-only float32 -1.0, _globals.md
+      const st0 = fromDouble(ro_f32(0x480854)); // float32 constant -1.0
       outProgress.set(toFloat32(st0));
       return outProgress;
     }
 
     // Original: sub_4242f0 at 0x4242f0
-    // vtable slot +0x84 (SetPlayerId); thiscall (this, int16 id), `ret 4` (0x424305).
-    // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
-    // (0x4242f3 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
-    /** Stores the issuing player's id (word at +0x10). */
+    // Returns the 16-bit id; in the original the upper 16 bits of the return value are stale.
+    /** Stores the issuing player's id (a word). */
     setIssuingPlayerId(playerId: number) {
       const id16 = playerId & 0xffff;
       this.issuingPlayerId = id16;
-      return id16;                              // ax-only result
+      return id16;
     }
 
     // Original: sub_426b11 at 0x426b11
-    // vtable slot +0x70 (FreeBuffers); fastcall (ecx = this), plain `ret` (0x426b49).
-    // The pointers are not cleared after the free (ControlsCommands.md Q9: they stay dangling).
+    // The pointers are not cleared after the free (the original leaves them dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
     freeArgLists() {
       let ptr = this.actorIds;
@@ -56,24 +49,20 @@ export class CCommand extends CFactoryObject {
       }
       ptr = this.params;
       if (ptr) {
-        // 0x426b3e..0x426b44. UNVERIFIED: the original eax here is operator delete's leftover (p - 4,
-        // crt.js sub_46af0c note); the shim returns undefined. No caller of this path reads it
-        // (sub_426af5's callers overwrite eax with `mov eax, ebx`).
+        // UNVERIFIED: the original returns operator delete's leftover value here (p - 4); the shim returns
+        // undefined. No caller reads it.
         ptr = crtOperatorDelete(ptr);
       }
       return ptr;
     }
 
     // Original: sub_426b50 at 0x426b50
-    // vtable slot +0x4c (Write); thiscall (this, CGameOutput* stream), `ret 4` (0x426be3).
-    // Stream slots (ControlsCommands.md "Stream interfaces"): +0x0c int16 writer, +0x10 int32 writer.
-    // eax at return is the result of the last stream call.
+    // Returns the result of the last stream call.
     writeToStream(stream: any) {
       let result;
       result = stream.writeInt32(this.issuingPlayerId & 0xffff);
       if (this.actorIds !== 0) {
         const count = this.actorCount;
-        // stream +0x0c reads only the low word: `movsx word` 0x405457
         result = stream.writeInt16(count);
         let i = 0;
         if (count > i) {
@@ -127,25 +116,21 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426c60 at 0x426c60
-    // vtable slot +0x48 (Read); thiscall (this, CGameInput* stream), `ret 4` (0x426da1).
-    // Stream slots (ControlsCommands.md "Stream interfaces"): +0x10 int16* out, +0x14 int32* out.
     readFromStream(stream: any) {
       let rv;
       let idx;
-      const playerIdRef = localRef(0);              // [ebp-0xc] int32 local (stack garbage until written by the callee)
-      const countRef = localRef(0);             // [ebp-0x10] int16 local (count)
-      const actorIdRef = localRef(0);              // [ebp-0x8] int32 local
-      const targetIdRef = localRef(0);              // [ebp-0x4] int32 local
+      const playerIdRef = localRef(0);              // int32 (uninitialised in the original until the stream writes it)
+      const countRef = localRef(0);             // int16
+      const actorIdRef = localRef(0);              // int32
+      const targetIdRef = localRef(0);              // int32
       rv = stream.readInt32(playerIdRef);
       this.issuingPlayerId = playerIdRef.get() & 0xffff;
       rv = stream.readInt16(countRef);
       this.actorCount = (countRef.get() << 16) >> 16;
       if (((countRef.get() << 16) >> 16) !== 0) {
-        // mov [ecx+0x14], eax. operator new(n*2) @0x426ca9: raw buffer, int16 elements only.
-        // UNVERIFIED: a negative count makes the original request a huge size. operator new returns NULL on
-        // failure, never throws (crt-library.md §3.4 / sub_46de14), but malloc's `size + 4` (0x46b42e) wraps for
-        // counts -1/-2, so the result is either NULL or a small block; the fill loop is skipped either way
-        // (jle 0x426cbd). `new Int16Array(negative)` throws RangeError here instead.
+        // UNVERIFIED: a negative count makes the original request a huge size. Its operator new returns NULL on
+        // failure instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a
+        // small block; the fill loop is skipped either way. `new Int16Array(negative)` throws RangeError here.
         rv = new Int16Array((countRef.get() << 16) >> 16);
         this.actorIds = rv;
         idx = 0;
@@ -163,8 +148,6 @@ export class CCommand extends CFactoryObject {
       rv = stream.readInt16(countRef);
       this.targetCount = (countRef.get() << 16) >> 16;
       if (((countRef.get() << 16) >> 16) !== 0) {
-        // mov [ecx+0x18], eax.
-        // operator new(n*2) @0x426d08: raw buffer, int16 elements only.
         // UNVERIFIED: negative count, as above.
         rv = new Int16Array((countRef.get() << 16) >> 16);
         this.targetIds = rv;
@@ -183,18 +166,16 @@ export class CCommand extends CFactoryObject {
       const numParams = (countRef.get() << 16) >> 16;
       this.paramCount = numParams;
       if (numParams === 0) {
-        // 0x426d4e writes only ax
+        // the original sets only the low 16 bits of the return value
         return setLo16(rv, numParams);
       }
-      // mov [ecx+0x1c], eax.
-      // operator new(n*4) @0x426d68: raw buffer, int32 elements only.
       // UNVERIFIED: negative count, as above (`new Int32Array(negative)` throws RangeError).
       rv = new Int32Array(numParams);
       this.params = rv;
       idx = 0;
       if (((countRef.get() << 16) >> 16) > idx) {
         do {
-          // &buf[i], scalar out-param §4
+          // out-param: element i of params
           rv = stream.readInt32(ref(this.params, idx));
           idx = ((idx + 1) << 16) >> 16;
         } while (idx < ((countRef.get() << 16) >> 16));
@@ -203,10 +184,9 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426da4 at 0x426da4
-    // vtable slot +0x5c (Validate); fastcall (ecx = this), plain `ret` (0x426e85 / 0x426e98).
+    // Checks that the issuing player is alive, every actor is alive and owned by that player, and every target is
+    // alive. Returns 1 if valid, else 0.
     validateCommand() {
-      // push dword [this+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
-      // `word [ebp+8]`, ControlsCommands.md §3.1 overlaps); ecx = [this+8] (world); call [vt+0x4]
       const player = this.world.getObjectById(this.issuingPlayerId);
       if (!player) {
         return 0;
@@ -220,7 +200,6 @@ export class CCommand extends CFactoryObject {
         if (count > i) {
           // both re-read per iteration
           do {
-            // (argument-widening read of the int16 element; sub_43ab22 reads only the low word)
             const obj = this.world.getObjectById(this.actorIds[i]);
             if (!obj) {
               return 0;
@@ -257,10 +236,8 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426ea0 at 0x426ea0
-    // vtable slot +0x6c (AllocBuffers); thiscall (this, int16 n14, int16 n18, int16 n1c), `ret 0xc` (0x426f0b).
-    // Returns ax-only per _abi.json: when the +0x1c buffer is allocated eax is that buffer pointer
-    // (0x426efc..0x426f01); otherwise only ax = (int16)arg4 is defined (0x426eec), the upper half being the
-    // previous eax (a buffer pointer or the caller's eax). Callers that use the result need an UNVERIFIED note.
+    // Returns the params buffer when one is allocated; otherwise only the low 16 bits (the param count) are
+    // defined in the original, the upper half being stale.
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
     allocArgLists(actorCount: number, targetCount: number, paramCount: number) {
       const numActors = (actorCount << 16) >> 16;
@@ -270,31 +247,27 @@ export class CCommand extends CFactoryObject {
       const numParams = (paramCount << 16) >> 16;
       this.paramCount = numParams;
       if (numActors > 0) {
-        this.actorIds = new Int16Array(numActors);  // operator new(n*2) @0x426ecb: raw buffer, int16 elements only
+        this.actorIds = new Int16Array(numActors);
       }
       if (numTargets > 0) {
-        this.targetIds = new Int16Array(numTargets);  // operator new(n*2) @0x426ee1: raw buffer, int16 elements only
+        this.targetIds = new Int16Array(numTargets);
       }
       const paramLen = (paramCount << 16) >> 16;
       if (paramLen > 0) {
-        const buf = new Int32Array(paramLen);       // operator new(n*4) @0x426efc: raw buffer, int32 elements only
+        const buf = new Int32Array(paramLen);
         this.params = buf;
         return buf;
       }
-      return paramLen;                              // ax-only result
+      return paramLen;
     }
 
     // Original: sub_426f10 at 0x426f10
-    // vtable slot +0x78 (GetPlayer); fastcall (ecx = this), plain `ret` (0x426f23).
     /** Looks up the issuing player object in the world by stored player id. */
     getIssuingPlayer() {
-      // push dword [ebx+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
-      // `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+0x4]; eax = its result
       return this.world.getObjectById(this.issuingPlayerId);
     }
 
     // Original: sub_426f24 at 0x426f24
-    // vtable slot +0x7c; fastcall (ecx = this), plain `ret` (0x426f3f).
     /** Removes the command from world table/scheduler, then finishes it. */
     cancelCommand() {
       this.world.unregisterObject(this);
@@ -302,18 +275,16 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426f40 at 0x426f40
-    // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x426f5a).
     /** Completes the command: queues it on world delete list, clears actor's current command. */
     finishCommand() {
       return this.world.addToCategoryList(this, 0xf);
     }
 
     // Original: sub_429780 at 0x429780
-    // vtable slot +0x74 (deleting dtor); thiscall (this, flags), `ret 4` (0x4297a4).
     /** Deleting destructor: runs command dtor, frees memory when flags bit 0 set. */
     destroyCommand(flags: any) {
       if (this) {
-        this.destructCommand();                     // CCommand dtor
+        this.destructCommand();
         if (flags & 1) {
           crtOperatorDelete(this);
         }
@@ -322,10 +293,9 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426a90 at 0x426a90
-    // ctor: thiscall (this, world), `ret 4` (0x426af2).
     /** Constructor (CCommand). */
     initCommand(world: any): any {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();                       // base constructor
       setClass(this, CCommand);
       this.world = world;
       if (world && world.getLocalPlayer()) {
@@ -344,7 +314,7 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426af5 at 0x426af5
-    // dtor: fastcall (ecx = this), plain `ret` (0x426b10). eax = sub_426b11's result.
+    // Returns freeArgLists' result.
     /** Destructor (CCommand); does not free the object. */
     destructCommand(): any {
       setClass(this, CCommand);

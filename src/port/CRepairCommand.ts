@@ -1,6 +1,7 @@
-// CRepairCommand — vtable 0x483c98, base CCommand 0x483830, size 0x30, factory id 0x1e
-// (ControlsCommands.md §3.15 / §3.1.1). Own fields: +0x28 / +0x2c CPtr timestamps (nested { field_0x0 }, X3).
-// Heap buffer (sub_4289a0): +0x14 int16[1] = object id.
+// Command that repairs a building over time, charging the owner for each step (base CCommand, factory
+// id 0x1e). The building's id is the single entry of actorIds; the repair start and end game times are
+// kept for the progress bar.
+// Original: vtable 0x483c98, size 0x30.
 // <imports>
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
@@ -8,20 +9,19 @@ import { crtOperatorDelete } from "./crt.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 
-// vtable 0x483c98
 export class CRepairCommand extends CCommand {
     // Original: sub_4289e8 at 0x4289e8
-    // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428a1e / 0x428b3c / 0x428b60).
+    // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
+    // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
     onTimerEvent(eventCode: any) {
-      const nowPtr = new CPtr();    // [ebp-0x24] stack CPtr (decision X2 / X3)
-      const copyPtr = new CPtr();    // [ebp-0x20] stack CPtr (decision X2 / X3)
-      const nowPtr2 = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const delayPtr = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
-      const endPtr = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const copyPtr2 = new CPtr();    // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const nowPtr3 = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const wakePtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      // int16 element, argument-widening read
+      const nowPtr = new CPtr();
+      const copyPtr = new CPtr();
+      const nowPtr2 = new CPtr();
+      const delayPtr = new CPtr();
+      const endPtr = new CPtr();
+      const copyPtr2 = new CPtr();
+      const nowPtr3 = new CPtr();
+      const wakePtr = new CPtr();
       const building = this.world.getObjectById(this.actorIds[0]);
       const player = this.getIssuingPlayer();
       if (!building || !player) {
@@ -43,12 +43,9 @@ export class CRepairCommand extends CCommand {
       const maxHp2 = building.getMaxHitPoints();
       const hp2 = building.getHitPoints();
       const missingHp = (maxHp2 - hp2) | 0;
-      // unsigned; low 32 bits in eax
-      // high half discarded
+      // unsigned multiply, low 32 bits kept
       const delay = ((Math.imul(interval, missingHp) >>> 0) / 5) >>> 0;
-      // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8: sub_4289e8 0x428ab7 / 0x428aa2)
       const delayTime = delayPtr.setValue(delay).field_0x0;
-      //                     only dereferenced below); ecx = [ecx]; call sub_43c150 (ret 4); 0x428ab5: push dword [eax]
       const now = this.world.copyGameTimeTo(nowPtr2).field_0x0;
       const endTime = addGameTime(now, delayTime);
       const end = endPtr.setValue(endTime).field_0x0;
@@ -65,36 +62,30 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_428b63 at 0x428b63
-    // vtable slot +0x80; thiscall (this, float *out), ret 4 (0x428bc5).
-    // *out = (float)((now - +0x28) / (+0x2c - +0x28)) computed on the x87 stack; returns out.
+    // *out = (float)((now - start) / (end - start)); returns out.
     getProgress(outProgress: any) {
-      const nowPtr = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       const start = this.repairStartTime.getValue();
       const elapsed = (now - start) | 0;
-      // 0x428b99: fstp tbyte [ebp-0x10] (kept as the X87 object)
       const elapsedFp = fromInt32(elapsed);
       const end = this.repairEndTime.getValue();
-      // &ebx->repairStartTime (+0x28)
       const start2 = this.repairStartTime.getValue();
       const total = (end - start2) | 0;
       const st_b = fromInt32(total);
-      // fld tbyte [ebp-0x10]; st0 = st_b, st1 = var_10
-      // fdivp st(1), st → st1 / st0
       const st0 = div(elapsedFp, st_b);
       outProgress.set(toFloat32(st0));
       return outProgress;
     }
 
     // Original: sub_429a10 at 0x429a10
-    // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
-    // Returns al only.
+    // Factory type id.
     getFactoryId() {
       return 0x1e;
     }
 
     // Original: sub_429a20 at 0x429a20
-    // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429a4a).
+    // Deleting destructor.
     destroyCommand(flags: any) {
       if (this) {
         setClass(this, CRepairCommand);
@@ -107,22 +98,19 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_4289a0 at 0x4289a0
-    // ctor: thiscall (this, world, obj), ret 8 (0x4289e5).
     /** Constructor (CRepairCommand). */
     initRepairCommand(world: any, obj: any): any {
-      this.initCommand(world);                  // CCommand ctor, ret 4
+      this.initCommand(world);                  // CCommand ctor
       this.repairStartTime.clearValue();             // CPtr init
       this.repairEndTime.clearValue();             // CPtr init
       setClass(this, CRepairCommand);
-      CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // AllocBuffers n14=1, n18=0, n1c=0
-      // id, returns ax
+      CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // one actor, no targets or params
       const id = obj.getObjectId();
       this.actorIds[0] = (id << 16) >> 16;
       return this;
     }
 
     // Original: sub_4303a0 at 0x4303a0
-    // factory default ctor (fastcall, ecx = this), plain ret (0x4303c9).
     /** Default constructor (CRepairCommand). */
     initRepairCommandDefault(): any {
       this.initCommand(0);                     // CCommand ctor, world = 0

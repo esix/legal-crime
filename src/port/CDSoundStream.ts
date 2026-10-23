@@ -1,4 +1,5 @@
-// CDSoundStream — vtable 0x49f26c.
+// DirectSound streaming buffer. None of its methods are reached in the port.
+// Original: vtable 0x49f26c.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { deadCode } from "../runtime/mem.js";

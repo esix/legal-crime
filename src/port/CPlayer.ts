@@ -1,37 +1,7 @@
-// CPlayer — vtable 0x488858, size 0x1d4, base CGameObject.
-// Part 1: ctor, finances, scheduled events, recompute, requirement tables, relation table
-// (sub_4305a0 .. sub_4311c3). Faithful port; see docs/specs/structs/_conventions.md.
-//
-//
-// Iterator idiom (§7a stack-sharing): `push 0; push 4; push N; ecx = world; call sub_43aef0` — sub_43aef0
-// pops only N (ret 4); the dwords 4 and 0 stay on the stack and are the stack args of the list call
-// [vt+0] that follows (_abi.md §8 proven: sub_4308f0 0x43090c). Ported as it.vtable[0x0](it, 4, 0).
-//
-// CPlayer (part 2) — vtable 0x488858, base CGameObject, size 0x1d4.
-// Strict port of: sub_431244, sub_4313c6, sub_431542, sub_431df3, sub_431e63, sub_431fb4,
-// sub_431fd3, sub_432384, sub_4323f0 (with its jump-table fragments sub_432439, sub_432466, sub_432493,
-// sub_4324c0, sub_4324ed, sub_43251a, sub_432544, sub_43256e, sub_432598 ported inline), sub_4325c7,
-// sub_432608, sub_432650, sub_432691, sub_432723.
-//
-// Layout used: world (+0x8) world (CWorld), cachedHqId (+0xce) u16 cached HQ id,
-// fbiRaidStartTime (+0x120) / investigationStartTime (+0x124) / rumourStartTime (+0x128) i32 game-time stamps, skillEffectTimes (+0x1b0) CPtr[8] ({ field_0x0 }, X3).
-// Read-only image data (_globals.md, mutable: false), verified against Capone.EXE:
-//   0x4862c8 / 0x4862dc  business table, stride 0x30 (dwords at +0x0 and +0x14 of each entry)
-//   0x4887b4  int32[8] event codes = [7, 8, 9, 10, 11, 12, 13, 15]
-//   0x4887d4  int16[8] intervals   = [28, 7, 7, 7, 7, 7, 7, 7]
-//   0x4887e4 / 0x4887e8 / 0x4887ec / 0x4887f0 / 0x488840  dword 0xffffffff (message colour/position arg)
-// Jump tables (image dwords, verified against Capone.EXE):
-//   0x4887f4 (sub_431542, index = code - 7, 9 entries) = [0x431652, 0x431744, 0x4317ec, 0x431894, 0x431989,
-//            0x431c00, 0x431a73, 0x431c00, 0x431b80]
-//   0x48881c (sub_4323f0, index = (int16)s0, 9 entries) = [0x432439, 0x432466, 0x432493, 0x4324c0, 0x4324ed,
-//            0x43251a, 0x432544, 0x43256e, 0x432598]
-// Mutable globals: G.data_4a0cc0 (CStringTable, `mov ecx, 0x4a0cc0`), G.data_4a139c (char*[6], set by the ctor).
-// sub_43aef0(world, n) returns the CObList world+0x1a+n*0x14; its slot 0 is the list walk (4 = first,
-// 5 = next). Its callers push 0 and 4 before the list index; sub_43aef0 pops only the index, so 4 and 0
-// are the stack args of the following `call [edx]` (§7a stack-sharing, _abi.md §8).
-//
-// CPlayer — vtable 0x488858, base CGameObject, size 0x1d4 (Players.md §1 "CPlayer"), part 3:
-// slots 0x10c..0x11c and the small getters/setters 0x432b50..0x432da0.
+// A player of the game (base CGameObject): cash, income and expenses, bribe shares and totals and favour
+// points per body (army/FBI/senate/police), scheduled economy events, relations to other players, the recruit
+// menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
+// Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
@@ -51,10 +21,10 @@ import type { Ref } from "../runtime/types.ts";
 // vtable 0x488858
 export class CPlayer extends CGameObject {
     // Original: sub_430790 at 0x430790
-    // vtable slot +0x68 (add income): thiscall (this, s0 = amount), ret 4 (0x430859). Returns the adjusted amount.
+    // Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
     addIncome(amount: number) {
-      let arg = amount | 0;                                   // [ebp+0x8]
+      let arg = amount | 0;
       const net = this.netIncome;
       if (net > 0) {
         const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(arg)));
@@ -64,7 +34,6 @@ export class CPlayer extends CGameObject {
         let leftover;
         do {
           const i = int16(category);
-          // ecx <<= 2
           this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
             fromDouble(ro_f32(0x48879c))), fromInt32(this.bribeTotals[i])));
           this.favourPoints[i] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
@@ -82,7 +51,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430860 at 0x430860
-    // vtable slot +0x6c (spend): thiscall (this, s0 = amount), ret 4 (0x4308e8). Returns old cash - new cash.
+    // Returns old cash - new cash.
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
     spendMoney(amount: number) {
       const oldCash = this.cash;
@@ -100,8 +69,6 @@ export class CPlayer extends CGameObject {
         if (this.world.getLocalPlayer() === this) {
           playGameSound(0x18, 0);
           const msg = G.data_4a0cc0.getString(0x14, 0);
-          // add esp, 0x14 (cleans these 3 slots
-          // and sub_408a92's 2; those 2 lie beneath as slots 3..4, sub_408a70 reads only s0..s2)
           postGameMessage(1, msgPos, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
@@ -114,7 +81,6 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4308f0 at 0x4308f0
-    // vtable slot +0xd8: fastcall (this), plain ret. 1 if the player owns a list-1 object whose vt+0x18c != 7.
     /** True if the player owns any unit that is not a Cadillac (type 7). */
     hasGangsters() {
       const list = this.world.getCategoryList(1);
@@ -134,7 +100,6 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430951 at 0x430951
-    // vtable slot +0x70 (can-afford): thiscall (this, s0 = amount), ret 4. (cash - amount) >= -200000.
     /** True if cash minus amount stays at or above -200000. */
     canAfford(amount: number) {
       let balance = (this.cash - amount) | 0;
@@ -149,16 +114,15 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430980 at 0x430980
-    // vtable slot +0x24 (on add-to-world): fastcall (this), plain ret. Schedules events 0x64, 0x66, 0x67.
+    // Schedules events 0x64, 0x66, 0x67.
     onAddedToWorld() {
-      // [ebp-4], register-local &world (+0x8)
       this.world.addToCategoryList(this, 2);
-      const timePtr1 = new CPtr();                // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const duePtr1 = new CPtr();                // [ebp-0x18]
-      const timePtr2 = new CPtr();                // [ebp-0x14]
-      const duePtr2 = new CPtr();                // [ebp-0x10]
-      const timePtr3 = new CPtr();                 // [ebp-0xc]
-      const duePtr3 = new CPtr();                 // [ebp-0x8]
+      const timePtr1 = new CPtr();
+      const duePtr1 = new CPtr();
+      const timePtr2 = new CPtr();
+      const duePtr2 = new CPtr();
+      const timePtr3 = new CPtr();
+      const duePtr3 = new CPtr();
       const gameTime1 = this.world.copyGameTimeTo(timePtr1);
       const time1 = gameTime1.getValue();
       const due1 = duePtr1.setValue((time1 + 1) | 0);
@@ -174,18 +138,17 @@ export class CPlayer extends CGameObject {
       const jitter = urem32(tick, weekMinutes, 0x430a1b);
       const dueTime = (now + jitter) | 0;
       const due3 = duePtr3.setValue(dueTime);
-      return this.world.scheduleEvent(this, 0x67, due3.value);   // eax of sub_43af10 is returned (0x430a3c: ret)
+      return this.world.scheduleEvent(this, 0x67, due3.value);
     }
 
     // Original: sub_430a40 at 0x430a40
-    // vtable slot +0x28: fastcall (this), plain ret. +0x88 = 0.
     onRemovedFromWorld() {
       this.alive = 0;
       return this;
     }
 
     // Original: sub_430a58 at 0x430a58
-    // vtable slot +0x2c (scheduled-event handler): thiscall (this, s0 = event code (word)), ret 4. Returns 1.
+    // Scheduled-event handler (event code read as a 16-bit value). Returns 1.
     onTimerEvent(eventCode: number) {
       const code = uint16(eventCode);
       if (code === 0x66) {
@@ -195,13 +158,13 @@ export class CPlayer extends CGameObject {
           const payment = crtFtol(div(fromInt32(debt), fromDouble(ro_f32(0x4887a8))));
           this.spendMoney(payment);
         }
-        const intervalPtr = new CPtr();              // [ebp-0x28] stack CPtr (decision X2 / X3)
-        const nowPtr = new CPtr();              // [ebp-0x2c]
-        const duePtr = new CPtr();              // [ebp-0x24]
+        const intervalPtr = new CPtr();
+        const nowPtr = new CPtr();
+        const duePtr = new CPtr();
         const minutesPerWeek = getMinutesPerWeek();
         const q = ((minutesPerWeek >>> 0) / 0xa) >>> 0;
         const intervalRef = intervalPtr.setValue(q);
-        const interval = intervalRef.value;                       // becomes sub_402d20's 2nd slot, _abi.md §8
+        const interval = intervalRef.value;
         const nowRef = this.world.copyGameTimeTo(nowPtr);
         const due = addGameTime(nowRef.value, interval);
         const dueRef = duePtr.setValue(due);
@@ -217,12 +180,12 @@ export class CPlayer extends CGameObject {
             hideBannerText();
           }
         }
-        const intervalPtr2 = new CPtr();              // [ebp-0x1c] stack CPtr (decision X2 / X3)
-        const nowPtr2 = new CPtr();              // [ebp-0x20]
-        const duePtr2 = new CPtr();              // [ebp-0x18]
+        const intervalPtr2 = new CPtr();
+        const nowPtr2 = new CPtr();
+        const duePtr2 = new CPtr();
         const baseInterval = getBaseTimeInterval();
         const intervalRef2 = intervalPtr2.setValue(baseInterval);
-        const interval = intervalRef2.value;                       // becomes sub_402d20's 2nd slot, _abi.md §8
+        const interval = intervalRef2.value;
         const nowRef2 = this.world.copyGameTimeTo(nowPtr2);
         const due2 = addGameTime(nowRef2.value, interval);
         const dueRef2 = duePtr2.setValue(due2);
@@ -230,15 +193,14 @@ export class CPlayer extends CGameObject {
         return 1;
       }
       if (code === 0x67) {
-        // [ebp-4], register-local &world (+0x8)
         if (this.world.getLocalPlayer() === this) {
           this.runTimedSkillEffects();                          // timed tech events
-          const intervalPtr3 = new CPtr();            // [ebp-0x10] stack CPtr (decision X2 / X3)
-          const nowPtr3 = new CPtr();            // [ebp-0x14]
-          const duePtr3 = new CPtr();             // [ebp-0xc]
+          const intervalPtr3 = new CPtr();
+          const nowPtr3 = new CPtr();
+          const duePtr3 = new CPtr();
           const minutesPerDay = getMinutesPerDay();
           const intervalRef3 = intervalPtr3.setValue(minutesPerDay);
-          const interval = intervalRef3.value;                    // becomes sub_402d20's 2nd slot, _abi.md §8
+          const interval = intervalRef3.value;
           const nowRef3 = this.world.copyGameTimeTo(nowPtr3);
           const due3 = addGameTime(nowRef3.value, interval);
           const dueRef3 = duePtr3.setValue(due3);
@@ -249,23 +211,20 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430bd0 at 0x430bd0
-    // vtable slot +0x80: no-op, ret 0xc (0x430bd4). ecx is never read; as a vtable-slot target it takes ecx
-    // first (§7a Q1; _abi.json vslot_ecx_added). s0..s2 are not read.
+    // No-op in the original; the arguments are not read.
     /** Owner hook from a unit; local player refreshes target's relation cache for codes 1/2. */
     onUnitNotify(unit: any, code: any, target: any) {
-      return; // eax not set: original returns caller's stale eax (0x430bd4: ret 0xc; _abi.json returns "none")
+      return; // the original returns a stale value here
     }
 
     // Original: sub_430bd7 at 0x430bd7
-    // vtable slot +0x64: fastcall (this), plain ret. Returns +0x14 (net income of the last recompute).
-    /** Return net income computed by the last economy recompute (+0x14). */
+    /** Return net income computed by the last economy recompute. */
     getNetIncome() {
       return this.netIncome;
     }
 
     // Original: sub_430c30 at 0x430c30
-    // vtable slot +0x5c (recompute finances and stats): fastcall (this), plain ret (0x430e43).
-    // eax at return = cwde of the last sub_43c113 result (0x430e1c); nothing writes eax after it.
+    // Returns the last category level read (sign-extended).
     /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
     recomputeEconomy() {
       let net = 0;
@@ -280,7 +239,6 @@ export class CPlayer extends CGameObject {
       let list = this.world.getCategoryList(1);
       let item = list.seek(4, 0);
       if (item !== 0) {
-        // register/stack-local &salaryExpenses (+0x1c)
         do {
           if (item.getOwner() === this) {
             net = (net - item.getSalary()) | 0;
@@ -293,7 +251,6 @@ export class CPlayer extends CGameObject {
       list = this.world.getCategoryList(0);
       item = list.seek(4, 0);
       if (item !== 0) {
-        // register/stack-local base pointers, Players.md §1 pointer-to-field
         do {
           if (item.getOwner() === this && item.getKind() === 0) {
             if (item.getCollectorStatus() !== 0) {
@@ -304,7 +261,7 @@ export class CPlayer extends CGameObject {
                   this.grossIncome = (this.grossIncome + item.computeIncome()) | 0;
                   const baseIncome = item.computeIncomeWithoutOwnerBonus();
                   const cat = item.getIllegalKind();
-                  // UNVERIFIED: index ecx comes from vt+0x190; no range check in the original (literal index, §7b)
+                  // UNVERIFIED: the index comes from getIllegalKind(); no range check in the original
                   this.categoryIncome[cat] = (this.categoryIncome[cat] + baseIncome) | 0;
                   const kind = item.getIllegalKind();
                   this.categoryBuildingCount[kind] = (this.categoryBuildingCount[kind] + 1) | 0;
@@ -319,11 +276,11 @@ export class CPlayer extends CGameObject {
       const curCash = this.cash;
       if (curCash < 0) {
         net = (net + crtFtol(fromInt32(curCash))) | 0;
-        // salaryExpenses (+0x1c) - cash
+        // salaryExpenses - cash
         this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(curCash)));
       }
       this.netIncome = net;
-      const totals = new Int32Array(5);                   // [ebp-0x5c..-0x4c] local int32[5]
+      const totals = new Int32Array(5);                   // local int32[5]
       idx = 0;
       do {
         totals[int16(idx)] = 0;
@@ -343,7 +300,6 @@ export class CPlayer extends CGameObject {
         } while (item !== 0);
       }
       idx = 0;
-      // stack-local base pointers
       do {
         const i = int16(idx);
         if (totals[i] < 0x4c4b40) {
@@ -355,19 +311,16 @@ export class CPlayer extends CGameObject {
         } else {
           this.categoryMarketShare[int16(idx)] = toFloat32(fromInt32(0));
         }
-        // cdecl, st0 result
         const st0_a = lookupStepTable(0x4881cc, this.categoryBuildingCount[i]);
         const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(ro_f32(0x48879c))));
-        // fstp tbyte [ebp-0x28] (st0_a kept as X87)
+        // st0_a is kept at full x87 precision
         const st0_b = lookupStepTable(0x4881f4, sharePct);
-        // fld tbyte [ebp-0x28]
         this.categoryIncomeMultiplier[i] = toFloat32(mul(st0_b, st0_a));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       this.categoryIncomeMultiplier[0] = toFloat32(fromInt32(1));
       this.categoryIncomeMultiplier[4] = toFloat32(fromInt32(1));
       idx = 1;
-      // register-local &world (+0x8)
       let level = 0;
       do {
         if (this.isRumourActive() !== 0) {
@@ -385,15 +338,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430fc6 at 0x430fc6
-    // vtable slot +0xb0: thiscall (this, s0 = float* out, s1 = float* out), ret 8 (0x431096). Two piecewise
-    // lookups: table 0x48814c (8-byte {int32, float}) on +0x18, table 0x48817c on +0xa4[4] (+0xb4).
-    // s0 / s1 are scalar out-params (mem.js ref/localRef, written with .set). Returns eax = [ecx+0x48817c] (0x431064).
+    // Two piecewise lookups: table 0x48814c (8-byte {int32, float}) on grossIncome, table 0x48817c on
+    // bribeTotals[4]. Both outputs are float out-params (refs). Returns the last table base value.
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
     getHeatFactors(incomeHeatOut: any, policeReliefOut: any) {
       let tier = 0;
       let ecx = this.grossIncome;
       if (ecx > ro_i32(0x488154)) {
-        // register-local compare base
         do {
           tier = int16(tier + 1);
           ecx = ro_i32(0x488154 + (tier << 3));
@@ -410,7 +361,6 @@ export class CPlayer extends CGameObject {
       tier = 0;
       ecx = this.bribeTotals[4];
       if (ecx > ro_i32(0x488184)) {
-        // register-local compare base
         do {
           tier = int16(tier + 1);
           ecx = ro_i32(0x488184 + (tier << 3));
@@ -428,22 +378,20 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4310a0 at 0x4310a0
-    // vtable slot +0xb8 (requirement check): thiscall (this, s0 = requirement index), ret 4 (0x4310f3).
     // Table 0x488268: 12-byte entries {+0 int16 category, +4 int32 min level, +8 float min points}.
     /** True if bribe total and favour points for the action's body meet table 0x488268. */
     hasFavoursFor(actionId: number) {
       const rowOffset = Math.imul(actionId, 0xc);
       const minTotal = ro_i32(0x48826c + rowOffset);
       const category = ro_i16(0x488268 + rowOffset);
-      // UNVERIFIED: no range check in the original (literal index, §7b). Rows 0..0x35 of 0x488268 (0x488268..0x4884ef)
-      // all hold category 1..4, inside the 5-element arrays; only an s0 > 0x35 (the bytes from 0x4884f0 on are other
-      // data) would index past bribeTotals (+0xa4) / favourPoints (+0xb8).
+      // UNVERIFIED: no range check in the original. Rows 0..0x35 of 0x488268 all hold category 1..4, inside the
+      // 5-element arrays; only an actionId > 0x35 (the bytes after the table are other data) would index past
+      // bribeTotals / favourPoints.
       let result;
       if (minTotal > this.bribeTotals[category]) {
         result = 0;
       } else {
-        // st0 = points vs st1 = table
-        // CF = C0 clear
+        // favour points >= table minimum (C0 clear)
         const sw = fcomSW(fromDouble(this.favourPoints[category]), fromDouble(ro_f32(0x488270 + rowOffset)));
         if ((sw & 0x100) === 0) {
           result = 1;
@@ -457,17 +405,14 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4310f6 at 0x4310f6
-    // vtable slot +0xbc: thiscall (this, s0 = requirement index), ret 4. If vt+0xb8 passes, subtract the table's
-    // points from +0xb8[category] and return 1; else 0.
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
     spendFavoursFor(actionId: any) {
       if (this.hasFavoursFor(actionId) !== 0) {
         const rowOff = Math.imul(actionId, 0xc);
         const st0 = fromDouble(ro_f32(0x488270 + rowOff));
         const catIdx = ro_i16(0x488268 + rowOff);
-        // st0 = m - st0
-        // UNVERIFIED: no range check in the original (literal index, §7b). Rows 0..0x35 of 0x488268 all hold category
-        // 1..4 (inside the 5-element favourPoints (+0xb8)); only an s0 > 0x35 would index past it.
+        // UNVERIFIED: no range check in the original. Rows 0..0x35 of 0x488268 all hold category
+        // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
         this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), st0));
         return 1;
       }
@@ -475,15 +420,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431142 at 0x431142
-    // vtable slot +0xdc (set relation): thiscall (this, s0 = other player, s1 = value), ret 8.
-    // Table +0x130: 16 entries {+0 int16 id, +4 int32 value}, keyed by the other player's vt+8 id.
-    // Return: on the NULL path eax is never written (stale); on every other path eax = the vt+8 result
-    // (no instruction after 0x431156 writes eax).
+    // relationTable: 16 entries {int16 id, int32 value}, keyed by the other player's object id.
+    // Returns the other player's id (a stale value on the NULL path in the original).
     /** Store the relation value toward another player in the 16-entry table. */
     setRelation(otherPlayer: any, relation: any) {
       let idx = 0;
       if (otherPlayer === 0) {
-        return; // eax not set: original returns caller's stale eax (0x431184: ret 8)
+        return; // the original returns a stale value here
       }
       const otherId = otherPlayer.getObjectId();
       if (uint16(this.relationTable[0].field_0x0) !== 0) {
@@ -493,9 +436,9 @@ export class CPlayer extends CGameObject {
             return otherId;
           }
           idx = (idx + 1) & 0xffff;
-          // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
-          // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431164 (je, or
-          // 0x4311a7 cmp bx, 0x10; jb not taken; jmp 0x431164), so only the read itself is modelled.
+          // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
+          // skillEffectTimes[0], which follows it. Both outcomes of that compare lead to the same place, so only
+          // the read itself is modelled.
           const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
           if (w === 0) break;
           if (!(idx < 0x10)) break;
@@ -509,7 +452,6 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4311c3 at 0x4311c3
-    // vtable slot +0xe0 (get relation): thiscall (this, s0 = other player), ret 4.
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
     getRelation(otherPlayer: CPlayer | 0) {
@@ -529,9 +471,9 @@ export class CPlayer extends CGameObject {
           return this.relationTable[int16(idx)].field_0x4;
         }
         idx = (idx + 1) & 0xffff;
-        // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
-        // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431201 (je, or
-        // 0x43123c cmp bx, 0x10; jb not taken; jmp 0x431201), so only the read itself is modelled.
+        // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
+        // skillEffectTimes[0], which follows it. Both outcomes of that compare return 1, so only the read itself
+        // is modelled.
         const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
         if (w === 0) {
           return 1;
@@ -543,11 +485,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431244 at 0x431244
-    // vtable slot +0xcc (business-type availability test); thiscall (this, s0 = business index), ret 4 (0x4313c3).
     /** True if the player's favours allow opening this business type at its wealth level. */
     canOpenBusiness(businessType: any) {
       const rowOffset = Math.imul(businessType, 0x30);
-      const rowAddr = (rowOffset + 0x4862dc) | 0;     // VA of the table dword (read-only image table, _globals.md 0x4862dc)
+      const rowAddr = (rowOffset + 0x4862dc) | 0;     // address of the read-only business-table dword
       let allowed;
       L: {
         if (ro_i32(rowAddr) === 0) {
@@ -555,11 +496,9 @@ export class CPlayer extends CGameObject {
         }
         if (ro_i32(rowAddr) === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break L; }
         if (ro_i32(rowAddr) === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break L; }
-        // sub_4212c2 == 0 (test eax, eax; jne); vt+0xb8(0x25)
         if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break L; }
         if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break L; }
         if (ro_i32(rowAddr) === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break L; }
-        // sub_4212c2 == 0; vt+0xb8(0x2e)
         if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break L; }
         if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break L; }
         if (ro_i32(rowAddr) === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break L; }
@@ -570,113 +509,98 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4313c6 at 0x4313c6
-    // vtable slot +0xd0 (per business type constant); ecx is never read but taken first (§7a Q1;
-    // _abi.json vslot_ecx_added); s0 = business index; ret 4.
     /** Return the favour-point constant required for a business type and level. */
     getBusinessPolicePoints(businessType: any) {
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 0 && getBusinessValueTier(businessType) === 1) {
         return crtFtol(fromDouble(ro_f32(0x488414)));
       }
-      // table == 0, sub_4212c2 == 2
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 0 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x488450)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x488450)));
       }
-      // table == 1, sub_4212c2 == 0 (test eax, eax; jne)
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(ro_f32(0x48842c)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x48842c)));
       }
-      // table == edx; sub_4212c2 == ecx
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(ro_f32(0x488468)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x488468)));
       }
-      // table == 1, sub_4212c2 == 2
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 1 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x4884b0)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x4884b0)));
       }
-      // table == 2, sub_4212c2 == 0
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(ro_f32(0x488498)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x488498)));
       }
-      // table == 2, sub_4212c2 == 1
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(ro_f32(0x4884d4)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x4884d4)));
       }
-      // table == edx; sub_4212c2 == ecx
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 2 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(ro_f32(0x4883e4)));   // ftol
+        return crtFtol(fromDouble(ro_f32(0x4883e4)));
       }
       return 0;
     }
 
     // Original: sub_431542
-    // disasm 0x431542..0x431df2. vtable slot +0xd4 (timed events, Players.md §1 slot map); fastcall (this),
-    // plain ret. _abi.json returns "none". The jump-table case bodies (table 0x4887f4) are ported inline.
+    // Slot i fires event code int32[8] 0x4887b4 = [7, 8, 9, 10, 11, 12, 13, 15] every int16[8] 0x4887d4 =
+    // [28, 7, 7, 7, 7, 7, 7, 7] days, if the player has the favours for it. The case bodies of the original's
+    // jump table (0x4887f4, indexed by code - 7) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects() {
-      // Stack temporaries (CPtr locals are nested { field_0x0 } objects)
-      const neverTime = new CPtr(); // [ebp-0x674]
-      const delayTime = new CPtr(); // [ebp-0x670]
-      const nowTime = new CPtr(); // [ebp-0x66c]
-      const dueTime = new CPtr(); // [ebp-0x668]
-      const nowTime2 = new CPtr(); // [ebp-0x664]
-      const storedTime = new CPtr(); // [ebp-0x660]
-      const nowTime3 = new CPtr();  // [ebp-0x28]
-      const exposeDelay = new CPtr();  // [ebp-0x24]
-      // char[0x100] stack buffers: [ebp-0x654], [ebp-0x554], [ebp-0x450], [ebp-0x340], [ebp-0x238], [ebp-0x128]
-      // UNVERIFIED: original can overflow these 0x100-byte buffers here (X8, unbounded sprintf with names).
+      // stack CPtr temporaries
+      const neverTime = new CPtr();
+      const delayTime = new CPtr();
+      const nowTime = new CPtr();
+      const dueTime = new CPtr();
+      const nowTime2 = new CPtr();
+      const storedTime = new CPtr();
+      const nowTime3 = new CPtr();
+      const exposeDelay = new CPtr();
+      // char[0x100] stack buffers
+      // UNVERIFIED: the original can overflow these 0x100-byte buffers (unbounded sprintf with names).
       const msgBuf7 = new Int8Array(0x100);
       const msgBuf8 = new Int8Array(0x100);
       const msgBuf9 = new Int8Array(0x100);
       const msgBuf10 = new Int8Array(0x100);
       const msgBuf11 = new Int8Array(0x100);
       const msgBuf13 = new Int8Array(0x100);
-      const shareOut = localRef(0);          // [ebp-0x134] float out-param of vt+0xa4
+      const shareOut = localRef(0);          // float out-param of getMarketShare
       // int16 loop counter
-      // register-local; world is reloaded from world (+0x8) below
       let slot = 7;
       do {
         const slotIdx = slot;
         const byteOff = slotIdx << 2;
-        const codeAddr = 0x4887b4 + byteOff;     // VA of the event-code entry (read-only int32[8] 0x4887b4)
+        const codeAddr = 0x4887b4 + byteOff;     // address of the event-code entry
         if (this.hasFavoursFor(ro_i32(codeAddr)) !== 0) {
           let fire;
           const never = neverTime.setValue(-1).field_0x0;
-          // = &this->skillEffectTimes (+0x1b0)[i]
           const lastTime = this.skillEffectTimes[slotIdx];
           if (isGameTimeEqual(lastTime.field_0x0, never) !== 0) {
             fire = true;
           } else {
-            // (this dword stays on the stack as sub_420b10's 2nd cdecl arg, cleaned at 0x43160d)
             const now = this.world.copyGameTimeTo(nowTime).field_0x0;
             let t = getMinutesPerDay();
             const days = ro_i16(0x4887d4 + 2 * slotIdx);
-            t = Math.imul(t, days) >>> 0;  // mul: low dword of the unsigned product
+            t = Math.imul(t, days) >>> 0;  // low dword of the unsigned product
             const delay = delayTime.setValue(t).field_0x0;
             t = addGameTime(lastTime.field_0x0, delay);
             const due = dueTime.setValue(t).field_0x0;
-            // cdecl, s1 = the dword pushed at 0x4315cb
             fire = isUnsignedLess(due, now) !== 0;
           }
           if (fire) {
             const nowVal = this.world.copyGameTimeTo(nowTime2).field_0x0;
-            // &skillEffectTimes (+0x1b0)[i]
             this.skillEffectTimes[slotIdx].setValueAndCopyTo(storedTime, nowVal);
             const caseIdx = (ro_i32(codeAddr) - 7) | 0;
             if (ugt(caseIdx, 8)) {
-              return;                       // eax not set: original returns caller's stale eax
+              return;                       // the original returns a stale value here
             }
-            // read-only jump table, contents in the file header
+            // read-only jump table indexed by code - 7
             switch (ro_u32(0x4887f4 + 4 * caseIdx)) {
               case 0x431652: {
-                // ---- 0x431652 (code 7) ----
+                // ---- code 7: update the relation of an illegal business of a random rival and report it ----
                 const players = this.world.getCategoryList(2);
-                // CList inside the CObList
                 if (uint16(players.field_0x4.getCount()) === 1) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 let count = 0;
                 let edi: any = 0;
-                // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
                 const skipCount = int16(rnd);
                 if (skipCount > 0) {
@@ -694,14 +618,13 @@ export class CPlayer extends CGameObject {
                 const buildings = this.world.getCategoryList(0);
                 let item = buildings.seek(4, 0);
                 if (item === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 for (;;) {
                   if (item.getKind() === 0 && item.getIllegalKind() !== 0 && item.getOwner() === edi) {
                     const o = item.getOwner();
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
-                        // cleaned at 0x431c9e
                         playGameSound(0x15, 0);
                         item.updateRelation();
                         const owner = item.getOwner();
@@ -709,26 +632,26 @@ export class CPlayer extends CGameObject {
                         const fmt = G.data_4a0cc0.getString(0x14, 9);
                         sprintf(msgBuf7, fmt, name);
                         const pos = item.getPosition();
-                        // add esp, 0x20 (8 slots: its 3 pushes,
-                        // sprintf's 3 leftover slots buf/fmt/name and sub_408a92's 0x15/0 — stack-sharing, §7a)
+                        // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
+                        // reads only the first three
                         postGameMessage(0, pos, msgBuf7, msgBuf7, fmt, name, 0x15, 0);
-                        return;             // 0x431ca1..0x431ca7; eax not set: original returns caller's stale eax
+                        return;             // the original returns a stale value here
                       }
                     }
                   }
                   item = buildings.seek(5, 0);
                   if (item === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x431744: {
-                // ---- 0x431744 (code 8) ----
+                // ---- code 8: report every rival's cash ----
                 const edi = this.world.getCategoryList(2);
                 let item = edi.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (item === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
@@ -738,22 +661,22 @@ export class CPlayer extends CGameObject {
                     const name = item.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xa);
                     sprintf(msgBuf8, fmt, name, numStr);
-                    // add esp, 0x1c (7 slots incl. sprintf's 4 leftover slots — stack-sharing, §7a)
+                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos8, msgBuf8, msgBuf8, fmt, name, numStr);
                   }
                   item = edi.seek(5, 0);
                   if (item === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x4317ec: {
-                // ---- 0x4317ec (code 9) ----
+                // ---- code 9: report every rival's net income ----
                 const edi = this.world.getCategoryList(2);
                 let item = edi.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (item === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
@@ -763,29 +686,27 @@ export class CPlayer extends CGameObject {
                     const name = item.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xb);
                     sprintf(msgBuf9, fmt, name, numStr);
-                    // add esp, 0x1c (7 slots incl. sprintf's 4 leftover slots — stack-sharing, §7a)
+                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos9, msgBuf9, msgBuf9, fmt, name, numStr);
                   }
                   item = edi.seek(5, 0);
                   if (item === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x431894: {
-                // ---- 0x431894 (code 10) ----
+                // ---- code 10: report every rival's gang size ----
                 const playerList = this.world.getCategoryList(2);
                 let rival = playerList.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (rival === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
-                // &this->world (+0x8), only dereferenced below
                 for (;;) {
                   const player = rival;
                   if (player !== this && player.isAlive() !== 0) {
                     let gangSize = 0;
-                    // (ret 4; 4 and 0 stay for [edx])
                     const edi = this.world.getCategoryList(1);
                     let item = edi.seek(4, 0);
                     if (item !== 0) {
@@ -803,56 +724,53 @@ export class CPlayer extends CGameObject {
                     const name = rival.getName();
                     const fmt = G.data_4a0cc0.getString(0x14, 0xc);
                     sprintf(msgBuf10, fmt, name, gangCount);
-                    // add esp, 0x1c (7 slots incl. sprintf's 4 leftover slots — stack-sharing, §7a)
+                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos10, msgBuf10, msgBuf10, fmt, name, gangCount);
                   }
                   rival = playerList.seek(5, 0);
                   if (rival === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x431989: {
-                // ---- 0x431989 (code 11) ----
+                // ---- code 11: report every rival's market share in a random category ----
                 const edi = this.world.getCategoryList(2);
                 let item = edi.seek(4, 0);
-                playGameSound(0x15, 0);        // cleaned at 0x4319be
-                // CRT clock(), crt-library.md: GetTickCount - startup tick
+                playGameSound(0x15, 0);
                 const category = ((clock() | 0) % 4 + 1) | 0;
                 if (item === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
-                // (&G.data_4a139c[idx]; dereferenced at 0x431a26 on every iteration)
                 const catNameIdx = int16(category);
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
                     const noPos11 = ro_i32(0x4887f0);
                     const p = item.getMarketShare(shareOut, category);
-                    // a double in two stack slots
                     const dbl = toDouble(mul(fromDouble(p.get()), fromDouble(ro_f32(0x48879c))));
                     const name = item.getName();
                     const str = G.data_4a139c[catNameIdx];
                     const fmt = G.data_4a0cc0.getString(0x14, 0xd);
                     sprintf(msgBuf11, fmt, str, name, dbl);
-                    // add esp, 0x24 (9 slots incl. sprintf's 6 leftover slots; the double is one JS argument — §7a)
+                    // the extra arguments are stale stack slots left by sprintf (the double is one argument);
+                    // postGameMessage reads only the first three
                     postGameMessage(0, noPos11, msgBuf11, msgBuf11, fmt, str, name, dbl);
                   }
                   item = edi.seek(5, 0);
                   if (item === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x431a73: {
-                // ---- 0x431a73 (code 13) ----
+                // ---- code 13: expose a gangster of a random rival ----
                 const players = this.world.getCategoryList(2);
                 if (uint16(players.field_0x4.getCount()) === 1) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 let count13 = 0;
                 let edi: any = 0;
-                // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
                 const skip13 = int16(rnd);
                 if (skip13 > 0) {
@@ -870,7 +788,7 @@ export class CPlayer extends CGameObject {
                 const units = this.world.getCategoryList(1);
                 let item = units.seek(4, 0);
                 if (item === 0) {
-                  return;                   // eax not set: original returns caller's stale eax
+                  return;                   // the original returns a stale value here
                 }
                 for (;;) {
                   if (item.getKind() === 5 && item.getUnitType() !== 7 && item.isAlive() !== 0 &&
@@ -878,69 +796,64 @@ export class CPlayer extends CGameObject {
                     const o = item.getOwner();
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
-                        // cleaned at 0x431dae
                         playGameSound(0x15, 0);
                         const delayMin = Math.imul(getBaseTimeInterval(), 0x1e);
                         const delayVal = exposeDelay.setValue(delayMin).field_0x0;
                         const nowVal13 = this.world.copyGameTimeTo(nowTime3).field_0x0;
                         const exposeUntil = addGameTime(nowVal13, delayVal);
-                        // target sub_42ecc2, ret 4
                         item.setExposedTime(exposeUntil);
                         const unitOwner = item.getOwner();
                         const name = unitOwner.getName();
                         const fmt = G.data_4a0cc0.getString(0x14, 0xe);
                         sprintf(msgBuf13, fmt, name);
                         const pos = item.getPosition();
-                        // add esp, 0x20 (8 slots: its 3 pushes,
-                        // sprintf's 3 leftover slots and sub_408a92's 0x15/0 — stack-sharing, §7a)
+                        // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
+                        // reads only the first three
                         postGameMessage(0, pos, msgBuf13, msgBuf13, fmt, name, 0x15, 0);
-                        return;             // 0x431db1..0x431db7; eax not set: original returns caller's stale eax
+                        return;             // the original returns a stale value here
                       }
                     }
                   }
                   item = units.seek(5, 0);
                   if (item === 0) {
-                    return;                 // eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                 }
               }
               case 0x431b80: {
-                // ---- 0x431b80 (code 15) ----
-                // (ret 4; 4 and 0 stay for [edx])
+                // ---- code 15: update the relation of a rival HQ and report it ----
                 const edi = this.world.getCategoryList(0);
                 let item = edi.seek(4, 0);
                 while (item !== 0) {
                   if (item.getKind() === 9 && item.getRelation() !== 1 &&
                       this.getRelation(item.getOwner()) === 1) {
-                    // cleaned at 0x431de9
                     playGameSound(0x15, 0);
                     item.updateRelation();
                     const fmt = G.data_4a0cc0.getString(0x14, 0x10);
                     const pos = item.getPosition();
-                    // add esp, 0x14 (5 slots: its 3 pushes and
-                    // sub_408a92's 0x15/0 — stack-sharing, §7a)
+                    // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
+                    // first three
                     postGameMessage(0, pos, fmt, 0x15, 0);
-                    return;                 // 0x431dec..0x431df2; eax not set: original returns caller's stale eax
+                    return;                 // the original returns a stale value here
                   }
                   item = edi.seek(5, 0);
                 }
-                break;                      // falls through to 0x431beb (next loop iteration)
+                break;                      // next loop iteration
               }
               case 0x431c00:
               default:
-                // table entries 5 and 7 (codes 12 and 14) -> 0x431c00
-                return;                     // eax not set: original returns caller's stale eax
+                // codes 12 and 14: nothing
+                return;                     // the original returns a stale value here
             }
           }
         }
         slot = int16(slot - 1);
       } while (slot >= 0);
-      return;                               // 0x431c00..0x431c06; eax not set: original returns caller's stale eax
+      return;                               // the original returns a stale value here
     }
 
     // Original: sub_431df3 at 0x431df3
-    // vtable slot +0x84; fastcall (this), plain ret. Returns 1 + the number of owned list-0 objects with
-    // GetKind 0 and vt+0x1a8 == 4 (16-bit `inc di`).
+    // The count is incremented as a 16-bit value.
     /** Return 1 plus number of owned buildings of business kind 4 (HQ-capable). */
     countBases() {
       let count = 1;
@@ -948,7 +861,7 @@ export class CPlayer extends CGameObject {
       let entry = list.seek(4, 0);
       while (entry !== 0) {
         if (entry.getKind() === 0 && entry.getBusinessCategory() === 4 && entry.getOwner() === this) {
-          count = setLo16(count, count + 1);      // 16-bit; upper half of edi kept
+          count = setLo16(count, count + 1);      // 16-bit; upper half kept
         }
         entry = list.seek(5, 0);
       }
@@ -956,11 +869,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431e63 at 0x431e63
-    // vtable slot +0x8c (find HQ object, cached id in cachedHqId (+0xce)); fastcall (this), plain ret.
     /** Return the player's HQ building, using and refreshing the cached HQ id. */
     findHeadquarters() {
-      // a 32-bit push of the u16 field; the callee CWorld vt+0x4 (sub_43ab22)
-      // reads only the low word (Players.md Q1; _layouts.json overlap "i32-arg16": narrow read)
+      // getObjectById reads only the low 16 bits of the id
       const world = this.world;
       let hq = world.getObjectById(this.cachedHqId);
       if (hq !== 0 && hq.isAlive() !== 0 && hq.getOwner() === this) {
@@ -1002,43 +913,39 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fb4 at 0x431fb4
-    // vtable slot +0x90; thiscall (this, s0 = object), ret 4. cachedHqId (+0xce) = object id; returns vt+0x8's eax.
+    // Returns the building's object id.
     /** Cache the given building's id as the player's HQ. */
     setHeadquarters(building: any) {
       const hqId = building.getObjectId();
       this.cachedHqId = hqId & 0xffff;
-      return hqId;                           // eax unchanged
+      return hqId;
     }
 
     // Original: sub_431fd3 at 0x431fd3
-    // vtable slot +0xec (UI report); thiscall (this, s0 = report object, s1 unused), ret 8 (0x432381).
-    // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx, though the caller sets
+    // menu and reserved are not read.
     /** Populate HQ recruit buttons with affordable unit types and price labels. */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
-      // s0; only loaded into ecx before calls that do not read it
-      // char[0x98] stack buffer [ebp-0x9c..ebp-0x5]
-      // UNVERIFIED: original can overflow the 0x98-byte buffer [ebp-0x9c] here (X8, unbounded sprintf).
+      // UNVERIFIED: the original can overflow this 0x98-byte stack buffer (unbounded sprintf).
       const msgBuffer = new Int8Array(0x98);
-      const progressRef = localRef(0);            // [ebp-0x4] float out-param of vt+0xf0
+      const progressRef = localRef(0);            // float out-param of getRecruitProgress
       let button = 6;
       do {
         clearGameHudButton(button);
         button = (button + 1) | 0;
       } while (ult(button, 0x12));
       if (this.findHeadquarters() === 0) {
-        return;                             // eax not set: original returns caller's stale eax
+        return;                             // the original returns a stale value here
       }
       const p = this.getRecruitProgress(progressRef);
       const sw = fcomSW(fromDouble(p.get()), fromInt32(0));
-      if ((sw & 0x100) === 0) {             // jae: CF (C0) clear -> not below 0
-        return;                             // eax not set: original returns caller's stale eax
+      if ((sw & 0x100) === 0) {             // C0 clear: not below 0
+        return;                             // the original returns a stale value here
       }
-      if ((sw & 0x400) !== 0) {             // jp: PF (C2) set -> unordered
-        return;                             // eax not set: original returns caller's stale eax
+      if ((sw & 0x400) !== 0) {             // C2 set: unordered
+        return;                             // the original returns a stale value here
       }
       let priceText = formatNumberWithSpaces(ro_i32(0x48850c));
       let fmt = G.data_4a0cc0.getString(0x14, 0x11);
-      // sprintf; cleaned at 0x43206c
       sprintf(msgBuffer, fmt, priceText);
       setGameHudButton(0, 6, 0x3a, msgBuffer, 0x62);
       if (this.hasFavoursFor(0) !== 0) {
@@ -1097,15 +1004,14 @@ export class CPlayer extends CGameObject {
         sprintf(msgBuffer, fmt, priceText, dbl);
         setGameHudButton(8, 0xe, 0xd8b, msgBuffer, 0x69);
       }
-      return;                               // eax not set: original returns caller's stale eax
+      return;                               // the original returns a stale value here
     }
 
     // Original: sub_432384 at 0x432384
-    // vtable slot +0xf0; thiscall (this, s0 = float out-param), ret 4. *s0 = HQ business's vt+0x80 value,
-    // or -1.0f (data_488818); returns s0.
+    // -1.0f is the read-only float at 0x488818.
     /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
     getRecruitProgress(out: Ref) {
-      const progressRef = localRef(0);            // [ebp-0x4] float out-param of vt+0x80
+      const progressRef = localRef(0);            // float out-param of getProgress
       const hq = this.findHeadquarters();
       if (hq !== 0) {
         const command = hq.getCurrentCommand();
@@ -1122,9 +1028,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4323f0
-    // fcn.004323f0.c (absent); disasm 0x4323f0..0x4325c4. vtable slot +0xf4; thiscall (this, s0 = case index,
-    // read as a word), ret 4. The jump-table fragments sub_432439, sub_432466, sub_432493, sub_4324c0, sub_4324ed,
-    // sub_43251a, sub_432544, sub_43256e, sub_432598 (Players.md §5) are its case bodies, ported inline here.
+    // slot is read as int16. The case bodies of the original's jump table (0x48881c) are ported inline.
     /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
     orderRecruit(slot: any) {
       let res = this.isAlive();
@@ -1138,35 +1042,30 @@ export class CPlayer extends CGameObject {
       const hq = this.findHeadquarters();
       const slotIdx = int16(slot);
       if (ugt(slotIdx, 8)) {
-        return hq;                         // still in eax
+        return hq;
       }
-      // read-only jump table, contents in the file header
-      // Every case: operator new(0x38); if non-NULL, CRecruitCommand ctor sub_4274b5(p, world, edi, id);
-      // then CWorld sub_43b297(world, p); jmp 0x4325c0 (eax = sub_43b297's result).
+      // read-only jump table; every case issues a CRecruitCommand for one unit type id
       let id;
       switch (ro_u32(0x48881c + 4 * slotIdx)) {
-        case 0x432439: id = 0; break;     // ---- 0x432439 (fragment sub_432439): 0x432449: push 0
-        case 0x432466: id = 1; break;     // ---- 0x432466 (fragment sub_432466): 0x432476: push 1
-        case 0x432493: id = 2; break;     // ---- 0x432493 (fragment sub_432493): 0x4324a3: push 2
-        case 0x4324c0: id = 3; break;     // ---- 0x4324c0 (fragment sub_4324c0): 0x4324d0: push 3
-        case 0x4324ed: id = 4; break;     // ---- 0x4324ed (fragment sub_4324ed): 0x4324fd: push 4
-        case 0x43251a: id = 8; break;     // ---- 0x43251a (fragment sub_43251a): 0x43252a: push 8
-        case 0x432544: id = 9; break;     // ---- 0x432544 (fragment sub_432544): 0x432554: push 9
-        case 0x43256e: id = 5; break;     // ---- 0x43256e (fragment sub_43256e): 0x43257e: push 5
-        case 0x432598: id = 0xb; break;     // ---- 0x432598 (fragment sub_432598): 0x4325a8: push 0xb
+        case 0x432439: id = 0; break;
+        case 0x432466: id = 1; break;
+        case 0x432493: id = 2; break;
+        case 0x4324c0: id = 3; break;
+        case 0x4324ed: id = 4; break;
+        case 0x43251a: id = 8; break;
+        case 0x432544: id = 9; break;
+        case 0x43256e: id = 5; break;
+        case 0x432598: id = 0xb; break;
       }
-      // (each fragment, e.g. 0x432439..0x432461:)
-      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);  // decision X2 (ctor sub_4274b5 = CRecruitCommand)
+      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);
       return this.world.issueCommand(cmd);
     }
 
-    // fragment of sub_4323f0 (jump-table case 8), not an entry point
-
     // Original: sub_4325c7 at 0x4325c7
-    // vtable slot +0xfc; fastcall (this), plain ret. Returns now < rumourStartTime (+0x128) + 2*sub_402cd0() (signed).
+    // now < rumourStartTime + 2 weeks (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
     isRumourActive() {
-      const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const timePtr = new CPtr();
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
       const weekMinutes = getMinutesPerWeek();
@@ -1175,10 +1074,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432608 at 0x432608
-    // vtable slot +0x100; fastcall (this), plain ret. Returns now < investigationStartTime (+0x124) + 2*sub_402cd0() (signed).
+    // now < investigationStartTime + 2 weeks (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
     isInvestigationActive() {
-      const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const timePtr = new CPtr();
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
       const weekMinutes = getMinutesPerWeek();
@@ -1187,10 +1086,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432650 at 0x432650
-    // vtable slot +0x104; fastcall (this), plain ret. Returns now < fbiRaidStartTime (+0x120) + sub_416790()*0x1e (signed).
+    // now < fbiRaidStartTime + 30 base time intervals (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
     isFbiRaidActive() {
-      const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const timePtr = new CPtr();
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
       let raidEnd = Math.imul(getBaseTimeInterval(), 0x1e);
@@ -1199,15 +1098,14 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432691 at 0x432691
-    // vtable slot +0xf8; thiscall (this, s0 = double out-param), ret 4.
-    // *s0 = clamp((double)(uint32)(now - fbiRaidStartTime (+0x120)) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
+    // *out = clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(30 base time intervals), 0, 1).
     /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
     getFbiRaidProgress(out: any) {
-      const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const timePtr = new CPtr();
       const gameTime = this.world.copyGameTimeTo(timePtr);
       let elapsed = gameTime.getValue();
       elapsed = (elapsed - this.fbiRaidStartTime) | 0;
-      // (double)(uint32)eax in EDX:EAX; fld qword EDX:EAX
+      // (double)(uint32)elapsed
       let st0 = crtLoadDouble(crtUint32ToDouble(elapsed));
       let ratio = toDouble(st0);
       const sw1 = fcomSW(st0, fromInt32(0));
@@ -1217,9 +1115,9 @@ export class CPlayer extends CGameObject {
       }
       const raidDuration = Math.imul(getBaseTimeInterval(), 0x1e);
       st0 = crtLoadDouble(crtUint32ToDouble(raidDuration));
-      st0 = div(fromDouble(ratio), st0);    // st0 = [ebp-0xc] / st0
+      st0 = div(fromDouble(ratio), st0);
       ratio = toDouble(st0);
-      // st0 = 1.0 vs st1 = var_c
+      // 1.0 vs ratio
       const sw2 = fcomSW(fromInt32(1), fromDouble(ratio));
       if (!((sw2 & 0x100) === 0) && !((sw2 & 0x400) !== 0)) {
         out.set(toDouble(fromInt32(1)));
@@ -1230,21 +1128,19 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432723 at 0x432723
-    // vtable slot +0x108; fastcall (this), plain ret. Shows a message, then rumourStartTime (+0x128) = now; returns now.
+    // Shows a message, then rumourStartTime = now; returns now.
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour() {
-      // char[0x100] stack buffer [ebp-0x104..ebp-0x5]
-      // UNVERIFIED: original can overflow the 0x100-byte buffer [ebp-0x104] here (X8, unbounded sprintf).
+      // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
       const msgBuf = new Int8Array(0x100);
-      const nowPtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
-      // cleaned at 0x43278a
+      const nowPtr = new CPtr();
       playGameSound(0x15, 0);
       const msgPos = ro_i32(0x488840);         // read-only dword 0xffffffff
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1a);
       sprintf(msgBuf, fmt, name);
-      // call sub_408a70 (cleaned at 0x43278a:
-      // add esp, 0x20 = 8 slots: its 3 pushes, sprintf's 3 leftover slots and sub_408a92's 0x15/0 — stack-sharing, §7a)
+      // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
+      // the first three
       postGameMessage(0, msgPos, msgBuf, msgBuf, fmt, name, 0x15, 0);
       const nowRef = this.world.copyGameTimeTo(nowPtr);
       const now = nowRef.getValue();
@@ -1253,12 +1149,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432793 at 0x432793
-    // vtable slot +0x10c; fastcall (ecx = this), plain ret (0x4327f9). Posts message 0x14/0x1b, then +0x124 = now.
+    // Posts message 0x14/0x1b, then investigationStartTime = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation() {
       const msgPos = ro_u32(0x488844);
-      const msgBuf = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5]
-      const nowPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const msgBuf = new Int8Array(0x100);   // stack char buffer
+      const nowPtr = new CPtr();
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1b);
       sprintf(msgBuf, fmt, name);
@@ -1266,28 +1162,25 @@ export class CPlayer extends CGameObject {
       const nowRef = this.world.copyGameTimeTo(nowPtr);
       const now = nowRef.getValue();
       this.investigationStartTime = now | 0;
-      return now;                           // both cdecl calls; eax kept
+      return now;
     }
 
     // Original: sub_432800 at 0x432800
-    // vtable slot +0x110; fastcall (ecx = this), plain ret (0x4328e6). Posts message 0x14/0x1c, then for every
-    // list-1 object that is active (vt+0x54), vt+0x18c != 7 and owned by this player (vt+0x78), a 30% roll
-    // (sub_43b187(100) < 30) calls its vt+0x74(0); if this is the local player, sub_408a92(0x2c, 0) first.
+    // Posts message 0x14/0x1c, then every living non-Cadillac unit of this player loses its owner with a 30% roll
+    // (sound 0x2c first if this is the local player).
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {
       const msgParam = ro_u32(0x488848);
-      const msgBuffer = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5] ([ebp-4] = &world, 0x432873)
+      const msgBuffer = new Int8Array(0x100);   // stack char buffer
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1c);
       sprintf(msgBuffer, fmt, name);
       postGameMessage(0, msgParam, msgBuffer);
-      // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
       const list = this.world.getCategoryList(1);
       let entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
-            // world, not read by the callee per _abi.json
             if (int16(randomBelow(0x64)) < 0x1e) {
               if (this.world.getLocalPlayer() === this) {
                 playGameSound(0x2c, 0);
@@ -1302,13 +1195,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4328e7 at 0x4328e7
-    // vtable slot +0x114; fastcall (ecx = this), plain ret (0x4329bf). Posts message 0x14/0x1d. List 1: like
-    // sub_432800 with a 50% roll (< 0x32) and sound 0x2d. List 0: for every object whose vt+0 returns 0 and that is
-    // owned by this player (vt+0x78), a 25% roll (< 0x19) calls its vt+0x74(0).
+    // Posts message 0x14/0x1d. Units: like exposeAsSnitch with a 50% roll and sound 0x2d. Buildings: every
+    // business (getKind() == 0) of this player loses its owner with a 25% roll.
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
     announceDeath() {
       const msgParam = ro_u32(0x48884c);
-      const msgBuffer = new Int8Array(0x100);   // stack char buffer at [ebp-0x108..ebp-0x9]
+      const msgBuffer = new Int8Array(0x100);   // stack char buffer
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1d);
       sprintf(msgBuffer, fmt, name);
@@ -1318,7 +1210,6 @@ export class CPlayer extends CGameObject {
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
-            // world, not read by the callee per _abi.json
             if (int16(randomBelow(0x64)) < 0x32) {
               if (this.world.getLocalPlayer() === this) {
                 playGameSound(0x2d, 0);
@@ -1334,7 +1225,6 @@ export class CPlayer extends CGameObject {
       if (entry !== 0) {
         do {
           if (entry.getKind() === 0 && entry.getOwner() === this) {
-            // world, not read by the callee per _abi.json
             if (int16(randomBelow(0x64)) < 0x19) {
               entry.setOwner(0);
             }
@@ -1346,65 +1236,58 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432a35 at 0x432a35
-    // vtable slot +0x118; fastcall (ecx = this), plain ret (0x432a60). +0x120 = now.
     /** Timestamp the start of an FBI raid on this player. */
     startFbiRaid() {
-      const nowPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();
       const nowRef = this.world.copyGameTimeTo(nowPtr);
       const now = nowRef.getValue();
       this.fbiRaidStartTime = now | 0;
-      return now;                           // eax kept
+      return now;
     }
 
     // Original: sub_432a61 at 0x432a61
-    // vtable slot +0x11c; fastcall (ecx = this), plain ret (0x432a9d). +0xa4[i] = ftol(+0xa4[i] * 0.75), i = 0..4, i != 3.
+    // bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for i = 0..4, i != 3.
     /** Reduce cumulative bribe totals by 25% for every body except the senate. */
     cutBribeTotals() {
       let category = 0;
-      const totals = this.bribeTotals;           // register-local array base
+      const totals = this.bribeTotals;
       let result;
       do {
         if (int16(category) !== 3) {
           const idx = int16(category);
-          // ftol, chop; preserves ecx
           result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(ro_f64(0x488850))));
           totals[idx] = result;
         }
         category = (category + 1) & 0xffff;
       } while (category < 5);
-      // nothing after 0x432a89 writes eax, so eax is
-      // sub_469efb's result for i = 4 (the last pass, bx = 4 != 3). _abi.json's "none" misses the callee's eax.
+      // the original returns the last crtFtol result (i = 4)
       return result;
     }
 
     // Original: sub_432b50 at 0x432b50
-    // vtable slot +0x0 (GetKind). ecx is never read; it is a param only for the uniform virtual call.
     getKind() {
       return 6;
     }
 
     // Original: sub_432b60 at 0x432b60
-    // vtable slot +0x54; fastcall (ecx = this). Returns +0x88.
     isAlive() {
       return this.alive;
     }
 
     // Original: sub_432b80 at 0x432b80
-    // vtable slot +0x60; fastcall (ecx = this). Returns +0x10 (cash).
-    /** Return the player's cash (+0x10). */
+    /** Return the player's cash. */
     getCash() {
       return this.cash;
     }
 
     // Original: sub_432ba0 at 0x432ba0
-    // vtable slot +0x74; fastcall (ecx = this). Returns the name pointer this+0x20 (char[0x64]).
+    // The name is a char[0x64].
     /** Return pointer to the player's name string. */
     getName() {
       return this.playerName;
     }
 
     // Original: sub_432bc0 at 0x432bc0
-    // vtable slot +0x78; thiscall (ecx = this, s0 = src), ret 4 (0x432bde). strncpy(this+0x20, src, 0x64).
     /** Copy up to 100 chars into the player's name. */
     setName(name: Int8Array) {
       const copied = strncpy(this.playerName, name, 0x64);
@@ -1412,59 +1295,52 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432bf0 at 0x432bf0
-    // vtable slot +0x7c. ecx is never read; it is a param only for the uniform virtual call.
     /** Always returns 1. */
     isPlayer() {
       return 1;
     }
 
     // Original: sub_432c00 at 0x432c00
-    // vtable slot +0x88; fastcall (ecx = this). Returns int16 +0xcc (player index).
     /** Return the player's setup index (AI returns index + 1). */
     getPlayerNumber() {
-      // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
-      // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
+      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
+      // the 16-bit value itself.
       return this.playerIndex;
     }
 
     // Original: sub_432c20 at 0x432c20
-    // vtable slot +0x94; thiscall (ecx = this, s0), ret 4 (0x432c38). Sets int16 +0x12c.
-    /** Store the episode-file player id (+0x12c) used to look players up. */
+    /** Store the episode-file player id used to look players up. */
     setEpisodeId(id: number) {
       const id16 = int16(id);
       this.episodePlayerId = id16;
-      return id16;                              // ax-only result; upper eax bits are the caller's stale eax
+      return id16;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_432c40 at 0x432c40
-    // vtable slot +0x98; fastcall (ecx = this). Returns int16 +0x12c.
-    /** Return the episode-file player id (+0x12c). */
+    /** Return the episode-file player id. */
     getEpisodeId() {
-      // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
-      // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
+      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
+      // the 16-bit value itself.
       return this.episodePlayerId;
     }
 
     // Original: sub_432c60 at 0x432c60
-    // vtable slot +0x9c; thiscall (ecx = this, s0), ret 4 (0x432c78). Sets int16 +0x1d2.
-    /** Set flag (+0x1d2) that enables the bribery allocation panel; cleared when episode gives no HQ. */
+    /** Set flag that enables the bribery allocation panel; cleared when episode gives no HQ. */
     setBribePanelEnabled(enabled: number) {
       const flag = int16(enabled);
       this.bribePanelEnabled = flag;
-      return flag;                              // ax-only result; upper eax bits are the caller's stale eax
+      return flag;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_432c80 at 0x432c80
-    // vtable slot +0xa0; fastcall (ecx = this). Returns int16 +0x1d2.
-    /** Return flag (+0x1d2) deciding whether the bribery allocation panel is drawn. */
+    /** Return flag deciding whether the bribery allocation panel is drawn. */
     isBribePanelEnabled() {
-      // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
-      // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
+      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
+      // the 16-bit value itself.
       return this.bribePanelEnabled;
     }
 
     // Original: sub_432ca0 at 0x432ca0
-    // vtable slot +0xa4; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cbc). *out = +0xf8[i].
     /** Write the player's market share for a business category to out; return out. */
     getMarketShare(out: Ref, category: number) {
       const st0 = fromDouble(this.categoryMarketShare[category]);
@@ -1473,14 +1349,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432cc0 at 0x432cc0
-    // vtable slot +0xa8; thiscall (ecx = this, s0 = index), ret 4 (0x432cd7). Returns +0xd0[i].
     /** Return the player's income for a business category. */
     getCategoryIncome(category: number) {
       return this.categoryIncome[category];
     }
 
     // Original: sub_432ce0 at 0x432ce0
-    // vtable slot +0xac; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cfc). *out = +0x10c[i].
     /** Write the income multiplier for a business category to out; return out. */
     getCategoryMultiplier(out: Ref, category: number) {
       const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
@@ -1489,17 +1363,15 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d00 at 0x432d00
-    // vtable slot +0xb4; thiscall (ecx = this, s0 = index (word), s1 = float32 value), ret 8 (0x432d1b). +0x90[i] = f.
     /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
     setBribeShare(body: number, percent: number) {
-      const st0 = fromDouble(percent);           // s1 holds a float32 value; exact, §12a
+      const st0 = fromDouble(percent);           // a float32 value; exact
       const bodyIdx = int16(body);
       this.bribeShares[bodyIdx] = toFloat32(st0);
       return bodyIdx;
     }
 
     // Original: sub_432d20 at 0x432d20
-    // vtable slot +0xc0; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432d3c). *out = +0xb8[i].
     /** Write the favour points accumulated with a body to out; return out. */
     getFavourPoints(out: Ref, body: number) {
       const st0 = fromDouble(this.favourPoints[body]);
@@ -1508,16 +1380,14 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d40 at 0x432d40
-    // vtable slot +0xc4; thiscall (ecx = this, s0 = index, s1 = float32 value), ret 8 (0x432d5a). +0xb8[i] = f.
     /** Set the favour points accumulated with a body. */
     setFavourPoints(body: any, points: any) {
-      const st0 = fromDouble(points);           // s1 holds a float32 value; exact, §12a
+      const st0 = fromDouble(points);           // a float32 value; exact
       this.favourPoints[body] = toFloat32(st0);
       return body;
     }
 
     // Original: sub_432d60 at 0x432d60
-    // vtable slot +0xc8; thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x432d7a). +0xa4[i] = v.
     /** Set the cumulative money bribed to a body. */
     setBribeTotal(body: any, amount: any) {
       this.bribeTotals[body] = amount | 0;
@@ -1525,25 +1395,23 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d80 at 0x432d80
-    // vtable slot +0xe4; fastcall (ecx = this). Returns int16 +0x1d0.
     /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup() {
-      // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
-      // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
+      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
+      // the 16-bit value itself.
       return this.messageGroup;
     }
 
     // Original: sub_432da0 at 0x432da0
-    // vtable slot +0xe8; thiscall (ecx = this, s0), ret 4 (0x432db8). Sets int16 +0x1d0.
     /** Set the MessSend dialog drop-zone index (0..3) for this player. */
     setMessageGroup(group: any) {
       const group16 = int16(group);
       this.messageGroup = group16;
-      return group16;                              // ax-only result; upper eax bits are the caller's stale eax
+      return group16;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_4305a0 at 0x4305a0
-    // CPlayer ctor: thiscall (this, s0 = cash, s1 = CWorld*, s2 = index (word)), ret 0xc (0x43075f).
+    // index is read as int16.
     /** Constructor (CPlayer). */
     initPlayer(cash: number, CWorld: CWorld, index: number): any {
       this.initGameObjectDefault();                                    // CGameObject ctor
@@ -1552,8 +1420,7 @@ export class CPlayer extends CGameObject {
       this.grossIncome = 0;
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
-      // CPtr ctor
-      // __vec_ctor, caller cleanup: add esp 0x1c @0x430685
+      // construct the 8 CPtr skill-effect timestamps
       crtVecCtor(this.skillEffectTimes, 4, 8, 0x4208f0, 0);
       setClass(this, CPlayer);
       // six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
@@ -1582,8 +1449,8 @@ export class CPlayer extends CGameObject {
         i = (i + 1) & 0xffff;
       } while (i < 0x10);
       i = 0;
-      const initPtr = new CPtr();                 // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const outPtr = new CPtr();                 // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const initPtr = new CPtr();
+      const outPtr = new CPtr();
       do {
         const minusOne = initPtr.setValue(-1);
         this.skillEffectTimes[int16(i)].setValueAndCopyTo(outPtr, minusOne.value);
@@ -1596,7 +1463,7 @@ export class CPlayer extends CGameObject {
       const weekMinutes2 = getMinutesPerWeek();
       this.rumourStartTime = ((-((weekMinutes2 + weekMinutes2) | 0)) - 1) | 0;
       this.messageGroup = 0;
-      this.grossIncome = 0;                                 // second store, Players.md quirk 3
+      this.grossIncome = 0;                                 // second store (the original sets it twice)
       this.cachedHqId = 0xea61;
       i = 0;
       do {

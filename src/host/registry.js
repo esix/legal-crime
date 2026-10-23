@@ -1,21 +1,19 @@
-// registry.js — host registry and the ADVAPI32 imports (docs/specs/host-layer.md §8, §10, §3.6 Q-VID-2).
+// Host registry and the ADVAPI32 imports (RegOpenKeyA, RegQueryValueExA; the game imports no other registry
+// functions).
 //
 // The game reads exactly one value: HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime, value VIDEOLOC (REG_SZ),
-// in sub_468215 (CVideoPlayer.js). Decision 2026-10-13 (§3.6, Q-AUD-2 / Q-VID-1/2): video behaves as missing and
-// VIDEOLOC is absent from the host registry; §8: "Host registry = a static table (default: key absent)".
-// So the table below is empty: RegOpenKeyA returns ERROR_FILE_NOT_FOUND and sub_468215 logs
-// "Couldn't open registry key ..." (0x49ef49) to lc.err, exactly as with the key absent.
+// in the video player. Video behaves as missing in the port, so the host registry is a static table with the key
+// absent: RegOpenKeyA returns ERROR_FILE_NOT_FOUND and the video player logs "Couldn't open registry key ..." to
+// lc.err, exactly as with the key absent.
 //
 // Owns the H key `registry` (src/host/state.js).
-// Imports implemented: RegOpenKeyA, RegQueryValueExA. (RegCloseKey / RegCreateKey* / RegSetValueEx* are not
-// imported by Capone.EXE, §1 "Not imported".)
 import { ro_u8 } from '../runtime/image.js';
 import { H } from './state.js';
 
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
-// { values: { NAME: { type, data: Uint8Array } } }. Empty by decision.
+// { values: { NAME: { type, data: Uint8Array } } }. Empty: video is treated as not installed.
 const HOST_REGISTRY = {};
-H.registry = HOST_REGISTRY;                            // state.js "registry" (files module)
+H.registry = HOST_REGISTRY;                            // state.js "registry"
 
 const ROOTS = {                                        // predefined HKEY values (winreg.h)
     0x80000000: 'HKEY_CLASSES_ROOT',
@@ -29,7 +27,7 @@ const ERROR_FILE_NOT_FOUND = 2;
 const ERROR_INVALID_HANDLE = 6;
 const ERROR_MORE_DATA = 234;
 
-class HostHKey {                                       // §10 RegOpenKeyA: "set an HKEY host object"
+class HostHKey {                                       // HKEY host object returned by RegOpenKeyA
     constructor(path, entry) { this.path = path; this.entry = entry; }
 }
 
@@ -52,11 +50,11 @@ function lookupKey(path) {
     return null;
 }
 
-// RegOpenKeyA — IAT 0x401e18. Live site: sub_468215 @0x468240:
-//   RegOpenKeyA(HKEY_LOCAL_MACHINE 0x80000002, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime" 0x49ef1c, &hkey
-//   (localRef)); nonzero -> sub_437280("Couldn't open registry key ...", 0x72).
-// §10: look the key up in the host registry table (default empty -> ERROR_FILE_NOT_FOUND = 2); if present set an
-// HKEY host object and return 0. No RegCloseKey is imported (the key is leaked in the original).
+// RegOpenKeyA — the only call is in the video player:
+//   RegOpenKeyA(HKEY_LOCAL_MACHINE 0x80000002, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime", &hkey);
+//   nonzero -> logs "Couldn't open registry key ...".
+// Looks the key up in the host registry table (empty -> ERROR_FILE_NOT_FOUND = 2); if present sets an
+// HKEY host object and returns 0. No RegCloseKey is imported (the key is leaked in the original).
 export function RegOpenKeyA(hKey, lpSubKey, phkResult) {
     let base;
     if (hKey instanceof HostHKey) base = hKey.path;
@@ -70,11 +68,11 @@ export function RegOpenKeyA(hKey, lpSubKey, phkResult) {
     return ERROR_SUCCESS;
 }
 
-// RegQueryValueExA — IAT 0x401e1c. Live site: sub_468215 @0x46827f:
-//   RegQueryValueExA(hkey, "VIDEOLOC" 0x49ef68, 0, 0 (lpType NULL), data Int8Array(0x100), &cbData = 0xff
-//   (localRef)); nonzero -> sub_437280("Couldn't find video path.", 0x78). Reached only after RegOpenKeyA
-//   succeeded, i.e. never with the empty host registry.
-// §10: value exists (REG_SZ): copy the bytes + NUL (at most cbData), set cbData = length incl. NUL, return 0;
+// RegQueryValueExA — the only call is in the video player:
+//   RegQueryValueExA(hkey, "VIDEOLOC", 0, 0 (lpType NULL), data Int8Array(0x100), &cbData = 0xff);
+//   nonzero -> logs "Couldn't find video path.". Reached only after RegOpenKeyA succeeded, i.e. never with the
+//   empty host registry.
+// Value exists (REG_SZ): copies the bytes + NUL (at most cbData), sets cbData = length incl. NUL, returns 0;
 // longer than cbData -> ERROR_MORE_DATA (234) without NUL-terminating; missing -> ERROR_FILE_NOT_FOUND (2).
 export function RegQueryValueExA(hKey, lpValueName, lpReserved, lpType, lpData, lpcbData) {
     if (!(hKey instanceof HostHKey)) return ERROR_INVALID_HANDLE;
@@ -92,8 +90,8 @@ export function RegQueryValueExA(hKey, lpValueName, lpReserved, lpType, lpData, 
         : new Uint8Array(lpData.buffer, lpData.byteOffset, lpData.byteLength);
     const cb = lpcbData.get() >>> 0;
     if (len > cb) {
-        // UNVERIFIED: the SDK leaves the buffer contents undefined on ERROR_MORE_DATA; the spec says "without
-        // NUL-terminating", so cbData bytes are copied without a terminator.
+        // UNVERIFIED: the SDK leaves the buffer contents undefined on ERROR_MORE_DATA; here cbData bytes are
+        // copied without a terminator.
         dst.set(v.data.subarray(0, Math.min(cb, dst.length)), 0);
         lpcbData.set(len);
         return ERROR_MORE_DATA;

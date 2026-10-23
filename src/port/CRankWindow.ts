@@ -1,9 +1,8 @@
-// CRankWindow "CGameRank" — no vtable, size 0x1c (UIObjectsSmall.md §9; _layouts.json "CRankWindow").
-// Fields: +0x0 ptr surface (Pics\GameRank.bmp), +0x4 int32 hovered button, +0x8 int32[5] rank bar lengths.
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`, as in free_402000.js.
-// Read-only image data used here (_globals.json "mutable": false): 0x48e4dc..0x48e4e8 (hover box), the
-// 5 × 0x10-byte bar table 0x48e4ec..0x48e53b ({x, y, ?, ?}; 0x48e4f0 = entry0 +4, 0x48e4f8 = entry0 +0xc), and the
-// sub_45fd50 jump table 0x48e53c (reko Capone_CRT_XIA_0000.asm l.6983-6984).
+// The game rank screen (Pics\GameRank.bmp): five bars ranking the local player against all players by cash,
+// net income, units, legal businesses and illegal businesses, plus a close box with hover highlight.
+// Layout comes from read-only image data: the close box at 0x48e4dc..0x48e4e8 and the bar table at
+// 0x48e4ec (5 entries of 0x10 bytes, starting with x, y).
+// Original: size 0x1c, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
@@ -19,29 +18,24 @@ import { appendErrorLog } from "./textLog.js";
 import type { CWorld } from "./classes.ts";
 import type { IDirectDraw } from "../host/comtypes.ts";
 
-// CRankWindow has no vtable; its member functions are methods of this class (create one with new CRankWindow()).
 export class CRankWindow {
     [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45fd50 at 0x45fd50
-    // ctor. __thiscall: ecx = this (spilled [ebp-0x68] @0x45fd59), one stack slot s0 = CWorld* (ret 4 @0x45ff73).
-    // s0 is only used here (not stored). Returns this.
-    // Phase 1 scans every active player (CWorld list 2, slot +0x54 != 0) and records, in the local min/max pairs
-    // [ebp-0x58..ebp-0x34], the min and max over players of: slot +0x60, slot +0x64, the count of their list-1
-    // objects with slot +0x18c != 7, the count of their list-0 objects with slot +0 == 0 and slot +0x1cc == 0, and
-    // the same with slot +0x1cc != 0. Phase 2 places the local player (sub_43c184) on each range as a bar length.
+    // Constructor. The world is only used here (not stored). Returns this.
+    // Phase 1 scans every live player (world list 2) and records the min and max over players of: cash, net
+    // income, the count of their units (list 1) whose unit type is not 7, and the counts of their legal and
+    // illegal businesses (list 0, kind 0). Phase 2 places the local player on each range as a bar length.
     /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
     initGameRank(world: CWorld): any {
       this.surface = 0;
       this.hoveredButton = -1;
-      // Local int32 pairs at [ebp-0x58..ebp-0x31]: mm[k] = dword [ebp-0x58 + 4*k], k = 0..9.
-      // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32 like the dword stores.
+      // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.
       const mm = new Int32Array(10);
-      // loop body first
-      let mmIdx = 1;                                        // index into mm of [edx]
-      let tmp = 0;                                        // index into this.rankBarLengths (+0x8) of [ecx]
+      let mmIdx = 1;                                        // index into mm
+      let tmp = 0;                                        // index into this.rankBarLengths
       do {
         this.rankBarLengths[tmp] = 0x78;
         mm[mmIdx - 1] = 0x7fffffff;
@@ -49,7 +43,6 @@ export class CRankWindow {
         mmIdx = mmIdx + 2;
         tmp = tmp + 1;
       } while (mmIdx < 11);
-      // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
       const playerList = world.getCategoryList(2);
       let player = playerList.seek(4, 0);
       if (player !== 0) {
@@ -78,7 +71,6 @@ export class CRankWindow {
                 obj = objList.seek(5, 0);
               } while (obj !== 0);
             }
-            // cmp eax(=[ebp-0x30]), [ebp-0x44]
             if (n > mm[5]) {
               mm[5] = n;
             }
@@ -101,7 +93,6 @@ export class CRankWindow {
                 obj = objList.seek(5, 0);
               } while (obj !== 0);
             }
-            // cmp eax(=[ebp-0x30]), [ebp-0x34]
             if (n > mm[9]) {
               mm[9] = n;
             }
@@ -120,29 +111,25 @@ export class CRankWindow {
       }
       const localPlayer = world.getLocalPlayer();
       let n = 0;
-      //   → rankBarLengths (+0x8)[4], rankBarLengths (+0x8)[3], rankBarLengths (+0x8)[2] (stores below index rankBarLengths (+0x8) directly)
+      // Full bar length: the difference of two fields of the first bar-table entry (+0xc minus +4).
       const barMax = (ro_i32(0x48e4f8) - ro_i32(0x48e4f0)) | 0;
       const barMaxD = toDouble(fromInt32(barMax));
-      // rankBarLengths (+0x8)[0]
-      let barIdx = 0;                                      // byte offset into rankBarLengths (+0x8); kept as element index
+      let barIdx = 0;                                      // index into rankBarLengths
       let pairIdx = 0;                                      // index into mm
       do {
         const range = (mm[pairIdx + 1] - mm[pairIdx]) | 0;
         if (range > 0 && ule(n, 4)) {
-          // table (reko Capone_CRT_XIA_0000.asm l.6983-6984):
           switch (n) {
             case 0: {
-              // push eax (register save; popped @0x45fe43; slot +0x60 takes no stack
-              //           args, it is called without pushes @0x45ffdb)
               const stat = localPlayer.getCash() | 0;
-              // ST0 → int32, truncating
+              // float result truncated to int32
               tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[0] = (barMax - tmp) | 0;
               break;
             }
             case 1: {
               const stat = localPlayer.getNetIncome() | 0;
-              // ST0 → int32, truncating
+              // float result truncated to int32
               tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[1] = (barMax - tmp) | 0;
               break;
@@ -159,7 +146,7 @@ export class CRankWindow {
                   obj = objList.seek(5, 0);
                 } while (obj !== 0);
               }
-              // signed, truncating; [ebp-0x28] > 0 here
+              // signed, truncating; range > 0 here
               tmp = idiv32(Math.imul((tally - mm[4]) | 0, barMax), range, 0x45feae);
               this.rankBarLengths[2] = (barMax - tmp) | 0;
               break;
@@ -198,7 +185,7 @@ export class CRankWindow {
             }
           }
         }
-        // &rankBarLengths (+0x8)[i]
+        // clamp to [0, barMax]
         if ((this.rankBarLengths[barIdx] | 0) < 0) {
           this.rankBarLengths[barIdx] = 0;
         }
@@ -213,7 +200,6 @@ export class CRankWindow {
     }
 
     // Original: sub_4601c5 at 0x4601c5
-    // Cleanup. __thiscall: ecx = this (@0x4601c9), plain `ret` (0x4601df). Releases the surface.
     /** Releases the GameRank.bmp surface. */
     releaseSurface() {
       let retVal = this.surface;
@@ -225,48 +211,42 @@ export class CRankWindow {
     }
 
     // Original: sub_4601e0 at 0x4601e0
-    // __thiscall: ecx = this (spilled @0x4601e4), one stack slot s0 (ret 4 @0x460203), never read.
-    // The `push eax` @0x4601e3 only reserves the local [ebp-0x4]; eax is not a param.
+    // The argument is never read.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
     openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
-      // inc eax → 0 if eax == 0, else 1
       return ult(loaded, 1) ? 0 : 1;
     }
 
     // Original: sub_460206 at 0x460206
-    // __thiscall: ecx = this (@0x46020d), plain `ret` (0x460257/0x460288). Loads Pics\GameRank.bmp into +0x0 and
-    // sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if the surface could not be loaded.
+    // Loads Pics\GameRank.bmp into surface and sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if
+    // the surface could not be loaded.
     /** Loads GameRank.bmp and sets its colour key; returns 1 or 0. */
     loadSurface() {
-      const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-      dib.initDib();                                  // CDib ctor
-      // "Pics\GameRank.bmp", _globals.md
-      //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
-      // The caller pushes 4 slots (_abi.json params s0..s3); sub_407830 reads only [ebp+0x8] and [ebp+0xc]
-      // (0x40783a, 0x407899/0x40789c). All pushed values are passed literally.
+      const dib = new CDib();                 // stack-local CDib, unused apart from its ctor/dtor
+      dib.initDib();
+      // 0x48e550 = "Pics\GameRank.bmp"
       const surf = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
       this.surface = surf;
       if (surf === 0) {
-        // "Couldn't load surface", _globals.md
+        // 0x48e562 = "Couldn't load surface"
         appendErrorLog(0x48e562, 0);
-        dib.destructDib();                                // CDib dtor
+        dib.destructDib();
         return 0;
       }
       const colorKey = getSurfacePixel(this.surface, 0xef, 0x1a5);
       ddSetColorKey(this.surface, colorKey);
-      dib.destructDib();                                  // CDib dtor
+      dib.destructDib();
       return 1;
     }
 
     // Original: sub_460290 at 0x460290
-    // Draw. __thiscall: ecx = this (@0x460299), plain `ret` (0x460390). Returns the final eax (see return sites).
+    // Returns the result of the last call made (see return sites).
     /** Blits the rank panel and the five rank bars. */
     drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
-      // [ebp-0x14] RECT: +0x0 left [ebp-0x14], +0x4 top [ebp-0x10], +0x8 right [ebp-0xc], +0xc bottom [ebp-0x8]
-      // Stack-local Win32 RECT, passed by reference to BltFast.
+      // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to BltFast.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.field_0x0 = 0;
       srcRect.field_0x4 = 0;
@@ -276,7 +256,7 @@ export class CRankWindow {
         return backBuffer;
       }
       if (this.surface === 0) {
-        return backBuffer;                                       // eax still = sub_41ab62 result (ebx)
+        return backBuffer;                                       // stale result: the back buffer
       }
       let hr;
       for (;;) {
@@ -284,7 +264,7 @@ export class CRankWindow {
         if (hr === 0) break;
         if ((hr | 0) === (0x887601c2 | 0)) {
           hr = restoreAppSurfaces();
-          if (hr !== 0) break;                           // else fall to 0x460301
+          if (hr !== 0) break;
         }
         if ((hr | 0) !== (0x8876021c | 0)) break;
       }
@@ -301,7 +281,7 @@ export class CRankWindow {
       srcRect.field_0x8 = 0x96;
       srcRect.field_0xc = 0x1cc;
       let barEntry = 0x48e4ec;                               // bar table, stride 0x10
-      let barIdx = 0;                                      // index into rankBarLengths (+0x8)
+      let barIdx = 0;                                      // index into rankBarLengths
       do {
         retVal = backBuffer.bltFast(ro_i32(barEntry), (ro_i32(barEntry + 4) + this.rankBarLengths[barIdx]) | 0, this.surface, srcRect, 0x11);
         barEntry = barEntry + 0x10;
@@ -311,7 +291,7 @@ export class CRankWindow {
     }
 
     // Original: sub_4603f0 at 0x4603f0
-    // Hover. __thiscall: ecx = this (@0x4603f4), two stack slots s0 = x, s1 = y (each read as movzx word; ret 8 @0x46044c).
+    // x and y are read as unsigned 16-bit values.
     /** Updates the hover state over the close box, playing a sound when entering it. */
     handleMouseMove(x: number, y: number) {
       const oldHover = this.hoveredButton;
@@ -331,11 +311,10 @@ export class CRankWindow {
     }
 
     // Original: sub_460450 at 0x460450
-    // Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
     /** Restores the screen surface and reloads its bitmap on success. */
     restoreSurface() {
       const surf = this.surface;
-      // IDirectDrawSurface::Restore; IsLost is +0x60; no NULL check
+      // IDirectDrawSurface::Restore; no NULL check
       const hr = surf.restore();
       if (hr === 0) {
         this.loadSurface();

@@ -1,7 +1,5 @@
-// asset_manifest.js — GENERATED list of the assets/ files the game opens (docs/specs/host-layer.md §9,
-// host-layer.json files.loaded / files.excluded). Produced 2026-10-13 from the directory listing with
-//   find assets -type f | sort
-// minus Capone.data (the image's data sections, loaded by the bootstrap, §2.1 step 1; src/runtime/image.js)
+// Generated list of the assets/ files the game opens, produced from `find assets -type f | sort`
+// minus Capone.data (the image's data sections, loaded by src/runtime/image.js)
 // and the PICS pictures, which are listed separately in PICTURES (decoded by src/host/pictures.ts).
 // Paths use '/' (URL form, relative to assets/); files.js turns them into CRT_FILES keys with '\\'.
 // Regenerate this list if files are added to assets/.

@@ -1,7 +1,7 @@
-// CPoliceRaidCommand — vtable 0x4859d0, base CMovementCommand 0x480bac, size 0x6c, factory id 0x21
-// (ControlsCommands.md §3.10 / §3.1.1). Own fields: +0x5c ptr (CPoliceCar built in Execute(1)), +0x60 ptr,
-// +0x64 ptr (original destination), +0x68 int16 state. Heap buffers (sub_445ca4): +0x18 int16[1] = target id,
-// +0x1c int32[1] = a3.
+// A police raid on a business (base CMovementCommand): spawns a police car at the nearest police station,
+// drives it to the business, rerolls the business type, then drives back. When paid for with favours
+// (params[0] != 0) the cost depends on the district and the business value tier.
+// Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
@@ -17,14 +17,12 @@ import { getBaseTimeInterval } from "./gameTime.js";
 // vtable 0x4859d0
 export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_4304d0 at 0x4304d0
-    // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
-    // Returns al only.
     getFactoryId() {
       return 0x21;
     }
 
     // Original: sub_4304e0 at 0x4304e0
-    // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x430510).
+    // Deleting destructor.
     destroyCommand(flags: any) {
       if (this) {
         setClass(this, CPoliceRaidCommand);
@@ -38,28 +36,25 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_445cf1 at 0x445cf1
-    // vtable slot +0x90; fastcall (ecx = this), plain ret (0x445d32). Returns the object of world list 0xd
-    // with the smallest +0x64->vt[+0x100] distance (strictly below 10000.0f), or 0.
+    // Returns the object of world list 0xd with the smallest distance to the raid target (strictly below
+    // 10000.0f), or 0.
     /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
     findNearestPoliceStation() {
       let best = 0;
       let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
-      // [ebp-4]: float local written by the callee before it is read (slot +0x100 = sub_4387f6 / sub_432608:
-      // returns the out pointer it stored through).
+      // float out-parameter; getDistanceTo stores into it and returns it
       const distBuf = localRef(0);
-      // the 4 and 0 stay on the stack for the iterator call below, _abi.md §8: sub_445cf1 0x445d21)
       const list = this.world.getCategoryList(0xd);
       let station = list.seek(4, 0);
       if (station === 0) {
         return best;
       }
-      // re-read through [edi] each iteration
       do {
         const distPtr = this.raidTarget.getDistanceTo(distBuf, station);
-        const st0 = fromDouble(distPtr.get());  // float32 value, exact; §12a
+        const st0 = fromDouble(distPtr.get());  // float32 value, exact
         const dist = toFloat32(st0);
         const sw = fcomSW(st0, fromDouble(bestDist));
-        // CF = C0 clear; PF = C2 set: unordered
+        // dist < bestDist (C0 set, not unordered)
         if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
           bestDist = toFloat32(fromDouble(dist));
           best = station;
@@ -70,15 +65,13 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_445d72 at 0x445d72
-    // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x445f5c / 0x445fb0 / 0x445fbe / 0x445fcf).
-    // `push edi` before each sub_4279e7 call pushes edi whose low word is [ebp+8] (0x445d7d: mov di, word [ebp+8]) and
-    // whose high word is the caller's edi; sub_4279e7 reads only `word [ebp+8]` (0x4279f2), so arg2 is passed.
+    // Execute. Event 1 starts the raid, 3 = the car arrived at the business, 4 = reroll the business type
+    // and drive back to the police station.
     onTimerEvent(eventCode: any) {
-      const nowPtr = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const wakePtr = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();    // stack CPtr temporary
+      const wakePtr = new CPtr();    // stack CPtr temporary
       const code = (eventCode << 16) >> 16;
       if (code === 1) {
-        // int16 element, argument-widening read
         const target = this.world.getObjectById(this.targetIds[0]);
         this.destination = target;
         if (!target) {
@@ -96,7 +89,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
             return 1;
           }
           const isLowDistrict = ult(district, 1) ? 1 : 0;
-          if (isLowDistrict !== 0) {                  // ZF from neg ecx
+          if (isLowDistrict !== 0) {
             if (tier === 0) {
               if (!player.spendFavoursFor(0x26)) {
                 return 1;
@@ -146,7 +139,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         this.policeCar = car;
         this.world.registerObject(car);
         this.policeCar.setMinimapFlash(1);
-        playGameSound(8, 1);                     // add esp, 8 @0x445f4b
+        playGameSound(8, 1);
         this.actor = this.policeCar;
         return super.onTimerEvent(eventCode);
       }
@@ -158,11 +151,9 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const owner = this.raidTarget.getOwner();
         const localPlayer = this.world.getLocalPlayer();
         if (owner === localPlayer) {
-          // its 2 slots are released by `add esp, 0x14` @0x44601c
           playGameSound(0x1a, 0);
           const msg = G.data_4a0cc0.getString(0x1c, 0);
           const pos = this.raidTarget.getPosition();
-          // 3 slots of this call + the 2 of sub_408a92
           postGameMessage(1, pos, msg);
         }
         const now = this.world.copyGameTimeTo(nowPtr).getValue();
@@ -184,10 +175,9 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_446060 at 0x446060
-    // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4460c4).
     finishCommand() {
-      const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const wakePtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();     // stack CPtr temporary
+      const wakePtr = new CPtr();     // stack CPtr temporary
       if (this.raidPhase === 1) {
         this.raidPhase = 2;
         const now = this.world.copyGameTimeTo(nowPtr).getValue();
@@ -200,7 +190,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_4303d0 at 0x4303d0
-    // factory default ctor (fastcall, ecx = this), plain ret (0x4303e7).
+    // Default constructor, used by the object factory.
     /** Default constructor (CPoliceRaidCommand). */
     initPoliceRaidCommandDefault(): any {
       this.initMovementCommandDefault();                        // CMovementCommand default ctor
@@ -209,15 +199,14 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_445ca4 at 0x445ca4
-    // ctor: thiscall (this, world, target, a3), ret 0xc (0x445cee).
     /** Constructor (CPoliceRaidCommand). */
     initPoliceRaidCommand(world: any, target: any, a3: any): any {
-      this.initMovementCommand(world);                  // CMovementCommand ctor, ret 4
+      this.initMovementCommand(world);                  // CMovementCommand ctor
       setClass(this, CPoliceRaidCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // AllocBuffers n14=0, n18=1, n1c=1
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // one target id, one param
       this.destination = target;
       this.raidPhase = 1;
-      const id = target.getObjectId();        // id, returns ax
+      const id = target.getObjectId();
       this.targetIds[0] = (id << 16) >> 16;
       this.params[0] = a3 | 0;
       return this;

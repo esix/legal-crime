@@ -1,8 +1,6 @@
-// CList — 16-byte embedded struct, no vtable (docs/specs/structs/WorldScheduler.md §I; _layouts.json "CList").
-// Fields: head (+0x0) head (CListNode), tail (+0x4) tail, cursor (+0x8) cursor, itemCount (+0xc) int16 count.
-// Op dispatch table 0x478f30 (11 dwords, reko Capone_CRT_XIA_0000.asm l.1507-1509):
-//   0, 0, 0, 0x41f300, 0x41f320, 0x41f340, 0x41f391, 0, 0x41f370, 0, 0.
-// Insert jump table 0x478f5c (reko l.1510-1514): 0x41f446, 0x41f49b, 0x41f4f9, 0x41f55b, 0x41f46f.
+// Doubly linked list of CListNode items with a cursor and a 16-bit item count, usually embedded in another object.
+// Cursor ops and insert modes are dispatched through tables in the read-only image (0x478f30, 0x478f5c).
+// Original: size 0x10, no vtable.
 // <imports>
 import { callAddr } from "../runtime/fnreg.js";
 import { ro_u32 } from "../runtime/image.js";
@@ -19,17 +17,14 @@ export class CList {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_414d80 at 0x414d80
-    // Count getter. __thiscall (ecx = this), plain ret.
     /** Returns the 16-bit node count. */
     getCount() {
-        // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
-        // UNVERIFIED: upper 16 bits of eax not representable; the observed callers use only ax
-        // (cwde / cmp ax / test ax / mov word), so the int16 count is returned.
+        // UNVERIFIED: the original leaves garbage in the upper 16 bits of the result; the observed callers use only
+        // the low 16 bits, so the int16 count is returned.
         return this.itemCount;
     }
 
     // Original: sub_41f2b0 at 0x41f2b0
-    // CList init. __fastcall (ecx = this), plain ret. Returns this.
     /** Ctor: clears head, tail, cursor and count; returns this. */
     initList(): any {
         this.head = 0;
@@ -40,7 +35,6 @@ export class CList {
     }
 
     // Original: sub_41f2c7 at 0x41f2c7
-    // CList destroy: walk from head, unlink and delete each node. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes every node starting from the head. */
     destroyList() {
         let node = this.head;
@@ -57,11 +51,11 @@ export class CList {
                 node = this.head;
             } while (node !== 0);
         }
-        return;                             // eax not set: original returns caller's stale eax
+        return;                             // the original returns a stale value
     }
 
     // Original: sub_41f300 at 0x41f300
-    // Table 0x478f30 op 3: item at cursor. cdecl, s0 = list.
+    // Op 3 of the table 0x478f30.
     /** Returns the item at the cursor, or 0 if the list is empty. */
     getCurrentItem() {
         if (this.itemCount === 0) {
@@ -71,7 +65,7 @@ export class CList {
     }
 
     // Original: sub_41f320 at 0x41f320
-    // Table 0x478f30 op 4: cursor = head; item. cdecl, s0 = list.
+    // Op 4 of the table 0x478f30.
     /** Moves the cursor to the head and returns its item, or 0 if empty. */
     moveFirst() {
         if (this.itemCount === 0) {
@@ -82,13 +76,13 @@ export class CList {
     }
 
     // Original: sub_41f340 at 0x41f340
-    // Table 0x478f30 op 5: cursor = cursor.next; item, or 0 at the end (cursor unchanged). cdecl, s0 = list.
+    // Op 5 of the table 0x478f30.
     /** Advances the cursor and returns its item, or 0 at the end (cursor unchanged). */
     moveNext() {
         if (this.itemCount !== 0) {
             const node = this.cursor.getNext();
             if (node !== 0) {
-                this.cursor = node;       // sub_41f850 does not modify edx
+                this.cursor = node;
                 return node.getItem();
             }
         }
@@ -96,7 +90,7 @@ export class CList {
     }
 
     // Original: sub_41f370 at 0x41f370
-    // Table 0x478f30 op 8: cursor = tail; item. cdecl, s0 = list.
+    // Op 8 of the table 0x478f30.
     /** Moves the cursor to the tail and returns its item, or 0 if empty. */
     moveLast() {
         if (this.itemCount === 0) {
@@ -107,7 +101,7 @@ export class CList {
     }
 
     // Original: sub_41f391 at 0x41f391
-    // Table 0x478f30 op 6: cursor = cursor.prev; item, or 0 at the start (cursor unchanged). cdecl, s0 = list.
+    // Op 6 of the table 0x478f30.
     /** Steps the cursor back and returns its item, or 0 at the start (cursor unchanged). */
     movePrev() {
         if (this.itemCount !== 0) {
@@ -121,18 +115,15 @@ export class CList {
     }
 
     // Original: sub_41f3c2 at 0x41f3c2
-    // Op dispatch. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = op (callee reads the low word, movzx).
-    // No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
+    // Only the low 16 bits of op are used. No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
     /** Dispatches a cursor op (3 current, 4 first, 5 next, 6 prev, 8 last) via table 0x478f30. */
     navigate(op: number) {
-        // cdecl arg = list
         const opIdx = op & 0xffff;
         return callAddr(ro_u32(0x478f30 + opIdx * 4), this);
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
-    // Insert. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = mode (low word, movzx), s1 = item (CRefItem).
-    // Returns 0xa if the node allocation fails, else 1.
+    // Only the low 16 bits of mode are used. Returns 0xa if the node allocation fails, else 1.
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: any, item: any) {
         let cur = item;
@@ -186,14 +177,14 @@ export class CList {
                     this.cursor = node;
                     break;
                 }
-                case 0x41f55b: {            // mode 7: ordered insert (WorldScheduler.md §I: no caller passes mode 7)
+                case 0x41f55b: {            // mode 7: ordered insert (no caller passes mode 7)
                     this.cursor = node;
                     cur = this.head;
                     if (cur !== 0) {
                         const k1 = node.getSortKey();
                         const k0 = cur.getSortKey();
-                        // UNVERIFIED: the keys (vt[4] results, 0 for every CRefItem vtable here) are passed to strcmp
-                        // as char*; strcmp(0, 0) reads address 0 in the original. Ported literally.
+                        // UNVERIFIED: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
+                        // strcmp(0, 0) reads address 0 in the original. Ported literally.
                         if (strcmp(k0, k1) < 0) {
                             let r;
                             do {
@@ -217,8 +208,6 @@ export class CList {
                     }
                     this.cursor.setNext(cur);
                     if (cur.getPrev() !== 0) {
-                        // call sub_41f890 (ecx still ebx: the callees
-                        // do not modify ecx); mov ecx, eax; call sub_41f830 (setNext)
                         cur.getPrev().setNext(this.cursor);
                         this.cursor.setPrev(cur.getPrev());
                     } else {
@@ -239,20 +228,19 @@ export class CList {
                     throw new Error('sub_41f3e0: unexpected jump target in table 0x478f5c');
             }
         }
-        // Quirk (WorldScheduler.md §I): a mode outside 4..8 skips linking but still increments count.
+        // Quirk: a mode outside 4..8 skips linking but still increments count.
         this.itemCount = ((this.itemCount + 1) << 16) >> 16;
         return 1;
     }
 
     // Original: sub_41f670 at 0x41f670
-    // Remove cursor node and delete it. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes the cursor node, moving the cursor to a neighbor. */
     removeCurrent() {
         if (this.itemCount === 0) {
-            return;                         // eax not set: original returns caller's stale eax
+            return;                         // the original returns a stale value
         }
         if (this.cursor === this.tail) {
-            // tail case (0x41f6fa)
+            // tail case
             this.tail = this.cursor.getPrev();
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
             const oldTail = this.cursor;
@@ -266,7 +254,7 @@ export class CList {
                 return newCursor;
             }
         } else if (this.cursor !== this.head) {
-            // middle case (0x41f695)
+            // middle case
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
             const n1 = this.cursor.getNext();
             this.cursor.getPrev().setNext(n1);
@@ -280,7 +268,7 @@ export class CList {
             }
             return oldNode.destroy(1);
         } else {
-            // head case (0x41f746)
+            // head case
             this.head = this.cursor.getNext();
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
             const oldHead = this.cursor;
@@ -302,18 +290,14 @@ export class CList {
     }
 
     // Original: sub_436cd0 at 0x436cd0
-    // Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
-    // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CServerList whose CList sits at +0 and
-    // is held as head (+0x0), so every JS caller passes `field_0xe4.head (+0x0)`.
+    // Same body as sub_436c90. Called on the CList at the start of the server list.
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned() {
         return int16(this.getCount());
     }
 
     // Original: sub_45c443 at 0x45c443
-    // __thiscall, 1 stack slot (ret 4). ecx is handed unchanged to the CList routine sub_41f3e0, so it is the CList at
-    // CTickerTextList +0 (`head (+0x0)`); the only caller sub_45c4e4 @0x45c552 passes `edi.head (+0x0)`.
-    // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
+    // Called on the CList at the start of a CTickerTextList.
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: any) {
       let res = this.insertItem(8, item);
@@ -326,9 +310,7 @@ export class CList {
     }
 
     // Original: sub_45c5e0 at 0x45c5e0
-    // __fastcall, plain `ret`. ecx goes straight to the CList count getter sub_414d80, so it is the CList at
-    // CTickerTextList +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.head (+0x0)`).
-    // Returns the sign-extended word count.
+    // Called on the CList at the start of a CTickerTextList.
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
     countItems() {
       const count = this.getCount();
@@ -336,7 +318,6 @@ export class CList {
     }
 
     // Original: sub_45f8b8 at 0x45f8b8
-    // __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
     deleteAllItems() {
         let res = this.navigate(4);
@@ -355,14 +336,9 @@ export class CList {
     }
 
     // Original: sub_419040 at 0x419040
-    // __thiscall (ecx = a CList), plain ret. Returns the sign-extended count.
-    // X5 choice: CList-typed. ecx goes unchanged to the CList count getter sub_414d80. Every caller passes the address of a
-    // CLobbyPlayerList (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
-    // sub_41f0e0 result = CNewGameScreen+0x480 @0x41e222), whose CList shares that address, so every JS caller passes
-    // `wrapper.field_0x0`.
+    // Called on the CList at the start of a CLobbyPlayerList.
     /** Returns the list's item count sign-extended from 16 bits. */
     getSignedCount() {
-        // CList count getter, ax
         const cnt = this.getCount();
         return (cnt << 16) >> 16;
     }

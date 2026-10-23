@@ -1,10 +1,10 @@
-// CAnyMarketShareCondition — vtable 0x491388, base CVictoryCondition.
+// Market-share victory condition (extends CVictoryCondition); never constructed, so its methods are not ported.
+// Original: vtable 0x491388.
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CVictoryCondition } from "./classes.ts";
 // </imports>
 
-// vtable 0x491388
 export class CAnyMarketShareCondition extends CVictoryCondition {
     isEpisodeEndMet(..._args: any[]) { return deadCode('sub_463684'); }   // not ported (dead code)
 
