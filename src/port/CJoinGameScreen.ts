@@ -538,8 +538,8 @@ export class CJoinGameScreen {
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: any) {
       const comm = G.data_477994.getCommObject();
-      const history = G.data_477994.getMessageHistory();
-      const peers = G.data_477994.getPeerList();
+      const kickedGames = G.data_477994.getKickedGames();
+      const peers = G.data_477994.getGameList();
       let res: any = packet.getControlMessageType();
       let obj: any = (res - 2) | 0;
       let infoWin = 0;                                     // [ebp-0x10]; written before every read (0x418903 / 0x418a84)
@@ -635,7 +635,7 @@ export class CJoinGameScreen {
             }
           }
           if (obj === 0) break;
-          res = history.recordMessage(obj);
+          res = kickedGames.recordKick(obj);
           break;
         }
         case 0x418a57: {                                  // type 10
@@ -679,7 +679,7 @@ export class CJoinGameScreen {
       const comm = G.data_477994.getCommObject();
       const config = G.data_477994.getConfig();
       const listComm = G.data_477994.getListCommunication();
-      res = G.data_477994.getPeerList();
+      res = G.data_477994.getGameList();
       ptr = res;
       if (comm === 0) {
         if (self.field_0x284 > 5) {

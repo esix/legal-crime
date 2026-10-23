@@ -1292,7 +1292,7 @@ export class CNewGameScreen {
           this.pruneCounter = (this.pruneCounter + 1) | 0;
         }
       }
-      const peers = G.data_477994.getPeerList();
+      const peers = G.data_477994.getGameList();
       if (peers === 0) {
         return 0;
       }

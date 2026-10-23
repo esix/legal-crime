@@ -110,7 +110,7 @@ export class CStartNetScreen {
       initChatLineList(this.chatLines);                        // CList init
       initPlayerList(this.lobbyPlayers);                        // CList init
       initReliableMessageList(this.pendingMessages);                        // CList init
-      const peerList = G.data_477994.getPeerList();
+      const gameList = G.data_477994.getGameList();
       G.data_488c10[0] = G.data_4a0cc0.getString(0xe, 0); // 0x433e1d..0x433e2b → [0x488c10]
       G.data_488c10[1] = G.data_4a0cc0.getString(0xe, 1); // 0x433e30..0x433e3e → [0x488c14]
       G.data_488c10[2] = G.data_4a0cc0.getString(0xe, 2); // 0x433e43..0x433e51 → [0x488c18]
@@ -127,19 +127,19 @@ export class CStartNetScreen {
       this.serverStatus = 0;
       this.leaveState = -1;
       this.chosenButton = -1;
-      let peer = peerList.getFirstOrNextItem(1);
+      let peer = gameList.getFirstOrNextItem(1);
       if (peer !== 0 && this.hasChosenSession === 0) {
         // another alias of &this->hasChosenSession (+0x10)
         for (;;) {
           if (peer.isSessionChosen() !== 0) {
             this.hasChosenSession = 1;
           }
-          peer = peerList.getFirstOrNextItem(0);
+          peer = gameList.getFirstOrNextItem(0);
           if (peer === 0) break;
           if (this.hasChosenSession !== 0) break;
         }
       }
-      this.serverList = G.data_477994.getSessionList();
+      this.serverList = G.data_477994.getServerList();
       if (G.data_477994.hasServerReply() !== 0) {
         this.hasServerReply = 1;
       } else {
@@ -434,14 +434,14 @@ export class CStartNetScreen {
     /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
     updateAndDraw() {
       const backBuffer = G.data_477994.getBackBuffer();
-      const peerList = G.data_477994.getPeerList();
+      const gameList = G.data_477994.getGameList();
       const packetQueue = G.data_477994.getPacketQueue();
       let n;                                        // [ebp-0x1a0] int32 scratch
       let eax;
 
       // ---- scroll bar #1 (+0x20) range from sub_436cb0(var_7c) ----
-      if ((peerList.getItemCount() | 0) > 8) {
-        eax = (peerList.getItemCount() + -8) | 0;
+      if ((gameList.getItemCount() | 0) > 8) {
+        eax = (gameList.getItemCount() + -8) | 0;
         n = eax;
         const peerBar = this.peerScrollBar;
         peerBar.setMaxValue(eax);
@@ -513,13 +513,13 @@ export class CStartNetScreen {
 
       // ---- +0x10 = any entry of the var_7c list satisfies sub_419140 ----
       this.hasChosenSession = 0;
-      let item = peerList.getFirstOrNextItem(1);
+      let item = gameList.getFirstOrNextItem(1);
       if (item !== 0 && this.hasChosenSession === 0) {
         for (;;) {
           if (item.isSessionChosen() !== 0) {
             this.hasChosenSession = 1;
           }
-          item = peerList.getFirstOrNextItem(0);
+          item = gameList.getFirstOrNextItem(0);
           if (item === 0) break;
           if (this.hasChosenSession !== 0) break;
         }
@@ -802,11 +802,11 @@ export class CStartNetScreen {
         // 0x434eff — player rows of the var_7c list
         const brush = CreateSolidBrush(0x2000000);
         esi = ro_i32(0x488a7c);
-        item = peerList.getFirstOrNextItem(1);
+        item = gameList.getFirstOrNextItem(1);
         n = 0;
         if ((this.peerScrollBar.getValue() | 0) > 0 && item !== 0) {
           do {
-            item = peerList.getFirstOrNextItem(0);
+            item = gameList.getFirstOrNextItem(0);
             n = (n + 1) | 0;
           } while ((this.peerScrollBar.getValue() | 0) > n && item !== 0);
         }
@@ -838,7 +838,7 @@ export class CStartNetScreen {
                 textStyle = 1;
               }
             }
-            if (peerList.getSortMode() === 0) {
+            if (gameList.getSortMode() === 0) {
               const hostName = item.getHostPlayerName();
               const hostLocation = item.getHostLocation();
               sprintf(textBuf, 0x488c68, hostLocation, hostName);
@@ -879,7 +879,7 @@ export class CStartNetScreen {
             sprintf(textBuf, 0x488c7b, item.getSessionComment());
             drawShadowedTextAligned(hdc.get(), textBuf, 0x199, esi, 0x14f, 1, textStyle);
             esi = (esi + 0xf) | 0;
-            item = peerList.getFirstOrNextItem(0);
+            item = gameList.getFirstOrNextItem(0);
             if (item === 0) break;
             if (!(((ro_i32(0x488a84) + -0xe) | 0) > esi)) break;
           }
@@ -1070,7 +1070,7 @@ export class CStartNetScreen {
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
     handleMouseDown(x: any, y: any) {
       const mouseY = uint16(y);
-      const peerList = G.data_477994.getPeerList();
+      const gameList = G.data_477994.getGameList();
       const primary = G.data_477994.getPrimarySurface();
       if ((this.chosenButton | 0) >= 0) {
         return 0;
@@ -1133,10 +1133,10 @@ export class CStartNetScreen {
         let index = this.peerScrollBar.getValue();
         const q = ((mouseY - ro_i32(0x488a7c)) | 0) / 0xf | 0;
         index = (index + q) | 0;
-        if ((peerList.getItemCount() | 0) <= index) {
+        if ((gameList.getItemCount() | 0) <= index) {
           return 0;
         }
-        let entry = peerList.getFirstOrNextItem(1);
+        let entry = gameList.getFirstOrNextItem(1);
         let i = 0;
         this.hasChosenSession = i;
         if (entry !== 0) {
@@ -1149,7 +1149,7 @@ export class CStartNetScreen {
               entry.setSessionChosen(0);
             }
             i = (i + 1) | 0;
-            entry = peerList.getFirstOrNextItem(0);
+            entry = gameList.getFirstOrNextItem(0);
             if (entry === 0) break;
           }
         }
@@ -1207,25 +1207,25 @@ export class CStartNetScreen {
       // [0x488af8] <= x <= [0x488b00] && [0x488afc] <= y <= [0x488b04] → 0x436445
       if (eax2 >= ro_i32(0x488af8) && eax2 <= ro_i32(0x488b00) && mouseY >= ro_i32(0x488afc) && mouseY <= ro_i32(0x488b04)) {
         G.data_477994.playSound(0, 0);
-        if (peerList.getSortMode() !== 0) {
-          peerList.setSortMode(0);
+        if (gameList.getSortMode() !== 0) {
+          gameList.setSortMode(0);
         } else {
           // ecx is not reloaded: it is still [ebp-0x64], because
           // sub_436e20 only spills ecx to its frame (0x436e24) and never writes it.
-          peerList.setSortMode(2);
+          gameList.setSortMode(2);
         }
         return 0;
       }
       // [0x488b18] <= x <= [0x488b20] && [0x488b1c] <= y <= [0x488b24] → 0x43647d
       if (eax2 >= ro_i32(0x488b18) && eax2 <= ro_i32(0x488b20) && mouseY >= ro_i32(0x488b1c) && mouseY <= ro_i32(0x488b24)) {
         G.data_477994.playSound(0, 0);
-        peerList.setSortMode(3);
+        gameList.setSortMode(3);
         return 0;
       }
       // [0x488b28] <= x <= [0x488b30] && [0x488b2c] <= y <= [0x488b34] → 0x4364a1
       if (eax2 >= ro_i32(0x488b28) && eax2 <= ro_i32(0x488b30) && mouseY >= ro_i32(0x488b2c) && mouseY <= ro_i32(0x488b34)) {
         G.data_477994.playSound(0, 0);
-        peerList.setSortMode(5);
+        gameList.setSortMode(5);
         return 0;
       }
       // x < [0x488b38] || x > [0x488b40] || y < [0x488b3c] || y > [0x488b44] → 0x435ffb
@@ -1233,7 +1233,7 @@ export class CStartNetScreen {
         return 0;
       }
       G.data_477994.playSound(0, 0);
-      peerList.setSortMode(4);
+      gameList.setSortMode(4);
       return 0;
     }
 
@@ -1479,7 +1479,7 @@ export class CStartNetScreen {
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
     checkServerReachable() {
       G.data_477994.getListCommunication();
-      G.data_477994.getPeerList();
+      G.data_477994.getGameList();
       if (G.data_477994.hasServerReply() !== 0) {
         this.silentTickCount = 0;
         this.hasServerReply = 1;

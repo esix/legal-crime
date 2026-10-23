@@ -245,15 +245,15 @@ export class CApp {
     // (sub_46a378(0x10844) + zeroInit there, decision X2).
     /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
     initApp(): any {
-        this.peerList.initSortedList();
+        this.gameList.initSortedList();
         // (cdecl __vec_ctor; its 0x14 bytes are popped at 0x4194ed). 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
         crtVecCtor(this.soundSlots, 0x108, 0xcd, 0x408550, 0);
         this.config.initAppConfig();
         this.stats.initStats();
         this.packetQueue.initPacketQueue();
-        this.sessionList.initSortedList();
+        this.serverList.initSortedList();
         this.playerList.initObjList();
-        this.messageHistory.initMessageHistory();
+        this.kickedGames.initKickedGameList();
         this.directDraw = 0;
         this.primarySurface = 0;
         this.backBuffer = 0;
@@ -476,15 +476,15 @@ export class CApp {
             this.directDraw = 0;
         }
         // Embedded member dtors, reverse construction order: 0x419851..0x419896
-        this.messageHistory.destroyMessageHistory();
+        this.kickedGames.destroyKickedGameList();
         this.playerList.destroyObjList();
-        this.sessionList.destroySortedList();
+        this.serverList.destroySortedList();
         this.packetQueue.destroyPacketQueue();
         // call 0x405766. sub_405766 (0x405766..0x40576a: push ebp;
         // mov ebp, esp; pop ebp; ret) never reads ecx, so it takes no params (_abi.json params []).
         destructAppConfig();
         destroySoundSlotArray(this.soundSlots);
-        return this.peerList.destroySortedList();
+        return this.gameList.destroySortedList();
     }
 
     // Original: sub_4198a0 at 0x4198a0
@@ -2120,7 +2120,7 @@ export class CApp {
         }
 
         // s0 == 0; join path
-        const peers = this.peerList;
+        const peers = this.gameList;
         let esi = peers.getFirstOrNextItem(1);
         if (esi && esi.isSessionChosen() === 0) {
             for (;;) {
@@ -2149,7 +2149,7 @@ export class CApp {
             crtOperatorDelete(edi);
             return 1;
         };
-        if (this.messageHistory.isDuplicateMessage(esi) !== 0) {
+        if (this.kickedGames.isKickedFrom(esi) !== 0) {
             // CInfoWindow with strings (9, 9..0xd)
             let w = new CInfoWindow();
             const str = G.data_4a0cc0.getString(9, 9);
@@ -3311,16 +3311,16 @@ export class CApp {
 
     // Original: sub_419100 at 0x419100
     // thiscall (this), ret (0x419112). Returns &this+0x10834 (embedded CKickedGameList).
-    /** Returns the embedded network message-history list at +0x10834 (CKickedGameList). */
-    getMessageHistory() {
-        return this.messageHistory;
+    /** Returns the list of games the player was kicked from (+0x10834). */
+    getKickedGames() {
+        return this.kickedGames;
     }
 
     // Original: sub_419120 at 0x419120
     // thiscall (this), ret (0x419130). Returns &this+0x68 (embedded CGameList).
-    /** Returns the embedded sorted peer/announcement record list at +0x68 (CGameList). */
-    getPeerList() {
-        return this.peerList;
+    /** Returns the sorted list of announced games (+0x68). */
+    getGameList() {
+        return this.gameList;
     }
 
     // Original: sub_419160 at 0x419160
@@ -3372,7 +3372,7 @@ export class CApp {
         }
 
         if (((this.lastHousekeepingTick + 0x1388) | 0) < now) {
-            this.messageHistory.expireOldEntries();
+            this.kickedGames.expireOldEntries();
             if (this.startNetScreen) {
                 this.startNetScreen.checkServerReachable();
             }
@@ -3559,9 +3559,9 @@ export class CApp {
                 } else {
                     const w = int16(subTypeOut.get());
                     if (w === 0) {
-                        this.peerList.handleGameListPacket(pktRef.get());
+                        this.gameList.handleGameListPacket(pktRef.get());
                     } else if (w === 1) {
-                        this.sessionList.processGameListPacket(pktRef.get());
+                        this.serverList.processGameListPacket(pktRef.get());
                     } else {
                         deletePacket = true;
                     }
@@ -3688,9 +3688,9 @@ export class CApp {
 
     // Original: sub_436c30 at 0x436c30
     // fastcall (ecx = app): getter of &this->+0x10810 (embedded CServerList). Plain ret.
-    /** Returns the embedded sorted session record list at +0x10810 (CServerList). */
-    getSessionList() {
-        return this.sessionList;
+    /** Returns the sorted list of game servers (+0x10810). */
+    getServerList() {
+        return this.serverList;
     }
 
     // Original: sub_43e540 at 0x43e540
