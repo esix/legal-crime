@@ -1,6 +1,6 @@
 // The "start network game" screen: the game sessions and servers lists, the joined game's player list and chat,
 // a scrolling ticker text, and the reliable message queue to the joined host.
-// serverStatus and joinedSlot are int16 fields. The ticker text is the global char[0x100] G.data_4a13b4;
+// serverStatus and joinedSlot are int16 fields. The ticker text is the global G.data_4a13b4;
 // G.data_488c10 holds 6 strings of string group 0xe.
 // AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
@@ -9,10 +9,10 @@ import { loadPictureSurface } from "../host/display.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
+import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow } from "./classes.ts";
-import { crtOperatorDelete, format, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -136,11 +136,9 @@ export class CStartNetScreen {
       this.tickerCharIndex = 0;
       const localAddress = G.data_477994.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
-        // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
-        strcpy(G.data_4a13b4, G.data_4a0cc0.getString(0xe, 6));
+        G.data_4a13b4 = cString(G.data_4a0cc0.getString(0xe, 6));
       } else {
-        // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
-        strcpy(G.data_4a13b4, this.tickerNames.getCurrentName());
+        G.data_4a13b4 = cString(this.tickerNames.getCurrentName());
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -553,7 +551,7 @@ export class CStartNetScreen {
       w_194.draw();
 
       // char[0x100] stack buffer
-      const textBuf = new Int8Array(0x100);
+      let textBuf = "";
       let esi;
 
       // ---- status line of the selected server list entry ----
@@ -562,14 +560,14 @@ export class CStartNetScreen {
         do {
           if (item.isSelected() !== 0) {
             if (G.data_488c64 < 3) {
-              sprintf(textBuf, "%s", item.getEntryName());
+              textBuf = format("%s", item.getEntryName());
               drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
                 (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 3, 5);
-              sprintf(textBuf, "%ld", item.getEntryNumber());
+              textBuf = format("%ld", item.getEntryNumber());
               drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, 0x67,
                 5);
             }
-            sprintf(textBuf, "%s", item.getEntryComment());
+            textBuf = format("%s", item.getEntryComment());
             drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, 3, 0);
             item = 0;
           } else {
@@ -594,7 +592,7 @@ export class CStartNetScreen {
         for (;;) {
           const playerInfo = item.getInfoText();
           const playerName = item.getName();
-          sprintf(textBuf, "%s/%s", playerName, playerInfo);
+          textBuf = format("%s/%s", playerName, playerInfo);
           drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, 3, 0);
           textY = (textY + 0xf) | 0;
           item = iteratePlayerList(this.lobbyPlayers, 0);
@@ -636,24 +634,10 @@ export class CStartNetScreen {
             } else {
               drawShadowedTextAligned(backBuffer, esi, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1,
                 0);
-              let prefixLen = 0;
-              if (strlen(esi) !== 0 && cbyte(esi, 0) !== 0x3a) {
-                // copy the prefix up to the first ':'
-                // UNVERIFIED: original can overflow the 0x100-byte stack buffer here (the copy is bounded only by
-                // strlen(esi)).
-                let k = 0;
-                for (;;) {
-                  textBuf[k] = cbyte(esi, k);
-                  k = (k + 1) | 0;
-                  if (ule(strlen(esi), k)) break;
-                  if (cbyte(esi, k) === 0x3a) break;
-                }
-                prefixLen = k;
-              }
-              textBuf[prefixLen] = cbyte(esi, prefixLen);
-              prefixLen = (prefixLen + 1) | 0;
-              textBuf[prefixLen] = 0;
-              drawShadowedTextAligned(backBuffer, textBuf, CHAT_LIST.x, textY,
+              // the sender prefix up to and including the first ':' (the whole line without one), redrawn highlighted
+              const colon = esi.indexOf(":");
+              const prefix = colon >= 0 ? esi.slice(0, colon + 1) : esi;
+              drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.x, textY,
                 (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1, 2);
             }
             n = (n + 1) | 0;
@@ -701,23 +685,23 @@ export class CStartNetScreen {
           if (gameList.getSortMode() === 0) {
             const hostName = item.getHostPlayerName();
             const hostLocation = item.getHostLocation();
-            sprintf(textBuf, "%s/%s", hostLocation, hostName);
+            textBuf = format("%s/%s", hostLocation, hostName);
           } else {
             const hostLocation = item.getHostLocation();
             const hostName = item.getHostPlayerName();
-            sprintf(textBuf, "%s/%s", hostName, hostLocation);
+            textBuf = format("%s/%s", hostName, hostLocation);
           }
           drawShadowedTextAligned(backBuffer, textBuf, 0x26, esi, 0x96, 1, textStyle);
           const description = item.getSessionDescription();
           const maxPlayers = int16(item.getSessionMaxPlayers());
           const playerCount = int16(item.getSessionPlayerCount());
-          sprintf(textBuf, "(%ld/%ld) %s", playerCount, maxPlayers, description);
+          textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, description);
           drawShadowedTextAligned(backBuffer, textBuf, 0xbd, esi, 0x82, 1, textStyle);
           if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
             if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
-              sprintf(textBuf, "%s", G.data_488c10[int16(item.getSessionGameOption())]);
+              textBuf = format("%s", G.data_488c10[int16(item.getSessionGameOption())]);
             } else {
-              sprintf(textBuf, "%s", G.data_488c10[5]);
+              textBuf = format("%s", G.data_488c10[5]);
             }
           } else {
             let isEven = false;
@@ -729,13 +713,13 @@ export class CStartNetScreen {
             }
             if (isEven) {
               // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.data_488c10[6].
-              sprintf(textBuf, "%s (S)", G.data_488c10[int16(item.getSessionGameOption())]);
+              textBuf = format("%s (S)", G.data_488c10[int16(item.getSessionGameOption())]);
             } else {
-              sprintf(textBuf, "%s", item.getSessionVersionText());
+              textBuf = format("%s", item.getSessionVersionText());
             }
           }
           drawShadowedTextAligned(backBuffer, textBuf, 0x144, esi, 0x50, 1, textStyle);
-          sprintf(textBuf, "%s", item.getSessionComment());
+          textBuf = format("%s", item.getSessionComment());
           drawShadowedTextAligned(backBuffer, textBuf, 0x199, esi, 0x14f, 1, textStyle);
           esi = (esi + 0xf) | 0;
           item = gameList.getFirstOrNextItem(0);
@@ -759,8 +743,7 @@ export class CStartNetScreen {
           this.tickerCharIndex = 0;
           if (cbyte(G.data_477994.getConfig().getLocalAddress(), 0) === 0) {
             this.tickerNames.advanceSelection();
-            // UNVERIFIED: original can overflow G.data_4a13b4 (char[0x100]) here (unbounded strcpy)
-            strcpy(G.data_4a13b4, this.tickerNames.getCurrentName());
+            G.data_4a13b4 = cString(this.tickerNames.getCurrentName());
           }
         }
       }
@@ -786,10 +769,10 @@ export class CStartNetScreen {
       // ---- online player count text ----
       eax = this.onlinePlayerCount;
       if (eax > 1) {
-        sprintf(textBuf, G.data_4a0cc0.getString(0xe, 7), eax);
+        textBuf = format(G.data_4a0cc0.getString(0xe, 7), eax);
       } else {
         const s_18c = this.onlinePlayerCount;
-        sprintf(textBuf, G.data_4a0cc0.getString(0xe, 8), s_18c);
+        textBuf = format(G.data_4a0cc0.getString(0xe, 8), s_18c);
       }
       if (this.onlinePlayerCount > 0) {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
@@ -825,10 +808,10 @@ export class CStartNetScreen {
         }
         if (item !== 0 && ((SERVER_LIST.y2 + -0xe) | 0) > esi) {
           for (;;) {
-            sprintf(textBuf, "%s", item.getEntryName());
+            textBuf = format("%s", item.getEntryName());
             drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, esi,
               (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 1, 0);
-            sprintf(textBuf, "%ld", item.getEntryNumber());
+            textBuf = format("%ld", item.getEntryNumber());
             drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, esi, 0x28, 0x65, 0);
             esi = (esi + 0xf) | 0;
             item = this.serverList.iterateEntries(0);

@@ -66,14 +66,14 @@ export function initGlobals() {
     G.data_4a0ab0 = ro_i32(0x4a0ab0);
     G.data_4a0ab4 = ro_i32(0x4a0ab4);
     G.data_4a0ab8 = ro_i32(0x4a0ab8);
-    G.data_4a0bbc = Uint8Array.from({ length: 256 }, (_, i) => ro_u8(0x4a0bbc + i * 1)); // char[0x100] buffer (straddles end of file data at 0x4a0c00)
+    G.data_4a0bbc = ""; // text of the last residential building description
     G.data_4a0cbc = 0; // ptr -> the current CMapSetupControl (receives the appended block records / start points)
     G.data_4a0cc0 = zeroInit({}, 'CStringTable'); // embedded object CStringTable (0x12c)
-    G.data_4a0dec = new Uint8Array(96); // char[0x60] buffer (formatted-number result)
+    G.data_4a0dec = ""; // the last formatNumberWithSpaces result
     G.data_4a0e4c = 0; // scalar int32 countdown
     G.data_4a0e54 = zeroInit({}, 'CCDAudio'); // embedded object CCDAudio (vtable 0x48e7c8)
     G.data_4a0e74 = 0; // scalar int32
-    G.data_4a0e78 = new Uint8Array(256); // char[0x100] buffer (map path "Maps\%s.map")
+    G.data_4a0e78 = ""; // map path "Maps\<name>.map" of the chosen scenario
     G.data_4a0fa4 = new Uint8Array(964); // uint8[31*31] scratch grid
     G.data_4a1368 = 0; // ptr -> char (string-table entry)
     G.data_4a136c = 0; // ptr -> char (string-table entry)
@@ -89,7 +89,7 @@ export function initGlobals() {
     G.data_4a1394 = 0; // ptr -> char (string-table entry)
     G.data_4a1398 = 0; // ptr -> char (string-table entry)
     G.data_4a139c = Array.from({ length: 6 }, (_, i) => 0); // array char*[6]
-    G.data_4a13b4 = new Uint8Array(256); // char[0x100] buffer
+    G.data_4a13b4 = ""; // the scrolling ticker text of the net screen
     G.data_4a14b4 = new Uint8Array(964); // uint8[31*31] scratch grid
     G.data_4a1878 = new Uint8Array(256); // uint8[0x100] ("OPBUF")
     G.data_4a1978 = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayGame')); // array struct CRelayGame[1000] (0x8c each, no vtable)

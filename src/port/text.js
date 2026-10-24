@@ -4,7 +4,7 @@ import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { cadd, cbyte, csbyte } from "../runtime/mem.js";
-import { sprintf, strcpy, strlen } from "./crt.js";
+import { format, strlen } from "./crt.js";
 // </imports>
 
 // Original: sub_404fd8 at 0x404fd8
@@ -34,43 +34,23 @@ export function measureNextToken(text) {
 }
 
 // Original: sub_408ad0 at 0x408ad0
-// Formats value with "%ld" and, for 4+ characters, inserts a space before every group of three digits counted
-// from the end (never before the first digit). The result is in the static buffer G.data_4a0dec.
-/** Formats an integer with spaces between 3-digit groups into a static buffer. */
+// Formats value with "%ld" and, for 4+ characters, puts a space before every group of three digits counted from
+// the end (never before the first digit; a leading minus stays). The result is also kept in the global
+// G.data_4a0dec (the original's static buffer).
+/** Formats an integer with spaces between 3-digit groups. */
 export function formatNumberWithSpaces(value) {
-    const digits = new Uint8Array(0x50);
-    let first = 1;
-    // "%ld"
-    sprintf(digits, 0x476974, value);
-    const len = strlen(digits) | 0;
-    if (len < 4) {
-        strcpy(G.data_4a0dec, digits);
-        return G.data_4a0dec;
+    const digits = format("%ld", value);
+    let text = digits;
+    if (digits.length >= 4) {
+        const negative = digits[0] === "-";
+        text = negative ? "-" : "";
+        for (let i = negative ? 1 : 0; i < digits.length; i++) {
+            if (i > (negative ? 1 : 0) && (digits.length - i) % 3 === 0) text += " ";
+            text += digits[i];
+        }
     }
-    let dst = 0;
-    let src = 0;
-    const minus = 0x2d;
-    if (digits[0] === minus) {
-        G.data_4a0dec[0] = minus;
-        src = (src + 1) | 0;
-        dst = src;
-    }
-    if (src < len) {
-        do {
-            if (first === 0) {
-                if (((len - src) | 0) % 3 === 0) {
-                    G.data_4a0dec[dst] = 0x20;
-                    dst = (dst + 1) | 0;
-                }
-            }
-            G.data_4a0dec[dst] = digits[src];
-            first = 0;
-            src = (src + 1) | 0;
-            dst = (dst + 1) | 0;
-        } while (src < len);
-    }
-    G.data_4a0dec[dst] = 0;
-    return G.data_4a0dec;
+    G.data_4a0dec = text;
+    return text;
 }
 
 // Original: sub_40f126 at 0x40f126

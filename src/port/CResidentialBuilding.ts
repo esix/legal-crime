@@ -9,7 +9,7 @@ import { G } from "../runtime/globals.js";
 import { fieldPtr, int16, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
-import { memmove, sprintf } from "./crt.js";
+import { format, memmove } from "./crt.js";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.js";
 import { addGameTime, getWeekLengthMinutes } from "./gameTime.js";
 // </imports>
@@ -118,11 +118,10 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_402640 at 0x402640
-    // Returns the shared 256-byte text buffer G.data_4a0bbc.
+    // The text is kept in the shared global G.data_4a0bbc, as in the original.
     getDescription() {
       const spending = this.getResidentSpending(0, 0);
-      // 0x47576a = "Building\nInhabitants %u\nSpending %u"
-      sprintf(G.data_4a0bbc, "Building\nInhabitants %u\nSpending %u", this.inhabitants, spending);
+      G.data_4a0bbc = format("Building\nInhabitants %u\nSpending %u", this.inhabitants, spending);
       return G.data_4a0bbc;
     }
 

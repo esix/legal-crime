@@ -13,7 +13,7 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRe
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, sprintf, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -1518,7 +1518,7 @@ export class CApp {
                             this.isHost = 1;
                             this.playerList.clearItems();
                             if (G.data_4a0e74 === 0xa) {
-                                // G.data_4a0e78 is the char[0x100] map-path buffer
+                                // G.data_4a0e78 is the map path
                                 clickResult = this.world.loadEpisode(G.data_4a0e74, G.data_4a0e78);
                             } else {
                                 clickResult = this.world.loadEpisode(G.data_4a0e74, 0);
@@ -2686,7 +2686,7 @@ export class CApp {
         if (res === 1) {
             G.data_4a0e74 = this.scenarioScreen.getSelectedScenario();
             const name = this.scenarioScreen.getSelectedMapText(0);
-            sprintf(G.data_4a0e78, "Maps\\%s.map", name);
+            G.data_4a0e78 = format("Maps\\%s.map", name);
             const screen = this.scenarioScreen;
             if (screen) {
                 screen.destroyScenarioScreen();
@@ -2707,7 +2707,7 @@ export class CApp {
             this.isHost = 1;
             this.playerList.clearItems();
             if (G.data_4a0e74 === 0xa) {
-                // G.data_4a0e78 is the char[0x100] map-path buffer
+                // G.data_4a0e78 is the map path
                 esi = this.world.loadEpisode(G.data_4a0e74, G.data_4a0e78);
             } else {
                 esi = this.world.loadEpisode(G.data_4a0e74, 0);
