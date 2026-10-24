@@ -496,7 +496,7 @@ export class CNewGameScreen {
       text = format("%ld", this.maxPlayersSpinner.getValue());
       drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, 2, 2);
       const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
-      text = format("%s", moneyText);
+      text = moneyText;
       drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, 2, 2);
       let rowY = NG_LAYOUT.playerList.top;
       const rowEntries = this.playerEntries;

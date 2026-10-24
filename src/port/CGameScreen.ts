@@ -726,7 +726,7 @@ export class CGameScreen {
       }
       let textBuf = "";
       let res = formatNumberWithSpaces(netIncome);
-      textBuf = format("%s", res);
+      textBuf = res;
       drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, 3, 2);
       if (tmp >= 0x1312d00) {
         // truncating signed division
@@ -734,7 +734,7 @@ export class CGameScreen {
         textBuf = format("%sK", res);
       } else {
         res = formatNumberWithSpaces(tmp);
-        textBuf = format("%s", res);
+        textBuf = res;
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;                                            // slider index 1..4

@@ -1,12 +1,12 @@
 // The in-game help window with the episode tips. The window object's fields are still named by offset:
-// +0x0 HelpWin.bmp surface, +0x4 page mode (0 first, 1 middle, 2 last), +0x8 title (char[0x100]),
+// +0x0 HelpWin.bmp surface, +0x4 page mode (0 first, 1 middle, 2 last), +0x8 title,
 // +0x108 hovered button, +0x10c current tip index.
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { uint16, ule, ult } from "../runtime/mem.js";
-import { crtChkstk, strcpy } from "./crt.js";
+import { cString, crtChkstk } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";
@@ -44,8 +44,7 @@ export function initHelpWindow(helpWin, title, tipIndex) {
     setHelpWindowTip(helpWin, tipIndex);
   }
   helpWin.field_0x108 = 0;
-  // UNVERIFIED: the original can overflow field_0x8 (char[0x100]) here: unbounded strcpy.
-  strcpy(helpWin.field_0x8, title);
+  helpWin.field_0x8 = cString(title);
   return helpWin;
 }
 

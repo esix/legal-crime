@@ -9,7 +9,7 @@ import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runt
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
-import { cString, crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.js";
+import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.js";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
@@ -1556,7 +1556,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Also called directly by the constructor.
     /** Sets the business name (up to 100 chars). */
     setBusinessName(name: string) {
-      this.businessName = cString(name).slice(0, 0x64);     // strncpy into char[0x64]
+      this.businessName = name.slice(0, 0x64);     // strncpy into char[0x64]
       return this.businessName;
     }
 
