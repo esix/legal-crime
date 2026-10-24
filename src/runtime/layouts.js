@@ -821,8 +821,8 @@ const INIT = {
         o.playerSlotId = 0;
         o.playerList = zeroInit({}, "CLobbyPlayerList");
         o.pruneCounter = 0;
-        o.mapName = new Int8Array(50);
-        o.gameDescription = new Int8Array(256);
+        o.mapName = "";
+        o.gameDescription = "";
         o.maxPlayers = 0;
         o.gameMode = 0;
         o.isReady = 0;
@@ -1234,9 +1234,11 @@ const INIT = {
     "CGameSetupPlayer": ["CRefItem", (o) => {
         o.playerId = 0;
         o.readyFlag = 0;
-        o.playerName = new Int8Array(20);
+        o.playerName = "";
         o.infoValue20 = 0;
-        o.infoText = new Int8Array(60);
+        o.infoText = "";
+        o.presentFlag = 0;
+        o.selectedFlag = 0;
         o.infoValue60 = 0;
     }],
     // CTcpClientConnection — vtable 0x48d8d0, size 0x1c, base CRefItem
@@ -3845,7 +3847,9 @@ export const LAYOUT_FIELDS = {
         { off: 0xa, key: "field_0xa", width: 2, type: "i16" },
         { off: 0xc, key: "field_0xc", width: 20, type: "array", count: 20, elem: { width: 1, type: "i8" } },
         { off: 0x20, key: "field_0x20", width: 4, type: "i32" },
-        { off: 0x24, key: "field_0x24", width: 60, type: "array", count: 60, elem: { width: 1, type: "i8" } },
+        { off: 0x24, key: "field_0x24", width: 52, type: "array", count: 52, elem: { width: 1, type: "i8" } },
+        { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
+        { off: 0x5c, key: "field_0x5c", width: 4, type: "i32" },
         { off: 0x60, key: "field_0x60", width: 4, type: "i32" },
     ]),
     "CTcpClientConnection": Object.freeze([
@@ -4576,7 +4580,7 @@ const FIELD_NAMES = {
     "CMessageLogEntry": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
     "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameOption", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
     "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "unknown18" },
-    "CGameSetupPlayer": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "infoValue20", field_0x24: "infoText", field_0x60: "infoValue60" },
+    "CGameSetupPlayer": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "infoValue20", field_0x24: "infoText", field_0x58: "presentFlag", field_0x5c: "selectedFlag", field_0x60: "infoValue60" },
     "CTcpClientConnection": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },
     "CMapListEntry": { field_0x8: "mapName", field_0x108: "displayText", field_0x208: "selected", field_0x20c: "playerCount" },
     "CAllyWindowIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },

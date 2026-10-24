@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
-import { crtOperatorDelete, format, strcpy } from "./crt.js";
+import { crtOperatorDelete, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -31,6 +31,8 @@ const PACKET_JUMP_TABLE = [0x418828, 0x418853, 0x41883c, 0x418af8, 0x4188b1, 0x4
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
     [key: string]: any;   // fields are not declared yet
+    declare gameDescription: string;
+    declare mapName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -65,8 +67,8 @@ export class CJoinGameScreen {
       G.data_477994.setFocusedWidget(input);
       this.pruneCounter = 0;
       // empty string
-      strcpy(this.mapName, "?");
-      strcpy(this.gameDescription, "?");
+      this.mapName = "?";
+      this.gameDescription = "?";
       this.gameMode = 0;
       this.maxPlayers = 2;
       this.playerSlotId = 0;
@@ -439,16 +441,16 @@ export class CJoinGameScreen {
         case 0x418853: {                                  // type 3
           // UNVERIFIED: uninitialised in the original if readGameSettingsMessage does not write it
           const optFlagRef = localRef(0);
-          res = packet.readGameSettingsMessage(ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.mapName, this.gameDescription,
-            ref(this, 'field_0x290'), optFlagRef);
+          res = packet.readGameSettingsMessage(ref(this, 'field_0x278'), ref(this, 'field_0x274'), ref(this, 'mapName'),
+            ref(this, 'gameDescription'), ref(this, 'field_0x290'), optFlagRef);
           if (optFlagRef.get() !== 0) {
             this.hostOptionFlag = 1;
           } else {
             this.hostOptionFlag = 0;
           }
           res = 0;
-          this.mapName[0x31] = 0;
-          this.gameDescription[0xff] = 0;
+          this.mapName = this.mapName.slice(0, 0x31);
+          this.gameDescription = this.gameDescription.slice(0, 0xff);
           break;
         }
         case 0x4188b1: {                                  // type 6

@@ -120,9 +120,9 @@ export class CLobbyPlayerList {
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
     applyPlayerPacket(packet: any) {
       let msg = packet;
-      // Buffers for readNoticeMessage: name (0x1c bytes), text (0x52 bytes) and an int16 id out-param.
-      const nameBuf = new Uint8Array(0x1c);                  // raw stack buffer
-      const textBuf = new Uint8Array(0x52);                  // raw stack buffer
+      // readNoticeMessage's name and text (char[0x1c] and char[0x52] in the original) and an int16 id out-param.
+      const name = localRef("");
+      const text = localRef("");
       // UNVERIFIED: the id is never written in the original. readNoticeMessage overwrites its own third argument
       // with 0 and stores its trailing atoi result through that NULL pointer, so the address passed here is never
       // used. Both reads of the id see stack garbage. It is kept as 0 here, so every type-7 packet fails the
@@ -133,7 +133,7 @@ export class CLobbyPlayerList {
       b64: {
         res = msg.getControlMessageType();
         if (res === 7) {
-          res = msg.readNoticeMessage(nameBuf, textBuf, idRef);
+          res = msg.readNoticeMessage(name, text, idRef);
           if (res === 0) {
             break b64;
           }

@@ -4295,13 +4295,13 @@ export class CGameScreen {
     // message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
     addChatPacketMessage(packet: any) {
-      // Stack char buffers, sized as in the original frame.
-      const sender = new Int8Array(0x34);
-      const chatText = new Int8Array(0x6c);
+      // char[0x34] and char[0x6c] in the original.
+      const sender = localRef("");
+      const chatText = localRef("");
       let message = "";
       const localPlayer = this.world.getLocalPlayer();
       let res = localPlayer.getPlayerNumber();
-      // UNVERIFIED: readTargetedChatMessage copies unbounded substrings into the two buffers (can overflow them).
+      // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
       res = packet.readTargetedChatMessage(res, sender, chatText);
       if (res === 0) {
         return res;
@@ -4309,8 +4309,7 @@ export class CGameScreen {
       res = -1;
       const posLo = res & 0xffff;
       const posHi = res & 0xffff;
-      // UNVERIFIED: the original can overflow msgBuffer here (unbounded sprintf)
-      message = format("%s: %s", sender, chatText);
+      message = format("%s: %s", sender.get(), chatText.get());
       // packed posLo | posHi<<16
       res = this.addMessage(4, message, pack16(posLo, posHi));
       return res;

@@ -2502,9 +2502,8 @@ export class CApp {
     /** Drains received packets from the comm object and dispatches them by packet type. */
     processCommPackets() {
         const packetRef = localRef(0);                             // packet out-param
-        const chatSender = new Uint8Array(0x34);
-        const chatText = new Uint8Array(0x68);
-        const chatLine = new Uint8Array(0x96);                     // sprintf buffer
+        const chatSender = localRef("");                           // char[0x34] in the original
+        const chatText = localRef("");                             // char[0x68] in the original
         // Original quirk: the two sscanf "%d %d" targets of readValuePairMessage overlap (they are 2 bytes apart and
         // each %d stores a dword). Kept as one raw 6-byte area with dword refs at offsets 0 and 2, so the overlapping
         // stores land exactly as in the original.
@@ -2529,7 +2528,7 @@ export class CApp {
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         const msgPos = pack16(0xffff, 0xffff);
                         packetRef.get().readChatMessage(chatSender, chatText);
-                        sprintf(chatLine, "%s: %s", chatSender, chatText);
+                        const chatLine = format("%s: %s", chatSender.get(), chatText.get());
                         const c4c = this.gameScreen;
                         if (c4c) {
                             c4c.addMessage(4, chatLine, msgPos);

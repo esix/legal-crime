@@ -5,7 +5,7 @@
 // <imports>
 import { cadd, cbyte, int16, localRef, uge } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { atoi, atol, crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
+import { atoi, atol, cString, crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x48d81c
@@ -448,20 +448,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 1 -> outPlayerName, NUL-terminated ----
+      const outPlayerNameBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
-        const str1Start = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          const dstIdx = srcPos - str1Start;
-          // UNVERIFIED: the original can overflow outPlayerName here (length comes from the packet, no capacity check)
-          outPlayerName[dstIdx] = ch;
+          outPlayerNameBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outPlayerName[count] = 0;
+      outPlayerName.set(cString(Uint8Array.from(outPlayerNameBytes)));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- field 4: int32 -> *outReservedValue ----
@@ -504,20 +502,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 2 -> outExtraText, NUL-terminated ----
+      const outExtraTextBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
-        const str2Start = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          const dstIdx = srcPos - str2Start;
-          // UNVERIFIED: the original can overflow outExtraText here (length comes from the packet, no capacity check)
-          outExtraText[dstIdx] = ch;
+          outExtraTextBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outExtraText[count] = 0;
+      outExtraText.set(cString(Uint8Array.from(outExtraTextBytes)));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- field 6: int32 -> *outLongValue ----
@@ -575,20 +571,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 1 -> outSenderName, NUL-terminated ----
+      const outSenderNameBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
-        const str1Start = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          const dstIdx = srcPos - str1Start;
-          // UNVERIFIED: the original can overflow outSenderName here (length comes from the packet, no capacity check)
-          outSenderName[dstIdx] = ch;
+          outSenderNameBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outSenderName[count] = 0;
+      outSenderName.set(cString(Uint8Array.from(outSenderNameBytes)));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- length of string 2 ----
@@ -611,20 +605,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 2 -> outText, NUL-terminated ----
+      const outTextBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
-        const str2Start = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          const dstIdx = srcPos - str2Start;
-          // UNVERIFIED: the original can overflow outText here (length comes from the packet, no capacity check)
-          outText[dstIdx] = ch;
+          outTextBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outText[count] = 0;
+      outText.set(cString(Uint8Array.from(outTextBytes)));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- optional trailing int ----
@@ -836,20 +828,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 1 -> outSenderName, NUL-terminated ----
+      const outSenderNameBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
-        const nameStart = pos;
         do {
           const ch = cbyte(buf, src);
-          const dst = src - nameStart;
-          // UNVERIFIED: the original can overflow outSenderName here (length comes from the packet, no capacity check)
-          outSenderName[dst] = ch;
+          outSenderNameBytes.push(ch);
           src = src + 1;
           count = count + 1;
         } while (count < fieldLen);
       }
-      outSenderName[count] = 0;
+      outSenderName.set(cString(Uint8Array.from(outSenderNameBytes)));
       pos = (pos + (fieldLen + 1)) | 0;
 
       // ---- length of string 2 ----
@@ -872,20 +862,18 @@ export class CPacket extends CRefItem {
       if (cbyte(buf, pos) === 0) return 0;
 
       // ---- string 2 -> outText, NUL-terminated ----
+      const outTextBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
-        const textStart = pos;
         do {
           const ch = cbyte(buf, src);
-          const dst = src - textStart;
-          // UNVERIFIED: the original can overflow outText here (length comes from the packet, no capacity check)
-          outText[dst] = ch;
+          outTextBytes.push(ch);
           src = src + 1;
           count = count + 1;
         } while (count < fieldLen);
       }
-      outText[count] = 0;
+      outText.set(cString(Uint8Array.from(outTextBytes)));
       return 1;
     }
 
@@ -995,19 +983,18 @@ export class CPacket extends CRefItem {
         return 0;
       }
       // ---- outName = n1 bytes ----
+      const outNameBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
-        const nameStart = pos;
         do {
           const ch = this.payload[src];
-          const dst = (src - nameStart) | 0;
-          outName[dst] = ch;
+          outNameBytes.push(ch);
           src = (src + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outName[count] = 0;
+      outName.set(cString(Uint8Array.from(outNameBytes)));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
@@ -1038,19 +1025,18 @@ export class CPacket extends CRefItem {
         return 0;
       }
       // ---- outText = n2 bytes ----
+      const outTextBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
-        const textStart = pos;
         do {
           const ch = this.payload[src];
-          const dst = (src - textStart) | 0;
-          outText[dst] = ch;
+          outTextBytes.push(ch);
           src = (src + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outText[count] = 0;
+      outText.set(cString(Uint8Array.from(outTextBytes)));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
@@ -1146,19 +1132,18 @@ export class CPacket extends CRefItem {
         return 0;
       }
       // ---- outSender = n1 bytes ----
+      const outSenderBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let senderSrc = pos;
-        const senderStart = pos;
         do {
           const ch = this.payload[senderSrc];
-          const idx = (senderSrc - senderStart) | 0;
-          outSender[idx] = ch;
+          outSenderBytes.push(ch);
           senderSrc = (senderSrc + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outSender[count] = 0;
+      outSender.set(cString(Uint8Array.from(outSenderBytes)));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
@@ -1189,19 +1174,18 @@ export class CPacket extends CRefItem {
         return 0;
       }
       // ---- outText = n2 bytes ----
+      const outTextBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let textSrc = pos;
-        const textStart = pos;
         do {
           const ch = this.payload[textSrc];
-          const idx = (textSrc - textStart) | 0;
-          outText[idx] = ch;
+          outTextBytes.push(ch);
           textSrc = (textSrc + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outText[count] = 0;
+      outText.set(cString(Uint8Array.from(outTextBytes)));
       pos = (pos + ((count + 1) | 0)) | 0;                    // advances by count, not n2
       if (this.payload[pos] === 0) {
         return 0;

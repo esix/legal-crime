@@ -1,19 +1,20 @@
 // A player entry of the network lobby list, built from a text CPacket. Base CRefItem.
 // Also holds accessors shared with other network player objects (getPlayerId, getReadyFlag, getStatus, ...).
 //
-// infoText is a char[0x3c] block, but the original also keeps two dwords inside it: the presence flag at byte 0x34
-// and the selected flag at byte 0x38. They are read and written with rd32/wr32 on infoText, so they alias the
-// string bytes exactly as in the original. UNVERIFIED: the string is copied with a length taken from the packet,
-// so its real capacity is unknown.
+// In the original infoText is a char[0x3c] block that also holds the presence flag (byte 0x34) and the selected flag
+// (byte 0x38); here the flags are their own fields. UNVERIFIED: infoText is copied with a length taken from the
+// packet, so a text of 0x34 chars or more overwrites the flags in the original.
 // Original: vtable 0x48d8c4, size 0x64.
 // <imports>
-import { rd32, ref, wr32 } from "../runtime/mem.js";
+import { ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48d8c4
 export class CGameSetupPlayer extends CRefItem {
+    declare infoText: string;
+    declare playerName: string;
     // Original: sub_444d20 at 0x444d20
     // Deleting destructor (vtable slot +0).
     destroy(flags: any) {
@@ -31,10 +32,10 @@ export class CGameSetupPlayer extends CRefItem {
     initGameSetupPlayer(packet: any): any {
       this.initRefItem(0);
       setClass(this, CGameSetupPlayer);
-      wr32(this.infoText, 0x34, 1);                    // presence flag, see header
-      wr32(this.infoText, 0x38, 0);                    // selected flag, see header
-      packet.readPlayerInfoMessage(ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
-        this.infoText, ref(this, 'field_0x60'));
+      this.presentFlag = 1;
+      this.selectedFlag = 0;
+      packet.readPlayerInfoMessage(ref(this, 'playerId'), ref(this, 'readyFlag'), ref(this, 'playerName'), ref(this, 'infoValue20'),
+        ref(this, 'infoText'), ref(this, 'infoValue60'));
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -69,10 +70,9 @@ export class CGameSetupPlayer extends CRefItem {
       if (matches === 0) {
         return 0;
       }
-      const ecx1 = 1;
-      wr32(this.infoText, 0x34, ecx1);                 // presence flag, see header
-      packet.readPlayerInfoMessage(ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
-        this.infoText, ref(this, 'field_0x60'));
+      this.presentFlag = 1;
+      packet.readPlayerInfoMessage(ref(this, 'playerId'), ref(this, 'readyFlag'), ref(this, 'playerName'), ref(this, 'infoValue20'),
+        ref(this, 'infoText'), ref(this, 'infoValue60'));
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -82,13 +82,13 @@ export class CGameSetupPlayer extends CRefItem {
     // Original: sub_444d50 at 0x444d50
     /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
     isPresent() {
-      return rd32(this.infoText, 0x34);                // presence flag, see header
+      return this.presentFlag;
     }
 
     // Original: sub_444d70 at 0x444d70
     /** Clears the presence flag at +0x58. */
     clearPresent() {
-      wr32(this.infoText, 0x34, 0);                    // presence flag, see header
+      this.presentFlag = 0;
       return this;
     }
 
@@ -106,15 +106,13 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_4190a0 at 0x4190a0
-    // Returns the char[20] name (callers test its first byte).
-    /** Returns the name string of a network player list entry. */
+    /** Returns the name of a network player list entry. */
     getPlayerName() {
         return this.playerName;
     }
 
     // Original: sub_4190c0 at 0x4190c0
-    // Returns the char[60] info string (callers test its first byte).
-    /** Returns the 60-char info string of a network player list entry. */
+    /** Returns the info text of a network player list entry. */
     getInfoText() {
         return this.infoText;
     }
@@ -123,15 +121,13 @@ export class CGameSetupPlayer extends CRefItem {
     /** Returns the selected flag of a network player list entry. */
     isSelected() {
         // Every caller takes the item from a CLobbyPlayerList, whose items are always CGameSetupPlayer.
-        // The selected flag lives inside infoText at byte 0x38, see header.
-        return rd32(this.infoText, 0x38);
+        return this.selectedFlag;
     }
 
     // Original: sub_426a10 at 0x426a10
     /** Sets the selected flag of a network player list entry and returns it. */
     setSelected(selected: any) {
-        // The selected flag lives inside infoText at byte 0x38, see header.
-        wr32(this.infoText, 0x38, selected);
+        this.selectedFlag = selected | 0;
         return selected;
     }
 }
