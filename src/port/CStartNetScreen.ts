@@ -12,7 +12,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow } from "./classes.ts";
-import { crtOperatorDelete, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
+import { crtOperatorDelete, format, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -1150,9 +1150,8 @@ export class CStartNetScreen {
           const chatList = this.chatLines;
           result = hasChatMessageId(chatList, playerId.get());
           if (result === 0) {
-            const lineBuf = new Int8Array(0x70);         // stack char buffer
-            sprintf(lineBuf, "%s: %s", playerName, chatText);
-            result = addChatLine(chatList, lineBuf, playerId.get());
+            const line = format("%s: %s", playerName, chatText);
+            result = addChatLine(chatList, line, playerId.get());
           }
         }
         result = 0;                                       // the original returns ReleaseDC's DD_OK here
@@ -1288,10 +1287,9 @@ export class CStartNetScreen {
         return result;
       }
       const s_10 = G.data_4a0cc0.getString(0xe, 0x10);
-      const msgBuffer = new Int8Array(0x54);                 // stack char buffer
+      const message = format(s_10);
       // sprintf with no extra arguments
-      sprintf(msgBuffer, s_10);
-      infoWindow.setBodyLine(0, msgBuffer);
+      infoWindow.setBodyLine(0, message);
       const s_11 = G.data_4a0cc0.getString(0xe, 0x11);
       infoWindow.setBodyLine(2, s_11);
       result = G.data_477994.replaceInfoWindow(infoWindow, 1);

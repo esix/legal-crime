@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.js";
 import { highUint16, int16, localRef, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, memset, sprintf } from "./crt.js";
+import { crtOperatorDelete, format, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
@@ -109,12 +109,12 @@ export class CNetPlayerSlot extends CRefItem {
       if ((value & 0xffff) === 0) {
         return value;
       }
-      const msgBuffer = new Uint8Array(0x208);            // char[0x208] sprintf destination
+      let message = "";
       for (;;) {
         // the id byte is zero-extended
         const playerByte = this.playerId & 0xff;
         // "Msg %ld (player %d) acknowledged."
-        sprintf(msgBuffer, "Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
+        message = format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
         unacked.removeCurrent();
         if (packet !== 0) {
           packet.destroy(1);

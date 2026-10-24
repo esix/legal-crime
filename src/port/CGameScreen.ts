@@ -19,7 +19,7 @@ import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
-import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
+import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -724,17 +724,17 @@ export class CGameScreen {
         }
         backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[4].left, SLIDERS[4].top);
       }
-      const textBuf = new Int8Array(0x54);                 // written by sprintf
+      let textBuf = "";
       let res = formatNumberWithSpaces(netIncome);
-      sprintf(textBuf, "%s", res);
+      textBuf = format("%s", res);
       drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, 3, 2);
       if (tmp >= 0x1312d00) {
         // truncating signed division
         res = formatNumberWithSpaces((tmp / 0x3e8) | 0);
-        sprintf(textBuf, "%sK", res);
+        textBuf = format("%sK", res);
       } else {
         res = formatNumberWithSpaces(tmp);
-        sprintf(textBuf, "%s", res);
+        textBuf = format("%s", res);
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;                                            // slider index 1..4
@@ -922,9 +922,9 @@ export class CGameScreen {
         return obj.drawGroupPanel(this.sprites, ebx);
       }
       obj.drawInfoPanel(this.sprites, ebx);
-      const textBuf = new Int8Array(0x54);                 // written below before any read
+      let textBuf = "";
       eax = obj.getTypeName();
-      sprintf(textBuf, "%s", eax);
+      textBuf = format("%s", eax);
       ebx = obj.getRelation();
       const boxRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
       const shareOut1 = localRef(0);                         // float out-params of getMarketShare
@@ -986,22 +986,22 @@ export class CGameScreen {
             d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1b);
             // sprintf(buf, fmt, double)
-            sprintf(textBuf, fmt, d);
+            textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut2, 2);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1c);
-            sprintf(textBuf, fmt, d);
+            textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut3, 3);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1d);
-            sprintf(textBuf, fmt, d);
+            textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut4, 4);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1e);
-            sprintf(textBuf, fmt, d);
+            textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
@@ -1061,7 +1061,7 @@ export class CGameScreen {
             }
             eax = ebx.getName();
             fmt = G.data_4a0cc0.getString(5, 0x27);
-            sprintf(textBuf, fmt, eax);
+            textBuf = format(fmt, eax);
             ecx = this.world.getLocalPlayer();
             eax = ecx.getRelation(ebx);
             if (eax === 2) {
@@ -1125,80 +1125,80 @@ export class CGameScreen {
           case 0x40b138:
             // sprintf with the string as format, no arguments
             fmt = G.data_4a0cc0.getString(5, 1);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b15b:
             fmt = G.data_4a0cc0.getString(5, 2);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b17e:
             fmt = G.data_4a0cc0.getString(5, 3);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1a1:
             fmt = G.data_4a0cc0.getString(5, 4);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1c4:
             fmt = G.data_4a0cc0.getString(5, 5);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1e7:
             fmt = G.data_4a0cc0.getString(5, 6);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b20a:
             fmt = G.data_4a0cc0.getString(5, 7);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b22d:
             fmt = G.data_4a0cc0.getString(5, 8);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b24d:
             fmt = G.data_4a0cc0.getString(5, 9);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b26d:
             fmt = G.data_4a0cc0.getString(5, 0xa);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b28d:
             fmt = G.data_4a0cc0.getString(5, 0x57);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b2ad:
             fmt = G.data_4a0cc0.getString(5, 0xb);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
             eax = obj.isDisguised();
             if (eax !== 0) {
               eax = G.data_4a0cc0.getString(5, 0xc);
-              strcat(textBuf, eax);
+              textBuf += cString(eax);
             }
             pc = 0x40b337;
             continue;
           case 0x40b2f9:
             fmt = G.data_4a0cc0.getString(5, 0xd);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b337;
             continue;
           case 0x40b319:
             fmt = G.data_4a0cc0.getString(5, 0xe);
-            sprintf(textBuf, fmt);
+            textBuf = format(fmt);
             pc = 0x40b337;
             continue;
           case 0x40b337:
@@ -1220,7 +1220,7 @@ export class CGameScreen {
               eax = obj.computeIncome();
               eax = formatNumberWithSpaces(eax);
               fmt = G.data_4a0cc0.getString(5, 0x22);
-              sprintf(textBuf, fmt, eax);
+              textBuf = format(fmt, eax);
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
@@ -1234,7 +1234,7 @@ export class CGameScreen {
             eax = obj.getAccumulatedIncome();
             eax = formatNumberWithSpaces(eax);
             fmt = G.data_4a0cc0.getString(5, 0x23);
-            sprintf(textBuf, fmt, eax);
+            textBuf = format(fmt, eax);
             eax = obj.getIllegalKind();
             if (eax !== 5) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
@@ -1251,7 +1251,7 @@ export class CGameScreen {
             r = localPlayer.getMarketShare(shareOut, eax);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x24);
-            sprintf(textBuf, fmt, d);
+            textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
@@ -1263,7 +1263,7 @@ export class CGameScreen {
                 eax = obj.getCarriedMoney();
                 eax = formatNumberWithSpaces(eax);
                 fmt = G.data_4a0cc0.getString(5, 0x25);
-                sprintf(textBuf, fmt, eax);
+                textBuf = format(fmt, eax);
                 drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
             }
@@ -1288,7 +1288,7 @@ export class CGameScreen {
             eax = obj.getCarriedMoney();
             eax = formatNumberWithSpaces(eax);
             fmt = G.data_4a0cc0.getString(5, 0x26);
-            sprintf(textBuf, fmt, eax);
+            textBuf = format(fmt, eax);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
@@ -1314,7 +1314,7 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getTypeName();
-            sprintf(textBuf, "%s", eax);
+            textBuf = format("%s", eax);
             pc = 0x40b664;
             continue;
           case 0x40b664:
@@ -1338,7 +1338,7 @@ export class CGameScreen {
             eax = obj.getSalary();
             eax = formatNumberWithSpaces(eax);
             fmt = G.data_4a0cc0.getString(5, 0x21);
-            sprintf(textBuf, fmt, eax);
+            textBuf = format(fmt, eax);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
@@ -1351,47 +1351,47 @@ export class CGameScreen {
             eax = ebx.getDistrictClass();
             if (eax === 0) {
               eax = G.data_4a0cc0.getString(5, 0xf);
-              strcpy(textBuf, eax);
+              textBuf = cString(eax);
             } else if (eax === 1) {
               eax = G.data_4a0cc0.getString(5, 0x10);
-              strcpy(textBuf, eax);
+              textBuf = cString(eax);
             } else if (eax === 2) {
               eax = G.data_4a0cc0.getString(5, 0x11);
-              strcpy(textBuf, eax);
+              textBuf = cString(eax);
             } else {
               eax = G.data_4a0cc0.getString(5, 0x12);
-              strcpy(textBuf, eax);
+              textBuf = cString(eax);
             }
             pc = 0x40b664;
             continue;
           case 0x40b816:
             eax = G.data_4a0cc0.getString(5, 0x13);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b839:
             eax = G.data_4a0cc0.getString(5, 0x14);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b85c:
             eax = G.data_4a0cc0.getString(5, 0x15);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b87f:
             eax = G.data_4a0cc0.getString(5, 0x16);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b8a2:
             eax = G.data_4a0cc0.getString(5, 0x17);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b8c5:
             eax = G.data_4a0cc0.getString(5, 0x18);
-            strcpy(textBuf, eax);
+            textBuf = cString(eax);
             pc = 0x40b664;
             continue;
           case 0x40b8e8:
@@ -1528,10 +1528,10 @@ export class CGameScreen {
         }
       }
       // char buffer for "%ld"
-      const numBuf = new Int8Array(0xc);
+      let numText = "";
       const groupNum = this.selectedGroupNumber;
       if (!(groupNum < 0)) {
-        sprintf(numBuf, "%ld", groupNum);
+        numText = format("%ld", groupNum);
         const groupList = this.selectionList;
         obj = groupList.seek(4, 0);
         if (obj !== 0) {
@@ -1552,7 +1552,7 @@ export class CGameScreen {
               const labelY = (drawY + posY.get()) | 0;
               const viewTop = this.mapViewTop;
               if (((labelY + -0x1e) | 0) > viewTop && labelY < ((viewTop + this.mapViewHeight) | 0)) {
-                drawShadowedText(backBuf, numBuf, labelX, (((drawY + posY.get()) | 0) + -0x14) | 0, 0x19, 3, 0x64);
+                drawShadowedText(backBuf, numText, labelX, (((drawY + posY.get()) | 0) + -0x14) | 0, 0x19, 3, 0x64);
               }
             }
             obj = groupList.seek(5, 0);
@@ -1667,7 +1667,7 @@ export class CGameScreen {
       const backBuf = G.data_477994.getBackBuffer();
       let edi: any = HUD.menuButton.bottom;
       const msgCursor = localRef(0);
-      const textBuf = new Int8Array(0x54);
+      let textBuf = "";
       let eax: any = 0;
       const msgLog = this.messageLog;
       let msgText = this.messageLog.iterateMessages(msgCursor, 1);
@@ -1710,7 +1710,7 @@ export class CGameScreen {
               labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
               labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              sprintf(textBuf, "%s", edi.getTypeName());
+              textBuf = format("%s", edi.getTypeName());
               if (this.mapViewLeft >= labelX.get()) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
               if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -1736,28 +1736,28 @@ export class CGameScreen {
                     case 0: case 5:
                       if (edi.getKind() === 9) {
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x28), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x28), name);
                       } else {
                         // same with string (5, 0x29)
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x29), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x29), name);
                       }
                       break;
                     case 1: case 6: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2a), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x2a), name);
                       break;
                     }
                     case 2: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2b), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x2b), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2c), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x2c), name);
                       break;
                     }
                   }
@@ -1778,27 +1778,27 @@ export class CGameScreen {
                     case 0: case 5:
                       if (edi.getKind() === 9) {
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2d), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x2d), name);
                       } else {
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2e), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x2e), name);
                       }
                       break;
                     case 1: case 6: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x2f), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x2f), name);
                       break;
                     }
                     case 2: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x30), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x30), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x31), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x31), name);
                       break;
                     }
                   }
@@ -1819,27 +1819,27 @@ export class CGameScreen {
                     case 0: case 5:
                       if (edi.getKind() === 9) {
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x32), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x32), name);
                       } else {
                         const name = edi.getTypeName();
-                        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x33), name);
+                        textBuf = format(G.data_4a0cc0.getString(5, 0x33), name);
                       }
                       break;
                     case 1: case 3:
                       break;
                     case 2: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x35), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x35), name);
                       break;
                     }
                     case 4: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x36), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x36), name);
                       break;
                     }
                     case 6: {
                       const name = edi.getTypeName();
-                      sprintf(textBuf, G.data_4a0cc0.getString(5, 0x34), name);
+                      textBuf = format(G.data_4a0cc0.getString(5, 0x34), name);
                       break;
                     }
                   }
@@ -1853,7 +1853,7 @@ export class CGameScreen {
                 labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
                 labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
                 // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                sprintf(textBuf, "%s", edi.getTypeName());
+                textBuf = format("%s", edi.getTypeName());
                 if (this.mapViewLeft >= labelX.get()) break L_tail;
                 if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
                 if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -1867,7 +1867,7 @@ export class CGameScreen {
               labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
               labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              sprintf(textBuf, "%s", edi.getTypeName());
+              textBuf = format("%s", edi.getTypeName());
               if (this.mapViewLeft >= labelX.get()) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
               if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -1892,24 +1892,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x37), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x37), name);
                           break;
                         }
                         case 1: case 6: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x38), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x38), name);
                           break;
                         }
                         case 2: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x39), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x39), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3a), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x3a), name);
                           break;
                         }
                       }
@@ -1931,24 +1931,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3b), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x3b), name);
                           break;
                         }
                         case 1: case 6: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3c), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x3c), name);
                           break;
                         }
                         case 2: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3d), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x3d), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = edi.getTypeName();
-                          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3e), name);
+                          textBuf = format(G.data_4a0cc0.getString(5, 0x3e), name);
                           break;
                         }
                       }
@@ -1992,14 +1992,14 @@ export class CGameScreen {
                 case 0: {
                   const p = this.world.getCategoryFactor(factorOut0, 0);
                   const d = toDouble(fromDouble(p.get()));
-                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x3f), d);
+                  textBuf = format(G.data_4a0cc0.getString(5, 0x3f), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   break;
                 }
                 case 1: {
                   const p = this.world.getCategoryFactor(factorOut1, 1);
                   const d = toDouble(fromDouble(p.get()));
-                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x40), d);
+                  textBuf = format(G.data_4a0cc0.getString(5, 0x40), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = edi.getFavourPoints(favourOut1, 1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
@@ -2007,10 +2007,10 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x41), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x41), favour);
                   } else {
                     // same with string (5, 0x42)
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x42), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x42), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -2018,7 +2018,7 @@ export class CGameScreen {
                 case 2: {
                   const p = this.world.getCategoryFactor(factorOut2, 2);
                   const d = toDouble(fromDouble(p.get()));
-                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x43), d);
+                  textBuf = format(G.data_4a0cc0.getString(5, 0x43), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = edi.getFavourPoints(favourOut2, 2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
@@ -2026,9 +2026,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x44), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x44), favour);
                   } else {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x45), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x45), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -2036,7 +2036,7 @@ export class CGameScreen {
                 case 3: {
                   const p = this.world.getCategoryFactor(factorOut3, 3);
                   const d = toDouble(fromDouble(p.get()));
-                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x46), d);
+                  textBuf = format(G.data_4a0cc0.getString(5, 0x46), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = edi.getFavourPoints(favourOut3, 3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
@@ -2044,9 +2044,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x47), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x47), favour);
                   } else {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x48), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x48), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -2054,7 +2054,7 @@ export class CGameScreen {
                 case 4: {
                   const p = this.world.getCategoryFactor(factorOut4, 4);
                   const d = toDouble(fromDouble(p.get()));
-                  sprintf(textBuf, G.data_4a0cc0.getString(5, 0x49), d);
+                  textBuf = format(G.data_4a0cc0.getString(5, 0x49), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = edi.getFavourPoints(favourOut4, 4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
@@ -2062,9 +2062,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4a), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x4a), favour);
                   } else {
-                    sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4b), favour);
+                    textBuf = format(G.data_4a0cc0.getString(5, 0x4b), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -2076,16 +2076,16 @@ export class CGameScreen {
         } while (ult(category, 0xa));
       }
       if (this.textEntryWidget !== 0) {
-        sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4c));
+        textBuf = format(G.data_4a0cc0.getString(5, 0x4c));
         eax = this.textEntryMode;
         if (eax === 0) {
-          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4d));
+          textBuf = format(G.data_4a0cc0.getString(5, 0x4d));
         } else if (eax === 9) {
-          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4e));
+          textBuf = format(G.data_4a0cc0.getString(5, 0x4e));
         } else if (eax === 0xb) {
-          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x4f));
+          textBuf = format(G.data_4a0cc0.getString(5, 0x4f));
         } else if (eax === 0xc) {
-          sprintf(textBuf, G.data_4a0cc0.getString(5, 0x50));
+          textBuf = format(G.data_4a0cc0.getString(5, 0x50));
         }
         drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
@@ -4187,7 +4187,7 @@ export class CGameScreen {
         G.data_477994.setFocusedWidget(0);
         const text = this.textEntryWidget.getText();
         // char buffer for sprintf (0x78 bytes in the original stack frame)
-        const msgBuffer = new Int8Array(0x78);
+        let message = "";
         let packet: any = 0;                                            // set on every path below before it is read
         if (cancel === 0 && cbyte(text, 0) !== 0) {
             if (!(int16(this.textEntryMode) > 0)) {
@@ -4202,11 +4202,11 @@ export class CGameScreen {
                     }
                 }
             } else {
-                sprintf(msgBuffer, "(F%ld) %s", int16(this.textEntryMode), text);
+                message = format("(F%ld) %s", int16(this.textEntryMode), text);
                 let chatPacket = new CPacket().initPacket();
                 packet = chatPacket;
                 if (chatPacket !== 0) {
-                    chatPacket.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), msgBuffer);
+                    chatPacket.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
                     const players = this.world.getCategoryList(2);
                     let ebx: any = players.seek(4, 0);
                     if (ebx !== 0) {
@@ -4249,7 +4249,7 @@ export class CGameScreen {
                                         this.textEntryMode = -1;
                                         return this;
                                     }
-                                    esi3.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), msgBuffer);
+                                    esi3.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
                                     if (esi3.appendChatRecipientId(ebx.getPlayerNumber()) !== 0) {
                                         cont = 1;
                                     }
@@ -4298,7 +4298,7 @@ export class CGameScreen {
       // Stack char buffers, sized as in the original frame.
       const sender = new Int8Array(0x34);
       const chatText = new Int8Array(0x6c);
-      const msgBuffer = new Int8Array(0x98);
+      let message = "";
       const localPlayer = this.world.getLocalPlayer();
       let res = localPlayer.getPlayerNumber();
       // UNVERIFIED: readTargetedChatMessage copies unbounded substrings into the two buffers (can overflow them).
@@ -4310,9 +4310,9 @@ export class CGameScreen {
       const posLo = res & 0xffff;
       const posHi = res & 0xffff;
       // UNVERIFIED: the original can overflow msgBuffer here (unbounded sprintf)
-      sprintf(msgBuffer, "%s: %s", sender, chatText);
+      message = format("%s: %s", sender, chatText);
       // packed posLo | posHi<<16
-      res = this.addMessage(4, msgBuffer, pack16(posLo, posHi));
+      res = this.addMessage(4, message, pack16(posLo, posHi));
       return res;
     }
 

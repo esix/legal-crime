@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte } from "../runtime/mem.js";
-import { fclose, fopen, fread, fseek, ftell, fwrite, printf, sprintf } from "./crt.js";
+import { fclose, fopen, format, fread, fseek, ftell, fwrite, printf } from "./crt.js";
 import { formatTurnMessage } from "./packets.js";
 // </imports>
 
@@ -27,11 +27,11 @@ export class CRelayGame {
     // Opens the next "gam%05ld" file with mode "wb+". Returns -1 if fopen fails, else 0.
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
     openGameSession() {
-      const fileName = new Uint8Array(0x100);            // char[0x100] local
+      let fileName = "";
       let value = 1;
       this.useState = value;
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
-      sprintf(fileName, "gam%05ld", G.data_48d6f8);
+      fileName = format("gam%05ld", G.data_48d6f8);
       value = fopen(fileName, "wb+");
       this.logFile = value;
       if (!value) {

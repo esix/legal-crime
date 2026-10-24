@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, sprintf } from "./crt.js";
+import { crtOperatorDelete, format } from "./crt.js";
 // </imports>
 
 // Message position "none".
@@ -28,15 +28,15 @@ export class CDemoTimeoutCommand extends CCommand {
           const name1 = loser.getName();
           const fmt1 = G.data_4a0cc0.getString(0x19, 8);
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
-          const msgBuffer = new Int8Array(0x100);
-          sprintf(msgBuffer, fmt1, name1);
-          postGameMessage(5, msgPos, msgBuffer);
+          let message = "";
+          message = format(fmt1, name1);
+          postGameMessage(5, msgPos, message);
           const name2 = loser.getName();
           const fmt2 = G.data_4a0cc0.getString(0x19, 9);
           // same buffer
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
-          sprintf(msgBuffer, fmt2, name2);
-          postGameMessage(5, msgPos, msgBuffer);
+          message = format(fmt2, name2);
+          postGameMessage(5, msgPos, message);
         }
         this.world.removePlayerAndCheckVictory(loser);
       }

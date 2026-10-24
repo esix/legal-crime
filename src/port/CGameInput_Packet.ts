@@ -5,7 +5,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, memmove, sprintf, sscanf } from "./crt.js";
+import { cString, crtOperatorDelete, format, memmove, sscanf } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
 import { measureNextToken } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -111,13 +111,13 @@ export class CGameInput_Packet extends CGameInput {
     // Original: sub_4051a7 at 0x4051a7
     // Writes the packet length and data to the error log.
     dumpDebug() {
-        const msgBuffer = new Int8Array(0x400);
+        let message = "";
         const dataLen = this.packetData[0];
         // "Packet Data len: %ld"
-        sprintf(msgBuffer, "Packet Data len: %ld", dataLen);
-        appendErrorLog(msgBuffer, 0x123);
-        sprintf(msgBuffer, "Data: (%s)", this.packetData.subarray(1));
-        const result = appendErrorLog(msgBuffer, 0x125);
+        message = format("Packet Data len: %ld", dataLen);
+        appendErrorLog(message, 0x123);
+        message = format("Data: (%s)", this.packetData.subarray(1));
+        const result = appendErrorLog(message, 0x125);
         return result;
     }
 

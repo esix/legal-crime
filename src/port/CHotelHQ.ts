@@ -7,7 +7,7 @@ import { localRef, uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CObjectActionCommand, CPtr, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
-import { crtFtol, sprintf } from "./crt.js";
+import { crtFtol, format } from "./crt.js";
 import { FAVOUR_ACTIONS } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
@@ -79,9 +79,8 @@ export class CHotelHQ extends CStaticObject {
         const ownerName = this.owner.getName();
         const fmt = G.data_4a0cc0.getString(0x11, 1);
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
-        const msgBuffer = new Int8Array(0x100);   // stack char[0x100]
-        sprintf(msgBuffer, fmt, ownerName);
-        postGameMessage(0, this.cellPos, msgBuffer);
+        const message = format(fmt, ownerName);
+        postGameMessage(0, this.cellPos, message);
         this.updateRelation();
       }
       return this.world.eliminatePlayerWithMessage(this.owner);
@@ -122,8 +121,8 @@ export class CHotelHQ extends CStaticObject {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // UNVERIFIED: the original can overflow these 0x100-byte stack buffers in the sprintf calls below
       // (unbounded sprintf); an overflow of lineBuf would run into repairBuf.
-      const lineBuf = new Int8Array(0x100); // stack char[0x100]
-      const repairBuf = new Int8Array(0x100); // stack char[0x100], directly after lineBuf
+      let line = "";
+      let repairText = "";
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -134,11 +133,11 @@ export class CHotelHQ extends CStaticObject {
           // favour cost, truncated to int32
           const n_4156ad = crtFtol(fromDouble(FAVOUR_ACTIONS[0x17].points));
           if (n_4156ad > 1) {
-            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 3), n_4156ad);
+            line = format(G.data_4a0cc0.getString(0x11, 3), n_4156ad);
           } else {
-            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 4));
+            line = format(G.data_4a0cc0.getString(0x11, 4));
           }
-          setGameHudButton(0x19, 0, 0xdb7, lineBuf, 0x72);
+          setGameHudButton(0x19, 0, 0xdb7, line, 0x72);
         }
         const plrCat1Lv0 = this.world.getLocalPlayer();
         if (plrCat1Lv0.hasFavoursFor(0x1b)) {
@@ -146,11 +145,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415731 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_415731 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 5), n_415731);
+              line = format(G.data_4a0cc0.getString(0x11, 5), n_415731);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 6));
+              line = format(G.data_4a0cc0.getString(0x11, 6));
             }
-            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat1Lv1 = this.world.getLocalPlayer();
@@ -159,11 +158,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_4157c4 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_4157c4 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 7), n_4157c4);
+              line = format(G.data_4a0cc0.getString(0x11, 7), n_4157c4);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 8));
+              line = format(G.data_4a0cc0.getString(0x11, 8));
             }
-            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat1Lv2 = this.world.getLocalPlayer();
@@ -172,11 +171,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415858 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415858 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 9), n_415858);
+              line = format(G.data_4a0cc0.getString(0x11, 9), n_415858);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xa));
+              line = format(G.data_4a0cc0.getString(0x11, 0xa));
             }
-            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat2Lv0 = this.world.getLocalPlayer();
@@ -185,11 +184,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_4158ec = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_4158ec > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
+              line = format(G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xc));
+              line = format(G.data_4a0cc0.getString(0x11, 0xc));
             }
-            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat2Lv1 = this.world.getLocalPlayer();
@@ -198,11 +197,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_41597f = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_41597f > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
+              line = format(G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xe));
+              line = format(G.data_4a0cc0.getString(0x11, 0xe));
             }
-            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat2Lv2 = this.world.getLocalPlayer();
@@ -211,11 +210,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415a13 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415a13 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
+              line = format(G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x10));
+              line = format(G.data_4a0cc0.getString(0x11, 0x10));
             }
-            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat3Lv0 = this.world.getLocalPlayer();
@@ -224,11 +223,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415aa7 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
             if (n_415aa7 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
+              line = format(G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x12));
+              line = format(G.data_4a0cc0.getString(0x11, 0x12));
             }
-            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
         const plrCat3Lv1 = this.world.getLocalPlayer();
@@ -237,11 +236,11 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415b3a = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
             if (n_415b3a > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
+              line = format(G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x14));
+              line = format(G.data_4a0cc0.getString(0x11, 0x14));
             }
-            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
         const plrCat3Lv2 = this.world.getLocalPlayer();
@@ -250,19 +249,19 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_415bce = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
             if (n_415bce > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
+              line = format(G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x16));
+              line = format(G.data_4a0cc0.getString(0x11, 0x16));
             }
-            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
         if (this.world.getLocalPlayer() === this.owner) {
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
           if (ult(hp, maxHp)) {
-            sprintf(repairBuf, G.data_4a0cc0.getString(0x11, 0x17));
-            setGameHudButton(1, 5, 0xad6, repairBuf, 0x72);
+            repairText = format(G.data_4a0cc0.getString(0x11, 0x17));
+            setGameHudButton(1, 5, 0xad6, repairText, 0x72);
           }
         }
         if (this.owner.findHeadquarters() !== this) {
@@ -288,11 +287,11 @@ export class CHotelHQ extends CStaticObject {
               // favour cost, truncated to int32
               const n_415343 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x11].points));
               if (n_415343 > 1) {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x19), n_415343);
+                line = format(G.data_4a0cc0.getString(0x11, 0x19), n_415343);
               } else {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1a));
+                line = format(G.data_4a0cc0.getString(0x11, 0x1a));
               }
-              setGameHudButton(0x14, 0, 0xdb5, lineBuf, 0x72);
+              setGameHudButton(0x14, 0, 0xdb5, line, 0x72);
             }
           }
           const plrInvestig = this.world.getLocalPlayer();
@@ -301,11 +300,11 @@ export class CHotelHQ extends CStaticObject {
               // favour cost, truncated to int32
               const n_4153d6 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x16].points));
               if (n_4153d6 > 1) {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
+                line = format(G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
               } else {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1c));
+                line = format(G.data_4a0cc0.getString(0x11, 0x1c));
               }
-              setGameHudButton(0x15, 1, 0xdb7, lineBuf, 0x72);
+              setGameHudButton(0x15, 1, 0xdb7, line, 0x72);
             }
           }
           const plrRumour = this.world.getLocalPlayer();
@@ -314,11 +313,11 @@ export class CHotelHQ extends CStaticObject {
               // favour cost, truncated to int32
               const n_415469 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1a].points));
               if (n_415469 > 1) {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
+                line = format(G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
               } else {
-                sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1e));
+                line = format(G.data_4a0cc0.getString(0x11, 0x1e));
               }
-              setGameHudButton(0x16, 2, 0xdb7, lineBuf, 0x72);
+              setGameHudButton(0x16, 2, 0xdb7, line, 0x72);
             }
           }
           const plrFav20 = this.world.getLocalPlayer();
@@ -326,33 +325,33 @@ export class CHotelHQ extends CStaticObject {
             // favour cost, truncated to int32
             const n_4154fc = crtFtol(fromDouble(FAVOUR_ACTIONS[0x20].points));
             if (n_4154fc > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
+              line = format(G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x20));
+              line = format(G.data_4a0cc0.getString(0x11, 0x20));
             }
-            setGameHudButton(0x17, 3, 0xdb7, lineBuf, 0x72);
+            setGameHudButton(0x17, 3, 0xdb7, line, 0x72);
           }
           const plrFav22 = this.world.getLocalPlayer();
           if (plrFav22.hasFavoursFor(0x22)) {
             // favour cost, truncated to int32
             const n_415580 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x22].points));
             if (n_415580 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x21), n_415580);
+              line = format(G.data_4a0cc0.getString(0x11, 0x21), n_415580);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x22));
+              line = format(G.data_4a0cc0.getString(0x11, 0x22));
             }
-            setGameHudButton(0x18, 4, 0xdb7, lineBuf, 0x72);
+            setGameHudButton(0x18, 4, 0xdb7, line, 0x72);
           }
           const plrFavE = this.world.getLocalPlayer();
           if (plrFavE.hasFavoursFor(0xe)) {
             // favour cost, truncated to int32
             const n_415604 = crtFtol(fromDouble(FAVOUR_ACTIONS[0xe].points));
             if (n_415604 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x23), n_415604);
+              line = format(G.data_4a0cc0.getString(0x11, 0x23), n_415604);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x24));
+              line = format(G.data_4a0cc0.getString(0x11, 0x24));
             }
-            setGameHudButton(0x1d, 5, 0xdb5, lineBuf, 0x72);
+            setGameHudButton(0x1d, 5, 0xdb5, line, 0x72);
           }
         }
       }
@@ -452,9 +451,8 @@ export class CHotelHQ extends CStaticObject {
         const ownerName = owner.getName();
         const fmt = G.data_4a0cc0.getString(0x11, 0x26);
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
-        const msgBuffer = new Int8Array(0x100);   // stack char[0x100]
-        sprintf(msgBuffer, fmt, ownerName);
-        postGameMessage(0, this.cellPos, msgBuffer);
+        const message = format(fmt, ownerName);
+        postGameMessage(0, this.cellPos, message);
       }
       this.world.eliminatePlayerWithMessage(this.getOwner());
       return this.world.replaceBuildingWithEmptyLots(this);

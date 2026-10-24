@@ -6,7 +6,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
 import { CDatagram } from "./classes.ts";
-import { memmove, memset, sprintf } from "./crt.js";
+import { format, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -424,9 +424,8 @@ export function handleChatNetMessage(chatScreen, message) {
       const lineList = chatScreen.field_0x108;
       result = hasChatMessageId(lineList, senderId.get());
       if (result === 0) {
-        const lineBuf = new Int8Array(0x70);
+        const lineBuf = format("%s: %s", senderName, chatText);
         // "%s: %s"
-        sprintf(lineBuf, "%s: %s", senderName, chatText);
         result = addChatLine(lineList, lineBuf, senderId.get());
       }
     }

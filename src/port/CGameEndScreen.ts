@@ -11,7 +11,7 @@ import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
 import { CPacket } from "./classes.ts";
-import { crtFtol, sprintf } from "./crt.js";
+import { crtFtol, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -399,11 +399,11 @@ export class CGameEndScreen {
         }
       }
       // char[0x14]; fully written by sprintf before each use
-      const numBuf = new Int8Array(0x14);
-      sprintf(numBuf, "%ld", graphMin);
-      drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0x1c2, 0x50, 0xc8, 2);
-      sprintf(numBuf, "%ld", graphMax);
-      drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0xb4, 0x50, 0xc8, 2);
+      let numText = "";
+      numText = format("%ld", graphMin);
+      drawShadowedTextAligned(backBuffer, numText, 0xee, 0x1c2, 0x50, 0xc8, 2);
+      numText = format("%ld", graphMax);
+      drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, 0xc8, 2);
       // Axis and zero line: solid 0x848c7b.
       const axisColor = 0x848c7b;
       drawLine(backBuffer, 0xf1, 0xb9, 0xf1, 0x1d1, axisColor);

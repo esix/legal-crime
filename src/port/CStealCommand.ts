@@ -8,7 +8,7 @@ import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, sprintf } from "./crt.js";
+import { crtOperatorDelete, format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CCharacter, CRoad_S, CWorld } from "./classes.ts";
@@ -73,10 +73,9 @@ export class CStealCommand extends CUnitOrderCommand {
           // format: string group 0x1d entry 0x16 ("%s ... $%ld")
           const typeName = this.actor.getTypeName();
           const fmtStr = G.data_4a0cc0.getString(0x1d, 0x16);
-          const msgBuffer = new Int8Array(0x100);
-          sprintf(msgBuffer, fmtStr, typeName, carried);
+          const message = format(fmtStr, typeName, carried);
           const pos = this.destination.getPosition();
-          postGameMessage(0, pos, msgBuffer);
+          postGameMessage(0, pos, message);
           break end;
         }
         let amount = 0;
@@ -109,22 +108,20 @@ export class CStealCommand extends CUnitOrderCommand {
           const owner4 = this.actor.getOwner();
           const ownerName = owner4.getName();
           const fmtStr2 = G.data_4a0cc0.getString(0x1d, 0x15);
-          const msgBuffer2 = new Int8Array(0x100);
-          sprintf(msgBuffer2, fmtStr2, ownerName, amountStr);
+          const message2 = format(fmtStr2, ownerName, amountStr);
           playGameSound(0x35, 0);
           const pos2 = this.destination.getPosition();
-          postGameMessage(1, pos2, msgBuffer2);
+          postGameMessage(1, pos2, message2);
           break end;
         }
         const amountStr2 = formatNumberWithSpaces(amount);
         const destOwner4 = this.destination.getOwner();
         const ownerName2 = destOwner4.getName();
         const fmtStr3 = G.data_4a0cc0.getString(0x1d, 0x14);
-        const msgBuffer3 = new Int8Array(0x100);
-        sprintf(msgBuffer3, fmtStr3, ownerName2, amountStr2);
+        const message3 = format(fmtStr3, ownerName2, amountStr2);
         playGameSound(0x35, 0);
         const pos3 = this.destination.getPosition();
-        postGameMessage(0, pos3, msgBuffer3);
+        postGameMessage(0, pos3, message3);
       }
       return super.finishCommand();
     }

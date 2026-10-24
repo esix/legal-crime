@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
-import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
+import { crtOperatorDelete, format, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -190,21 +190,21 @@ export class CJoinGameScreen {
       const w_10 = this.playerListScrollBar;
       w_10.draw();
       // 0x54-byte stack buffer in the original
-      const textBuf = new Int8Array(0x54);
+      let text = "";
       drawShadowedTextAligned(backBuffer, G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
       drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, 2, 2);
       // "%ld"
-      sprintf(textBuf, "%ld", this.maxPlayers);
-      drawShadowedTextAligned(backBuffer, textBuf, 0x147, 0x177, 0x64, 2, 2);
+      text = format("%ld", this.maxPlayers);
+      drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, 2, 2);
       const cashText = formatNumberWithSpaces(this.startingCash);
       drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
       if (this.hostOptionFlag !== 0) {
         // sprintf with the table string as format, no further arguments
-        sprintf(textBuf, G.data_4a0cc0.getString(8, 0));
+        text = format(G.data_4a0cc0.getString(8, 0));
       } else {
-        sprintf(textBuf, G.data_4a0cc0.getString(8, 1));
+        text = format(G.data_4a0cc0.getString(8, 1));
       }
-      drawShadowedTextAligned(backBuffer, textBuf, 0x147, 0x1bb, 0x64, 2, 2);
+      drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, 2, 2);
       drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
       const playerName = G.data_477994.getConfig().getPlayerName();
       drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, 2, 2);
@@ -223,8 +223,8 @@ export class CJoinGameScreen {
         const rowList = this.playerList;
         for (;;) {
           if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
-            sprintf(textBuf, G.data_4a0cc0.getString(8, 5));
-            drawShadowedTextAligned(backBuffer, textBuf, 0x12b, 0x73, 0x5f, 2, 2);
+            text = format(G.data_4a0cc0.getString(8, 5));
+            drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, 2, 2);
           } else {
             let nameColor;
             if (entry.isStatusNegative() !== 0) {
@@ -237,35 +237,35 @@ export class CJoinGameScreen {
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
                 // packet string)
                 const entryName = entry.getPlayerName();
-                sprintf(textBuf, G.data_4a0cc0.getString(8, 2), entryName);
+                text = format(G.data_4a0cc0.getString(8, 2), entryName);
               } else {
                 // "%s"
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, "%s", entry.getPlayerName());
+                text = format("%s", entry.getPlayerName());
               }
             } else {
-              sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
+              text = format(G.data_4a0cc0.getString(8, 3));
             }
-            drawShadowedTextAligned(backBuffer, textBuf, 0x4f, rowY, 0xdc, 1, nameColor);
+            drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, 1, nameColor);
             let ping = 0;
             if (comm === 0) {
-              sprintf(textBuf, G.data_4a0cc0.getString(8, 4));
+              text = format(G.data_4a0cc0.getString(8, 4));
             } else {
               const playerId = entry.getPlayerId();
               ping = comm.getPlayerPing(playerId);
-              sprintf(textBuf, "%ld", ping);
+              text = format("%ld", ping);
             }
             if ((ping | 0) <= 0x3e8) {
-              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 0);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 0);
             } else if ((ping | 0) <= 0x5dc) {
-              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 2);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 2);
             } else {
-              drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 1);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 1);
             }
             if (cbyte(entry.getInfoText(), 0) !== 0) {
               // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-              sprintf(textBuf, "%s", entry.getInfoText());
-              drawShadowedTextAligned(backBuffer, textBuf, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 1, 2);
+              text = format("%s", entry.getInfoText());
+              drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;
           }

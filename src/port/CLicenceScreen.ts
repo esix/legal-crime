@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { atol, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
+import { atol, crtVecCtor, fclose, fopen, format, fprintf, strcmp } from "./crt.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
@@ -38,8 +38,7 @@ export class CLicenceScreen {
         i = i + 1;
       } while (i < 7);
       // char buffer, 0x14 bytes
-      const emptyText = new Int8Array(0x14);
-      sprintf(emptyText, "0");
+      const emptyText = format("0");
       // Element 0
       const input0 = this.numberInputs[0];
       input0.initLayout(0xb, 0x194, 0xb6, 0xb4, 2, 0x18);
@@ -154,13 +153,13 @@ export class CLicenceScreen {
       let hr;
       hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       // char buffer, 0x14 bytes
-      const numText = new Int8Array(0x14);
+      let numText = "";
       let i = 0;
       do {
         const input = this.numberInputs[i];
         const n = atol(input.getText());
         this.licenceNumbers[i] = n | 0;
-        sprintf(numText, "%ld", n);
+        numText = format("%ld", n);
         const r = strcmp(numText, this.numberInputs[i].getText());
         if (r !== 0) {
           if (this.licenceNumbers[i] !== 0 || cbyte(this.numberInputs[i].getText(), 0) !== 0) {

@@ -12,7 +12,7 @@ import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pa
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
-import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
+import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, format, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
 import { EPISODE_FRAME_SIZE, readEpisodeSection, stackDwordRef, stackFloatRef } from "./episode.js";
 import { EPISODE_FILE_NAMES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
@@ -1006,7 +1006,7 @@ export class CWorld {
     // The callback gets code 0x1000; messages are posted only in relay mode.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CAIPlayer) {
-        const msgBuffer = new Int8Array(0x100);
+        let message = "";
         const msgPos = NO_MESSAGE_POS;
         this.invokeNotifyCallback(player, 0x1000);
         if (this.isRelayMode !== 0) {
@@ -1015,8 +1015,8 @@ export class CWorld {
             } else {
                 const playerName = player.getName();
                 const fmt = G.data_4a0cc0.getString(0x13, 2);
-                sprintf(msgBuffer, fmt, playerName);
-                postGameMessage(5, msgPos, msgBuffer);
+                message = format(fmt, playerName);
+                postGameMessage(5, msgPos, message);
             }
         }
         return this.removePlayerAndCheckVictory(player);
@@ -1318,7 +1318,7 @@ export class CWorld {
     // The message is string 0x13/5 with the local player's name, shown at the local player's kind-9 object.
     /** Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position. */
     showWelcomeMessageAtLocalHq() {
-        const msgBuffer = new Int8Array(0x100);
+        let message = "";
         this.gameRunning = 1;
         let hqPos = NO_HQ_POS;
         if (this.getLocalPlayer() !== 0) {
@@ -1336,10 +1336,9 @@ export class CWorld {
         }
         const localPlayer = this.getLocalPlayer();
         const playerName = localPlayer.getName();
-        // 0x476950: "«Чикаго, 1932: ..." in cp1251
-        const format = G.data_4a0cc0.getString(0x13, 5);
-        sprintf(msgBuffer, format, "«Чикаго, 1932: Дон Капоне»", playerName);
-        postGameMessage(0, hqPos, msgBuffer);
+        const fmt = G.data_4a0cc0.getString(0x13, 5);
+        message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
+        postGameMessage(0, hqPos, message);
         return; // the original returns a stale value here
     }
 
@@ -7521,8 +7520,8 @@ export class CWorld {
     // The message is 0x13/6 when reasonFlag is set, else 0x13/7.
     /** Prints a left/dropped message for a live player with that id and removes it. */
     dropPlayerById(playerId: any, reasonFlag: any) {
-        const kickMsg = new Int8Array(0x100);
-        const leaveMsg = new Int8Array(0x100);
+        let kickMsg = "";
+        let leaveMsg = "";
         const player = this.findPlayerById(playerId);
         const msgParam = NO_MESSAGE_POS;
         if (player === 0) {
@@ -7537,12 +7536,12 @@ export class CWorld {
         if (uint16(reasonFlag) !== 0) {
             const name = player.getName();
             const fmt = G.data_4a0cc0.getString(0x13, 6);
-            sprintf(kickMsg, fmt, name);
+            kickMsg = format(fmt, name);
             postGameMessage(1, msgParam, kickMsg);
         } else {
             const name = player.getName();
             const fmt = G.data_4a0cc0.getString(0x13, 7);
-            sprintf(leaveMsg, fmt, name);
+            leaveMsg = format(fmt, name);
             postGameMessage(1, msgParam, leaveMsg);
         }
 

@@ -9,7 +9,7 @@ import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
-import { cString, crtFtoUint16, sprintf } from "./crt.js";
+import { cString, crtFtoUint16, format } from "./crt.js";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.js";
 import { isUnsignedGreater, isUnsignedLess } from "./math.js";
@@ -1166,33 +1166,33 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (toBb5e) {
-            const msgBuffer = new Uint8Array(0x100);   // char[256] local
+            let message = "";
             const moneyStr = formatNumberWithSpaces(this.carriedMoney);
             const p14 = this.owner;
             const nameStr = p14.getName();
             const fmt = G.data_4a0cc0.getString(0x1d, 0x10);
-            sprintf(msgBuffer, fmt, nameStr, moneyStr);
+            message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
-            postGameMessage(0, pos, msgBuffer);
+            postGameMessage(0, pos, message);
           } else {
             const localPl = this.world.getLocalPlayer();
             const myOwner = this.owner;
             if (localPl === myOwner && myOwner !== 0) {
-              const msgBuffer2 = new Uint8Array(0x100);   // char[256] local
+              let message2 = "";
               if (killer.getOwner() === 0) {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const nameStr = killer.getTypeName();
                 const fmt = G.data_4a0cc0.getString(0x1d, 0x11);
-                sprintf(msgBuffer2, fmt, nameStr, moneyStr);
+                message2 = format(fmt, nameStr, moneyStr);
               } else {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const rival = killer.getOwner();
                 const nameStr = rival.getName();
                 const fmt = G.data_4a0cc0.getString(0x1d, 0x12);
-                sprintf(msgBuffer2, fmt, nameStr, moneyStr);
+                message2 = format(fmt, nameStr, moneyStr);
               }
               const pos = this.getPosition();
-              postGameMessage(1, pos, msgBuffer2);
+              postGameMessage(1, pos, message2);
             }
           }
         }
@@ -1573,7 +1573,7 @@ export class CCharacter extends CMobileObject {
     // Notifications (16-bit code): 3 cancels the current command, 0xa starts a disguise (costs favours),
     // 0xb has the police arrest the unit (sender spends favours), 0xc lets sender buy the unit for 200000.
     handleNotification(eventCode: any, sender: any) {
-      const msgBuffer = new Int8Array(0x100);   // char[0x100] local
+      let message = "";
       const schedPtr = new CPtr();
       const nowPtr = new CPtr();
       const code = eventCode & 0xffff;
@@ -1646,10 +1646,10 @@ export class CCharacter extends CMobileObject {
       if (show) {
         const name = this.getTypeName();
         const fmt = G.data_4a0cc0.getString(0x1d, 0x13);
-        sprintf(msgBuffer, fmt, name);
+        message = format(fmt, name);
         const pos = this.getPosition();
         // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
-        postGameMessage(0, pos, msgBuffer, msgBuffer, fmt, name);
+        postGameMessage(0, pos, message, message, fmt, name);
       }
       this.setOwner(obj);
       return obj.spendMoney(0x30d40);

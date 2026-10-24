@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
-import { cString, crtOperatorDelete, format, sprintf, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -475,7 +475,7 @@ export class CNewGameScreen {
       const w_2d8 = this.startingMoneySpinner;
       w_2d8.draw();
       // The original's stack text buffer is 0x54 bytes.
-      const textBuf = new Int8Array(0x54);
+      let text = "";
       const w_c = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
       const playerName = config.getPlayerName();
       drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, w_c, 2, 2);
@@ -493,11 +493,11 @@ export class CNewGameScreen {
         const optIdx = this.newGameOptionSpinner.getValue();
         drawShadowedTextAligned(backBuf, G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
       }
-      sprintf(textBuf, "%ld", this.maxPlayersSpinner.getValue());
-      drawShadowedTextAligned(backBuf, textBuf, 0x148, 0x17c, 0x3b, 2, 2);
+      text = format("%ld", this.maxPlayersSpinner.getValue());
+      drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, 2, 2);
       const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
-      sprintf(textBuf, "%s", moneyText);
-      drawShadowedTextAligned(backBuf, textBuf, 0x125, 0x19c, 0x64, 2, 2);
+      text = format("%s", moneyText);
+      drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, 2, 2);
       let rowY = NG_LAYOUT.playerList.top;
       const rowEntries = this.playerEntries;
       item = rowEntries.getFirstOrNextItem(1);
@@ -514,8 +514,8 @@ export class CNewGameScreen {
         const rowEntries2 = this.playerEntries;
         for (;;) {
           if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-            sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
-            drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
+            text = format(G.data_4a0cc0.getString(0xc, 5));
+            drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
           } else {
             let textColor;
             if (item.isStatusNegative() !== 0) {
@@ -531,34 +531,34 @@ export class CNewGameScreen {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
                 // entry string)
                 const entryName = item.getPlayerName();
-                sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
+                text = format(G.data_4a0cc0.getString(0xc, 2), entryName);
               } else {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, "%s", item.getPlayerName());
+                text = format("%s", item.getPlayerName());
               }
             } else {
-              sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
+              text = format(G.data_4a0cc0.getString(0xc, 3));
             }
-            drawShadowedTextAligned(backBuf, textBuf, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, 1, textColor);
+            drawShadowedTextAligned(backBuf, text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, 1, textColor);
             let ping = 0;
             if (comm === 0) {
-              sprintf(textBuf, G.data_4a0cc0.getString(0xc, 4));
+              text = format(G.data_4a0cc0.getString(0xc, 4));
             } else {
               const peerId = item.getPlayerId();
               ping = comm.getPlayerPing(peerId);
-              sprintf(textBuf, "%ld", ping);
+              text = format("%ld", ping);
             }
             if ((ping | 0) <= 0x3e8) {
-              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 0);
+              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 0);
             } else if ((ping | 0) <= 0x5dc) {
-              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 2);
+              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 2);
             } else {
-              drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 1);
+              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 1);
             }
             if (cbyte(item.getInfoText(), 0) !== 0) {
               // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-              sprintf(textBuf, "%s", item.getInfoText());
-              drawShadowedTextAligned(backBuf, textBuf, NG_LAYOUT.infoInput.left, rowY, 0x154, 1, 2);
+              text = format("%s", item.getInfoText());
+              drawShadowedTextAligned(backBuf, text, NG_LAYOUT.infoInput.left, rowY, 0x154, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;
           }

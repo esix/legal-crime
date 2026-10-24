@@ -13,7 +13,7 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRe
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, sprintf, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -2011,7 +2011,7 @@ export class CApp {
     // shows a CInfoWindow. Returns the original's leftover value on each path (the caller ignores it).
     /** Creates a client comm object and connects to the host address; shows errors on failure. */
     tryJoinByAddress() {
-        const textBuf = new Int8Array(0x100);               // written by strcpy/sprintf before any read
+        let textBuf = "";
         let result: any = this.hostAddress;
         const hostBuf = this.hostAddress;
         let esi: any = 0;
@@ -2048,7 +2048,7 @@ export class CApp {
             }
             const host = this.hostAddress;
             if (ugt(strlen(host), edi)) {
-                strcpy(textBuf, this.hostAddress.subarray(edi + 1));
+                textBuf = cString(this.hostAddress.subarray(edi + 1));
                 strcpy(host, textBuf);
             }
             if (this.shouldUseServerComm() !== 0) {
@@ -2095,7 +2095,7 @@ export class CApp {
                 if (edi) {
                     result = esi.openInfoWindow(this.display);
                     if (result !== 0) {
-                        sprintf(textBuf, G.data_4a0cc0.getString(9, 0x16), this.hostAddress);
+                        textBuf = format(G.data_4a0cc0.getString(9, 0x16), this.hostAddress);
                         esi.setBodyLine(0, textBuf);
                         esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x17));
                         return this.replaceInfoWindow(esi, 3);
@@ -2147,7 +2147,7 @@ export class CApp {
     // Returns 1 on success, else 0.
     /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
     startNetworkFromCommandLine(hostAddress: any) {
-        const msgBuf = new Int8Array(0x104);               // written by sprintf before any read
+        let msgBuf = "";
         let esi;
         if (this.listCommunication === 0) {
             esi = new CCListCommunication().initListCommunication(0x31de);
@@ -2263,7 +2263,7 @@ export class CApp {
         const str = G.data_4a0cc0.getString(9, 0x22);
         esi = esi.initInfoWindow(str, 1);
         if (esi && esi.openInfoWindow(this.display) !== 0) {
-            sprintf(msgBuf, G.data_4a0cc0.getString(9, 0x23), this.hostAddress);
+            msgBuf = format(G.data_4a0cc0.getString(9, 0x23), this.hostAddress);
             esi.setBodyLine(0, msgBuf);
             esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x24));
             this.replaceInfoWindow(esi, 3);
@@ -2322,7 +2322,7 @@ export class CApp {
     // released instead).
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
     loadSoundSlots(mode: number) {
-        const msgBuf = new Uint8Array(0x100);                   // sprintf buffer
+        let msgBuf = "";
         if (this.audio === 0) {
             return; // the original returns no value here
         }
@@ -2336,7 +2336,7 @@ export class CApp {
                 if (name !== 0) {
                     if (slot.loadSound(name) !== 0) {
                         // "%s (%ld) sound effect loading failed!"
-                        sprintf(msgBuf, "%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
+                        msgBuf = format("%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
                         appendErrorLog(msgBuf, 0xba6);
                     }
                     const vol = this.config.getSoundVolume();
@@ -2366,7 +2366,7 @@ export class CApp {
         for (;;) {
             if (MENU_SOUND_FILES[i] !== 0) {
                 if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i]) !== 0) {
-                    sprintf(msgBuf, "%s (%ld) sound effect loading failed!", MENU_SOUND_FILES[i], i);
+                    msgBuf = format("%s (%ld) sound effect loading failed!", MENU_SOUND_FILES[i], i);
                     appendErrorLog(msgBuf, 0xbba);
                 }
                 const vol = this.config.getSoundVolume();
@@ -2584,7 +2584,7 @@ export class CApp {
     // Original: sub_41e140 at 0x41e140
     /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
     createNetworkGameWorld() {
-        const mapPath = new Int8Array(0x100);               // written by sprintf below
+        let mapPath = "";
         let ebx: any = 0;
         let edi: any = 0;
         let entryList: any = 0;
@@ -2619,7 +2619,7 @@ export class CApp {
             return 0;
         }
         const map = this.newGameScreen.getSelectedMapName(0);
-        sprintf(mapPath, "Maps\\%s.map", map);
+        mapPath = format("Maps\\%s.map", map);
         edi = this.newGameScreen.getRegisteredPeerId();
         const gameKey = this.newGameScreen.getRegisteredGameKey();
         if ((gameKey | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
@@ -3026,7 +3026,7 @@ export class CApp {
     dispatchListCommPackets() {
         const pktRef = localRef(0);                              // packet out-param
         let infoWin: any = 0;                                          // info window under construction
-        const textBuf = new Uint8Array(0x52);                     // sprintf buffer
+        let textBuf = "";
         const subTypeOut = localRef(0);                              // int16 out-param
         const kindOut = localRef(0);                              // int16 out-param
         const countOut = localRef(0);                              // int32 out-param
@@ -3089,7 +3089,7 @@ export class CApp {
                     if (win && win.openInfoWindow(this.display) !== 0) {
                         win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x2b));
                         const fmt = G.data_4a0cc0.getString(9, 0x2c);
-                        sprintf(textBuf, fmt, MSG9_NAME_STRING);
+                        textBuf = format(fmt, MSG9_NAME_STRING);
                         win.setBodyLine(1, textBuf);
                         win.setBodyLine(3, G.data_4a0cc0.getString(9, 0x2d));
                         win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x2e));

@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, sprintf } from "./crt.js";
+import { crtOperatorDelete, format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 
@@ -43,9 +43,8 @@ export class CGiveMoneyCommand extends CCommand {
         const s_name = payee.getName();
         const fmt = G.data_4a0cc0.getString(0x19, 3);
         // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
-        const msgBuffer = new Int8Array(0x100);
-        sprintf(msgBuffer, fmt, s_name, s_408ad0);
-        postGameMessage(0, msgPos, msgBuffer);
+        const message = format(fmt, s_name, s_408ad0);
+        postGameMessage(0, msgPos, message);
         playGameSound(4, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
@@ -54,9 +53,8 @@ export class CGiveMoneyCommand extends CCommand {
           const s_name = payer.getName();
           const fmt = G.data_4a0cc0.getString(0x19, 4);
           // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
-          const msgBuffer2 = new Int8Array(0x100);
-          sprintf(msgBuffer2, fmt, s_name, s_408ad0);
-          postGameMessage(0, msgPos2, msgBuffer2);
+          const message2 = format(fmt, s_name, s_408ad0);
+          postGameMessage(0, msgPos2, message2);
           playGameSound(4, 0);
         }
       }
