@@ -7,7 +7,6 @@
 // lc.err, exactly as with the key absent.
 //
 // Owns the H key `registry` (src/host/state.js).
-import { ro_u8 } from '../runtime/image.js';
 import { H } from './state.js';
 
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
@@ -31,15 +30,11 @@ class HostHKey {                                       // HKEY host object retur
     constructor(path, entry) { this.path = path; this.entry = entry; }
 }
 
-// char* (image VA or byte view) -> JS string, one char per byte (cp1251 bytes kept as char codes).
+// char* (JS string or byte view) -> JS string, one char per byte (cp1251 bytes kept as char codes).
 function cstr(p) {
     if (typeof p === 'string') return p;
     let s = '';
-    if (typeof p === 'number') {
-        for (let a = p; ; a++) { const c = ro_u8(a); if (c === 0) break; s += String.fromCharCode(c); }
-        return s;
-    }
-    if (!ArrayBuffer.isView(p)) throw new Error('registry: string operand is neither an image VA nor a byte view');
+    if (!ArrayBuffer.isView(p)) throw new Error('registry: string operand is neither a string nor a byte view');
     const b = (p instanceof Uint8Array) ? p : new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
     for (let i = 0; i < b.length && b[i] !== 0; i++) s += String.fromCharCode(b[i]);
     return s;

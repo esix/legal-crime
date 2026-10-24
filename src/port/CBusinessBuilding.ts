@@ -510,7 +510,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421cc0 at 0x421cc0
-    // Returns a char* (image address or string-table string); unknown businesses get a generic name.
+    // Returns the type name (a string-table string or a constant); unknown businesses get a generic name.
     getTypeName() {
       if (this.localRelation !== 5) {
         return BUSINESS_TYPES[this.displayedBusinessType].name;

@@ -1,6 +1,6 @@
 // Drawing text and shapes on surfaces (their canvas 2D context).
 // Colours are COLORREF numbers (0x00BBGGRR; the PALETTERGB flag byte 0x02 the game sets is ignored). Text is a C
-// string (an image address or a cp1251 byte view) plus a character count; fonts are the game's font objects
+// string (a JS string or a cp1251 byte view) plus a character count; fonts are the game's font objects
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
 // match what is drawn.
 import { cbyte } from '../runtime/mem.js';

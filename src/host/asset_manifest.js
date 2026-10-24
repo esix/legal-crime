@@ -1,6 +1,6 @@
 // Generated list of the assets/ files the game opens, produced from `find assets -type f | sort`
-// minus Capone.data (the image's data sections, loaded by src/runtime/image.js)
-// and the PICS pictures, which are listed separately in PICTURES (decoded by src/host/pictures.ts).
+// minus the PICS pictures, which are listed separately in PICTURES (decoded by src/host/pictures.ts), the sound
+// sprite sounds.ogg (src/host/audio.js), and the cursors and icon (CSS and the page icon, src/host/cursor.js).
 // Paths use '/' (URL form, relative to assets/); files.js turns them into CRT_FILES keys with '\\'.
 // Regenerate this list if files are added to assets/.
 export const ASSET_MANIFEST = [

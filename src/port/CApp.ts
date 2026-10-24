@@ -7,13 +7,12 @@ import { AudioSystem } from "../host/audio.js";
 import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, ctypeFlags, crtSleep, crtVecCtor, fclose, fopen, format, memmove, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -1157,8 +1156,7 @@ export class CApp {
                     keyCode = translateCharCode(keyCode);
                 }
                 const c = this.focusedWidget;
-                // UNVERIFIED: for char codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
-                if (c && c.getWidgetKind() === 0 && (ro_u8(0x49f45d + keyCode) & 0x20) === 0) {
+                if (c && c.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
                     this.focusedWidget.handleKey(keyCode, lParam);
                     break dflt;
                 }
@@ -1204,10 +1202,9 @@ export class CApp {
                         c.submitChatText(ebx);
                     }
                 }
-                // UNVERIFIED: for key codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
                 const c874 = this.focusedWidget;
                 if (c874 && c874.getWidgetKind() === 0 &&
-                    ((ro_u8(0x49f45d + keyCode) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
+                    ((ctypeFlags(keyCode) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
                     rc = this.focusedWidget.handleKey(keyCode, lParam);
                     if (rc !== 0) {
                         break dflt;

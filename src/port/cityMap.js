@@ -149,7 +149,7 @@ export function createCityObjectByTag(tag) {
 }
 
 // Original: sub_4301d6 at 0x4301d6
-// The tag pointers are image addresses of the strings "BUIL", "ROAD" and "FRPL".
+// The tags are the strings "BUIL", "ROAD" and "FRPL".
 /** Fills the BUIL/ROAD/FRPL tag pointers of the map object tag table. */
 export function initMapObjectTagTable() {
     let ptr = MAP_OBJECT_TAG_BUILDING;

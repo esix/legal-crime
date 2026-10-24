@@ -8,8 +8,7 @@ import { H } from './state.js';
 import { callAddr } from '../runtime/fnreg.js';
 import { int16 } from '../runtime/mem.js';
 import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.js';
-import { cursorCss } from './cursor.js';
-import { rsrcLoadCursor, rsrcLoadIcon } from './resources.js';
+import { cursorCss, loadCursor, loadIcon } from './cursor.js';
 import { cp1251Byte, cstrToJs } from './text.js';
 
 let nextWindowId = 1;   // host window identity (timer keys); not visible to the game
@@ -225,12 +224,12 @@ export function GetCursorPos(lpPoint) {
 }
 
 // SetCursor — called by the WM_SETCURSOR handler and the cursor-shape helper. Sets the visible cursor shape
-// (canvas.style.cursor = decoded resource + hotspot; NULL hides it); returns the previous cursor.
+// (canvas.style.cursor = cursor picture + hotspot; NULL hides it); returns the previous cursor.
 export function SetCursor(hCursor) {
     const prev = H.cursor;
     H.cursor = hCursor;
     // WM_SETCURSOR precedes every mouse message, so the same shape is set on almost every mouse
-    // event; the CSS (a data URL) is only re-assigned when it changes (no visible difference, host-side only).
+    // event; the CSS is only re-assigned when it changes (no visible difference, host-side only).
     if (H.canvas) {
         const css = cursorCss(hCursor);
         if (css !== lastCursorCss) {
@@ -243,21 +242,21 @@ export function SetCursor(hCursor) {
 let lastCursorCss = '';
 
 // LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and
-// LoadCursorA(NULL, "ARRORCUR") for the window class. hInst = game module → case-insensitive RT_GROUP_CURSOR lookup
-// in the .rsrc of Capone.EXE, then its RT_CURSOR; returns a shared cursor object. hInst = NULL with a string that is
-// not a system cursor id → 0. The resource lookup / decode is resources.js rsrcLoadCursor.
+// LoadCursorA(NULL, "ARRORCUR") for the window class. hInst = game module → case-insensitive lookup of the game's
+// cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
+// cursor.js loadCursor.
 export function LoadCursorA(hInstance, lpCursorName) {
     // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
-    return rsrcLoadCursor(hInstance, lpCursorName);
+    return loadCursor(hInstance, lpCursorName);
 }
 
-// LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only. Returns an icon object for
-// RT_GROUP_ICON "LCICON" (no visible use in a fullscreen popup). Lookup: resources.js rsrcLoadIcon.
+// LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only. Returns an icon object (the
+// page shows the icon as its favicon). See cursor.js loadIcon.
 export function LoadIconA(hInstance, lpIconName) {
     // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
-    return rsrcLoadIcon(hInstance, lpIconName);
+    return loadIcon(hInstance, lpIconName);
 }
 
 // GetKeyState — the game queries VK_SHIFT 0x10 / VK_CONTROL 0x11 and tests bit 15 of the SHORT. Message-time

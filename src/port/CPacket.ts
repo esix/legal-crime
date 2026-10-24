@@ -338,14 +338,9 @@ export class CPacket extends CRefItem {
       if (spaceCount !== 2) {
         return 0;
       }
-      // the pointer is tested against NULL (it never is one)
-      const ptr = cadd(this.payload, pos);
-      if (ptr !== 0) {
-        const playerId = atoi(cadd(this.payload, pos));
-        outPlayerId.set((playerId << 16) >> 16);
-        return 1;
-      }
-      return 0;
+      const playerId = atoi(cadd(this.payload, pos));
+      outPlayerId.set((playerId << 16) >> 16);
+      return 1;
     }
 
     // Original: sub_443230 at 0x443230
@@ -771,14 +766,9 @@ export class CPacket extends CRefItem {
       if (spaceCount !== 2) {
         return 0;
       }
-      // the pointer is tested against NULL (it never is one)
-      const ptr = cadd(this.payload, pos);
-      if (ptr !== 0) {
-        const playerId = atoi(cadd(this.payload, pos));
-        outPlayerId.set((playerId << 16) >> 16);
-        return 1;
-      }
-      return 0;
+      const playerId = atoi(cadd(this.payload, pos));
+      outPlayerId.set((playerId << 16) >> 16);
+      return 1;
     }
 
     // Original: sub_443946 at 0x443946

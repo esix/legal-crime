@@ -14,6 +14,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { inflateSync } from 'node:zlib';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -88,7 +89,7 @@ async function runChild(name, { shots, every, dist }) {
     shotAt.sort((a, b) => a.t - b.t);
     const cursor = [];
     let lastCursor;
-    const watchCursor = () => { const c = env.screen.style.cursor; if (c !== lastCursor) { lastCursor = c; cursor.push([env.clock.now, hashStr(String(c))]); } };
+    const watchCursor = () => { const c = env.screen.style.cursor; if (c !== lastCursor) { lastCursor = c; cursor.push([env.clock.now, cursorKey(String(c))]); } };
 
     const out = { name, frames: [], cursor: '', audio: [], state: dist ? null : [], error: null };
     try {
@@ -170,7 +171,8 @@ function cString(bytes) {
     return new TextDecoder('windows-1251').decode(end < 0 ? b : b.subarray(0, end));
 }
 
-// The NUL-terminated string at an address in the exe's data sections (assets/Capone.data, as src/runtime/image.js).
+// The NUL-terminated string at an address in the exe's data sections. Only the reference tree keeps string pointers
+// as numbers; it ships the sections as assets/Capone.data.
 function imageString(va) {
     const imageBytes = imageString.bytes ??= readFileSync(join(ROOT, 'assets', 'Capone.data'));
     const SECTIONS = [[0x401000, 0x1000, 0x0, 0x1000], [0x473000, 0x72000, 0x1000, 0x2dc00], [0x4e5000, 0xc00, 0x2ec00, 0xc00]];
@@ -180,6 +182,55 @@ function imageString(va) {
         return cString(imageBytes.subarray(start, imageBytes.indexOf(0, start)));
     }
     throw new Error('state digest: string pointer outside the image: ' + va);
+}
+
+// A CSS cursor value reduced to the hash of its picture's pixels plus the hotspot, so a data URL (reference tree) and
+// a file under assets/ (now) compare equal when they show the same cursor.
+function cursorKey(css) {
+    const keys = cursorKey.keys ??= new Map();
+    if (!keys.has(css)) {
+        const m = /^url\((.*)\) (\d+ \d+), auto$/.exec(css);
+        if (!m) keys.set(css, hashStr(css));
+        else {
+            const src = m[1];
+            const png = src.startsWith('data:') ? Buffer.from(src.slice(src.indexOf(',') + 1), 'base64') : readFileSync(join(ROOT, src));
+            keys.set(css, hashStr(pngPixels(png).toString('base64')) + ' ' + m[2]);
+        }
+    }
+    return keys.get(css);
+}
+
+// RGBA pixels of an 8-bit, non-interlaced RGB or RGBA PNG (synchronous; the canvas library decodes asynchronously).
+function pngPixels(png) {
+    let w = 0, h = 0, type = 0;
+    const idat = [];
+    for (let o = 8; o < png.length;) {
+        const len = png.readUInt32BE(o), kind = png.toString('latin1', o + 4, o + 8), data = png.subarray(o + 8, o + 8 + len);
+        if (kind === 'IHDR') {
+            w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9];
+            if (data[8] !== 8 || (type !== 2 && type !== 6) || data[12] !== 0) throw new Error('cursor PNG format not supported');
+        } else if (kind === 'IDAT') idat.push(data);
+        o += 12 + len;
+    }
+    const raw = inflateSync(Buffer.concat(idat)), bpp = type === 6 ? 4 : 3, stride = w * bpp;
+    const px = Buffer.alloc(h * stride), out = Buffer.alloc(w * h * 4);
+    for (let y = 0; y < h; y++) {
+        const f = raw[y * (stride + 1)];
+        for (let x = 0; x < stride; x++) {
+            const v = raw[y * (stride + 1) + 1 + x];
+            const a = x >= bpp ? px[y * stride + x - bpp] : 0, b = y ? px[(y - 1) * stride + x] : 0;
+            const c = x >= bpp && y ? px[(y - 1) * stride + x - bpp] : 0;
+            const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+            const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+            px[y * stride + x] = (v + pred) & 0xff;
+        }
+    }
+    for (let i = 0; i < w * h; i++) {
+        const al = type === 6 ? px[i * 4 + 3] : 255;
+        if (al) for (let k = 0; k < 3; k++) out[i * 4 + k] = px[i * bpp + k];   // RGB of transparent pixels is ignored
+        out[i * 4 + 3] = al;
+    }
+    return out;
 }
 
 function hashStr(s) {

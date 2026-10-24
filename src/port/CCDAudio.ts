@@ -1,7 +1,7 @@
 // CD music player through MCI ("cdaudio"): open the device, pick and play tracks, music mode and level.
-// The MCI parameter blocks (MCI_OPEN_PARMS 0x14, MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are
-// stack-local raw byte buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to
-// mciSendCommandA as dwParam.
+// The MCI parameter blocks (MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are stack-local raw byte
+// buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to mciSendCommandA as dwParam;
+// MCI_OPEN_PARMS is an object { deviceId, deviceType }.
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.data_4a0e54).
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -89,13 +89,12 @@ export class CCDAudio {
       // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
       // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
       // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
-      const openParms = new Uint8Array(0x14); // MCI_OPEN_PARMS
-      wr32(openParms, 8, 0x48e774);    // lpstrDeviceType = "cdaudio"
+      const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
       let result = mciSendCommandA(0, 0x803, 0x2000, openParms);
       if (result !== 0) {
         return 0;
       }
-      result = rd32(openParms, 4);
+      result = openParms.deviceId;
       this.deviceId = result >>> 0;
       // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
       // (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.

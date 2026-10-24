@@ -1,6 +1,4 @@
-// Mutable global variables of the original executable, keyed by their original address and initialized
-// from the image. Call initGlobals() after initImage().
-import { ro_u8, ro_i16, ro_i32 } from './image.js';
+// Mutable global variables of the original executable, keyed by their original address, with their initial values.
 import { zeroInit } from './layouts.js';
 
 export const G = /** @type {any} */ ({});
@@ -10,62 +8,62 @@ export function initGlobals() {
     G.data_476744 = ["Music", 0, "Miikka Soini", 0, 0, "Voices", 0, "David Doerr", "Mike Nolan", "Keith Pillow", 0, 0,
         "Sound Effects", 0, "Olli Huhtanen", 0, 0, "Graphics Assistant", 0, "Ari Lindblad", 0, 0, "Quality Assurance", 0,
         "Aleksi Alku", "Tapio Laakso", "Giorgi Siradze", 0, 0, "Spanish Version", 0, "Cronis On-Line"];
-    G.data_476970 = ro_i32(0x476970); // int32 property: lo16 = word flag 0x476970, hi16 = word 0x476972 (never written, file value 0x19)
-    G.data_476f50 = ro_i32(0x476f50); // scalar int32 toggle
-    G.data_477994 = ro_i32(0x477994); // ptr -> the app object (CApp, 0x10844 bytes)
-    G.data_477998 = ro_i32(0x477998); // HWND
-    G.data_4779b0 = ro_i32(0x4779b0); // scalar int32 flag
-    G.data_4779b4 = ro_i32(0x4779b4); // scalar int32 flag
-    G.data_478a34 = ro_i32(0x478a34); // scalar int32 counter
-    G.data_47ca94 = ro_i32(0x47ca94); // scalar uint32 LCG state
-    G.data_48029c = ro_i32(0x48029c); // ptr -> CBusinessBuilding
-    G.data_4802a0 = ro_i16(0x4802a0); // scalar int16
-    G.data_485858 = Array.from({ length: 4 }, (_, i) => ({ field_0x0: ro_i32(0x485858 + i * 8), field_0x4: ro_i32(0x485858 + i * 8 + 4) })); // array struct{char* tag; int(*fn)();}[4] (last = {0,0} terminator)
+    G.data_476970 = 0x190000; // int32 property: lo16 = word flag 0x476970, hi16 = word 0x476972 (never written, file value 0x19)
+    G.data_476f50 = 0; // scalar int32 toggle
+    G.data_477994 = 0; // ptr -> the app object (CApp, 0x10844 bytes)
+    G.data_477998 = 0; // HWND
+    G.data_4779b0 = 0; // scalar int32 flag
+    G.data_4779b4 = 0; // scalar int32 flag
+    G.data_478a34 = 0; // scalar int32 counter
+    G.data_47ca94 = 0x18e5; // scalar uint32 LCG state
+    G.data_48029c = 0; // ptr -> CBusinessBuilding
+    G.data_4802a0 = 0; // scalar int16
+    G.data_485858 = [{ field_0x0: 0, field_0x4: 0x42fd50 }, { field_0x0: 0, field_0x4: 0x42fd72 }, { field_0x0: 0, field_0x4: 0x42fd94 }, { field_0x0: 0, field_0x4: 0 }]; // array struct{char* tag; int(*fn)();}[4] (last = {0,0} terminator)
     G.data_488c10 = ["Newbie", "Intermediate", "Any", "Professional", "Ranked", "Demo game"]; // game type names (char*[6])
-    G.data_488c64 = ro_i32(0x488c64); // scalar int32 cycle counter
-    G.data_48d280 = ro_i32(0x48d280); // scalar int32 tick timestamp
-    G.data_48d284 = ro_i32(0x48d284); // scalar int32 tick timestamp
-    G.data_48d288 = ro_i32(0x48d288); // scalar int32 accumulator
-    G.data_48d6f8 = ro_i32(0x48d6f8); // scalar int32 counter
-    G.data_48d8cc = ro_i32(0x48d8cc); // scalar int32 flag
-    G.data_48dd4c = ro_i16(0x48dd4c); // scalar int16 one-time-init flag
-    G.data_48e230 = ro_i32(0x48e230); // scalar int32 round-robin index
-    G.data_491178 = ro_i32(0x491178); // scalar uint32 LCG state
-    G.data_49169c = ro_i16(0x49169c); // scalar int16 one-time-init flag
-    G.data_491738 = ro_i32(0x491738); // scalar uint32 LCG state
-    G.data_4919f0 = ro_i16(0x4919f0); // scalar int16 one-time-init flag
-    G.data_49f11c = ro_i32(0x49f11c); // scalar int32 lock
-    G.data_49f424 = ro_i32(0x49f424); // scalar uint32 LCG state (runtime rand)
-    G.data_49f560 = ro_i32(0x49f560);
-    G.data_49f564 = ro_i32(0x49f564);
-    G.data_49f9f8 = ro_i32(0x49f9f8);
-    G.data_49f9fc = ro_i32(0x49f9fc);
-    G.data_49fa00 = ro_i32(0x49fa00);
-    G.data_49fa04 = ro_i32(0x49fa04);
-    G.data_49fa58 = ro_i32(0x49fa58);
-    G.data_4a03fc = ro_i32(0x4a03fc);
-    G.data_4a0400 = ro_i32(0x4a0400);
-    G.data_4a0404 = ro_i32(0x4a0404);
-    G.data_4a042c = ro_i32(0x4a042c);
-    G.data_4a0434 = ro_i32(0x4a0434);
-    G.data_4a0478 = ro_i32(0x4a0478);
-    G.data_4a0488 = ro_i32(0x4a0488);
-    G.data_4a048c = ro_i16(0x4a048c);
-    G.data_4a0492 = ro_i32(0x4a0492);
-    G.data_4a0496 = ro_i16(0x4a0496);
-    G.data_4a049a = ro_i16(0x4a049a);
-    G.data_4a04c9 = ro_i32(0x4a04c9);
-    G.data_4a04cd = ro_i32(0x4a04cd);
-    G.data_4a04d1 = ro_i32(0x4a04d1);
-    G.data_4a04f7 = ro_i32(0x4a04f7);
-    G.data_4a0527 = ro_i16(0x4a0527);
-    G.data_4a0570 = ro_i32(0x4a0570);
-    G.data_4a062c = ro_i32(0x4a062c);
-    G.data_4a0660 = ro_i32(0x4a0660);
-    G.data_4a0664 = ro_i32(0x4a0664);
-    G.data_4a0ab0 = ro_i32(0x4a0ab0);
-    G.data_4a0ab4 = ro_i32(0x4a0ab4);
-    G.data_4a0ab8 = ro_i32(0x4a0ab8);
+    G.data_488c64 = 0; // scalar int32 cycle counter
+    G.data_48d280 = 0; // scalar int32 tick timestamp
+    G.data_48d284 = 0; // scalar int32 tick timestamp
+    G.data_48d288 = 0; // scalar int32 accumulator
+    G.data_48d6f8 = 0; // scalar int32 counter
+    G.data_48d8cc = 0; // scalar int32 flag
+    G.data_48dd4c = 0; // scalar int16 one-time-init flag
+    G.data_48e230 = 0; // scalar int32 round-robin index
+    G.data_491178 = 0x18e5; // scalar uint32 LCG state
+    G.data_49169c = 0; // scalar int16 one-time-init flag
+    G.data_491738 = 0x18e5; // scalar uint32 LCG state
+    G.data_4919f0 = 0; // scalar int16 one-time-init flag
+    G.data_49f11c = 0; // scalar int32 lock
+    G.data_49f424 = 1; // scalar uint32 LCG state (runtime rand)
+    G.data_49f560 = 0;
+    G.data_49f564 = 0x10000;
+    G.data_49f9f8 = 0;
+    G.data_49f9fc = 0;
+    G.data_49fa00 = 0;
+    G.data_49fa04 = 0;
+    G.data_49fa58 = 0;
+    G.data_4a03fc = 0;
+    G.data_4a0400 = 0;
+    G.data_4a0404 = 0;
+    G.data_4a042c = 0;
+    G.data_4a0434 = 0;
+    G.data_4a0478 = 0;
+    G.data_4a0488 = 0;
+    G.data_4a048c = 0;
+    G.data_4a0492 = 0;
+    G.data_4a0496 = 0;
+    G.data_4a049a = 0;
+    G.data_4a04c9 = 0;
+    G.data_4a04cd = 0;
+    G.data_4a04d1 = 0;
+    G.data_4a04f7 = 0;
+    G.data_4a0527 = 0;
+    G.data_4a0570 = 0;
+    G.data_4a062c = 0;
+    G.data_4a0660 = 0;
+    G.data_4a0664 = 0;
+    G.data_4a0ab0 = 0;
+    G.data_4a0ab4 = 0;
+    G.data_4a0ab8 = 0;
     G.data_4a0bbc = ""; // text of the last residential building description
     G.data_4a0cbc = 0; // ptr -> the current CMapSetupControl (receives the appended block records / start points)
     G.data_4a0cc0 = zeroInit({}, 'CStringTable'); // embedded object CStringTable (0x12c)

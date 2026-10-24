@@ -108,7 +108,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4152b8 at 0x4152b8
-    // Returns a char* (image address).
+    // Returns the type name.
     getTypeName() {
       if (this.isNameRevealed !== 0) {
         return HOTEL_NAMES[(this.hotelNameIndex << 16) >> 16];

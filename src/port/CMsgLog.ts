@@ -46,7 +46,7 @@ export class CMsgLog {
       if (text === 0) {
         return 0;
       }
-      // text is an image address or a byte view: read through cbyte
+      // text is a string or a byte view: read through cbyte
       if (cbyte(text, 0) === 0) {
         return 0;
       }

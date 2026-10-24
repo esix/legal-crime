@@ -38,13 +38,11 @@
 // Owner: audio (audio.js) and MCI / MCIWnd (mm.js)
 //   audioCtx    WebAudio AudioContext (audio.js; created on the first user gesture).
 //
-// Owner: files (file store / registry / resources: files.js, registry.js, resources.js)
+// Owner: files (file store / registry: files.js, registry.js)
 //   files       virtual file store = crt.js CRT_FILES (plain object: key = path relative to the game directory
 //               with '\' separators and on-disk case, value = Uint8Array; lookups are case-insensitive with
 //               '/' == '\'). Set and filled by files.js preloadAssets(); mm.js reads H.files || CRT_FILES.
 //   registry    host registry: static table, empty, set by registry.js.
-//   rsrc        { findResource, loadCursor, loadIcon } from resources.js (the single resource decoder; user32.js
-//               LoadCursorA / LoadIconA call rsrcLoadCursor / rsrcLoadIcon, cursor.js only builds the CSS cursor).
 export const H = {
   // core
   hInstance: 0,
@@ -67,5 +65,4 @@ export const H = {
   // files
   files: null,
   registry: null,
-  rsrc: null,
 };

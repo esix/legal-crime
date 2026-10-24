@@ -6,7 +6,6 @@
 // this same table. Lookup is case-insensitive with '/' == '\' (the rule of crt.js crtFileKey).
 // Registers H.files (= CRT_FILES). Game pictures are not in this store: see pictures.ts.
 import { CRT_FILES, crtSetPersistHook } from '../port/crt.js';
-import { ro_u8 } from '../runtime/image.js';
 import { H } from './state.js';
 import { setLastError } from './kernel32.js';
 import { ASSET_MANIFEST } from './asset_manifest.js';
@@ -19,16 +18,12 @@ import { ASSET_MANIFEST } from './asset_manifest.js';
 // Names and keys
 // ---------------------------------------------------------------------------------------------------------------
 
-// char* operand (image VA or cp1251 byte view) -> JS string, one char per byte (the key
+// char* operand (JS string or cp1251 byte view) -> JS string, one char per byte (the key
 // form crt.js uses: crtJsName).
 export function hostCString(p) {
     if (typeof p === 'string') return p;
     let s = '';
-    if (typeof p === 'number') {
-        for (let a = p; ; a++) { const c = ro_u8(a); if (c === 0) break; s += String.fromCharCode(c); }
-        return s;
-    }
-    if (!ArrayBuffer.isView(p)) throw new Error('files: name operand is neither an image VA nor a byte view');
+    if (!ArrayBuffer.isView(p)) throw new Error('files: name operand is neither a string nor a byte view');
     const b = (p instanceof Uint8Array) ? p : new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
     for (let i = 0; ; i++) {
         // UNVERIFIED: an unterminated buffer would run into adjacent memory in the original.

@@ -18,7 +18,6 @@ import { initRegistry } from '../port/registry.js';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
-import { initImage } from '../runtime/image.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { csbyte } from '../runtime/mem.js';
 import { preloadSounds } from './audio.js';
@@ -29,10 +28,6 @@ import { preloadPictures } from './pictures.ts';
 import { H } from './state.js';
 import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.js';
 // </imports>
-
-// Data sections of Capone.EXE (Capone.data, 194560 bytes, image.js) next to the other assets;
-// page-relative like the files module's preload URLs ('assets/<path>', files.js preloadAssets).
-const IMAGE_URL = 'assets/Capone.data';
 
 // WinMain stack frame kept across pump calls (WinMain's locals).
 const F = {
@@ -215,16 +210,13 @@ function topLevelCatch(e) {
 // Host bootstrap.
 export async function boot(canvas) {
     H.canvas = canvas;
-    // Step 1: image, globals, vtables + VA registry (registry.js initRegistry).
-    const resp = await fetch(IMAGE_URL);
-    if (!resp.ok) throw new Error('boot: ' + IMAGE_URL + ' -> HTTP ' + resp.status);   // load error (shown by port_main.js)
-    initImage(await resp.arrayBuffer());
+    // Step 1: globals, vtables + VA registry (registry.js initRegistry).
     initGlobals();
     initRegistry();
     // Step 2: virtual file store — every listed asset is preloaded before the static ctors.
     await preloadAssets();
     await Promise.all([preloadPictures(), preloadSounds()]);
-    // hInstance = host module object (non-zero; resource module for LoadCursorA / LoadIconA).
+    // hInstance = host module object (non-zero; the module LoadCursorA / LoadIconA load from).
     H.hInstance = { kind: 'module', name: 'Capone.EXE' };
     installInput(canvas);
     H.wake = requestPump;

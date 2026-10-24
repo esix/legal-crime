@@ -6,9 +6,8 @@
 import { drawText, fillRect, textWidth } from "../host/draw.js";
 import { decodeCp1251 } from "../runtime/cp1251.js";
 import { G } from "../runtime/globals.js";
-import { ro_u8 } from "../runtime/image.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete } from "./crt.js";
+import { cString, crtOperatorDelete, ctypeFlags } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
@@ -117,10 +116,8 @@ export class CTextWidget extends CTextWidgetBase {
             return 1;
         }
         const key = keyCode & 0xffff;
-        // CRT ctype table, read-only.
-        // UNVERIFIED: for keys >= 0x100 the original reads past the ctype table here (ported literally). From
-        // key 0x103 on it reads live mutable data (G.data_49f560 ...), which ro_u8 sees only as its image bytes.
-        if ((ro_u8(0x49f45d + key) & 0x57) !== 0 || key >= 0x20) {
+        // Printable (ctype flags 0x57) or >= 0x20. The host only produces codes up to 0xff.
+        if ((ctypeFlags(key) & 0x57) !== 0 || key >= 0x20) {
             if (this.isScrollWhenFull === 1 && this.caretPos > 0 && this.capacity === text.length) {
                 text = text.slice(1);                       // full: drop the first character
                 this.caretPos = (this.caretPos - 1) | 0;

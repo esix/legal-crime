@@ -12,14 +12,14 @@
 // through user32.js SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.js DestroyWindow).
 import { H } from './state.js';
 import { PostMessageA, hostRegisterChildWindow } from './user32.js';
-import { cbyte, rd32 } from '../runtime/mem.js';
+import { cbyte } from '../runtime/mem.js';
 
 // ---------------------------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------------------------
 
 // char* operand → JS string, one char per byte (the CRT file-store key convention, crt.js crtJsName).
-// Forms passed by the port: an image address (number), a cp1251 byte view (Int8Array/Uint8Array), or a struct
+// Forms passed by the port: a JS string, a cp1251 byte view (Int8Array/Uint8Array), or a struct
 // object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
 // a struct passed as its first char[] field.
 function charPtrName(p) {
@@ -28,8 +28,8 @@ function charPtrName(p) {
     if (typeof p === 'object' && p !== null && !ArrayBuffer.isView(p) && ArrayBuffer.isView(p.field_0x0)) {
         b = p.field_0x0;
     }
-    if (typeof b !== 'number' && !ArrayBuffer.isView(b)) {
-        throw new Error('mm: char* operand is not an image VA, byte view or char[] struct');
+    if (!ArrayBuffer.isView(b)) {
+        throw new Error('mm: char* operand is not a string, byte view or char[] struct');
     }
     let s = '';
     for (let i = 0; ; i++) {
@@ -56,15 +56,15 @@ const MCIERR_INVALID_DEVICE_NAME = 263;
 const MCIERR_INVALID_DEVICE_ID = 257;
 
 // mciSendCommandA — CCDAudio sends MCI_OPEN 0x803 / MCI_SET 0x80d / MCI_STATUS 0x814 / MCI_PLAY 0x806 /
-// MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array.
+// MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array, except MCI_OPEN's
+// { deviceId, deviceType }.
 // MCI_OPEN of "cdaudio" returns a nonzero MCIERR and writes nothing; every other command fails
 // because no device id is ever valid.
 /** @returns {number} */
 export function mciSendCommandA(IDDevice, uMsg, fdwCommand, dwParam) {
     if (uMsg === MCI_OPEN) {
         if ((fdwCommand & MCI_OPEN_TYPE) && !(fdwCommand & MCI_OPEN_TYPE_ID)) {
-            // MCI_OPEN_PARMS +0x8 lpstrDeviceType ("cdaudio")
-            const type = charPtrName(rd32(dwParam, 0x8));
+            const type = dwParam.deviceType;
             if (type.toLowerCase() === 'cdaudio') return MCIERR_INVALID_DEVICE_NAME;
         }
         // UNVERIFIED: no other MCI device is opened by the game.
