@@ -5,10 +5,12 @@
 import { G } from "../runtime/globals.js";
 import { int16 } from "../runtime/mem.js";
 import { CMapSetupControl, CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
+import { cString, crtOperatorDelete, format } from "./crt.js";
 // </imports>
 
 export class CMapListEntry extends CRefItem {
+    declare displayText: string;
+    declare mapName: string;
     // Original: sub_448610 at 0x448610
     // Deleting destructor.
     destroy(flags: number) {
@@ -27,13 +29,13 @@ export class CMapListEntry extends CRefItem {
     }
 
     // Original: sub_426930 at 0x426930
-    /** Returns the map entry's display text buffer. */
+    /** Returns the map entry's display text. */
     getDisplayText() {
       return this.displayText;
     }
 
     // Original: sub_426950 at 0x426950
-    /** Returns the map entry's name buffer. */
+    /** Returns the map entry's name. */
     getMapName() {
         return this.mapName;
     }
@@ -47,18 +49,16 @@ export class CMapListEntry extends CRefItem {
 
     // Original: sub_448250 at 0x448250
     // Loads "Maps\<name>.map" into a temporary CMapSetupControl. If it loads and has at least 2 start points,
-    // formats the string-table text (group 0x24, index 0) into displayText and stores the player count.
-    // Returns 1 on success, else 0.
+    // formats the string-table text (group 0x24, index 0) into displayText and stores the player count. The path
+    // is built in displayText, so it stays there when the map does not load. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo() {
       let mapCtl = new CMapSetupControl().initMapSetupControlDefault();
       if (mapCtl === 0) {
         return 0;
       }
-      const nameBuf = this.mapName;
-      const textBuf = this.displayText;
-      sprintf(textBuf, "Maps\\%s.map", nameBuf);
-      if (mapCtl.loadMapFile(textBuf) === 0) {
+      this.displayText = format("Maps\\%s.map", this.mapName);
+      if (mapCtl.loadMapFile(this.displayText) === 0) {
         crtOperatorDelete(mapCtl);
         return 0;
       }
@@ -71,7 +71,7 @@ export class CMapListEntry extends CRefItem {
       const a1 = int16(mapCtl.getMapWidth());
       // string table, group 0x24, index 0
       const fmt = G.data_4a0cc0.getString(0x24, 0);
-      sprintf(textBuf, fmt, nameBuf, a1, a2, a3);
+      this.displayText = format(fmt, this.mapName, a1, a2, a3);
       this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);
       return 1;
@@ -80,13 +80,11 @@ export class CMapListEntry extends CRefItem {
     // Original: sub_448200 at 0x448200
     // Copies name into both mapName and displayText.
     /** Constructor (CMapListEntry). */
-    initMapListEntry(name: Int8Array): any {
+    initMapListEntry(name: any): any {
       this.initRefItem(1);
       setClass(this, CMapListEntry);
-      // UNVERIFIED: the original can overflow mapName here (unbounded strcpy)
-      strcpy(this.mapName, name);
-      // UNVERIFIED: the original can overflow displayText here (unbounded strcpy)
-      strcpy(this.displayText, name);
+      this.mapName = cString(name);
+      this.displayText = this.mapName;
       this.selected = 0;
       this.playerCount = 2;
       return this;

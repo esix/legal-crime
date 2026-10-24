@@ -3,11 +3,12 @@
 // Original: vtable 0x491440, size 0x24.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, memset, strcpy } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
 export class CKickedGameEntry extends CRefItem {
+    declare hostName: string;
     // Original: sub_464370 at 0x464370
     // Deleting destructor.
     destroy(flags: any) {
@@ -26,10 +27,7 @@ export class CKickedGameEntry extends CRefItem {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CKickedGameEntry);
         this.sessionId = id | 0;
-        const hostBuf = this.hostName;
-        memset(hostBuf, 0, 0x10);
-        // UNVERIFIED: the original can overflow the 16-byte hostName here (unbounded strcpy of host).
-        strcpy(hostBuf, host);
+        this.hostName = cString(host);
         this.port = (portNum << 16) >> 16;
         this.timestamp = readTickCount() | 0;
         return this;

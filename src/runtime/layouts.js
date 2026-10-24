@@ -684,7 +684,7 @@ const INIT = {
     "CGameInput_File": ["CGameInput", (o) => {
         o.filePos = 0;
         o.file = 0;
-        o.fileName = new Int8Array(32);
+        o.fileName = "";
     }],
     // CGameInput_Packet — vtable 0x476514, size 0x114, base CGameInput
     "CGameInput_Packet": ["CGameInput", (o) => {
@@ -1199,7 +1199,7 @@ const INIT = {
     }],
     // CMessageLogEntry — vtable 0x48d48c, size 0x114, base CRefItem
     "CMessageLogEntry": ["CRefItem", (o) => {
-        o.text = new Int8Array(256);
+        o.text = "";
         o.creationTick = 0;
         o.location = 0;
         o.messageKind = 0;
@@ -1251,8 +1251,8 @@ const INIT = {
     }],
     // CMapListEntry — vtable 0x48dda8, size 0x210, base CRefItem
     "CMapListEntry": ["CRefItem", (o) => {
-        o.mapName = new Int8Array(256);
-        o.displayText = new Int8Array(256);
+        o.mapName = "";
+        o.displayText = "";
         o.selected = 0;
         o.playerCount = 0;
     }],
@@ -1292,10 +1292,11 @@ const INIT = {
     }],
     // CLobbyChatLine — vtable 0x48e4bc, size 0x138, base CRefItem
     "CLobbyChatLine": ["CRefItem", (o) => {
-        o.text = new Int8Array(256);
+        o.text = "";
         o.lineOffsets = new Int32Array(10);
         o.lineCount = 0;
         o.messageId = 0;
+        o.lines = [];
     }],
     // CLobbyPlayer — vtable 0x48e4c4, size 0x88, base CRefItem
     "CLobbyPlayer": ["CRefItem", (o) => {
@@ -1320,7 +1321,7 @@ const INIT = {
     // CKickedGameEntry — vtable 0x491440, size 0x24, base CRefItem
     "CKickedGameEntry": ["CRefItem", (o) => {
         o.sessionId = 0;
-        o.hostName = new Int8Array(16);
+        o.hostName = "";
         o.port = 0;
         o.timestamp = 0;
     }],

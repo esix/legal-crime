@@ -1,15 +1,18 @@
-// A lobby chat message, word-wrapped into at most 10 lines; extends CRefItem (tag 1). text is a char[0x100]
-// buffer in which each line is terminated in place; lineOffsets holds the start offset of each line.
+// A lobby chat message, word-wrapped into at most 10 lines; extends CRefItem (tag 1). lineOffsets holds the start
+// of each line in text and lines the wrapped lines. (The original ends each line in place with a NUL in its
+// char[0x100] text, so the character at a line break is dropped; lines does the same.)
 // Original: vtable 0x48e4bc, size 0x138.
 // <imports>
 import { textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4bc
 export class CLobbyChatLine extends CRefItem {
+    declare lines: string[];
+    declare text: string;
     // Original: sub_45f980 at 0x45f980
     // Deleting destructor.
     destroy(flags: any) {
@@ -23,61 +26,44 @@ export class CLobbyChatLine extends CRefItem {
 
     // Original: sub_45f5a0 at 0x45f5a0
     // Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
-    // lines 0x1f5, at most 10 lines. Each line is terminated in place; its start offset goes to lineOffsets[i].
-    // Returns this.
+    // lines 0x1f5, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
+    // the character at the cut is dropped. Returns this.
+    // UNVERIFIED: a text over 0xff characters overflows the original's buffer.
     /** Constructor (CLobbyChatLine). */
     initLobbyChatLine(srcText: any, msgId: any): any {
         this.initRefItem(1);                               // tag 1
         setClass(this, CLobbyChatLine);
-        const textLen = strlen(srcText);
-        let lineEnd = -1;
-        let maxWidth = 0x209;
+        const text = cString(srcText);
+        this.text = text;
         this.messageId = msgId | 0;
-        // Zero the 10 line offsets (lineOffsets spans byte offsets 0x108..0x12f of the object).
-        let off = 0x108;
-        const endOff = 0x130;
-        do {
-            this.lineOffsets[(off - 0x108) >> 2] = 0;
-            off = (off + 4) | 0;
-        } while (endOff > off);                            // unsigned; both offsets small
-        // UNVERIFIED: the original can overflow text (char[0x100]) here; no length check.
-        strcpy(this.text, srcText);
+        this.lineOffsets.fill(0);
+        this.lines = [];
+        this.lineCount = 0;
         const font = G.data_477994.getFont(1);
-        const eax = 0;
-        this.lineCount = eax;
-        if (!(eax >= 0xa) && (textLen | 0) > -1) {
-            for (;;) {
-                const lineStart = (lineEnd + 1) | 0;
-                this.lineOffsets[this.lineCount] = lineStart;
-                let lineLen = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
-                const initWidth = 0x258;
-                let lineWidth = initWidth;
-                let firstPass = 1;
-                if (!(initWidth <= maxWidth) && (lineLen | 0) > 1) {
-                    for (;;) {
-                        if (firstPass === 0) {
-                            for (;;) {
-                                lineLen = (lineLen - 1) | 0;
-                                if (lineLen <= 0xf) break;
-                                if (this.text[(this.lineOffsets[this.lineCount] + lineLen) | 0] === 0x20) break;
-                            }
-                        }
-                        lineWidth = textWidth(font, this.text.subarray(this.lineOffsets[this.lineCount]), lineLen);
-                        firstPass = 0;
-                        if (lineWidth <= maxWidth) break;
-                        if (!((lineLen | 0) > 1)) break;
+        let maxWidth = 0x209;
+        let lineEnd = -1;
+        for (;;) {
+            const lineStart = lineEnd + 1;
+            this.lineOffsets[this.lineCount] = lineStart;
+            const rest = text.slice(lineStart);
+            let lineLen = rest.length;
+            if (maxWidth < 0x258 && lineLen > 1) {
+                let firstPass = true;
+                for (;;) {
+                    if (!firstPass) {
+                        do {
+                            lineLen = (lineLen - 1) | 0;
+                        } while (lineLen > 0xf && rest[lineLen] !== " ");
                     }
+                    firstPass = false;
+                    if (textWidth(font, rest, lineLen) <= maxWidth || lineLen <= 1) break;
                 }
-                const breakPos = (this.lineOffsets[this.lineCount] + lineLen) | 0;
-                lineEnd = breakPos;
-                // UNVERIFIED: with a text longer than 0xff bytes (see strcpy above) this writes past text; ported literally.
-                this.text[breakPos] = 0;
-                this.lineCount = (this.lineCount + 1) | 0;
-                const lines = this.lineCount;
-                maxWidth = 0x1f5;
-                if (lines >= 0xa) break;
-                if (!(breakPos < (textLen | 0))) break;
             }
+            lineEnd = lineStart + lineLen;
+            this.lines.push(rest.slice(0, lineLen));
+            this.lineCount = (this.lineCount + 1) | 0;
+            maxWidth = 0x1f5;
+            if (this.lineCount >= 0xa || lineEnd >= text.length) break;
         }
         return this;
     }
@@ -89,15 +75,10 @@ export class CLobbyChatLine extends CRefItem {
     }
 
     // Original: sub_436df0 at 0x436df0
-    // Returns a pointer to the start of line lineIndex inside text, or the text start when lineIndex >= lineCount.
-    /** Returns a pointer to the start of the given wrapped line of a chat text item. */
+    // Outside 0..lineCount-1 the original returns the start of text, which reads as the first line.
+    /** Returns the given wrapped line of a chat text item. */
     getLineText(lineIndex: any) {
-        const lineCount = this.lineCount;
-        if ((lineCount | 0) > (lineIndex | 0)) {
-            const off = this.lineOffsets[lineIndex];
-            return this.text.subarray(off);             // interior pointer into text
-        }
-        return this.text;
+        return this.lines[lineIndex >= 0 && lineIndex < this.lineCount ? lineIndex : 0];
     }
 
     // Original: sub_45f9b0 at 0x45f9b0

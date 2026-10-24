@@ -4,12 +4,13 @@
 // <imports>
 import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, strcpy } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48d48c
 export class CMessageLogEntry extends CRefItem {
+    declare text: string;
     // Original: sub_43c740 at 0x43c740
     // Deleting destructor.
     destroy(flags: number) {
@@ -28,8 +29,7 @@ export class CMessageLogEntry extends CRefItem {
     }
 
     // Original: sub_43c7b0 at 0x43c7b0
-    // Returns the embedded char array itself (a pointer to it in the original).
-    /** Returns the message text buffer. */
+    /** Returns the message text. */
     getMessageText() {
         return this.text;
     }
@@ -46,8 +46,7 @@ export class CMessageLogEntry extends CRefItem {
     initMessageLogEntry(srcText: any, packedLoc: number, kind: number): any {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CMessageLogEntry);
-        // UNVERIFIED: the original can overflow the char[0x100] text here (unbounded strcpy)
-        strcpy(this.text, srcText);
+        this.text = cString(srcText);
         this.location = setLo16(this.location, int16(packedLoc));
         this.location = setHi16(this.location, highInt16(packedLoc));
         this.messageKind = kind | 0;
