@@ -136,7 +136,7 @@ function stateDigest(G) {
     const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0']);
     const TEXT_GLOBALS = new Set(['data_4a0bbc', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e4dcc', 'data_4e4dea',
         'data_4e341c', 'data_4e3a2c']);
-    const STRING_POINTER_GLOBALS = new Set(['data_476744', 'data_488c10', 'data_4a139c',
+    const STRING_POINTER_GLOBALS = new Set(['data_476744', 'data_488c10', 'data_4a139c', 'data_4e3a08',
         ...Array.from({ length: 13 }, (_, i) => 'data_' + (0x4a1368 + 4 * i).toString(16))]);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };

@@ -6,7 +6,10 @@ import { zeroInit } from './layouts.js';
 export const G = /** @type {any} */ ({});
 
 export function initGlobals() {
-    G.data_476744 = Array.from({ length: 32 }, (_, i) => ro_i32(0x476744 + i * 4)); // array char*[32] (NULL-separated string-pointer list)
+    // Credits lines (char*[32], 0 separates the sections); the section titles are replaced from the string table.
+    G.data_476744 = ["Music", 0, "Miikka Soini", 0, 0, "Voices", 0, "David Doerr", "Mike Nolan", "Keith Pillow", 0, 0,
+        "Sound Effects", 0, "Olli Huhtanen", 0, 0, "Graphics Assistant", 0, "Ari Lindblad", 0, 0, "Quality Assurance", 0,
+        "Aleksi Alku", "Tapio Laakso", "Giorgi Siradze", 0, 0, "Spanish Version", 0, "Cronis On-Line"];
     G.data_476970 = ro_i32(0x476970); // int32 property: lo16 = word flag 0x476970, hi16 = word 0x476972 (never written, file value 0x19)
     G.data_476f50 = ro_i32(0x476f50); // scalar int32 toggle
     G.data_477994 = ro_i32(0x477994); // ptr -> the app object (CApp, 0x10844 bytes)
@@ -18,7 +21,7 @@ export function initGlobals() {
     G.data_48029c = ro_i32(0x48029c); // ptr -> CBusinessBuilding
     G.data_4802a0 = ro_i16(0x4802a0); // scalar int16
     G.data_485858 = Array.from({ length: 4 }, (_, i) => ({ field_0x0: ro_i32(0x485858 + i * 8), field_0x4: ro_i32(0x485858 + i * 8 + 4) })); // array struct{char* tag; int(*fn)();}[4] (last = {0,0} terminator)
-    G.data_488c10 = Array.from({ length: 6 }, (_, i) => ro_i32(0x488c10 + i * 4)); // array char*[6]
+    G.data_488c10 = ["Newbie", "Intermediate", "Any", "Professional", "Ranked", "Demo game"]; // game type names (char*[6])
     G.data_488c64 = ro_i32(0x488c64); // scalar int32 cycle counter
     G.data_48d280 = ro_i32(0x48d280); // scalar int32 tick timestamp
     G.data_48d284 = ro_i32(0x48d284); // scalar int32 tick timestamp

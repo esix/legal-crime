@@ -1,10 +1,12 @@
-// Localized string table: 37 groups of entries, each entry holding one string per language (3 columns).
-// The group tables live in the read-only part of the image and are read with ro_u32; strings are returned as
-// image addresses. Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0.
+// The game's message table: GAME_TEXT (gameText.js) in the language chosen at startup (always Russian, 2).
+// Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0. The original holds the 37 group table
+// pointers and their message counts; here GAME_TEXT has them.
 // <imports>
-import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
+import { GAME_TEXT } from "./gameText.js";
 // </imports>
+
+const NO_TEXT = "** Error: No text defined! **";
 
 export class CStringTable {
     [key: string]: any;   // fields are not declared yet
@@ -13,104 +15,24 @@ export class CStringTable {
 
     // Original: sub_466db0 at 0x466db0
     // Returns this.
-    /** Constructor: sets the language column and the 37 string group tables and counts. */
+    /** Constructor: sets the language (0 English, 1 Spanish, 2 Russian). */
     initStringTable(language: number): any {
       this.language = language | 0;
-      this.groupTables[0] = 0x49201c;
-      this.groupCounts[0] = 8;
-      this.groupTables[1] = 0x493950;
-      this.groupCounts[1] = 0x3f;
-      this.groupTables[2] = 0x493c68;
-      this.groupCounts[2] = 1;
-      this.groupTables[3] = 0x493d1c;
-      this.groupCounts[3] = 6;
-      this.groupTables[4] = 0x493dc8;
-      this.groupCounts[4] = 2;
-      this.groupTables[5] = 0x494ee0;
-      this.groupCounts[5] = 0x58;
-      this.groupTables[6] = 0x495320;
-      this.groupCounts[6] = 1;
-      this.groupTables[7] = 0x495358;
-      this.groupCounts[7] = 3;
-      this.groupTables[8] = 0x4958e4;
-      this.groupCounts[8] = 0x18;
-      this.groupTables[9] = 0x497454;
-      this.groupCounts[9] = 0x48;
-      this.groupTables[10] = 0x4978bc;
-      this.groupCounts[10] = 1;
-      this.groupTables[11] = 0x497964;
-      this.groupCounts[11] = 2;
-      this.groupTables[12] = 0x497be0;
-      this.groupCounts[12] = 0xa;
-      this.groupTables[13] = 0x497c7c;
-      this.groupCounts[13] = 1;
-      this.groupTables[14] = 0x498200;
-      this.groupCounts[14] = 0x12;
-      this.groupTables[15] = 0x4982f0;
-      this.groupCounts[15] = 1;
-      this.groupTables[16] = 0x499e14;
-      this.groupCounts[16] = 0x4f;
-      this.groupTables[17] = 0x49bda4;
-      this.groupCounts[17] = 0x32;
-      this.groupTables[18] = 0x49c014;
-      this.groupCounts[18] = 1;
-      this.groupTables[19] = 0x49c4f8;
-      this.groupCounts[19] = 0xb;
-      this.groupTables[20] = 0x49d234;
-      this.groupCounts[20] = 0x1e;
-      this.groupTables[21] = 0x49d3b8;
-      this.groupCounts[21] = 1;
-      this.groupTables[22] = 0x49d3e8;
-      this.groupCounts[22] = 1;
-      this.groupTables[23] = 0x49d40c;
-      this.groupCounts[23] = 1;
-      this.groupTables[24] = 0x49d440;
-      this.groupCounts[24] = 1;
-      this.groupTables[25] = 0x49d878;
-      this.groupCounts[25] = 0xa;
-      this.groupTables[26] = 0x49d908;
-      this.groupCounts[26] = 1;
-      this.groupTables[27] = 0x49d938;
-      this.groupCounts[27] = 2;
-      this.groupTables[28] = 0x49da18;
-      this.groupCounts[28] = 2;
-      this.groupTables[29] = 0x49de6c;
-      this.groupCounts[29] = 0x17;
-      this.groupTables[30] = 0x49e958;
-      this.groupCounts[30] = 0x18;
-      this.groupTables[31] = 0x49eac4;
-      this.groupCounts[31] = 1;
-      this.groupTables[32] = 0x49eae8;
-      this.groupCounts[32] = 1;
-      this.groupTables[33] = 0x49eb24;
-      this.groupCounts[33] = 1;
-      this.groupTables[34] = 0x49eb48;
-      this.groupCounts[34] = 1;
-      this.groupTables[35] = 0x49eb70;
-      this.groupCounts[35] = 1;
-      this.groupTables[36] = 0x49ebcc;
-      this.groupCounts[36] = 1;
       return this;
     }
 
     // Original: sub_467000 at 0x467000
-    // Returns an image address of a string: the entry, or 0x49ebd8 ("** Error: No text defined! **").
-    /** Returns the localized string for group/index, or the 'No text defined' error string. */
-    getString(group: number, index: number) {
-      if (group >= 0x25) {
-        return 0x49ebd8;
+    // A message without text in the language gives 0 (NULL).
+    // UNVERIFIED: a negative group or index reads outside the tables in the original; here it throws.
+    /** Returns the message group/index in the table's language, or the 'No text defined' error string. */
+    getString(group: number, index: number): string | 0 {
+      if (group >= GAME_TEXT.length) {
+        return NO_TEXT;
       }
-      // UNVERIFIED: a negative group passes the signed check above; the original then reads before the
-      // counts array. Ported literally as an out-of-range array index.
-      const count = this.groupCounts[group];
-      if (count <= index) {
-        return 0x49ebd8;
+      const messages = GAME_TEXT[group];
+      if (messages.length <= index) {
+        return NO_TEXT;
       }
-      let offset = Math.imul(index, 0xc);
-      const lang = this.language;
-      offset = (offset + (lang << 2)) | 0;
-      const table = this.groupTables[group];
-      return ro_u32((offset + table) >>> 0); // read-only group table in the image
+      return messages[index][this.language] ?? 0;
     }
 }
-

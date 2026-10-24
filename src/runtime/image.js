@@ -47,9 +47,3 @@ export function ro_f64(va) {
     dv.setInt32(4, ro_i32(va + 4), true);
     return dv.getFloat64(0, true);
 }
-// NUL-terminated byte string at va, decoded as cp1251 (game strings are cp1251).
-export function ro_cstr(va) {
-    const out = [];
-    for (let a = va; ; a++) { const b = ro_u8(a); if (b === 0) break; out.push(b); }
-    return new TextDecoder('windows-1251').decode(new Uint8Array(out));
-}

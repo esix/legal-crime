@@ -1402,8 +1402,6 @@ const INIT = {
     }],
     // CStringTable — vtable None, size 0x12c, base None (static instance)
     "CStringTable": [null, (o) => {
-        o.groupTables = new Array(37).fill(0);
-        o.groupCounts = new Int32Array(37);
         o.language = 0;
     }],
     // CTextWidget — vtable 0x476650, size 0x48, base CTextWidgetBase
@@ -4101,8 +4099,6 @@ export const LAYOUT_FIELDS = {
         { off: 0x40, key: "field_0x40", width: 4, type: "ptr" },
     ]),
     "CStringTable": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 148, type: "array", count: 37, elem: { width: 4, type: "ptr" } },
-        { off: 0x94, key: "field_0x94", width: 148, type: "array", count: 37, elem: { width: 4, type: "i32" } },
         { off: 0x128, key: "field_0x128", width: 4, type: "i32" },
     ]),
     "CTextWidget": Object.freeze([
@@ -4599,7 +4595,7 @@ const FIELD_NAMES = {
     "CSoundSlot": { field_0x0: "wavePath", field_0x100: "waveFormat", field_0x104: "soundBuffer" },
     "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "hasServerReply", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "peerScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
-    "CStringTable": { field_0x0: "groupTables", field_0x94: "groupCounts", field_0x128: "language" },
+    "CStringTable": { field_0x128: "language" },
     "CTextWidget": { field_0x14: "textBuffer", field_0x18: "capacity", field_0x1c: "x", field_0x20: "y", field_0x24: "width", field_0x28: "height", field_0x2c: "fontIndex", field_0x30: "caretPos", field_0x34: "scrollOffset", field_0x38: "isAltColor", field_0x3c: "isScrollWhenFull", field_0x40: "lastBlinkTick", field_0x44: "isCaretVisible" },
     "CScrollBar": { field_0x14: "minValue", field_0x18: "maxValue", field_0x1c: "currentValue", field_0x20: "stepSize", field_0x24: "isVertical", field_0x28: "trackOrigin", field_0x2c: "trackLength", field_0x30: "barLeft", field_0x34: "barTop", field_0x38: "barRight", field_0x3c: "barBottom", field_0x40: "decButtonSrcRect", field_0x50: "incButtonSrcRect", field_0x60: "thumbSrcRect", field_0x70: "decButtonPressedSrcRect", field_0x80: "incButtonPressedSrcRect", field_0x90: "sourceSurface", field_0x94: "lastRepeatTick", field_0x98: "pressedPart", field_0x9c: "stepMode" },
     "CTextWidgetBase": { field_0x7: "widgetKind", field_0xb: "nextWidget", field_0xf: "prevWidget", field_0x13: "isFocused" },

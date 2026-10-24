@@ -28,7 +28,6 @@ import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptur
 import { readEpisodeSection } from '../port/episode.js';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.js';
 import { G } from '../runtime/globals.js';
-import { ro_cstr } from '../runtime/image.js';
 import { int16, pack16 } from '../runtime/mem.js';
 // </imports>
 
@@ -87,7 +86,7 @@ const UNIT_NAME_JUMP_TABLE = [
 function unitTypeName(t) {
     const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
     const idx = NAME_CASE_TO_INDEX[target];
-    return ro_cstr(G.data_4a0cc0.getString(5, idx));             // string VA in the current language column
+    return G.data_4a0cc0.getString(5, idx);
 }
 
 function parseType(type) {
@@ -393,7 +392,7 @@ function parseFaction(f) {
 function favourLine(fac, points) {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
-    return ro_cstr(G.data_4a0cc0.getString(5, id)).replace('%1.0f', String(shown)).replace('%%', '%');
+    return G.data_4a0cc0.getString(5, id).replace('%1.0f', String(shown)).replace('%%', '%');
 }
 
 function influence() {
