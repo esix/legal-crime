@@ -5,11 +5,13 @@
 import { G } from "../runtime/globals.js";
 import { localRef, ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, strcpy } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4c4
 export class CLobbyPlayer extends CRefItem {
+    declare infoText: string;
+    declare nameText: string;
     // Original: sub_45fce0 at 0x45fce0
     // Deleting destructor.
     destroy(flags: any) {
@@ -31,12 +33,10 @@ export class CLobbyPlayer extends CRefItem {
         this.presentMark = 1;
         // string table group 2, index 0
         const defaultName = G.data_4a0cc0.getString(2, 0);
-        // UNVERIFIED: the original can overflow nameText (char[0x14]) here; no length check.
-        const nameBuf = this.nameText;
-        strcpy(nameBuf, defaultName);
-        // UNVERIFIED: the decoder copies len-0x1e bytes into infoText without a bound; in the original a long record
-        // overwrites the following fields and past the object, which the separate JS fields cannot reproduce.
-        this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), nameBuf, this.infoText) | 0;
+        this.nameText = cString(defaultName);
+        // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
+        // overwrites the following fields.
+        this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), ref(this, 'nameText'), ref(this, 'infoText')) | 0;
         if (packet !== 0) {
             packet.destroy(1);
         }
@@ -44,8 +44,7 @@ export class CLobbyPlayer extends CRefItem {
     }
 
     // Original: sub_436db0 at 0x436db0
-    // Returns the embedded char array itself (a pointer to it in the original).
-    /** Returns the embedded name string. */
+    /** Returns the name. */
     getName() {
         return this.nameText;
     }
@@ -66,7 +65,7 @@ export class CLobbyPlayer extends CRefItem {
     // Original: sub_436d90 at 0x436d90
     /** Returns the secondary text field of a lobby player entry. */
     getInfoText() {
-        return this.infoText;                              // the array itself stands for the char* of the original
+        return this.infoText;
     }
 
     // Original: sub_45fa40 at 0x45fa40
@@ -76,9 +75,9 @@ export class CLobbyPlayer extends CRefItem {
     updateFromPacket(packet: any) {
         const unusedOut = localRef(0);                          // written by the decoder, never read here
         const playerId = localRef(0);
-        const nameBuf = new Int8Array(0x50);                 // 0x50-byte stack char buffer
-        const infoBuf = new Int8Array(0xc);                  // 0xc-byte stack char buffer
-        const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, nameBuf, infoBuf);
+        const name = localRef("");                           // char[0x50] in the original
+        const info = localRef("");                           // char[0xc] in the original
+        const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, name, info);
         if (ok === 0) {
             return 0;
         }
@@ -86,9 +85,9 @@ export class CLobbyPlayer extends CRefItem {
             return 0;
         }
         this.presentMark = 1;
-        // UNVERIFIED: the original can overflow nameText (20 bytes) here — the source is a 0x50-byte buffer.
-        strcpy(this.nameText, nameBuf);
-        strcpy(this.infoText, infoBuf);
+        // UNVERIFIED: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
+        this.nameText = name.get();
+        this.infoText = info.get();
         if (packet !== 0) {
             packet.destroy(1);
         }

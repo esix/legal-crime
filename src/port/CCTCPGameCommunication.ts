@@ -6,6 +6,7 @@ import { CGameCommunication } from "./classes.ts";
 // </imports>
 
 export class CCTCPGameCommunication extends CGameCommunication {
+    declare hostName: string;
     destroy(..._args: any[]) { return deadCode('sub_444790'); }   // not ported (dead code)
 
     openSocket(..._args: any[]) { return deadCode('sub_4441a8'); }   // not ported (dead code)

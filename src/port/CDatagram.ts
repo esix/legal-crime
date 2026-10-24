@@ -10,10 +10,10 @@
 // Original: vtable 0x48d6b8, size 0x11c.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { highUint16, int16, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } from "./crt.js";
+import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.js";
 import { htonl, htons, ntohl, ntohs } from "./winsock.js";
 // </imports>
 
@@ -76,7 +76,6 @@ export class CDatagram extends CRefItem {
     // word, signed); else 0.
     /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
     matchesGameHostKey(gameId: any, hostName: any, port: any) {
-      const nameBuf = new Uint8Array(0x10);                // char[0x10] local, fully written before use
       let value;
       if (this.payloadLength < 0x1e) {
         return 0;
@@ -95,11 +94,8 @@ export class CDatagram extends CRefItem {
           return 0;
         }
 
-        memmove(nameBuf, this.payload.subarray(0xe), 0x10);
-        // UNVERIFIED: the 16-byte local has no guaranteed NUL; the original strcmp then reads the stack above it;
-        // JS has no adjacent memory (cbyte throws there).
-        value = strcmp(nameBuf, hostName);
-        if (value !== 0) {
+        // UNVERIFIED: the 16-byte name may lack a NUL; the original's strcmp then reads past its copy.
+        if (this.payloadText(0xe, 0x10) !== cString(hostName)) {
           return 0;
         }
         const t = int16(port);
@@ -114,10 +110,7 @@ export class CDatagram extends CRefItem {
       if ((value | 0) !== (gameId | 0)) {
         return 0;
       }
-      memmove(nameBuf, this.payload.subarray(0x10), 0x10);
-      // UNVERIFIED: as above, strcmp can read past the 16-byte local in the original.
-      value = strcmp(nameBuf, hostName);
-      if (value !== 0) {
+      if (this.payloadText(0x10, 0x10) !== cString(hostName)) {
         return 0;
       }
       const t2 = int16(port);
@@ -564,6 +557,12 @@ export class CDatagram extends CRefItem {
       return result;
     }
 
+    // The text of the payload field that starts at byte `start` and holds at most `maxLength` characters (up to its
+    // NUL). The readers below copy their text out-params this way (memmove or strcpy, then a NUL at the field end).
+    payloadText(start: number, maxLength = 0x100) {
+      return cString(this.payload.subarray(start, start + Math.max(maxLength, 0)));
+    }
+
     // Original: sub_43f5f0 at 0x43f5f0
     // Requires length >= 5; copies length-2 bytes and terminates them.
     /** Reads a type-0xb message's bytes after the type word into outText; returns 1 or 0. */
@@ -571,8 +570,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 5 || this.getMessageType() !== 0xb) {
         return 0;
       }
-      memmove(outText, this.payload.subarray(2), (this.payloadLength + -2) | 0);
-      outText[(this.payloadLength - 2) | 0] = 0;
+      outText.set(this.payloadText(2, this.payloadLength - 2));
       return 1;
     }
 
@@ -586,12 +584,9 @@ export class CDatagram extends CRefItem {
       }
       outPlayerId.set(ntohl(rd32(this.payload, 2)));
       outValue.set(ntohl(rd32(this.payload, 6)));
-      memmove(outName, this.payload.subarray(0xa), 0x14);
-      outName[0x13] = 0;
-      memmove(outText, this.payload.subarray(0x1e), (this.payloadLength + -0x1e) | 0);
-      // UNVERIFIED: a length in 0xa..0x1d gives a negative index (byte before outText) and a huge memmove count;
-      // ported literally.
-      outText[(this.payloadLength - 0x1e) | 0] = 0;
+      outName.set(this.payloadText(0xa, 0x13));
+      // UNVERIFIED: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
+      outText.set(this.payloadText(0x1e, this.payloadLength - 0x1e));
       return 1;
     }
 
@@ -642,15 +637,9 @@ export class CDatagram extends CRefItem {
       }
       outPlayerId.set(ntohl(rd32(this.payload, 2)));
       outValue.set(ntohl(rd32(this.payload, 6)));
-      // UNVERIFIED: the original can overflow outName here (unbounded strcpy from received data)
-      strcpy(outName, this.payload.subarray(0xa));
-      outName[0x13] = 0;
-      // UNVERIFIED: the original can overflow outLocation here (unbounded strcpy from received data)
-      strcpy(outLocation, this.payload.subarray(0x1e));
-      outLocation[9] = 0;
-      // UNVERIFIED: the original can overflow outText here (unbounded strcpy from received data)
-      strcpy(outText, this.payload.subarray(0x28));
-      outText[0x4f] = 0;
+      outName.set(this.payloadText(0xa, 0x13));
+      outLocation.set(this.payloadText(0x1e, 9));
+      outText.set(this.payloadText(0x28, 0x4f));
       return 1;
     }
 
@@ -661,11 +650,9 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x4a) return 0;
       if ((this.getMessageType() | 0) !== 0x7a) return 0;
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
-      memmove(outText26, buf.subarray(0x28 - 8), 0x26);
-      outText26[0x25] = 0;
+      outText26.set(this.payloadText(0x28 - 8, 0x25));
       outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8))));
-      memmove(outText50, buf.subarray(0x52 - 8), 0x50);
-      outText50[0x4f] = 0;
+      outText50.set(this.payloadText(0x52 - 8, 0x4f));
       return 1;
     }
 
@@ -676,8 +663,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x4a) return 0;
       if ((this.getMessageType() | 0) !== 0x7a) return 0;
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
-      memmove(outHostName, buf.subarray(0x16 - 8), 0x10);
-      outHostName[0xf] = 0;
+      outHostName.set(this.payloadText(0x16 - 8, 0xf));
       outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
       return 1;
     }
@@ -692,15 +678,14 @@ export class CDatagram extends CRefItem {
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)) & 0xffff) !== 0) return 0;
       outId.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);
       outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
-      // UNVERIFIED: the original can overflow the text out-params here (unbounded strcpy from the payload).
-      strcpy(outText0, buf.subarray(0x10 - 8));
+      outText0.set(this.payloadText(0x10 - 8));
       outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8))));
       outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
-      strcpy(outText1, buf.subarray(0x28 - 8));
-      strcpy(outText2, buf.subarray(0x34 - 8));
+      outText1.set(this.payloadText(0x28 - 8));
+      outText2.set(this.payloadText(0x34 - 8));
       outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8))));
-      strcpy(outText3, buf.subarray(0x40 - 8));
-      strcpy(outText4, buf.subarray(0x68 - 8));
+      outText3.set(this.payloadText(0x40 - 8));
+      outText4.set(this.payloadText(0x68 - 8));
       return 1;
     }
 
@@ -746,8 +731,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return 0;
       if ((this.getMessageType() | 0) !== 6) return 0;
-      // UNVERIFIED: the original can overflow outText here (unbounded strcpy from the payload).
-      strcpy(outText, buf.subarray(0xa - 8));
+      outText.set(this.payloadText(0xa - 8));
       outPort.set(0x2a08);
       if (this.payloadLength > 0x14) {
         outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8))));
@@ -756,29 +740,24 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fb12 at 0x43fb12
-    // Writes 0x11 bytes to outText.
     /** Reads a type-0x2b message: 16-char string and a word; returns 1 or 0. */
     readMsg2b(outText: any, outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return 0;
       if ((this.getMessageType() | 0) !== 0x2b) return 0;
-      strncpy(outText, buf.subarray(0xa - 8), 0x10);
-      outText[0x10] = 0;
+      outText.set(this.payloadText(0xa - 8, 0x10));
       outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff);
       return 1;
     }
 
     // Original: sub_43fb68 at 0x43fb68
-    // Writes 0x32 bytes to outText49 and 0x11 bytes to outText16.
-    /** Reads a type-0x2a message: two strings and a word; returns 1 or 0. */
+    /** Reads a type-0x2a message: two strings (49 and 16 chars) and a word; returns 1 or 0. */
     readMsg2a(outText49: any, outText16: any, outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return 0;
       if ((this.getMessageType() | 0) !== 0x2a) return 0;
-      strncpy(outText49, buf.subarray(0xa - 8), 0x31);
-      outText49[0x31] = 0;
-      strncpy(outText16, buf.subarray(0x3c - 8), 0x10);
-      outText16[0x10] = 0;
+      outText49.set(this.payloadText(0xa - 8, 0x31));
+      outText16.set(this.payloadText(0x3c - 8, 0x10));
       outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff);
       return 1;
     }
@@ -814,28 +793,19 @@ export class CDatagram extends CRefItem {
       if ((this.getMessageType() | 0) !== 0x7a) return 0;
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
       outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8))));
-      memmove(outHostName, buf.subarray(0x16 - 8), 0x10);
-      outHostName[0xf] = 0;
+      outHostName.set(this.payloadText(0x16 - 8, 0xf));
       outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
-      memmove(outText40, buf.subarray(0x28 - 8), 0x28);
-      outText40[0x27] = 0;
-      memmove(outPlayerName, buf.subarray(0x50 - 8), 0x14);
-      outPlayerName[0x13] = 0;
+      outText40.set(this.payloadText(0x28 - 8, 0x27));
+      outPlayerName.set(this.payloadText(0x50 - 8, 0x13));
       outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8))));
       outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8))));
-      memmove(outLocation, buf.subarray(0x68 - 8), 0xa);
-      outLocation[9] = 0;
+      outLocation.set(this.payloadText(0x68 - 8, 9));
       outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8))));
-      // UNVERIFIED: the original can overflow outText10 here (unbounded strcpy from the payload).
-      strcpy(outText10, buf.subarray(0x74 - 8));
-      outText10[9] = 0;
-      // UNVERIFIED: the original can overflow outDescription here (unbounded strcpy from the payload).
-      strcpy(outDescription, buf.subarray(0x7e - 8));
-      outDescription[0x35] = 0;
-      memmove(outComment, buf.subarray(0xb5 - 8), 0x27);
-      outComment[0x27] = 0;
-      if (ult(strlen(outComment), 1)) {
-        strcpy(outComment, outText40);
+      outText10.set(this.payloadText(0x74 - 8, 9));
+      outDescription.set(this.payloadText(0x7e - 8, 0x35));
+      outComment.set(this.payloadText(0xb5 - 8, 0x27));
+      if (outComment.get() === "") {
+        outComment.set(outText40.get());
       }
       return 1;
     }
@@ -857,8 +827,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x22) return 0;
       if ((this.getMessageType() | 0) !== 0x7b) return 0;
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      memmove(outHostName, buf.subarray(0x18 - 8), 0x10);
-      outHostName[0xf] = 0;
+      outHostName.set(this.payloadText(0x18 - 8, 0xf));
       outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8))));
       return 1;
     }

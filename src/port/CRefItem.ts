@@ -101,25 +101,15 @@ export class CRefItem {
     // CGameSessionInfo method. Returns 0 if the packet does not match (the packet is kept).
     /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
     refreshSessionFromPacket(packet: any) {
-      const hostName = this.field_0x108;          // the embedded char[0x10]
-      const matched = packet.matchesGameHostKey(this.field_0x8, hostName, this.field_0x118);
+      const matched = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
       if (matched === 0) {
         return 0;
       }
-      // result ignored
-      packet.readMsg7aGameRecord(ref(this, 'field_0x8'),                // s0, int32 out
-        ref(this, 'field_0xc'),                // s1, int16 out
-        hostName,                                // s2, char[0x10] at +0x108
-        ref(this, 'field_0x118'),              // s3, int16 out
-        this.field_0x26,
-        this.field_0xe,
-        ref(this, 'field_0x22'),               // s6, int16 out
-        ref(this, 'field_0x24'),               // s7, int16 out
-        this.field_0x58,
-        ref(this, 'field_0x62'),               // s9, int16 out
-        this.field_0x4e,
-        this.field_0x8c,
-        this.field_0x64);
+      // result ignored; the fields are CGameSessionInfo's (see initGameSessionInfo)
+      packet.readMsg7aGameRecord(ref(this, 'field_0x8'), ref(this, 'field_0xc'), ref(this, 'field_0x108'),
+        ref(this, 'field_0x118'), ref(this, 'field_0x26'), ref(this, 'field_0xe'), ref(this, 'field_0x22'),
+        ref(this, 'field_0x24'), ref(this, 'field_0x58'), ref(this, 'field_0x62'), ref(this, 'field_0x4e'),
+        ref(this, 'field_0x8c'), ref(this, 'field_0x64'));
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -154,19 +144,20 @@ export class CRefItem {
         // (nothing is written when it fails); they start as 0 here.
         const keyRef = localRef(0);         // never read here
         const portRef = localRef(0);
-        const hostBuf = new Int8Array(0x14);
+        const hostRef = localRef("");
         const addr = zeroInit({}, 'SOCKADDR_IN');
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
-        packet.readMsg7bHostKey(keyRef, hostBuf, portRef);
-        let firstChar = csbyte(hostBuf, 0);
+        packet.readMsg7bHostKey(keyRef, hostRef, portRef);
+        const host = hostRef.get();
+        let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            hostEnt = Ordinal_WSOCK32_52(hostBuf);
+            hostEnt = Ordinal_WSOCK32_52(host);
             if (hostEnt === 0) {
                 return 0;
             }
         }
         addr.field_0x0 = 2;
-        firstChar = csbyte(hostBuf, 0);
+        firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             // copy h_addr_list[0] into sin_addr
             // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
@@ -175,7 +166,7 @@ export class CRefItem {
             // memmove's struct<->bytes rule.
             memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
         } else {
-            addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
+            addr.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
         }
 
         // htons
@@ -200,19 +191,20 @@ export class CRefItem {
       // UNVERIFIED: in the original these locals are uninitialised until readMsg7aHostPort writes them (it
       // writes nothing when it fails); they start as 0 here.
       const portRef = localRef(0);
-      const hostBuf = new Int8Array(0x14);
+      const hostRef = localRef("");
       const addr = zeroInit({}, 'SOCKADDR_IN');
       let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
-      packet.readMsg7aHostPort(portRef, hostBuf);
-      let firstChar = csbyte(hostBuf, 0);
+      packet.readMsg7aHostPort(portRef, hostRef);
+      const host = hostRef.get();
+      let firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
-        hostEnt = Ordinal_WSOCK32_52(hostBuf);
+        hostEnt = Ordinal_WSOCK32_52(host);
         if (hostEnt === 0) {
           return 0;
         }
       }
       addr.field_0x0 = 2;
-      firstChar = csbyte(hostBuf, 0);
+      firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         // copy h_addr_list[0] into sin_addr
         // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
@@ -221,7 +213,7 @@ export class CRefItem {
         // memmove's struct<->bytes rule.
         memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
       } else {
-        addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
+        addr.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
       }
       // htons
       const netPort = Ordinal_WSOCK32_9(portRef.get());
@@ -232,7 +224,7 @@ export class CRefItem {
       if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
         return 0;
       }
-      const r = packet.readMsg7aTexts(this.field_0x8, portRef, this.field_0x59);
+      const r = packet.readMsg7aTexts(ref(this, 'field_0x8'), portRef, ref(this, 'field_0x59'));
       this.field_0xb0 = r | 0;
       if (r !== 0) {
         this.field_0xac = int16(portRef.get());

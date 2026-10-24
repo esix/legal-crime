@@ -2,12 +2,14 @@
 // Extends CRefItem (tag 0).
 // Original: vtable 0x48e234, size 0x108.
 // <imports>
+import { localRef, ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, strcmp } from "./crt.js";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x48e234
 export class CTickerText extends CRefItem {
+    declare nameText: string;
     // Original: sub_45c590 at 0x45c590
     // Deleting destructor.
     destroy(flags: any) {
@@ -25,7 +27,7 @@ export class CTickerText extends CRefItem {
     initTickerText(packet: any): any {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
-        packet.readMsg0bText(this.nameText);
+        packet.readMsg0bText(ref(this, 'nameText'));
         if (packet !== 0) {
             packet.destroy(1);
         }
@@ -33,7 +35,7 @@ export class CTickerText extends CRefItem {
     }
 
     // Original: sub_45c5c0 at 0x45c5c0
-    /** Returns the embedded name string. */
+    /** Returns the name. */
     getName() {
         return this.nameText;
     }
@@ -41,13 +43,9 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c2f8 at 0x45c2f8
     /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
     matchesRecord(record: any) {
-      const name = new Int8Array(0x100);              // uninitialised in the original
-      let result = record.readMsg0bText(name);
-      if (result !== 0) {
-        result = strcmp(name, this.nameText);
-        if (result === 0) {
-          return 1;
-        }
+      const name = localRef("");
+      if (record.readMsg0bText(name) !== 0 && name.get() === this.nameText) {
+        return 1;
       }
       return 0;
     }

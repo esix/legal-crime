@@ -416,17 +416,16 @@ export function handleChatNetMessage(chatScreen, message) {
     return addOrUpdatePlayer(chatScreen.field_0x128, message);
   } else if (result === 0x3f) {
     const var_c = localRef(0);                      // int32 (out-param)
-    const senderName = new Int8Array(0x1c);
-    const var_1c = new Int8Array(0xc);
-    const chatText = new Int8Array(0x54);
-    result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, var_1c, chatText);
+    const senderName = localRef("");               // char[0x1c], char[0xc] and char[0x54] in the original
+    const location = localRef("");
+    const chatText = localRef("");
+    result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, location, chatText);
     if (result !== 0) {
       const lineList = chatScreen.field_0x108;
       result = hasChatMessageId(lineList, senderId.get());
       if (result === 0) {
-        const lineBuf = format("%s: %s", senderName, chatText);
-        // "%s: %s"
-        result = addChatLine(lineList, lineBuf, senderId.get());
+        const line = format("%s: %s", senderName.get(), chatText.get());
+        result = addChatLine(lineList, line, senderId.get());
       }
     }
     result = 0;                                   // the original returns ReleaseDC's DD_OK here

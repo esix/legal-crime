@@ -2,7 +2,7 @@
 // built from a received CDatagram record. Extends CRefItem (tag 0).
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
-import { fieldPtr, int16, ref } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -10,6 +10,13 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48d620
 export class CGameSessionInfo extends CRefItem {
+    declare hostName: string;
+    declare description: string;
+    declare comment: string;
+    declare hostLocation: string;
+    declare versionText: string;
+    declare gameTitle: string;
+    declare hostPlayerName: string;
     // Original: sub_43e510 at 0x43e510
     // Deleting destructor.
     destroy(flags: any) {
@@ -28,14 +35,14 @@ export class CGameSessionInfo extends CRefItem {
     initGameSessionInfo(packet: any): any {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
-      const readOk = packet.readMsg7aGameRecord(ref(this, 'field_0x8'), ref(this, 'field_0xc'), this.hostName,
-        ref(this, 'field_0x118'), this.gameTitle, this.hostPlayerName, ref(this, 'field_0x22'), ref(this, 'field_0x24'),
-        this.hostLocation, ref(this, 'field_0x62'), this.versionText, this.description, this.comment);
+      const readOk = packet.readMsg7aGameRecord(ref(this, 'sessionId'), ref(this, 'versionCode'), ref(this, 'hostName'),
+        ref(this, 'port'), ref(this, 'gameTitle'), ref(this, 'hostPlayerName'), ref(this, 'playerCount'), ref(this, 'maxPlayers'),
+        ref(this, 'hostLocation'), ref(this, 'gameOption'), ref(this, 'versionText'), ref(this, 'description'), ref(this, 'comment'));
       this.isValid = readOk | 0;
       // hostEnt is set only by the gethostbyname path and read only when the host name again starts with a
       // non-digit, i.e. after that path ran.
       let hostEnt: any = 0;
-      const firstChar = this.hostName[0];
+      const firstChar = csbyte(this.hostName, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         hostEnt = Ordinal_WSOCK32_52(this.hostName);
         if (hostEnt === 0) {
@@ -44,7 +51,7 @@ export class CGameSessionInfo extends CRefItem {
         }
       }
       this.address.field_0x0 = 2;
-      const firstChar2 = this.hostName[0];
+      const firstChar2 = csbyte(this.hostName, 0);
       if (firstChar2 < 0x30 || firstChar2 > 0x39) {
         // Copies h_addr_list[0] into sin_addr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
         memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));

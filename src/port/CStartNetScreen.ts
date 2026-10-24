@@ -1142,15 +1142,15 @@ export class CStartNetScreen {
         return addOrUpdatePlayer(this.lobbyPlayers, packet);
       } else if (result === 0x3f) {
         const outValue = localRef(0);                     // int32 out-param
-        const playerName = new Int8Array(0x1c);            // stack char buffers
-        const shortBuf = new Int8Array(0xc);
-        const chatText = new Int8Array(0x54);
-        result = packet.readMsg3fPlayerInfo(playerId, outValue, playerName, shortBuf, chatText);
+        const playerName = localRef("");                  // char[0x1c], char[0xc] and char[0x54] in the original
+        const location = localRef("");
+        const chatText = localRef("");
+        result = packet.readMsg3fPlayerInfo(playerId, outValue, playerName, location, chatText);
         if (result !== 0) {
           const chatList = this.chatLines;
           result = hasChatMessageId(chatList, playerId.get());
           if (result === 0) {
-            const line = format("%s: %s", playerName, chatText);
+            const line = format("%s: %s", playerName.get(), chatText.get());
             result = addChatLine(chatList, line, playerId.get());
           }
         }

@@ -145,7 +145,7 @@ const INIT = {
         o.listCommunication = 0;
         o.gameList = zeroInit({}, "CGameList");
         o.lastHousekeepingTick = 0;
-        o.hostAddress = new Int8Array(80);
+        o.hostAddress = "";
         o.hostPort = 0;
         o.isJoinPending = 0;
         o.joinViaServer = 0;
@@ -277,7 +277,7 @@ const INIT = {
     // CCListCommunication — vtable None, size 0x194, base None
     "CCListCommunication": [null, (o) => {
         o.socket = 0;
-        o.serverHostName = new Int8Array(256);
+        o.serverHostName = "";
         o.serverPort = 0;
         o.serverAddress = zeroInit({}, "SOCKADDR_IN");
         o.queueMutex = 0;
@@ -297,7 +297,7 @@ const INIT = {
     // CCTCPGameCommunication — vtable 0x48d824, size 0x24c, base CGameCommunication (minimum from highest access; never instantiated)
     "CCTCPGameCommunication": ["CGameCommunication", (o) => {
         o.socket = 0;
-        o.hostName = new Int8Array(256);
+        o.hostName = "";
         o.port = 0;
         o.mutex = 0;
         o.threadHandle = 0;
@@ -311,7 +311,7 @@ const INIT = {
     // CCUDPGameCommunication — vtable 0x48dee4, size 0x2c8, base CGameCommunication
     "CCUDPGameCommunication": ["CGameCommunication", (o) => {
         o.socket = 0;
-        o.hostName = new Int8Array(256);
+        o.hostName = "";
         o.port = 0;
         o.mutex = 0;
         o.threadHandle = 0;
@@ -352,7 +352,7 @@ const INIT = {
         o.threadHandle = 0;
         o.localAddress = zeroInit({}, "SOCKADDR_IN");
         o.serverAddress = zeroInit({}, "SOCKADDR_IN");
-        o.serverHostName = new Int8Array(256);
+        o.serverHostName = "";
         o.nextSendSequence = 0;
         o.receiveSequence = 0;
         o.queuedGamePacketCount = 0;
@@ -1208,19 +1208,19 @@ const INIT = {
     "CGameSessionInfo": ["CRefItem", (o) => {
         o.sessionId = 0;
         o.versionCode = 0;
-        o.hostPlayerName = new Int8Array(20);
+        o.hostPlayerName = "";
         o.playerCount = 0;
         o.maxPlayers = 0;
-        o.gameTitle = new Int8Array(40);
-        o.versionText = new Int8Array(10);
-        o.hostLocation = new Int8Array(10);
+        o.gameTitle = "";
+        o.versionText = "";
+        o.hostLocation = "";
         o.gameOption = 0;
-        o.comment = new Int8Array(40);
-        o.description = new Int8Array(54);
+        o.comment = "";
+        o.description = "";
         o.chosenFlag = 0;
         o.isValid = 0;
         o.address = zeroInit({}, "SOCKADDR_IN");
-        o.hostName = new Int8Array(16);
+        o.hostName = "";
         o.port = 0;
     }],
     // CNetAddress — vtable 0x48d6b0, size 0x1c, base CRefItem
@@ -1265,7 +1265,7 @@ const INIT = {
     }],
     // CTickerText — vtable 0x48e234, size 0x108, base CRefItem
     "CTickerText": ["CRefItem", (o) => {
-        o.nameText = new Int8Array(256);
+        o.nameText = "";
     }],
     // CMessageSendIcon — vtable 0x48e390, size 0x18, base CRefItem
     "CMessageSendIcon": ["CRefItem", (o) => {
@@ -1276,8 +1276,8 @@ const INIT = {
     }],
     // CGameServerEntry — vtable 0x48e48c, size 0xcc, base CRefItem
     "CGameServerEntry": ["CRefItem", (o) => {
-        o.nameText = new Int8Array(38);
-        o.commentText = new Int8Array(80);
+        o.nameText = "";
+        o.commentText = "";
         o.entryNumber = 0;
         o.flagB0 = 0;
         o.unknownB4 = 0;
@@ -1299,8 +1299,8 @@ const INIT = {
     }],
     // CLobbyPlayer — vtable 0x48e4c4, size 0x88, base CRefItem
     "CLobbyPlayer": ["CRefItem", (o) => {
-        o.nameText = new Int8Array(20);
-        o.infoText = new Int8Array(15);
+        o.nameText = "";
+        o.infoText = "";
         o.infoValue = 0;
         o.playerId = 0;
         o.presentMark = 0;

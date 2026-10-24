@@ -7,7 +7,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, int16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CPacket, CPacketAck, setClass } from "./classes.ts";
-import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
+import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.js";
 import { setSocketNonBlocking } from "./sockets.js";
@@ -28,6 +28,7 @@ export function runUdpServerCommThread(comm: any) {
 // vtable 0x491780
 export class CCUDPGameServerComm {
     [key: string]: any;   // fields are not declared yet
+    declare serverHostName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -122,8 +123,7 @@ export class CCUDPGameServerComm {
       let joinPacket: any = 0;
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
-        // UNVERIFIED: original can overflow serverHostName (char[0x100]) here.
-        strcpy(this.serverHostName, hostName);
+        this.serverHostName = cString(hostName);
       }
       this.serverPort = port | 0;
       memset(this.serverAddress, 0, 0x10);
@@ -844,7 +844,7 @@ export class CCUDPGameServerComm {
       this.mutex = CreateMutexA(0, 0, 0) | 0;
       this.isThreadRunning = 0;
       this.threadHandle = 0;
-      this.serverHostName[0] = 0;
+      this.serverHostName = "";
       this.keepAliveInterval = 0x5dc;
       this.retryTimeouts[0] = 0x63;
       this.retryTimeouts[1] = 0x7d0;

@@ -12,7 +12,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, setLo16, ugt, uint8, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
-import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
+import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
@@ -33,6 +33,7 @@ export function runUdpCommReceiveThread(comm: any) {
 
 // vtable 0x48dee4
 export class CCUDPGameCommunication extends CGameCommunication {
+    declare hostName: string;
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
     // the first free local port in [0x2a08, 0x2a09) and stores that port in localAddress.
@@ -127,8 +128,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       const serverAddr = zeroInit({}, 'SOCKADDR_IN');
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
-        // UNVERIFIED: the original can overflow this.hostName (char[0x100]) here.
-        strcpy(this.hostName, hostName);
+        this.hostName = cString(hostName);
       }
       this.port = port | 0;
       memset(serverAddr, 0, 0x10);
@@ -1103,7 +1103,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       this.playerSlots.initList();
       setClass(this, CCUDPGameCommunication);
       this.socket = -1;
-      this.hostName[0] = 0;
+      this.hostName = "";
       let value = 0;
       this.port = value;
       this.mutex = value;

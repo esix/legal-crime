@@ -13,7 +13,7 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRe
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, sprintf, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, format, memmove, sprintf, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -72,6 +72,7 @@ const MENU_SOUND_FILES = (() => {
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
     [key: string]: any;   // fields are not declared yet
+    declare hostAddress: string;
     declare gameEndMessage: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -580,7 +581,7 @@ export class CApp {
     // the display (primary surface + back buffer), then either the network start
     // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
-    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: number): any {
+    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: any): any {
         this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
         this.gotoCursor = LoadCursorA(hInstance, "GotoCur");
         this.attackCursor = LoadCursorA(hInstance, "AttackCu");
@@ -1928,7 +1929,7 @@ export class CApp {
         const t_f8 = esi.getHostAddress();
         edi.setPeerAddress(t_f8);
         this.listCommunication.queueOutgoingMessage(edi);
-        this.hostAddress[0] = 0;
+        this.hostAddress = "";
         this.clearScreen(1, 0, 0);
         if (this.startNetScreen) {
             this.startNetScreen.destroyStartNetScreen();
@@ -2013,7 +2014,6 @@ export class CApp {
     tryJoinByAddress() {
         let textBuf = "";
         let result: any = this.hostAddress;
-        const hostBuf = this.hostAddress;
         let esi: any = 0;
         let edi: any = 0;
         // Shared tail: delete the InfoWindow (edi) if present, then return.
@@ -2027,29 +2027,11 @@ export class CApp {
             // caller does not read it.
             return;
         };
-        if (hostBuf[0] !== 0) {
-            edi = 0;
-            if (strlen(this.hostAddress) !== 0) {
-                if (hostBuf[0] !== 0x2f) {
-                    // index into hostAddress
-                    let i = 0;
-                    for (;;) {
-                        i = i + 1;
-                        // unsigned compare
-                        if (ule(strlen(hostBuf), i)) {
-                            break;
-                        }
-                        if (hostBuf[i] === 0x2f) {
-                            break;
-                        }
-                    }
-                    edi = i;
-                }
-            }
-            const host = this.hostAddress;
-            if (ugt(strlen(host), edi)) {
-                textBuf = cString(this.hostAddress.subarray(edi + 1));
-                strcpy(host, textBuf);
+        if (this.hostAddress !== "") {
+            // drop everything up to the first '/'
+            const slash = this.hostAddress.indexOf("/");
+            if (slash >= 0) {
+                this.hostAddress = this.hostAddress.slice(slash + 1);
             }
             if (this.shouldUseServerComm() !== 0) {
                 esi = new CCUDPGameServerComm().initCUDPGameServerComm();
@@ -2220,9 +2202,7 @@ export class CApp {
         if (esi.prepareSurfaces() === 0) {
             return 0;
         }
-        const hostBuf = this.hostAddress;
-        // UNVERIFIED: original can overflow hostAddress (char[0x50]) here (unbounded strcpy).
-        strcpy(hostBuf, hostAddress);
+        this.hostAddress = cString(hostAddress);
         esi = new CCUDPGameCommunication().initCUDPGameCommunication();
         this.gameComm = esi;
         if (!esi) {
@@ -2249,7 +2229,7 @@ export class CApp {
         c = this.gameComm;
         c.vt38(r);
         c = this.gameComm;
-        if (c.start(hostBuf, 0x2a08) === 0) {
+        if (c.start(this.hostAddress, 0x2a08) === 0) {
             this.joinRetryCount = 0;
             this.isJoinPending = 0;
             this.joinViaServer = 0;
@@ -3065,7 +3045,7 @@ export class CApp {
             let deletePacket = false;
             const msgType = pktRef.get().getMessageType();
             if (msgType === 6) {
-                pktRef.get().readMsg06TextAndPort(this.hostAddress, ref(this, 'field_0xd0'));
+                pktRef.get().readMsg06TextAndPort(ref(this, 'hostAddress'), ref(this, 'field_0xd0'));
                 if (pktRef.get() !== 0) {
                     const pkt = pktRef.get();
                     pkt.destroy(1);

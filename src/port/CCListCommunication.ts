@@ -10,7 +10,7 @@ import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { modularExponentiate } from "./bigNumber.js";
 import { CDatagram, CNetAddress } from "./classes.ts";
-import { crtBeginThread, fclose, fopen, fscanf, memmove, memset, strcpy } from "./crt.js";
+import { cString, crtBeginThread, fclose, fopen, fscanf, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
@@ -19,6 +19,7 @@ import { appendErrorLog } from "./textLog.js";
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
 export class CCListCommunication {
     [key: string]: any;   // fields are not declared yet
+    declare serverHostName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -48,8 +49,7 @@ export class CCListCommunication {
       const addrIdx = irem32(tick, cnt, 0x440050);
       this.socket = -1;
       const hostName = G.data_477994.getConfig().getServerAddress(addrIdx);
-      // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
-      strcpy(this.serverHostName, hostName);
+      this.serverHostName = cString(hostName);
       this.serverPort = port | 0;
       this.queueMutex = 0;
       this.queueMutex = CreateMutexA(0, 0, 0);
@@ -113,9 +113,9 @@ export class CCListCommunication {
     // last call (no caller reads it).
     /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
     addServerAddressFromMessage(message: any) {
-      const hostBuf = new Int8Array(0x14);                 // host string
+      const host = localRef("");                           // char[0x14] in the original
       const portRef = localRef(0);                         // int32 port (out-param)
-      let result = message.readMsg2b(hostBuf, portRef);
+      let result = message.readMsg2b(host, portRef);
       let addrItem;
       let item;
       let pc = 0x4401fd;
@@ -128,7 +128,7 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44023c; break; }
-            result = addrItem.resolveAddress(hostBuf, portRef.get());
+            result = addrItem.resolveAddress(host.get(), portRef.get());
             if (result !== 0) { pc = 0x440254; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
@@ -178,10 +178,10 @@ export class CCListCommunication {
     // list. The message is always deleted. Returns the result of the last call (no caller reads it).
     /** Parses name/host/port from the message and adds it to the peer list if new. */
     addPeerAddressFromMessage(message: any) {
-      const nameBuf = new Int8Array(0x50);
-      const hostBuf = new Int8Array(0x14);                 // host string
+      const name = localRef("");                           // char[0x50] in the original
+      const host = localRef("");                           // char[0x14] in the original
       const portRef = localRef(0);                         // int32 port (out-param)
-      let result = message.readMsg2a(nameBuf, hostBuf, portRef);
+      let result = message.readMsg2a(name, host, portRef);
       let addrItem;
       let item;
       let pc = 0x440300;
@@ -194,7 +194,7 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44033f; break; }
-            result = addrItem.resolveAddress(hostBuf, portRef.get());
+            result = addrItem.resolveAddress(host.get(), portRef.get());
             if (result !== 0) { pc = 0x440357; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
@@ -613,14 +613,14 @@ export class CCListCommunication {
       for (;;) {
         switch (pc) {
           case 0x440d80: {
-            let firstChar = this.serverHostName[0];
+            let firstChar = csbyte(this.serverHostName, 0);
             if (firstChar < 0x30 || firstChar > 0x39) {
               result = Ordinal_WSOCK32_52(this.serverHostName);
               hostEnt = result;
               if (result === 0) { pc = 0x440e37; break; }
             }
             this.serverAddress.field_0x0 = 2;
-            firstChar = this.serverHostName[0];
+            firstChar = csbyte(this.serverHostName, 0);
             if (firstChar < 0x30 || firstChar > 0x39) {
               // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
               memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
@@ -943,8 +943,8 @@ export class CCListCommunication {
               hostIdx = irem32(t, cnt, 0x44183b);
             }
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
-            strcpy(this.serverHostName, G.data_477994.getConfig().getServerAddress(edi));
-            if (this.serverHostName[0] < 0x30 || this.serverHostName[0] > 0x39) {
+            this.serverHostName = G.data_477994.getConfig().getServerAddress(edi);
+            if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
               edi = Ordinal_WSOCK32_52(this.serverHostName);
               if (edi !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()
