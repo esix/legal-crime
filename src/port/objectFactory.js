@@ -138,7 +138,7 @@ export function createObjectByTypeId(typeId) {
             break;
         case 0x4301bc:                                   // default (ids 8..18, 25, 28, 29, 35, 43..49, other)
             // assert never returns (throws HostExit)
-            crtAssert(0x485878, 0x48587a, 0x103);
+            crtAssert("0", "World\\OBJCREAT.CPP", 0x103);
             break;                                       // never reached
         default:
             throw new Error('sub_42fe20: unexpected jump target in table 0x485890');

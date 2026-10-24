@@ -14,7 +14,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Writes a signed byte as text. Returns the new cursor.
     writeInt8(value: any) {
         const num = (value << 24) >> 24;
-        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num);
+        sprintf(this.packetText.subarray(this.writeCursor), "%d ", num);
         const written = strlen(this.packetText.subarray(this.writeCursor));
         const newCursor = (written + this.writeCursor) | 0;
         this.writeCursor = newCursor;
@@ -25,7 +25,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Writes an int16 as text. Returns the new cursor.
     writeInt16(value: any) {
         const num = (value << 16) >> 16;
-        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num);
+        sprintf(this.packetText.subarray(this.writeCursor), "%d ", num);
         const written = strlen(this.packetText.subarray(this.writeCursor));
         const newCursor = (written + this.writeCursor) | 0;
         this.writeCursor = newCursor;
@@ -35,7 +35,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405498 at 0x405498
     // Writes an int32 as text. Returns the new cursor.
     writeInt32(value: any) {
-        sprintf(this.packetText.subarray(this.writeCursor), 0x47653c, value | 0);
+        sprintf(this.packetText.subarray(this.writeCursor), "%ld ", value | 0);
         const written = strlen(this.packetText.subarray(this.writeCursor));
         const newCursor = (written + this.writeCursor) | 0;
         this.writeCursor = newCursor;
@@ -44,13 +44,12 @@ export class CGameOutput_Text extends CGameOutput {
 
     // Original: sub_4054e0 at 0x4054e0
     // Writes a length-prefixed string: the length byte at the cursor, then the text. Returns the new cursor.
-    // UNVERIFIED: representation of text (a byte view or an image VA, as the strlen/sprintf shims accept).
     writeString(text: any) {
         const textLen = strlen(text);
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
         this.packetText[this.writeCursor] = (textLen << 24) >> 24;
         this.writeCursor = (this.writeCursor + 1) | 0;
-        sprintf(this.packetText.subarray(this.writeCursor), 0x476546, text);
+        sprintf(this.packetText.subarray(this.writeCursor), "%s", text);
         const written = strlen(this.packetText.subarray(this.writeCursor));
         const newCursor = (written + this.writeCursor) | 0;
         this.writeCursor = newCursor;

@@ -3314,7 +3314,7 @@ export class CCharacter extends CMobileObject {
       G.data_4a1378 = G.data_4a0cc0.getString(0x1d, 5);
       G.data_4a137c = G.data_4a0cc0.getString(0x1d, 6);
       G.data_4a1380 = G.data_4a0cc0.getString(0x1d, 7);
-      G.data_4a1384 = 0x484588;                              // image address of ""
+      G.data_4a1384 = "";
       G.data_4a1388 = G.data_4a0cc0.getString(0x1d, 8);
       G.data_4a138c = G.data_4a0cc0.getString(0x1d, 9);
       G.data_4a1390 = G.data_4a0cc0.getString(0x1d, 0xa);

@@ -39,9 +39,9 @@ export class CGameServerEntry extends CRefItem {
         this.flagB0 = 1;
         // "No name given"
         const nameBuf = this.nameText;
-        strcpy(nameBuf, 0x48e47e);
+        strcpy(nameBuf, "No name given");
         const commentBuf = this.commentText;
-        strcpy(commentBuf, 0x48e474);
+        strcpy(commentBuf, "Have fun!");
         const readOk = packet.readMsg7aTexts(nameBuf, portRef, commentBuf);
         this.isValid = readOk | 0;
         if (readOk === 0) {

@@ -76,18 +76,18 @@ export class CMainMenuScreen {
     /** Loads MainMenu.bmp and MainMeBu.bmp; returns 1 or 0. */
     loadSurfaces() {
       // "Pics\MainMenu.bmp"
-      let surf = loadPictureSurface(0x476a8c);
+      let surf = loadPictureSurface("Pics\\MainMenu.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {
         // "Pics\MainMeBu.bmp"
-        surf = loadPictureSurface(0x476a9e);
+        surf = loadPictureSurface("Pics\\MainMeBu.bmp");
         this.buttonSurface = surf;
         if (surf !== 0) {
           return 1;
         }
       }
       // "Couldn't load surface"
-      appendErrorLog(0x476ab0, 0);
+      appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
 

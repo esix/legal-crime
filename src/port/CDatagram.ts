@@ -4,8 +4,7 @@
 // type and copy the fields out through refs and byte buffers.
 // Offsets in the comments (+0xa, ...) are object offsets: the payload starts at +0x8, so +N is payload[N - 8].
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
-// The version word is the high half of the int32 global G.data_476970; VERSION_STRING is the image address of the
-// version string.
+// The version word is the high half of the int32 global G.data_476970.
 // strcpy into the payload or into the caller's buffers is unbounded in the original; an overflow past the end of a
 // JS byte array cannot reproduce the corruption of neighbouring memory.
 // Original: vtable 0x48d6b8, size 0x11c.
@@ -18,8 +17,8 @@ import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } f
 import { htonl, htons, ntohl, ntohs } from "./winsock.js";
 // </imports>
 
-// Image address of the version string (char* at 0x47696c).
-const VERSION_STRING = 4680029;
+// The version string (char* at 0x47696c): the tail of the game title.
+const VERSION_STRING = ": Дон Капоне»";
 
 // vtable 0x48d6b8
 export class CDatagram extends CRefItem {

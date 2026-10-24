@@ -58,15 +58,15 @@ export class CJoinGameScreen {
       input.initLayout(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
         (JOIN_LAYOUT.textBox.bottom - JOIN_LAYOUT.textBox.top) | 0);
       input.setScrollWhenFull(1);
-      input.setText(0x4778f2);
+      input.setText("");
       input.setFocused(1);
       input.setNextWidget(input);
       input.setPrevWidget(input);
       G.data_477994.setFocusedWidget(input);
       this.pruneCounter = 0;
       // empty string
-      strcpy(this.mapName, 0x4778f0);
-      strcpy(this.gameDescription, 0x4778f0);
+      strcpy(this.mapName, "?");
+      strcpy(this.gameDescription, "?");
       this.gameMode = 0;
       this.maxPlayers = 2;
       this.playerSlotId = 0;
@@ -99,7 +99,7 @@ export class CJoinGameScreen {
       const focused = G.data_477994.getFocusedWidget();
       const input = this.nameInput;
       if (focused === input) {
-        return input.setText(0x4778f2);
+        return input.setText("");
       }
       return focused;
     }
@@ -108,19 +108,19 @@ export class CJoinGameScreen {
     /** Loads JoinGame.bmp and JoinGaBu.bmp surfaces and hands buttons to the scroll bar; 1 on success. */
     loadScreenSurfaces() {
       // "Pics\JoinGame.bmp"
-      let surf = loadPictureSurface(0x4778f3);
+      let surf = loadPictureSurface("Pics\\JoinGame.bmp");
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGame.bmp"
-        appendErrorLog(0x477917, 0);
+        appendErrorLog("Couldn't load Pics\\JoinGame.bmp", 0);
         return 0;
       }
       // "Pics\JoinGaBu.bmp"
-      surf = loadPictureSurface(0x477905);
+      surf = loadPictureSurface("Pics\\JoinGaBu.bmp");
       this.buttonSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGaBu.bmp"
-        appendErrorLog(0x477937, 0);
+        appendErrorLog("Couldn't load Pics\\JoinGaBu.bmp", 0);
         return 0;
       }
       this.playerListScrollBar.setSourceSurface(this.buttonSurface);
@@ -194,7 +194,7 @@ export class CJoinGameScreen {
       drawShadowedTextAligned(backBuffer, G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
       drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, 2, 2);
       // "%ld"
-      sprintf(textBuf, 0x477957, this.maxPlayers);
+      sprintf(textBuf, "%ld", this.maxPlayers);
       drawShadowedTextAligned(backBuffer, textBuf, 0x147, 0x177, 0x64, 2, 2);
       const cashText = formatNumberWithSpaces(this.startingCash);
       drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
@@ -241,7 +241,7 @@ export class CJoinGameScreen {
               } else {
                 // "%s"
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, 0x47795b, entry.getPlayerName());
+                sprintf(textBuf, "%s", entry.getPlayerName());
               }
             } else {
               sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
@@ -253,7 +253,7 @@ export class CJoinGameScreen {
             } else {
               const playerId = entry.getPlayerId();
               ping = comm.getPlayerPing(playerId);
-              sprintf(textBuf, 0x477957, ping);
+              sprintf(textBuf, "%ld", ping);
             }
             if ((ping | 0) <= 0x3e8) {
               drawShadowedTextAligned(backBuffer, textBuf, 0x12b, rowY, 0x5f, 1, 0);
@@ -264,7 +264,7 @@ export class CJoinGameScreen {
             }
             if (cbyte(entry.getInfoText(), 0) !== 0) {
               // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
-              sprintf(textBuf, 0x47795b, entry.getInfoText());
+              sprintf(textBuf, "%s", entry.getInfoText());
               drawShadowedTextAligned(backBuffer, textBuf, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;

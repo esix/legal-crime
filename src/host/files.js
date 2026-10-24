@@ -22,6 +22,7 @@ import { ASSET_MANIFEST } from './asset_manifest.js';
 // char* operand (image VA or cp1251 byte view) -> JS string, one char per byte (the key
 // form crt.js uses: crtJsName).
 export function hostCString(p) {
+    if (typeof p === 'string') return p;
     let s = '';
     if (typeof p === 'number') {
         for (let a = p; ; a++) { const c = ro_u8(a); if (c === 0) break; s += String.fromCharCode(c); }

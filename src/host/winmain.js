@@ -55,14 +55,14 @@ export function winMainBegin(s0, s1, s2, s3) {
     F.var_100 = eax;
     G.data_4e49d0 = s0;                                 // hInstance
     // "-host"
-    if (parseCommandLineOption(s2, 0x478ef4, eax, eax) !== 0) {
+    if (parseCommandLineOption(s2, "-host", eax, eax) !== 0) {
         // "-client" and its argument
-        ebx = parseCommandLineOption(s2, 0x478f00, F.var_fc, 0x14);
+        ebx = parseCommandLineOption(s2, "-client", F.var_fc, 0x14);
         switch (ebx) {
             case 0: {
                 const al = csbyte(F.var_fc, 0);
                 if (al < 0x30 || al > 0x39) {           // the argument must start with a digit
-                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), 0x476950, 0);
+                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return { done: true, ret: 1 };
                 }
                 F.var_100 = F.var_fc;
@@ -74,7 +74,7 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 2:
             case 3:
             case 4:
-                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), 0x476950, 0);
+                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
                 return { done: true, ret: 1 };
             default:                                    // result > 4 (unsigned)
                 break;
@@ -83,7 +83,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         G.data_4779b0 = 1;
     }
     // "-name" and its argument
-    ebx = parseCommandLineOption(s2, 0x478efa, G.data_4e4dcc, 0x13);
+    ebx = parseCommandLineOption(s2, "-name", G.data_4e4dcc, 0x13);
     switch (ebx) {
         case 0:
             G.data_4779b4 = 1;
@@ -93,7 +93,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         case 2:
         case 3:
         case 4:
-            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), 0x476950, 0);
+            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
             return { done: true, ret: 1 };
         default:                                        // result > 4 (unsigned)
             break;
@@ -108,7 +108,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         return { done: true, ret: 0 };
     }
     if (ebx.initWindowAndDisplay(s0, s3, G.data_4779b0, F.var_100) === 0) {
-        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), 0x476950, 0);
+        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };
     }
     return { done: false };                             // the message loop follows (winMainPump)

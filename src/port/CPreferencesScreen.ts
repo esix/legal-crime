@@ -12,8 +12,8 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-// VA of the config file name string "Capone.config".
-const CONFIG_FILE_PATH = 0x47799c;
+// The settings file.
+const CONFIG_FILE_PATH = "Capone.config";
 
 // OK / Cancel button rectangles (inclusive bounds; RECT[2] table at 0x4889a4). The button picture is blitted at
 // (left, top).
@@ -130,19 +130,19 @@ export class CPreferencesScreen {
     /** Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0. */
     loadSurfaces() {
       // "Pics\Preferen.bmp"
-      let bmpSurface = loadPictureSurface(0x4889c4);
+      let bmpSurface = loadPictureSurface("Pics\\Preferen.bmp");
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\Preferen.bmp"
-        appendErrorLog(0x4889e8, 0);
+        appendErrorLog("Couldn't load surface Pics\\Preferen.bmp", 0);
         return 0;
       }
       // "Pics\PreferBu.bmp"
-      bmpSurface = loadPictureSurface(0x4889d6);
+      bmpSurface = loadPictureSurface("Pics\\PreferBu.bmp");
       this.buttonSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\PreferBu.bmp"
-        appendErrorLog(0x488a10, 0);
+        appendErrorLog("Couldn't load surface Pics\\PreferBu.bmp", 0);
         return 0;
       }
       this.viewInsetSlider.setSourceSurface(this.buttonSurface);

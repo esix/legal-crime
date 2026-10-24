@@ -246,17 +246,17 @@ export class CBusinessBuilding extends CStaticObject {
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 9);
-                    sprintf(msgBuffer, fmt, bizEntry.namePtr, numStr);
+                    sprintf(msgBuffer, fmt, bizEntry.name, numStr);
                   } else if (policePoints === 1) {
                     const bizEntry2 = BUSINESS_TYPES[int16(bizType)];
                     const numStr = formatNumberWithSpaces(bizEntry2.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xa);
-                    sprintf(msgBuffer, fmt, bizEntry2.namePtr, numStr);
+                    sprintf(msgBuffer, fmt, bizEntry2.name, numStr);
                   } else {
                     const bizEntry3 = BUSINESS_TYPES[int16(bizType)];
                     const numStr = formatNumberWithSpaces(bizEntry3.price);
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xb);
-                    sprintf(msgBuffer, fmt, bizEntry3.namePtr, numStr, policePoints);
+                    sprintf(msgBuffer, fmt, bizEntry3.name, numStr, policePoints);
                   }
                   setGameHudButton((bizType + 0x1e) & 0xffff, int16(row), 0xad4, msgBuffer, 0x75);
                 }
@@ -513,7 +513,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Returns a char* (image address or string-table string); unknown businesses get a generic name.
     getTypeName() {
       if (this.localRelation !== 5) {
-        return BUSINESS_TYPES[this.displayedBusinessType].namePtr;
+        return BUSINESS_TYPES[this.displayedBusinessType].name;
       }
       return G.data_4a0cc0.getString(0x1e, 0x13);
     }

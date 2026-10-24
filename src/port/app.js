@@ -244,13 +244,13 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     let zero = 0;
     let hostArg = zero;
     G.data_4e49d0 = hInstance;
-    if (parseCommandLineOption(cmdLine, 0x478ef4, zero, zero) !== 0) {
-        result = parseCommandLineOption(cmdLine, 0x478f00, hostBuf, 0x14);
+    if (parseCommandLineOption(cmdLine, "-host", zero, zero) !== 0) {
+        result = parseCommandLineOption(cmdLine, "-client", hostBuf, 0x14);
         switch (result) {
             case 0: {
                 const firstChar = csbyte(hostBuf, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // must start with a digit
-                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), 0x476950, 0);
+                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return 1;
                 }
                 hostArg = hostBuf;
@@ -262,7 +262,7 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
             case 2:
             case 3:
             case 4:
-                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), 0x476950, 0);
+                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
                 return 1;
             default:                                    // > 4 unsigned, incl. negative
                 break;
@@ -270,7 +270,7 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     } else {
         G.data_4779b0 = 1;
     }
-    result = parseCommandLineOption(cmdLine, 0x478efa, G.data_4e4dcc, 0x13);
+    result = parseCommandLineOption(cmdLine, "-name", G.data_4e4dcc, 0x13);
     switch (result) {
         case 0:
             G.data_4779b4 = 1;
@@ -280,7 +280,7 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
         case 2:
         case 3:
         case 4:
-            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), 0x476950, 0);
+            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
             return 1;
         default:                                        // > 4 unsigned, incl. negative
             break;
@@ -291,7 +291,7 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
         return 0;
     }
     if (result.initWindowAndDisplay(hInstance, nCmdShow, G.data_4779b0, hostArg) === 0) {
-        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), 0x476950, 0);
+        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
         return 0;
     }
     if (GetMessageA(msg, 0, 0, 0) !== 0) {

@@ -48,11 +48,11 @@ export class CSoundSlot {
 
     // Original: sub_4085f6 at 0x4085f6
     /** Loads Sound\<name>; returns 0, 1 without a name or 2 when there is no such sound. */
-    loadSound(fileName: number) {
+    loadSound(fileName: string | 0) {
         if (fileName === 0) {
             return 1;
         }
-        sprintf(this.wavePath, 0x4768f8, fileName);          // "Sound\%s"
+        sprintf(this.wavePath, "Sound\\%s", fileName);
         const sound = loadSound(this.wavePath);
         if (!sound) {
             return 2;

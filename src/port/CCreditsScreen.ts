@@ -61,18 +61,18 @@ export class CCreditsScreen {
     /** Loads Credit.bmp and CreditBu.bmp; returns 1 or 0. */
     loadSurfaces() {
       // "Pics\Credit.bmp"
-      let surf = loadPictureSurface(0x476844);
+      let surf = loadPictureSurface("Pics\\Credit.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {
         // "Pics\CreditBu.bmp"
-        surf = loadPictureSurface(0x476854);
+        surf = loadPictureSurface("Pics\\CreditBu.bmp");
         this.buttonSurface = surf;
         if (surf !== 0) {
           return 1;
         }
       }
       // "Couldn't load surface"
-      appendErrorLog(0x476866, 0);
+      appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
 

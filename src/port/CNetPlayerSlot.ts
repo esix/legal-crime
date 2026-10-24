@@ -114,7 +114,7 @@ export class CNetPlayerSlot extends CRefItem {
         // the id byte is zero-extended
         const playerByte = this.playerId & 0xff;
         // "Msg %ld (player %d) acknowledged."
-        sprintf(msgBuffer, 0x48dec0, packet.getSequence(), playerByte);
+        sprintf(msgBuffer, "Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
         unacked.removeCurrent();
         if (packet !== 0) {
           packet.destroy(1);

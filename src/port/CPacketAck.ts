@@ -80,7 +80,7 @@ export class CPacketAck extends CPacket {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         // "-1 %ld %d %ld\n"
-        sprintf(body, 0x48d76a, 0xb, (playerId << 16) >> 16, sendTick);
+        sprintf(body, "-1 %ld %d %ld\n", 0xb, (playerId << 16) >> 16, sendTick);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -95,7 +95,7 @@ export class CPacketAck extends CPacket {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         // "-1 %ld %d %ld\n"
-        sprintf(body, 0x48d76a, 0xc, (playerId << 16) >> 16, echoedTick);
+        sprintf(body, "-1 %ld %d %ld\n", 0xc, (playerId << 16) >> 16, echoedTick);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -142,7 +142,7 @@ export class CPacketAck extends CPacket {
     buildJoinRequest() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de31, 0xa);
+        sprintf(body, "-2 %ld\n", 0xa);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -156,7 +156,7 @@ export class CPacketAck extends CPacket {
     buildJoinAccepted(assignedPlayerId: any) {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de39, 0xb, assignedPlayerId & 0xff);
+        sprintf(body, "-2 %ld %u\n", 0xb, assignedPlayerId & 0xff);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -171,7 +171,7 @@ export class CPacketAck extends CPacket {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         // "-2 %ld %u %u %d\n"
-        sprintf(body, 0x48de44, 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16);
+        sprintf(body, "-2 %ld %u %u %d\n", 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -187,7 +187,7 @@ export class CPacketAck extends CPacket {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         // "-2 %ld %u %u\n"
-        sprintf(body, 0x48de67, 0xf, senderId & 0xff, targetId & 0xff);
+        sprintf(body, "-2 %ld %u %u\n", 0xf, senderId & 0xff, targetId & 0xff);
         const headerLen = strlen(body);
         let value = innerPacket.getPayloadLength();
         const headerOff = (headerLen << 16) >> 16;
@@ -213,7 +213,7 @@ export class CPacketAck extends CPacket {
     buildGameFullReply() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de31, 0xd);
+        sprintf(body, "-2 %ld\n", 0xd);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -227,7 +227,7 @@ export class CPacketAck extends CPacket {
     buildHostPlayerQuitMessage(playerId: any) {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de84, 7, (playerId << 16) >> 16);
+        sprintf(body, "%d 0 %d\n", 7, (playerId << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -241,7 +241,7 @@ export class CPacketAck extends CPacket {
     buildHostType19Message(playerId: any) {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de84, 0x13, (playerId << 16) >> 16);
+        sprintf(body, "%d 0 %d\n", 0x13, (playerId << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -255,7 +255,7 @@ export class CPacketAck extends CPacket {
     buildTurnSequenceMessage(unused1: any, nextSequence: any) {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de97, 5, (nextSequence << 24) >> 24);
+        sprintf(body, "%d %d\n", 5, (nextSequence << 24) >> 24);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -270,7 +270,7 @@ export class CPacketAck extends CPacket {
     buildPlayerTable(unused1: any, slotList: any) {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de31, 0xc);
+        sprintf(body, "-2 %ld\n", 0xc);
         let value: any = strlen(body);
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
@@ -306,7 +306,7 @@ export class CPacketAck extends CPacket {
     parseControlType() {
         // UNVERIFIED: the local is stack-uninitialised in the original; it stays 0 here if sscanf assigns nothing
         const typeRef = localRef(0);
-        sscanf(this.payload.subarray(1), 0x48deac, typeRef);
+        sscanf(this.payload.subarray(1), "%*d %ld", typeRef);
         return typeRef.get();
     }
 
@@ -421,7 +421,7 @@ export class CPacketAck extends CPacket {
       const slotRef = localRef(0);
       const turnRef = localRef(0);
       const reasonRef = localRef(0);
-      let retVal = sscanf(this.payload.subarray(1), 0x48de55, slotRef, turnRef, reasonRef);
+      let retVal = sscanf(this.payload.subarray(1), "%*d %*ld %u %u %d", slotRef, turnRef, reasonRef);
       retVal = (retVal & ~0xff) | (slotRef.get() & 0xff);
       outSlotId.set(slotRef.get() & 0xff);
       retVal = (retVal & ~0xff) | (turnRef.get() & 0xff);
@@ -441,7 +441,7 @@ export class CPacketAck extends CPacket {
       const peerRef = localRef(0);
       const slotRef = localRef(0);
       const text = this.payload.subarray(1);
-      sscanf(text, 0x48de75, peerRef, slotRef);
+      sscanf(text, "%*d %*ld %u %u", peerRef, slotRef);
       outRecoveryPeerId.set(peerRef.get() & 0xff);
       outSlotId.set(slotRef.get() & 0xff);
       const textLen = strlen(text);
@@ -459,7 +459,7 @@ export class CPacketAck extends CPacket {
     readControlPlayerId(outPlayerId: any) {
       // UNVERIFIED: the local is an uninitialised stack dword (garbage if sscanf does not assign it).
       const idRef = localRef(0);
-      let result = sscanf(this.payload.subarray(1), 0x48deb4, idRef);
+      let result = sscanf(this.payload.subarray(1), "%*d %*ld %u", idRef);
       result = (result & ~0xff) | (idRef.get() & 0xff);
       outPlayerId.set(idRef.get() & 0xff);
       return result | 0;

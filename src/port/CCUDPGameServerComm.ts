@@ -95,7 +95,7 @@ export class CCUDPGameServerComm {
           if ((rc & 0xffff) > 0x2a08) {
             rc = Ordinal_WSOCK32_15(this.localAddress.field_0x2) & 0xffff;
             // "Default port is not selected!"
-            appendErrorLog(0x49173c, rc);
+            appendErrorLog("Default port is not selected!", rc);
           }
           return 0;
         }
@@ -330,7 +330,7 @@ export class CCUDPGameServerComm {
         if ((waitResult | 0) === -1) {
           const err = GetLastError();
           // "CCUDPGameServerComm::Stop wait failed"
-          appendErrorLog(0x49175a, err);
+          appendErrorLog("CCUDPGameServerComm::Stop wait failed", err);
         }
       }
       return;

@@ -57,7 +57,7 @@ export class CMapListEntry extends CRefItem {
       }
       const nameBuf = this.mapName;
       const textBuf = this.displayText;
-      sprintf(textBuf, 0x48dd90, nameBuf);
+      sprintf(textBuf, "Maps\\%s.map", nameBuf);
       if (mapCtl.loadMapFile(textBuf) === 0) {
         crtOperatorDelete(mapCtl);
         return 0;

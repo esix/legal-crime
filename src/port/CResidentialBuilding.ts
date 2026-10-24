@@ -122,7 +122,7 @@ export class CResidentialBuilding extends CStaticObject {
     getDescription() {
       const spending = this.getResidentSpending(0, 0);
       // 0x47576a = "Building\nInhabitants %u\nSpending %u"
-      sprintf(G.data_4a0bbc, 0x47576a, this.inhabitants, spending);
+      sprintf(G.data_4a0bbc, "Building\nInhabitants %u\nSpending %u", this.inhabitants, spending);
       return G.data_4a0bbc;
     }
 
@@ -140,7 +140,6 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4026c1 at 0x4026c1
     getSaveTag() {
-      // pointer to the "BUIL" tag
       return MAP_OBJECT_TAG_BUILDING;
     }
 

@@ -22,7 +22,7 @@ export function parseMessageCode(message) {
   // Here the length is -1..0x7f, so the target is message[0..0x80]. Both callers pass 0x100-byte receive buffers,
   // so this store is always inside the buffer.
   cadd(message, 0)[1 + len] = 0;
-  const scanned = sscanf(text, 0x48d6c0, code);
+  const scanned = sscanf(text, "%d", code);
   if (scanned !== 1) {
     return 0;
   }
@@ -32,7 +32,7 @@ export function parseMessageCode(message) {
 // Original: sub_442250 at 0x442250
 /** Writes an int16 as decimal into a buffer and returns its length. */
 export function formatShortDecimal(buffer, value) {
-  sprintf(buffer, 0x48d6c0, int16(value));
+  sprintf(buffer, "%d", int16(value));
   return strlen(buffer);
 }
 
@@ -42,7 +42,7 @@ export function parseMessageThirdByte(message) {
   // uninitialised in the original; only read after sscanf assigned it
   const value = localRef(0);
   // "%*d %*d %d"
-  const scanned = sscanf(cadd(message, 1), 0x48d6c3, value);
+  const scanned = sscanf(cadd(message, 1), "%*d %*d %d", value);
   if (scanned !== 1) {
     return 0;
   }
@@ -55,7 +55,7 @@ export function parseMessageThirdByte(message) {
 export function formatJoinReplyMessage(buffer, value, playerId) {
   const text = cadd(buffer, 1);
   // "%d %ld %d\n"
-  sprintf(text, 0x48d6ce, 7, value, int16(playerId));
+  sprintf(text, "%d %ld %d\n", 7, value, int16(playerId));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -65,7 +65,7 @@ export function formatJoinReplyMessage(buffer, value, playerId) {
 /** Parses the session index and value of a join message; 0 if both read, else -1. */
 export function parseJoinRequest(message, outSessionIndex, outValue) {
   // "%*d %d %ld"
-  const scanned = sscanf(cadd(message, 1), 0x48d6d9, outSessionIndex, outValue);
+  const scanned = sscanf(cadd(message, 1), "%*d %d %ld", outSessionIndex, outValue);
   if (scanned !== 2) {
     return -1;
   }
@@ -78,7 +78,7 @@ export function parseJoinRequest(message, outSessionIndex, outValue) {
 export function formatTurnMessage(buffer, turn) {
   const turnValue = (turn << 24) >> 24;
   const text = cadd(buffer, 1);
-  sprintf(text, 0x48d6e4, 5, turnValue);
+  sprintf(text, "%d %d\n", 5, turnValue);
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -90,7 +90,7 @@ export function formatTurnMessage(buffer, turn) {
 export function formatPlayerJoinRecord(buffer, playerId, value) {
   const text = cadd(buffer, 1);
   // "%d %d %d\n"
-  sprintf(text, 0x48d6eb, 2, int16(playerId), int16(value));
+  sprintf(text, "%d %d %d\n", 2, int16(playerId), int16(value));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -102,7 +102,7 @@ export function formatPlayerJoinRecord(buffer, playerId, value) {
 export function formatPlayerCaughtUpRecord(buffer, value, playerWord) {
   const text = cadd(buffer, 1);
   // "%d %ld %d\n"
-  sprintf(text, 0x48d6ce, 0x13, value, int16(playerWord));
+  sprintf(text, "%d %ld %d\n", 0x13, value, int16(playerWord));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;

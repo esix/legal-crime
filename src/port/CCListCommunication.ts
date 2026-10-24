@@ -262,7 +262,7 @@ export class CCListCommunication {
       let esi;
       let result: any;
       let r: any;
-      esi = fopen(0x48d649, 0x48d654);
+      esi = fopen("LCData.bin", "r");
       if (esi === 0) {
         result = this.serverAddressList.moveFirst();
         addrItem = result;
@@ -276,7 +276,7 @@ export class CCListCommunication {
         G.data_476970 = setLo16(G.data_476970, 1);
         return result;
       }
-      fscanf(esi, 0x48d656, ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1), ref(licenceWords, 2),
+      fscanf(esi, "%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu", ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1), ref(licenceWords, 2),
                  ref(licenceWords, 3), ref(licenceWords, 4), ref(licenceWords, 5));
       fclose(esi);
       let pc;
@@ -793,7 +793,7 @@ export class CCListCommunication {
             if (r !== 0) { pc = 0x441a8f; break; }
             pc = 0x441467; break;
           case 0x441467:
-            appendErrorLog(0x48d67e, msgRef.get().getMessageType());
+            appendErrorLog("Send Failed", msgRef.get().getMessageType());
             this.outgoingQueue.removeCurrent();
             if (msgRef.get() !== 0) {
               msgRef.get().destroy(1);
@@ -1279,7 +1279,7 @@ export class CCListCommunication {
       if ((result | 0) === -1) {
         result = GetLastError();
         // "CCListCommunication::Stop wait failed"
-        result = appendErrorLog(0x48d68a, result);
+        result = appendErrorLog("CCListCommunication::Stop wait failed", result);
       }
       if ((this.sessionId | 0) <= -1) {
         return result;

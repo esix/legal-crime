@@ -211,8 +211,8 @@ function win() {
         // result check (sub_43c1b2).
         const buf = new Uint8Array(0x1000);                                  // char[0x1000]
         const fileName = EPISODE_FILE_NAMES[int16(world.field_0x50a)];
-        readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
-        postGameMessage(3, NO_MESSAGE_POS, buf, 0x48d2d8, fileName, buf, 0x1000);
+        readEpisodeSection("SUCCESSTEXT", fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
+        postGameMessage(3, NO_MESSAGE_POS, buf, "SUCCESSTEXT", fileName, buf, 0x1000);
         world.field_0x16e = 0;
         world.field_0x17a = 0;
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');

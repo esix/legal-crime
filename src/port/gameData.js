@@ -53,7 +53,7 @@ export const COMMAND_BUTTON_SPRITES = [
 
 // Business types 0..160 (table at 0x47ddc0, 0x30 bytes per type; copies at 0x4862b8, 0x48ef38, 0x4817ec, 0x4737c0
 // and 0x4796b4).
-//   namePtr        image address of the business name (char*)
+//   name           business name
 //   price          purchase price; income  base income
 //   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any
 //   illegalKind    0 = legal, 1..5 = kind of illegal business
@@ -64,167 +64,167 @@ export const COMMAND_BUTTON_SPRITES = [
 //   category       building category (0 legal, 2 illegal, 3/4/7 special; 7 shoots like unit type 1)
 //   needsFavour    nonzero: finishing an upgrade to this type costs favour action 0x1f (word)
 export const BUSINESS_TYPES = [
-    { namePtr: 4707988, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 0 Бридж-клуб
-    { namePtr: 4707999, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 1 Ресторан
-    { namePtr: 4708008, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 2 Биржа
-    { namePtr: 4708014, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 3 Арт-галерея
-    { namePtr: 4708026, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 4 Банк
-    { namePtr: 4708031, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 5 Кинотеатр
-    { namePtr: 4708041, price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 6 Театр
-    { namePtr: 4708047, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 7 Бильярдная
-    { namePtr: 4708058, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 8 Гостиница
-    { namePtr: 4708068, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 9 Ресторан
-    { namePtr: 4708077, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 10 Кафе
-    { namePtr: 4708082, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 11 Закусочная
-    { namePtr: 4708093, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 12 Ломбард
-    { namePtr: 4708101, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 13 Турагентство
-    { namePtr: 4708114, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 14 Чайная
-    { namePtr: 4708121, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 15 Клиника
-    { namePtr: 4708129, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 16 Сыскное бюро
-    { namePtr: 4708142, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 17 Торговый склад
-    { namePtr: 4708157, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 18 Автосервис
-    { namePtr: 4708168, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 19 Магазин
-    { namePtr: 4708176, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 20 Банк
-    { namePtr: 4708181, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 21 Галерея
-    { namePtr: 4708189, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 22 Пиццерия
-    { namePtr: 4708198, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 23 Мотель
-    { namePtr: 4708205, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 24 Почта
-    { namePtr: 4708211, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 25 Галерея
-    { namePtr: 4708219, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 26 Печатный салон
-    { namePtr: 4708234, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 27 Спортклуб
-    { namePtr: 4708244, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 28 Магазин
-    { namePtr: 4708252, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 29 Пиццерия
-    { namePtr: 4708261, price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 30 Траттория
-    { namePtr: 4708271, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 31 Пиццерия
-    { namePtr: 4708280, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 32 Кофейная лавка
-    { namePtr: 4708295, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 33 Мастерская
-    { namePtr: 4708306, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 34 Прачечная
-    { namePtr: 4708316, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 35 Газетный киоск
-    { namePtr: 4708331, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 36 Книжная лавка
-    { namePtr: 4708345, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 37 Аптека
-    { namePtr: 4708352, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 38 Заправка
-    { namePtr: 4708361, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 39 Закусочная
-    { namePtr: 4708372, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 40 Чайная
-    { namePtr: 4708379, price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 41 Ателье
-    { namePtr: 4708386, price: 72500, income: 90000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 290, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 42 Притон
-    { namePtr: 4708393, price: 75000, income: 92000, tier: 1, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 300, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 43 Пивной бар
-    { namePtr: 4708404, price: 80000, income: 95000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 4, upgradeTime: 320, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 44 Интим-салон
-    { namePtr: 4708416, price: 80000, income: 95000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 320, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 45 Собачьи бега
-    { namePtr: 4708429, price: 100000, income: 144000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 400, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 46 Интим-салон
-    { namePtr: 4708441, price: 100000, income: 144000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 400, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 47 Собачьи бега
-    { namePtr: 4708454, price: 100000, income: -100000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 0, upgradeTime: 666, visibility: 1, districtClass: 3, category: 7, needsFavour: 0 },   // 48 Укрепление
-    { namePtr: 4708465, price: 100000, income: -100000, tier: 2, illegalKind: 5, maxHitPoints: 500, baseRisk: 0, upgradeTime: 666, visibility: 1, districtClass: 3, category: 7, needsFavour: 0 },   // 49 Укрепление
-    { namePtr: 4708476, price: 110000, income: 154000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 440, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 50 Пивной бар
-    { namePtr: 4708487, price: 112500, income: 157000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 450, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 51 Варьете
-    { namePtr: 4708495, price: 115000, income: 160000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 460, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 52 Притон
-    { namePtr: 4708502, price: 120000, income: 123000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 4, upgradeTime: 480, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 53 Сауна
-    { namePtr: 4708508, price: 125000, income: 127000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 54 Рюмочная
-    { namePtr: 4708517, price: 125000, income: 170000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 55 Cалон
-    { namePtr: 4708523, price: 125000, income: 127000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 56 Лотерея
-    { namePtr: 4708531, price: 125000, income: 170000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 57 Подделка чеков
-    { namePtr: 4708546, price: 125000, income: 127000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 58 Подделка чеков
-    { namePtr: 4708561, price: 150000, income: -150000, tier: 2, illegalKind: 5, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 3, category: 3, needsFavour: 0 },   // 59 Обналичивание денег
-    { namePtr: 4708581, price: 150000, income: 144000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 60 Винная лавка
-    { namePtr: 4708594, price: 150000, income: 248000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 61 Эскорт-услуги
-    { namePtr: 4708608, price: 150000, income: 196000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 62 Закрытый клуб
-    { namePtr: 4708622, price: 150000, income: 144000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 63 Притон убийц
-    { namePtr: 4708635, price: 150000, income: -150000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 3, category: 3, needsFavour: 0 },   // 64 Обналичивание денег
-    { namePtr: 4708655, price: 170000, income: 217000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 680, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 65 Бар-салун
-    { namePtr: 4708665, price: 175000, income: 222000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 66 Питейная
-    { namePtr: 4708674, price: 175000, income: 161000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 67 Эскорт-услуги
-    { namePtr: 4708688, price: 175000, income: 222000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 68 Притон убийц
-    { namePtr: 4708701, price: 180000, income: 227000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 720, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 69 Питейная
-    { namePtr: 4708710, price: 190000, income: 238000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 760, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 70 Лотерея
-    { namePtr: 4708718, price: 200000, income: 248000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 71 Пивоварня
-    { namePtr: 4708728, price: 200000, income: 179000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 72 Спорт-бар
-    { namePtr: 4708738, price: 200000, income: 318000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 73 Стриптиз-клуб
-    { namePtr: 4708752, price: 200000, income: 248000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 74 Собачьи бои
-    { namePtr: 4708764, price: 225000, income: 196000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 4, upgradeTime: 900, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 75 Собачьи бои
-    { namePtr: 4708776, price: 225000, income: 196000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 900, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 76 Подделка виз
-    { namePtr: 4708789, price: 250000, income: 301000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 77 VIP-бар
-    { namePtr: 4708797, price: 250000, income: 214000, tier: 1, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 78 VIP-бар
-    { namePtr: 4708805, price: 250000, income: 388000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 79 Стриптиз-клуб
-    { namePtr: 4708819, price: 275000, income: 422000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1100, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 80 Бокс-клуб
-    { namePtr: 4708829, price: 300000, income: 457000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1200, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 81 Пивоварня
-    { namePtr: 4708839, price: 450000, income: 382000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 2250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 82 Тараканьи бега
-    { namePtr: 4708854, price: 500000, income: -500000, tier: 2, illegalKind: 5, maxHitPoints: 800, baseRisk: 4, upgradeTime: 3333, visibility: 1, districtClass: 3, category: 4, needsFavour: 0 },   // 83 Тренировочный центр
-    { namePtr: 4708874, price: 500000, income: -500000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 4, upgradeTime: 3333, visibility: 1, districtClass: 3, category: 4, needsFavour: 0 },   // 84 Тренировочный центр
-    { namePtr: 4708894, price: 500000, income: 610000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 3333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 85 Закрытый клуб
-    { namePtr: 4708908, price: 500000, income: 420000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 86 Подделка денег
-    { namePtr: 4708923, price: 550000, income: 458000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 87 Винная лавка
-    { namePtr: 4708936, price: 550000, income: 458000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 88 Стриптиз-клуб
-    { namePtr: 4708950, price: 550000, income: 458000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 89 Букмекер
-    { namePtr: 4708959, price: 550000, income: 805000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 2200, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 90 Импорт вин
-    { namePtr: 4708970, price: 600000, income: 724000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 91 Импорт вин
-    { namePtr: 4708981, price: 600000, income: 724000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 92 Закрытый клуб
-    { namePtr: 4708995, price: 600000, income: 724000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 93 Рулетка
-    { namePtr: 4709003, price: 600000, income: 496000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 94 Покер-клуб
-    { namePtr: 4709014, price: 650000, income: 781000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 95 Ночной клуб
-    { namePtr: 4709026, price: 650000, income: 781000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 4333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 96 Шпионаж
-    { namePtr: 4709034, price: 650000, income: 534000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 97 Элитный салун
-    { namePtr: 4709048, price: 650000, income: 534000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 98 Ночной клуб
-    { namePtr: 4709060, price: 650000, income: 781000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 99 Возврат долгов
-    { namePtr: 4709075, price: 650000, income: 534000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 100 Возврат долгов
-    { namePtr: 4709090, price: 700000, income: 838000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 101 Винная лавка
-    { namePtr: 4709103, price: 700000, income: 572000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 102 Бар-салун
-    { namePtr: 4709113, price: 700000, income: 838000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 103 Стриптиз-клуб
-    { namePtr: 4709127, price: 750000, income: 895000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 400, upgradeTime: 5000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 104 Казино
-    { namePtr: 4709134, price: 750000, income: 895000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 105 Шантаж
-    { namePtr: 4709141, price: 750000, income: 610000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 106 Эскорт-услуги
-    { namePtr: 4709155, price: 750000, income: 895000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 107 Возврат долгов
-    { namePtr: 4709170, price: 800000, income: 1408000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 108 Винный завод
-    { namePtr: 4709183, price: 800000, income: 952000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 5333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 109 Разливочная
-    { namePtr: 4709195, price: 800000, income: 952000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 110 Игорный зал
-    { namePtr: 4709207, price: 800000, income: 952000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 111 Шпионаж
-    { namePtr: 4709215, price: 800000, income: 648000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 112 Центр киллеров
-    { namePtr: 4709230, price: 850000, income: 1009000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 113 Подделка денег
-    { namePtr: 4709245, price: 850000, income: 1009000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 114 Ночной клуб
-    { namePtr: 4709257, price: 900000, income: 1066000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 115 Тотализатор
-    { namePtr: 4709269, price: 900000, income: 1066000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 116 Разливочная
-    { namePtr: 4709281, price: 900000, income: 1408000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 117 Ночной клуб
-    { namePtr: 4709293, price: 900000, income: 1066000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 118 Букмекерская
-    { namePtr: 4709306, price: 950000, income: 1665000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 119 Стриптиз-клуб
-    { namePtr: 4709320, price: 950000, income: 1123000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 120 Ночной клуб
-    { namePtr: 4709332, price: 950000, income: 1123000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 121 Шантаж
-    { namePtr: 4709339, price: 1000000, income: 1751000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 122 Импорт вин
-    { namePtr: 4709350, price: 1000000, income: 1180000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 123 Импорт вин
-    { namePtr: 4709361, price: 1000000, income: 1751000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 124 Тотализатор
-    { namePtr: 4709373, price: 1000000, income: 1751000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 125 Воровская база
-    { namePtr: 4709388, price: 1000000, income: 1180000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 126 Элитный бар
-    { namePtr: 4709400, price: 1000000, income: 1180000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 127 VIP-салон
-    { namePtr: 4709410, price: 1000000, income: 1180000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 128 Покер-клуб
-    { namePtr: 4709421, price: 1100000, income: 1922000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 7333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 129 Стриптиз-клуб
-    { namePtr: 4709435, price: 1100000, income: 1922000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 7333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 130 Эскорт-услуги
-    { namePtr: 4709449, price: 1100000, income: 1713000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 131 Стриптиз-клуб
-    { namePtr: 4709463, price: 1100000, income: 1713000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 132 Подделка денег
-    { namePtr: 4709478, price: 1100000, income: 1294000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 133 Подделка виз
-    { namePtr: 4709491, price: 1200000, income: 2777000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 8000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 134 Закрытый клуб
-    { namePtr: 4709505, price: 1200000, income: 2093000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 135 Тотализатор
-    { namePtr: 4709517, price: 1200000, income: 1865000, tier: 3, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 6000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 136 Винная лавка
-    { namePtr: 4709530, price: 1250000, income: 2178000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 137 Винная лавка
-    { namePtr: 4709543, price: 1250000, income: 2178000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 138 Подделка денег
-    { namePtr: 4709558, price: 1250000, income: 1465000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 6250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 139 Спорт-бар
-    { namePtr: 4709568, price: 1300000, income: 2264000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 140 Закрытый клуб
-    { namePtr: 4709582, price: 1300000, income: 2017000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 6500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 141 Стриптиз-клуб
-    { namePtr: 4709596, price: 1300000, income: 2017000, tier: 3, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 6500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 142 Сокрытие улик
-    { namePtr: 4709610, price: 1400000, income: 2435000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 9333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 143 База киллеров
-    { namePtr: 4709624, price: 1400000, income: 1637000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 7000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 144 База киллеров
-    { namePtr: 4709638, price: 1500000, income: 3462000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 10000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 145 Шантаж
-    { namePtr: 4709645, price: 1500000, income: 2321000, tier: 3, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 7500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 146 Покер-клуб
-    { namePtr: 4709656, price: 1650000, income: 2549000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 8250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 147 База киллеров
-    { namePtr: 4709670, price: 1750000, income: 4032000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 11666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 148 Подделка денег
-    { namePtr: 4709685, price: 1750000, income: 2701000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 8750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 149 Пивной завод
-    { namePtr: 4709698, price: 1850000, income: 3205000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 12333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 150 Букмекер
-    { namePtr: 4709707, price: 2000000, income: 4603000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 13333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 151 Ночной клуб
-    { namePtr: 4709719, price: 2000000, income: 4603000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 13333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 152 Петушиные бои
-    { namePtr: 4709733, price: 2000000, income: 3082000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 10000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 153 Тотализатор
-    { namePtr: 4709745, price: 2300000, income: 5287000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 15333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 154 База киллеров
-    { namePtr: 4709759, price: 2500000, income: 5743000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 16666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 155 Казино
-    { namePtr: 4709766, price: 3000000, income: 6884000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 20000, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 156 Винный завод
-    { namePtr: 4709779, price: 3000000, income: 3462000, tier: 4, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 20000, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 157 VIP-клуб
-    { namePtr: 4709788, price: 3500000, income: 8025000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 23333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 158 VIP-казино
-    { namePtr: 4709799, price: 5000000, income: 5743000, tier: 4, illegalKind: 1, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 33333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 159 Пивной завод
-    { namePtr: 4709812, price: 7500000, income: 8595000, tier: 4, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 50000, visibility: 1, districtClass: 2, category: 2, needsFavour: 1 },   // 160 Объект Х
+    { name: "Бридж-клуб", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 0 Бридж-клуб
+    { name: "Ресторан", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 1 Ресторан
+    { name: "Биржа", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 2 Биржа
+    { name: "Арт-галерея", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 3 Арт-галерея
+    { name: "Банк", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 4 Банк
+    { name: "Кинотеатр", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 5 Кинотеатр
+    { name: "Театр", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 6 Театр
+    { name: "Бильярдная", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 7 Бильярдная
+    { name: "Гостиница", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 8 Гостиница
+    { name: "Ресторан", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 9 Ресторан
+    { name: "Кафе", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 10 Кафе
+    { name: "Закусочная", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 11 Закусочная
+    { name: "Ломбард", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 12 Ломбард
+    { name: "Турагентство", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 13 Турагентство
+    { name: "Чайная", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 14 Чайная
+    { name: "Клиника", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 15 Клиника
+    { name: "Сыскное бюро", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 16 Сыскное бюро
+    { name: "Торговый склад", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 17 Торговый склад
+    { name: "Автосервис", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 18 Автосервис
+    { name: "Магазин", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 19 Магазин
+    { name: "Банк", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 20 Банк
+    { name: "Галерея", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 21 Галерея
+    { name: "Пиццерия", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 22 Пиццерия
+    { name: "Мотель", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 23 Мотель
+    { name: "Почта", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 24 Почта
+    { name: "Галерея", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 25 Галерея
+    { name: "Печатный салон", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 26 Печатный салон
+    { name: "Спортклуб", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 27 Спортклуб
+    { name: "Магазин", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 28 Магазин
+    { name: "Пиццерия", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 29 Пиццерия
+    { name: "Траттория", price: 0, income: 37800, tier: 2, illegalKind: 0, maxHitPoints: 800, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 30 Траттория
+    { name: "Пиццерия", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 31 Пиццерия
+    { name: "Кофейная лавка", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 32 Кофейная лавка
+    { name: "Мастерская", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 33 Мастерская
+    { name: "Прачечная", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 34 Прачечная
+    { name: "Газетный киоск", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 35 Газетный киоск
+    { name: "Книжная лавка", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 36 Книжная лавка
+    { name: "Аптека", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 37 Аптека
+    { name: "Заправка", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 38 Заправка
+    { name: "Закусочная", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 39 Закусочная
+    { name: "Чайная", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 40 Чайная
+    { name: "Ателье", price: 0, income: 25200, tier: 1, illegalKind: 0, maxHitPoints: 500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 41 Ателье
+    { name: "Притон", price: 72500, income: 90000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 290, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 42 Притон
+    { name: "Пивной бар", price: 75000, income: 92000, tier: 1, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 300, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 43 Пивной бар
+    { name: "Интим-салон", price: 80000, income: 95000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 4, upgradeTime: 320, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 44 Интим-салон
+    { name: "Собачьи бега", price: 80000, income: 95000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 320, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 45 Собачьи бега
+    { name: "Интим-салон", price: 100000, income: 144000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 400, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 46 Интим-салон
+    { name: "Собачьи бега", price: 100000, income: 144000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 400, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 47 Собачьи бега
+    { name: "Укрепление", price: 100000, income: -100000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 0, upgradeTime: 666, visibility: 1, districtClass: 3, category: 7, needsFavour: 0 },   // 48 Укрепление
+    { name: "Укрепление", price: 100000, income: -100000, tier: 2, illegalKind: 5, maxHitPoints: 500, baseRisk: 0, upgradeTime: 666, visibility: 1, districtClass: 3, category: 7, needsFavour: 0 },   // 49 Укрепление
+    { name: "Пивной бар", price: 110000, income: 154000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 440, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 50 Пивной бар
+    { name: "Варьете", price: 112500, income: 157000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 450, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 51 Варьете
+    { name: "Притон", price: 115000, income: 160000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 460, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 52 Притон
+    { name: "Сауна", price: 120000, income: 123000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 4, upgradeTime: 480, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 53 Сауна
+    { name: "Рюмочная", price: 125000, income: 127000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 54 Рюмочная
+    { name: "Cалон", price: 125000, income: 170000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 55 Cалон
+    { name: "Лотерея", price: 125000, income: 127000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 56 Лотерея
+    { name: "Подделка чеков", price: 125000, income: 170000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 57 Подделка чеков
+    { name: "Подделка чеков", price: 125000, income: 127000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 500, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 58 Подделка чеков
+    { name: "Обналичивание денег", price: 150000, income: -150000, tier: 2, illegalKind: 5, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 3, category: 3, needsFavour: 0 },   // 59 Обналичивание денег
+    { name: "Винная лавка", price: 150000, income: 144000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 60 Винная лавка
+    { name: "Эскорт-услуги", price: 150000, income: 248000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 61 Эскорт-услуги
+    { name: "Закрытый клуб", price: 150000, income: 196000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 62 Закрытый клуб
+    { name: "Притон убийц", price: 150000, income: 144000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 600, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 63 Притон убийц
+    { name: "Обналичивание денег", price: 150000, income: -150000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 3, category: 3, needsFavour: 0 },   // 64 Обналичивание денег
+    { name: "Бар-салун", price: 170000, income: 217000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 680, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 65 Бар-салун
+    { name: "Питейная", price: 175000, income: 222000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 66 Питейная
+    { name: "Эскорт-услуги", price: 175000, income: 161000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 67 Эскорт-услуги
+    { name: "Притон убийц", price: 175000, income: 222000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 4, upgradeTime: 700, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 68 Притон убийц
+    { name: "Питейная", price: 180000, income: 227000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 720, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 69 Питейная
+    { name: "Лотерея", price: 190000, income: 238000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 760, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 70 Лотерея
+    { name: "Пивоварня", price: 200000, income: 248000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 71 Пивоварня
+    { name: "Спорт-бар", price: 200000, income: 179000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 72 Спорт-бар
+    { name: "Стриптиз-клуб", price: 200000, income: 318000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 73 Стриптиз-клуб
+    { name: "Собачьи бои", price: 200000, income: 248000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 4, upgradeTime: 800, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 74 Собачьи бои
+    { name: "Собачьи бои", price: 225000, income: 196000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 4, upgradeTime: 900, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 75 Собачьи бои
+    { name: "Подделка виз", price: 225000, income: 196000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 4, upgradeTime: 900, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 76 Подделка виз
+    { name: "VIP-бар", price: 250000, income: 301000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 77 VIP-бар
+    { name: "VIP-бар", price: 250000, income: 214000, tier: 1, illegalKind: 1, maxHitPoints: 800, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 78 VIP-бар
+    { name: "Стриптиз-клуб", price: 250000, income: 388000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1000, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 79 Стриптиз-клуб
+    { name: "Бокс-клуб", price: 275000, income: 422000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1100, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 80 Бокс-клуб
+    { name: "Пивоварня", price: 300000, income: 457000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 1200, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 81 Пивоварня
+    { name: "Тараканьи бега", price: 450000, income: 382000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 2250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 82 Тараканьи бега
+    { name: "Тренировочный центр", price: 500000, income: -500000, tier: 2, illegalKind: 5, maxHitPoints: 800, baseRisk: 4, upgradeTime: 3333, visibility: 1, districtClass: 3, category: 4, needsFavour: 0 },   // 83 Тренировочный центр
+    { name: "Тренировочный центр", price: 500000, income: -500000, tier: 1, illegalKind: 5, maxHitPoints: 500, baseRisk: 4, upgradeTime: 3333, visibility: 1, districtClass: 3, category: 4, needsFavour: 0 },   // 84 Тренировочный центр
+    { name: "Закрытый клуб", price: 500000, income: 610000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 3333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 85 Закрытый клуб
+    { name: "Подделка денег", price: 500000, income: 420000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 86 Подделка денег
+    { name: "Винная лавка", price: 550000, income: 458000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 87 Винная лавка
+    { name: "Стриптиз-клуб", price: 550000, income: 458000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 88 Стриптиз-клуб
+    { name: "Букмекер", price: 550000, income: 458000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 200, upgradeTime: 2750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 89 Букмекер
+    { name: "Импорт вин", price: 550000, income: 805000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 4, upgradeTime: 2200, visibility: 1, districtClass: 0, category: 2, needsFavour: 0 },   // 90 Импорт вин
+    { name: "Импорт вин", price: 600000, income: 724000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 91 Импорт вин
+    { name: "Закрытый клуб", price: 600000, income: 724000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 92 Закрытый клуб
+    { name: "Рулетка", price: 600000, income: 724000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 4000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 93 Рулетка
+    { name: "Покер-клуб", price: 600000, income: 496000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 94 Покер-клуб
+    { name: "Ночной клуб", price: 650000, income: 781000, tier: 1, illegalKind: 2, maxHitPoints: 500, baseRisk: 400, upgradeTime: 4333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 95 Ночной клуб
+    { name: "Шпионаж", price: 650000, income: 781000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 4333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 96 Шпионаж
+    { name: "Элитный салун", price: 650000, income: 534000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 97 Элитный салун
+    { name: "Ночной клуб", price: 650000, income: 534000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 98 Ночной клуб
+    { name: "Возврат долгов", price: 650000, income: 781000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 99 Возврат долгов
+    { name: "Возврат долгов", price: 650000, income: 534000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 100 Возврат долгов
+    { name: "Винная лавка", price: 700000, income: 838000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 101 Винная лавка
+    { name: "Бар-салун", price: 700000, income: 572000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 102 Бар-салун
+    { name: "Стриптиз-клуб", price: 700000, income: 838000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 103 Стриптиз-клуб
+    { name: "Казино", price: 750000, income: 895000, tier: 1, illegalKind: 3, maxHitPoints: 500, baseRisk: 400, upgradeTime: 5000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 104 Казино
+    { name: "Шантаж", price: 750000, income: 895000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 105 Шантаж
+    { name: "Эскорт-услуги", price: 750000, income: 610000, tier: 1, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 106 Эскорт-услуги
+    { name: "Возврат долгов", price: 750000, income: 895000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 3750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 107 Возврат долгов
+    { name: "Винный завод", price: 800000, income: 1408000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 108 Винный завод
+    { name: "Разливочная", price: 800000, income: 952000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 5333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 109 Разливочная
+    { name: "Игорный зал", price: 800000, income: 952000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 110 Игорный зал
+    { name: "Шпионаж", price: 800000, income: 952000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 111 Шпионаж
+    { name: "Центр киллеров", price: 800000, income: 648000, tier: 1, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 4000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 112 Центр киллеров
+    { name: "Подделка денег", price: 850000, income: 1009000, tier: 1, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 5666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 113 Подделка денег
+    { name: "Ночной клуб", price: 850000, income: 1009000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 114 Ночной клуб
+    { name: "Тотализатор", price: 900000, income: 1066000, tier: 1, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 115 Тотализатор
+    { name: "Разливочная", price: 900000, income: 1066000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 116 Разливочная
+    { name: "Ночной клуб", price: 900000, income: 1408000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 117 Ночной клуб
+    { name: "Букмекерская", price: 900000, income: 1066000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 118 Букмекерская
+    { name: "Стриптиз-клуб", price: 950000, income: 1665000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 119 Стриптиз-клуб
+    { name: "Ночной клуб", price: 950000, income: 1123000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 120 Ночной клуб
+    { name: "Шантаж", price: 950000, income: 1123000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 4750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 121 Шантаж
+    { name: "Импорт вин", price: 1000000, income: 1751000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 122 Импорт вин
+    { name: "Импорт вин", price: 1000000, income: 1180000, tier: 1, illegalKind: 1, maxHitPoints: 500, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 123 Импорт вин
+    { name: "Тотализатор", price: 1000000, income: 1751000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 124 Тотализатор
+    { name: "Воровская база", price: 1000000, income: 1751000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 6666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 125 Воровская база
+    { name: "Элитный бар", price: 1000000, income: 1180000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 126 Элитный бар
+    { name: "VIP-салон", price: 1000000, income: 1180000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 127 VIP-салон
+    { name: "Покер-клуб", price: 1000000, income: 1180000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 128 Покер-клуб
+    { name: "Стриптиз-клуб", price: 1100000, income: 1922000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 7333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 129 Стриптиз-клуб
+    { name: "Эскорт-услуги", price: 1100000, income: 1922000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 7333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 130 Эскорт-услуги
+    { name: "Стриптиз-клуб", price: 1100000, income: 1713000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 131 Стриптиз-клуб
+    { name: "Подделка денег", price: 1100000, income: 1713000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 132 Подделка денег
+    { name: "Подделка виз", price: 1100000, income: 1294000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 5500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 133 Подделка виз
+    { name: "Закрытый клуб", price: 1200000, income: 2777000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 8000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 134 Закрытый клуб
+    { name: "Тотализатор", price: 1200000, income: 2093000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 135 Тотализатор
+    { name: "Винная лавка", price: 1200000, income: 1865000, tier: 3, illegalKind: 1, maxHitPoints: 800, baseRisk: 200, upgradeTime: 6000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 136 Винная лавка
+    { name: "Винная лавка", price: 1250000, income: 2178000, tier: 2, illegalKind: 1, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 137 Винная лавка
+    { name: "Подделка денег", price: 1250000, income: 2178000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 138 Подделка денег
+    { name: "Спорт-бар", price: 1250000, income: 1465000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 6250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 139 Спорт-бар
+    { name: "Закрытый клуб", price: 1300000, income: 2264000, tier: 2, illegalKind: 2, maxHitPoints: 800, baseRisk: 400, upgradeTime: 8666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 140 Закрытый клуб
+    { name: "Стриптиз-клуб", price: 1300000, income: 2017000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 6500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 141 Стриптиз-клуб
+    { name: "Сокрытие улик", price: 1300000, income: 2017000, tier: 3, illegalKind: 4, maxHitPoints: 500, baseRisk: 200, upgradeTime: 6500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 142 Сокрытие улик
+    { name: "База киллеров", price: 1400000, income: 2435000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 9333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 143 База киллеров
+    { name: "База киллеров", price: 1400000, income: 1637000, tier: 2, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 7000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 144 База киллеров
+    { name: "Шантаж", price: 1500000, income: 3462000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 10000, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 145 Шантаж
+    { name: "Покер-клуб", price: 1500000, income: 2321000, tier: 3, illegalKind: 3, maxHitPoints: 800, baseRisk: 200, upgradeTime: 7500, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 146 Покер-клуб
+    { name: "База киллеров", price: 1650000, income: 2549000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 200, upgradeTime: 8250, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 147 База киллеров
+    { name: "Подделка денег", price: 1750000, income: 4032000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 11666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 148 Подделка денег
+    { name: "Пивной завод", price: 1750000, income: 2701000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 8750, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 149 Пивной завод
+    { name: "Букмекер", price: 1850000, income: 3205000, tier: 2, illegalKind: 3, maxHitPoints: 800, baseRisk: 400, upgradeTime: 12333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 150 Букмекер
+    { name: "Ночной клуб", price: 2000000, income: 4603000, tier: 3, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 13333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 151 Ночной клуб
+    { name: "Петушиные бои", price: 2000000, income: 4603000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 13333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 152 Петушиные бои
+    { name: "Тотализатор", price: 2000000, income: 3082000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 200, upgradeTime: 10000, visibility: 1, districtClass: 1, category: 2, needsFavour: 0 },   // 153 Тотализатор
+    { name: "База киллеров", price: 2300000, income: 5287000, tier: 3, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 15333, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 154 База киллеров
+    { name: "Казино", price: 2500000, income: 5743000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 16666, visibility: 1, districtClass: 2, category: 2, needsFavour: 0 },   // 155 Казино
+    { name: "Винный завод", price: 3000000, income: 6884000, tier: 3, illegalKind: 1, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 20000, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 156 Винный завод
+    { name: "VIP-клуб", price: 3000000, income: 3462000, tier: 4, illegalKind: 2, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 20000, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 157 VIP-клуб
+    { name: "VIP-казино", price: 3500000, income: 8025000, tier: 3, illegalKind: 3, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 23333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 158 VIP-казино
+    { name: "Пивной завод", price: 5000000, income: 5743000, tier: 4, illegalKind: 1, maxHitPoints: 1500, baseRisk: 400, upgradeTime: 33333, visibility: 2, districtClass: 2, category: 2, needsFavour: 1 },   // 159 Пивной завод
+    { name: "Объект Х", price: 7500000, income: 8595000, tier: 4, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 50000, visibility: 1, districtClass: 2, category: 2, needsFavour: 1 },   // 160 Объект Х
 ];
 
 // Number of city block types (word at 0x47ca90).
@@ -412,9 +412,9 @@ export const BLOCK_TYPES = [
 ];
 
 // Image addresses of the map object tag strings "BUIL", "ROAD" and "FRPL" (char* at 0x475764, 0x488990, 0x476ae0).
-export const MAP_OBJECT_TAG_BUILDING = 4675420;
-export const MAP_OBJECT_TAG_ROAD = 4753800;
-export const MAP_OBJECT_TAG_FREE_LOT = 4680408;
+export const MAP_OBJECT_TAG_BUILDING = "BUIL";
+export const MAP_OBJECT_TAG_ROAD = "ROAD";
+export const MAP_OBJECT_TAG_FREE_LOT = "FRPL";
 
 // Bribe money per favour point, per favour body 0..4 (table at 0x488254).
 export const FAVOUR_POINT_PRICE = [1, 5000, 5000, 5000, 5000];
@@ -498,9 +498,9 @@ export const POLICE_RELIEF_CURVE = [
 
 // Image addresses of the episode file names "episode\ep1.epi" .. "episode\ep25.epi" (char* table at 0x48d1f4).
 export const EPISODE_FILE_NAMES = [
-    4771924, 4771940, 4771956, 4771972, 4771988, 4772004, 4772020, 4772036, 4772052, 4772068, 4772085, 4772102,
-    4772119, 4772136, 4772153, 4772170, 4772187, 4772204, 4772221, 4772238, 4772255, 4772272, 4772289, 4772306,
-    4772323,
+    "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi", "episode\\ep12.epi",
+    "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi", "episode\\ep23.epi", "episode\\ep24.epi",
+    "episode\\ep25.epi",
 ];
 
 // Jump table of the recruit voice switch, indexed by recruited unit type 0..9 (at 0x4837c0).

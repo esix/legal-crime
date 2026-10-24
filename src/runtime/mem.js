@@ -4,6 +4,7 @@
 // and x86 integer division that faults like the original.
 import { slotKey } from './layouts.js';
 import { ro_u8, ro_i8 } from './image.js';
+import { cp1251Byte } from './cp1251.js';
 
 // ---- truncation to C types ----
 export const i32 = (v) => v | 0;
@@ -82,14 +83,23 @@ export function fieldPtr(obj, off) {
     return new FieldPtr(obj, off);
 }
 
-// ---- char* reads: image VA (number) or byte view ----
+// ---- char* reads: JS string, image VA (number) or byte view ----
 function byteView(p) {
     if (p instanceof Uint8Array || p instanceof Int8Array) return p;
     if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
     throw new Error('cbyte: operand is neither an image VA nor a typed array');
 }
+// Byte i of a JS string as a C string: its cp1251 code, the NUL at the end.
+function stringByte(s, i) {
+    if (i === s.length) return 0;
+    if (i < 0 || i > s.length) throw new Error('cbyte: read outside the string (index ' + i + ')');
+    const b = cp1251Byte(s[i]);
+    if (b < 0) throw new Error('cbyte: no cp1251 byte for ' + JSON.stringify(s[i]));
+    return b;
+}
 // unsigned byte p[i] (movzx)
 export function cbyte(p, i) {
+    if (typeof p === 'string') return stringByte(p, i);
     if (typeof p === 'number') return ro_u8((p + i) | 0);
     const b = byteView(p);
     // UNVERIFIED: the original would read past the end of the buffer here; JS has no adjacent memory.
@@ -98,12 +108,14 @@ export function cbyte(p, i) {
 }
 // char* + n: image VA → VA + n; byte view → subarray(n) (aliases). Negative n before a view's start throws.
 export function cadd(p, n) {
+    if (typeof p === 'string') return p.slice(n);
     if (typeof p === 'number') return (p + n) | 0;
     if (n < 0) throw new Error('cadd: pointer before the start of a byte view (UNVERIFIED)');
     return byteView(p).subarray(n);
 }
 // signed byte p[i] (movsx)
 export function csbyte(p, i) {
+    if (typeof p === 'string') return (stringByte(p, i) << 24) >> 24;
     if (typeof p === 'number') return ro_i8((p + i) | 0);
     const b = byteView(p);
     // UNVERIFIED: the original would read past the end of the buffer here; JS has no adjacent memory.

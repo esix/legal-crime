@@ -16,9 +16,8 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_409440 at 0x409440
-    // Returns the image address of the read-only string "Empty space".
     getDescription() {
-      return 0x476ae4;
+      return "Empty space";
     }
 
     // Original: sub_409450 at 0x409450

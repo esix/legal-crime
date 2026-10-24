@@ -29,16 +29,16 @@ export function stackFloatRef(frame, off) {
 /** Copies the braced text of a named section of an episode file into a buffer. */
 export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize) {
     let nameOrCount = sectionName;
-    const file = fopen(fileName, 0x49eee7);
+    const file = fopen(fileName, "r");
     if (file === 0) {
-        appendErrorLog(0x49eee9, 0x152);                                 // "Couldn't open episode file.", 0x152
+        appendErrorLog("Couldn't open episode file.", 0x152);                                 // "Couldn't open episode file.", 0x152
         return 0;
     }
     const token = new Uint8Array(0x104);                           // token buffer
     for (;;) {
         // fscanf(file, " %s ", token)
         // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        fscanf(file, 0x49ee37, token);
+        fscanf(file, " %s ", token);
         if (strcmp(token, nameOrCount) === 0) break;
         if (feof(file) !== 0) break;
     }
@@ -46,7 +46,7 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
         fclose(file);
         return 0;
     }
-    fscanf(file, 0x49ef05);                                       // fscanf(file, " {")
+    fscanf(file, " {");                                       // fscanf(file, " {")
     nameOrCount = 0;
     let ch = fgetc(file);
     if (ch !== -1 && ch !== 0x7d && (int16(bufferSize) - 1) > nameOrCount) {
@@ -69,18 +69,18 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
 // unused1 is an extra argument the only caller passes; it is never read.
 /** Reads the token following MAP in an episode file into a buffer. */
 export function readEpisodeMapName(fileName, outMapName, unused1) {
-    const file = fopen(fileName, 0x49eee7);
+    const file = fopen(fileName, "r");
     if (file === 0) {
-        appendErrorLog(0x49eee9, 0x179);                                 // "Couldn't open episode file.", 0x179
+        appendErrorLog("Couldn't open episode file.", 0x179);                                 // "Couldn't open episode file.", 0x179
         return 0;
     }
     const token = new Uint8Array(0x100);                           // token buffer
     for (;;) {
         // fscanf(file, " %s ", token)
         // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        fscanf(file, 0x49ee37, token);
+        fscanf(file, " %s ", token);
         // strcmp(token, "MAP")
-        if (strcmp(token, 0x49ef08) === 0) break;
+        if (strcmp(token, "MAP") === 0) break;
         if (feof(file) !== 0) break;
     }
     if (feof(file) !== 0) {
@@ -88,7 +88,7 @@ export function readEpisodeMapName(fileName, outMapName, unused1) {
         return 0;
     }
     // UNVERIFIED: the original can overflow the caller's buffer here (unbounded %s)
-    fscanf(file, 0x49ee37, outMapName);
+    fscanf(file, " %s ", outMapName);
     fclose(file);
     return 1;
 }

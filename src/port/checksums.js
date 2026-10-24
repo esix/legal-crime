@@ -3,9 +3,8 @@
 import { fclose, feof, fgetc, fopen } from "./crt.js";
 // </imports>
 
-// The data files whose checksums are verified (image addresses of "Episode\ep1.epi" .. "Episode\ep4.epi"; char*
-// table at 0x49f2bc), their expected checksums (table at 0x49f2cc) and their count (word at 0x49f2dc).
-const CHECKED_FILE_NAMES = [4846204, 4846220, 4846236, 4846252];
+// The data files whose checksums are verified (char* table at 0x49f2bc), their expected checksums (table at 0x49f2cc) and their count (word at 0x49f2dc).
+const CHECKED_FILE_NAMES = ["Episode\\ep1.epi", "Episode\\ep2.epi", "Episode\\ep3.epi", "Episode\\ep4.epi"];
 const EXPECTED_CHECKSUMS = [0xc0, 0x4b3, 0xaf, 0x5eb];
 const CHECKED_FILE_COUNT = 4;
 
@@ -14,7 +13,7 @@ const CHECKED_FILE_COUNT = 4;
 // after every byte (unsigned). Returns 0 if fopen fails.
 /** Returns the byte sum of a file modulo 0x601, or 0 if it cannot be opened. */
 export function computeFileChecksum(fileName) {
-    const file = fopen(fileName, 0x49f2de);
+    const file = fopen(fileName, "r");
     if (!file) {
         return 0;
     }

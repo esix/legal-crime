@@ -13,6 +13,7 @@
 // buffers move bytes, exactly as the original does.
 // ===================================================================================
 // <imports>
+import { encodeCp1251 } from "../runtime/cp1251.js";
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { HostExit } from "../runtime/hostexit.ts";
@@ -33,11 +34,20 @@ function crtB(p) {
 // char* operand -> image VA (number) or a typed array starting at the pointed-to byte. A FieldPtr /
 // struct object resolves to the char[] (or other scalar-array) member it points into.
 function crtView(p) {
+    if (typeof p === 'string') return crtStringBytes(p);                   // JS string (read-only)
     if (typeof p === 'number') return p;                                   // image VA
     if (ArrayBuffer.isView(p)) return p;
     if (p instanceof FieldPtr) return crtStructView(p.obj, crtLayout(p.obj), p.off);
     if (crtIsStruct(p)) return crtStructView(p, crtLayout(p), 0);
     throw new Error('crt: operand is not a byte buffer or image address');
+}
+
+// A JS string as a read-only char* operand: its cp1251 bytes and the NUL.
+function crtStringBytes(s) {
+    const b = new Uint8Array(s.length + 1);
+    b.set(encodeCp1251(s));
+    b.readOnly = true;
+    return b;
 }
 
 // ===================================================================================
@@ -465,6 +475,7 @@ function crtStoreBytes(p, src, n) {
 }
 function crtWr(b, i, v) {
     if (typeof b === 'number') throw new Error('crt: write to read-only image VA 0x' + (b >>> 0).toString(16));
+    if (b.readOnly) throw new Error('crt: write to a read-only JS string');
     // UNVERIFIED: the original can overflow the destination here.
     if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
     b[i] = v & 0xff;
@@ -479,6 +490,7 @@ function crtWr(b, i, v) {
 const crtWarned = new Set();
 function crtStrSink(b, who) {
     if (typeof b === 'number') throw new Error('crt: write to read-only image VA 0x' + (b >>> 0).toString(16));
+    if (b.readOnly) throw new Error('crt: ' + who + ' to a read-only JS string');
     let over = false;
     return {
         put(i, v) {
@@ -668,7 +680,7 @@ export function strstr(haystack, needle) {
     for (let i = 0; i + nlen <= hlen; i++) {
         let j = 0;
         while (j < nlen && cbyte(h, i + j) === cbyte(nb, j)) j++;
-        if (j === nlen) return (typeof hv === 'number') ? ((hv + i) | 0) : crtTypedAt(hv, i);
+        if (j === nlen) return (typeof haystack === 'string') ? haystack.slice(i) : (typeof hv === 'number') ? ((hv + i) | 0) : crtTypedAt(hv, i);
     }
     return 0;
 }

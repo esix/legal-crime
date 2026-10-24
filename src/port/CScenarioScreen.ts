@@ -17,13 +17,13 @@ import { copyTextLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-// VA of the config file name string "Capone.config".
-const CONFIG_FILE_PATH = 0x47799c;
+// The settings file.
+const CONFIG_FILE_PATH = "Capone.config";
 
-// VAs of the 21 episode file names "episode\ep1.epi" .. "episode\ep21.epi" (pointer table at 0x491638).
+// The 21 episode files (pointer table at 0x491638).
 const EPISODE_FILE_NAMES = [
-    0x491498, 0x4914a8, 0x4914b8, 0x4914c8, 0x4914d8, 0x4914e8, 0x4914f8, 0x491508, 0x491518, 0x491528, 0x491539,
-    0x49154a, 0x49155b, 0x49156c, 0x49157d, 0x49158e, 0x49159f, 0x4915b0, 0x4915c1, 0x4915d2, 0x4915e3,
+    "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi",
+    "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi",
 ];
 
 // Scenario screen layout (RECT table at 0x491458; inclusive bounds). The buttons' pictures are blitted at
@@ -65,13 +65,13 @@ export class CScenarioScreen {
         do {
           const rec = G.data_4e3a2c[(recOff / 0x4c) | 0];
           buf[0] = 0;
-          readEpisodeSection(0x49169e, EPISODE_FILE_NAMES[episode], buf, 0x1000);
+          readEpisodeSection("SCENARIONAME", EPISODE_FILE_NAMES[episode], buf, 0x1000);
           if (buf[0] !== 0) {
             const nameBuf = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1)
             rec.field_0x0 = nameBuf;
             strcpy(nameBuf, buf);
           } else {
-            rec.field_0x0 = 0x4916ab;
+            rec.field_0x0 = "";
           }
           // byte offset into the story lines
           let slotOff = 0;
@@ -82,7 +82,7 @@ export class CScenarioScreen {
             slotOff = (slotOff + 4) | 0;
           } while (ult(slotOff, 0x38));
           buf[0] = 0;
-          readEpisodeSection(0x4916ac, EPISODE_FILE_NAMES[episode], buf, 0x1000);
+          readEpisodeSection("STORYTEXT", EPISODE_FILE_NAMES[episode], buf, 0x1000);
           let textPos = 0;                                    // offset into buf
           let line = 0;                                  // index into the story lines
           const lineCount = 14;
@@ -110,7 +110,7 @@ export class CScenarioScreen {
             slotOff = (slotOff + 4) | 0;
           } while (ult(slotOff, 0xc));
           buf[0] = 0;
-          readEpisodeSection(0x4916b6, EPISODE_FILE_NAMES[episode], buf, 0x1000);
+          readEpisodeSection("OBJECTIVETEXT", EPISODE_FILE_NAMES[episode], buf, 0x1000);
           textPos = copyTextLine(rec.field_0x3c[0], buf);
           if (buf[textPos] === 0xa) {
             textPos = (textPos + 1) | 0;
@@ -179,7 +179,7 @@ export class CScenarioScreen {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
         // "Scenarion map list loading failed!"
-        appendErrorLog(0x4916c4, 0x1e0);
+        appendErrorLog("Scenarion map list loading failed!", 0x1e0);
         return 0;
       }
       this.scrollBar.setSourceSurface(this.buttonSurface);
@@ -205,7 +205,7 @@ export class CScenarioScreen {
         }
       }
       if (item === 0) {
-        return 0x4916e7;
+        return "Panic";
       }
       if (wantDisplayText !== 0) {
         return item.getDisplayText();
@@ -218,17 +218,17 @@ export class CScenarioScreen {
     // failure.
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
     loadScenarioSurfaces() {
-      let surf = loadPictureSurface(0x4916ed);
+      let surf = loadPictureSurface("Pics\\ScenDisp.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {
-        surf = loadPictureSurface(0x4916ff);
+        surf = loadPictureSurface("Pics\\ScenDiBu.bmp");
         this.buttonSurface = surf;
         if (surf !== 0) {
           return 1;
         }
       }
       // "Couldn't load surface"
-      appendErrorLog(0x491711, 0);
+      appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
 

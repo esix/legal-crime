@@ -1,7 +1,6 @@
 // Sprite and tile manager: loads the tile file (Chicago.tile) and its images into Display surfaces, and
 // draws clipped sprite frames. The image and tile arrays are JS Arrays of pointers (0 = NULL); loops that
-// stepped by byte offsets in the original index them with `offset >> 2`. Image-section string literals are
-// passed as their VA.
+// stepped by byte offsets in the original index them with `offset >> 2`.
 // Original: size 0x2c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
@@ -195,8 +194,8 @@ export class CTileSet {
       let index = tileIndex | 0;
       const count = this.tileCount;
       if (!(count > index)) {
-        appendErrorLog(0x488d56, index);        // "Too big icon number"
-        appendErrorLog(0x488d46, this.tileCount); // "Max icon number"
+        appendErrorLog("Too big icon number", index);
+        appendErrorLog("Max icon number", this.tileCount);
         index = 0;
       }
       return this.tiles[index].getFrameCount();
@@ -206,20 +205,20 @@ export class CTileSet {
     // Returns 0 on success or an error code (1..0xf). Error messages go to lc.err through appendErrorLog(text,
     // lineNo).
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
-    loadTileFile(fileName: number) {
+    loadTileFile(fileName: string) {
       let edi: any = this;
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const pathBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
-      const fp = fopen(fileName, 0x488d6a);
+      const fp = fopen(fileName, "r");
       if (!fp) {
         // "File %s do not open!"
-        sprintf(lineBuf, 0x488d6c, fileName);
+        sprintf(lineBuf, "File %s do not open!", fileName);
         appendErrorLog(lineBuf, 0);
         return 1;
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488d81);    // "Can't read first line (image count)!"
+        sprintf(lineBuf, "Can't read first line (image count)!");
         appendErrorLog(lineBuf, 0);
         return 2;
       }
@@ -228,7 +227,7 @@ export class CTileSet {
       if (eax < 1) {
         fclose(fp);
         // "Image count is wrong (%ld)!"
-        sprintf(lineBuf, 0x488da6, edi.field_0x4);
+        sprintf(lineBuf, "Image count is wrong (%ld)!", edi.field_0x4);
         appendErrorLog(lineBuf, 0);
         return 3;
       }
@@ -237,7 +236,7 @@ export class CTileSet {
       const imageArr = new Array(edi.imageCount).fill(0);
       if (!imageArr) {
         fclose(fp);
-        sprintf(lineBuf, 0x488dc2);    // "Can't allocate memory to images!"
+        sprintf(lineBuf, "Can't allocate memory to images!");
         appendErrorLog(lineBuf, 0);
         return 4;
       }
@@ -258,29 +257,29 @@ export class CTileSet {
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e37); // "Can't read line!"
+            sprintf(lineBuf, "Can't read line!");
             appendErrorLog(lineBuf, lineNo);
             return 5;
           }
           eax = strlen(lineBuf);
           if (ult(eax, 7)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e48); // "Line is too short!"
+            sprintf(lineBuf, "Line is too short!");
             appendErrorLog(lineBuf, lineNo);
             return 6;
           }
-          sprintf(pathBuf, 0x488de3);
+          sprintf(pathBuf, "Pics\\");
           // copy the file-name token right after "Pics\"
           if (!readNextToken(lineBuf, pathBuf.subarray(5))) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e5b); // "Can't find file name!"
+            sprintf(lineBuf, "Can't find file name!");
             appendErrorLog(lineBuf, lineNo);
             return 7;
           }
           const esi = loadPictureSurface(pathBuf);
           if (!esi) {
             // (no fclose on this path in the original)
-            appendErrorLog(0x488e71, 0);      // "Couldn't load surface"
+            appendErrorLog("Couldn't load surface", 0);
             return 9;
           }
           imageArr[slotIdx] = esi;
@@ -291,7 +290,7 @@ export class CTileSet {
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488de9);    // "Can't read tile count!"
+        sprintf(lineBuf, "Can't read tile count!");
         appendErrorLog(lineBuf, lineNo);
         return 2;
       }
@@ -300,7 +299,7 @@ export class CTileSet {
       if (eax < 2) {
         fclose(fp);
         // "Tile count is wrong (%ld)!"
-        sprintf(lineBuf, 0x488e00, edi.field_0xc);
+        sprintf(lineBuf, "Tile count is wrong (%ld)!", edi.field_0xc);
         appendErrorLog(lineBuf, lineNo);
         return 0xa;
       }
@@ -309,7 +308,7 @@ export class CTileSet {
       edi.tiles = new Array(edi.tileCount).fill(0);
       if (!edi.tiles) {
         fclose(fp);
-        sprintf(lineBuf, 0x488e1b);    // "Can't allocate memory tile!"
+        sprintf(lineBuf, "Can't allocate memory tile!");
         appendErrorLog(lineBuf, lineNo);
         return 0xb;
       }
@@ -329,14 +328,14 @@ export class CTileSet {
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e87); // "Can't read tile line!"
+            sprintf(lineBuf, "Can't read tile line!");
             appendErrorLog(lineBuf, lineNo);
             return 0xc;
           }
           eax = strlen(lineBuf);
           if (ult(eax, 0xc)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e9d); // "Tile line is too short!"
+            sprintf(lineBuf, "Tile line is too short!");
             appendErrorLog(lineBuf, lineNo);
             return 0xd;
           }
@@ -344,7 +343,7 @@ export class CTileSet {
           tileSet.tiles[esi >> 2] = edi;
           if (edi === 0) {
             fclose(fp);
-            sprintf(lineBuf, 0x488eb5); // "Memory allocation to tile failed!"
+            sprintf(lineBuf, "Memory allocation to tile failed!");
             appendErrorLog(lineBuf, lineNo);
             return 0xe;
           }
@@ -352,7 +351,7 @@ export class CTileSet {
           if (parseErr !== 0) {
             fclose(fp);
             // "Tile loading failed (%ld)!"
-            sprintf(lineBuf, 0x488ed7, parseErr);
+            sprintf(lineBuf, "Tile loading failed (%ld)!", parseErr);
             appendErrorLog(lineBuf, lineNo);
             return 0xf;
           }
@@ -377,17 +376,17 @@ export class CTileSet {
       const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
       const nameBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
       dib.initDib();
-      const fp = fopen(fileName, 0x488ef2);
+      const fp = fopen(fileName, "r");
       if (!fp) {
         // "File %s do not open!"
-        sprintf(lineBuf, 0x488ef4, fileName);
+        sprintf(lineBuf, "File %s do not open!", fileName);
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 1;
       }
       if (!fgets(lineBuf, 0x3e8, fp)) {
         fclose(fp);
-        sprintf(lineBuf, 0x488f09);    // "Can't read first line (image count)!"
+        sprintf(lineBuf, "Can't read first line (image count)!");
         appendErrorLog(lineBuf, 0);
         dib.destructDib();
         return 2;
@@ -400,23 +399,23 @@ export class CTileSet {
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e37); // "Can't read line!"
+            sprintf(lineBuf, "Can't read line!");
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 5;
           }
           if (ult(strlen(lineBuf), 7)) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e48); // "Line is too short!"
+            sprintf(lineBuf, "Line is too short!");
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 6;
           }
-          sprintf(nameBuf, 0x488de3);
+          sprintf(nameBuf, "Pics\\");
           // copy the file-name token right after "Pics\"
           if (!readNextToken(lineBuf, nameBuf.subarray(5))) {
             fclose(fp);
-            sprintf(lineBuf, 0x488e5b); // "Can't find file name!"
+            sprintf(lineBuf, "Can't find file name!");
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 7;
@@ -424,7 +423,7 @@ export class CTileSet {
           if (!CDib.prototype.loadBmp.call(dib, nameBuf)) {
             fclose(fp);
             // "Image load failed (%s)!"
-            sprintf(lineBuf, 0x488f2e, nameBuf);
+            sprintf(lineBuf, "Image load failed (%s)!", nameBuf);
             appendErrorLog(lineBuf, lineNo);
             dib.destructDib();
             return 8;

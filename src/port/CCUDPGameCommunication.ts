@@ -99,7 +99,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if ((rc & 0xffff) > 0x2a08) {
             rc = Ordinal_WSOCK32_15(bindAddr.field_0x2) & 0xffff;
             // "Default port is not selected!"
-            appendErrorLog(0x48ddd0, rc);
+            appendErrorLog("Default port is not selected!", rc);
           }
           const boundPort = bindAddr.field_0x2;
           this.localAddress.field_0x2 = boundPort & 0xffff;
@@ -537,7 +537,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         this.isThreadRunning = 0;
         const waitResult = WaitForSingleObject(this.threadHandle, 0x1388);
         if ((waitResult | 0) === -1) {
-          appendErrorLog(0x48de08, GetLastError());
+          appendErrorLog("CCUDPGameCommunication::Stop wait failed", GetLastError());
         }
       }
       return;                                             // the original returns a stale value

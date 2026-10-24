@@ -119,11 +119,11 @@ export class CMessageSendWindow {
     /** Loads Pics\MessSend.bmp; returns 1, or 0 on failure. */
     loadSurface() {
       // "Pics\MessSend.bmp"
-      const surf = loadPictureSurface(0x48e35c);
+      const surf = loadPictureSurface("Pics\\MessSend.bmp");
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\MessSend.bmp"
-        appendErrorLog(0x48e36e, 0);
+        appendErrorLog("Couldn't load Pics\\MessSend.bmp", 0);
         return 0;
       }
       return 1;

@@ -725,15 +725,15 @@ export class CGameScreen {
       }
       const textBuf = new Int8Array(0x54);                 // written by sprintf
       let res = formatNumberWithSpaces(netIncome);
-      sprintf(textBuf, 0x476d90, res);
+      sprintf(textBuf, "%s", res);
       drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, 3, 2);
       if (tmp >= 0x1312d00) {
         // truncating signed division
         res = formatNumberWithSpaces((tmp / 0x3e8) | 0);
-        sprintf(textBuf, 0x476d93, res);
+        sprintf(textBuf, "%sK", res);
       } else {
         res = formatNumberWithSpaces(tmp);
-        sprintf(textBuf, 0x476d90, res);
+        sprintf(textBuf, "%s", res);
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;                                            // slider index 1..4
@@ -923,7 +923,7 @@ export class CGameScreen {
       obj.drawInfoPanel(this.sprites, ebx);
       const textBuf = new Int8Array(0x54);                 // written below before any read
       eax = obj.getTypeName();
-      sprintf(textBuf, 0x476d90, eax);
+      sprintf(textBuf, "%s", eax);
       ebx = obj.getRelation();
       const boxRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
       const shareOut1 = localRef(0);                         // float out-params of getMarketShare
@@ -1313,7 +1313,7 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getTypeName();
-            sprintf(textBuf, 0x476d90, eax);
+            sprintf(textBuf, "%s", eax);
             pc = 0x40b664;
             continue;
           case 0x40b664:
@@ -1530,7 +1530,7 @@ export class CGameScreen {
       const numBuf = new Int8Array(0xc);
       const groupNum = this.selectedGroupNumber;
       if (!(groupNum < 0)) {
-        sprintf(numBuf, 0x476e4c, groupNum);
+        sprintf(numBuf, "%ld", groupNum);
         const groupList = this.selectionList;
         obj = groupList.seek(4, 0);
         if (obj !== 0) {
@@ -1709,7 +1709,7 @@ export class CGameScreen {
               labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
               labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              sprintf(textBuf, 0x476d90, edi.getTypeName());
+              sprintf(textBuf, "%s", edi.getTypeName());
               if (this.mapViewLeft >= labelX.get()) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
               if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -1852,7 +1852,7 @@ export class CGameScreen {
                 labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
                 labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
                 // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                sprintf(textBuf, 0x476d90, edi.getTypeName());
+                sprintf(textBuf, "%s", edi.getTypeName());
                 if (this.mapViewLeft >= labelX.get()) break L_tail;
                 if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
                 if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -1866,7 +1866,7 @@ export class CGameScreen {
               labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
               labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              sprintf(textBuf, 0x476d90, edi.getTypeName());
+              sprintf(textBuf, "%s", edi.getTypeName());
               if (this.mapViewLeft >= labelX.get()) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
               if (this.mapViewTop >= labelY.get()) break L_tail;
@@ -2485,28 +2485,28 @@ export class CGameScreen {
     // Chicago.tile and builds colorTable and data_4e4dca/data_4e4dc8. Returns 1, or 0.
     /** Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0. */
     loadScreenResources() {
-        let loadedSurf = loadPictureSurface(0x476f9a);
+        let loadedSurf = loadPictureSurface("Pics\\GameBack.bmp");
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {
-            appendErrorLog(0x477002, 0);                            // "Couldn't load surface Pics\GameBack.bmp"
+            appendErrorLog("Couldn't load surface Pics\\GameBack.bmp", 0);
             return 0;
         }
-        loadedSurf = loadPictureSurface(0x476fac);
+        loadedSurf = loadPictureSurface("Pics\\GameButt.bmp");
         this.buttonSurface = loadedSurf;
         if (loadedSurf === 0) {
-            appendErrorLog(0x47702a, 0);                            // "Couldn't load surface Pics\GameButt.bmp"
+            appendErrorLog("Couldn't load surface Pics\\GameButt.bmp", 0);
             return 0;
         }
-        loadedSurf = loadPictureSurface(0x476fbe);
+        loadedSurf = loadPictureSurface("Pics\\Blood.bmp");
         this.bloodSurface = loadedSurf;
         if (loadedSurf === 0) {
-            appendErrorLog(0x477052, 0);                            // "Couldn't load surface Pics\Blood.bmp"
+            appendErrorLog("Couldn't load surface Pics\\Blood.bmp", 0);
             return 0;
         }
-        loadedSurf = loadPictureSurface(0x476fcd);
+        loadedSurf = loadPictureSurface("Pics\\Menu.bmp");
         this.menuSurface = loadedSurf;
         if (loadedSurf === 0) {
-            appendErrorLog(0x477077, 0);                            // "Couldn't load surface Pics\Menu.bmp"
+            appendErrorLog("Couldn't load surface Pics\\Menu.bmp", 0);
             return 0;
         }
         // The minimap terrain is drawn opaque over a transparent background.
@@ -2519,14 +2519,14 @@ export class CGameScreen {
             }
             // setColorKey reads only the low byte of the colour.
             this.sprites.setColorKey(this.colorTable[0]);
-            if (this.sprites.loadTileFile(0x476fdb) !== 0) {
-                appendErrorLog(0x476fe8, 0xbd8);                    // "Can't load game pictures!"
+            if (this.sprites.loadTileFile("Chicago.tile") !== 0) {
+                appendErrorLog("Can't load game pictures!", 0xbd8);
                 return 0;
             }
         } else {
             this.sprites.setColorKey(this.colorTable[0]);
-            if (this.sprites.reloadTileImages(0x476fdb) !== 0) {
-                appendErrorLog(0x476fe8, 0xbe1);                    // "Can't load game pictures!"
+            if (this.sprites.reloadTileImages("Chicago.tile") !== 0) {
+                appendErrorLog("Can't load game pictures!", 0xbe1);
                 return 0;
             }
         }
@@ -2549,10 +2549,10 @@ export class CGameScreen {
     // Loads Pics\SyncWin.bmp into syncSurface. Returns 1, or 0 after an error message.
     /** Loads Pics\SyncWin.bmp into syncSurface; returns 1, or 0 after an error message. */
     loadSyncWindow() {
-        const loadedSurf = loadPictureSurface(0x47709b);
+        const loadedSurf = loadPictureSurface("Pics\\SyncWin.bmp");
         this.syncSurface = loadedSurf;
         if (loadedSurf === 0) {
-            appendErrorLog(0x4770ac, 0);                            // "Couldn't load surface"
+            appendErrorLog("Couldn't load surface", 0);
             return 0;
         }
         return 1;
@@ -4203,7 +4203,7 @@ export class CGameScreen {
                     }
                 }
             } else {
-                sprintf(msgBuffer, 0x476f90, int16(this.textEntryMode), text);
+                sprintf(msgBuffer, "(F%ld) %s", int16(this.textEntryMode), text);
                 let chatPacket = new CPacket().initPacket();
                 packet = chatPacket;
                 if (chatPacket !== 0) {
@@ -4311,7 +4311,7 @@ export class CGameScreen {
       const posLo = res & 0xffff;
       const posHi = res & 0xffff;
       // UNVERIFIED: the original can overflow msgBuffer here (unbounded sprintf)
-      sprintf(msgBuffer, 0x4770c2, sender, chatText);
+      sprintf(msgBuffer, "%s: %s", sender, chatText);
       // packed posLo | posHi<<16
       res = this.addMessage(4, msgBuffer, pack16(posLo, posHi));
       return res;
@@ -5379,7 +5379,7 @@ export class CGameScreen {
             candidate = list.seek(5, 0);
             if (candidate === 0 && wrapped === 0) {
               // 0x477220 = "Next search Courier! Roll over"
-              appendErrorLog(0x477220, 0x13f3);
+              appendErrorLog("Next search Courier! Roll over", 0x13f3);
               wrapped = 1;
               candidate = list.seek(4, 0);
             }

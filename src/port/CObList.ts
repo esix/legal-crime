@@ -80,7 +80,7 @@ export class CObList {
     // Original: sub_43afa5 at 0x43afa5
     // A free function in the original, called on one of the world's category lists. owner may be 0.
     /** Returns 1 if any element has the given owner and display name, else 0. */
-    containsNamedObjectOfOwner(name_: number, owner: CPlayer | 0) {
+    containsNamedObjectOfOwner(name_: string | 0, owner: CPlayer | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {

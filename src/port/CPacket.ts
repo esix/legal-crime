@@ -68,7 +68,7 @@ export class CPacket extends CRefItem {
             throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
         }
 
-        sprintf(this.payload.subarray(len), 0x48d71c, int16(recipientId));
+        sprintf(this.payload.subarray(len), " %d", int16(recipientId));
         const body = this.payload.subarray(1);
         this.payload[0] = strlen(body) & 0xff;
         this.payloadLength = (strlen(body) + 1) | 0;
@@ -81,7 +81,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d720, 2, int16(playerId));
+        sprintf(body, "-1 %ld %d \n", 2, int16(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -99,7 +99,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %d %d %lu %s %ld %lu %s %ld \n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d72c, 4, int16(playerSlot), int16(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
+        sprintf(body, "-1 %ld %d %d %lu %s %ld %lu %s %ld \n", 4, int16(playerSlot), int16(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -116,7 +116,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %lu %s %lu %s %d\n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d751, 7, len0, senderName, len1, text, int16(value));
+        sprintf(body, "-1 %ld %lu %s %lu %s %d\n", 7, len0, senderName, len1, text, int16(value));
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -129,7 +129,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d720, 6, int16(playerId));
+        sprintf(body, "-1 %ld %d \n", 6, int16(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -146,7 +146,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %lu %s %lu %s \n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d779, 5, len0, senderName, len1, text);
+        sprintf(body, "-1 %ld %lu %s %lu %s \n", 5, len0, senderName, len1, text);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -162,7 +162,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d790, 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue);
+        sprintf(body, "-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n", 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -178,7 +178,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %lu %s %lu %s "
         const body = this.payload.subarray(1);
         // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d7b6, 9, len0, senderName, len1, text);
+        sprintf(body, "-1 %ld %lu %s %lu %s ", 9, len0, senderName, len1, text);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -190,7 +190,7 @@ export class CPacket extends CRefItem {
     writeControlMessage10() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d7cc, 0xa);
+        sprintf(body, "-1 %ld \n", 0xa);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -203,7 +203,7 @@ export class CPacket extends CRefItem {
     writeJoinRequestMessage() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d7cc, 1);
+        sprintf(body, "-1 %ld \n", 1);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -216,7 +216,7 @@ export class CPacket extends CRefItem {
     writeQuitMessage() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d7cc, 0);
+        sprintf(body, "-1 %ld \n", 0);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -231,7 +231,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d %d\n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d7d5, 8, int16(firstValue), int16(secondValue));
+        sprintf(body, "-1 %ld %d %d\n", 8, int16(firstValue), int16(secondValue));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -356,7 +356,7 @@ export class CPacket extends CRefItem {
         return 0;
       }
       // "%*d %*ld %d %d\n"; the sscanf result is discarded.
-      sscanf(cadd(this.payload, 1), 0x48d7e3, outFirstValue, outSecondValue);
+      sscanf(cadd(this.payload, 1), "%*d %*ld %d %d\n", outFirstValue, outSecondValue);
       return 1;
     }
 
@@ -1251,7 +1251,7 @@ export class CPacket extends CRefItem {
     writeType2Message(value: any) {
       memset(this.payload, 0, 0x100);
       const text = this.payload.subarray(1);
-      sprintf(text, 0x48de8d, 2, int16(value));
+      sprintf(text, "%d %d 0 \n", 2, int16(value));
       let len = strlen(text);
       this.payload[0] = len & 0xff;
       len = ((len << 24) >> 24) + 1;
@@ -1265,7 +1265,7 @@ export class CPacket extends CRefItem {
     readTurnEndSequence(outSequence: any) {
       // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const seqRef = localRef(0);
-      let result = sscanf(this.payload.subarray(1), 0x48de9e, seqRef);
+      let result = sscanf(this.payload.subarray(1), "%*d %*d %d", seqRef);
       result = (result & ~0xff) | (seqRef.get() & 0xff);
       outSequence.set(seqRef.get() & 0xff);
       return result | 0;
@@ -1277,7 +1277,7 @@ export class CPacket extends CRefItem {
     isTurnEndMessage() {
       // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const typeRef = localRef(0);
-      sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
+      sscanf(this.payload.subarray(1), "%d", typeRef);
       let result = 1;
       if ((typeRef.get() & 0xffff) !== 4) {
         result = 0;
@@ -1291,7 +1291,7 @@ export class CPacket extends CRefItem {
     isImmediateType() {
       // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
       const typeRef = localRef(0);
-      sscanf(this.payload.subarray(1), 0x48dea9, typeRef);
+      sscanf(this.payload.subarray(1), "%d", typeRef);
       const type = typeRef.get() & 0xffff;
       let result;
       if (type === 1 ||

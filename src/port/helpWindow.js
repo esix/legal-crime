@@ -16,8 +16,8 @@ import { appendErrorLog } from "./textLog.js";
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep22.epi" whose TIPTEXT sections fill
 // G.data_4e4068 (one row per file). Table at 0x49198c.
 const EPISODE_FILE_NAME_PTRS = [
-  0x4917ec, 0x4917fc, 0x49180c, 0x49181c, 0x49182c, 0x49183c, 0x49184c, 0x49185c, 0x49186c, 0x49187c, 0x49188d,
-  0x49189e, 0x4918af, 0x4918c0, 0x4918d1, 0x4918e2, 0x4918f3, 0x491904, 0x491915, 0x491926, 0x491937, 0x491948,
+  "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi",
+  "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi",
 ];
 
 // Original: sub_466450 at 0x466450
@@ -69,7 +69,7 @@ export function initHelpWindow(helpWin, title, tipIndex) {
         pos = (pos + 4) | 0;
       } while (ult(pos, 0x48));
       buf[0] = 0;
-      readEpisodeSection(0x4919f2, EPISODE_FILE_NAME_PTRS[fileIdx], buf, 0x1000);
+      readEpisodeSection("TIPTEXT", EPISODE_FILE_NAME_PTRS[fileIdx], buf, 0x1000);
       pos = 0;                                        // offset into buf
       let lineIdx = 0;                                    // index into row
       const lineCount = 18;                               // 0x48 / 4
@@ -129,11 +129,11 @@ export function createHelpWindowSurface(helpWin, unused1) {
 // Original: sub_466666 at 0x466666
 /** Loads Pics\HelpWin.bmp into the help window surface; shows an error and returns 0 on failure. */
 export function loadHelpWindowBitmap(helpWin) {
-  const surface = loadPictureSurface(0x4919fa);
+  const surface = loadPictureSurface("Pics\\HelpWin.bmp");
   helpWin.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load bitmap Pics\HelpWin.bmp"
-    appendErrorLog(0x491a0b, 0);
+    appendErrorLog("Couldn't load bitmap Pics\\HelpWin.bmp", 0);
     return 0;
   }
   return 1;

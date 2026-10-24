@@ -15,8 +15,8 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-// VA of the config file name string "Capone.config".
-const CONFIG_FILE_PATH = 0x47799c;
+// The settings file.
+const CONFIG_FILE_PATH = "Capone.config";
 
 // The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
 // source rectangles in the buttons picture: hoverSrc / pressedSrc (table at 0x480cec, 2 RECTs per button).
@@ -169,7 +169,7 @@ export class CNewGameScreen {
       infoInput.initLayout(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
         (NG_LAYOUT.infoInput.bottom - NG_LAYOUT.infoInput.top) | 0);
       infoInput.setScrollWhenFull(1);
-      infoInput.setText(0x480d9c);
+      infoInput.setText("");
       infoInput.setFocused(1);
       const descInput = this.gameDescriptionInput;
       infoInput.setNextWidget(descInput);
@@ -196,7 +196,7 @@ export class CNewGameScreen {
       const descEdit = this.gameDescriptionInput;
       descEdit.initLayout(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
       descEdit.setScrollWhenFull(0);
-      descEdit.setText(0x480d9c);
+      descEdit.setText("");
       descEdit.setFocused(0);
       const infoEdit = this.playerInfoTextInput;
       descEdit.setNextWidget(infoEdit);
@@ -231,7 +231,7 @@ export class CNewGameScreen {
       const scanned = this.mapList.scanMapFiles();
       if (scanned === 0) {
         // "Game map list loading failed!"
-        appendErrorLog(0x480d9d, 1);
+        appendErrorLog("Game map list loading failed!", 1);
         return 0;
       }
       const loaded = this.loadScreenBitmaps();
@@ -246,12 +246,12 @@ export class CNewGameScreen {
       let focused = G.data_477994.getFocusedWidget();
       let input = this.playerInfoTextInput;
       if (focused === input) {
-        input.setText(0x480d9c);
+        input.setText("");
       }
       focused = G.data_477994.getFocusedWidget();
       input = this.gameDescriptionInput;
       if (focused === input) {
-        focused = input.setText(0x480d9c);
+        focused = input.setText("");
       }
       return focused;
     }
@@ -272,7 +272,7 @@ export class CNewGameScreen {
         }
       }
       if (entry === 0) {
-        return 0x480dbb;                                  // "Panic"
+        return "Panic";
       }
       if (wantDisplayText !== 0) {
         return entry.getDisplayText();
@@ -305,11 +305,11 @@ export class CNewGameScreen {
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
     loadScreenBitmaps() {
       // "Pics\NewGame.bmp"
-      let surface = loadPictureSurface(0x480dc1);
+      let surface = loadPictureSurface("Pics\\NewGame.bmp");
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\NewGameB.bmp"
-        surface = loadPictureSurface(0x480dd2);
+        surface = loadPictureSurface("Pics\\NewGameB.bmp");
         this.buttonSurface = surface;
         if (surface !== 0) {
           this.newGameOptionSpinner.setSourceSurface(this.buttonSurface);
@@ -321,7 +321,7 @@ export class CNewGameScreen {
         }
       }
       // "Couldn't load Pics\NewGame.bmp"
-      appendErrorLog(0x480de4, 0);
+      appendErrorLog("Couldn't load Pics\\NewGame.bmp", 0);
       return 0;
     }
 
@@ -492,10 +492,10 @@ export class CNewGameScreen {
         const optIdx = this.newGameOptionSpinner.getValue();
         drawShadowedTextAligned(backBuf, G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
       }
-      sprintf(textBuf, 0x480e06, this.maxPlayersSpinner.getValue());
+      sprintf(textBuf, "%ld", this.maxPlayersSpinner.getValue());
       drawShadowedTextAligned(backBuf, textBuf, 0x148, 0x17c, 0x3b, 2, 2);
       const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
-      sprintf(textBuf, 0x480e03, moneyText);
+      sprintf(textBuf, "%s", moneyText);
       drawShadowedTextAligned(backBuf, textBuf, 0x125, 0x19c, 0x64, 2, 2);
       let rowY = NG_LAYOUT.playerList.top;
       const rowEntries = this.playerEntries;
@@ -533,7 +533,7 @@ export class CNewGameScreen {
                 sprintf(textBuf, G.data_4a0cc0.getString(0xc, 2), entryName);
               } else {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-                sprintf(textBuf, 0x480e03, item.getPlayerName());
+                sprintf(textBuf, "%s", item.getPlayerName());
               }
             } else {
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
@@ -545,7 +545,7 @@ export class CNewGameScreen {
             } else {
               const peerId = item.getPlayerId();
               ping = comm.getPlayerPing(peerId);
-              sprintf(textBuf, 0x480e06, ping);
+              sprintf(textBuf, "%ld", ping);
             }
             if ((ping | 0) <= 0x3e8) {
               drawShadowedTextAligned(backBuf, textBuf, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 0);
@@ -556,7 +556,7 @@ export class CNewGameScreen {
             }
             if (cbyte(item.getInfoText(), 0) !== 0) {
               // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
-              sprintf(textBuf, 0x480e03, item.getInfoText());
+              sprintf(textBuf, "%s", item.getInfoText());
               drawShadowedTextAligned(backBuf, textBuf, NG_LAYOUT.infoInput.left, rowY, 0x154, 1, 2);
             }
             rowY = (rowY + 0xf) | 0;

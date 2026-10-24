@@ -39,7 +39,7 @@ export class CDib {
         let n: any = 0;
         let fail = false;                        // set on any failure: close the file, free the blob, return 0
         // "rb"
-        const file = fopen(fileName, 0x4768d4);
+        const file = fopen(fileName, "rb");
         if (file === 0) {
             return 0;
         }

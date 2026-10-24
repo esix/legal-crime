@@ -17,7 +17,7 @@ export class CVideoPlayer {
 
     // Original: sub_4681e0 at 0x4681e0
     /** Constructor: stores the video file name pointer; returns this. */
-    initVideoPlayer(fileName: number): any {
+    initVideoPlayer(fileName: string): any {
       this.fileName = fileName;
       return this;
     }
@@ -42,19 +42,19 @@ export class CVideoPlayer {
       // and stored the key, so the initial value is never observed.
       const hKey = localRef(0);
       // HKEY_LOCAL_MACHINE, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime"
-      if (RegOpenKeyA(0x80000002, 0x49ef1c, hKey) !== 0) {
+      if (RegOpenKeyA(0x80000002, "SOFTWARE\\Byte Enchanters Oy Inc.\\Legal Crime", hKey) !== 0) {
         // "Couldn't open registry key ..."
-        appendErrorLog(0x49ef49, 0x72);
+        appendErrorLog("Couldn't open registry key ...", 0x72);
       } else {
         dataSize.set(0xff);
-        if (RegQueryValueExA(hKey.get(), 0x49ef68, 0, 0, videoDir, dataSize) !== 0) {
+        if (RegQueryValueExA(hKey.get(), "VIDEOLOC", 0, 0, videoDir, dataSize) !== 0) {
           // "Couldn't find video path."
-          appendErrorLog(0x49ef71, 0x78);
+          appendErrorLog("Couldn't find video path.", 0x78);
         }
       }
       const filePath = new Int8Array(0x100);               // filled by sprintf below
       // UNVERIFIED: the original can overflow filePath here (unbounded sprintf of registry path + file name)
-      sprintf(filePath, 0x49ef8b, videoDir, this.fileName);
+      sprintf(filePath, "%s%s", videoDir, this.fileName);
       let eax = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
       this.hwnd = eax;
       // RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom). Uninitialised in the original;

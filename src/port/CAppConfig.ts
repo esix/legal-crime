@@ -3,7 +3,6 @@
 // Char buffers are Int8Arrays; serverAddresses is an array of 10 Int8Array(0x50) rows.
 // Original: size 0x424, no vtable.
 // <imports>
-import { ro_u8 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
 import { atol, fclose, fgets, fopen, fprintf, memset, sscanf, strcmp, strcpy, strlen, strncpy } from "./crt.js";
@@ -18,7 +17,7 @@ export class CAppConfig {
     // Original: sub_405610 at 0x405610
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): any {
-      strcpy(this.playerName, 0x47657c);
+      strcpy(this.playerName, "Mobster");
       this.newGameOption = 1;
       this.viewInset = 0;
       this.serverAddressCount = 4;
@@ -29,11 +28,11 @@ export class CAppConfig {
         memset(this.serverAddresses[(addrOff - 0x1c) / 0x50], 0, 0x50);
         addrOff = (addrOff + 0x50) | 0;
       } while (ugt(addrEnd, addrOff));
-      strcpy(this.serverAddresses[0], 0x4765b6);   // "194.100.92.99"
-      strcpy(this.serverAddresses[1], 0x4765a7);   // "207.226.185.80"
-      strcpy(this.serverAddresses[2], 0x476598);   // "194.100.92.102"
-      strcpy(this.serverAddresses[3], 0x47658a);   // "208.194.67.16"
-      strcpy(this.locationName, 0x476584);     // "Earth"
+      strcpy(this.serverAddresses[0], "194.100.92.99");
+      strcpy(this.serverAddresses[1], "207.226.185.80");
+      strcpy(this.serverAddresses[2], "194.100.92.102");
+      strcpy(this.serverAddresses[3], "208.194.67.16");
+      strcpy(this.locationName, "Earth");
       this.soundVolume = 0xf;
       this.musicVolume = 0xf;
       this.commSettings[0] = 0x63;
@@ -96,7 +95,7 @@ export class CAppConfig {
           }
           token[tokenLen] = 0;
           if (tokenLen > 4) {
-            if (strcmp(token, 0x4765c4) === 0) {
+            if (strcmp(token, "LOCAL") === 0) {
               sawLocal = 1;
             } else {
               if (sawLocal !== 0) {
@@ -111,17 +110,16 @@ export class CAppConfig {
     }
 
     // Original: sub_405850 at 0x405850
-    // path is the image string "Capone.config" (read via ro_u8). On a missing file or early EOF it rewrites the
-    // file. Returns 1 (null/empty path), 0 (loaded), or saveConfigFile's result.
+    // path is "Capone.config". On a missing file or early EOF it rewrites the file. Returns 1 (null/empty path), 0 (loaded), or saveConfigFile's result.
     /** Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file. */
-    loadConfigFile(path: number) {
-      if (!path || ro_u8(path) === 0) {
+    loadConfigFile(path: string) {
+      if (!path) {
         return 1;
       }
       // UNVERIFIED: initial stack contents unknown (taken as 0); fgets always fills it before any read.
       const buf = new Int8Array(0x100);
       let value;
-      const file = fopen(path, 0x4765ca);
+      const file = fopen(path, "r");
       if (!file) {
         return this.saveConfigFile(path);
       }
@@ -245,7 +243,7 @@ export class CAppConfig {
         value = strlen(buf);
         buf[value - 1] = 0;
         // "%ld %ld %ld %ld %ld %ld"
-        sscanf(buf, 0x4765cc,
+        sscanf(buf, "%ld %ld %ld %ld %ld %ld",
           ref(this.commSettings, 0), ref(this.commSettings, 1), ref(this.commSettings, 2),
           ref(this.commSettings, 3), ref(this.commSettings, 4),
           bufDwordRef(buf));                // the leftover &buf slot
@@ -278,7 +276,7 @@ export class CAppConfig {
         buf[value - 1] = 0;
         // "%d %d %d %d". Each %d stores 32 bits through an int16 slot: the high half overwrites the next word;
         // for usageCounters[3] that is usageFlags[0].
-        value = sscanf(buf, 0x4765e4,
+        value = sscanf(buf, "%d %d %d %d",
           spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
           spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
           spill16Ref(this.usageCounters, 2, this.usageCounters, 3),
@@ -298,7 +296,7 @@ export class CAppConfig {
       if (strlen(buf) !== 0) {
         value = strlen(buf);
         buf[value - 1] = 0;
-        value = sscanf(buf, 0x4765f0, ref(this, 'field_0x3bc'));
+        value = sscanf(buf, "%d", ref(this, 'field_0x3bc'));
         if (value !== 1) {
           this.highestEpisode = 0;
         }
@@ -308,35 +306,35 @@ export class CAppConfig {
     }
 
     // Original: sub_405d95 at 0x405d95
-    // path is always the image string "Capone.config". Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
+    // path is always "Capone.config". Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
     /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 fopen failure. */
-    saveConfigFile(path: number) {
-      if (!path || ro_u8(path) === 0) {
+    saveConfigFile(path: string) {
+      if (!path) {
         return 1;
       }
-      const file = fopen(path, 0x4765f3);
+      const file = fopen(path, "w");
       if (!file) {
         return 2;
       }
-      fprintf(file, 0x4765fa, this.playerName);       // "%s\n"
-      fprintf(file, 0x4765f5, this.newGameOption);      // "%ld\n"
-      fprintf(file, 0x4765f5, this.viewInset);      // "%ld\n"
+      fprintf(file, "%s\n", this.playerName);
+      fprintf(file, "%ld\n", this.newGameOption);
+      fprintf(file, "%ld\n", this.viewInset);
       if (this.localAddress[0] !== 0) {
-        fprintf(file, 0x4765fe, this.localAddress);   // " LOCAL %s\n"
+        fprintf(file, " LOCAL %s\n", this.localAddress);
       } else {
-        fprintf(file, 0x476609);          // "\n"
+        fprintf(file, "\n");
       }
-      fprintf(file, 0x4765fa, this.locationName);     // "%s\n"
-      fprintf(file, 0x4765f5, this.soundVolume);     // "%ld\n"
-      fprintf(file, 0x4765f5, this.musicVolume);     // "%ld\n"
+      fprintf(file, "%s\n", this.locationName);
+      fprintf(file, "%ld\n", this.soundVolume);
+      fprintf(file, "%ld\n", this.musicVolume);
       // "%ld %ld %ld %ld %ld\n"
-      fprintf(file, 0x47661c, this.commSettings[0], this.commSettings[1], this.commSettings[2],
+      fprintf(file, "%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
         this.commSettings[3], this.commSettings[4]);
-      fprintf(file, 0x4765f5, this.currentEpisode);     // "%ld\n"
+      fprintf(file, "%ld\n", this.currentEpisode);
       // "%d %d %d %d\n"
-      fprintf(file, 0x47660f, int16(this.usageCounters[0]), int16(this.usageCounters[1]),
+      fprintf(file, "%d %d %d %d\n", int16(this.usageCounters[0]), int16(this.usageCounters[1]),
         int16(this.usageCounters[2]), int16(this.usageCounters[3]));
-      fprintf(file, 0x47660b, this.highestEpisode);     // "%d\n"
+      fprintf(file, "%d\n", this.highestEpisode);
       fclose(file);
       return 0;
     }

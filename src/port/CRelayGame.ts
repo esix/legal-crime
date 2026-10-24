@@ -31,8 +31,8 @@ export class CRelayGame {
       let value = 1;
       this.useState = value;
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
-      sprintf(fileName, 0x48d700, G.data_48d6f8);
-      value = fopen(fileName, 0x48d6fc);
+      sprintf(fileName, "gam%05ld", G.data_48d6f8);
+      value = fopen(fileName, "wb+");
       this.logFile = value;
       if (!value) {
         return -1;
@@ -168,7 +168,7 @@ export class CRelayGame {
       const connectedCount = this.connectedPlayerCount;
       if (this.playerNodeCount === 0 || connectedCount === 0) {
         this.closeSession();
-        return printf(0x48d709);
+        return printf("Game finished.\n");
       }
       this.recountTurnDone();
       return this.advanceTurn();

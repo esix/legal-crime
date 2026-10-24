@@ -25,46 +25,46 @@ import type { Ref } from "../runtime/types.ts";
 
 // Initial contents of findDetourWaypoint's first 16 frame bytes (4 dwords, all zero).
 const DETOUR_FRAME_INIT = [0, 0, 0, 0];
-// Random name tables of pickUniqueRandomName (image addresses of the names; char* tables at 0x48c590, 0x48c95c,
+// Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
 const NAME_TABLES = {
     // kind 1: gangsters ("Джон Гамбино", "Боб Джиновечи", ...)
     gangsters: [
-        4766528, 4766541, 4766555, 4766567, 4766579, 4766593, 4766608, 4766621, 4766635, 4766647, 4766659, 4766673,
-        4766685, 4766700, 4766715, 4766729, 4766742, 4766756, 4766770, 4766782, 4766794, 4766809, 4766820, 4766835,
-        4766847, 4766862, 4766877, 4766891, 4766905, 4766919, 4766933, 4766948, 4766961, 4766976, 4766990, 4767002,
-        4767013, 4767026, 4767038, 4767051, 4767065, 4767077, 4767091, 4767105, 4767116, 4767130, 4767138, 4767151,
-        4767165, 4767180, 4767194, 4767207, 4767221, 4767235, 4767248, 4767261, 4767274, 4767289, 4767303, 4767318,
-        4767332, 4767345, 4767358, 4767373, 4767387, 4767401, 4767413, 4767427, 4767436, 4767451, 4767465, 4767479,
-        4767493, 4767505, 4767517, 4767529, 4767543, 4767555, 4767567, 4767581, 4767595, 4767610, 4767622, 4767637,
-        4767652, 4767667, 4767680, 4767691, 4767705, 4767718, 4767731, 4767745, 4767760, 4767772, 4767781, 4767795,
-        4767808, 4767820, 4767833, 4767848, 4767862, 4767876, 4767887, 4767898, 4767912, 4767926, 4767940, 4767953,
-        4767967, 4767980, 4767993, 4768008, 4768021, 4768031, 4768045, 4768058, 4768071, 4768084, 4768097, 4768111,
-        4768123, 4768136, 4768149, 4768164, 4768178, 4768192, 4768207, 4768220, 4768235, 4768250, 4768264, 4768279,
-        4768293, 4768306, 4768319, 4768334, 4768348, 4768362, 4768377, 4768389, 4768401, 4768413, 4768428, 4768440,
-        4768452, 4768467, 4768481, 4768495, 4768510, 4768522, 4768533, 4768544, 4768555, 4768565, 4768578, 4768591,
-        4768605, 4768617, 4768627, 4768640, 4768654, 4768667, 4768678, 4768692, 4768705, 4768717, 4768731, 4768744,
-        4768759, 4768774, 4768786, 4768799, 4768813, 4768825, 4768840, 4768853, 4768864, 4768879, 4768893, 4768907,
-        4768921, 4768936, 4768951, 4768966, 4768981, 4768994, 4769009, 4769021, 4769036, 4769047, 4769060, 4769073,
-        4769087, 4769101, 4769116, 4769131, 4769144, 4769156
+        "Джон Гамбино", "Боб Джиновечи", "Фил Бонанто", "Тим Лукессо", "Фрэнк Коломбо", "Ник Травиченте", "Слим Ланордо", "Гарри Пирелла", "Рой Меллино", "Мэк Риманоа", "Лимпи Полацци", "Док Скелизо",
+        "Багз Локаволла", "Моуз Тренолано", "Бао Энтонорио", "Лонджи Ломио", "Чак ЛаСкольза", "Дион Коломизо", "Тони Террио", "Майк Чепино", "Витторио Натта", "Нейл Рикко", "Джулиус Акердо", "Пол Гончано",
+        "Витто Баттельо", "Грэг Мэттовече", "Анджело Карро", "Чарльз Гьюппе", "Сэмми Фезьоли", "Бобби Гроното", "Вилли Ренторио", "Тед Мальоцци", "Джонни Колонна", "Джо Ваковетта", "Ральф Бруно", "Джон Бонна",
+        "Боб Персеццо", "Фил Рейнато", "Тим Пенцалла", "Фрэнк Гальязо", "Ник Лакоцца", "Слим Трабуцци", "Гарри Гордаро", "Рой Амосси", "Вито Корлеонэ", "Шон Лиз", "Майк Галанца", "Серж Рестолла",
+        "Али Амораменте", "Моуз Маттерио", "Бао Лучьянца", "Джим Костенца", "Чак Дженосоно", "Дион Боноцца", "Тони Салермо", "Брэд Лиманти", "Витторио Минто", "Нейл Скаркозэ", "Джулиус Оттимо", "Пол Анастоцци",
+        "Вито Гантони", "Чарли Джонка", "Анджело Гентуа", "Чарли Деллано", "Сэмми Джерони", "Бобби Матто", "Билли Гамбини", "Тед Вито", "Джонни Бонанто", "Джордж Лукезэ", "Ральф Коламбо", "Джон Травенте",
+        "Боб Ланордо", "Фил Пирелья", "Тим Меллино", "Фрэнк Риманоа", "Ник Полацци", "Пол Скелизо", "Джо Лочаволла", "Лока Бочарони", "Луис Энтонорио", "Альберт Мио", "Джек ЛаСкольца", "Рон Сальваторе",
+        "Сальваторе Рио", "Майер Чепино", "Лаки Натта", "Джузеппе Рико", "Фелице Керда", "Майк Гончано", "Джим Баттельо", "Джозеф Альтари", "Тони Карони", "Джон Гай", "Альфред Фецци", "Игнацио Крио",
+        "Джон Ромеро", "Датч Мальоци", "Майлз Колоццио", "Ниг Ваковетта", "Эдди Бренчано", "Джэк Готти", "Д.Макклауд", "Ральф Рейнато", "Джон Пенцалла", "Джек Гальяццо", "Джим Лекоцца", "Майк Трабунци",
+        "Тим Кордарро", "Фрэнк Амосси", "Билл Марантани", "Билл Бонанди", "Дюк Лянге", "Гарри Ступофф", "Серж Маццино", "Джо Маттерио", "Аль Лучьянцо", "Аль Костенцо", "Аль Дженосоно", "Витто Нуццо",
+        "Слим Салерма", "Ник Джиманти", "Винченцо Митто", "Бэн Скаркозио", "Витто Ментимо", "Майк Анастоцци", "Тим Джантони", "Сантос Костено", "Игнацио Дженто", "Винни Деллано", "Анджело Джеджи", "Игнацио Матто",
+        "Ник Джембино", "Бобби Престо", "Скар Лукаверче", "Джонни Ларсен", "Витто Колумбо", "Том Травиченте", "Аль Ланорда", "Пол Пирелла", "Аль Меллино", "Винцент Римано", "Джо Полацци", "Дион О'Хара",
+        "Тревис Лаволле", "Док Тренолано", "Док Энтонорио", "Джеки О'Брайен", "Тед Кеннеди", "Рой Чепино", "Рой Террио", "Док Чепино", "Док Натто", "Кармин Рикко", "Багз Аккерда", "Рик Валентино",
+        "Тони Армани", "Эд Армани", "Эдди Кариоли", "Мэтт Колиземо", "Винченцо Рио", "Ник Кристо", "Нейл Мальоцци", "Люк Мальоцци", "Тим Дигонцо", "Мак Ваковетто", "Ник Бургуччо", "Джек Дисперцио",
+        "Бобби Перзеццо", "Боб Цальяно", "Бэн Пенцалло", "Слим Гальяццо", "Рой Лекоцца", "Фрэнк Трабуцци", "Джек Кордаро", "Дюк Амосси", "Джек Марантани", "Тони Бонаддио", "Тони Галанцио", "Брэд Рестолла",
+        "Брэдфорт Мацио", "Гарри Маттерио", "Гарри Лучьянцо", "Гарри Костенца", "Пит Диносоно", "Питер Джантоци", "Пит Воченте", "Фил Джимантико", "Дэн Мелизо", "Фил Витторио", "Майк Ментимо", "Джон Анастоцо",
+        "Фред Джантони", "Фредди Костели", "Бенджамин Грей", "Тим Делланьи", "Нейл Грандо", "Тори Дженко"
     ],
     // kind 2 ("Лавка Джека", "Клуб Драго", ...)
-    kind2: [4770048, 4770060, 4770071, 4770082, 4770095, 4770108, 4770122, 4770131],
+    kind2: ["Лавка Джека", "Клуб Драго", "Неудачника", "Тихая заводь", "Двадцать два", "Четыре двойки", "Салон 21", "У Люси"],
     // kind 3 ("Ваш выбор", "Подкова", ...)
-    kind3: [4770172, 4770182, 4770190, 4770202, 4770215, 4770221, 4770234, 4770246, 4770258, 4770273],
+    kind3: ["Ваш выбор", "Подкова", "Счастливчик", "Две шестерки", "Удача", "Птица-тройка", "Достоевский", "Тихий приют", "Колесо фортуны", "Золотая мечта"],
     // kind 4 ("Две комнаты", "Эксклюзив", ...)
     kind4: [
-        4770328, 4770340, 4770350, 4770363, 4770376, 4770386, 4770395, 4770406, 4770411, 4770423, 4770433, 4770445,
-        4770469, 4770478, 4770487, 4770498, 4770513, 4770523, 4770539, 4770552, 4770568, 4770583, 4770597, 4770605,
-        4770615, 4770630, 4770640, 4770649
+        "Две комнаты", "Эксклюзив", "Восемнадцать", "Волшебник Го", "Три друга", "Сундучок", "Дева Мария", "Ника", "Семь гномов", "1001 ночь", "Sex machine", "Satisfaction guaranteed",
+        "Playmate", "Sadist's", "Masquerade", "As you like it", "Foxy Lady", "Leather Goddess", "Whip-o-matic", "One night stand", "Grooming grove", "Little Bankok", "Cockpit", "Dickinson",
+        "Harness heaven", "Hard Core", "Hardware", "Whoopie Boobs"
     ],
     // kind 5 ("Карусель", "Джеймс Бонд", ...)
     kind5: [
-        4770776, 4770785, 4770797, 4770804, 4770816, 4770830, 4770840, 4770849, 4770862, 4770875, 4770885, 4770895,
-        4770903, 4770915, 4770922, 4770932
+        "Карусель", "Джеймс Бонд", "Монако", "Континентал", "Беверли Хиллз", "Блэк Джэк", "Клондайк", "Мост на небо", "Седьмое чудо", "Эльдорадо", "Лихорадка", "Каскада",
+        "Вегас Прайм", "Чикаго", "Манхэттен", "Двадцать одно"
     ],
     // kind 6: bosses ("Витто Грандо", "Дон Лучано", ...)
-    bosses: [4769960, 4769973, 4769984, 4769999, 4770014],
+    bosses: ["Витто Грандо", "Дон Лучано", "Антонио Рьяцци", "Витторио Драго", "Дон Престо"],
 };
 // Jump table of pickUniqueRandomName's switch (code addresses of the case blocks), indexed by name kind - 1 (0..5).
 const NAME_KIND_JUMP_TABLE = [0x43b027, 0x43b064, 0x43b0a1, 0x43b0de, 0x43b117, 0x43b14c];
@@ -579,7 +579,7 @@ export class CWorld {
     registerObject(object: CGameObject) {
         if (!(uint16(this.objectCount) < 0xea60)) {
             // "Maximum number of objects exceeded."
-            appendErrorLog(0x48d25c, 0x525);
+            appendErrorLog("Maximum number of objects exceeded.", 0x525);
             crtExit(1);
         }
         object.setObjectId(this.objectCount);
@@ -783,7 +783,7 @@ export class CWorld {
     // string address (0 for a kind outside 1..6).
     /** Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries) */
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) {
-        let name = 0;
+        let name: string | 0 = 0;
         let tries = 5;
         const kindIdx = int16(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
@@ -1338,7 +1338,7 @@ export class CWorld {
         const playerName = localPlayer.getName();
         // 0x476950: "«Чикаго, 1932: ..." in cp1251
         const format = G.data_4a0cc0.getString(0x13, 5);
-        sprintf(msgBuffer, format, 0x476950, playerName);
+        sprintf(msgBuffer, format, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(0, hqPos, msgBuffer);
         return; // the original returns a stale value here
     }
@@ -1425,15 +1425,15 @@ export class CWorld {
             // garbage; zero-filled here.
             const successText = new Uint8Array(0x1000);
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            readEpisodeSection(0x48d2d8, fileName, successText, 0x1000);
+            readEpisodeSection("SUCCESSTEXT", fileName, successText, 0x1000);
             // the extra arguments are the previous call's arguments, still on the stack in the original
-            postGameMessage(3, msgParam, successText, 0x48d2d8, fileName, successText, 0x1000);
+            postGameMessage(3, msgParam, successText, "SUCCESSTEXT", fileName, successText, 0x1000);
         } else {
             // UNVERIFIED: uninitialised in the original (see above); zero-filled here.
             const failureText = new Uint8Array(0x1000);
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            readEpisodeSection(0x48d2e4, fileName, failureText, 0x1000);
-            postGameMessage(2, msgParam, failureText, 0x48d2e4, fileName, failureText, 0x1000);
+            readEpisodeSection("FAILURETEXT", fileName, failureText, 0x1000);
+            postGameMessage(2, msgParam, failureText, "FAILURETEXT", fileName, failureText, 0x1000);
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -6889,7 +6889,7 @@ export class CWorld {
     // Errors are written to the error log. The locals live in one byte buffer addressed by their original frame
     // offsets.
     /** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
-    parseEpisodeFile(fileName: number) {
+    parseEpisodeFile(fileName: string) {
         // UNVERIFIED: the original locals are uninitialised stack garbage; zero-filled here. They matter only where a
         // value is used that no fscanf assigned in this call (VCOND cases 1..4 and the FUNDS / RANDOM reads do not
         // check the count; only the low word of the RANDOM value is preset to 0).
@@ -6899,70 +6899,70 @@ export class CWorld {
         let res: any = 0;
         let lastUnit: any = 0;                                                  // last unit created
         wr16(frame, EPISODE_FRAME_SIZE - 0x284, 0);
-        res = fopen(fileName, 0x49ec30);
+        res = fopen(fileName, "r");
         const epFile = res;
         if (res === 0) {
-            appendErrorLog(0x49ec32, 0x26);                                  // "Couldn't open episode file."
+            appendErrorLog("Couldn't open episode file.", 0x26);
             return 0;
         }
         const buf = frame.subarray(EPISODE_FRAME_SIZE - 0x488);                          // token buffer (0x100 bytes)
         // " %s \n "
-        fscanf(epFile, 0x49ec58, buf);
+        fscanf(epFile, " %s \n ", buf);
         // "EPI_VER10"
-        if (strcmp(buf, 0x49ec4e) !== 0) {
+        if (strcmp(buf, "EPI_VER10") !== 0) {
             // "Unknown episode file version."
-            appendErrorLog(0x49ecea, 0x2e);
+            appendErrorLog("Unknown episode file version.", 0x2e);
             fclose(epFile);
             return 0;
         }
         // " %s %ld \n "
-        fscanf(epFile, 0x49ec65, buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
+        fscanf(epFile, " %s %ld \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
         // "FUNDS"
-        if (strcmp(buf, 0x49ec5f) !== 0) {
-            appendErrorLog(0x49ed08, 0x37);                                  // "Funds label missing."
+        if (strcmp(buf, "FUNDS") !== 0) {
+            appendErrorLog("Funds label missing.", 0x37);
             fclose(epFile);
             return 0;
         }
         const map388 = frame.subarray(EPISODE_FRAME_SIZE - 0x388);                       // map name (0x100 bytes)
         // " %s %s \n "
         // UNVERIFIED: the original can overflow buf / map388 here (unbounded %s)
-        fscanf(epFile, 0x49ec74, buf, map388);
+        fscanf(epFile, " %s %s \n ", buf, map388);
         // "MAP"
-        if (strcmp(buf, 0x49ec70) !== 0) {
-            appendErrorLog(0x49ed1d, 0x40);                                  // "Map label missing."
+        if (strcmp(buf, "MAP") !== 0) {
+            appendErrorLog("Map label missing.", 0x40);
             fclose(epFile);
             return 0;
         }
         // "Maps\\%s"
-        sprintf(buf, 0x49ec7e, map388);
+        sprintf(buf, "Maps\\%s", map388);
         obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, EPISODE_FRAME_SIZE - 0x288), 0);
         if (obj === 0 || obj.loadMapFile(buf) === 0) {
-            appendErrorLog(0x49ed30, 0x49);                                  // "World creation failed! Episode map!"
+            appendErrorLog("World creation failed! Episode map!", 0x49);
             fclose(epFile);
             return 0;
         }
         this.issueCommand(obj);
         // " %s %d \n "
-        fscanf(epFile, 0x49ec8d, buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
+        fscanf(epFile, " %s %d \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
         // "RANDOM"
-        if (strcmp(buf, 0x49ec86) !== 0) {
-            appendErrorLog(0x49ed54, 0x53);                                  // "Random label missing."
+        if (strcmp(buf, "RANDOM") !== 0) {
+            appendErrorLog("Random label missing.", 0x53);
             fclose(epFile);
             return 0;
         }
         this.setRandomStartPositions(rd32(frame, EPISODE_FRAME_SIZE - 0x284));
         // " %s "
-        fscanf(epFile, 0x49ec97, buf);
+        fscanf(epFile, " %s ", buf);
 
         // ---- PLAYER section ----
-        if (strcmp(buf, 0x49ec08) === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "PLAYER") === 0 && feof(epFile) === 0) {
             do {
                 // " %d %d %d %[^\n] \n"
                 // UNVERIFIED: the original can overflow the 0x100-byte name here (unbounded %[)
-                res = fscanf(epFile, 0x49ec9c, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
+                res = fscanf(epFile, " %d %d %d %[^\n] \n", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27c), frame.subarray(EPISODE_FRAME_SIZE - 0x278));
                 if (res !== 4) {
-                    appendErrorLog(0x49ed6a, 0x61);                          // "Syntax error in player desc."
+                    appendErrorLog("Syntax error in player desc.", 0x61);
                     fclose(epFile);
                     return 0;
                 }
@@ -6976,31 +6976,31 @@ export class CWorld {
                     obj = obj2;
                 }
                 if (obj === 0) {
-                    appendErrorLog(0x49ed87, 0x6d);                          // "Add player failed!" (no fclose)
+                    appendErrorLog("Add player failed!", 0x6d);                          // "Add player failed!" (no fclose)
                     return 0;
                 }
                 this.issueCommand(obj);
                 // "%s "
-                fscanf(epFile, 0x49ecae, buf);
-            } while (strcmp(buf, 0x49ec08) === 0 && feof(epFile) === 0);
+                fscanf(epFile, "%s ", buf);
+            } while (strcmp(buf, "PLAYER") === 0 && feof(epFile) === 0);
         }
 
         // ---- VCOND section ----
-        if (strcmp(buf, 0x49ec0f) === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "VCOND") === 0 && feof(epFile) === 0) {
             do {
                 // " %d "
-                fscanf(epFile, 0x49ecb2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
+                fscanf(epFile, " %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
                 const condType = rd16s(frame, EPISODE_FRAME_SIZE - 0x178);
                 if (condType === 1) {
                     // " %d %ld "
-                    fscanf(epFile, 0x49ed9a, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
+                    fscanf(epFile, " %d %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
                     obj = new CNetIncomeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x176));
                     obj = obj.initNetIncomeCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x174));
                     this.addVictoryCondition(obj);
                 } else if (condType === 2) {
                     // " %d %d %d "
-                    fscanf(epFile, 0x49ecb7, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
+                    fscanf(epFile, " %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16c));
                     obj = new CBusinessCountCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x170));
@@ -7008,24 +7008,24 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 } else if (condType === 3) {
                     // " %d %d "
-                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
+                    fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
                     obj = new CUnitTypeEliminatedCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x168));
                     obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x166));
                     this.addVictoryCondition(obj);
                 } else if (condType === 4) {
                     // " %d %d "
-                    fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
+                    fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
                     obj = new CRecruitUnitTypeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x164));
                     obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x162));
                     this.addVictoryCondition(obj);
                 } else if (condType === 5) {
                     // " %d %f %d "
-                    res = fscanf(epFile, 0x49eda3, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
+                    res = fscanf(epFile, " %d %f %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15a));
                     if (res !== 3) {
-                        appendErrorLog(0x49ee3c, 0x99);                      // "Syntax error in vcond 5"
+                        appendErrorLog("Syntax error in vcond 5", 0x99);
                         fclose(epFile);
                         return 0;
                     }
@@ -7035,9 +7035,9 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 } else if (condType === 6) {
                     // " %d %d "
-                    res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
+                    res = fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
                     if (res !== 2) {
-                        appendErrorLog(0x49ee54, 0xa5);                      // "Syntax error in vcond 6"
+                        appendErrorLog("Syntax error in vcond 6", 0xa5);
                         fclose(epFile);
                         return 0;
                     }
@@ -7047,10 +7047,10 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 } else if (condType === 7) {
                     // " %d %d %d %d %d "
-                    res = fscanf(epFile, 0x49edae, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
+                    res = fscanf(epFile, " %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x150), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14c));
                     if (res !== 5) {
-                        appendErrorLog(0x49ee6c, 0xb0);                      // "Syntax error in vcond 7"
+                        appendErrorLog("Syntax error in vcond 7", 0xb0);
                         fclose(epFile);
                         return 0;
                     }
@@ -7065,11 +7065,11 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 } else if (condType === 8) {
                     // " %d %d %d %d %d %d %d "
-                    res = fscanf(epFile, 0x49edbf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
+                    res = fscanf(epFile, " %d %d %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x140), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13c),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13a), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x138));
                     if (res !== 7) {
-                        appendErrorLog(0x49ee84, 0xbf);                      // "Syntax error in vcond 8"
+                        appendErrorLog("Syntax error in vcond 8", 0xbf);
                         fclose(epFile);
                         return 0;
                     }
@@ -7084,10 +7084,10 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 } else if (condType === 9) {
                     // " %d %d %d "
-                    res = fscanf(epFile, 0x49ecb7, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
+                    res = fscanf(epFile, " %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x128));
                     if (res !== 3) {
-                        appendErrorLog(0x49edd6, 0xcf);                      // "Syntax error in vcond 9"
+                        appendErrorLog("Syntax error in vcond 9", 0xcf);
                         fclose(epFile);
                         return 0;
                     }
@@ -7097,19 +7097,19 @@ export class CWorld {
                     this.addVictoryCondition(obj);
                 }
                 // " %s "
-                fscanf(epFile, 0x49ec97, buf);
-            } while (strcmp(buf, 0x49ec0f) === 0 && feof(epFile) === 0);
+                fscanf(epFile, " %s ", buf);
+            } while (strcmp(buf, "VCOND") === 0 && feof(epFile) === 0);
         }
 
         // ---- UNIT section ----
-        if (strcmp(buf, 0x49ec15) === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "UNIT") === 0 && feof(epFile) === 0) {
             do {
                 // " %d %d %d %d %d %d"
-                res = fscanf(epFile, 0x49ecc2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
+                res = fscanf(epFile, " %d %d %d %d %d %d", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x120), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11c),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11a));
                 if (res !== 6) {
-                    appendErrorLog(0x49edee, 0xe1);                          // "Syntax error in unit desc."
+                    appendErrorLog("Syntax error in unit desc.", 0xe1);
                     fclose(epFile);
                     return 0;
                 }
@@ -7156,61 +7156,61 @@ export class CWorld {
                 }
                 // "%*[ ]%[^\n] \n"
                 // UNVERIFIED: the original can overflow the 0x100-byte name into lastUnit here (unbounded %[)
-                res = fscanf(epFile, 0x49ecd5, frame.subarray(EPISODE_FRAME_SIZE - 0x118));
+                res = fscanf(epFile, "%*[ ]%[^\n] \n", frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 if (res > 0) {
                     lastUnit.setUnitName(frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 }
                 // " %s "
-                fscanf(epFile, 0x49ec97, buf);
-            } while (strcmp(buf, 0x49ec15) === 0 && feof(epFile) === 0);
+                fscanf(epFile, " %s ", buf);
+            } while (strcmp(buf, "UNIT") === 0 && feof(epFile) === 0);
         }
 
         // ---- ALLIANCE section ----
-        if (strcmp(buf, 0x49ec1a) === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "ALLIANCE") === 0 && feof(epFile) === 0) {
             do {
                 // " %d %d "
-                res = fscanf(epFile, 0x49ece2, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
+                res = fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (res !== 2) {
-                    appendErrorLog(0x49ee09, 0x10b);                         // "Syntax error in alliance desc."
+                    appendErrorLog("Syntax error in alliance desc.", 0x10b);
                     fclose(epFile);
                     return 0;
                 }
                 obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x10));
                 obj2 = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (obj === 0 || obj2 === 0) {
-                    appendErrorLog(0x49ee09, 0x116);                         // "Syntax error in alliance desc."
+                    appendErrorLog("Syntax error in alliance desc.", 0x116);
                     fclose(epFile);
                     return 0;
                 }
                 obj.setRelation(obj2, 2);
                 obj2.setRelation(obj, 2);
                 // " %s "
-                fscanf(epFile, 0x49ec97, buf);
-            } while (strcmp(buf, 0x49ec1a) === 0 && feof(epFile) === 0);
+                fscanf(epFile, " %s ", buf);
+            } while (strcmp(buf, "ALLIANCE") === 0 && feof(epFile) === 0);
         }
 
         // ---- BRIBEADVANCE section ----
-        if (strcmp(buf, 0x49ec23) === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "BRIBEADVANCE") === 0 && feof(epFile) === 0) {
             do {
                 // " %d %d %f %ld "
-                res = fscanf(epFile, 0x49ee28, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
+                res = fscanf(epFile, " %d %d %f %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
                     stackFloatRef(frame, EPISODE_FRAME_SIZE - 4), stackDwordRef(frame, EPISODE_FRAME_SIZE - 8));
                 if (res !== 4) {
-                    appendErrorLog(0x49ee9c, 0x128);                         // "Syntax error in bribeadvance desc."
+                    appendErrorLog("Syntax error in bribeadvance desc.", 0x128);
                     fclose(epFile);
                     return 0;
                 }
                 obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xc));
                 if (obj === 0) {
-                    appendErrorLog(0x49eebf, 0x132);                         // "Invalid player id in bribeadvance desc."
+                    appendErrorLog("Invalid player id in bribeadvance desc.", 0x132);
                     fclose(epFile);
                     return 0;
                 }
                 obj.setFavourPoints(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), stackFloatRef(frame, EPISODE_FRAME_SIZE - 4).get());
                 obj.setBribeTotal(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), rd32(frame, EPISODE_FRAME_SIZE - 8));
                 // " %s "
-                fscanf(epFile, 0x49ee37, buf);
-            } while (strcmp(buf, 0x49ec23) === 0 && feof(epFile) === 0);
+                fscanf(epFile, " %s ", buf);
+            } while (strcmp(buf, "BRIBEADVANCE") === 0 && feof(epFile) === 0);
         }
 
         fclose(epFile);
@@ -7478,7 +7478,7 @@ export class CWorld {
             this.playerCount = int16(this.playerCount + 1);
             cmd07 = cmd07.initAssignPlayerNumberControl(sessionId, this.playerCount);
             this.issueCommand(cmd07);
-            let cmd02 = new CAddPlayerControl().initAddPlayerControl(this.playerCount, 0, 0x48d2ac);
+            let cmd02 = new CAddPlayerControl().initAddPlayerControl(this.playerCount, 0, "Player");
             this.issueCommand(cmd02);
             let cmd19 = new CJoinConfirmedControl().initJoinConfirmedControl(sessionId, this.playerCount);
             this.issueCommand(cmd19);

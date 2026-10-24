@@ -18,8 +18,8 @@ import type { Display } from "../host/display.js";
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.
 const EPISODE_FILE_NAME_PTRS = [
-  0x48db84, 0x48db94, 0x48dba4, 0x48dbb4, 0x48dbc4, 0x48dbd4, 0x48dbe4, 0x48dbf4, 0x48dc04, 0x48dc14, 0x48dc25,
-  0x48dc36, 0x48dc47, 0x48dc58, 0x48dc69, 0x48dc7a, 0x48dc8b, 0x48dc9c, 0x48dcad, 0x48dcbe, 0x48dccf,
+  "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi",
+  "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi",
 ];
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
@@ -76,7 +76,7 @@ export class CInfoWindow {
             pos = (pos + 4) | 0;
           } while (ult(pos, 0x48));
           sectionBuf[0] = 0;
-          readEpisodeSection(0x48dd4e, EPISODE_FILE_NAME_PTRS[fileIdx], sectionBuf, 0x1000);
+          readEpisodeSection("TIPTEXT", EPISODE_FILE_NAME_PTRS[fileIdx], sectionBuf, 0x1000);
           pos = 0;
           let cellOff = rowOff;
           const rowEnd = rowOff + 0x48;
@@ -127,11 +127,11 @@ export class CInfoWindow {
     /** Loads Pics\InfoWin.bmp into a surface; returns 1 or 0. */
     loadWindowBitmap() {
       // "Pics\InfoWin.bmp"
-      const surf = loadPictureSurface(0x48dd56);
+      const surf = loadPictureSurface("Pics\\InfoWin.bmp");
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\InfoWin.bmp"
-        appendErrorLog(0x48dd67, 0);
+        appendErrorLog("Couldn't load bitmap Pics\\InfoWin.bmp", 0);
         return 0;
       }
       return 1;

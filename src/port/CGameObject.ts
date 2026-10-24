@@ -52,10 +52,9 @@ export class CGameObject {
     }
 
     // Original: sub_402c70 at 0x402c70
-    // Returns the image address of an empty string.
     /** Returns the object's type name string. */
     getTypeName() {
-        return 0x475768;
+        return "";
     }
 
     // Original: sub_404ab0 at 0x404ab0
@@ -78,15 +77,15 @@ export class CGameObject {
     }
 
     // Original: sub_414f14 at 0x414f14
-    // Returns the image address of the placeholder string "Kokeilu\nKok".
+    // A placeholder text ("Kokeilu" is Finnish for "test").
     /** Returns the multi-line description text for the object. */
     getDescription() {
-        return 0x477252;
+        return "Kokeilu\nKok";
     }
 
     // Original: sub_414f20 at 0x414f20
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
-    getSaveTag() {
+    getSaveTag(): string | 0 {
         return 0;
     }
 

@@ -39,7 +39,7 @@ export class CLicenceScreen {
       } while (i < 7);
       // char buffer, 0x14 bytes
       const emptyText = new Int8Array(0x14);
-      sprintf(emptyText, 0x48e24c);
+      sprintf(emptyText, "0");
       // Element 0
       const input0 = this.numberInputs[0];
       input0.initLayout(0xb, 0x194, 0xb6, 0xb4, 2, 0x18);
@@ -108,19 +108,19 @@ export class CLicenceScreen {
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
     loadSurfaces() {
       // "Pics\Licence.bmp"
-      let surf = loadPictureSurface(0x48e24e);
+      let surf = loadPictureSurface("Pics\\Licence.bmp");
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\Licence.bmp"
-        appendErrorLog(0x48e270, 0);
+        appendErrorLog("Couldn't load surface Pics\\Licence.bmp", 0);
         return 0;
       }
       // "Pics\LicencB.bmp"
-      surf = loadPictureSurface(0x48e25f);
+      surf = loadPictureSurface("Pics\\LicencB.bmp");
       this.buttonSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\LicencB.bmp"
-        appendErrorLog(0x48e297, 0);
+        appendErrorLog("Couldn't load surface Pics\\LicencB.bmp", 0);
         return 0;
       }
       return 1;
@@ -160,7 +160,7 @@ export class CLicenceScreen {
         const input = this.numberInputs[i];
         const n = atol(input.getText());
         this.licenceNumbers[i] = n | 0;
-        sprintf(numText, 0x48e2be, n);
+        sprintf(numText, "%ld", n);
         const r = strcmp(numText, this.numberInputs[i].getText());
         if (r !== 0) {
           if (this.licenceNumbers[i] !== 0 || cbyte(this.numberInputs[i].getText(), 0) !== 0) {
@@ -284,12 +284,12 @@ export class CLicenceScreen {
           srcRect.right = 0xc6;
           srcRect.bottom = 0xa8;
           primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
-          const file = fopen(0x48e2c2, 0x48e2cd);
+          const file = fopen("LCData.bin", "w");
           if (file === 0) {
             return 0;
           }
           // "%ld %ld %ld %ld %ld %ld %ld\n"
-          fprintf(file, 0x48e2cf, this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2], this.licenceNumbers[3],
+          fprintf(file, "%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2], this.licenceNumbers[3],
             this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);
           fclose(file);
           Sleep(0xfa);

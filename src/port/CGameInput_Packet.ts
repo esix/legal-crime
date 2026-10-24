@@ -54,7 +54,7 @@ export class CGameInput_Packet extends CGameInput {
     readInt8(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
         const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), 0x476461, valueRef);
+        sscanf(this.packetData.subarray(this.readCursor), " %d ", valueRef);
         const parsed = valueRef.get() & 0xff;
         out.set((parsed << 24) >> 24);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
@@ -67,7 +67,7 @@ export class CGameInput_Packet extends CGameInput {
     readInt16(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
         const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), 0x476461, valueRef);
+        sscanf(this.packetData.subarray(this.readCursor), " %d ", valueRef);
         const parsed = valueRef.get() & 0xffff;
         out.set((parsed << 16) >> 16);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
@@ -80,7 +80,7 @@ export class CGameInput_Packet extends CGameInput {
     readInt32(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
         const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), 0x476466, valueRef);
+        sscanf(this.packetData.subarray(this.readCursor), " %ld ", valueRef);
         const parsed = valueRef.get() | 0;
         out.set(parsed);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
@@ -118,9 +118,9 @@ export class CGameInput_Packet extends CGameInput {
         const msgBuffer = new Int8Array(0x400);
         const dataLen = this.packetData[0];
         // "Packet Data len: %ld"
-        sprintf(msgBuffer, 0x476488, dataLen);
+        sprintf(msgBuffer, "Packet Data len: %ld", dataLen);
         appendErrorLog(msgBuffer, 0x123);
-        sprintf(msgBuffer, 0x47647d, this.packetData.subarray(1));
+        sprintf(msgBuffer, "Data: (%s)", this.packetData.subarray(1));
         const result = appendErrorLog(msgBuffer, 0x125);
         return result;
     }

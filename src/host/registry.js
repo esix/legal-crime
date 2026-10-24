@@ -33,6 +33,7 @@ class HostHKey {                                       // HKEY host object retur
 
 // char* (image VA or byte view) -> JS string, one char per byte (cp1251 bytes kept as char codes).
 function cstr(p) {
+    if (typeof p === 'string') return p;
     let s = '';
     if (typeof p === 'number') {
         for (let a = p; ; a++) { const c = ro_u8(a); if (c === 0) break; s += String.fromCharCode(c); }

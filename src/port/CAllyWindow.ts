@@ -144,11 +144,11 @@ export class CAllyWindow {
     /** Loads Pics\AllyWin.bmp; returns 1, or 0 on failure. */
     loadSurface() {
       // "Pics\AllyWin.bmp"
-      const surf = loadPictureSurface(0x48e1b0);
+      const surf = loadPictureSurface("Pics\\AllyWin.bmp");
       this.surface = surf;
       if (surf === 0) {
         // "Couldn't load bitmap Pics\AllyWin.bmp"
-        appendErrorLog(0x48e1c1, 0);
+        appendErrorLog("Couldn't load bitmap Pics\\AllyWin.bmp", 0);
         return 0;
       }
       return 1;

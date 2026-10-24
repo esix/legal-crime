@@ -75,7 +75,7 @@ export function modularExponentiate(base, exponentWords, modulus) {
       shiftBytesRightOneBit(expBytes, 0x14);
     }
     if (opCount >= 0x100) {
-      printf(0x48d638);
+      printf("OPBUF exceeded.\n");
       crtExit(1);
     }
     nonZero = hasNonZeroByte(expBytes, 0x14);

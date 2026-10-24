@@ -17,8 +17,8 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-// VA of the config file name string "Capone.config".
-const CONFIG_FILE_PATH = 0x47799c;
+// The settings file.
+const CONFIG_FILE_PATH = "Capone.config";
 
 // Rectangles (RECT table at 0x48d4a4, stride 0x10): [0] the exit button (inclusive hit-test bounds; its picture is
 // blitted at left, top), [1] and [2] not referenced directly, [3..5] the positions (left, top) of the three win
@@ -142,22 +142,22 @@ export class CGameEndScreen {
     /** Loads the win or loss background, button and animation bitmaps. */
     loadSurfaces() {
       if (G.data_477994.isGameWon() !== 0) {
-        this.backgroundSurface = loadPictureSurface(0x48d505);
+        this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
       } else {
-        this.backgroundSurface = loadPictureSurface(0x48d516);
+        this.backgroundSurface = loadPictureSurface("Pics\\GameOver.bmp");
       }
       if (this.backgroundSurface !== 0) {
         if (G.data_477994.isGameWon() !== 0) {
-          this.buttonSurface = loadPictureSurface(0x48d528);
+          this.buttonSurface = loadPictureSurface("Pics\\GameWinB.bmp");
         } else {
-          this.buttonSurface = loadPictureSurface(0x48d53a);
+          this.buttonSurface = loadPictureSurface("Pics\\GameOvBu.bmp");
         }
         const btnSurf = this.buttonSurface;
         if (btnSurf !== 0) {
           if (G.data_477994.isGameWon() !== 0) {
-            this.animSurface = loadPictureSurface(0x48d54c);
+            this.animSurface = loadPictureSurface("Pics\\GameWinA.bmp");
           } else {
-            this.animSurface = loadPictureSurface(0x48d55e);
+            this.animSurface = loadPictureSurface("Pics\\GameOvAn.bmp");
           }
           if (this.animSurface !== 0) {
             // The original returns a stale, never-written stack value here. The only caller that reads the result
@@ -169,7 +169,7 @@ export class CGameEndScreen {
         }
       }
       // "Couldn't load bitmap"
-      appendErrorLog(0x48d570, 0);
+      appendErrorLog("Couldn't load bitmap", 0);
       return 0;
     }
 
@@ -400,9 +400,9 @@ export class CGameEndScreen {
       }
       // char[0x14]; fully written by sprintf before each use
       const numBuf = new Int8Array(0x14);
-      sprintf(numBuf, 0x48d585, graphMin);
+      sprintf(numBuf, "%ld", graphMin);
       drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0x1c2, 0x50, 0xc8, 2);
-      sprintf(numBuf, 0x48d585, graphMax);
+      sprintf(numBuf, "%ld", graphMax);
       drawShadowedTextAligned(backBuffer, numBuf, 0xee, 0xb4, 0x50, 0xc8, 2);
       // Axis and zero line: solid 0x848c7b.
       const axisColor = 0x848c7b;
@@ -420,7 +420,7 @@ export class CGameEndScreen {
         const st_0 = sub(fromDouble(GRAPH.zeroLabelBaseY),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         const zeroLabelY = crtFtol(st_0);
-        drawShadowedTextAligned(backBuffer, 0x48d589, 0xee, zeroLabelY, 0x50, 0xc8, 2);
+        drawShadowedTextAligned(backBuffer, "0", 0xee, zeroLabelY, 0x50, 0xc8, 2);
         // 465.0 - (-min * 280.0) / (max - min)
         const st_1 = sub(fromDouble(GRAPH.bottom),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
@@ -665,7 +665,7 @@ export class CGameEndScreen {
         }
       }
       // empty string
-      return this.chatInput.setText(0x48d504);
+      return this.chatInput.setText("");
     }
 
     // Original: sub_43ccb0 at 0x43ccb0

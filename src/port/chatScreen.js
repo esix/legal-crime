@@ -52,7 +52,7 @@ export function initChatDisplay(chat, address) {
   const textBox = chat.field_0xb0;
   textBox.initLayout(0x4f, TEXT_BOX.x, TEXT_BOX.y, w, 2, h);
   textBox.setScrollWhenFull(0);
-  textBox.setText(0x48e408);                       // empty string
+  textBox.setText("");
   textBox.setFocused(1);
   textBox.setNextWidget(textBox);
   textBox.setPrevWidget(textBox);
@@ -113,7 +113,7 @@ export function sendChatInputMessage(chatScreen) {
     }
   }
   // empty string
-  return chatScreen.field_0xb0.setText(0x48e408);
+  return chatScreen.field_0xb0.setText("");
 }
 
 // Original: sub_45e0b0 at 0x45e0b0
@@ -129,19 +129,19 @@ export function nextChatSequenceNumber(chatScreen) {
 /** Loads the ChatDisp.bmp and ChatDiBu.bmp surfaces. */
 export function loadChatSurfaces(chatScreen) {
   // "Pics\ChatDisp.bmp"
-  let surface = loadPictureSurface(0x48e409);
+  let surface = loadPictureSurface("Pics\\ChatDisp.bmp");
   chatScreen.field_0x0 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDisp.bmp"
-    appendErrorLog(0x48e42d, 0);
+    appendErrorLog("Couldn't load Pics\\ChatDisp.bmp", 0);
     return 0;
   }
   // "Pics\ChatDiBu.bmp"
-  surface = loadPictureSurface(0x48e41b);
+  surface = loadPictureSurface("Pics\\ChatDiBu.bmp");
   chatScreen.field_0x4 = surface;
   if (surface === 0) {
     // "Couldn't load Pics\ChatDiBu.bmp"
-    appendErrorLog(0x48e44d, 0);
+    appendErrorLog("Couldn't load Pics\\ChatDiBu.bmp", 0);
     return 0;
   }
   // UNVERIFIED: the original returns an uninitialised local (stack garbage) here; kept as 0.
@@ -426,7 +426,7 @@ export function handleChatNetMessage(chatScreen, message) {
       if (result === 0) {
         const lineBuf = new Int8Array(0x70);
         // "%s: %s"
-        sprintf(lineBuf, 0x48e46d, senderName, chatText);
+        sprintf(lineBuf, "%s: %s", senderName, chatText);
         result = addChatLine(lineList, lineBuf, senderId.get());
       }
     }

@@ -149,22 +149,22 @@ export class CMapSetupControl extends CControl {
       const yRef = stackDwordRef(frame, 2);
       const typeRef = stackDwordRef(frame, 4);
 
-      const file = fopen(fileName, 0x475df0);
+      const file = fopen(fileName, "r");
       this.blockRecordCount = 0;
       if (!file) {
         return 0;
       }
-      fscanf(file, 0x475e05);   // fscanf(fp, "%*[^\n]\n")
+      fscanf(file, "%*[^\n]\n");   // fscanf(fp, "%*[^\n]\n")
       // fscanf(fp, "%20s %d\n", keyword, &x)
-      fscanf(file, 0x475dfc, keyword, xRef);
+      fscanf(file, "%20s %d\n", keyword, xRef);
       // fscanf(fp, "%20s %d\n", keyword2, &y)
-      fscanf(file, 0x475dfc, keyword2, yRef);
+      fscanf(file, "%20s %d\n", keyword2, yRef);
       // "XDIM"
-      if (strcmp(keyword, 0x475df7) !== 0) {
+      if (strcmp(keyword, "XDIM") !== 0) {
         return 0;
       }
       // "YDIM"
-      if (strcmp(keyword2, 0x475df2) !== 0) {
+      if (strcmp(keyword2, "YDIM") !== 0) {
         return 0;
       }
       const yDim = rd16s(frame, 2);
@@ -186,9 +186,9 @@ export class CMapSetupControl extends CControl {
       this.mapWidth = rd16s(frame, 0);
       this.mapHeight = rd16s(frame, 2);
       // fscanf(fp, "%20s\n", keyword)
-      fscanf(file, 0x475e14, keyword);
+      fscanf(file, "%20s\n", keyword);
       // "BLOCKS"
-      if (strcmp(keyword, 0x475e0d) !== 0) {
+      if (strcmp(keyword, "BLOCKS") !== 0) {
         return 0;
       }
       // The original has no NULL check after allocating this buffer.
@@ -213,7 +213,7 @@ export class CMapSetupControl extends CControl {
           break;
         }
         // fscanf(fp, "%d %d %d\n", &x, &y, &type)
-        fscanf(file, 0x475e26, xRef, yRef, typeRef);
+        fscanf(file, "%d %d %d\n", xRef, yRef, typeRef);
         if (rd16s(frame, 0) === -1) {
           break;
         }
@@ -265,9 +265,9 @@ export class CMapSetupControl extends CControl {
         } while (this.mapWidth > i);
       }
       // fscanf(fp, "%20s\n", keyword)
-      fscanf(file, 0x475e14, keyword);
+      fscanf(file, "%20s\n", keyword);
       // "STARTPOINTS"
-      if (strcmp(keyword, 0x475e1a) !== 0) {
+      if (strcmp(keyword, "STARTPOINTS") !== 0) {
         return 0;
       }
       wr16(frame, 0, 0);
@@ -281,7 +281,7 @@ export class CMapSetupControl extends CControl {
           break;
         }
         // fscanf(fp, "%d %d\n", &x, &y)
-        fscanf(file, 0x475e30, xRef, yRef);
+        fscanf(file, "%d %d\n", xRef, yRef);
         const cellX = rd16s(frame, 0);
         if (cellX === -1) {
           break;

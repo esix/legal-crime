@@ -21,51 +21,51 @@ import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
 
-// VA of the config file name string "Capone.config".
-const CONFIG_FILE_PATH = 0x47799c;
-// VA of a read-only string used in the message-9 info window (": Дон Капоне»" in the image).
-const MSG9_NAME_STRING = 0x47695d;
+// The settings file.
+const CONFIG_FILE_PATH = "Capone.config";
+// Read-only string used in the message-9 info window (the tail of the game title).
+const MSG9_NAME_STRING = ": Дон Капоне»";
 
-// Sound file names (VAs of C strings, 0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
+// Sound file names (0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
 // 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
 const GAME_SOUND_FILES = [
-    0x477d50, 0x477d5a, 0, 0x477d64, 0x477d6d, 0x477d7a, 0x477d82, 0x477d8a,
-    0x477d96, 0x477da3, 0x477dae, 0x477dbb, 0x477dc8, 0x477dd5, 0x477de2, 0x477def,
-    0x477dfc, 0, 0, 0, 0, 0x477e09, 0x477e18, 0,
-    0x477e25, 0, 0x477e34, 0x477e43, 0x477e55, 0, 0, 0,
+    "Click.wav", "Crash.wav", 0, "Bang.wav", "Business.wav", "Gun.wav", "Hit.wav", "Machgun.wav",
+    "Police_s.wav", "select.wav", "Message7.wav", "Message1.wav", "Message2.wav", "Message3.wav", "Message4.wav", "Message5.wav",
+    "Message6.wav", 0, 0, 0, 0, "FBIInforms.wav", "Message8.wav", 0,
+    "OutOfFunds.wav", 0, "PoliceRaid.wav", "PoliceArrest1.wav", "PoliceArrest2.wav", 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
-    0x477e67, 0x477e7b, 0x477e8f, 0x477ea3, 0x477eb7, 0x477ecb, 0x477eda, 0x477ee7,
-    0x477ef1, 0x477efc, 0x477f0c, 0x477f21, 0x477f33, 0x477f40, 0x477f54, 0x477f60,
-    0x477f6b, 0x477f75, 0x477f80, 0x477f8c, 0x477f93, 0x477fa5, 0x477fb6, 0x477fc7,
-    0x477fd8, 0x477fe9, 0x477ffa, 0, 0, 0, 0, 0,
+    "BusinessRefuse1.wav", "BusinessRefuse2.wav", "BusinessRefuse3.wav", "BusinessRefuse4.wav", "BusinessRefuse5.wav", "ThiefSteal.wav", "CarClick.wav", "CarGo.wav",
+    "NewCar.wav", "Bootlegging.wav", "CollectionCenter.wav", "Entertainment.wav", "Gambling.wav", "TroubleShooting.wav", "Shotgun.wav", "Hitman.wav",
+    "Rifle.wav", "Permit.wav", "Message.wav", "HQ.wav", "TraningCenter.wav", "BusinessPay1.wav", "BusinessPay2.wav", "BusinessPay3.wav",
+    "BusinessPay4.wav", "BusinessPay5.wav", "BusinessPay6.wav", 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0x47800b, 0x47801d, 0x47802e, 0x478044,
-    0x478053, 0x478064, 0x478075, 0x478086, 0x478097, 0x4780a8, 0x4780b9, 0x4780ca,
-    0x4780e0, 0x4780f2, 0x478104, 0x478116, 0x478128, 0x47813b, 0x478153, 0x478164,
-    0x478177, 0x478188, 0x478198, 0x4781ad, 0x4781bb, 0x4781cb, 0x4781db, 0x4781eb,
-    0x4781fb, 0x47820b, 0x47821b, 0x478230, 0x478241, 0x478252, 0x478262, 0x478277,
-    0x478285, 0x478295, 0x4782a5, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0x4782b5, 0x4782c5, 0x4782d5, 0x4782e5,
-    0x4782fa, 0x47830b, 0x47831d, 0x47832e, 0x478344, 0x478353, 0x478364, 0x478375,
-    0x478386, 0x478397, 0x4783a8, 0x4783b9, 0x4783cf, 0x4783e1, 0x4783f2, 0x478402,
-    0x478417, 0x478425, 0x478435, 0x478445, 0x478455, 0x478465, 0x478475, 0x478485,
-    0x47849a, 0x4784ab, 0x4784bb, 0x4784ca, 0x4784de, 0x4784eb, 0x4784fa, 0x478509,
-    0x478518, 0x478527, 0x478536, 0x478545, 0x478559, 0x478569, 0x47857c, 0x47858e,
-    0x4785a5, 0x4785b5, 0x4785c7, 0x4785d9, 0x4785eb, 0x4785fd, 0x47860f, 0x478621,
-    0x478638, 0x47864b, 0x47865a, 0x478668, 0x47867b, 0x478687, 0x478695, 0x4786a3,
-    0x4786b1, 0x4786bf, 0x4786cd, 0x4786db, 0x4786ee,
+    0, 0, 0, 0, "BombmanArrive.wav", "BombmanClick.wav", "BombmanClickEnemy.wav", "BombmanDie.wav",
+    "BombmanIdle1.wav", "BombmanIdle2.wav", "BombmanIdle3.wav", "BombmanIdle4.wav", "BombmanIdle5.wav", "BombmanOrder.wav", "BombmanOrder.wav", "BombmanOrderHurry.wav",
+    "BombmanResign.wav", "CollectorHit1.wav", "CollectorHit2.wav", "CollectorHit3.wav", "GodfatherClick.wav", "GodfatherClickEnemy.wav", "GodfatherDie.wav", "GodfatherOrder.wav",
+    "HitmanArrive.wav", "HitmanClick.wav", "HitmanClickEnemy.wav", "HitmanDie.wav", "HitmanIdle1.wav", "HitmanIdle2.wav", "HitmanIdle3.wav", "HitmanIdle4.wav",
+    "HitmanIdle5.wav", "HitmanOrder.wav", "HitmanOrderHurry.wav", "HitmanResign.wav", "PistolArrive.wav", "PistolClick.wav", "PistolClickEnemy.wav", "PistolDie.wav",
+    "PistolIdle1.wav", "PistolIdle2.wav", "PistolIdle3.wav", 0, 0, 0, 0, 0,
+    0, 0, 0, 0, "PistolIdle4.wav", "PistolIdle5.wav", "PistolOrder.wav", "PistolOrderHurry.wav",
+    "PistolResign.wav", "ShotgunArrive.wav", "ShotgunClick.wav", "ShotgunClickEnemy.wav", "ShotgunDie.wav", "ShotgunIdle1.wav", "ShotgunIdle2.wav", "ShotgunIdle3.wav",
+    "ShotgunIdle4.wav", "ShotgunIdle5.wav", "ShotgunOrder.wav", "ShotgunOrderHurry.wav", "ShotgunResign.wav", "SniperArrive.wav", "SniperClick.wav", "SniperClickEnemy.wav",
+    "SniperDie.wav", "SniperIdle1.wav", "SniperIdle2.wav", "SniperIdle3.wav", "SniperIdle4.wav", "SniperIdle5.wav", "SniperOrder.wav", "SniperOrderHurry.wav",
+    "SniperResign.wav", "ThiefArrive.wav", "ThiefClick.wav", "ThiefClickEnemy.wav", "ThiefDie.wav", "ThiefIdle1.wav", "ThiefIdle2.wav", "ThiefIdle3.wav",
+    "ThiefIdle4.wav", "ThiefIdle5.wav", "ThiefOrder.wav", "ThiefOrderHurry.wav", "ThiefResign.wav", "ThompsonArrive.wav", "ThompsonClick.wav", "ThompsonClickEnemy.wav",
+    "ThompsonDie.wav", "ThompsonIdle1.wav", "ThompsonIdle2.wav", "ThompsonIdle3.wav", "ThompsonIdle4.wav", "ThompsonIdle5.wav", "ThompsonOrder.wav", "ThompsonOrderHurry.wav",
+    "ThompsonResign.wav", "ThugArrive.wav", "ThugClick.wav", "ThugClickEnemy.wav", "ThugDie.wav", "ThugIdle1.wav", "ThugIdle2.wav", "ThugIdle3.wav",
+    "ThugIdle4.wav", "ThugIdle5.wav", "ThugOrder.wav", "ThugOrderHurry.wav", "ThugResign.wav",
 ];
 // MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (any mode other than 1/2); only 7 slots used.
 const MENU_SOUND_FILES = (() => {
     const t = new Array(0xcd).fill(0);
-    t[0] = 0x4779b8;        // "ButtonClick.wav"
-    t[9] = 0x4779c8;        // "OverButton.wav"
-    t[10] = 0x4779d7;       // "Welcome.wav"
-    t[22] = 0x4779e3;       // "NewGame.wav"
-    t[23] = 0x4779ef;       // "NewGamer.wav"
-    t[24] = 0x4779fc;       // "WinEffect.wav"
-    t[25] = 0x477a0a;       // "LoseEffect.wav"
+    t[0] = "ButtonClick.wav";
+    t[9] = "OverButton.wav";
+    t[10] = "Welcome.wav";
+    t[22] = "NewGame.wav";
+    t[23] = "NewGamer.wav";
+    t[24] = "WinEffect.wav";
+    t[25] = "LoseEffect.wav";
     return t;
 })();
 
@@ -580,10 +580,10 @@ export class CApp {
     // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
     initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: number): any {
-        this.arrowCursor = LoadCursorA(hInstance, 0x478a53);       // "ArrowCur"
-        this.gotoCursor = LoadCursorA(hInstance, 0x478a4b);       // "GotoCur"
-        this.attackCursor = LoadCursorA(hInstance, 0x478a42);       // "AttackCu"
-        this.protectCursor = LoadCursorA(hInstance, 0x478a38);       // "ProtectCu"
+        this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
+        this.gotoCursor = LoadCursorA(hInstance, "GotoCur");
+        this.attackCursor = LoadCursorA(hInstance, "AttackCu");
+        this.protectCursor = LoadCursorA(hInstance, "ProtectCu");
         let esi = this.config.loadConfigFile(CONFIG_FILE_PATH);
         if (G.data_4779b4 !== 0) {
             this.config.setPlayerName(G.data_4e4dcc);
@@ -591,7 +591,7 @@ export class CApp {
         this.musicVolume = this.config.getMusicVolume();
         this.soundVolume = this.config.getSoundVolume();
         if (G.data_4a0e54.openDevice() === 0) {
-            appendErrorLog(0x478a5c, 0);                        // "Couldn't initialize CD Audio."
+            appendErrorLog("Couldn't initialize CD Audio.", 0);
         }
         if (esi !== 0) {
             return 0;
@@ -604,18 +604,18 @@ export class CApp {
         wndClass.field_0x8 = zeroVal;
         wndClass.field_0xc = zeroVal;
         wndClass.field_0x10 = hInstance;
-        wndClass.field_0x14 = LoadIconA(hInstance, 0x478a8f);
-        wndClass.field_0x18 = LoadCursorA(0, 0x478a86);
+        wndClass.field_0x14 = LoadIconA(hInstance, "LCICON");
+        wndClass.field_0x18 = LoadCursorA(0, "ARRORCUR");
         wndClass.field_0x1c = GetStockObject(4);
         wndClass.field_0x20 = 0;
-        wndClass.field_0x24 = 0x478a7a;                       // lpszClassName "Legal Crime"
+        wndClass.field_0x24 = "Legal Crime";                       // lpszClassName "Legal Crime"
         RegisterClassA(wndClass);
         // SM_CYSCREEN (1) is queried before SM_CXSCREEN (0).
         const screenH = GetSystemMetrics(1);
         const screenW = GetSystemMetrics(0);
-        esi = CreateWindowExA(0, 0x478a7a, 0x476950, 0x80000000, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
+        esi = CreateWindowExA(0, "Legal Crime", "«Чикаго, 1932: Дон Капоне»", 0x80000000, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
         if (!esi) {
-            appendErrorLog(0x478af6, 0x397);                    // "Window creation failed!"
+            appendErrorLog("Window creation failed!", 0x397);
             return 0;
         }
         G.data_477998 = esi;
@@ -636,19 +636,19 @@ export class CApp {
         this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {
             if (this.startNetworkFromCommandLine(hostAddress) === 0) {
-                appendErrorLog(0x478a9c, 0x46d);                // "KALI starting failed!"
+                appendErrorLog("KALI starting failed!", 0x46d);
                 return shutdownAppWindow(esi);
             }
         } else {
-            let videoWin = new CVideoPlayer().initVideoPlayer(0x478ab2);
+            let videoWin = new CVideoPlayer().initVideoPlayer("Welcome.avi");
             this.videoPlayer = videoWin;
             if (!(videoWin && videoWin.openVideoWindow(esi, hInstance) !== 0)) {
-                appendErrorLog(0x478abe, 0x4a3);                // "Out of memory while allocation memory to video display!"
+                appendErrorLog("Out of memory while allocation memory to video display!", 0x4a3);
                 return shutdownAppWindow(esi);
             }
         }
         if (SetTimer(esi, 1, this.timerPeriodMs, 0) === 0) {
-            appendErrorLog(0x478bd8, 0x4b9);                    // "Flipping timer setting failed!"
+            appendErrorLog("Flipping timer setting failed!", 0x4b9);
             return shutdownAppWindow(esi);
         }
         return 1;
@@ -684,7 +684,7 @@ export class CApp {
         }
         switch (ebx) {
         case 1: {
-            ebx = fopen(0x478c90, 0x478c9b);
+            ebx = fopen("LCData.bin", "r");
             if (ebx === 0) {
                 ebx = new CLicenceScreen().initLicenceScreen();
                 this.licenceScreen = ebx;
@@ -696,13 +696,13 @@ export class CApp {
                 this.mainMenu = 0;
                 const screen = this.licenceScreen;
                 if (!screen) {
-                    return appendErrorLog(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!"
+                    return appendErrorLog("Out of memory while allocation memory to licence input!", 0x576);
                 }
                 res = screen.setupLicenceScreen();
                 if (res !== 0) {
                     return res;
                 }
-                return appendErrorLog(0x478c9d, 0x57b);         // "Licence input initialization failed!"
+                return appendErrorLog("Licence input initialization failed!", 0x57b);
             }
             fclose(ebx);
             let skipToPost = false;                         // skip straight to the WM_CLOSE post below
@@ -1509,7 +1509,7 @@ export class CApp {
                             this.world = ebx;
                             if (!ebx) {
                                 // "Game world creation failed!"
-                                appendErrorLog(0x478d24, 1);
+                                appendErrorLog("Game world creation failed!", 1);
                                 PostMessageA(hwnd, 0x10, 0, 0);
                                 break dflt;
                             }
@@ -1524,7 +1524,7 @@ export class CApp {
                             }
                             if (clickResult === 0) {
                                 // "Episode initialization failed!"
-                                appendErrorLog(0x478d40, 0x8b0);
+                                appendErrorLog("Episode initialization failed!", 0x8b0);
                                 PostMessageA(hwnd, 0x10, 0, 0);
                                 break dflt;
                             }
@@ -1540,7 +1540,7 @@ export class CApp {
                             this.teardownGameSession(1);
                             this.shutdownAudio();
                             Sleep(0x3e8);
-                            ebx = new CVideoPlayer().initVideoPlayer(0x478d5f);
+                            ebx = new CVideoPlayer().initVideoPlayer("Final.avi");
                             this.videoPlayer = ebx;
                             if (ebx) {
                                 if (ebx.openVideoWindow(G.data_477998, G.data_4e49d0) !== 0) {
@@ -1548,7 +1548,7 @@ export class CApp {
                                 }
                             }
                             // "Out of memory while allocation memory to video display!"
-                            appendErrorLog(0x478d69, 0x8c0);
+                            appendErrorLog("Out of memory while allocation memory to video display!", 0x8c0);
                             break dflt;
                         }
                     }
@@ -1782,7 +1782,7 @@ export class CApp {
             const comm = this.gameComm;
             if (!comm) {
                 // "Game communication creation failed!"
-                appendErrorLog(0x478e24, 1);
+                appendErrorLog("Game communication creation failed!", 1);
                 return 3;
             }
             if (comm.openSocket() !== 0) {
@@ -1826,7 +1826,7 @@ export class CApp {
             this.newGameScreen = esi;
             if (!esi || esi.loadMapListAndBitmaps() === 0) {
                 // "New game display creation failed!"
-                appendErrorLog(0x478e48, 1);
+                appendErrorLog("New game display creation failed!", 1);
                 return 6;
             }
             this.clearScreen(0, 0, 0);
@@ -2336,7 +2336,7 @@ export class CApp {
                 if (name !== 0) {
                     if (slot.loadSound(name) !== 0) {
                         // "%s (%ld) sound effect loading failed!"
-                        sprintf(msgBuf, 0x478e6a, GAME_SOUND_FILES[i], i);
+                        sprintf(msgBuf, "%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
                         appendErrorLog(msgBuf, 0xba6);
                     }
                     const vol = this.config.getSoundVolume();
@@ -2366,7 +2366,7 @@ export class CApp {
         for (;;) {
             if (MENU_SOUND_FILES[i] !== 0) {
                 if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i]) !== 0) {
-                    sprintf(msgBuf, 0x478e6a, MENU_SOUND_FILES[i], i);
+                    sprintf(msgBuf, "%s (%ld) sound effect loading failed!", MENU_SOUND_FILES[i], i);
                     appendErrorLog(msgBuf, 0xbba);
                 }
                 const vol = this.config.getSoundVolume();
@@ -2414,7 +2414,7 @@ export class CApp {
                     if (cbyte(text, 0) !== 0) {
                         for (;;) {
                             lineBuf[0] = 0;
-                            // text is an image VA (e.g. a string-table entry) or a byte view (a caller's buffer)
+                            // text is a string (e.g. a string-table entry) or a byte view (a caller's buffer)
                             const src = cadd(text, ebx);
                             const n = copyTextLineAlt(lineBuf, src);
                             ebx = (ebx + n) | 0;
@@ -2530,7 +2530,7 @@ export class CApp {
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         const msgPos = pack16(0xffff, 0xffff);
                         packetRef.get().readChatMessage(chatSender, chatText);
-                        sprintf(chatLine, 0x478e90, chatSender, chatText);
+                        sprintf(chatLine, "%s: %s", chatSender, chatText);
                         const c4c = this.gameScreen;
                         if (c4c) {
                             c4c.addMessage(4, chatLine, msgPos);
@@ -2620,7 +2620,7 @@ export class CApp {
             return 0;
         }
         const map = this.newGameScreen.getSelectedMapName(0);
-        sprintf(mapPath, 0x478ec0, map);
+        sprintf(mapPath, "Maps\\%s.map", map);
         edi = this.newGameScreen.getRegisteredPeerId();
         const gameKey = this.newGameScreen.getRegisteredGameKey();
         if ((gameKey | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
@@ -2656,7 +2656,7 @@ export class CApp {
         ebx = new CWorld().initWorld(this.gameComm);
         this.world = ebx;
         if (!ebx) {
-            appendErrorLog(0x478d24, 1);                        // "Game world creation failed!"
+            appendErrorLog("Game world creation failed!", 1);
             return 2;
         }
         ebx.setNotifyCallback(0x4192f5, this);
@@ -2672,7 +2672,7 @@ export class CApp {
             edi = ebx;
         }
         if (!edi || edi.loadMapFile(mapPath) === 0) {
-            appendErrorLog(0x478ecc, 1);                        // "World creation failed!"
+            appendErrorLog("World creation failed!", 1);
             return 3;
         }
         this.world.issueCommand(edi);
@@ -2708,7 +2708,7 @@ export class CApp {
         if (res === 1) {
             G.data_4a0e74 = this.scenarioScreen.getSelectedScenario();
             const name = this.scenarioScreen.getSelectedMapText(0);
-            sprintf(G.data_4a0e78, 0x478ec0, name);
+            sprintf(G.data_4a0e78, "Maps\\%s.map", name);
             const screen = this.scenarioScreen;
             if (screen) {
                 screen.destroyScenarioScreen();
@@ -2721,7 +2721,7 @@ export class CApp {
             this.world = esi;
             if (!esi) {
                 // "Game world creation failed!"
-                appendErrorLog(0x478d24, 1);
+                appendErrorLog("Game world creation failed!", 1);
                 res = PostMessageA(hwnd, 0x10, 0, 0);
                 return res;
             }
@@ -2736,7 +2736,7 @@ export class CApp {
             }
             if (esi === 0) {
                 // "Episode initialization failed!"
-                appendErrorLog(0x478d40, 0xe0f);
+                appendErrorLog("Episode initialization failed!", 0xe0f);
                 res = PostMessageA(hwnd, 0x10, 0, 0);
                 return res;
             }

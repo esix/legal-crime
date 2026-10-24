@@ -13,10 +13,10 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRecruitCommand, CPlayer, CWorld } from "./classes.ts";
 
-// Image addresses of the 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
+// The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [
-    4683020, 4683035, 4683047, 4683059, 4683069, 4683082, 4683092, 4683105, 4683116, 4683125, 4683139, 4683153,
-    4683166, 4683180, 4683193, 4683204,
+    "Лексингтон Инн", "Хоуторн Инн", "Никита Клаб", "Метрополь", "Карнеги Холл", "Лайон Инн", "Отель Моррис", "Каунти Инн", "Три Туза", "Клуб Двадцати", "Сабмарин Клаб", "Кафе Монмари",
+    "Кафе Корлеоне", "Бар Колосимо", "Адонис Бар", "Коттон Бар",
 ];
 // Maximum distance for an action at a cell (double 2.1).
 const ACTION_RANGE = 2.1;

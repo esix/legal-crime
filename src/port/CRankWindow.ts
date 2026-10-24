@@ -227,11 +227,11 @@ export class CRankWindow {
     /** Loads GameRank.bmp; returns 1 or 0. */
     loadSurface() {
       // 0x48e550 = "Pics\GameRank.bmp"
-      const surf = loadPictureSurface(0x48e550);
+      const surf = loadPictureSurface("Pics\\GameRank.bmp");
       this.surface = surf;
       if (surf === 0) {
         // 0x48e562 = "Couldn't load surface"
-        appendErrorLog(0x48e562, 0);
+        appendErrorLog("Couldn't load surface", 0);
         return 0;
       }
       return 1;

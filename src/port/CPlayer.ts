@@ -1455,7 +1455,7 @@ export class CPlayer extends CGameObject {
       G.data_4a139c[3] = G.data_4a0cc0.getString(0x14, 6);
       G.data_4a139c[4] = G.data_4a0cc0.getString(0x14, 7);
       G.data_4a139c[5] = G.data_4a0cc0.getString(0x14, 8);
-      strcpy(this.playerName, 0x488794);
+      strcpy(this.playerName, "Unknown");
       this.world = CWorld;
       this.auxFlag = 1;
       this.alive = 1;

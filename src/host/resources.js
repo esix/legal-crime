@@ -59,6 +59,7 @@ export function rsrcFindResource(type, name) {
 
 // lpName operand: MAKEINTRESOURCE id (< 0x10000) or a char* (image VA / byte view) -> number | string.
 function resName(p) {
+    if (typeof p === 'string') return p;
     if (typeof p === 'number') {
         if ((p >>> 0) < 0x10000) return p & 0xffff;
         let s = '';

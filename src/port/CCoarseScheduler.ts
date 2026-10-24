@@ -94,7 +94,7 @@ export class CCoarseScheduler extends CScheduler {
                     this.currentDay = (this.currentDay + 1) >>> 0;
                     if (ugt(this.currentDay, 0x173)) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
-                        appendErrorLog(0x4777b4, 0x1ab);           // "Bang: Full year!"
+                        appendErrorLog("Bang: Full year!", 0x1ab);
                     }
                 }
             }

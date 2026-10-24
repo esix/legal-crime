@@ -1,12 +1,13 @@
-// Host-side cp1251 helpers for shims that decode game strings (decoding to a JS string happens only inside
-// host shims). Game `char*` arguments are image VAs (numbers) or byte views; both are read through mem.js cbyte.
+// Host-side helpers for shims that take game strings. A game `char*` argument is a JS string, an image VA (number)
+// or a cp1251 byte view; the last two are read through mem.js cbyte.
 import { cbyte } from '../runtime/mem.js';
-
-const DEC = new TextDecoder('windows-1251');
+import { decodeCp1251, encodeCp1251 } from '../runtime/cp1251.js';
+export { cp1251Byte } from '../runtime/cp1251.js';
 
 // Bytes of the NUL-terminated string at p (VA or byte view), without the NUL. A byte view without a NUL ends at
 // its last element (cbyte would throw past the end).
 export function cstrBytes(p) {
+    if (typeof p === 'string') return encodeCp1251(p);
     const out = [];
     const lim = typeof p === 'number' ? Infinity : p.length;
     for (let i = 0; i < lim; i++) {
@@ -19,19 +20,6 @@ export function cstrBytes(p) {
 
 // cp1251 decode of the NUL-terminated string at p.
 export function cstrToJs(p) {
-    return DEC.decode(cstrBytes(p));
+    return typeof p === 'string' ? p : decodeCp1251(cstrBytes(p));
 }
 
-// One JS character → its cp1251 byte, or -1 when unmappable.
-let ENC = null;
-export function cp1251Byte(ch) {
-    if (ENC === null) {
-        ENC = new Map();
-        const all = new Uint8Array(256);
-        for (let i = 0; i < 256; i++) all[i] = i;
-        const s = DEC.decode(all);
-        for (let i = 0; i < 256; i++) if (!ENC.has(s[i])) ENC.set(s[i], i);
-    }
-    const b = ENC.get(ch);
-    return b === undefined ? -1 : b;
-}

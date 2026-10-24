@@ -169,7 +169,7 @@ export class CStartNetScreen {
       const chatBox = this.chatInput;
       chatBox.initLayout(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
       chatBox.setScrollWhenFull(0);
-      chatBox.setText(0x488c28);
+      chatBox.setText("");
       chatBox.setFocused(0);
       chatBox.setNextWidget(chatBox);
       chatBox.setPrevWidget(chatBox);
@@ -225,13 +225,13 @@ export class CStartNetScreen {
           addPendingPacket(this.pendingMessages, msg, seq);
         }
       }
-      return this.chatInput.setText(0x488c28);
+      return this.chatInput.setText("");
     }
 
     // Original: sub_434420 at 0x434420
     /** Clears the chat text input widget. */
     clearChatInput() {
-      return this.chatInput.setText(0x488c28);
+      return this.chatInput.setText("");
     }
 
     // Original: sub_434440 at 0x434440
@@ -248,11 +248,11 @@ export class CStartNetScreen {
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
     loadScreenSurfaces() {
       // "Pics\StartNet.bmp"
-      let surface = loadPictureSurface(0x488c29);
+      let surface = loadPictureSurface("Pics\\StartNet.bmp");
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\StartNBu.bmp"
-        surface = loadPictureSurface(0x488c3b);
+        surface = loadPictureSurface("Pics\\StartNBu.bmp");
         this.buttonsSurface = surface;
         if (surface !== 0) {
           this.peerScrollBar.setSourceSurface(this.buttonsSurface);
@@ -262,7 +262,7 @@ export class CStartNetScreen {
         }
       }
       // "Couldn't load surface"
-      appendErrorLog(0x488c4d, 0);
+      appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
 
@@ -562,14 +562,14 @@ export class CStartNetScreen {
         do {
           if (item.isSelected() !== 0) {
             if (G.data_488c64 < 3) {
-              sprintf(textBuf, 0x488c7b, item.getEntryName());
+              sprintf(textBuf, "%s", item.getEntryName());
               drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
                 (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 3, 5);
-              sprintf(textBuf, 0x488c85, item.getEntryNumber());
+              sprintf(textBuf, "%ld", item.getEntryNumber());
               drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, 0x67,
                 5);
             }
-            sprintf(textBuf, 0x488c7b, item.getEntryComment());
+            sprintf(textBuf, "%s", item.getEntryComment());
             drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, 3, 0);
             item = 0;
           } else {
@@ -594,7 +594,7 @@ export class CStartNetScreen {
         for (;;) {
           const playerInfo = item.getInfoText();
           const playerName = item.getName();
-          sprintf(textBuf, 0x488c68, playerName, playerInfo);
+          sprintf(textBuf, "%s/%s", playerName, playerInfo);
           drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, 3, 0);
           textY = (textY + 0xf) | 0;
           item = iteratePlayerList(this.lobbyPlayers, 0);
@@ -701,23 +701,23 @@ export class CStartNetScreen {
           if (gameList.getSortMode() === 0) {
             const hostName = item.getHostPlayerName();
             const hostLocation = item.getHostLocation();
-            sprintf(textBuf, 0x488c68, hostLocation, hostName);
+            sprintf(textBuf, "%s/%s", hostLocation, hostName);
           } else {
             const hostLocation = item.getHostLocation();
             const hostName = item.getHostPlayerName();
-            sprintf(textBuf, 0x488c68, hostName, hostLocation);
+            sprintf(textBuf, "%s/%s", hostName, hostLocation);
           }
           drawShadowedTextAligned(backBuffer, textBuf, 0x26, esi, 0x96, 1, textStyle);
           const description = item.getSessionDescription();
           const maxPlayers = int16(item.getSessionMaxPlayers());
           const playerCount = int16(item.getSessionPlayerCount());
-          sprintf(textBuf, 0x488c6e, playerCount, maxPlayers, description);
+          sprintf(textBuf, "(%ld/%ld) %s", playerCount, maxPlayers, description);
           drawShadowedTextAligned(backBuffer, textBuf, 0xbd, esi, 0x82, 1, textStyle);
           if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
             if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
-              sprintf(textBuf, 0x488c7b, G.data_488c10[int16(item.getSessionGameOption())]);
+              sprintf(textBuf, "%s", G.data_488c10[int16(item.getSessionGameOption())]);
             } else {
-              sprintf(textBuf, 0x488c7b, G.data_488c10[5]);
+              sprintf(textBuf, "%s", G.data_488c10[5]);
             }
           } else {
             let isEven = false;
@@ -729,13 +729,13 @@ export class CStartNetScreen {
             }
             if (isEven) {
               // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.data_488c10[6].
-              sprintf(textBuf, 0x488c7e, G.data_488c10[int16(item.getSessionGameOption())]);
+              sprintf(textBuf, "%s (S)", G.data_488c10[int16(item.getSessionGameOption())]);
             } else {
-              sprintf(textBuf, 0x488c7b, item.getSessionVersionText());
+              sprintf(textBuf, "%s", item.getSessionVersionText());
             }
           }
           drawShadowedTextAligned(backBuffer, textBuf, 0x144, esi, 0x50, 1, textStyle);
-          sprintf(textBuf, 0x488c7b, item.getSessionComment());
+          sprintf(textBuf, "%s", item.getSessionComment());
           drawShadowedTextAligned(backBuffer, textBuf, 0x199, esi, 0x14f, 1, textStyle);
           esi = (esi + 0xf) | 0;
           item = gameList.getFirstOrNextItem(0);
@@ -825,10 +825,10 @@ export class CStartNetScreen {
         }
         if (item !== 0 && ((SERVER_LIST.y2 + -0xe) | 0) > esi) {
           for (;;) {
-            sprintf(textBuf, 0x488c7b, item.getEntryName());
+            sprintf(textBuf, "%s", item.getEntryName());
             drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, esi,
               (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 1, 0);
-            sprintf(textBuf, 0x488c85, item.getEntryNumber());
+            sprintf(textBuf, "%ld", item.getEntryNumber());
             drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, esi, 0x28, 0x65, 0);
             esi = (esi + 0xf) | 0;
             item = this.serverList.iterateEntries(0);
@@ -1151,7 +1151,7 @@ export class CStartNetScreen {
           result = hasChatMessageId(chatList, playerId.get());
           if (result === 0) {
             const lineBuf = new Int8Array(0x70);         // stack char buffer
-            sprintf(lineBuf, 0x488ca0, playerName, chatText);
+            sprintf(lineBuf, "%s: %s", playerName, chatText);
             result = addChatLine(chatList, lineBuf, playerId.get());
           }
         }

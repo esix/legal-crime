@@ -12,8 +12,8 @@ export class CControl extends CFactoryObject {
     }
 
     // Original: sub_404ad0 at 0x404ad0
-    // vtable slot +0x18 (GetName): returns the image address of the string "Control".
+    // vtable slot +0x18 (GetName): returns "Control".
     getTypeName() {
-      return 0x475de8;
+      return "Control";
     }
 }

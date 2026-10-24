@@ -70,7 +70,7 @@ export class CMapList {
       const findData = zeroInit({}, 'W32_WIN32_FIND_DATAA');
       const cFileName = findData.field_0x2c;
       const mapName = new Int8Array(0x104); // uninitialised in the original
-      const findHandle = FindFirstFileA(0x48dd9c, findData);
+      const findHandle = FindFirstFileA("Maps\\*.map", findData);
       if (findHandle === -1) {             // handle is a host object or -1
         return 0;
       }

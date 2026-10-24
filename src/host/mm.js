@@ -23,6 +23,7 @@ import { cbyte, rd32 } from '../runtime/mem.js';
 // object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
 // a struct passed as its first char[] field.
 function charPtrName(p) {
+    if (typeof p === 'string') return p;
     let b = p;
     if (typeof p === 'object' && p !== null && !ArrayBuffer.isView(p) && ArrayBuffer.isView(p.field_0x0)) {
         b = p.field_0x0;
