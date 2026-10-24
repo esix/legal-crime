@@ -127,27 +127,58 @@ async function runChild(name, { shots, every, dist }) {
 // Digest of the game state: a walk from the globals over game objects (those with a layout, __cls) and arrays, in
 // property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio) and Windows SDK
 // structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
-// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer) are
-// left out, so the port can drop them.
+// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer) and the
+// constant string table are left out, so the port can drop them.
+// Text is compared as text, so C strings can become JS strings: a char array (Int8Array, or a Uint8Array in one of
+// the text globals) hashes as its C string (cp1251, up to the NUL), the same as the equal JS string; in the
+// string-pointer globals a number is an address of a string in the exe image and hashes as that string.
 function stateDigest(G) {
-    const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90']);
+    const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0']);
+    const TEXT_GLOBALS = new Set(['data_4a0bbc', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e4dcc', 'data_4e4dea',
+        'data_4e341c', 'data_4e3a2c']);
+    const STRING_POINTER_GLOBALS = new Set(['data_476744', 'data_488c10', 'data_4a139c']);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
     const seen = new Map();
-    const visit = (v) => {
+    const visit = (v, text, pointers) => {
         const t = typeof v;
-        if (t === 'number' || t === 'string' || t === 'boolean') { mix(v); return; }
+        if (t === 'string') { mix('"' + v); return; }
+        if (t === 'number' && pointers && v !== 0) { mix('"' + imageString(v)); return; }
+        if (t === 'number' || t === 'boolean') { mix(v); return; }
         if (v === null || v === undefined || t !== 'object') { mix(t); return; }
-        if (ArrayBuffer.isView(v)) { if (v.length > 0x10000) { mix('big'); return; } mix(Array.prototype.join.call(v, ',')); return; }
+        if (ArrayBuffer.isView(v)) {
+            if (v instanceof Int8Array || (text && v instanceof Uint8Array)) { mix('"' + cString(v)); return; }
+            if (v.length > 0x10000) { mix('big'); return; }
+            mix(Array.prototype.join.call(v, ',')); return;
+        }
         const isGame = Array.isArray(v) || (typeof v.__cls === 'string' && !v.__cls.startsWith('W32_'));
         if (!isGame) { mix('host'); return; }
         if (seen.has(v)) { mix('#' + seen.get(v)); return; }
         seen.set(v, seen.size);
-        if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x); return; }
-        for (const k of Object.keys(v)) { if (k === 'vtable') continue; visit(v[k]); }
+        if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x, text, pointers); return; }
+        for (const k of Object.keys(v)) { if (k === 'vtable') continue; visit(v[k], text, pointers); }
     };
-    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k]);
+    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k], TEXT_GLOBALS.has(k), STRING_POINTER_GLOBALS.has(k));
     return (h >>> 0).toString(16);
+}
+
+// (Function declarations only: the child run starts before the module's top-level bindings are initialized.)
+function cString(bytes) {
+    const b = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const end = b.indexOf(0);
+    return new TextDecoder('windows-1251').decode(end < 0 ? b : b.subarray(0, end));
+}
+
+// The NUL-terminated string at an address in the exe's data sections (assets/Capone.data, as src/runtime/image.js).
+function imageString(va) {
+    const imageBytes = imageString.bytes ??= readFileSync(join(ROOT, 'assets', 'Capone.data'));
+    const SECTIONS = [[0x401000, 0x1000, 0x0, 0x1000], [0x473000, 0x72000, 0x1000, 0x2dc00], [0x4e5000, 0xc00, 0x2ec00, 0xc00]];
+    for (const [base, vsize, off, rsize] of SECTIONS) {
+        if (va < base || va >= base + vsize || va - base >= rsize) continue;
+        const start = off + va - base;
+        return cString(imageBytes.subarray(start, imageBytes.indexOf(0, start)));
+    }
+    throw new Error('state digest: string pointer outside the image: ' + va);
 }
 
 function hashStr(s) {
