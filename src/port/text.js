@@ -231,59 +231,6 @@ export function readNextToken(src, outToken) {
     return cadd(src, pos);
 }
 
-// Original: sub_447a00 at 0x447a00
-// Copies src into dst up to (not including) the first '\0' or '\n', NUL-terminates dst and returns the
-// number of bytes copied.
-/** Copies src up to NUL or newline into dst, terminates it, returns the count. */
-export function copyLine(dst, src) {
-    let len = 0;
-    let ch = cbyte(src, 0);
-    if (ch !== 0) {
-        if (ch !== 0xa) {
-            let off = 0;
-            for (;;) {
-                ch = cbyte(src, off);
-                const dstPos = off;
-                dst[dstPos] = ch;
-                off = off + 1;
-                len = (len + 1) | 0;
-                ch = cbyte(src, off);
-                if (ch === 0) break;
-                if (ch === 0xa) break;
-            }
-        }
-    }
-    dst[len] = 0;
-    // UNVERIFIED: the original can overflow dst here (no capacity check)
-    return len;
-}
-
-// Original: sub_464460 at 0x464460
-// Copies src up to (not including) the first NUL or '\n' into dest, NUL-terminates dest and returns the number
-// of characters copied. The only caller passes a 0x100-byte dest and a view into a 0x1000-byte buffer.
-/** Copies src up to the first NUL or newline into dest, NUL-terminates, returns the count. */
-export function copyTextLine(dest, src) {
-  let len = 0;
-  let ch = cbyte(src, 0);
-  if (ch !== 0 && ch !== 0xa) {
-    let srcPos = 0;
-    for (;;) {
-      ch = cbyte(src, srcPos);
-      const dstPos = srcPos;
-      // UNVERIFIED: the original can overflow dest here (no capacity check); a typed-array store past the end is dropped.
-      dest[dstPos] = ch;
-      srcPos = (srcPos + 1) | 0;
-      len = (len + 1) | 0;
-      ch = cbyte(src, srcPos);
-      if (ch === 0) break;
-      if (ch === 0xa) break;
-    }
-  }
-  // UNVERIFIED: the original can overflow dest here.
-  dest[len] = 0;
-  return len;
-}
-
 // Latin -> cp1251 Cyrillic keyboard layout map for character codes 0x20..0x7e (int32 table at 0x49ef90, entry
 // charCode - 0x20).
 const CHAR_TRANSLATION = [
@@ -303,4 +250,11 @@ export function translateCharCode(charCode) {
         return charCode;
     }
     return CHAR_TRANSLATION[charCode - 0x20];
+}
+
+// The first `count` lines of a text ("" past its end): the episode texts are read this way, a line at a time up to
+// the next newline (the original's line-copy helpers sub_447a00, sub_464460, sub_466450).
+export function textLines(text, count) {
+    const lines = text.split("\n");
+    return Array.from({ length: count }, (_, i) => lines[i] ?? "");
 }

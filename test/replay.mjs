@@ -134,7 +134,7 @@ async function runChild(name, { shots, every, dist }) {
 // string-pointer globals a number is an address of a string in the exe image and hashes as that string.
 function stateDigest(G) {
     const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0']);
-    const TEXT_GLOBALS = new Set(['data_4a0bbc', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e4dcc', 'data_4e4dea',
+    const TEXT_GLOBALS = new Set(['data_4a0bbc', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e4dcc', 'data_4e4dea', 'data_4e4068',
         'data_4e341c', 'data_4e3a2c']);
     const STRING_POINTER_GLOBALS = new Set(['data_476744', 'data_488c10', 'data_4a139c', 'data_4e3a08',
         ...Array.from({ length: 13 }, (_, i) => 'data_' + (0x4a1368 + 4 * i).toString(16))]);

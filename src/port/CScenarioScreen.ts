@@ -9,11 +9,11 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, uint16, ult } from "../runtime/mem.js";
+import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { crtChkstk, crtOperatorDelete, strcpy, strlen } from "./crt.js";
+import { crtChkstk } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
-import { copyTextLine, drawShadowedTextAligned } from "./text.js";
+import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
@@ -57,86 +57,14 @@ export class CScenarioScreen {
       this.mapList.initMapList();
       this.scrollBar.initScrollBar();
       if (G.data_49169c === 0) {
-        // char[0x1000] stack buffer.
-        // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
-        const buf = new Uint8Array(0x1000);
-        let episode = 0;                                     // index into EPISODE_FILE_NAMES
-        let recOff = 0;                                      // byte offset of the record, stride 0x4c
-        do {
-          const rec = G.data_4e3a2c[(recOff / 0x4c) | 0];
-          buf[0] = 0;
-          readEpisodeSection("SCENARIONAME", EPISODE_FILE_NAMES[episode], buf, 0x1000);
-          if (buf[0] !== 0) {
-            const nameBuf = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1)
-            rec.field_0x0 = nameBuf;
-            strcpy(nameBuf, buf);
-          } else {
-            rec.field_0x0 = "";
-          }
-          // byte offset into the story lines
-          let slotOff = 0;
-          do {
-            const storyLine = new Uint8Array(0x100);          // operator new(0x100)
-            rec.field_0x4[slotOff >> 2] = storyLine;
-            storyLine[0] = 0;
-            slotOff = (slotOff + 4) | 0;
-          } while (ult(slotOff, 0x38));
-          buf[0] = 0;
-          readEpisodeSection("STORYTEXT", EPISODE_FILE_NAMES[episode], buf, 0x1000);
-          let textPos = 0;                                    // offset into buf
-          let line = 0;                                  // index into the story lines
-          const lineCount = 14;
-          do {
-            textPos = (textPos + copyTextLine(rec.field_0x4[line], buf.subarray(textPos))) | 0;
-            // UNVERIFIED: if textPos reaches 0x1000 the original reads past the end of the stack buffer here.
-            if (buf[textPos] === 0xa) {
-              textPos = (textPos + 1) | 0;
-            }
-            line = line + 1;
-          } while (lineCount > line);
-          slotOff = 0;
-          do {
-            if (cbyte(rec.field_0x4[slotOff >> 2], 0) === 0) {
-              crtOperatorDelete(rec.field_0x4[slotOff >> 2]);
-              rec.field_0x4[slotOff >> 2] = 0;
-            }
-            slotOff = (slotOff + 4) | 0;
-          } while (ult(slotOff, 0x38));
-          slotOff = 0;                                        // byte offset into the objective lines
-          do {
-            const objLine = new Uint8Array(0x100);          // operator new(0x100)
-            rec.field_0x3c[slotOff >> 2] = objLine;
-            objLine[0] = 0;
-            slotOff = (slotOff + 4) | 0;
-          } while (ult(slotOff, 0xc));
-          buf[0] = 0;
-          readEpisodeSection("OBJECTIVETEXT", EPISODE_FILE_NAMES[episode], buf, 0x1000);
-          textPos = copyTextLine(rec.field_0x3c[0], buf);
-          if (buf[textPos] === 0xa) {
-            textPos = (textPos + 1) | 0;
-          }
-          textPos = (textPos + copyTextLine(rec.field_0x3c[1], buf.subarray(textPos))) | 0;
-          if (buf[textPos] === 0xa) {
-            textPos = (textPos + 1) | 0;
-          }
-          copyTextLine(rec.field_0x3c[2], buf.subarray(textPos));
-          slotOff = 0;
-          do {
-            if (cbyte(rec.field_0x3c[slotOff >> 2], 0) === 0) {
-              crtOperatorDelete(rec.field_0x3c[slotOff >> 2]);
-              rec.field_0x3c[slotOff >> 2] = 0;
-            }
-            slotOff = (slotOff + 4) | 0;
-          } while (ult(slotOff, 0xc));
-          buf[0] = 0;
-          readEpisodeMapName(EPISODE_FILE_NAMES[episode], buf, 0x1000);
-          const mapName = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1)
-          rec.field_0x48 = mapName;
-          strcpy(mapName, buf);
-          // next record
-          episode = episode + 1;
-          recOff = (recOff + 0x4c) | 0;
-        } while (ult(recOff, 0x63c));
+        // Empty story and objective lines are 0 (the original frees them).
+        EPISODE_FILE_NAMES.forEach((fileName, episode) => {
+          const rec = G.data_4e3a2c[episode];
+          rec.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
+          rec.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
+          rec.objectiveLines = textLines(readEpisodeSection("OBJECTIVETEXT", fileName, 0x1000), 3).map((line) => line || 0);
+          rec.mapName = readEpisodeMapName(fileName);
+        });
         G.data_49169c = 1;
       }
       this.backgroundSurface = 0;
@@ -307,11 +235,11 @@ export class CScenarioScreen {
           stepEnd = Math.imul(eax.selectedScenario, 7);
         } while (stepEnd > stepY);
       }
-      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
+      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].name, 0x19a, 0x46, 0x2bc, 0x68, 2);
       let lineOff = 0;                                    // byte offset into the story lines
       let textY = 0x6d;
       do {
-        const storyLine = G.data_4e3a2c[this.selectedScenario].field_0x4[lineOff >> 2];
+        const storyLine = G.data_4e3a2c[this.selectedScenario].storyLines[lineOff >> 2];
         if (storyLine !== 0) {
           drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, 3, 0);
         }
@@ -321,14 +249,14 @@ export class CScenarioScreen {
       lineOff = 0;                                        // byte offset into the objective lines
       textY = 0x165;
       do {
-        const objLine = G.data_4e3a2c[this.selectedScenario].field_0x3c[lineOff >> 2];
+        const objLine = G.data_4e3a2c[this.selectedScenario].objectiveLines[lineOff >> 2];
         if (objLine !== 0) {
           drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, 3, 0);
         }
         lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
       } while (ult(lineOff, 0xc));
-      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
+      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d, 2, 0);
       return 0;
     }
 

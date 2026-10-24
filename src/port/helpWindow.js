@@ -5,46 +5,19 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, uint16, ule, ult } from "../runtime/mem.js";
-import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
+import { uint16, ule, ult } from "../runtime/mem.js";
+import { crtChkstk, strcpy } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { readTickCount } from "./gameTime.js";
-import { drawShadowedTextAligned } from "./text.js";
+import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
-// char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep22.epi" whose TIPTEXT sections fill
-// G.data_4e4068 (one row per file). Table at 0x49198c.
+// The episode files whose TIPTEXT sections fill G.data_4e4068 (one row per file). Table at 0x49198c.
 const EPISODE_FILE_NAME_PTRS = [
   "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi",
   "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi",
 ];
-
-// Original: sub_466450 at 0x466450
-// The original has a byte-identical twin, sub_464460.
-/** Copies src up to the first NUL or newline into dest, NUL-terminates, returns the count. */
-export function copyTipTextLine(dest, src) {
-  let len = 0;
-  let ch = cbyte(src, 0);
-  if (ch !== 0 && ch !== 0xa) {
-    let srcPos = 0;
-    for (;;) {
-      ch = cbyte(src, srcPos);
-      const dstPos = srcPos;
-      // UNVERIFIED: the original can overflow dest here (no capacity check); a typed-array store past the end
-      // is dropped.
-      dest[dstPos] = ch;
-      srcPos = (srcPos + 1) | 0;
-      len = (len + 1) | 0;
-      ch = cbyte(src, srcPos);
-      if (ch === 0) break;
-      if (ch === 0xa) break;
-    }
-  }
-  // UNVERIFIED: the original can overflow dest here.
-  dest[len] = 0;
-  return len;
-}
 
 // Original: sub_466491 at 0x466491
 // A negative tipIndex picks GetTickCount % 22. Returns helpWin.
@@ -54,44 +27,11 @@ export function copyTipTextLine(dest, src) {
 export function initHelpWindow(helpWin, title, tipIndex) {
   crtChkstk();
   if (G.data_4919f0 === 0) {
-    // UNVERIFIED: uninitialized stack buffer in the original; every use below first writes byte 0 and lets
-    // the callee fill it.
-    const buf = new Uint8Array(0x1000);
-    let rowOffs = 0;                                      // byte offset of the row, stride 0x48
-    let fileIdx = 0;                                      // index into EPISODE_FILE_NAME_PTRS
-    do {
-      const row = G.data_4e4068[(rowOffs / 0x48) | 0];
-      let pos = 0;
-      do {
-        const lineBuf = new Uint8Array(0x100);
-        row[pos >> 2] = lineBuf;
-        lineBuf[0] = 0;
-        pos = (pos + 4) | 0;
-      } while (ult(pos, 0x48));
-      buf[0] = 0;
-      readEpisodeSection("TIPTEXT", EPISODE_FILE_NAME_PTRS[fileIdx], buf, 0x1000);
-      pos = 0;                                        // offset into buf
-      let lineIdx = 0;                                    // index into row
-      const lineCount = 18;                               // 0x48 / 4
-      do {
-        pos = (pos + copyTipTextLine(row[lineIdx], buf.subarray(pos))) | 0;
-        // UNVERIFIED: if pos reaches 0x1000 the original reads past the end of the stack buffer here.
-        if (buf[pos] === 0xa) {
-          pos = (pos + 1) | 0;
-        }
-        lineIdx = lineIdx + 1;
-      } while (lineCount > lineIdx);
-      pos = 0;
-      do {
-        if (cbyte(row[pos >> 2], 0) === 0) {
-          crtOperatorDelete(row[pos >> 2]);
-          row[pos >> 2] = 0;
-        }
-        pos = (pos + 4) | 0;
-      } while (ult(pos, 0x48));
-      rowOffs = (rowOffs + 0x48) | 0;
-      fileIdx = fileIdx + 1;
-    } while (fileIdx < EPISODE_FILE_NAME_PTRS.length);
+    // 18 lines per file; an empty line is 0 (the original frees it)
+    EPISODE_FILE_NAME_PTRS.forEach((fileName, row) => {
+      const lines = textLines(readEpisodeSection("TIPTEXT", fileName, 0x1000), 18);
+      G.data_4e4068[row] = lines.map((line) => line || 0);
+    });
     G.data_4919f0 = 1;
   }
   helpWin.field_0x0 = 0;

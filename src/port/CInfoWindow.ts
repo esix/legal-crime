@@ -7,10 +7,10 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
-import { cString, crtChkstk, crtOperatorDelete } from "./crt.js";
+import { uge, uint16, ult } from "../runtime/mem.js";
+import { cString, crtChkstk } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
-import { copyLine, drawShadowedTextAligned } from "./text.js";
+import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { Display } from "../host/display.js";
@@ -56,47 +56,11 @@ export class CInfoWindow {
       this.title = cString(title);
       this.tipIndex = tipIndex | 0;
       if (G.data_48dd4c === 0) {
-        // Only byte 0 is written before readEpisodeSection fills it.
-        // UNVERIFIED: the bytes past what readEpisodeSection writes are stack garbage in the original; zero here.
-        const sectionBuf = new Int8Array(0x1000);
-        let rowOff = 0;                                   // row byte offset
-        let rowBase = 0;                                      // row byte offset r*0x48
-        let fileIdx = 0;                                      // index into EPISODE_FILE_NAME_PTRS
-        do {
-          let pos = 0;
-          do {
-            const lineBuf = new Uint8Array(0x100);          // operator new(0x100): raw buffer
-            G.data_4e341c[(rowBase + pos) / 0x48 | 0][((rowBase + pos) % 0x48) >> 2] = lineBuf;
-            lineBuf[0] = 0;
-            pos = (pos + 4) | 0;
-          } while (ult(pos, 0x48));
-          sectionBuf[0] = 0;
-          readEpisodeSection("TIPTEXT", EPISODE_FILE_NAME_PTRS[fileIdx], sectionBuf, 0x1000);
-          pos = 0;
-          let cellOff = rowOff;
-          const rowEnd = rowOff + 0x48;
-          do {
-            const copied = copyLine(G.data_4e341c[cellOff / 0x48 | 0][(cellOff % 0x48) >> 2], cadd(sectionBuf, pos));
-            pos = (pos + copied) | 0;
-            if (cbyte(sectionBuf, pos) === 0xa) {
-              pos = (pos + 1) | 0;
-            }
-            cellOff = cellOff + 4;
-          } while (ugt(rowEnd, cellOff));
-          pos = 0;
-          do {
-            const cell = G.data_4e341c[(rowBase + pos) / 0x48 | 0][((rowBase + pos) % 0x48) >> 2];
-            if (cbyte(cell, 0) === 0) {
-              const freeOff = pos + rowOff;
-              crtOperatorDelete(G.data_4e341c[freeOff / 0x48 | 0][(freeOff % 0x48) >> 2]);
-              G.data_4e341c[freeOff / 0x48 | 0][(freeOff % 0x48) >> 2] = 0;
-            }
-            pos = (pos + 4) | 0;
-          } while (ult(pos, 0x48));
-          rowOff = rowOff + 0x48;
-          rowBase = rowBase + 0x48;
-          fileIdx = fileIdx + 1;
-        } while (fileIdx < EPISODE_FILE_NAME_PTRS.length);
+        // 18 lines per file; an empty line is 0 (the original frees it)
+        EPISODE_FILE_NAME_PTRS.forEach((fileName, row) => {
+          const lines = textLines(readEpisodeSection("TIPTEXT", fileName, 0x1000), 18);
+          G.data_4e341c[row] = lines.map((line) => line || 0);
+        });
         G.data_48dd4c = 1;
       }
       return this;
@@ -220,11 +184,8 @@ export class CInfoWindow {
         do {
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
           const tipLine = G.data_4e341c[this.tipIndex][colOff >> 2];
-          if (tipLine !== 0) {
-            const tipText = G.data_4e341c[this.tipIndex][colOff >> 2];
-            if (cbyte(tipText, 0) !== 0) {
-              drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, 3, 0);
-            }
+          if (tipLine !== 0 && tipLine !== "") {
+            drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, 3, 0);
           }
           colOff = (colOff + 4) | 0;
           tipY = (tipY + 0xf) | 0;

@@ -13,7 +13,7 @@ import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CA
 import { atexit, atoi, atol, clock, crtAssert, crtBeginThread, crtChkstk, crtDoubleToUint32, crtEndThread, crtExit, crtFloor, crtFtoUint16, crtFtol, crtLdiv, crtLmul, crtLoadDouble, crtOperatorDelete, crtOperatorNew, crtPowCore, crtSleep, crtUint32ToDouble, crtVecCtor, crtVecDtor, fclose, feof, fflush, fgetc, fgets, fopen, fprintf, fread, free, fscanf, fseek, fsopen, ftell, fwrite, gmtime, malloc, memmove, memset, msize, pow, printf, rand, sprintf, srand, sscanf, strcat, strcmp, strcpy, strlen, strncpy, strstr, tolower, toupper } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getBaseTimeIntervalIndirect, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, getWeekLengthMinutes, isGameTimeEqual, readTickCount, sleepMs } from "./gameTime.js";
-import { copyTipTextLine, createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
+import { createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, insertPlayerSorted, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
 import { getMinRectCornerDistance, isCellStepInDirection, isUnsignedGreater, isUnsignedLess, lookupStepTable, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { createObjectByTypeId } from "./objectFactory.js";
@@ -22,7 +22,7 @@ import { aiRand, initStringTableAndCountdown, nextLcgRandom, nextLcgRandom15, ti
 import { findFreeGameSession, findFreePlayerNode, getGameSession, initGameSessionPool, initPlayerNodePool } from "./relayServer.js";
 import { createListenSocket, hasCommHandle, listCommReceiveThreadMain, querySocketName, recvBufferedMessage, recvWholeMessage, sendLengthPrefixedMessage, sendSocketBytes, setSocketNonBlocking } from "./sockets.js";
 import { acceptServerConnection, destroyTcpServer, getServerBroadcastList, getServerStartFlag, initTcpServer, invokeListItemSlot8, nextServerPlayerId, runTcpServerLoop, setServerStartFlag, startTcpServer, stopTcpServer, tcpServerThreadMain } from "./tcpServer.js";
-import { copyLine, copyTextLine, copyTextLineAlt, drawShadowedText, drawShadowedTextAligned, formatNumberWithSpaces, measureNextToken, readNextToken, translateCharCode } from "./text.js";
+import { copyTextLineAlt, drawShadowedText, drawShadowedTextAligned, formatNumberWithSpaces, measureNextToken, readNextToken, translateCharCode } from "./text.js";
 import { appendErrorLog, closeTextLog, openTextLogAppend, setTextLogFileName, writeTextLogInt16, writeTextLogInt32, writeTextLogInt8 } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 import { doNothing, emptyAppConfigDtor, emptyHudButtonBaseDtor, emptyProcedure, emptyStub45f1e3, returnConst18, returnConstZero } from "./trivial.js";
@@ -1672,7 +1672,6 @@ export function initRegistry() {
         [0x447870, method(CWorld, 'computeVisibilityArea')],
         [0x447930, method(CVoiceMessageCommand, 'initVoiceMessageCommand')],
         [0x447962, method(CVoiceMessageCommand, 'onTimerEvent')],
-        [0x447a00, copyLine],
         [0x447a41, method(CInfoWindow, 'initInfoWindow')],
         [0x447a97, method(CInfoWindow, 'initTipWindow')],
         [0x447bf4, method(CInfoWindow, 'releaseSurface')],
@@ -2044,7 +2043,6 @@ export function initRegistry() {
         [0x464400, method(CRefItem, 'getHistorySessionPort')],
         [0x464420, method(CRefItem, 'getHistoryHostName')],
         [0x464440, method(CRefItem, 'getHistoryTimestamp')],
-        [0x464460, copyTextLine],
         [0x4644a1, method(CScenarioScreen, 'initScenarioScreen')],
         [0x464848, method(CScenarioScreen, 'destroyScenarioScreen')],
         [0x4648c5, method(CScenarioScreen, 'openScenarioScreen')],
@@ -2099,7 +2097,6 @@ export function initRegistry() {
         [0x466400, method(CCUDPGameServerComm, 'destroy')],
         [0x466430, method(CCUDPGameServerComm, 'setServerOption')],
         [0x466440, method(CCUDPGameServerComm, 'isServerConnected')],
-        [0x466450, copyTipTextLine],
         [0x466491, initHelpWindow],
         [0x466620, releaseHelpWindowSurface],
         [0x466640, createHelpWindowSurface],

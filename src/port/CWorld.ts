@@ -1420,20 +1420,13 @@ export class CWorld {
         }
         const msgParam = NO_MESSAGE_POS;
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
-            // UNVERIFIED: uninitialised in the original. readEpisodeSection leaves it unwritten when the episode file
-            // cannot be opened or has no SUCCESSTEXT token (the result is unchecked), and the message then shows stack
-            // garbage; zero-filled here.
-            const successText = new Uint8Array(0x1000);
+            // UNVERIFIED: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); empty here.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            readEpisodeSection("SUCCESSTEXT", fileName, successText, 0x1000);
-            // the extra arguments are the previous call's arguments, still on the stack in the original
-            postGameMessage(3, msgParam, successText, "SUCCESSTEXT", fileName, successText, 0x1000);
+            postGameMessage(3, msgParam, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         } else {
-            // UNVERIFIED: uninitialised in the original (see above); zero-filled here.
-            const failureText = new Uint8Array(0x1000);
+            // UNVERIFIED: likewise without a FAILURETEXT.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            readEpisodeSection("FAILURETEXT", fileName, failureText, 0x1000);
-            postGameMessage(2, msgParam, failureText, "FAILURETEXT", fileName, failureText, 0x1000);
+            postGameMessage(2, msgParam, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
