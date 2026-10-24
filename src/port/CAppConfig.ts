@@ -1,38 +1,38 @@
 // Game settings saved in the text file "Capone.config": player name, server addresses, location, volumes,
 // network tuning values, current/highest episode and usage counters. Embedded in CApp.
-// Char buffers are Int8Arrays; serverAddresses is an array of 10 Int8Array(0x50) rows.
+// serverAddresses has 10 rows (char[0x50] each in the original).
 // Original: size 0x424, no vtable.
 // <imports>
+import { encodeCp1251 } from "../runtime/cp1251.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
-import { atol, fclose, fgets, fopen, fprintf, memset, sscanf, strcmp, strcpy, strlen, strncpy } from "./crt.js";
+import { atol, cString, fclose, fgets, fopen, fprintf, sscanf, strcmp, strlen } from "./crt.js";
 // </imports>
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     [key: string]: any;   // fields are not declared yet
+    declare serverAddresses: string[];
+    declare hostAddress: string;
+    declare localAddress: string;
+    declare locationName: string;
+    declare playerName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_405610 at 0x405610
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): any {
-      strcpy(this.playerName, "Mobster");
+      this.playerName = "Mobster";
       this.newGameOption = 1;
       this.viewInset = 0;
       this.serverAddressCount = 4;
-      // clear the 10 server address rows (0x50 bytes each)
-      let addrOff = 0x1c;                       // byte offset of the current row
-      const addrEnd = 0x33c;
-      do {
-        memset(this.serverAddresses[(addrOff - 0x1c) / 0x50], 0, 0x50);
-        addrOff = (addrOff + 0x50) | 0;
-      } while (ugt(addrEnd, addrOff));
-      strcpy(this.serverAddresses[0], "194.100.92.99");
-      strcpy(this.serverAddresses[1], "207.226.185.80");
-      strcpy(this.serverAddresses[2], "194.100.92.102");
-      strcpy(this.serverAddresses[3], "208.194.67.16");
-      strcpy(this.locationName, "Earth");
+      this.serverAddresses.fill("");
+      this.serverAddresses[0] = "194.100.92.99";
+      this.serverAddresses[1] = "207.226.185.80";
+      this.serverAddresses[2] = "194.100.92.102";
+      this.serverAddresses[3] = "208.194.67.16";
+      this.locationName = "Earth";
       this.soundVolume = 0xf;
       this.musicVolume = 0xf;
       this.commSettings[0] = 0x63;
@@ -40,10 +40,10 @@ export class CAppConfig {
       this.commSettings[2] = 0x7d0;
       this.commSettings[3] = 0x5dc;
       this.commSettings[4] = 2;
-      memset(this.localAddress, 0, 0x50);
+      this.localAddress = "";
       this.currentEpisode = 0;
       this.highestEpisode = 0;
-      memset(this.hostAddress, 0, 0x50);
+      this.hostAddress = "";
       this.serverPort = 0x31d9;
       let ebx2 = 0x41a;                     // byte offset of the current word in usageFlags
       const edi2 = 0x41a;
@@ -65,11 +65,9 @@ export class CAppConfig {
       let sawLocal = 0;
       let pos = 0;
       const token = new Int8Array(0x50);
-      let dest = 0;
       let tokenLen;
       const len = strlen(line);
       if (len > 0) {
-        dest = this.localAddress;
         do {
           if (line[pos] === 0x20) {
             let j = pos + 0;
@@ -99,7 +97,7 @@ export class CAppConfig {
               sawLocal = 1;
             } else {
               if (sawLocal !== 0) {
-                strcpy(dest, token);
+                this.localAddress = cString(token);
               }
               sawLocal = 0;
             }
@@ -319,7 +317,7 @@ export class CAppConfig {
       fprintf(file, "%s\n", this.playerName);
       fprintf(file, "%ld\n", this.newGameOption);
       fprintf(file, "%ld\n", this.viewInset);
-      if (this.localAddress[0] !== 0) {
+      if (this.localAddress !== "") {
         fprintf(file, " LOCAL %s\n", this.localAddress);
       } else {
         fprintf(file, "\n");
@@ -340,31 +338,25 @@ export class CAppConfig {
     }
 
     // Original: sub_405f12 at 0x405f12
-    /** Copies a non-empty location string (default "Earth") into the 9-char field. */
-    setLocationName(name: Int8Array) {
-      if (!name || name[0] === 0) {
+    /** Sets a non-empty location name (default "Earth"), cut to 9 chars; returns it. */
+    setLocationName(name: any) {
+      const text = name ? cString(name) : "";
+      if (text === "") {
         return;                             // the original returns no value here
       }
-      if (ugt(strlen(name), 9)) {
-        const dest = strncpy(this.locationName, name, 9);
-        this.locationName[9] = 0;
-        return dest;
-      }
-      return strcpy(this.locationName, name);
+      this.locationName = text.slice(0, 9);
+      return this.locationName;
     }
 
     // Original: sub_405fc7 at 0x405fc7
-    /** Copies a non-empty player name into the 19-char name buffer. */
-    setPlayerName(name: Int8Array) {
-      if (!name || name[0] === 0) {
+    /** Sets a non-empty player name, cut to 19 chars; returns it. */
+    setPlayerName(name: any) {
+      const text = name ? cString(name) : "";
+      if (text === "") {
         return;                             // the original returns no value here
       }
-      if (ugt(strlen(name), 0x13)) {
-        const dest = strncpy(this.playerName, name, 0x13);
-        this.playerName[0x13] = 0;
-        return dest;
-      }
-      return strcpy(this.playerName, name);
+      this.playerName = text.slice(0, 0x13);
+      return this.playerName;
     }
 
     // Original: sub_406010 at 0x406010
@@ -385,7 +377,7 @@ export class CAppConfig {
 
     // Original: sub_414e20 at 0x414e20
     // The original returns `this`, which every caller uses as the name (it is at offset 0).
-    /** Returns the player name char buffer. */
+    /** Returns the player name. */
     getPlayerName() {
       return this.playerName;
     }
@@ -397,7 +389,7 @@ export class CAppConfig {
     }
 
     // Original: sub_41eeb0 at 0x41eeb0
-    /** Returns the location name char buffer (default "Earth"). */
+    /** Returns the location name (default "Earth"). */
     getLocationName() {
       return this.locationName;
     }
@@ -474,7 +466,7 @@ export class CAppConfig {
     }
 
     // Original: sub_41efd0 at 0x41efd0
-    /** Returns the configured host address string buffer. */
+    /** Returns the configured host address. */
     getHostAddress() {
       return this.hostAddress;
     }
@@ -488,7 +480,8 @@ export class CAppConfig {
       }
       if (slot === 5) {
         // Index 5 is past the end of commSettings: the original reads localAddress[0..3] as a little-endian dword.
-        return rd32(this.localAddress, 0);
+        const bytes = encodeCp1251(this.localAddress.slice(0, 4));
+        return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
       }
       // UNVERIFIED: a negative index reads the fields before commSettings in the original; ported literally as
       // arr[idx]. All known callers pass constants 0..4.
@@ -502,7 +495,7 @@ export class CAppConfig {
     }
 
     // Original: sub_436c50 at 0x436c50
-    /** Returns the LOCAL address string buffer. */
+    /** Returns the LOCAL address. */
     getLocalAddress() {
       return this.localAddress;
     }
@@ -522,11 +515,11 @@ export class CAppConfig {
     }
 
     // Original: sub_4421b0 at 0x4421b0
-    /** Returns the server address string row at the given index. */
+    /** Returns the server address at the given index. */
     getServerAddress(index: any) {
       // UNVERIFIED: the original performs no bound check; an index outside 0..9 yields a pointer outside
       // serverAddresses, which cannot be represented here, so it throws instead of yielding undefined.
-      if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside field_0x1c (UNVERIFIED)');
+      if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside serverAddresses (UNVERIFIED)');
       return this.serverAddresses[index];
     }
 }

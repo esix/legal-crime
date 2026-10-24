@@ -6,13 +6,14 @@ import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { ugt } from "../runtime/mem.js";
-import { crtOperatorDelete, strlen, strncpy, tolower, toupper } from "./crt.js";
+import { cString, crtOperatorDelete, tolower, toupper } from "./crt.js";
 import { emptyHudButtonBaseDtor } from "./trivial.js";
 // </imports>
 import type { CTileSet } from "./classes.ts";
 
 export class CHudButton {
     [key: string]: any;   // fields are not declared yet
+    declare tooltipText: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -29,7 +30,7 @@ export class CHudButton {
       this.height = size;
       this.spriteIndex = -1;
       this.isPressed = zero;
-      this.tooltipText[0] = zero;
+      this.tooltipText = "";
       this.hotkeyLower = zero;
       this.hotkeyUpper = zero;
       return this;
@@ -39,7 +40,7 @@ export class CHudButton {
     /** Clears the button: sprite -1, empty tooltip text, no hotkeys; returns 0. */
     clearCommand() {
       this.spriteIndex = -1;
-      this.tooltipText[0] = 0;
+      this.tooltipText = "";
       const zero = 0;
       this.hotkeyLower = zero;
       this.hotkeyUpper = zero;
@@ -72,7 +73,7 @@ export class CHudButton {
       const backSurf = G.data_477994.getBackBuffer();
       const font = G.data_477994.getFont(1);
       const text = this.tooltipText;
-      let line1Len = strlen(text);
+      let line1Len = text.length;
       let lineWidth = 0x122;
       let textPtr;
       if (lineWidth > 0xf8 && line1Len > 0xf) {
@@ -84,7 +85,7 @@ export class CHudButton {
               p = (p - 1) | 0;
               line1Len = (line1Len - 1) | 0;
               if (line1Len <= 0xf) break;
-            } while (textPtr[p] !== 0x20);
+            } while (textPtr[p] !== " ");
           }
           lineWidth = textWidth(font, textPtr, line1Len);
           firstPass = 0;
@@ -92,10 +93,10 @@ export class CHudButton {
         } while (line1Len > 0xf);
       }
       const lineText = this.tooltipText;
-      let res = strlen(lineText);
+      let res = lineText.length;
       if (ugt(res, line1Len)) {
         // second line starts after the break char
-        line2Len = strlen(this.tooltipText.subarray(line1Len + 1));
+        line2Len = this.tooltipText.slice(line1Len + 1).length;
         lineWidth = 0x122;
         firstPass = 1;
         if (lineWidth > 0xf8 && line1Len > 0xf) {
@@ -117,13 +118,13 @@ export class CHudButton {
       drawText(backSurf, this.tooltipText, line1Len, 0xea, 0x22d, font, shadowColor);
       if (line2Len > 0) {
         // shadow, line 2
-        drawText(backSurf, this.tooltipText.subarray(line1Len + 1), line2Len, 0xea, 0x23c, font, shadowColor);
+        drawText(backSurf, this.tooltipText.slice(line1Len + 1), line2Len, 0xea, 0x23c, font, shadowColor);
       }
       // line 1
       drawText(backSurf, this.tooltipText, line1Len, 0xe8, 0x22b, font, textColor);
       if (line2Len > 0) {
         // line 2
-        drawText(backSurf, this.tooltipText.subarray(line1Len + 1), line2Len, 0xe8, 0x23a, font, textColor);
+        drawText(backSurf, this.tooltipText.slice(line1Len + 1), line2Len, 0xe8, 0x23a, font, textColor);
       }
       return 0;
     }
@@ -166,9 +167,9 @@ export class CHudButton {
       this.spriteIndex = spriteIndex | 0;
       this.commandCode = (commandCode << 16) >> 16;
       if (text !== 0) {
-        strncpy(this.tooltipText, text, 0x50);
+        this.tooltipText = cString(text).slice(0, 0x50);     // strncpy into char[0x50]
       } else {
-        this.tooltipText[0] = 0;
+        this.tooltipText = "";
       }
       const key = hotkey & 0xffff;
       let keyCase = tolower(key);

@@ -6,10 +6,11 @@
 import { localRef, ref } from "../runtime/mem.js";
 import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
-import { strcpy } from "./crt.js";
+import { cString } from "./crt.js";
 // </imports>
 
 export class CAddPlayerControl extends CControl {
+    declare createdPlayerName: string;
     // Original: sub_404091 at 0x404091
     // Factory type id.
     getFactoryId() {
@@ -102,7 +103,8 @@ export class CAddPlayerControl extends CControl {
     readFromStream(stream: any) {
       stream.readInt16(ref(this, 'field_0x10'));
       stream.readInt8(ref(this, 'field_0x12'));
-      return stream.readString(this.createdPlayerName);
+      this.createdPlayerName = stream.readString();
+      return this.createdPlayerName.length;
     }
 
     // Original: sub_404326 at 0x404326
@@ -114,7 +116,7 @@ export class CAddPlayerControl extends CControl {
       this.createdPlayerId = 0;
       const zero = 0;
       this.createdPlayerKind = zero;
-      this.createdPlayerName[0] = zero;
+      this.createdPlayerName = "";
       return this;
     }
 
@@ -126,8 +128,7 @@ export class CAddPlayerControl extends CControl {
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = (id << 16) >> 16;
       this.createdPlayerKind = (kind << 24) >> 24;
-      // UNVERIFIED: the original can overflow createdPlayerName (char[0x65]) here (strcpy with no length limit).
-      strcpy(this.createdPlayerName, name);
+      this.createdPlayerName = cString(name);
       return this;
     }
 }

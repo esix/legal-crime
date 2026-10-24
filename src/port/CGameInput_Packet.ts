@@ -5,7 +5,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove, sprintf, sscanf } from "./crt.js";
+import { cString, crtOperatorDelete, memmove, sprintf, sscanf } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
 import { measureNextToken } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -89,9 +89,9 @@ export class CGameInput_Packet extends CGameInput {
     }
 
     // Original: sub_405101 at 0x405101
-    // Reads a length-prefixed string into dest (a byte view): skips spaces (while cursor < 0xff, signed), copies
-    // the bytes after the length byte, NUL-terminates. Returns the sign-extended length byte.
-    readString(dest: any) {
+    // Reads a length-prefixed string: skips spaces (while cursor < 0xff, signed) and returns the text after the
+    // length byte. (The original copies it into the caller's buffer and returns the length.)
+    readString(): string {
         let pos = this.readCursor;
         if (this.packetData[pos] === 0x20 && pos < 0xff) {
             do {
@@ -104,12 +104,8 @@ export class CGameInput_Packet extends CGameInput {
         }
         const cur = this.readCursor;
         const len = this.packetData[cur];
-        // UNVERIFIED: a negative length byte is pushed sign-extended, i.e. a huge size_t count to memmove.
-        memmove(dest, this.packetData.subarray(cur + 1), len);
-        const strLen = this.packetData[this.readCursor];
-        // UNVERIFIED: for a negative length the original writes before dest; a typed-array store at a negative index is a no-op.
-        dest[strLen] = 0;
-        return strLen;
+        // UNVERIFIED: a negative length byte is a huge copy count in the original; here it reads nothing.
+        return cString(this.packetData.subarray(cur + 1, cur + 1 + Math.max(len, 0)));
     }
 
     // Original: sub_4051a7 at 0x4051a7

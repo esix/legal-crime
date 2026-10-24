@@ -32,8 +32,9 @@ export class CGameInput {
 
     // Original: sub_404cd0 at 0x404cd0
     /** Reads a length-prefixed (or line) string into the destination buffer. */
-    readString(dest: any) {
-      return; // the original returns a stale value
+    // The original reads nothing and returns a stale value; the caller's destination keeps its (empty) text.
+    readString(): string {
+      return "";
     }
 
     // Original: sub_404cd7 at 0x404cd7

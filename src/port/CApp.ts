@@ -13,7 +13,7 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRe
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, sprintf, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, sprintf, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -72,6 +72,7 @@ const MENU_SOUND_FILES = (() => {
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
     [key: string]: any;   // fields are not declared yet
+    declare gameEndMessage: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -1082,8 +1083,7 @@ export class CApp {
                     if (this.hasGameStarted !== 0 && this.world.isGameRunning() === 0 && this.infoWindow === 0) {
                         ebx = this.world.getStartingMoney();
                         const str = G.data_4a0cc0.getString(9, 1);
-                        // UNVERIFIED: original can overflow gameEndMessage here (unbounded strcpy)
-                        strcpy(this.gameEndMessage, str);
+                        this.gameEndMessage = cString(str);
                         if (this.gameComm !== 0) {
                             this.teardownGameSession(1);
                         } else {
@@ -2394,8 +2394,7 @@ export class CApp {
             } else {
                 this.hasWon = 0;
             }
-            this.gameEndMessage[0] = 0x20;
-            this.gameEndMessage[1] = 0;
+            this.gameEndMessage = " ";
             let ebx: any = new CInfoWindow();
             const str = G.data_4a0cc0.getString(9, 0x25);
             ebx = ebx.initInfoWindow(str, 1);

@@ -9,7 +9,7 @@ import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
-import { crtOperatorDelete, sprintf, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, format, sprintf, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -60,6 +60,7 @@ const NG_LAYOUT = {
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen {
     [key: string]: any;   // fields are not declared yet
+    declare titleText: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -177,10 +178,10 @@ export class CNewGameScreen {
       G.data_477994.setFocusedWidget(infoInput);
       if (G.data_4779b0 !== 0) {
         const title0 = G.data_4a0cc0.getString(0xc, 0);
-        sprintf(this.titleText, title0);
+        this.titleText = format(title0);
       } else {
         const title1 = G.data_4a0cc0.getString(0xc, 1);
-        sprintf(this.titleText, title1);
+        this.titleText = format(title1);
       }
       this.hoveredButton = -1;
       this.pruneCounter = 0;
@@ -1129,14 +1130,12 @@ export class CNewGameScreen {
       if (esi === 0) {
         return 0;
       }
-      // registeredPeerId is re-read on every iteration; titleText is the strcpy destination.
-      const title = this.titleText;
+      // registeredPeerId is re-read on every iteration.
       do {
         result = esi.getSessionId();
         if (result === this.registeredPeerId) {
           result = esi.getSessionComment();
-          // UNVERIFIED: original can overflow titleText (char[0x100]) here (unbounded strcpy)
-          strcpy(title, result);
+          this.titleText = cString(result);
         }
         esi = peers.getFirstOrNextItem(0);
       } while (esi !== 0);

@@ -160,7 +160,7 @@ const INIT = {
         o.hasGameStarted = 0;
         o.infoWindow = 0;
         o.infoWindowMode = 0;
-        o.gameEndMessage = new Int8Array(4100);
+        o.gameEndMessage = "";
         o.hasWon = 0;
         o.schedulerStepMs = 0;
         o.avgFrameMs = 0;
@@ -183,26 +183,26 @@ const INIT = {
     }],
     // CAppConfig — vtable None, size 0x424, base None
     "CAppConfig": [null, (o) => {
-        o.playerName = new Int8Array(20);
+        o.playerName = "";
         o.newGameOption = 0;
         o.viewInset = 0;
-        o.serverAddresses = Array.from({ length: 10 }, () => new Int8Array(80));
+        o.serverAddresses = new Array(10).fill("");
         o.serverAddressCount = 0;
-        o.locationName = new Int8Array(12);
+        o.locationName = "";
         o.soundVolume = 0;
         o.musicVolume = 0;
         o.commSettings = new Int32Array(5);
-        o.localAddress = new Int8Array(80);
+        o.localAddress = "";
         o.currentEpisode = 0;
         o.highestEpisode = 0;
-        o.hostAddress = new Int8Array(80);
+        o.hostAddress = "";
         o.serverPort = 0;
         o.usageCounters = new Int16Array(4);
         o.usageFlags = new Int16Array(4);
     }],
     // CAppStats — vtable None, size 0x1f18, base None
     "CAppStats": [null, (o) => {
-        o.playerNames = Array.from({ length: 20 }, () => new Int8Array(21));
+        o.playerNames = new Array(20).fill("");
         o.players = new Array(20).fill(0);
         o.cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));
         o.incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));
@@ -251,7 +251,7 @@ const INIT = {
     }],
     // CBusinessBuilding — vtable 0x4803cc, size 0xd8, base CStaticObject
     "CBusinessBuilding": ["CStaticObject", (o) => {
-        o.businessName = new Int8Array(100);
+        o.businessName = "";
         o.accumulatedIncome = 0;
         o.unknownAc = 0;
         o.unknownB0 = 0;
@@ -379,7 +379,7 @@ const INIT = {
     }],
     // CCharacter — vtable 0x485320, size 0xfc, base CMobileObject
     "CCharacter": ["CMobileObject", (o) => {
-        o.unitName = new Int8Array(100);
+        o.unitName = "";
         o.salary = 0;
         o.carriedMoney = 0;
         o.currentCommand = 0;
@@ -558,7 +558,7 @@ const INIT = {
     "CAddPlayerControl": ["CControl", (o) => {
         o.createdPlayerId = 0;
         o.createdPlayerKind = 0;
-        o.createdPlayerName = new Int8Array(101);
+        o.createdPlayerName = "";
     }],
     // CAddEpisodePlayerControl — vtable 0x47613c, size 0x80, base CAddPlayerControl
     "CAddEpisodePlayerControl": ["CAddPlayerControl", (o) => {
@@ -774,8 +774,8 @@ const INIT = {
         o.syncWaitStartTick = 0;
         o.isSyncWindowShown = 0;
         o.isBannerShown = 0;
-        o.bannerText = new Int8Array(80);
-        o.syncWindowText = new Int8Array(80);
+        o.bannerText = "";
+        o.syncWindowText = "";
         o.moneyWindow = 0;
         o.lastEdgeScrollTick = 0;
         o.edgeScrollSpeed = 0;
@@ -793,7 +793,7 @@ const INIT = {
         o.commandCode = 0;
         o.spriteIndex = 0;
         o.isPressed = 0;
-        o.tooltipText = new Int8Array(80);
+        o.tooltipText = "";
         o.hotkeyLower = 0;
         o.hotkeyUpper = 0;
         o.x = 0;
@@ -805,8 +805,8 @@ const INIT = {
     "CInfoWindow": [null, (o) => {
         o.surface = 0;
         o.buttonMode = 0;
-        o.title = new Int8Array(256);
-        o.bodyLines = Array.from({ length: 10 }, () => new Int8Array(81));
+        o.title = "";
+        o.bodyLines = new Array(10).fill("");
         o.hoveredButton = 0;
         o.tipIndex = 0;
     }],
@@ -1058,7 +1058,7 @@ const INIT = {
         o.playerInfoTextInput = zeroInit({}, "CTextWidget");
         o.startingMoneySpinner = zeroInit({}, "CScrollBar");
         o.tickBoxState = 0;
-        o.titleText = new Int8Array(256);
+        o.titleText = "";
         o.localPlayerId = 0;
         o.playerEntries = zeroInit({}, "CLobbyPlayerList");
         o.pruneCounter = 0;
@@ -1115,7 +1115,7 @@ const INIT = {
         o.netIncome = 0;
         o.grossIncome = 0;
         o.salaryExpenses = 0;
-        o.playerName = new Int8Array(100);
+        o.playerName = "";
         o.alive = 0;
         o.totalPropertyValue = 0;
         o.bribeShares = new Float32Array(5);
@@ -1354,7 +1354,7 @@ const INIT = {
     }],
     // CSoundSlot — vtable None, size 0x108, base None
     "CSoundSlot": [null, (o) => {
-        o.wavePath = new Int8Array(256);
+        o.wavePath = "";
         o.waveFormat = 0;
         o.soundBuffer = 0;
     }],

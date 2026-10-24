@@ -19,7 +19,7 @@ import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
-import { crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
+import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, sprintf, strcat, strcpy } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -143,6 +143,8 @@ const KEY_HANDLERS = [
 
 export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
+    declare syncWindowText: string;
+    declare bannerText: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -249,8 +251,7 @@ export class CGameScreen {
       this.syncWaitStartTick = readTickCount() >>> 0;
       this.isSyncWindowShown = 1;
       value = G.data_4a0cc0.getString(5, 0);
-      // UNVERIFIED: the original can overflow syncWindowText (char[0x50]) here (unbounded strcpy).
-      strcpy(this.syncWindowText, value);
+      this.syncWindowText = cString(value);
       this.isBannerShown = 0;
       G.data_477994.loadSoundSlots(1);
       this.moneyWindow = 0;
@@ -2829,9 +2830,8 @@ export class CGameScreen {
         }
         this.isSyncWindowShown = 1;
         retVal = G.data_4a0cc0.getString(5, 0x51);
-        // UNVERIFIED: the original can overflow syncWindowText (char[0x50]) here (unbounded strcpy).
-        retVal = strcpy(this.syncWindowText, retVal);
-        return retVal;
+        this.syncWindowText = cString(retVal);
+        return this.syncWindowText;
       }
       this.syncWaitStartTick = readTickCount() >>> 0;
       retVal = this.world.getSyncPhase();
@@ -4152,8 +4152,7 @@ export class CGameScreen {
     // Original: sub_408df0 at 0x408df0
     /** Copies the banner text into bannerText and sets the banner-visible flag. */
     setBannerText(text: any) {
-      // UNVERIFIED: the original can overflow bannerText (char[0x50]) here (unbounded strcpy).
-      strcpy(this.bannerText, text);
+      this.bannerText = cString(text);
       this.isBannerShown = 1;
       return this;
     }

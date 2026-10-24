@@ -9,7 +9,7 @@ import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
-import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
+import { cString, crtFtoUint16, sprintf } from "./crt.js";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.js";
 import { isUnsignedGreater, isUnsignedLess } from "./math.js";
@@ -204,6 +204,7 @@ const PORTRAIT_JUMP_TABLE = [
 ];
 
 export class CCharacter extends CMobileObject {
+    declare unitName: string;
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: 3 for unit type 3, else 1. */
     getDefaultOrderMode() {
@@ -3164,10 +3165,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42f9c0 at 0x42f9c0
-    // Returns strncpy's result (the destination).
-    /** Copies up to 100 chars into the display-name buffer. */
+    /** Sets the unit's name (up to 100 chars); returns it. */
     setUnitName(name: any) {
-      return strncpy(this.unitName, name, 0x64);
+      this.unitName = cString(name).slice(0, 0x64);         // strncpy into char[0x64]
+      return this.unitName;
     }
 
     // Original: sub_42f9f0 at 0x42f9f0
@@ -3176,7 +3177,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fa00 at 0x42fa00
-    // Returns the unit's own char[100] name.
+    // Returns the unit's own name.
     getTypeName() {
       return this.unitName;
     }

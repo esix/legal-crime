@@ -5,12 +5,13 @@
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { idiv32 } from "../runtime/mem.js";
-import { strcpy } from "./crt.js";
+import { cString } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
 export class CAppStats {
     [key: string]: any;   // fields are not declared yet
+    declare playerNames: string[];
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -50,8 +51,7 @@ export class CAppStats {
     }
 
     // Original: sub_43dea0 at 0x43dea0
-    // Names are char[0x15] rows.
-    /** Returns the stored name buffer of a tracked player. */
+    /** Returns the stored name of a tracked player. */
     getPlayerName(playerIndex: number) {
       return this.playerNames[playerIndex];
     }
@@ -82,7 +82,7 @@ export class CAppStats {
         // sentinel -1 in a pointer slot (not NULL)
         this.players[playerIdx] = -1;
         const emptyName = G.data_4a0cc0.getString(0xf, 0);
-        strcpy(this.playerNames[nameIdx], emptyName);
+        this.playerNames[nameIdx] = cString(emptyName);
         nameIdx = (nameIdx + 1) | 0;
         playerIdx = (playerIdx + 1) | 0;
         rowOff = (rowOff + 0x7c) | 0;
@@ -117,14 +117,14 @@ export class CAppStats {
         this.players[0] = world.getLocalPlayer();
         const ebx = world.getLocalPlayer();
         const name0 = ebx.getName();
-        strcpy(this.playerNames[0], name0);
+        this.playerNames[0] = cString(name0);
         playerObj = playerList.seek(4, 0);
         if (playerObj !== 0) {
           do {
             if (this.players[0] !== playerObj) {
               this.players[this.playerCount] = playerObj;
               const name = playerObj.getName();
-              strcpy(this.playerNames[this.playerCount], name);
+              this.playerNames[this.playerCount] = cString(name);
               this.playerCount = (this.playerCount + 1) | 0;
             }
             playerObj = playerList.seek(5, 0);

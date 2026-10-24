@@ -8,7 +8,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, uge, ugt, uint16, ult } from "../runtime/mem.js";
-import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
+import { cString, crtChkstk, crtOperatorDelete } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { copyLine, drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -25,23 +25,19 @@ const EPISODE_FILE_NAME_PTRS = [
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
     [key: string]: any;   // fields are not declared yet
+    declare bodyLines: string[];
+    declare title: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_447a41 at 0x447a41
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
-    initInfoWindow(title: number, buttonMode: number): any {
+    initInfoWindow(title: any, buttonMode: number): any {
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
       this.hoveredButton = 0;
-      // UNVERIFIED: original can overflow title (char[0x100]) here (unbounded strcpy)
-      strcpy(this.title, title);
-      // clears byte 0 of lines 0..9 (each line is 0x51 bytes)
-      let lineIdx = 0;
-      do {
-        this.bodyLines[lineIdx][0] = 0;
-        lineIdx = lineIdx + 1;
-      } while (0x432 > 0x108 + lineIdx * 0x51);
+      this.title = cString(title);
+      this.bodyLines.fill("");
       this.tipIndex = -1;
       return this;
     }
@@ -52,13 +48,12 @@ export class CInfoWindow {
     // 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" episode section; empty lines are freed and set
     // to NULL.
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
-    initTipWindow(title: number, buttonMode: number, tipIndex: number): any {
+    initTipWindow(title: any, buttonMode: number, tipIndex: number): any {
       crtChkstk();
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
       this.hoveredButton = 0;
-      // UNVERIFIED: original can overflow title (char[0x100]) here (unbounded strcpy)
-      strcpy(this.title, title);
+      this.title = cString(title);
       this.tipIndex = tipIndex | 0;
       if (G.data_48dd4c === 0) {
         // Only byte 0 is written before readEpisodeSection fills it.
@@ -212,7 +207,7 @@ export class CInfoWindow {
         let lineIdx = 0;                                    // each line is 0x51 bytes
         let lineY = 0xb4;
         for (;;) {
-          if (this.bodyLines[lineIdx][0] !== 0) {
+          if (this.bodyLines[lineIdx] !== "") {
             drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c, 3, 0);
           }
           lineIdx = lineIdx + 1;
@@ -297,27 +292,26 @@ export class CInfoWindow {
     }
 
     // Original: sub_4481a5 at 0x4481a5
-    // lineIndex is compared signed. Returns strcpy's result when copied, else lineIndex.
-    /** Copies text into body line lineIndex if it is below 10. */
+    // lineIndex is compared signed. Returns the line's text when set, else lineIndex.
+    /** Sets body line lineIndex if it is below 10. */
     setBodyLine(lineIndex: number, text: any) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
         // UNVERIFIED: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
-        // UNVERIFIED: original can overflow the 0x51-byte line here (unbounded strcpy)
-        return strcpy(this.bodyLines[lineIdx], text);
+        this.bodyLines[lineIdx] = cString(text);
+        return this.bodyLines[lineIdx];
       }
       return lineIdx;
     }
 
     // Original: sub_4481d1 at 0x4481d1
-    // No direct call site. The fields it writes match CInfoWindow's layout, so it is placed here. Returns strcpy's
-    // result (the title buffer).
-    /** Sets the button mode and copies a string into the title. */
+    // No direct call site. The fields it writes match CInfoWindow's layout, so it is placed here. Returns the title.
+    /** Sets the button mode and the title. */
     setTitleAndButtonMode(text: any, value: any) {
         this.buttonMode = value | 0;
-        // UNVERIFIED: original can overflow title (char[256]) here (unbounded strcpy)
-        return strcpy(this.title, text);
+        this.title = cString(text);
+        return this.title;
     }
 }
 

@@ -5,7 +5,7 @@
 // <imports>
 import { loadSound } from "../host/audio.js";
 import { initLayout } from "../runtime/layouts.js";
-import { crtOperatorDelete, crtVecDtor, sprintf } from "./crt.js";
+import { crtOperatorDelete, crtVecDtor, format } from "./crt.js";
 // </imports>
 import type { Sound } from "../host/audio.js";
 
@@ -14,6 +14,7 @@ const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, 
 
 export class CSoundSlot {
     [key: string]: any;   // fields are not declared yet
+    declare wavePath: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -21,7 +22,7 @@ export class CSoundSlot {
     // Used as the vector-constructor callback for the application's slot array.
     /** Constructor: clears the wave path, the format and the sound; returns this. */
     initSoundSlot(): any {
-        this.wavePath[0] = 0;
+        this.wavePath = "";
         this.waveFormat = 0;
         this.soundBuffer = 0;
         return this;
@@ -52,7 +53,7 @@ export class CSoundSlot {
         if (fileName === 0) {
             return 1;
         }
-        sprintf(this.wavePath, "Sound\\%s", fileName);
+        this.wavePath = format("Sound\\%s", fileName);
         const sound = loadSound(this.wavePath);
         if (!sound) {
             return 2;

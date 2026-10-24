@@ -9,7 +9,7 @@ import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runt
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
-import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
+import { cString, crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf } from "./crt.js";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
@@ -36,6 +36,7 @@ const CAPTURE_HP_RATIO = 0.15;
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
 export class CBusinessBuilding extends CStaticObject {
+    declare businessName: string;
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events 1 (income), 2 (weekly) and 4 (periodic scan and repair).
     onAddedToWorld() {
@@ -1556,9 +1557,10 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423930 at 0x423930
     // Also called directly by the constructor.
-    /** Copies up to 100 chars of name into the business name buffer. */
-    setBusinessName(name: number) {
-      return strncpy(this.businessName, name, 0x64);
+    /** Sets the business name (up to 100 chars). */
+    setBusinessName(name: string) {
+      this.businessName = cString(name).slice(0, 0x64);     // strncpy into char[0x64]
+      return this.businessName;
     }
 
     // Original: sub_423960 at 0x423960

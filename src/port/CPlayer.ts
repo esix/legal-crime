@@ -9,7 +9,7 @@ import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";
-import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
+import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf } from "./crt.js";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.js";
 import { isUnsignedLess, lookupStepTable } from "./math.js";
@@ -55,6 +55,7 @@ const RECRUIT_SLOT_JUMP_TABLE = [
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
+    declare playerName: string;
     // Original: sub_430790 at 0x430790
     // Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
@@ -1306,17 +1307,16 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ba0 at 0x432ba0
-    // The name is a char[0x64].
-    /** Return pointer to the player's name string. */
+    /** Returns the player's name. */
     getName() {
       return this.playerName;
     }
 
     // Original: sub_432bc0 at 0x432bc0
-    /** Copy up to 100 chars into the player's name. */
-    setName(name: Int8Array) {
-      const copied = strncpy(this.playerName, name, 0x64);
-      return copied;
+    /** Sets the player's name (up to 100 chars); returns it. */
+    setName(name: any) {
+      this.playerName = cString(name).slice(0, 0x64);       // strncpy into char[0x64]
+      return this.playerName;
     }
 
     // Original: sub_432bf0 at 0x432bf0
@@ -1455,7 +1455,7 @@ export class CPlayer extends CGameObject {
       G.data_4a139c[3] = G.data_4a0cc0.getString(0x14, 6);
       G.data_4a139c[4] = G.data_4a0cc0.getString(0x14, 7);
       G.data_4a139c[5] = G.data_4a0cc0.getString(0x14, 8);
-      strcpy(this.playerName, "Unknown");
+      this.playerName = "Unknown";
       this.world = CWorld;
       this.auxFlag = 1;
       this.alive = 1;
