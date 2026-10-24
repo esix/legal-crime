@@ -1,21 +1,23 @@
 // A single-line text edit box with a blinking caret, horizontal scrolling and a tab focus chain (base
-// CTextWidgetBase). The text is an Int8Array char buffer of capacity + 1 bytes; a pointer into it
-// (buf + n) is `buf.subarray(n)`.
+// CTextWidgetBase). text is 0 until initLayout gives the box its capacity (a char buffer of capacity + 1 bytes in
+// the original).
 // Original: vtable 0x476650, size 0x48.
 // <imports>
 import { drawText, fillRect, textWidth } from "../host/draw.js";
+import { decodeCp1251 } from "../runtime/cp1251.js";
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { crtOperatorDelete, memset, strcpy, strlen } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
+    declare text: string | 0;
     // Original: sub_406133 at 0x406133
     // Draws the text (shadow + coloured) and the blinking caret rectangle on the back buffer.
     draw() {
-        if (this.textBuffer === 0) {
+        if (this.text === 0) {
             if (this.isFocused === 0) {
                 return;                                     // the original returns a stale value here
             }
@@ -32,29 +34,30 @@ export class CTextWidget extends CTextWidgetBase {
         if (offsetY < 0) {
             offsetY = 0;
         }
-        if (strlen(this.textBuffer) !== 0) {
+        const text = this.text || "";
+        if (text !== "") {
             if (this.isFocused === 1) {
                 let caretX = 0;
                 if (this.caretPos !== 0) {
                     const start = this.scrollOffset;
-                    caretX = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
+                    caretX = textWidth(font, text.slice(start), (this.caretPos - start) | 0);
                 }
                 // caret: the width of the character under it, or 0xa at the end of the text
                 const left = (this.x + caretX) | 0;
                 const top = (this.y + offsetY) | 0;
                 const bottom = (top + font.cellH) | 0;
                 let right;
-                if (strlen(this.textBuffer) === this.caretPos) {
+                if (text.length === this.caretPos) {
                     right = (left + 0xa) | 0;
                 } else {
-                    right = (left + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
+                    right = (left + textWidth(font, text.slice(this.caretPos), 1)) | 0;
                 }
                 if (this.isCaretVisible !== 0) {
                     fillRect(backBuffer, left, top, right, bottom, caretColor);
                 }
             }
-            const visibleText = this.textBuffer.subarray(this.scrollOffset);
-            let charCount = strlen(visibleText);
+            const visibleText = text.slice(this.scrollOffset);
+            let charCount = visibleText.length;
             let visibleWidth = textWidth(font, visibleText, charCount);
             if (this.width < visibleWidth && charCount > 1) {
                 do {
@@ -97,127 +100,53 @@ export class CTextWidget extends CTextWidgetBase {
             return 0;
         }
         const font = G.data_477994.getFont(this.fontIndex);
-        let pos;
+        let text = this.text || "";
         if ((keyFlags & 0x1000000) !== 0) {
             const key = keyCode & 0xffff;
             if (key === 0x25) {
                 if (this.caretPos > 0) {
                     this.caretPos = (this.caretPos - 1) | 0;
                     if (this.caretPos <= this.scrollOffset) {
-                        this.scrollOffset = (this.scrollOffset + -5) | 0;
-                        if (this.scrollOffset < 0) {
-                            this.scrollOffset = 0;
-                        }
+                        this.scrollOffset = Math.max(this.scrollOffset - 5, 0);
                     }
                 }
             } else if (key === 0x27) {
-                if (strlen(this.textBuffer) > this.caretPos) {
-                    this.caretPos = (this.caretPos + 1) | 0;
-                } else {
-                    this.caretPos = strlen(this.textBuffer);
-                }
+                this.caretPos = Math.min(this.caretPos + 1, text.length);
             }
-            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
-            for (;;) {
-                if (strlen(this.textBuffer) !== this.caretPos) {
-                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
-                } else {
-                    pos = (pos + 0xa) | 0;
-                }
-                if (!(this.width < pos && this.scrollOffset < this.caretPos)) {
-                    break;
-                }
-                this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const start = this.scrollOffset;
-                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
-            }
+            this.scrollToCaret(font);
             return 1;
         }
-        let textLen = strlen(this.textBuffer);
-        const ecxk = keyCode & 0xffff;
+        const key = keyCode & 0xffff;
         // CRT ctype table, read-only.
         // UNVERIFIED: for keys >= 0x100 the original reads past the ctype table here (ported literally). From
         // key 0x103 on it reads live mutable data (G.data_49f560 ...), which ro_u8 sees only as its image bytes.
-        if ((ro_u8(0x49f45d + ecxk) & 0x57) !== 0 || (keyCode & 0xffff) >= 0x20) {
-            let ecx = 1;
-            if (this.isScrollWhenFull === ecx && this.caretPos > 0 && this.capacity === textLen) {
-                pos = ecx;
-                if (textLen > ecx) {
-                    do {
-                        this.textBuffer[(pos - 1) | 0] = this.textBuffer[pos];
-                        pos = (pos + 1) | 0;
-                    } while (pos < textLen);
-                }
-                this.textBuffer[pos] = 0;
-                textLen = (textLen - 1) | 0;
+        if ((ro_u8(0x49f45d + key) & 0x57) !== 0 || key >= 0x20) {
+            if (this.isScrollWhenFull === 1 && this.caretPos > 0 && this.capacity === text.length) {
+                text = text.slice(1);                       // full: drop the first character
                 this.caretPos = (this.caretPos - 1) | 0;
             }
-            if (this.capacity > textLen) {
-                // In bounds: textLen < capacity and the buffer has capacity + 1 bytes.
-                this.textBuffer[(textLen + 1) | 0] = 0;
-                pos = textLen;
-                if (this.caretPos < textLen) {
-                    do {
-                        this.textBuffer[pos] = this.textBuffer[(pos - 1) | 0];
-                        pos = (pos - 1) | 0;
-                    } while (this.caretPos < pos);
-                }
-                this.textBuffer[this.caretPos] = (keyCode << 24) >> 24;
+            if (this.capacity > text.length) {
+                const ch = decodeCp1251(Uint8Array.of(keyCode & 0xff));
+                text = text.slice(0, this.caretPos) + ch + text.slice(this.caretPos);
                 this.caretPos = (this.caretPos + 1) | 0;
             }
-            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
-            for (;;) {
-                if (strlen(this.textBuffer) !== this.caretPos) {
-                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
-                } else {
-                    pos = (pos + 0xa) | 0;
-                }
-                if (!(this.width < pos && this.scrollOffset < this.caretPos)) {
-                    break;
-                }
-                this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const start = this.scrollOffset;
-                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
-            }
-        } else if ((keyCode & 0xffff) === 8) {
-            const ecx = this.caretPos;
-            if (ecx > 0) {
-                pos = ecx;
-                if (pos < textLen) {
-                    do {
-                        this.textBuffer[(pos - 1) | 0] = this.textBuffer[pos];
-                        pos = (pos + 1) | 0;
-                    } while (pos < textLen);
-                }
-                // UNVERIFIED: with an empty buffer the original writes buf[-1] here (ported literally).
-                this.textBuffer[(textLen - 1) | 0] = 0;
+            this.text = text;
+            this.scrollToCaret(font);
+        } else if (key === 8) {
+            if (this.caretPos > 0) {
+                // UNVERIFIED: with an empty text the original writes buf[-1] here.
+                this.text = text.slice(0, this.caretPos - 1) + text.slice(this.caretPos);
                 this.caretPos = (this.caretPos - 1) | 0;
                 if (this.caretPos <= this.scrollOffset) {
-                    this.scrollOffset = (this.scrollOffset + -5) | 0;
-                    if (this.scrollOffset < 0) {
-                        this.scrollOffset = 0;
-                    }
+                    this.scrollOffset = Math.max(this.scrollOffset - 5, 0);
                 }
             }
-            pos = textWidth(font, this.textBuffer.subarray(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
-            for (;;) {
-                if (strlen(this.textBuffer) !== this.caretPos) {
-                    pos = (pos + textWidth(font, this.textBuffer.subarray(this.caretPos), 1)) | 0;
-                } else {
-                    pos = (pos + 0xa) | 0;
-                }
-                if (!(this.width < pos && this.scrollOffset < this.caretPos)) {
-                    break;
-                }
-                this.scrollOffset = (this.scrollOffset + 1) | 0;
-                const start = this.scrollOffset;
-                pos = textWidth(font, this.textBuffer.subarray(start), (this.caretPos - start) | 0);
-            }
-        } else if ((keyCode & 0xffff) === 9) {
+            this.scrollToCaret(font);
+        } else if (key === 9) {
             G.data_477994.setFocusedWidget(this.nextWidget);
             this.setFocused(0);
             this.nextWidget.setFocused(1);
-        } else if ((keyCode & 0xffff) === 0xb) {
+        } else if (key === 0xb) {
             G.data_477994.setFocusedWidget(this.prevWidget);
             this.setFocused(0);
             this.prevWidget.setFocused(1);
@@ -225,23 +154,38 @@ export class CTextWidget extends CTextWidgetBase {
         return 0;
     }
 
+    // Scrolls right until the caret and the character under it (or a 0xa-wide caret at the end) fit the box.
+    // (Inlined three times in the original's handleKey.)
+    scrollToCaret(font: any) {
+        const text = this.text || "";
+        let pos = textWidth(font, text.slice(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
+        for (;;) {
+            if (text.length !== this.caretPos) {
+                pos = (pos + textWidth(font, text.slice(this.caretPos), 1)) | 0;
+            } else {
+                pos = (pos + 0xa) | 0;
+            }
+            if (!(this.width < pos && this.scrollOffset < this.caretPos)) {
+                break;
+            }
+            this.scrollOffset = (this.scrollOffset + 1) | 0;
+            const start = this.scrollOffset;
+            pos = textWidth(font, text.slice(start), (this.caretPos - start) | 0);
+        }
+    }
+
     // Original: sub_406114 at 0x406114
-    /** Non-virtual dtor: restores the vtable and frees the text buffer. */
+    /** Non-virtual dtor: restores the vtable and frees the text. */
     destructTextBox(): any {
         setClass(this, CTextWidget);
-        const buffer = this.textBuffer;
-        if (buffer !== 0) {
-            // UNVERIFIED: the original returns an interior heap pointer left over from operator delete here,
-            // which cannot be represented; the port returns its (empty) result.
-            return crtOperatorDelete(buffer);
-        }
-        return buffer;
+        // UNVERIFIED: the original returns a heap pointer left over from operator delete (or 0 without a text).
+        return 0;
     }
 
     // Original: sub_4068a6 at 0x4068a6
-    // A fontIndex above 0x63 selects the alternate colour and has 0x64 subtracted. Returns 1 if the allocation
-    // failed, else 0.
-    /** Sets position/size/font and allocates a zeroed text buffer; returns 1 on alloc failure. */
+    // A fontIndex above 0x63 selects the alternate colour and has 0x64 subtracted. The original returns 1 when
+    // the buffer allocation fails.
+    /** Sets position/size/font and the capacity, and empties the text; returns 0. */
     initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number): any {
         const font = fontIndex | 0;
         this.x = x | 0;
@@ -254,20 +198,9 @@ export class CTextWidget extends CTextWidgetBase {
         } else {
             this.fontIndex = font;
         }
-        let buf = this.textBuffer;
-        if (buf !== 0) {
-            crtOperatorDelete(buf);
-        }
-        buf = capacity | 0;
-        this.capacity = buf;
-        buf = (buf + 1) | 0;
-        // UNVERIFIED: an allocation failure for a negative/huge size is not reproduced; the NULL check is kept.
-        buf = new Int8Array(buf >>> 0);
-        this.textBuffer = buf;
-        if (buf === 0) {
-            return 1;
-        }
-        memset(this.textBuffer, 0, (this.capacity + 1) | 0);
+        this.capacity = capacity | 0;
+        // UNVERIFIED: an allocation failure (for a negative or huge capacity) is not reproduced.
+        this.text = "";
         return 0;
     }
 
@@ -289,23 +222,20 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406960 at 0x406960
-    // Returns 0 when there is no buffer, the buffer when text is 0, else the length of the new text.
-    // text is an image address at most call sites or a byte buffer (CLicenceScreen); strcpy accepts both.
-    /** Copies text into the buffer, updates length and resets cursor; returns new length. */
+    // Returns 0 when the box has no text yet, the text when text is 0, else the length of the new text.
+    // UNVERIFIED: a text longer than the capacity overflows the buffer in the original (strcpy).
+    /** Sets the text, puts the caret at its end and scrolls to the start; returns the new length. */
     setText(text: any) {
-        const buf = this.textBuffer;
-        if (buf === 0) {
-            return buf;
+        if (this.text === 0) {
+            return 0;
         }
         if (text === 0) {
-            return buf;
+            return this.text;
         }
-        // UNVERIFIED: the original can overflow the text buffer here (strcpy without capacity check).
-        strcpy(buf, text);
-        const eax2 = strlen(this.textBuffer);
-        this.caretPos = eax2 | 0;
+        this.text = cString(text);
+        this.caretPos = this.text.length;
         this.scrollOffset = 0;
-        return eax2;
+        return this.text.length;
     }
 
     // Original: sub_4072e0 at 0x4072e0
@@ -318,9 +248,9 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_414e00 at 0x414e00
-    /** Returns the text buffer. */
+    /** Returns the text. */
     getText() {
-        return this.textBuffer;
+        return this.text;
     }
 
     // Original: sub_418fe0 at 0x418fe0
@@ -351,7 +281,7 @@ export class CTextWidget extends CTextWidgetBase {
     initTextWidget(): any {
         this.initTextWidgetBase(0);
         setClass(this, CTextWidget);
-        this.textBuffer = 0;
+        this.text = 0;
         this.capacity = 0;
         this.x = 0;
         this.y = 0;

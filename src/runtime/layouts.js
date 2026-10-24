@@ -1406,7 +1406,7 @@ const INIT = {
     }],
     // CTextWidget — vtable 0x476650, size 0x48, base CTextWidgetBase
     "CTextWidget": ["CTextWidgetBase", (o) => {
-        o.textBuffer = 0;
+        o.text = 0;
         o.capacity = 0;
         o.x = 0;
         o.y = 0;
@@ -4597,7 +4597,7 @@ const FIELD_NAMES = {
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
     "CStringTable": { field_0x128: "language" },
     "ScenarioText": { field_0x0: "name", field_0x4: "storyLines", field_0x3c: "objectiveLines", field_0x48: "mapName" },
-    "CTextWidget": { field_0x14: "textBuffer", field_0x18: "capacity", field_0x1c: "x", field_0x20: "y", field_0x24: "width", field_0x28: "height", field_0x2c: "fontIndex", field_0x30: "caretPos", field_0x34: "scrollOffset", field_0x38: "isAltColor", field_0x3c: "isScrollWhenFull", field_0x40: "lastBlinkTick", field_0x44: "isCaretVisible" },
+    "CTextWidget": { field_0x14: "text", field_0x18: "capacity", field_0x1c: "x", field_0x20: "y", field_0x24: "width", field_0x28: "height", field_0x2c: "fontIndex", field_0x30: "caretPos", field_0x34: "scrollOffset", field_0x38: "isAltColor", field_0x3c: "isScrollWhenFull", field_0x40: "lastBlinkTick", field_0x44: "isCaretVisible" },
     "CScrollBar": { field_0x14: "minValue", field_0x18: "maxValue", field_0x1c: "currentValue", field_0x20: "stepSize", field_0x24: "isVertical", field_0x28: "trackOrigin", field_0x2c: "trackLength", field_0x30: "barLeft", field_0x34: "barTop", field_0x38: "barRight", field_0x3c: "barBottom", field_0x40: "decButtonSrcRect", field_0x50: "incButtonSrcRect", field_0x60: "thumbSrcRect", field_0x70: "decButtonPressedSrcRect", field_0x80: "incButtonPressedSrcRect", field_0x90: "sourceSurface", field_0x94: "lastRepeatTick", field_0x98: "pressedPart", field_0x9c: "stepMode" },
     "CTextWidgetBase": { field_0x7: "widgetKind", field_0xb: "nextWidget", field_0xf: "prevWidget", field_0x13: "isFocused" },
     "CTile": { field_0x0: "width", field_0x4: "height", field_0x8: "frameCount", field_0xc: "imageIndex", field_0x10: "frameX", field_0x14: "frameY" },
