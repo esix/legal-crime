@@ -7,7 +7,8 @@ import { G } from "../runtime/globals.js";
 import { elemPtr, int16, localRef, pack16, rd16s, rd32, ref, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
-import { clock, crtOperatorDelete, fclose, feof, fopen, fscanf, memmove, srand, strcmp } from "./crt.js";
+import { clock, crtOperatorDelete, memmove, srand, strcmp } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -136,9 +137,9 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_4037b6 at 0x4037b6
-    // Returns 1 on success, 0 on any failure (failure paths leave the file open and the grid unfreed, as the original).
+    // Returns 1 on success, 0 on any failure (failure paths leave the file open, as the original).
     /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
-    loadMapFile(fileName: any) {
+    loadMapFile(fileName: string) {
       const keyword = new Int8Array(0x18); // char[24]
       const keyword2 = new Int8Array(0x16); // char[22]
       // Words x (off 0), y (off 2), type (off 4), and the low half of the next dword local (off 6), which
@@ -149,21 +150,17 @@ export class CMapSetupControl extends CControl {
       const yRef = stackDwordRef(frame, 2);
       const typeRef = stackDwordRef(frame, 4);
 
-      const file = fopen(fileName, "r");
+      const file = TextFile.open(fileName);
       this.blockRecordCount = 0;
       if (!file) {
         return 0;
       }
-      fscanf(file, "%*[^\n]\n");   // fscanf(fp, "%*[^\n]\n")
-      // fscanf(fp, "%20s %d\n", keyword, &x)
-      fscanf(file, "%20s %d\n", keyword, xRef);
-      // fscanf(fp, "%20s %d\n", keyword2, &y)
-      fscanf(file, "%20s %d\n", keyword2, yRef);
-      // "XDIM"
+      file.scan("%*[^\n]\n");
+      file.scan("%20s %d\n", keyword, xRef);
+      file.scan("%20s %d\n", keyword2, yRef);
       if (strcmp(keyword, "XDIM") !== 0) {
         return 0;
       }
-      // "YDIM"
       if (strcmp(keyword2, "YDIM") !== 0) {
         return 0;
       }
@@ -185,9 +182,7 @@ export class CMapSetupControl extends CControl {
       }
       this.mapWidth = rd16s(frame, 0);
       this.mapHeight = rd16s(frame, 2);
-      // fscanf(fp, "%20s\n", keyword)
-      fscanf(file, "%20s\n", keyword);
-      // "BLOCKS"
+      file.scan("%20s\n", keyword);
       if (strcmp(keyword, "BLOCKS") !== 0) {
         return 0;
       }
@@ -209,11 +204,10 @@ export class CMapSetupControl extends CControl {
         if (rd16s(frame, 0) === -1) {
           break;
         }
-        if (feof(file) !== 0) {
+        if (file.eof) {
           break;
         }
-        // fscanf(fp, "%d %d %d\n", &x, &y, &type)
-        fscanf(file, "%d %d %d\n", xRef, yRef, typeRef);
+        file.scan("%d %d %d\n", xRef, yRef, typeRef);
         if (rd16s(frame, 0) === -1) {
           break;
         }
@@ -264,9 +258,7 @@ export class CMapSetupControl extends CControl {
           i++;
         } while (this.mapWidth > i);
       }
-      // fscanf(fp, "%20s\n", keyword)
-      fscanf(file, "%20s\n", keyword);
-      // "STARTPOINTS"
+      file.scan("%20s\n", keyword);
       if (strcmp(keyword, "STARTPOINTS") !== 0) {
         return 0;
       }
@@ -277,11 +269,10 @@ export class CMapSetupControl extends CControl {
         if (rd16s(frame, 0) === -1) {
           break;
         }
-        if (feof(file) !== 0) {
+        if (file.eof) {
           break;
         }
-        // fscanf(fp, "%d %d\n", &x, &y)
-        fscanf(file, "%d %d\n", xRef, yRef);
+        file.scan("%d %d\n", xRef, yRef);
         const cellX = rd16s(frame, 0);
         if (cellX === -1) {
           break;
@@ -327,7 +318,7 @@ export class CMapSetupControl extends CControl {
         return 0;
       }
       crtOperatorDelete(cells);
-      fclose(file);
+      file.close();
       return 1;
     }
 

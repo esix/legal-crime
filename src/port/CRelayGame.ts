@@ -5,7 +5,8 @@
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte } from "../runtime/mem.js";
-import { fclose, fopen, format, fread, fseek, ftell, fwrite, printf } from "./crt.js";
+import { format, printf } from "./crt.js";
+import { BinaryFile } from "./gameFiles.ts";
 import { formatTurnMessage } from "./packets.js";
 // </imports>
 
@@ -24,7 +25,7 @@ export class CRelayGame {
     }
 
     // Original: sub_442450 at 0x442450
-    // Opens the next "gam%05ld" file with mode "wb+". Returns -1 if fopen fails, else 0.
+    // Creates the next "gam%05ld" log file. Returns -1 if it cannot be created, else 0.
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
     openGameSession() {
       let fileName = "";
@@ -32,9 +33,8 @@ export class CRelayGame {
       this.useState = value;
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
       fileName = format("gam%05ld", G.data_48d6f8);
-      value = fopen(fileName, "wb+");
-      this.logFile = value;
-      if (!value) {
+      this.logFile = BinaryFile.create(fileName);
+      if (!this.logFile) {
         return -1;
       }
       value = 0;
@@ -122,7 +122,7 @@ export class CRelayGame {
           this.unlinkPlayer(this.firstPlayer);
         } while (this.firstPlayer);
       }
-      fclose(this.logFile);
+      this.logFile.close();
       return 0;
     }
 
@@ -175,23 +175,19 @@ export class CRelayGame {
     }
 
     // Original: sub_4426d0 at 0x4426d0
-    // Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new ftell
-    // position in logLength (returned).
+    // Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new end
+    // offset in logLength (returned).
     /** Writes a Pascal-style message at the session log's end offset and updates it. */
     appendRecord(message: any) {
-      fseek(this.logFile, this.logLength, 0);
       const recordLen = (cbyte(message, 0) + 1) | 0;
-      fwrite(message, 1, recordLen, this.logFile);
-      const filePos = ftell(this.logFile);
-      this.logLength = filePos;
-      return filePos;
+      this.logLength = this.logFile.writeAt(this.logLength, message, recordLen);
+      return this.logLength;
     }
 
     // Original: sub_442716 at 0x442716
     /** Reads bytes from a game session's log file at the given offset. */
     readLog(buffer: any, byteCount: any, fileOffset: any) {
-      fseek(this.logFile, fileOffset, 0);
-      return fread(buffer, 1, byteCount, this.logFile);
+      return this.logFile.readAt(fileOffset, buffer, byteCount);
     }
 
     // Original: sub_442750 at 0x442750

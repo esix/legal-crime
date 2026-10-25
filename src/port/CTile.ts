@@ -3,8 +3,8 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { irem32 } from "../runtime/mem.js";
-import { atoi, crtOperatorDelete, strlen } from "./crt.js";
-import { readNextToken } from "./text.js";
+import { atoi, crtOperatorDelete } from "./crt.js";
+import { nextToken } from "./text.js";
 // </imports>
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
@@ -87,68 +87,57 @@ export class CTile {
     }
 
     // Original: sub_437450 at 0x437450
-    // Parses "imageIdx width height frames x0 y0 x1 y1 ..." with readNextToken (returns the advanced pointer or 0)
-    // and atoi. Returns 0 on success, or error code 1..8.
+    // Parses "imageIdx width height frames x0 y0 x1 y1 ..." (tokens as nextToken reads them, values by atoi).
+    // Returns 0 on success, or error code 1..8 (5 and 6 were allocation failures).
     /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
-    parseTileLine(line: Int8Array) {
-      const token = new Int8Array(0x100); // token buffer (a stack array in the original, uninitialised)
-      let value = strlen(line);
-      if (value < 0xc) {
+    parseTileLine(line: string) {
+      if (line.length < 0xc) {
         return 1;
       }
-      let cursor = readNextToken(line, token);
-      if (cursor === 0) {
+      let pos = 0;
+      const next = () => {
+        const t = nextToken(line, pos);
+        if (t === null) return null;
+        pos = t.end;
+        return atoi(t.token) | 0;
+      };
+      const imageIndex = next();
+      if (imageIndex === null) {
         return 2;
       }
-      this.imageIndex = atoi(token) | 0;
-      cursor = readNextToken(cursor, token);
-      if (cursor === 0) {
+      this.imageIndex = imageIndex;
+      const width = next();
+      if (width === null) {
         return 3;
       }
-      this.width = atoi(token) | 0;
-      cursor = readNextToken(cursor, token);
-      if (cursor === 0) {
+      this.width = width;
+      const height = next();
+      if (height === null) {
         return 3;
       }
-      this.height = atoi(token) | 0;
-      cursor = readNextToken(cursor, token);
-      if (cursor === 0) {
+      this.height = height;
+      const frameCount = next();
+      if (frameCount === null) {
         return 3;
       }
-      value = atoi(token) | 0;
-      this.frameCount = value;
-      if (value < 1) {
+      this.frameCount = frameCount;
+      if (frameCount < 1) {
         return 4;
       }
-      // operator new(n): raw buffer, only accessed as dwords -> Int32Array(n >> 2).
-      this.frameX = new Int32Array(((this.frameCount << 2) >>> 0) >>> 2);
-      if (!this.frameX) {
-        return 5;
-      }
-      // operator new(n): raw buffer, only accessed as dwords -> Int32Array(n >> 2).
-      this.frameY = new Int32Array(((this.frameCount << 2) >>> 0) >>> 2);
-      if (!this.frameY) {
-        return 6;
-      }
-      if (!(this.frameCount > 0)) {
-        return 0;
-      }
-      let byteOff = 0;                      // byte offset into the arrays
-      do {
-        this.frameX[byteOff >> 2] = 0;
-        this.frameY[byteOff >> 2] = 0;
-        cursor = readNextToken(cursor, token);
-        if (cursor === 0) {
+      this.frameX = new Int32Array(frameCount);
+      this.frameY = new Int32Array(frameCount);
+      for (let i = 0; i < frameCount; i++) {
+        const x = next();
+        if (x === null) {
           return 7;
         }
-        this.frameX[byteOff >> 2] = atoi(token) | 0;
-        cursor = readNextToken(cursor, token);
-        if (cursor === 0) {
+        this.frameX[i] = x;
+        const y = next();
+        if (y === null) {
           return 8;
         }
-        this.frameY[byteOff >> 2] = atoi(token) | 0;
-        byteOff = (byteOff + 4) | 0;
-      } while ((this.frameCount << 2) > byteOff);
+        this.frameY[i] = y;
+      }
       return 0;
     }
 }

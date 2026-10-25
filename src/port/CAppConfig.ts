@@ -5,8 +5,9 @@
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.js";
 import { initLayout } from "../runtime/layouts.js";
-import { int16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
-import { atol, cString, fclose, fgets, fopen, fprintf, sscanf, strcmp, strlen } from "./crt.js";
+import { int16, localRef, ref, ugt } from "../runtime/mem.js";
+import { atol, cString, format, sscanf } from "./crt.js";
+import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
@@ -58,228 +59,159 @@ export class CAppConfig {
     }
 
     // Original: sub_405770 at 0x405770
-    // Splits the line on spaces; the token that follows a "LOCAL" token (both longer than 4 chars) is copied
-    // to localAddress. Returns 1 if the last >4-char token was "LOCAL", else 0.
+    // Splits the line on spaces (tokens longer than 79 characters are split too); the token that follows a "LOCAL"
+    // token (both longer than 4 chars) is copied to localAddress. Returns 1 if the last >4-char token was "LOCAL",
+    // else 0.
     /** Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last. */
-    parseLocalAddressLine(line: any) {
+    parseLocalAddressLine(line: string) {
       let sawLocal = 0;
       let pos = 0;
-      const token = new Int8Array(0x50);
-      let tokenLen;
-      const len = strlen(line);
-      if (len > 0) {
-        do {
-          if (line[pos] === 0x20) {
-            let j = pos + 0;
-            do {
-              j = (j + 1) | 0;
-              pos = (pos + 1) | 0;
-            } while (line[j] === 0x20);
-          }
-          tokenLen = 0;
-          if (pos < len && line[pos] !== 0x20) {
-            let j = 0;                    // index into token
-            let src = pos + 0;
-            for (;;) {
-              token[j] = line[src];
-              j = (j + 1) | 0;
-              src = (src + 1) | 0;
-              pos = (pos + 1) | 0;
-              if (pos >= len) break;
-              if (line[src] === 0x20) break;
-              if (!ult(j, 0x4f)) break;
+      while (pos < line.length) {
+        while (line[pos] === " ") {
+          pos++;
+        }
+        const start = pos;
+        while (pos < line.length && line[pos] !== " " && pos - start < 0x4f) {
+          pos++;
+        }
+        const token = line.slice(start, pos);
+        if (token.length > 4) {
+          if (token === "LOCAL") {
+            sawLocal = 1;
+          } else {
+            if (sawLocal !== 0) {
+              this.localAddress = token;
             }
-            tokenLen = j;
+            sawLocal = 0;
           }
-          token[tokenLen] = 0;
-          if (tokenLen > 4) {
-            if (strcmp(token, "LOCAL") === 0) {
-              sawLocal = 1;
-            } else {
-              if (sawLocal !== 0) {
-                this.localAddress = cString(token);
-              }
-              sawLocal = 0;
-            }
-          }
-        } while (pos < len);
+        }
       }
-      return (sawLocal < 1) ? 0 : 1;
+      return sawLocal;
     }
 
     // Original: sub_405850 at 0x405850
-    // path is "Capone.config". On a missing file or early EOF it rewrites the file. Returns 1 (null/empty path), 0 (loaded), or saveConfigFile's result.
+    // path is "Capone.config". Reads it line by line (lines of up to 254 characters; most values are taken without
+    // the line's last character, the '\n') and clamps the values. On a missing file or early EOF it rewrites the
+    // file. Returns 1 (null/empty path), 0 (loaded), or saveConfigFile's result.
     /** Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file. */
     loadConfigFile(path: string) {
       if (!path) {
         return 1;
       }
-      // UNVERIFIED: initial stack contents unknown (taken as 0); fgets always fills it before any read.
-      const buf = new Int8Array(0x100);
-      let value;
-      const file = fopen(path, "r");
+      const file = TextFile.open(path);
       if (!file) {
         return this.saveConfigFile(path);
       }
+      const rewrite = () => {
+        file.close();
+        return this.saveConfigFile(path);
+      };
 
       // ---- line 1: playerName ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      let line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 1)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        this.setPlayerName(buf);
+      if (line.length > 1) {
+        this.setPlayerName(line.slice(0, -1));
       }
 
       // ---- line 2: newGameOption (1..4) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 1)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        value = atol(buf);
-        this.newGameOption = value | 0;
-        if (value < 1) {
-          this.newGameOption = 1;
-        }
-        if (this.newGameOption > 4) {
-          this.newGameOption = 4;
-        }
+      if (line.length > 1) {
+        const value = atol(line.slice(0, -1));
+        this.newGameOption = value < 1 ? 1 : value > 4 ? 4 : value;
       }
 
       // ---- line 3: viewInset (0..0xc8) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 1)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        value = atol(buf);
-        this.viewInset = value | 0;
-        if (value < 0) {
-          this.viewInset = 0;
-        }
-        if (this.viewInset > 0xc8) {
-          this.viewInset = 0xc8;
-        }
+      if (line.length > 1) {
+        const value = atol(line.slice(0, -1));
+        this.viewInset = value < 0 ? 0 : value > 0xc8 ? 0xc8 : value;
       }
 
       // ---- line 4: address list (" LOCAL <addr>") ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 0xa)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        if (this.parseLocalAddressLine(buf) !== 0) {
-          fclose(file);
-          return this.saveConfigFile(path);
-        }
+      if (line.length > 0xa && this.parseLocalAddressLine(line.slice(0, -1)) !== 0) {
+        return rewrite();
       }
 
       // ---- line 5: locationName (server name) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 2)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        this.setLocationName(buf);
+      if (line.length > 2) {
+        this.setLocationName(line.slice(0, -1));
       }
 
       // ---- line 6: soundVolume (0..0xf) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 1)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        value = atol(buf);
-        this.soundVolume = value | 0;
-        if (value < 0) {
-          this.soundVolume = 0;
-        }
-        if (this.soundVolume > 0xf) {
-          this.soundVolume = 0xf;
-        }
+      if (line.length > 1) {
+        const value = atol(line.slice(0, -1));
+        this.soundVolume = value < 0 ? 0 : value > 0xf ? 0xf : value;
       }
 
       // ---- line 7: musicVolume (0..0xf) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 1)) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        value = atol(buf);
-        this.musicVolume = value | 0;
-        if (value < 0) {
-          this.musicVolume = 0;
-        }
-        if (this.musicVolume > 0xf) {
-          this.musicVolume = 0xf;
-        }
+      if (line.length > 1) {
+        const value = atol(line.slice(0, -1));
+        this.musicVolume = value < 0 ? 0 : value > 0xf ? 0xf : value;
       }
 
       // ---- line 8: commSettings[0..4] ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (ugt(strlen(buf), 8)) {
-        // Original quirk: the format has six "%ld" but only five targets are passed; a leftover stack slot
-        // holding &buf becomes the 6th pointer, so a 6th number is stored into buf[0..3].
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        // "%ld %ld %ld %ld %ld %ld"
-        sscanf(buf, "%ld %ld %ld %ld %ld %ld",
+      if (line.length > 8) {
+        // The original's format has six "%ld" for five targets; a sixth number lands in the line buffer, which is
+        // not read again.
+        sscanf(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld",
           ref(this.commSettings, 0), ref(this.commSettings, 1), ref(this.commSettings, 2),
-          ref(this.commSettings, 3), ref(this.commSettings, 4),
-          bufDwordRef(buf));                // the leftover &buf slot
+          ref(this.commSettings, 3), ref(this.commSettings, 4), localRef(0));
       }
 
       // ---- line 9: currentEpisode (0..0x14) ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (strlen(buf) !== 0) {
-        value = atol(buf);              // no newline strip on this line
-        this.currentEpisode = value | 0;
-        if (value < 0) {
-          this.currentEpisode = 0;
-        }
-        if (this.currentEpisode >= 0x15) {
-          this.currentEpisode = 0x14;
-        }
+      if (line.length !== 0) {
+        const value = atol(line);
+        this.currentEpisode = value < 0 ? 0 : value >= 0x15 ? 0x14 : value;
       }
 
       // ---- line 10: usageCounters[0..3] ----
-      if (!fgets(buf, 0xff, file)) {
+      line = file.readLine(0xff);
+      if (line === null) {
         this.usageCounters[3] = 0x64;
-        fclose(file);
-        return this.saveConfigFile(path);
+        return rewrite();
       }
-      if (strlen(buf) !== 0) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        // "%d %d %d %d". Each %d stores 32 bits through an int16 slot: the high half overwrites the next word;
-        // for usageCounters[3] that is usageFlags[0].
-        value = sscanf(buf, "%d %d %d %d",
+      if (line.length !== 0) {
+        // Each %d stores 32 bits through an int16 slot: the high half overwrites the next word; for
+        // usageCounters[3] that is usageFlags[0].
+        const count = sscanf(line.slice(0, -1), "%d %d %d %d",
           spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
           spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
           spill16Ref(this.usageCounters, 2, this.usageCounters, 3),
           spill16Ref(this.usageCounters, 3, this.usageFlags, 0));
-        if (value !== 4) {
+        if (count !== 4) {
           this.usageCounters[3] = 0x64;
         }
       } else {
@@ -287,54 +219,34 @@ export class CAppConfig {
       }
 
       // ---- line 11: highestEpisode ----
-      if (!fgets(buf, 0xff, file)) {
-        fclose(file);
-        return this.saveConfigFile(path);
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
       }
-      if (strlen(buf) !== 0) {
-        value = strlen(buf);
-        buf[value - 1] = 0;
-        value = sscanf(buf, "%d", ref(this, 'field_0x3bc'));
-        if (value !== 1) {
-          this.highestEpisode = 0;
-        }
+      if (line.length !== 0 && sscanf(line.slice(0, -1), "%d", ref(this, 'highestEpisode')) !== 1) {
+        this.highestEpisode = 0;
       }
-      fclose(file);
+      file.close();
       return 0;
     }
 
     // Original: sub_405d95 at 0x405d95
-    // path is always "Capone.config". Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
-    /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 fopen failure. */
+    // path is always "Capone.config". Returns 1 (null/empty path), 2 (the file could not be opened), 0 (written).
+    /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 open failure. */
     saveConfigFile(path: string) {
       if (!path) {
         return 1;
       }
-      const file = fopen(path, "w");
-      if (!file) {
-        return 2;
-      }
-      fprintf(file, "%s\n", this.playerName);
-      fprintf(file, "%ld\n", this.newGameOption);
-      fprintf(file, "%ld\n", this.viewInset);
-      if (this.localAddress !== "") {
-        fprintf(file, " LOCAL %s\n", this.localAddress);
-      } else {
-        fprintf(file, "\n");
-      }
-      fprintf(file, "%s\n", this.locationName);
-      fprintf(file, "%ld\n", this.soundVolume);
-      fprintf(file, "%ld\n", this.musicVolume);
-      // "%ld %ld %ld %ld %ld\n"
-      fprintf(file, "%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
+      let text = format("%s\n%ld\n%ld\n", this.playerName, this.newGameOption, this.viewInset);
+      text += this.localAddress !== "" ? format(" LOCAL %s\n", this.localAddress) : "\n";
+      text += format("%s\n%ld\n%ld\n", this.locationName, this.soundVolume, this.musicVolume);
+      text += format("%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
         this.commSettings[3], this.commSettings[4]);
-      fprintf(file, "%ld\n", this.currentEpisode);
-      // "%d %d %d %d\n"
-      fprintf(file, "%d %d %d %d\n", int16(this.usageCounters[0]), int16(this.usageCounters[1]),
+      text += format("%ld\n", this.currentEpisode);
+      text += format("%d %d %d %d\n", int16(this.usageCounters[0]), int16(this.usageCounters[1]),
         int16(this.usageCounters[2]), int16(this.usageCounters[3]));
-      fprintf(file, "%d\n", this.highestEpisode);
-      fclose(file);
-      return 0;
+      text += format("%d\n", this.highestEpisode);
+      return writeTextFile(path, text) ? 0 : 2;
     }
 
     // Original: sub_405f12 at 0x405f12
@@ -530,15 +442,6 @@ function spill16Ref(loArr: Int16Array, loIdx: number, hiArr: Int16Array, hiIdx: 
   return {
     get: () => (loArr[loIdx] & 0xffff) | (hiArr[hiIdx] << 16),
     set: (v: any) => { loArr[loIdx] = v; hiArr[hiIdx] = v >> 16; },
-  };
-}
-
-// A pointer to the first dword of a local char buffer (little-endian). Used as the 6th "%ld" target of the
-// commSettings sscanf (see loadConfigFile).
-function bufDwordRef(buf: Int8Array) {
-  return {
-    get: () => rd32(buf, 0),
-    set: (v: any) => { wr32(buf, 0, v); },
   };
 }
 

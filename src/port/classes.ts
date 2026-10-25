@@ -61,7 +61,6 @@ export * from './CJoinRequestControl.ts';
 export * from './CNoOpControl.ts';
 export * from './CGameInput_File.ts';
 export * from './CGameInput_Text.ts';
-export * from './CDib.ts';
 export * from './CListNode.ts';
 export * from './CStringKeyListNode.ts';
 export * from './CObjectRef.ts';

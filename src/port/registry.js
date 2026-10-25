@@ -5,12 +5,11 @@
 import { registerFns } from "../runtime/fnreg.js";
 import { clearGameHudButton, constructCDAudioGlobal, destroyCdAudioAtExit, destroyGlobalApp, drawToBackBuffer, getCdMusicMode, getNetPlayerStatus, handleRankWindowCloseClick, hideBannerText, isNetPlayerStatusNegative, mainWindowProc, parseCommandLineOption, playGameSound, postGameMessage, queryCommError, queryCommStatus, setCdMusicMode, setGameHudButton, showBannerText, shutdownAppWindow, stopGameSound, winMain } from "./app.js";
 import { hasNonZeroByte, modularExponentiate, shiftBytesRightOneBit } from "./bigNumber.js";
-import { getDibHeaderColorCount, isBitmapInfoHeader } from "./bitmaps.js";
 import { destroyChatDisplay, drawChatScreen, getChatPlayerId, handleChatMouseDown, handleChatMouseMove, handleChatMouseUp, handleChatNetMessage, initChatDisplay, loadChatDisplay, loadChatSurfaces, nextChatSequenceNumber, resendDueChatMessages, sendChatInputMessage, sendChatLeaveMessage, updateChatPresence } from "./chatScreen.js";
 import { computeFileChecksum, verifyDataFileChecksums } from "./checksums.js";
 import { createCityObjectByTag, createEmptyLot, createResidentialBuilding, createRoad, getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, getBusinessValueTier, initMapObjectTagTable, stampBlockTypeGrid } from "./cityMap.js";
-import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CAllyWindowIcon, CApp, CAppConfig, CAppStats, CAssignPlayerNumberControl, CBlockBase, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBusinessBuilding, CBusinessCountCondition, CBusinessesInAreaCondition, CBuyBusinessCommand, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCaptureInDistrictCondition, CCharacter, CCityBlock, CCoarseScheduler, CCoarseSchedulerBucket, CCollectorCommand, CCollectorList, CCollectorRecord, CCommand, CControl, CCop, CCopMoveCommand, CCreditsScreen, CDatagram, CDemoTimeoutCommand, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CExtortCommand, CFactoryObject, CGameCommunication, CGameEndScreen, CGameInput, CGameInput_Packet, CGameList, CGameObject, CGameOutput, CGameOutput_Text, CGameScreen, CGameServerEntry, CGameSessionInfo, CGameSetupPlayer, CGiveMoneyCommand, CHotelHQ, CHudButton, CInfoWindow, CJoinConfirmedControl, CJoinGameScreen, CJoinRequestControl, CKickedGameEntry, CKickedGameList, CLastPlayerStandingCondition, CLicenceScreen, CList, CListNode, CListServerLink, CLobbyChatLine, CLobbyPlayer, CLobbyPlayerList, CLocalPlayer, CLocalPlayerDeadCondition, CMainMenuScreen, CMapBlockChunkControl, CMapList, CMapListEntry, CMapObject, CMapSetupControl, CMapStartPointChunkControl, CMarketShareCondition, CMessageLogEntry, CMessageSendIcon, CMessageSendWindow, CMobileObject, CMoneyRecipient, CMoneyWindow, CMovementCommand, CMsgLog, CNetAddress, CNetIncomeCondition, CNetPlayerSlot, CNewGameScreen, CNoOpControl, CObList, CObjectActionCommand, CObjectRef, CPacket, CPacketAck, CPatrolCommand, CPendingLobbyMessage, CPendingServerPacket, CPlayer, CPlayerEliminatedCondition, CPoliceArrestCommand, CPoliceCar, CPoliceRaidCommand, CPoliceStation, CPreferencesScreen, CPtr, CRankWindow, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRefItem, CRelayGame, CRelayPlayer, CRepairCommand, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScenarioScreen, CScheduledEvent, CScheduler, CSchedulerBucket, CScrollBar, CServerList, CSetAllianceCommand, CSoundSlot, CStartGameControl, CStartNetScreen, CStaticObject, CStealCommand, CStringTable, CTcpClientConnection, CTextWidget, CTextWidgetBase, CTickerText, CTickerTextList, CTile, CTileSet, CTurnAckControl, CTurnBeginControl, CTurnSyncTimer, CUnitOrderCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand, CVictoryCondition, CVideoPlayer, CVoiceMessageCommand, CWorld, destroyCoarseSchedulerDayLists, destroyLargeHudButtons, destroySchedulerDayLists, destroySmallHudButtons, destroySoundSlotArray, destroyUnitGroupLists, destroyWorldObListArray, eliminateLocalPlayer, findEnterableFreeCellNearObject, handleNewGameScreenMessage, initCityBlock, prepareStartNetScreen, randomBelow, randomCoinFlip, runUdpCommReceiveThread, runUdpServerCommThread } from "./classes.ts";
-import { atexit, atoi, atol, clock, crtAssert, crtBeginThread, crtChkstk, crtDoubleToUint32, crtEndThread, crtExit, crtFloor, crtFtoUint16, crtFtol, crtLdiv, crtLmul, crtLoadDouble, crtOperatorDelete, crtOperatorNew, crtPowCore, crtSleep, crtUint32ToDouble, crtVecCtor, crtVecDtor, fclose, feof, fflush, fgetc, fgets, fopen, fprintf, fread, free, fscanf, fseek, fsopen, ftell, fwrite, gmtime, malloc, memmove, memset, msize, pow, printf, rand, sprintf, srand, sscanf, strcat, strcmp, strcpy, strlen, strncpy, strstr, tolower, toupper } from "./crt.js";
+import { CAIPlayer, CAddEpisodePlayerControl, CAddPlayerControl, CAllyWindow, CAllyWindowIcon, CApp, CAppConfig, CAppStats, CAssignPlayerNumberControl, CBlockBase, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBusinessBuilding, CBusinessCountCondition, CBusinessesInAreaCondition, CBuyBusinessCommand, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCaptureInDistrictCondition, CCharacter, CCityBlock, CCoarseScheduler, CCoarseSchedulerBucket, CCollectorCommand, CCollectorList, CCollectorRecord, CCommand, CControl, CCop, CCopMoveCommand, CCreditsScreen, CDatagram, CDemoTimeoutCommand, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CExtortCommand, CFactoryObject, CGameCommunication, CGameEndScreen, CGameInput, CGameInput_Packet, CGameList, CGameObject, CGameOutput, CGameOutput_Text, CGameScreen, CGameServerEntry, CGameSessionInfo, CGameSetupPlayer, CGiveMoneyCommand, CHotelHQ, CHudButton, CInfoWindow, CJoinConfirmedControl, CJoinGameScreen, CJoinRequestControl, CKickedGameEntry, CKickedGameList, CLastPlayerStandingCondition, CLicenceScreen, CList, CListNode, CListServerLink, CLobbyChatLine, CLobbyPlayer, CLobbyPlayerList, CLocalPlayer, CLocalPlayerDeadCondition, CMainMenuScreen, CMapBlockChunkControl, CMapList, CMapListEntry, CMapObject, CMapSetupControl, CMapStartPointChunkControl, CMarketShareCondition, CMessageLogEntry, CMessageSendIcon, CMessageSendWindow, CMobileObject, CMoneyRecipient, CMoneyWindow, CMovementCommand, CMsgLog, CNetAddress, CNetIncomeCondition, CNetPlayerSlot, CNewGameScreen, CNoOpControl, CObList, CObjectActionCommand, CObjectRef, CPacket, CPacketAck, CPatrolCommand, CPendingLobbyMessage, CPendingServerPacket, CPlayer, CPlayerEliminatedCondition, CPoliceArrestCommand, CPoliceCar, CPoliceRaidCommand, CPoliceStation, CPreferencesScreen, CPtr, CRankWindow, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRefItem, CRelayGame, CRelayPlayer, CRepairCommand, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScenarioScreen, CScheduledEvent, CScheduler, CSchedulerBucket, CScrollBar, CServerList, CSetAllianceCommand, CSoundSlot, CStartGameControl, CStartNetScreen, CStaticObject, CStealCommand, CStringTable, CTcpClientConnection, CTextWidget, CTextWidgetBase, CTickerText, CTickerTextList, CTile, CTileSet, CTurnAckControl, CTurnBeginControl, CTurnSyncTimer, CUnitOrderCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand, CVictoryCondition, CVideoPlayer, CVoiceMessageCommand, CWorld, destroyCoarseSchedulerDayLists, destroyLargeHudButtons, destroySchedulerDayLists, destroySmallHudButtons, destroySoundSlotArray, destroyUnitGroupLists, destroyWorldObListArray, eliminateLocalPlayer, findEnterableFreeCellNearObject, handleNewGameScreenMessage, initCityBlock, prepareStartNetScreen, randomBelow, randomCoinFlip, runUdpCommReceiveThread, runUdpServerCommThread } from "./classes.ts";
+import { atexit, atoi, atol, clock, crtAssert, crtBeginThread, crtChkstk, crtDoubleToUint32, crtEndThread, crtExit, crtFloor, crtFtoUint16, crtFtol, crtLdiv, crtLmul, crtLoadDouble, crtOperatorDelete, crtOperatorNew, crtPowCore, crtSleep, crtUint32ToDouble, crtVecCtor, crtVecDtor, free, gmtime, malloc, memmove, memset, msize, pow, printf, rand, sprintf, srand, sscanf, strcat, strcmp, strcpy, strlen, strncpy, strstr, tolower, toupper } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getBaseTimeIntervalIndirect, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, getWeekLengthMinutes, isGameTimeEqual, readTickCount, sleepMs } from "./gameTime.js";
 import { createHelpWindowSurface, drawHelpWindow, handleHelpWindowClick, initHelpWindow, loadHelpWindowBitmap, releaseHelpWindowSurface, setHelpWindowTip, updateHelpWindowHover } from "./helpWindow.js";
@@ -22,8 +21,8 @@ import { aiRand, initStringTableAndCountdown, nextLcgRandom, nextLcgRandom15, ti
 import { findFreeGameSession, findFreePlayerNode, getGameSession, initGameSessionPool, initPlayerNodePool } from "./relayServer.js";
 import { createListenSocket, hasCommHandle, listCommReceiveThreadMain, querySocketName, recvBufferedMessage, recvWholeMessage, sendLengthPrefixedMessage, sendSocketBytes, setSocketNonBlocking } from "./sockets.js";
 import { acceptServerConnection, destroyTcpServer, getServerBroadcastList, getServerStartFlag, initTcpServer, invokeListItemSlot8, nextServerPlayerId, runTcpServerLoop, setServerStartFlag, startTcpServer, stopTcpServer, tcpServerThreadMain } from "./tcpServer.js";
-import { copyTextLineAlt, drawShadowedText, drawShadowedTextAligned, formatNumberWithSpaces, measureNextToken, readNextToken, translateCharCode } from "./text.js";
-import { appendErrorLog, closeTextLog, openTextLogAppend, setTextLogFileName, writeTextLogInt16, writeTextLogInt32, writeTextLogInt8 } from "./textLog.js";
+import { copyTextLineAlt, drawShadowedText, drawShadowedTextAligned, formatNumberWithSpaces, measureNextToken, translateCharCode } from "./text.js";
+import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 import { doNothing, emptyAppConfigDtor, emptyHudButtonBaseDtor, emptyProcedure, emptyStub45f1e3, returnConst18, returnConstZero } from "./trivial.js";
 import { computeDiscVisibility, propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
@@ -206,7 +205,6 @@ export function initRegistry() {
         [0x404b30, method(CMapSetupControl, 'getStartPointCount')],
         [0x404b50, method(CWorld, 'setAlliedVictoryMode')],
         [0x404b70, method(CWorld, 'setStartingMoney')],
-        [0x404b90, feof],
         [0x404ba0, method(CFactoryObject, 'initFactoryObject')],
         [0x404bc0, method(CGameObject, 'initGameObjectDefault')],
         [0x404be0, method(CMapBlockChunkControl, 'getFactoryId')],
@@ -245,12 +243,6 @@ export function initRegistry() {
         [0x405290, method(CGameOutput, 'writeString')],
         [0x405297, method(CGameOutput, 'initGameOutput')],
         [0x4052b0, method(CGameOutput, 'beginWrite')],
-        [0x4052b5, writeTextLogInt8],
-        [0x4052e0, writeTextLogInt16],
-        [0x405305, writeTextLogInt32],
-        [0x405328, closeTextLog],
-        [0x405360, setTextLogFileName],
-        [0x405381, openTextLogAppend],
         [0x4053d4, method(CGameOutput_Text, 'initGameOutputText')],
         [0x405400, method(CGameOutput_Text, 'writeInt8')],
         [0x405450, method(CGameOutput_Text, 'writeInt16')],
@@ -308,29 +300,6 @@ export function initRegistry() {
         [0x407760, method(CCreditsScreen, 'handleMouseMove')],
         [0x407800, method(CApp, 'getPrimarySurface')],
         [0x407820, method(CApp, 'getDisplay')],
-        [0x407d50, method(CDib, 'initDib')],
-        [0x407d73, method(CDib, 'destructDib')],
-        [0x407d92, method(CDib, 'initDibCopy')],
-        [0x407df3, method(CDib, 'assignBlobFrom')],
-        [0x407e51, isBitmapInfoHeader],
-        [0x407e65, getDibHeaderColorCount],
-        [0x407ed0, method(CDib, 'loadBmp')],
-        [0x408113, method(CDib, 'getPixelPtr')],
-        [0x408164, method(CDib, 'getRowStride')],
-        [0x408180, method(CDib, 'getPixelIndex')],
-        [0x4081b1, method(CDib, 'getPixelColor')],
-        [0x408203, method(CDib, 'getPalette')],
-        [0x408226, method(CDib, 'getColorCount')],
-        [0x408240, method(CDib, 'createBlank')],
-        [0x408342, method(CDib, 'getBits')],
-        [0x408358, method(CDib, 'getBounds')],
-        [0x408382, method(CDib, 'stretchToDc')],
-        [0x4083d0, method(CDib, 'copyRectTo')],
-        [0x4084b0, method(CDib, 'getWidth')],
-        [0x4084d0, method(CDib, 'getHeight')],
-        [0x4084f0, method(CDib, 'readBiWidth')],
-        [0x408510, method(CDib, 'readBiHeight')],
-        [0x408530, method(CDib, 'getBitmapInfo')],
         [0x408550, method(CSoundSlot, 'initSoundSlot')],
         [0x408570, method(CSoundSlot, 'releaseSound')],
         [0x4085b3, method(CSoundSlot, 'unloadSound')],
@@ -1267,7 +1236,6 @@ export function initRegistry() {
         [0x437342, method(CTile, 'getFrameCount')],
         [0x437353, method(CTile, 'getFrameX')],
         [0x437370, method(CTile, 'getFrameY')],
-        [0x437390, readNextToken],
         [0x437450, method(CTile, 'parseTileLine')],
         [0x437693, method(CTileSet, 'initTileSet')],
         [0x4376c3, method(CTileSet, 'destroyTileSet')],
@@ -2126,7 +2094,6 @@ export function initRegistry() {
         [0x469210, strcpy],
         [0x469274, strlen],
         [0x469380, memmove],
-        [0x46950c, fprintf],
         [0x46956c, sprintf],
         [0x469ecf, crtLoadDouble],
         [0x469eda, crtFtoUint16],
@@ -2134,24 +2101,15 @@ export function initRegistry() {
         [0x469fd4, pow],
         [0x46a378, crtOperatorNew],
         [0x46a388, clock],
-        [0x46a3a4, fscanf],
         [0x46a404, sscanf],
-        [0x46ae64, fclose],
         [0x46af0c, crtOperatorDelete],
-        [0x46af58, fopen],
         [0x46afb4, rand],
         [0x46afdc, srand],
         [0x46afe8, crtAssert],
-        [0x46b05c, fseek],
-        [0x46b174, ftell],
-        [0x46b1ec, fsopen],
-        [0x46b24c, fflush],
-        [0x46b2c8, fgets],
         [0x46b340, atol],
         [0x46b37c, memset],
         [0x46b418, malloc],
         [0x46b5c0, free],
-        [0x46b614, fread],
         [0x46b768, msize],
         [0x46b7c4, crtVecDtor],
         [0x46b8e8, crtVecCtor],
@@ -2171,8 +2129,6 @@ export function initRegistry() {
         [0x46cc10, crtBeginThread],
         [0x46cd58, crtEndThread],
         [0x46cdc4, printf],
-        [0x46cdd8, fwrite],
-        [0x46cf88, fgetc],
         [0x46dd95, crtPowCore],
     ]);
 }

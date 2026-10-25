@@ -646,10 +646,6 @@ const INIT = {
         o.timerId = 0;
         o.isTimerActive = 0;
     }],
-    // CDib — vtable 0x4768d8, size 0x8, base None
-    "CDib": [null, (o) => {
-        o.dibBlob = 0;
-    }],
     // CEmptyLot — vtable 0x47cdb0, size 0x44, base CStaticObject
     "CEmptyLot": ["CStaticObject", (o) => {
     }],
@@ -1675,11 +1671,6 @@ const INIT = {
         o.field_0xc = 0;
         o.field_0x10 = 0;
     }],
-    // W32_FILETIME — vtable None, size 0x8, base None (Win32 SDK FILETIME (member of W32_WIN32_FIND_DATAA))
-    "W32_FILETIME": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-    }],
     // W32_HOSTENT — vtable None, size 0x10, base None (winsock.h HOSTENT; returned by gethostbyname, host-owned)
     "W32_HOSTENT": [null, (o) => {
         o.field_0x0 = 0;
@@ -1733,19 +1724,6 @@ const INIT = {
     "W32_SIZE": [null, (o) => {
         o.cx = 0;
         o.cy = 0;
-    }],
-    // W32_WIN32_FIND_DATAA — vtable None, size 0x140, base None (Win32 SDK WIN32_FIND_DATAA = 0x13e bytes + 2 bytes tail padding (DWORD alignment) = 0x140)
-    "W32_WIN32_FIND_DATAA": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = zeroInit({}, "W32_FILETIME");
-        o.field_0xc = zeroInit({}, "W32_FILETIME");
-        o.field_0x14 = zeroInit({}, "W32_FILETIME");
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
-        o.field_0x24 = 0;
-        o.field_0x28 = 0;
-        o.field_0x2c = new Int8Array(260);
-        o.field_0x130 = new Int8Array(14);
     }],
     // W32_WNDCLASSA — vtable None, size 0x28, base None (Win32 SDK WNDCLASSA)
     "W32_WNDCLASSA": [null, (o) => {
@@ -1859,7 +1837,6 @@ export const LAYOUT_SIZE = {
     "CCop": 0x48,
     "CPoliceCar": 0x44,
     "CDSoundStream": 0x68,
-    "CDib": 0x8,
     "CEmptyLot": 0x44,
     "CEmptyLotSprite": 0x48,
     "CEmptyLot_G": 0x44,
@@ -1977,7 +1954,6 @@ export const LAYOUT_SIZE = {
     "W32_DDSCAPS": 0x4,
     "W32_DDSURFACEDESC": 0x6c,
     "W32_DSBUFFERDESC": 0x14,
-    "W32_FILETIME": 0x8,
     "W32_HOSTENT": 0x10,
     "W32_LOGPALETTE": 0x404,
     "W32_MSG": 0x1c,
@@ -1986,7 +1962,6 @@ export const LAYOUT_SIZE = {
     "W32_RECT": 0x10,
     "W32_RGBQUAD": 0x4,
     "W32_SIZE": 0x8,
-    "W32_WIN32_FIND_DATAA": 0x140,
     "W32_WNDCLASSA": 0x28,
     "W32_WSADATA": 0x190,
     "WAVEFORMATEX": 0x12,
@@ -3096,10 +3071,6 @@ export const LAYOUT_FIELDS = {
         { off: 0x5c, key: "field_0x5c", width: 4, type: "ptr" },
         { off: 0x60, key: "field_0x60", width: 4, type: "u32" },
         { off: 0x64, key: "field_0x64", width: 4, type: "i32" },
-    ]),
-    "CDib": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
     ]),
     "CEmptyLot": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
@@ -4365,10 +4336,6 @@ export const LAYOUT_FIELDS = {
         { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "ptr" },
     ]),
-    "W32_FILETIME": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-    ]),
     "W32_HOSTENT": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
@@ -4414,18 +4381,6 @@ export const LAYOUT_FIELDS = {
     "W32_SIZE": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "i32" },
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
-    ]),
-    "W32_WIN32_FIND_DATAA": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 8, type: "struct", nested: "W32_FILETIME" },
-        { off: 0xc, key: "field_0xc", width: 8, type: "struct", nested: "W32_FILETIME" },
-        { off: 0x14, key: "field_0x14", width: 8, type: "struct", nested: "W32_FILETIME" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "u32" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "u32" },
-        { off: 0x28, key: "field_0x28", width: 4, type: "u32" },
-        { off: 0x2c, key: "field_0x2c", width: 260, type: "array", count: 260, elem: { width: 1, type: "i8" } },
-        { off: 0x130, key: "field_0x130", width: 14, type: "array", count: 14, elem: { width: 1, type: "i8" } },
     ]),
     "W32_WNDCLASSA": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
@@ -4519,7 +4474,6 @@ const FIELD_NAMES = {
     "CCop": { field_0x3c: "assignedCommand", field_0x40: "policeStation", field_0x44: "pursuitState" },
     "CPoliceCar": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
     "CDSoundStream": { field_0x4: "waveFormat", field_0x8: "mmioHandle", field_0xc: "dataChunk", field_0x20: "riffChunk", field_0x34: "timerBuffer", field_0x38: "bufferSize", field_0x3c: "writeCursor", field_0x40: "bytesPlayed", field_0x44: "bytesAfterEof", field_0x48: "isStopping", field_0x4c: "isLooping", field_0x50: "isEof", field_0x54: "isPlaying", field_0x58: "playArg", field_0x5c: "soundBuffer", field_0x60: "timerId", field_0x64: "isTimerActive" },
-    "CDib": { field_0x4: "dibBlob" },
     "CEmptyLotSprite": { field_0x44: "unknown44" },
     "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unknown58", field_0x70: "unknown70", field_0x74: "unknown74" },
     "CGameInput": { field_0x4: "world" },

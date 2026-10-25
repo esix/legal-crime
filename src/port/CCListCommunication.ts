@@ -10,7 +10,8 @@ import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { modularExponentiate } from "./bigNumber.js";
 import { CDatagram, CNetAddress } from "./classes.ts";
-import { cString, crtBeginThread, fclose, fopen, fscanf, memmove, memset } from "./crt.js";
+import { cString, crtBeginThread, memmove, memset } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
@@ -262,8 +263,8 @@ export class CCListCommunication {
       let esi;
       let result: any;
       let r: any;
-      esi = fopen("LCData.bin", "r");
-      if (esi === 0) {
+      const licenceFile = TextFile.open("LCData.bin");
+      if (licenceFile === null) {
         result = this.serverAddressList.moveFirst();
         addrItem = result;
         if (result !== 0) {
@@ -276,9 +277,9 @@ export class CCListCommunication {
         G.data_476970 = setLo16(G.data_476970, 1);
         return result;
       }
-      fscanf(esi, "%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu", ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1), ref(licenceWords, 2),
-                 ref(licenceWords, 3), ref(licenceWords, 4), ref(licenceWords, 5));
-      fclose(esi);
+      licenceFile.scan("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu", ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1),
+        ref(licenceWords, 2), ref(licenceWords, 3), ref(licenceWords, 4), ref(licenceWords, 5));
+      licenceFile.close();
       let pc;
       if ((this.licenceId | 0) < 0x9c4) {
         pc = 0x44088d;

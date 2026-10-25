@@ -12,7 +12,8 @@ import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pa
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
-import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, format, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
+import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand, strcmp } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 import { EPISODE_FRAME_SIZE, readEpisodeSection, stackDwordRef, stackFloatRef } from "./episode.js";
 import { EPISODE_FILE_NAMES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
@@ -578,7 +579,6 @@ export class CWorld {
     /** Assigns the next object id, stores it in the table, stamps static footprints; returns id */
     registerObject(object: CGameObject) {
         if (!(uint16(this.objectCount) < 0xea60)) {
-            // "Maximum number of objects exceeded."
             appendErrorLog("Maximum number of objects exceeded.", 0x525);
             crtExit(1);
         }
@@ -6891,71 +6891,61 @@ export class CWorld {
         let res: any = 0;
         let lastUnit: any = 0;                                                  // last unit created
         wr16(frame, EPISODE_FRAME_SIZE - 0x284, 0);
-        res = fopen(fileName, "r");
-        const epFile = res;
-        if (res === 0) {
+        const epFile = TextFile.open(fileName);
+        if (epFile === null) {
             appendErrorLog("Couldn't open episode file.", 0x26);
             return 0;
         }
         const buf = frame.subarray(EPISODE_FRAME_SIZE - 0x488);                          // token buffer (0x100 bytes)
-        // " %s \n "
-        fscanf(epFile, " %s \n ", buf);
-        // "EPI_VER10"
+        epFile.scan(" %s \n ", buf);
         if (strcmp(buf, "EPI_VER10") !== 0) {
-            // "Unknown episode file version."
             appendErrorLog("Unknown episode file version.", 0x2e);
-            fclose(epFile);
+            epFile.close();
             return 0;
         }
-        // " %s %ld \n "
-        fscanf(epFile, " %s %ld \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
-        // "FUNDS"
+        epFile.scan(" %s %ld \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
         if (strcmp(buf, "FUNDS") !== 0) {
             appendErrorLog("Funds label missing.", 0x37);
-            fclose(epFile);
+            epFile.close();
             return 0;
         }
         const map388 = frame.subarray(EPISODE_FRAME_SIZE - 0x388);                       // map name (0x100 bytes)
         // " %s %s \n "
         // UNVERIFIED: the original can overflow buf / map388 here (unbounded %s)
-        fscanf(epFile, " %s %s \n ", buf, map388);
-        // "MAP"
+        epFile.scan(" %s %s \n ", buf, map388);
         if (strcmp(buf, "MAP") !== 0) {
             appendErrorLog("Map label missing.", 0x40);
-            fclose(epFile);
+            epFile.close();
             return 0;
         }
-        // "Maps\\%s"
-        sprintf(buf, "Maps\\%s", map388);
+        // (The original builds the path in the token buffer, which the next read overwrites.)
+        const mapPath = format("Maps\\%s", map388);
         obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, EPISODE_FRAME_SIZE - 0x288), 0);
-        if (obj === 0 || obj.loadMapFile(buf) === 0) {
+        if (obj === 0 || obj.loadMapFile(mapPath) === 0) {
             appendErrorLog("World creation failed! Episode map!", 0x49);
-            fclose(epFile);
+            epFile.close();
             return 0;
         }
         this.issueCommand(obj);
-        // " %s %d \n "
-        fscanf(epFile, " %s %d \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
-        // "RANDOM"
+        epFile.scan(" %s %d \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
         if (strcmp(buf, "RANDOM") !== 0) {
             appendErrorLog("Random label missing.", 0x53);
-            fclose(epFile);
+            epFile.close();
             return 0;
         }
         this.setRandomStartPositions(rd32(frame, EPISODE_FRAME_SIZE - 0x284));
-        // " %s "
-        fscanf(epFile, " %s ", buf);
+        epFile.scan(" %s ", buf);
 
         // ---- PLAYER section ----
-        if (strcmp(buf, "PLAYER") === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "PLAYER") === 0 && !epFile.eof) {
             do {
                 // " %d %d %d %[^\n] \n"
                 // UNVERIFIED: the original can overflow the 0x100-byte name here (unbounded %[)
-                res = fscanf(epFile, " %d %d %d %[^\n] \n", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
+                res = epFile.scan(" %d %d %d %[^\n] \n", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27c), frame.subarray(EPISODE_FRAME_SIZE - 0x278));
                 if (res !== 4) {
                     appendErrorLog("Syntax error in player desc.", 0x61);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 if (rd16s(frame, EPISODE_FRAME_SIZE - 0x27e) === 0) {
@@ -6968,57 +6958,50 @@ export class CWorld {
                     obj = obj2;
                 }
                 if (obj === 0) {
-                    appendErrorLog("Add player failed!", 0x6d);                          // "Add player failed!" (no fclose)
+                    appendErrorLog("Add player failed!", 0x6d);   // the file is left open, as in the original
                     return 0;
                 }
                 this.issueCommand(obj);
-                // "%s "
-                fscanf(epFile, "%s ", buf);
-            } while (strcmp(buf, "PLAYER") === 0 && feof(epFile) === 0);
+                epFile.scan("%s ", buf);
+            } while (strcmp(buf, "PLAYER") === 0 && !epFile.eof);
         }
 
         // ---- VCOND section ----
-        if (strcmp(buf, "VCOND") === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "VCOND") === 0 && !epFile.eof) {
             do {
-                // " %d "
-                fscanf(epFile, " %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
+                epFile.scan(" %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
                 const condType = rd16s(frame, EPISODE_FRAME_SIZE - 0x178);
                 if (condType === 1) {
-                    // " %d %ld "
-                    fscanf(epFile, " %d %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
+                    epFile.scan(" %d %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
                     obj = new CNetIncomeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x176));
                     obj = obj.initNetIncomeCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x174));
                     this.addVictoryCondition(obj);
                 } else if (condType === 2) {
-                    // " %d %d %d "
-                    fscanf(epFile, " %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
+                    epFile.scan(" %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16c));
                     obj = new CBusinessCountCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x170));
                     obj = obj.initBusinessCountCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x16e), rd16s(frame, EPISODE_FRAME_SIZE - 0x16c));
                     this.addVictoryCondition(obj);
                 } else if (condType === 3) {
-                    // " %d %d "
-                    fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
+                    epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
                     obj = new CUnitTypeEliminatedCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x168));
                     obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x166));
                     this.addVictoryCondition(obj);
                 } else if (condType === 4) {
-                    // " %d %d "
-                    fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
+                    epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
                     obj = new CRecruitUnitTypeCondition();
                     res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x164));
                     obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x162));
                     this.addVictoryCondition(obj);
                 } else if (condType === 5) {
-                    // " %d %f %d "
-                    res = fscanf(epFile, " %d %f %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
+                    res = epFile.scan(" %d %f %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15a));
                     if (res !== 3) {
                         appendErrorLog("Syntax error in vcond 5", 0x99);
-                        fclose(epFile);
+                        epFile.close();
                         return 0;
                     }
                     obj = new CMarketShareCondition();
@@ -7026,11 +7009,10 @@ export class CWorld {
                     obj = obj.initMarketShareCondition(res, stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160).get(), rd16s(frame, EPISODE_FRAME_SIZE - 0x15a));
                     this.addVictoryCondition(obj);
                 } else if (condType === 6) {
-                    // " %d %d "
-                    res = fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
+                    res = epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
                     if (res !== 2) {
                         appendErrorLog("Syntax error in vcond 6", 0xa5);
-                        fclose(epFile);
+                        epFile.close();
                         return 0;
                     }
                     obj = new CCaptureInDistrictCondition();
@@ -7038,12 +7020,11 @@ export class CWorld {
                     obj = obj.initCaptureInDistrictCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x156));
                     this.addVictoryCondition(obj);
                 } else if (condType === 7) {
-                    // " %d %d %d %d %d "
-                    res = fscanf(epFile, " %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
+                    res = epFile.scan(" %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x150), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14c));
                     if (res !== 5) {
                         appendErrorLog("Syntax error in vcond 7", 0xb0);
-                        fclose(epFile);
+                        epFile.close();
                         return 0;
                     }
                     wr16(frame, EPISODE_FRAME_SIZE - 0x148, rd16s(frame, EPISODE_FRAME_SIZE - 0x152));
@@ -7056,13 +7037,12 @@ export class CWorld {
                     obj = obj.initReachLocationCondition(res, s1v, floatArg, wordArg);
                     this.addVictoryCondition(obj);
                 } else if (condType === 8) {
-                    // " %d %d %d %d %d %d %d "
-                    res = fscanf(epFile, " %d %d %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
+                    res = epFile.scan(" %d %d %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x140), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13c),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13a), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x138));
                     if (res !== 7) {
                         appendErrorLog("Syntax error in vcond 8", 0xbf);
-                        fclose(epFile);
+                        epFile.close();
                         return 0;
                     }
                     wr16(frame, EPISODE_FRAME_SIZE - 0x134, rd16s(frame, EPISODE_FRAME_SIZE - 0x142));
@@ -7075,12 +7055,11 @@ export class CWorld {
                         rd32(frame, EPISODE_FRAME_SIZE - 0x138));
                     this.addVictoryCondition(obj);
                 } else if (condType === 9) {
-                    // " %d %d %d "
-                    res = fscanf(epFile, " %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
+                    res = epFile.scan(" %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
                         stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x128));
                     if (res !== 3) {
                         appendErrorLog("Syntax error in vcond 9", 0xcf);
-                        fclose(epFile);
+                        epFile.close();
                         return 0;
                     }
                     obj = new CUnitTypeBelowCountCondition();
@@ -7088,21 +7067,19 @@ export class CWorld {
                     obj = obj.initUnitTypeBelowCountCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x12a), rd32(frame, EPISODE_FRAME_SIZE - 0x128));
                     this.addVictoryCondition(obj);
                 }
-                // " %s "
-                fscanf(epFile, " %s ", buf);
-            } while (strcmp(buf, "VCOND") === 0 && feof(epFile) === 0);
+                epFile.scan(" %s ", buf);
+            } while (strcmp(buf, "VCOND") === 0 && !epFile.eof);
         }
 
         // ---- UNIT section ----
-        if (strcmp(buf, "UNIT") === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "UNIT") === 0 && !epFile.eof) {
             do {
-                // " %d %d %d %d %d %d"
-                res = fscanf(epFile, " %d %d %d %d %d %d", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
+                res = epFile.scan(" %d %d %d %d %d %d", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x120), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11c),
                     stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11a));
                 if (res !== 6) {
                     appendErrorLog("Syntax error in unit desc.", 0xe1);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 if (rd16s(frame, EPISODE_FRAME_SIZE - 0x124) === 5) {
@@ -7148,64 +7125,59 @@ export class CWorld {
                 }
                 // "%*[ ]%[^\n] \n"
                 // UNVERIFIED: the original can overflow the 0x100-byte name into lastUnit here (unbounded %[)
-                res = fscanf(epFile, "%*[ ]%[^\n] \n", frame.subarray(EPISODE_FRAME_SIZE - 0x118));
+                res = epFile.scan("%*[ ]%[^\n] \n", frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 if (res > 0) {
                     lastUnit.setUnitName(frame.subarray(EPISODE_FRAME_SIZE - 0x118));
                 }
-                // " %s "
-                fscanf(epFile, " %s ", buf);
-            } while (strcmp(buf, "UNIT") === 0 && feof(epFile) === 0);
+                epFile.scan(" %s ", buf);
+            } while (strcmp(buf, "UNIT") === 0 && !epFile.eof);
         }
 
         // ---- ALLIANCE section ----
-        if (strcmp(buf, "ALLIANCE") === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "ALLIANCE") === 0 && !epFile.eof) {
             do {
-                // " %d %d "
-                res = fscanf(epFile, " %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
+                res = epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (res !== 2) {
                     appendErrorLog("Syntax error in alliance desc.", 0x10b);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x10));
                 obj2 = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xe));
                 if (obj === 0 || obj2 === 0) {
                     appendErrorLog("Syntax error in alliance desc.", 0x116);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 obj.setRelation(obj2, 2);
                 obj2.setRelation(obj, 2);
-                // " %s "
-                fscanf(epFile, " %s ", buf);
-            } while (strcmp(buf, "ALLIANCE") === 0 && feof(epFile) === 0);
+                epFile.scan(" %s ", buf);
+            } while (strcmp(buf, "ALLIANCE") === 0 && !epFile.eof);
         }
 
         // ---- BRIBEADVANCE section ----
-        if (strcmp(buf, "BRIBEADVANCE") === 0 && feof(epFile) === 0) {
+        if (strcmp(buf, "BRIBEADVANCE") === 0 && !epFile.eof) {
             do {
-                // " %d %d %f %ld "
-                res = fscanf(epFile, " %d %d %f %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
+                res = epFile.scan(" %d %d %f %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
                     stackFloatRef(frame, EPISODE_FRAME_SIZE - 4), stackDwordRef(frame, EPISODE_FRAME_SIZE - 8));
                 if (res !== 4) {
                     appendErrorLog("Syntax error in bribeadvance desc.", 0x128);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xc));
                 if (obj === 0) {
                     appendErrorLog("Invalid player id in bribeadvance desc.", 0x132);
-                    fclose(epFile);
+                    epFile.close();
                     return 0;
                 }
                 obj.setFavourPoints(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), stackFloatRef(frame, EPISODE_FRAME_SIZE - 4).get());
                 obj.setBribeTotal(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), rd32(frame, EPISODE_FRAME_SIZE - 8));
-                // " %s "
-                fscanf(epFile, " %s ", buf);
-            } while (strcmp(buf, "BRIBEADVANCE") === 0 && feof(epFile) === 0);
+                epFile.scan(" %s ", buf);
+            } while (strcmp(buf, "BRIBEADVANCE") === 0 && !epFile.eof);
         }
 
-        fclose(epFile);
+        epFile.close();
         obj = new CLastPlayerStandingCondition().initLastPlayerStandingCondition();
         this.addVictoryCondition(obj);
         obj2 = new CLocalPlayerDeadCondition().initLocalPlayerDeadCondition();

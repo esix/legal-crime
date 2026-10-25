@@ -1,7 +1,8 @@
 // Reading episode (.epi) files: named sections and the map name.
 // <imports>
 import { int16, rd32, wr32 } from "../runtime/mem.js";
-import { cString, fclose, feof, fgetc, fopen, fscanf, strcmp } from "./crt.js";
+import { cString, strcmp } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
@@ -29,30 +30,30 @@ export function stackFloatRef(frame, off) {
 // was; every caller empties its buffer first.)
 /** Returns the braced text of a named section of an episode file. */
 export function readEpisodeSection(sectionName, fileName, maxLength) {
-    const file = fopen(fileName, "r");
-    if (file === 0) {
+    const file = TextFile.open(fileName);
+    if (file === null) {
         appendErrorLog("Couldn't open episode file.", 0x152);
         return "";
     }
     const token = new Uint8Array(0x104);
     for (;;) {
         // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        fscanf(file, " %s ", token);
+        file.scan(" %s ", token);
         if (strcmp(token, sectionName) === 0) break;
-        if (feof(file) !== 0) break;
+        if (file.eof) break;
     }
-    if (feof(file) !== 0) {
-        fclose(file);
+    if (file.eof) {
+        file.close();
         return "";
     }
-    fscanf(file, " {");
+    file.scan(" {");
     const bytes = [];
-    let ch = fgetc(file);
+    let ch = file.getc();
     while (ch !== -1 && ch !== 0x7d && bytes.length < int16(maxLength) - 1) {
-        bytes.push(ch & 0xff);
-        ch = fgetc(file);
+        bytes.push(ch);
+        ch = file.getc();
     }
-    fclose(file);
+    file.close();
     return cString(Uint8Array.from(bytes));
 }
 
@@ -60,25 +61,23 @@ export function readEpisodeSection(sectionName, fileName, maxLength) {
 // Finds the "MAP" token and returns the next token, or "" when the file or the token is missing.
 /** Returns the token following MAP in an episode file (the map name). */
 export function readEpisodeMapName(fileName) {
-    const file = fopen(fileName, "r");
-    if (file === 0) {
+    const file = TextFile.open(fileName);
+    if (file === null) {
         appendErrorLog("Couldn't open episode file.", 0x179);
         return "";
     }
     const token = new Uint8Array(0x100);                           // token buffer
     for (;;) {
-        // fscanf(file, " %s ", token)
         // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        fscanf(file, " %s ", token);
-        // strcmp(token, "MAP")
+        file.scan(" %s ", token);
         if (strcmp(token, "MAP") === 0) break;
-        if (feof(file) !== 0) break;
+        if (file.eof) break;
     }
-    if (feof(file) !== 0) {
-        fclose(file);
+    if (file.eof) {
+        file.close();
         return "";
     }
-    fscanf(file, " %s ", token);
-    fclose(file);
+    file.scan(" %s ", token);
+    file.close();
     return cString(token);
 }

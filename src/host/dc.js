@@ -1,15 +1,8 @@
-// Fonts, the GDI stock objects and surface device contexts (HDCs). Host helpers, not original functions.
-// Handles are host objects compared with ===; the invalid values are 0 and -1.
+// Fonts and the GDI stock objects. Host helpers, not original functions.
 //
 //   font    { gdi: 'font', cellH, weight, italic, face, emPx, ascent, css, adv }
 //   brush   { gdi: 'brush', color }
 //   pen     { gdi: 'pen', style, width, color }
-//   dc      { gdi: 'dc', surf } — surf is the Surface (GetDC); drawing reads surf.ctx at call time, so a DC keeps
-//           working across Flip's canvas swap.
-
-export function isGdi(h, kind) {
-    return typeof h === 'object' && h !== null && h.gdi === kind;
-}
 
 // ---- fonts (canvas fillText/measureText; UNVERIFIED widths) ----
 // UNVERIFIED: the cell → em conversion uses Arial's OS/2 metrics (unitsPerEm 2048, usWinAscent 1854,
@@ -35,8 +28,3 @@ export const STOCK_BLACK_BRUSH = { gdi: 'brush', color: 0x000000 };       // BLA
 export const STOCK_BLACK_PEN = { gdi: 'pen', style: 0, width: 0, color: 0x000000 };  // BLACK_PEN 7
 // SYSTEM_FONT 13. UNVERIFIED: the "System" raster font's metrics (cell 16, bold) are not derivable from the binary.
 export const STOCK_SYSTEM_FONT = makeFont(16, 700, 0, 'System');
-
-// GetDC: a fresh HDC bound to the surface.
-export function createSurfaceDC(surf) {
-    return { gdi: 'dc', surf };
-}

@@ -6,10 +6,11 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
-import { CDib, CTile } from "./classes.ts";
-import { atoi, atol, crtOperatorDelete, fclose, fgets, fopen, sprintf, strlen } from "./crt.js";
-import { readNextToken } from "./text.js";
+import { idiv32, irem32 } from "../runtime/mem.js";
+import { CTile } from "./classes.ts";
+import { atoi, atol, crtOperatorDelete, format } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
+import { nextToken } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
@@ -202,248 +203,125 @@ export class CTileSet {
     }
 
     // Original: sub_437950 at 0x437950
-    // Returns 0 on success or an error code (1..0xf). Error messages go to lc.err through appendErrorLog(text,
-    // lineNo).
+    // The file holds the image count, one line per image (its file name in Pics\), the tile count and one line per
+    // tile (see CTile.parseTileLine). Returns 0 on success or an error code (1..0xf); errors go to lc.err with the
+    // line number.
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
     loadTileFile(fileName: string) {
-      let edi: any = this;
-      const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
-      const pathBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
-      const fp = fopen(fileName, "r");
-      if (!fp) {
-        // "File %s do not open!"
-        sprintf(lineBuf, "File %s do not open!", fileName);
-        appendErrorLog(lineBuf, 0);
+      const file = TextFile.open(fileName);
+      if (!file) {
+        appendErrorLog(format("File %s do not open!", fileName), 0);
         return 1;
       }
-      if (!fgets(lineBuf, 0x3e8, fp)) {
-        fclose(fp);
-        sprintf(lineBuf, "Can't read first line (image count)!");
-        appendErrorLog(lineBuf, 0);
-        return 2;
+      const fail = (code: number, message: string, lineNo: number) => {
+        file.close();
+        appendErrorLog(message, lineNo);
+        return code;
+      };
+      let line = file.readLine(0x3e8);
+      if (line === null) {
+        return fail(2, "Can't read first line (image count)!", 0);
       }
-      let eax = atol(lineBuf);
-      edi.imageCount = eax | 0;
-      if (eax < 1) {
-        fclose(fp);
-        // "Image count is wrong (%ld)!"
-        sprintf(lineBuf, "Image count is wrong (%ld)!", edi.field_0x4);
-        appendErrorLog(lineBuf, 0);
-        return 3;
+      this.imageCount = atol(line) | 0;
+      if (this.imageCount < 1) {
+        return fail(3, format("Image count is wrong (%ld)!", this.imageCount), 0);
       }
-      // raw buffer of imageCount surface pointers, zero-filled
-      // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
-      const imageArr = new Array(edi.imageCount).fill(0);
-      if (!imageArr) {
-        fclose(fp);
-        sprintf(lineBuf, "Can't allocate memory to images!");
-        appendErrorLog(lineBuf, 0);
-        return 4;
+      this.imageSurfaces = new Array(this.imageCount).fill(0);
+      let lineNo = 1;
+      for (let i = 0; i < this.imageCount; i++) {
+        line = file.readLine(0x3e8);
+        if (line === null) {
+          return fail(5, "Can't read line!", lineNo);
+        }
+        if (line.length < 7) {
+          return fail(6, "Line is too short!", lineNo);
+        }
+        const name = nextToken(line, 0);
+        if (name === null) {
+          return fail(7, "Can't find file name!", lineNo);
+        }
+        const surface = loadPictureSurface("Pics\\" + name.token);
+        if (!surface) {
+          appendErrorLog("Couldn't load surface", 0);   // the file is left open, as in the original
+          return 9;
+        }
+        this.imageSurfaces[i] = surface;
+        lineNo++;
       }
-      edi.imageSurfaces = imageArr;
-      let ebx = 0;
-      if (edi.imageCount > ebx) {
-        let j = 0;
-        do {
-          imageArr[j] = 0;
-          j = j + 1;
-          ebx = (ebx + 1) | 0;
-        } while (edi.imageCount > ebx);
+      line = file.readLine(0x3e8);
+      if (line === null) {
+        return fail(2, "Can't read tile count!", lineNo);
       }
-      let lineNo = 1;                     // line number for lc.err
-      ebx = 0;
-      if (edi.imageCount > ebx) {
-        let slotIdx = 0;
-        do {
-          if (!fgets(lineBuf, 0x3e8, fp)) {
-            fclose(fp);
-            sprintf(lineBuf, "Can't read line!");
-            appendErrorLog(lineBuf, lineNo);
-            return 5;
-          }
-          eax = strlen(lineBuf);
-          if (ult(eax, 7)) {
-            fclose(fp);
-            sprintf(lineBuf, "Line is too short!");
-            appendErrorLog(lineBuf, lineNo);
-            return 6;
-          }
-          sprintf(pathBuf, "Pics\\");
-          // copy the file-name token right after "Pics\"
-          if (!readNextToken(lineBuf, pathBuf.subarray(5))) {
-            fclose(fp);
-            sprintf(lineBuf, "Can't find file name!");
-            appendErrorLog(lineBuf, lineNo);
-            return 7;
-          }
-          const esi = loadPictureSurface(pathBuf);
-          if (!esi) {
-            // (no fclose on this path in the original)
-            appendErrorLog("Couldn't load surface", 0);
-            return 9;
-          }
-          imageArr[slotIdx] = esi;
-          lineNo = (lineNo + 1) | 0;
-          slotIdx = slotIdx + 1;
-          ebx = (ebx + 1) | 0;
-        } while (edi.imageCount > ebx);
+      this.tileCount = atoi(line) | 0;
+      if (this.tileCount < 2) {
+        return fail(0xa, format("Tile count is wrong (%ld)!", this.tileCount), lineNo);
       }
-      if (!fgets(lineBuf, 0x3e8, fp)) {
-        fclose(fp);
-        sprintf(lineBuf, "Can't read tile count!");
-        appendErrorLog(lineBuf, lineNo);
-        return 2;
+      this.tiles = new Array(this.tileCount).fill(0);
+      lineNo++;
+      for (let i = 0; i < this.tileCount; i++) {
+        line = file.readLine(0x3e8);
+        if (line === null) {
+          return fail(0xc, "Can't read tile line!", lineNo);
+        }
+        if (line.length < 0xc) {
+          return fail(0xd, "Tile line is too short!", lineNo);
+        }
+        const tile = new CTile().initTile();
+        this.tiles[i] = tile;
+        const parseErr = tile.parseTileLine(line);
+        if (parseErr !== 0) {
+          return fail(0xf, format("Tile loading failed (%ld)!", parseErr), lineNo);
+        }
+        if (tile.getFrameCount() > this.maxFrameCount) {
+          this.maxFrameCount = tile.getFrameCount();
+        }
+        lineNo++;
       }
-      eax = atoi(lineBuf);
-      edi.tileCount = eax | 0;
-      if (eax < 2) {
-        fclose(fp);
-        // "Tile count is wrong (%ld)!"
-        sprintf(lineBuf, "Tile count is wrong (%ld)!", edi.field_0xc);
-        appendErrorLog(lineBuf, lineNo);
-        return 0xa;
-      }
-      // raw buffer of tileCount CTile pointers, zero-filled
-      // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
-      edi.tiles = new Array(edi.tileCount).fill(0);
-      if (!edi.tiles) {
-        fclose(fp);
-        sprintf(lineBuf, "Can't allocate memory tile!");
-        appendErrorLog(lineBuf, lineNo);
-        return 0xb;
-      }
-      let ecx = 0;
-      if (edi.tileCount > ecx) {
-        ebx = ecx;                        // byte offset into the tile array
-        do {
-          edi.tiles[ebx >> 2] = 0;
-          ebx = (ebx + 4) | 0;
-        } while ((edi.tileCount << 2) > ebx);
-      }
-      lineNo = (lineNo + 1) | 0;
-      eax = 0;
-      if (edi.tileCount > eax) {
-        const tileSet = edi;             // edi is reused for the new tile below
-        let esi = eax;                    // byte offset into the tile array
-        do {
-          if (!fgets(lineBuf, 0x3e8, fp)) {
-            fclose(fp);
-            sprintf(lineBuf, "Can't read tile line!");
-            appendErrorLog(lineBuf, lineNo);
-            return 0xc;
-          }
-          eax = strlen(lineBuf);
-          if (ult(eax, 0xc)) {
-            fclose(fp);
-            sprintf(lineBuf, "Tile line is too short!");
-            appendErrorLog(lineBuf, lineNo);
-            return 0xd;
-          }
-          edi = new CTile().initTile();
-          tileSet.tiles[esi >> 2] = edi;
-          if (edi === 0) {
-            fclose(fp);
-            sprintf(lineBuf, "Memory allocation to tile failed!");
-            appendErrorLog(lineBuf, lineNo);
-            return 0xe;
-          }
-          const parseErr = edi.parseTileLine(lineBuf);
-          if (parseErr !== 0) {
-            fclose(fp);
-            // "Tile loading failed (%ld)!"
-            sprintf(lineBuf, "Tile loading failed (%ld)!", parseErr);
-            appendErrorLog(lineBuf, lineNo);
-            return 0xf;
-          }
-          eax = tileSet.tiles[esi >> 2].getFrameCount();
-          if (eax > tileSet.maxFrameCount) {
-            tileSet.maxFrameCount = tileSet.tiles[esi >> 2].getFrameCount();
-          }
-          lineNo = (lineNo + 1) | 0;
-          esi = (esi + 4) | 0;
-        } while ((tileSet.tileCount << 2) > esi);
-      }
-      fclose(fp);
+      file.close();
       return 0;
     }
 
     // Original: sub_438085 at 0x438085
-    // Returns 0 on success or an error code (1, 2, 5..8). The first line (image count) is read but not parsed.
-    /** Re-reads the tile file's image list and redraws each bitmap into its existing surface. */
-    reloadTileImages(fileName: any) {
-      let ebx: any = this;
-      const dib = new CDib(); // stack-local CDib in the original
-      const lineBuf = new Int8Array(0x400); // line buffer (stack, uninitialised)
-      const nameBuf = new Int8Array(0x100); // file name buffer (stack, uninitialised)
-      dib.initDib();
-      const fp = fopen(fileName, "r");
-      if (!fp) {
-        // "File %s do not open!"
-        sprintf(lineBuf, "File %s do not open!", fileName);
-        appendErrorLog(lineBuf, 0);
-        dib.destructDib();
+    // Reloads the images of a tile set that is already loaded (the original redrew each bitmap into its existing
+    // surface; here each surface is replaced). The first line (image count) is read but not parsed. Returns 0 on
+    // success or an error code (1, 2, 5..8).
+    /** Re-reads the tile file's image list and reloads each picture. */
+    reloadTileImages(fileName: string) {
+      const file = TextFile.open(fileName);
+      if (!file) {
+        appendErrorLog(format("File %s do not open!", fileName), 0);
         return 1;
       }
-      if (!fgets(lineBuf, 0x3e8, fp)) {
-        fclose(fp);
-        sprintf(lineBuf, "Can't read first line (image count)!");
-        appendErrorLog(lineBuf, 0);
-        dib.destructDib();
-        return 2;
+      const fail = (code: number, message: string, lineNo: number) => {
+        file.close();
+        appendErrorLog(message, lineNo);
+        return code;
+      };
+      if (file.readLine(0x3e8) === null) {
+        return fail(2, "Can't read first line (image count)!", 0);
       }
-      let lineNo = 1;                     // line number for lc.err
-      const images = ebx.field_0x0;
-      let i = 0;
-      if (ebx.field_0x4 > i) {
-        let imageIdx = 0;
-        do {
-          if (!fgets(lineBuf, 0x3e8, fp)) {
-            fclose(fp);
-            sprintf(lineBuf, "Can't read line!");
-            appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
-            return 5;
-          }
-          if (ult(strlen(lineBuf), 7)) {
-            fclose(fp);
-            sprintf(lineBuf, "Line is too short!");
-            appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
-            return 6;
-          }
-          sprintf(nameBuf, "Pics\\");
-          // copy the file-name token right after "Pics\"
-          if (!readNextToken(lineBuf, nameBuf.subarray(5))) {
-            fclose(fp);
-            sprintf(lineBuf, "Can't find file name!");
-            appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
-            return 7;
-          }
-          if (!CDib.prototype.loadBmp.call(dib, nameBuf)) {
-            fclose(fp);
-            // "Image load failed (%s)!"
-            sprintf(lineBuf, "Image load failed (%s)!", nameBuf);
-            appendErrorLog(lineBuf, lineNo);
-            dib.destructDib();
-            return 8;
-          }
-          ebx = images[imageIdx];
-          const hdcRef = localRef(0);     // HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
-          if (ebx.getDC(hdcRef) === 0) {
-            const h = CDib.prototype.getHeight.call(dib);
-            const w = CDib.prototype.getWidth.call(dib);
-            CDib.prototype.stretchToDc.call(dib, hdcRef.get(), 0, 0, w, h);
-            ebx.releaseDC(hdcRef.get());
-          }
-          lineNo = (lineNo + 1) | 0;
-          imageIdx = imageIdx + 1;
-          i = (i + 1) | 0;
-        } while (this.imageCount > i);
-
+      let lineNo = 1;
+      for (let i = 0; i < this.imageCount; i++) {
+        const line = file.readLine(0x3e8);
+        if (line === null) {
+          return fail(5, "Can't read line!", lineNo);
+        }
+        if (line.length < 7) {
+          return fail(6, "Line is too short!", lineNo);
+        }
+        const name = nextToken(line, 0);
+        if (name === null) {
+          return fail(7, "Can't find file name!", lineNo);
+        }
+        const path = "Pics\\" + name.token;
+        const surface = loadPictureSurface(path);
+        if (!surface) {
+          return fail(8, format("Image load failed (%s)!", path), lineNo);
+        }
+        this.imageSurfaces[i] = surface;
+        lineNo++;
       }
-      fclose(fp);
-      dib.destructDib();
+      file.close();
       return 0;
     }
 }

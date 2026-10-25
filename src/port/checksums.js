@@ -1,6 +1,6 @@
 // Checksums of the game's data files.
 // <imports>
-import { fclose, feof, fgetc, fopen } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 // </imports>
 
 // The data files whose checksums are verified (char* table at 0x49f2bc), their expected checksums (table at 0x49f2cc) and their count (word at 0x49f2dc).
@@ -9,25 +9,22 @@ const EXPECTED_CHECKSUMS = [0xc0, 0x4b3, 0xaf, 0x5eb];
 const CHECKED_FILE_COUNT = 4;
 
 // Original: sub_468de0 at 0x468de0
-// Opens the file with fopen(name, "r") and returns the sum of all bytes read by fgetc, reduced modulo 0x601
-// after every byte (unsigned). Returns 0 if fopen fails.
-/** Returns the byte sum of a file modulo 0x601, or 0 if it cannot be opened. */
+// The sum of the file's bytes as read in text mode (without CRs), reduced modulo 0x601 after every byte.
+// Returns 0 if the file cannot be opened.
+/** Returns the byte sum of a text file modulo 0x601, or 0 if it cannot be opened. */
 export function computeFileChecksum(fileName) {
-    const file = fopen(fileName, "r");
+    const file = TextFile.open(fileName);
     if (!file) {
         return 0;
     }
     let sum = 0;
-    if (!feof(file)) {
-        do {
-            const ch = fgetc(file);
-            if ((ch | 0) !== -1) {
-                sum = (sum + ch) >>> 0;
-                sum = (sum % 0x601) >>> 0;
-            }
-        } while (!feof(file));
+    while (!file.eof) {
+        const ch = file.getc();
+        if (ch !== -1) {
+            sum = (sum + ch) % 0x601;
+        }
     }
-    fclose(file);
+    file.close();
     return sum;
 }
 

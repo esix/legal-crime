@@ -4,14 +4,10 @@
 import { unported } from './mem.js';
 
 export { Beep } from '../host/audio.js';
-export { CloseHandle } from '../host/files.js';
-export { FindClose } from '../host/files.js';
-export { FindFirstFileA } from '../host/files.js';
-export { FindNextFileA } from '../host/files.js';
 export { GetStockObject } from '../host/gdi.js';
-export { StretchDIBits } from '../host/gdi.js';
 export { CreateMutexA } from '../host/kernel32.js';
 export { GetCurrentThread } from '../host/kernel32.js';
+export { CloseHandle } from '../host/kernel32.js';
 export { GetLastError } from '../host/kernel32.js';
 export { GetTickCount } from '../host/kernel32.js';
 export { GlobalAlloc } from '../host/kernel32.js';

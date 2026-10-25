@@ -1,8 +1,6 @@
 // KERNEL32 time / sync / misc imports and the unused WINMM timer imports of Capone.EXE for the main-thread host.
 // Each export has the exact import name used by src/runtime/win32.js.
 //
-// Not implemented here (owned by the files / audio modules): CreateFileA, ReadFile, CloseHandle, FindFirstFileA,
-// FindNextFileA, FindClose (they set the last-error through setLastError below), Beep.
 import { H } from './state.js';
 import { hostTickMs } from '../runtime/hosttime.js';
 import { cstrToJs } from './text.js';
@@ -29,15 +27,16 @@ export function Sleep(dwMilliseconds) {
 
 // ---- last error ----
 
-// GetLastError — used by CMapList (== 0x12 ERROR_NO_MORE_FILES) and sub_468ed0.
-// The host thread's last-error value, set only by the shims that document it (CreateFileA → 2,
-// FindNextFileA → 18) through setLastError.
+// GetLastError — used by the network classes (after CreateMutexA) and sub_468ed0. No implemented import sets an
+// error, so it stays 0.
 export function GetLastError() {
     return H.lastError;
 }
-// Host helper for the files module (not an import): SetLastError semantics.
-export function setLastError(v) {
-    H.lastError = v >>> 0;
+
+// CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication), and
+// networking is not implemented.
+export function CloseHandle(hObject) {
+    throw new Error('CloseHandle: network handles are not implemented');
 }
 
 // ---- misc ----

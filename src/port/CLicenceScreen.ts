@@ -7,7 +7,8 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { atol, crtVecCtor, fclose, fopen, format, fprintf, strcmp } from "./crt.js";
+import { atol, crtVecCtor, format, strcmp } from "./crt.js";
+import { writeTextFile } from "./gameFiles.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
@@ -242,8 +243,8 @@ export class CLicenceScreen {
     // Original: sub_45cd91 at 0x45cd91
     // x and y are used as unsigned 16-bit values.
     // A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
-    // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if fopen
-    // fails); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.data_476970 to 1 and returns 2. Anything else returns 0.
+    // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
+    // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.data_476970 to 1 and returns 2. Anything else returns 0.
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
     handleClick(x: any, y: any) {
       const primary = G.data_477994.getPrimarySurface();
@@ -283,14 +284,11 @@ export class CLicenceScreen {
           srcRect.right = 0xc6;
           srcRect.bottom = 0xa8;
           primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
-          const file = fopen("LCData.bin", "w");
-          if (file === 0) {
+          const text = format("%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2],
+            this.licenceNumbers[3], this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);
+          if (!writeTextFile("LCData.bin", text)) {
             return 0;
           }
-          // "%ld %ld %ld %ld %ld %ld %ld\n"
-          fprintf(file, "%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2], this.licenceNumbers[3],
-            this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);
-          fclose(file);
           Sleep(0xfa);
           return 1;
         }

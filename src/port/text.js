@@ -2,7 +2,8 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { cadd, cbyte, csbyte } from "../runtime/mem.js";
+import { cp1251Byte } from "../runtime/cp1251.js";
+import { cbyte } from "../runtime/mem.js";
 import { ctypeFlags, format, strlen } from "./crt.js";
 // </imports>
 
@@ -134,57 +135,16 @@ export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex
 }
 
 // Original: sub_437390 at 0x437390
-// Skips leading ctype-space (bit 0x8) characters, copies the following run up to the next space or ';' into outToken
-// (NUL-terminated) and returns a char* to the first character after the copied token, or 0 when the source is
-// exhausted / the token is empty.
-/** Copies the next whitespace/';'-delimited token into outToken and returns the rest of src. */
-export function readNextToken(src, outToken) {
-    let pos = 0;
-    const len = strlen(src);
-    if (len > pos) {
-        if ((ctypeFlags(csbyte(src, 0)) & 8) !== 0) {
-            let scan = 0;
-            for (;;) {
-                scan = (scan + 1) | 0;
-                pos = (pos + 1) | 0;
-                if (pos >= len) break;
-                if ((ctypeFlags(csbyte(src, scan)) & 8) === 0) break;
-            }
-        }
-    }
-    if (pos === len) {
-        return 0;
-    }
-    let tokenLen = 0;
-    let doCopy = false;
-    if (pos < len) {
-        const ch = csbyte(src, pos);
-        if ((ctypeFlags(ch) & 8) === 0) {
-            if ((ch & 0xff) !== 0x3b) {
-                doCopy = true;
-            }
-        }
-    }
-    if (doCopy) {
-        let outPos = 0;
-        let srcPos = pos;
-        for (;;) {
-            outToken[outPos] = cbyte(src, srcPos);
-            srcPos = (srcPos + 1) | 0;
-            pos = (pos + 1) | 0;
-            outPos = (outPos + 1) | 0;
-            tokenLen = (tokenLen + 1) | 0;
-            if (pos >= len) break;
-            const ch = csbyte(src, srcPos);
-            if ((ctypeFlags(ch) & 8) !== 0) break;
-            if ((ch & 0xff) === 0x3b) break;
-        }
-    }
-    outToken[tokenLen] = 0;
-    if (tokenLen === 0) {
-        return 0;
-    }
-    return cadd(src, pos);
+// Skips leading ctype-space (bit 0x8) characters and returns the following run up to the next space or ';' with the
+// position after it, or null when the text is exhausted or the token is empty (a ';').
+/** Reads the next whitespace/';'-delimited token of text from pos. */
+export function nextToken(text, pos) {
+    const isSpace = (ch) => (ctypeFlags((cp1251Byte(ch) << 24) >> 24) & 8) !== 0;
+    while (pos < text.length && isSpace(text[pos])) pos++;
+    const start = pos;
+    while (pos < text.length && !isSpace(text[pos]) && text[pos] !== ';') pos++;
+    if (pos === start) return null;
+    return { token: text.slice(start, pos), end: pos };
 }
 
 // Latin -> cp1251 Cyrillic keyboard layout map for character codes 0x20..0x7e (int32 table at 0x49ef90, entry

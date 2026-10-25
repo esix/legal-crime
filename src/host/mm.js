@@ -18,7 +18,7 @@ import { cbyte } from '../runtime/mem.js';
 // Shared helpers
 // ---------------------------------------------------------------------------------------------
 
-// char* operand → JS string, one char per byte (the CRT file-store key convention, crt.js crtJsName).
+// char* operand → JS string, one char per byte.
 // Forms passed by the port: a JS string, a cp1251 byte view (Int8Array/Uint8Array), or a struct
 // object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
 // a struct passed as its first char[] field.

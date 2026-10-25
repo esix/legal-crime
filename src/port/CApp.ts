@@ -12,7 +12,8 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRe
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, ctypeFlags, crtSleep, crtVecCtor, fclose, fopen, format, memmove, strlen } from "./crt.js";
+import { cString, crtOperatorDelete, crtOperatorNew, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.js";
+import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -685,8 +686,8 @@ export class CApp {
         }
         switch (ebx) {
         case 1: {
-            ebx = fopen("LCData.bin", "r");
-            if (ebx === 0) {
+            const licenceFile = TextFile.open("LCData.bin");
+            if (licenceFile === null) {
                 ebx = new CLicenceScreen().initLicenceScreen();
                 this.licenceScreen = ebx;
                 this.clearScreen(1, 0, 0);
@@ -705,7 +706,7 @@ export class CApp {
                 }
                 return appendErrorLog("Licence input initialization failed!", 0x57b);
             }
-            fclose(ebx);
+            licenceFile.close();
             let skipToPost = false;                         // skip straight to the WM_CLOSE post below
             if (this.listCommunication === 0) {
                 ebx = new CCListCommunication().initListCommunication(0x31de);

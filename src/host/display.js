@@ -6,7 +6,6 @@
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by createDisplay). H.canvas is read only.
 import { H } from './state.js';
-import { createSurfaceDC } from './dc.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
 import { cssFromPixel } from './colors.js';
@@ -15,7 +14,6 @@ import { cssFromPixel } from './colors.js';
 const DD_OK = 0;
 const DDERR_INVALIDRECT = 0x88760096 | 0;      // MAKE_DDHRESULT(150); Blt/BltFast
 const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface with width or height 0
-const DDERR_DCALREADYCREATED = 0x8876026c | 0; // MAKE_DDHRESULT(620); GetDC while a DC is outstanding
 
 // ---- rectangles (RECT / W32_RECT: left, top, right, bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
@@ -41,7 +39,6 @@ export class Surface {
         this.ctx.fillRect(0, 0, w, h);
         this.isPrimary = isPrimary;
         this.back = 0;                     // the primary's back buffer
-        this.dcOut = 0;                    // outstanding HDC
     }
 
     // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour. A rect not inside the surface →
@@ -94,16 +91,6 @@ export class Surface {
         return DD_OK;
     }
 
-    // Creates an HDC bound to the surface with the default DC state. A second GetDC while one is outstanding →
-    // DDERR_DCALREADYCREATED (not reached).
-    getDC(lphDC) {
-        if (this.dcOut !== 0) return DDERR_DCALREADYCREATED;
-        const hdc = createSurfaceDC(this);
-        this.dcOut = hdc;
-        lphDC.set(hdc);
-        return DD_OK;
-    }
-
     // An RGBA copy of [left, left + width) x [top, top + height) for pixel drawing (see PixelRect).
     readPixels(left, top, width, height) {
         return new PixelRect(this, left, top, width, height);
@@ -112,12 +99,6 @@ export class Surface {
     // Makes the whole surface transparent.
     clear() {
         this.ctx.clearRect(0, 0, this.w, this.h);
-    }
-
-    // Drops the HDC. The game ignores the result.
-    releaseDC(hdc) {
-        this.dcOut = 0;
-        return DD_OK;
     }
 }
 
