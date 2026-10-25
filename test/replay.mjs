@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { inflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -96,13 +97,14 @@ async function runChild(name, { shots, every, dist }) {
         const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.js');
         await import(pathToFileURL(entry).href);
         const G = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'runtime', 'globals.js')).href)).G;
+        const H = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'host', 'state.js')).href)).H;
         const stops = [...shotAt, { t: sc.duration, label: null }];
         if (G) for (let t = 1000; t < sc.duration; t += 1000) stops.push({ t, label: null, state: true });
         stops.sort((a, b) => a.t - b.t);
         for (const s of stops) {
             await env.runUntil(s.t, inputs, watchCursor);
             watchCursor();
-            if (s.state) out.state.push([s.t, stateDigest(G)]);
+            if (s.state) out.state.push([s.t, stateDigest(G), filesDigest(H.files)]);
             if (s.label !== null && shots !== null) {
                 mkdirSync(shots, { recursive: true });
                 const png = env.snapshotPng();
@@ -182,6 +184,16 @@ function imageString(va) {
         return cString(imageBytes.subarray(start, imageBytes.indexOf(0, start)));
     }
     throw new Error('state digest: string pointer outside the image: ' + va);
+}
+
+// Digest of the files in the game directory itself (Capone.config, lc.err, LCData.bin, Chicago.tile): the ones
+// the game writes. Names are compared case-insensitively; Capone.data (only in the reference tree) is skipped.
+function filesDigest(files) {
+    const h = createHash('sha1');
+    const entries = Object.entries(files || {}).filter(([k]) => !k.includes('\\') && k.toLowerCase() !== 'capone.data')
+        .map(([k, v]) => [k.toLowerCase(), v]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    for (const [k, v] of entries) { h.update(k + ':' + v.length + ':'); h.update(v); }
+    return h.digest('hex').slice(0, 16);
 }
 
 // A CSS cursor value reduced to the hash of its picture's pixels plus the hotspot, so a data URL (reference tree) and
