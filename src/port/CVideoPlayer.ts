@@ -2,11 +2,12 @@
 // registry. Holds the MCI window handle and the file name.
 // Original: size 0x8, no vtable.
 // <imports>
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { int16, localRef } from "../runtime/mem.js";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
 import { sprintf } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
@@ -59,7 +60,7 @@ export class CVideoPlayer {
       this.hwnd = hwnd;
       // RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom). Uninitialised in the original;
       // filled by GetWindowRect and only read after it succeeded.
-      const blitRect = zeroInit({}, 'W32_RECT');
+      const blitRect = new Rect();
       if (GetWindowRect(hwnd, blitRect) === 0) {
         return 0;
       }

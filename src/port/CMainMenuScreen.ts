@@ -2,11 +2,12 @@
 // button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 // Main menu button geometry (table at 0x47698c): the five buttons share one left/right x (exclusive bounds) and each
@@ -98,7 +99,7 @@ export class CMainMenuScreen {
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
-      const blitRect = zeroInit({}, 'W32_RECT');
+      const blitRect = new Rect();
       blitRect.left = 0;
       blitRect.top = 0;
       blitRect.right = 0x320;
@@ -173,7 +174,7 @@ export class CMainMenuScreen {
         if (MENU_BUTTONS.rows[btnIndex].top < my) {
           if (my < MENU_BUTTONS.rows[btnIndex].bottom) {
             // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
-            const blitRect = zeroInit({}, 'W32_RECT');
+            const blitRect = new Rect();
             blitRect.left = 0;
             blitRect.top = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
             blitRect.right = 0x11b;

@@ -2,8 +2,8 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { crtOperatorNew } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CTickerText } from "./classes.ts";
 // </imports>
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
@@ -91,21 +91,8 @@ export class CTickerTextList {
         if (record === 0) {
           return value;
         }
-        value = crtOperatorNew(0x108);
-        nameItem = value;
-        if (nameItem !== 0) {
-          zeroInit(nameItem, 'CTickerText');              // new memory is zero-filled
-          value = nameItem.initTickerText(record);
-          nameItem = value;
-        }
-        if (nameItem !== 0) {
-          value = this.names.appendOrDeleteItem(nameItem);
-          return value;
-        }
-        if (record !== 0) {
-          value = record.destroy(1);
-        }
-        return value;
+        nameItem = new CTickerText().initTickerText(record);
+        return this.names.appendOrDeleteItem(nameItem);
       }
     }
 

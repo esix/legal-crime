@@ -8,10 +8,10 @@
 import { loadPictureSurface } from "../host/display.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CInfoWindow } from "./classes.ts";
+import { CDatagram, CInfoWindow, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
@@ -389,7 +389,7 @@ export class CStartNetScreen {
       }
 
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
-      const rect = zeroInit({}, 'W32_RECT');           // stack-local SDK struct
+      const rect = new Rect();                         // stack-local SDK struct
       rect.left = 0;
       rect.top = 0;
       rect.right = 0x320;
@@ -982,7 +982,7 @@ export class CStartNetScreen {
               spriteRow = 9;
             }
             G.app.playSound(0, 0);
-            const srcRect = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
+            const srcRect = new Rect();                    // stack-local SDK struct
             srcRect.left = AREAS[spriteRow].x;
             srcRect.top = AREAS[spriteRow].y;
             srcRect.right = AREAS[spriteRow].x2;
@@ -1081,7 +1081,7 @@ export class CStartNetScreen {
       const listComm = G.app.getListCommunication();
       // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
-      const peerAddr = zeroInit({}, 'SOCKADDR_IN');
+      const peerAddr = new SockAddrIn();
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {

@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { atol, crtVecCtor, format, strcmp } from "./crt.js";
@@ -12,6 +12,7 @@ import { writeTextFile } from "./gameFiles.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
@@ -136,7 +137,7 @@ export class CLicenceScreen {
     drawLicenceScreen() {
       const backBuffer = G.app.getBackBuffer();
       let res: any = 0;
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
@@ -277,7 +278,7 @@ export class CLicenceScreen {
         coord = uint16(x);
         if (coord > 0x66 && coord < 0x12c) {
           G.app.playSound(0, 0);
-          const srcRect = zeroInit({}, 'W32_RECT');
+          const srcRect = new Rect();
           srcRect.left = 0;
           srcRect.top = 0x7e;
           srcRect.right = 0xc6;
@@ -301,7 +302,7 @@ export class CLicenceScreen {
       }
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
       G.app.playSound(0, 0);
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0xa8;
       srcRect.right = 0xc6;

@@ -4,11 +4,12 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -243,7 +244,7 @@ export class CRankWindow {
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to drawSurface.
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x258;

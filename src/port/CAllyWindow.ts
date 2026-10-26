@@ -5,9 +5,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
-import { CAllyWindowIcon, CSetAllianceCommand } from "./classes.ts";
+import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -162,7 +162,7 @@ export class CAllyWindow {
     drawWindow() {
       let obj: any = this;
       const backBuffer = G.app.getBackBuffer();
-      const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x190;

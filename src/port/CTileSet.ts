@@ -5,9 +5,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { idiv32, irem32 } from "../runtime/mem.js";
-import { CTile } from "./classes.ts";
+import { CTile, Rect } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, format } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { nextToken } from "./text.js";
@@ -102,7 +102,7 @@ export class CTileSet {
       let destY = bottomY | 0;
       let frameIndex = frame | 0;
       // source RECT: left, top, right, bottom
-      const rect = zeroInit({}, 'W32_RECT'); // every field is written before drawSurface reads it
+      const rect = new Rect();               // every field is written before drawSurface reads it
       const backBuffer = G.app.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
       const srcSurface = this.imageSurfaces[tileObj.getImageIndex()];

@@ -2,10 +2,11 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 export class CCreditsScreen {
@@ -81,7 +82,7 @@ export class CCreditsScreen {
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
-      const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0;
       blitRect.right = 0x320;
@@ -138,7 +139,7 @@ export class CCreditsScreen {
       }
       G.app.playSound(0, 0);
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
-      const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0x2a;
       blitRect.right = 0xc8;

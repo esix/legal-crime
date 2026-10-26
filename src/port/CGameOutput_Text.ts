@@ -3,10 +3,9 @@
 // Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // Original: vtable 0x476564, size 0x110.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { int16, int8 } from "../runtime/mem.js";
-import { CGameOutput, setClass } from "./classes.ts";
-import { cString, crtOperatorNew, format, strlen } from "./crt.js";
+import { CGameOutput, CPacket, setClass } from "./classes.ts";
+import { cString, format, strlen } from "./crt.js";
 import { storeText } from "./packets.js";
 // </imports>
 
@@ -59,24 +58,13 @@ export class CGameOutput_Text extends CGameOutput {
         const packetLen = strlen(text);
         this.packetText[0] = (packetLen << 24) >> 24;
         const buf = this.packetText;
-        let res: any = crtOperatorNew(0x10c);
-        let packet: any = res;
-        if (packet !== 0) {
-            zeroInit(packet, 'CPacket');                       // new memory is zero-filled
-            res = packet.initPacket();
-            packet = res;
-        }
-        if (packet === 0) {
-            return res;
-        }
+        const packet = new CPacket().initPacket();
         // zero-extended length byte + 1
         const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
-        res = gameComm.sendPacket(packet);
+        let res = gameComm.sendPacket(packet);
         if (res === 0) {
-            if (packet !== 0) {
-                res = packet.destroy(1);
-            }
+            res = packet.destroy(1);
         }
         return res;
     }

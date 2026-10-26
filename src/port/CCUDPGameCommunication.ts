@@ -8,10 +8,9 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ugt, uint8, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
+import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
@@ -45,7 +44,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const hostNameBuf = new Uint8Array(0x100);
       let hostEnt: any = 0;                                    // gethostbyname result
       const addrBytes = new Uint8Array(4);                   // written once, never read
-      const bindAddr = zeroInit({}, 'SOCKADDR_IN');
+      const bindAddr = new SockAddrIn();
       if ((this.socket | 0) !== -1) {
         return 0;
       }
@@ -118,7 +117,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // else inet_addr(hostName)), creates the player slot for the server (id 1) and queues its first packet, makes
     // the socket non-blocking and starts the receive thread. Returns 0 on success, 1..6 at the failure points.
     start(hostName: any, port: any) {
-      const serverAddr = zeroInit({}, 'SOCKADDR_IN');
+      const serverAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
         this.hostName = cString(hostName);
@@ -316,8 +315,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     runThreadLoop() {
       this.isThreadRunning = 1;
       let packet: any = 0;
-      const srcAddr = zeroInit({}, 'SOCKADDR_IN');
-      const addrOut = zeroInit({}, 'SOCKADDR_IN');
+      const srcAddr = new SockAddrIn();
+      const addrOut = new SockAddrIn();
       let activeCount = 0;                                     // int16 count (always set before use)
       let dropQuorum: any = 0;
       let slot: any = 0;
@@ -641,7 +640,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /** Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0. */
     receiveDatagram(): any {
       const fromLenRef = localRef(0x10);
-      const fromAddr = zeroInit({}, 'SOCKADDR_IN');
+      const fromAddr = new SockAddrIn();
       const recvBuf = new Uint8Array(0x10a);
       let result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLenRef);
       const recvLen = result | 0;
@@ -696,7 +695,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         switch (CONTROL_PACKET_JUMP_TABLE[typeIndex]) {
           case 0x458d08: {
             // ---- message 10
-            const senderAddr = zeroInit({}, 'SOCKADDR_IN');
+            const senderAddr = new SockAddrIn();
             result = packet.copyAddressTo(senderAddr);
             // find slot by address
             result = this.findSlotByAddress(result);
@@ -718,7 +717,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             }
             const slotMemory = new CNetPlayerSlot();
             const localId = this.localPlayerId;
-            const peerAddr = zeroInit({}, 'SOCKADDR_IN');
+            const peerAddr = new SockAddrIn();
             const addr = packet.copyAddressTo(peerAddr);
             // the SOCKADDR_IN by value (4 dwords)
             const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
@@ -747,7 +746,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             // Called on the first list item even when the list is empty (NULL), as in the original.
             result.setSenderId(playerId);
             const slotMemory = new CNetPlayerSlot();
-            const localAddr = zeroInit({}, 'SOCKADDR_IN');
+            const localAddr = new SockAddrIn();
             const addr = this.copyLocalAddress(localAddr);
             // the id byte, then the SOCKADDR_IN by value
             const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
@@ -907,8 +906,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       } else {
         result = packet.getControlMessageType();
         if (result === 7) {
-          const senderAddr = zeroInit({}, 'SOCKADDR_IN');
-          const addrCopy = zeroInit({}, 'SOCKADDR_IN');
+          const senderAddr = new SockAddrIn();
+          const addrCopy = new SockAddrIn();
           const fromAddr = packet.copyAddressTo(senderAddr);
           // 16-byte copy
           addrCopy.sinFamily = fromAddr.sinFamily;
@@ -1039,7 +1038,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const src = packet.getPayloadBuffer();
       // UNVERIFIED: the original can overflow the 0x103-byte payload area of its stack buffer when len > 0x103.
       memmove(sendBuf.subarray(9), src, len);
-      const addrOut = zeroInit({}, 'SOCKADDR_IN');
+      const addrOut = new SockAddrIn();
       const to = addressSource.copyAddressTo(addrOut);
       const n = (packet.getPayloadLength() + 9) | 0;
       const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, to, 0x10);

@@ -5,11 +5,11 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { modularExponentiate } from "./bigNumber.js";
-import { CDatagram, CNetAddress } from "./classes.ts";
+import { CDatagram, CNetAddress, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
@@ -570,7 +570,7 @@ export class CCListCommunication {
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
       let hostEnt: any = 0;                                    // HOSTENT (gethostbyname result)
-      const localAddr = zeroInit({}, 'SOCKADDR_IN');
+      const localAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
       if ((this.socket | 0) !== -1) {
         return 0;
@@ -1050,7 +1050,7 @@ export class CCListCommunication {
     // sent the whole message (or nothing was sent), else 0.
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
     sendToPeers(message: any, firstPeerOnly: any) {
-      const peerAddr = zeroInit({}, 'SOCKADDR_IN');
+      const peerAddr = new SockAddrIn();
       let list: any = 0;                                      // the peer list
       let cursor: any = 0;                                      // copy of list
       let peer: any = 0;
@@ -1140,7 +1140,7 @@ export class CCListCommunication {
     // sent), else 0.
     /** Sends a message to the secondary server address (or the licence server) by type. */
     sendToSecondaryServer(message: any, unused1: any) {
-      const addr = zeroInit({}, 'SOCKADDR_IN');
+      const addr = new SockAddrIn();
       let result = message.getMessageType();
       let pc;
       if (result === 3) {
@@ -1206,7 +1206,7 @@ export class CCListCommunication {
     // other type goes to serverAddress. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address or the message's stored address by type. */
     sendToServer(message: any) {
-      const addr = zeroInit({}, 'SOCKADDR_IN');
+      const addr = new SockAddrIn();
       let result;
       let pc;
       result = message.getMessageType();
@@ -1397,7 +1397,7 @@ export class CCListCommunication {
     receiveDatagram(): any {
       const fromLen = localRef(0x10);
 
-      const fromAddr = zeroInit({}, 'SOCKADDR_IN');        // sender address
+      const fromAddr = new SockAddrIn();                   // sender address
       const recvBuf = new Uint8Array(0x100);
       const result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0xff, 0, fromAddr, fromLen);
       const recvLen = result | 0;

@@ -6,12 +6,13 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { uge, uint16, ult } from "../runtime/mem.js";
 import { cString, crtChkstk } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 import type { Display } from "../host/display.js";
 
@@ -104,7 +105,7 @@ export class CInfoWindow {
     drawInfoWindow() {
       const backBuffer = G.app.getBackBuffer();
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
-      const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x190;

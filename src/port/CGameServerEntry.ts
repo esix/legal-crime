@@ -3,10 +3,9 @@
 // WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
 // </imports>
 
@@ -122,7 +121,7 @@ export class CGameServerEntry extends CRefItem {
     isPacketFromHostAddress(packet: any) {
         // UNVERIFIED: in the original the host and port are uninitialised locals when readMsg7bHostKey fails; ""
         // and 0 here.
-        const addr = zeroInit({}, 'SOCKADDR_IN');
+        const addr = new SockAddrIn();
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
         const hostKey = packet.readMsg7bHostKey() ?? { hostName: "", port: 0 };
         const host = hostKey.hostName;
@@ -167,7 +166,7 @@ export class CGameServerEntry extends CRefItem {
     refreshHostFromPacket(packet: any) {
       // UNVERIFIED: in the original the port and host are uninitialised locals when readMsg7aHostPort fails; 0 and
       // "" here.
-      const addr = zeroInit({}, 'SOCKADDR_IN');
+      const addr = new SockAddrIn();
       let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
       const hostPort = packet.readMsg7aHostPort() ?? { port: 0, hostName: "" };
       const host = hostPort.hostName;

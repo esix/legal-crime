@@ -3,10 +3,10 @@
 // unacknowledged packets and fills the game and message inboxes. All queues are guarded by a mutex.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { CPacket, CPacketAck, setClass } from "./classes.ts";
+import { CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.js";
@@ -483,7 +483,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
     receiveDatagram(): any {
       const fromLen = localRef(0x10);
-      const fromAddr = zeroInit({}, 'SOCKADDR_IN');         // sender address
+      const fromAddr = new SockAddrIn();                    // sender address
       const recvBuf = new Uint8Array(0x10a);
       let playerId = 0;                                      // header byte
       const bytesRead = Ordinal_WSOCK32_17(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLen) | 0;

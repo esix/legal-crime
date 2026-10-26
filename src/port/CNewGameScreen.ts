@@ -5,10 +5,10 @@
 import { loadPictureSurface } from "../host/display.js";
 import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -423,7 +423,7 @@ export class CNewGameScreen {
       this.mapListScrollBar.autoRepeatPressedButton();
       this.playerListScrollBar.autoRepeatPressedButton();
       this.startingMoneySpinner.autoRepeatPressedButton();
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
@@ -719,7 +719,7 @@ export class CNewGameScreen {
             }
           }
           G.app.playSound(0, 0);
-          const srcRect = zeroInit({}, 'W32_RECT');
+          const srcRect = new Rect();
           if ((index) <= 0) {
             const entryList = this.playerEntries;
             let item = entryList.getFirstOrNextItem(1);

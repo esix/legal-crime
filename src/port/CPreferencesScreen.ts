@@ -5,11 +5,12 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -162,7 +163,7 @@ export class CPreferencesScreen {
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
       let result = this.musicVolumeSlider.autoRepeatPressedButton();
-      const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
@@ -280,7 +281,7 @@ export class CPreferencesScreen {
             cfg.setLocationName(this.locationNameInput.getText());
             cfg.saveConfigFile(CONFIG_FILE_PATH);
           }
-          const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
+          const srcRect = new Rect();                      // stack-local SDK struct
           srcRect.left = 0;
           srcRect.top = (Math.imul(button, 0x54) + 0x2a) | 0;
           srcRect.right = 0xc8;

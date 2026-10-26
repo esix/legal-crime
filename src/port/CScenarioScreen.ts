@@ -8,13 +8,14 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { crtChkstk } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import { Rect } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -183,7 +184,7 @@ export class CScenarioScreen {
       }
       this.scrollBar.autoRepeatPressedButton();
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
-      const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0;
       blitRect.right = 0x320;
@@ -293,7 +294,7 @@ export class CScenarioScreen {
         if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
           G.app.playSound(0, 0);
           // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
-          const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
+          const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
           blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
           blitRect.right = 0xc8;

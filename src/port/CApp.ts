@@ -8,12 +8,12 @@ import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { codePointer } from "../runtime/codePointer.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.js";
-import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { cString, crtOperatorDelete, crtOperatorNew, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.js";
+import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartGameControl, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
+import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
@@ -607,7 +607,7 @@ export class CApp {
             return 0;
         }
         // Every WNDCLASSA field is written before RegisterClassA.
-        const wndClass = zeroInit({}, 'W32_WNDCLASSA');
+        const wndClass = new WndClass();
         wndClass.style = 3;
         wndClass.lpfnWndProc = mainWindowProc;                  // lpfnWndProc
         wndClass.cbClsExtra = 0;
@@ -1947,17 +1947,7 @@ export class CApp {
             res = obj.startScreen(this.display);
             if (res !== 0) {
                 if (this.isHost !== 0) {
-                    obj = crtOperatorNew(0x10);
-                    res = obj;
-                    if (obj) {
-                        zeroInit(obj, 'CStartGameControl');     // new memory is zero-filled
-                        obj = obj.initStartGameControl();
-                        res = obj;
-                    }
-                    if (!obj) {
-                        return PostMessageA(G.mainWindow, 0x10, 0, 0);
-                    }
-                    res = this.world.issueCommand(obj);
+                    res = this.world.issueCommand(new CStartGameControl().initStartGameControl());
                 }
                 this.isInGame = 1;
                 return res;
@@ -1996,11 +1986,8 @@ export class CApp {
     tryJoinByAddress() {
         let textBuf = "";
         let result: any = this.hostAddress;
-        // Shared tail: delete the InfoWindow if present, then return.
-        const loc_41cc62 = (infoWin: any) => {
-            if (!infoWin) {
-                return result;
-            }
+        // Shared tail: delete the InfoWindow, then return.
+        const discardInfoWindow = (infoWin: CInfoWindow) => {
             infoWin.releaseSurface();
             crtOperatorDelete(infoWin);
             // UNVERIFIED: the original returns operator delete's leftover value, not representable; the only
@@ -2038,28 +2025,14 @@ export class CApp {
                 // connect failed
                 this.isJoinPending = 0;
                 this.joinViaServer = 0;
-                const mem: any = crtOperatorNew(0x6c4);
-                result = mem;
-                let infoWin = mem;
-                if (mem) {
-                    zeroInit(mem, 'CInfoWindow');           // new memory is zero-filled
-                    const str = G.stringTable.getString(9, 0x15);
-                    infoWin = mem.initInfoWindow(str, 1);
-                    result = infoWin;
+                const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x15), 1);
+                if (infoWin.openInfoWindow(this.display) !== 0) {
+                    textBuf = format(G.stringTable.getString(9, 0x16), this.hostAddress);
+                    infoWin.setBodyLine(0, textBuf);
+                    infoWin.setBodyLine(2, G.stringTable.getString(9, 0x17));
+                    return this.replaceInfoWindow(infoWin, 3);
                 }
-                if (infoWin) {
-                    result = infoWin.openInfoWindow(this.display);
-                    if (result !== 0) {
-                        textBuf = format(G.stringTable.getString(9, 0x16), this.hostAddress);
-                        infoWin.setBodyLine(0, textBuf);
-                        infoWin.setBodyLine(2, G.stringTable.getString(9, 0x17));
-                        return this.replaceInfoWindow(infoWin, 3);
-                    }
-                }
-                if (!infoWin) {
-                    return result;
-                }
-                return loc_41cc62(infoWin);
+                return discardInfoWindow(infoWin);
             }
             result = 0;
             this.isJoinPending = result;
@@ -2071,28 +2044,14 @@ export class CApp {
         }
         this.isJoinPending = 0;
         this.joinViaServer = 0;
-        const mem: any = crtOperatorNew(0x6c4);
-        result = mem;
-        let infoWin = mem;
-        if (mem) {
-            zeroInit(mem, 'CInfoWindow');                   // new memory is zero-filled
-            const str = G.stringTable.getString(9, 0x18);
-            infoWin = mem.initInfoWindow(str, 1);
-            result = infoWin;
+        const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x18), 1);
+        if (infoWin.openInfoWindow(this.display) !== 0) {
+            infoWin.setBodyLine(0, G.stringTable.getString(9, 0x19));
+            infoWin.setBodyLine(2, G.stringTable.getString(9, 0x1a));
+            infoWin.setBodyLine(3, G.stringTable.getString(9, 0x1b));
+            return this.replaceInfoWindow(infoWin, 3);
         }
-        if (infoWin) {
-            result = infoWin.openInfoWindow(this.display);
-            if (result !== 0) {
-                infoWin.setBodyLine(0, G.stringTable.getString(9, 0x19));
-                infoWin.setBodyLine(2, G.stringTable.getString(9, 0x1a));
-                infoWin.setBodyLine(3, G.stringTable.getString(9, 0x1b));
-                return this.replaceInfoWindow(infoWin, 3);
-            }
-        }
-        if (infoWin) {
-            return loc_41cc62(infoWin);
-        }
-        return result;
+        return discardInfoWindow(infoWin);
     }
 
     // Original: sub_41cd36 at 0x41cd36

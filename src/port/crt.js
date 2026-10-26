@@ -1752,15 +1752,9 @@ export function crtPowCore(baseMagnitude, exponent, negateResult) {
 }
 
 // ===================================================================================
-// Heap. operator new returns {} and the alloc site zero-initialises it; delete / free are no-ops.
+// Heap. operator new is `new X()` (see runtime/layouts.js initLayout); delete / free are no-ops.
 // malloc is used by the game only for raw byte buffers.
 // ===================================================================================
-
-// Original: sub_46a378 at 0x46a378
-/** CRT operator new: returns a fresh empty object (caller zero-initializes). */
-export function crtOperatorNew(unused1) {
-    return {};
-}
 
 // Original: sub_46af0c at 0x46af0c
 // No-op. The original returns p - 4; no caller reads it.

@@ -4,9 +4,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
-import { CGiveMoneyCommand, CMoneyRecipient } from "./classes.ts";
+import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -94,7 +94,7 @@ export class CMoneyWindow {
     /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
-      const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
+      const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x190;
@@ -126,7 +126,7 @@ export class CMoneyWindow {
       srcRect.top = 0x12c;
       srcRect.right = 0x151;
       srcRect.bottom = 0x145;
-      const checkRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct; fully written before use
+      const checkRect = new Rect();                          // stack-local SDK struct; fully written before use
       checkRect.left = 0x12c;
       checkRect.top = 0x12c;
       checkRect.right = 0x138;

@@ -6,9 +6,8 @@
 // zero bytes); the original's four-dword copies of it are field-by-field copies here.
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
-import { CNetPlayerSlot, CPacket, setClass } from "./classes.ts";
+import { CNetPlayerSlot, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { storeText } from "./packets.js";
@@ -287,7 +286,7 @@ export class CPacketAck extends CPacket {
         this.playerId = (value << 24) >> 24;
         value = source.getAckNumber();
         this.ackNumber = value | 0;
-        const addrBuf = zeroInit({}, 'SOCKADDR_IN');               // local SOCKADDR_IN, filled by copyAddressTo
+        const addrBuf = new SockAddrIn();                          // local SOCKADDR_IN, filled by copyAddressTo
         value = source.copyAddressTo(addrBuf);
         const srcAddr = value;
         const dstAddr = this.peerAddress;

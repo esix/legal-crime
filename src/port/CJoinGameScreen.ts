@@ -5,10 +5,10 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
-import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
+import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
@@ -153,7 +153,7 @@ export class CJoinGameScreen {
         emptyScrollBar.setValue(0);
       }
       this.playerListScrollBar.autoRepeatPressedButton();
-      const srcRect = zeroInit({}, 'W32_RECT');            // left, top, right, bottom
+      const srcRect = new Rect();                          // left, top, right, bottom
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
@@ -353,7 +353,7 @@ export class CJoinGameScreen {
       }
       if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && my >= JOIN_LAYOUT.leaveButton.top && my <= JOIN_LAYOUT.leaveButton.bottom) {
         G.app.playSound(0, 0);
-        const srcRect = zeroInit({}, 'W32_RECT');          // left, top, right, bottom
+        const srcRect = new Rect();                        // left, top, right, bottom
         srcRect.left = 0;
         srcRect.top = 0x2a;
         srcRect.right = 0xc8;

@@ -12,12 +12,12 @@
 // <imports>
 import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.js';
 import { initMapObjectTagTable } from '../port/cityMap.js';
-import { clock, crtExit, crtOperatorNew } from '../port/crt.js';
+import { CApp, WinMsg } from '../port/classes.ts';
+import { clock, crtExit } from '../port/crt.js';
 import { initStringTableAndCountdown } from '../port/random.js';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
-import { zeroInit } from '../runtime/layouts.js';
 import { csbyte } from '../runtime/mem.js';
 import { preloadSounds } from './audio.js';
 import { preloadAssets } from './files.js';
@@ -41,7 +41,7 @@ let winMainResult = 0;
 // WinMain up to its message loop. Returns { done: true, ret } when WinMain returns before the loop
 // (option errors, allocation failure, window/display init failure), else { done: false }.
 export function winMainBegin(s0, s1, s2, s3) {
-    F.msg = zeroInit({}, 'W32_MSG');
+    F.msg = new WinMsg();
     F.clientHost = 0;
     G.hInstance = s0;                                 // hInstance
     // "-host"
@@ -89,15 +89,8 @@ export function winMainBegin(s0, s1, s2, s3) {
         default:                                        // result > 4 (unsigned)
             break;
     }
-    let app = crtOperatorNew(0x10844);
-    if (app !== 0) {
-        zeroInit(app, 'CApp');                          // new memory is zero-filled
-        app = app.initApp();
-    }
+    const app = new CApp().initApp();
     G.app = app;                                // the global app object
-    if (app === 0) {
-        return { done: true, ret: 0 };
-    }
     if (app.initWindowAndDisplay(s0, s3, G.networkFromCommandLine, F.clientHost) === 0) {
         MessageBoxA(0, G.stringTable.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };

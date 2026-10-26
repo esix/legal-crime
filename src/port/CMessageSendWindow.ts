@@ -5,9 +5,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { int16, uint16, ult } from "../runtime/mem.js";
-import { CMessageSendIcon } from "./classes.ts";
+import { CMessageSendIcon, Rect } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -138,7 +138,7 @@ export class CMessageSendWindow {
       let obj: any = this;
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x258;

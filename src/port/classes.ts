@@ -7,6 +7,7 @@ import { registerClasses } from '../runtime/layouts.js';
 
 export function setClass(obj: object, cls: abstract new (...args: any[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 
+export * from './structs.ts';
 export * from './CGameObject.ts';
 export * from './CMapObject.ts';
 export * from './CStaticObject.ts';
@@ -169,4 +170,4 @@ export * from './CTickerTextList.ts';
 export * from './CNewGameScreen.ts';
 export * from './CStartNetScreen.ts';
 
-registerClasses(classes);
+registerClasses({ ...classes, ...classes.STRUCT_CLASSES });

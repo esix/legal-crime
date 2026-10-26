@@ -5,12 +5,12 @@
 import { loadPictureSurface } from "../host/display.js";
 import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
-import { CPacket } from "./classes.ts";
+import { CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
@@ -193,7 +193,7 @@ export class CGameEndScreen {
           packet.destroy(1);
         }
       }
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
@@ -561,7 +561,7 @@ export class CGameEndScreen {
       const oldMode = this.graphMode;
       if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
         G.app.playSound(0, 0);
-        const srcRect = zeroInit({}, 'W32_RECT');
+        const srcRect = new Rect();
         srcRect.left = 0;
         srcRect.top = 0x2a;
         srcRect.right = 0x11b;

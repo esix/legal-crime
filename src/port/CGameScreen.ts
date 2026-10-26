@@ -13,12 +13,12 @@ import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
 import { loadPictureSurface } from "../host/display.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
-import { initLayout, zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CObjectActionCommand, CPacket, CRankWindow, CTextWidget, CTileSet, setClass } from "./classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
 import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
@@ -675,7 +675,7 @@ export class CGameScreen {
       const localPlayer = this.world.getLocalPlayer();
       const netIncome = localPlayer.getNetIncome();
       let tmp = localPlayer.getCash();
-      const barRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
+      const barRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       barRect.top = 0x2b;
       barRect.right = 0x94;
       barRect.left = 0x10;
@@ -795,7 +795,7 @@ export class CGameScreen {
         // skipped when progress < 0
         const sw = fcomSW(st0, fromInt32(0));
         if ((sw & 0x100) === 0) {
-          const srcRect = zeroInit({}, 'W32_RECT');        // Win32 RECT {left, top, right, bottom}
+          const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
           srcRect.left = Math.imul(this.bloodAnimFrame, 0x3c);
           srcRect.right = (srcRect.left + 0x3c) | 0;
           tmp = crtFtol(mul(fromDouble(progress), fromDouble(BLOOD_METER_SCALE)));
@@ -912,7 +912,7 @@ export class CGameScreen {
       let textBuf = "";
       textBuf = format("%s", obj.getTypeName());
       const nameRelation = obj.getRelation();
-      const boxRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
+      const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       let barColor = 0;
       let progress = 0;
       let healthPercent = 0;
@@ -1467,7 +1467,7 @@ export class CGameScreen {
     /** Blits the menu button strip and the highlight of the hovered menu button. */
     drawMenuStrip() {
       const backBuf = G.app.getBackBuffer();
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       if (this.hoveredMenuButton < 0) {
         srcRect.left = 0x9e;
         srcRect.top = 0x2b;
@@ -1569,7 +1569,7 @@ export class CGameScreen {
           msg = msgLog.iterateMessages(0);
         } while (msg !== null);
       }
-      const cursor = zeroInit({}, 'W32_POINT');
+      const cursor = new Point();
       GetCursorPos(cursor);
       let labelX = 0;
       let labelY = 0;
@@ -1960,7 +1960,7 @@ export class CGameScreen {
         drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
       let iconY = HUD.menuButton.bottom;
-      const iconRect = zeroInit({}, 'W32_RECT');
+      const iconRect = new Rect();
       iconRect.left = 0;
       iconRect.top = 0x2b;
       iconRect.right = 0x10;
@@ -2008,7 +2008,7 @@ export class CGameScreen {
         terrain.commit();
         this.isMinimapTerrainReady = 1;
       }
-      const srcRect = zeroInit({}, 'W32_RECT');
+      const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0xc8;
@@ -2463,7 +2463,7 @@ export class CGameScreen {
       if (clearFlag !== 0) {
         this.isMinimapTerrainReady = 0;
       }
-      const blitRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
+      const blitRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       // clear the map view to black
       blitRect.left = 0;
       blitRect.top = 0;
