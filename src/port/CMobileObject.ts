@@ -3,14 +3,14 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { highInt16, idiv32, int16, irem32, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.js";
 import { CMapObject, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRoad, CWorld } from "./classes.ts";
 
-// Direction table copied onto the stack (4 dwords; as int16: dy = 0, 1, 0, -1, then dx = -1, 0, 1, 0).
-const DIR_TABLE_DWORDS = [0x10000, 0xffff0000, 0xffff, 0x1];
+// The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
+const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
 
 export class CMobileObject extends CMapObject {
     // Original: sub_423fd0 at 0x423fd0
@@ -143,21 +143,21 @@ export class CMobileObject extends CMapObject {
     // position. Returns 0x3c.
     /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
     stepInDirection(direction: number, unused: number) {
-      // Local copy of the direction table: int16 dy[4] followed by int16 dx[4].
-      const frame = new Uint8Array(0x10);
-      wr32(frame, 0, DIR_TABLE_DWORDS[0]);
-      wr32(frame, 4, DIR_TABLE_DWORDS[1]);
-      wr32(frame, 8, DIR_TABLE_DWORDS[2]);
-      wr32(frame, 0xc, DIR_TABLE_DWORDS[3]);
+      // UNVERIFIED: for a direction outside 0..3 the original reads its x step past the x half and its y step into
+      // the x half or past the table copy (stack garbage); a read past the table throws here.
+      const tableStep = (index: number) => {
+        if (index < 0 || index >= DIRECTION_STEPS.length) {
+          throw new Error('sub_439690: direction table index ' + index + ' outside the table copy (UNVERIFIED)');
+        }
+        return DIRECTION_STEPS[index];
+      };
       // detach from host
       const host = this.hostObject;
       host.removeOccupant(this);
-      const dirOffset = int16(direction) + int16(direction);
-      // UNVERIFIED: for a direction outside 0..3 the original reads past the local copy (stack garbage);
-      // rd16s below throws on such an out-of-range offset.
-      const stepX = rd16s(frame, 8 + dirOffset);
+      const dir = int16(direction);
+      const stepX = tableStep(4 + dir);
       this.mobileCellPos = setLo16(this.mobileCellPos, int16(this.mobileCellPos) + stepX);
-      const stepY = rd16s(frame, 0 + dirOffset);
+      const stepY = tableStep(dir);
       this.mobileCellPos = setHi16(this.mobileCellPos, highInt16(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
       const world = this.world;
