@@ -4,7 +4,7 @@
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, int16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
+import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CPacket, CPacketAck, setClass } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
@@ -522,9 +522,9 @@ export class CCUDPGameServerComm {
     }
 
     // Original: sub_465940 at 0x465940
-    // Reads up to 0x10a bytes; on success *outPacket = a new CPacketAck (constructed with the sender SOCKADDR_IN by
-    // value) whose sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword) and whose payload is
-    // the rest. (The original stores the packet through a pointer and returns 1.)
+    // Reads up to 0x10a bytes into a new CPacketAck (constructed with the sender SOCKADDR_IN by value) whose
+    // sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword) and whose payload is the rest.
+    // (The original stores the packet through a pointer and returns 1.)
     /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
     receiveDatagram(): any {
       const fromLen = localRef(0x10);
@@ -578,10 +578,8 @@ export class CCUDPGameServerComm {
     applyControlPacket(packet: any) {
       let result = packet.parseControlType();
       if (result === 0xb) {
-        const idRef = localRef(0);                        // byte out-param, always written by the callee
-        result = packet.readControlPlayerId(idRef);
-        result = (result & ~0xff) | (idRef.get() & 0xff);
-        this.localPlayerId = ((result & 0xff) << 24) >> 24;
+        result = packet.readControlPlayerId();
+        this.localPlayerId = int8(result);
       } else if (result === 0xd) {
         result = new CPacket();
         let newPacket = result;
@@ -670,18 +668,13 @@ export class CCUDPGameServerComm {
       if (result !== 0) {
         result = packet.getControlMessageType();
         if (result === 0xc) {
-          const pingIdRef = localRef(0);
-          const pingTickRef = localRef(0);
-          packet.readPingReplyMessage(pingIdRef, pingTickRef);
-          return this.recordPingReply(pingTickRef.get());
+          // UNVERIFIED: when the stamp does not parse, the original uses stack garbage; 0 here.
+          return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
         }
       }
-      const seqRef = localRef(0);                         // dword
-      const idRef = localRef(0);                         // byte
-      const ackRef = localRef(0);                         // dword
-      packet.readHeader(seqRef, idRef, ackRef);
-      this.releaseAckedPackets(ackRef.get());
-      result = isSequenceAtOrBefore(seqRef.get(), this.receiveSequence);
+      const { sequence, ackSequence } = packet.readHeader();
+      this.releaseAckedPackets(ackSequence);
+      result = isSequenceAtOrBefore(sequence, this.receiveSequence);
       if ((result & 0xffff) === 0) {
         let queued;
         let list = this.receiveQueue;
@@ -689,13 +682,13 @@ export class CCUDPGameServerComm {
         queued = list.moveFirst();
         result = queued;
         if (queued !== 0) {
-          result = isSequenceBefore(queued.getSequence(), seqRef.get());
+          result = isSequenceBefore(queued.getSequence(), sequence);
           if ((result & 0xffff) !== 0) {
             for (;;) {
               queued = queue.moveNext();
               result = queued;
               if (queued === 0) break;
-              result = isSequenceBefore(queued.getSequence(), seqRef.get());
+              result = isSequenceBefore(queued.getSequence(), sequence);
               if ((result & 0xffff) === 0) break;
             }
           }
@@ -705,7 +698,7 @@ export class CCUDPGameServerComm {
           result = this.receiveQueue.insertItem(8, packet);
         } else {
           result = queued.getSequence();
-          if ((result | 0) === (seqRef.get() | 0)) {
+          if ((result | 0) === (sequence | 0)) {
             goto_46615a = true;
           } else {
             result = this.receiveQueue.insertItem(6, packet);

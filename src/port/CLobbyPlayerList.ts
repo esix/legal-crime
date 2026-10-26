@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
-import { int16, localRef } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
 import { playGameSound } from "./app.js";
 import { CGameSetupPlayer } from "./classes.ts";
@@ -120,24 +120,20 @@ export class CLobbyPlayerList {
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
     applyPlayerPacket(packet: any) {
       let msg = packet;
-      // readNoticeMessage's name and text (char[0x1c] and char[0x52] in the original) and an int16 id out-param.
-      const name = localRef("");
-      const text = localRef("");
-      // UNVERIFIED: the id is never written in the original. readNoticeMessage overwrites its own third argument
-      // with 0 and stores its trailing atoi result through that NULL pointer, so the address passed here is never
-      // used. Both reads of the id see stack garbage. It is kept as 0 here, so every type-7 packet fails the
-      // id >= 1 check and is deleted.
-      const idRef = localRef(0);
+      // UNVERIFIED: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
+      // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
+      // garbage. It is kept as 0 here, so every type-7 packet fails the id >= 1 check and is deleted.
+      const noticeId = 0;
       let res;
       let item: any;
       b64: {
         res = msg.getControlMessageType();
         if (res === 7) {
-          res = msg.readNoticeMessage(name, text, idRef);
+          res = msg.readNoticeMessage().ok;
           if (res === 0) {
             break b64;
           }
-          if (int16(idRef.get()) < 1) {
+          if (int16(noticeId) < 1) {
             break b64;
           }
         }
@@ -194,7 +190,7 @@ export class CLobbyPlayerList {
             }
           } else {
             res = item.getPlayerId();
-            if ((res & 0xffff) === (idRef.get() & 0xffff)) {
+            if ((res & 0xffff) === (noticeId & 0xffff)) {
               res = this.items.removeCurrent();
               if (item !== 0) {
                 res = item.destroy(1);

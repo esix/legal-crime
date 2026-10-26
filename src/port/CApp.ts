@@ -8,7 +8,7 @@ import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, ref, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
+import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
@@ -2479,8 +2479,10 @@ export class CApp {
     // Original: sub_41d700 at 0x41d700
     /** Drains received packets from the comm object and dispatches them by packet type. */
     processCommPackets() {
-        const chatSender = localRef("");                           // char[0x34] in the original
-        const chatText = localRef("");                             // char[0x68] in the original
+        // The last chat sender and text (char[0x34] and char[0x68] in the original); a chat message that does not
+        // parse keeps what it did not reach.
+        let chatSender: any = "";
+        let chatText: any = "";
         let packet = this.gameComm.receiveMessagePacket();
         while (packet !== 0) {
             const msgType = packet.getControlMessageType();
@@ -2494,8 +2496,10 @@ export class CApp {
                 case 5:
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         const msgPos = pack16(0xffff, 0xffff);
-                        packet.readChatMessage(chatSender, chatText);
-                        const chatLine = format("%s: %s", chatSender.get(), chatText.get());
+                        const chat = packet.readChatMessage();
+                        chatSender = chat.senderName ?? chatSender;
+                        chatText = chat.text ?? chatText;
+                        const chatLine = format("%s: %s", chatSender, chatText);
                         const c4c = this.gameScreen;
                         if (c4c) {
                             c4c.addMessage(4, chatLine, msgPos);
@@ -2990,9 +2994,6 @@ export class CApp {
         let message: any = 0;                              // the current incoming message
         let infoWin: any = 0;                                          // info window under construction
         let textBuf = "";
-        const subTypeOut = localRef(0);                              // int16 out-param
-        const kindOut = localRef(0);                              // int16 out-param
-        const countOut = localRef(0);                              // int32 out-param
         let more = (message = this.listCommunication.popIncomingMessage()) !== 0;
 
         // delete infoWin if it exists
@@ -3029,7 +3030,11 @@ export class CApp {
             let deletePacket = false;
             const msgType = message.getMessageType();
             if (msgType === 6) {
-                message.readMsg06TextAndPort(ref(this, 'hostAddress'), ref(this, 'field_0xd0'));
+                const server = message.readMsg06TextAndPort();
+                if (server !== null) {
+                    this.hostAddress = server.host;
+                    this.hostPort = server.port;
+                }
                 if (message !== 0) {
                     const pkt = message;
                     pkt.destroy(1);
@@ -3118,10 +3123,11 @@ export class CApp {
                     loc_41dee7();
                 }
             } else if (msgType === 0x7a || msgType === 0x7b) {
-                if (message.readMsg7aOr7bSubWord(subTypeOut) === 0) {
+                const subType = message.readMsg7aOr7bSubWord();
+                if (subType === null) {
                     deletePacket = true;
                 } else {
-                    const w = int16(subTypeOut.get());
+                    const w = int16(subType);
                     if (w === 0) {
                         this.gameList.handleGameListPacket(message);
                     } else if (w === 1) {
@@ -3131,11 +3137,12 @@ export class CApp {
                     }
                 }
             } else if (msgType === 0x79) {
-                if (message.readMsg79(kindOut, countOut) !== 0) {
-                    if (int16(kindOut.get()) === 1) {
+                const reply = message.readMsg79();
+                if (reply !== null) {
+                    if (int16(reply.status) === 1) {
                         const c38 = this.startNetScreen;
                         if (c38) {
-                            c38.setOnlinePlayerCount(countOut.get());
+                            c38.setOnlinePlayerCount(reply.count);
                         }
                         if (this.packetQueue.isConnected() === 0) {
                             this.packetQueue.markConnected();

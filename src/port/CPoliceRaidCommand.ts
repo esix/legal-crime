@@ -44,7 +44,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
     findNearestPoliceStation() {
       let best = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
-      // float out-parameter; getDistanceTo stores into it and returns it
       const list = this.world.getCategoryList(0xd);
       let station = list.seek(4, 0);
       if (station === 0) {

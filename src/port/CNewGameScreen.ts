@@ -1151,7 +1151,11 @@ export class CNewGameScreen {
 export function handleNewGameScreenMessage(screen: any, message: any) {
   let result = message.getMessageType();
   if (result === 0x7c) {
-    result = message.readMsg7c(ref(screen, 'field_0x494'), ref(screen, 'field_0x498'));
+    const registration = message.readMsg7c();
+    if (registration !== null) {
+      screen.registeredPeerId = registration.peerId;
+      screen.registeredGameKey = registration.gameKey;
+    }
   }
   if (message !== 0) {
     result = message.destroy(1);

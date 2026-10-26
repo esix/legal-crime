@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { csbyte, fieldPtr, int16, localRef, ref } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CDatagram, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -105,11 +105,11 @@ export class CRefItem {
       if (matched === 0) {
         return 0;
       }
-      // result ignored; the fields are CGameSessionInfo's (see initGameSessionInfo)
-      packet.readMsg7aGameRecord(ref(this, 'field_0x8'), ref(this, 'field_0xc'), ref(this, 'field_0x108'),
-        ref(this, 'field_0x118'), ref(this, 'field_0x26'), ref(this, 'field_0xe'), ref(this, 'field_0x22'),
-        ref(this, 'field_0x24'), ref(this, 'field_0x58'), ref(this, 'field_0x62'), ref(this, 'field_0x4e'),
-        ref(this, 'field_0x8c'), ref(this, 'field_0x64'));
+      // the record's fields are named after CGameSessionInfo's (see initGameSessionInfo)
+      const record = packet.readMsg7aGameRecord();
+      if (record !== null) {
+        Object.assign(this, record);
+      }
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -140,15 +140,12 @@ export class CRefItem {
     // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: any) {
-        // UNVERIFIED: in the original these locals are uninitialised until readMsg7bHostKey writes them
-        // (nothing is written when it fails); they start as 0 here.
-        const keyRef = localRef(0);         // never read here
-        const portRef = localRef(0);
-        const hostRef = localRef("");
+        // UNVERIFIED: in the original the host and port are uninitialised locals when readMsg7bHostKey fails; ""
+        // and 0 here.
         const addr = zeroInit({}, 'SOCKADDR_IN');
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
-        packet.readMsg7bHostKey(keyRef, hostRef, portRef);
-        const host = hostRef.get();
+        const hostKey = packet.readMsg7bHostKey() ?? { hostName: "", port: 0 };
+        const host = hostKey.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             hostEnt = Ordinal_WSOCK32_52(host);
@@ -170,7 +167,7 @@ export class CRefItem {
         }
 
         // htons
-        const netPort = Ordinal_WSOCK32_9(portRef.get());
+        const netPort = Ordinal_WSOCK32_9(hostKey.port);
         addr.field_0x2 = netPort & 0xffff;
         if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
             return 0;
@@ -188,14 +185,12 @@ export class CRefItem {
     // deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
     refreshHostFromPacket(packet: any) {
-      // UNVERIFIED: in the original these locals are uninitialised until readMsg7aHostPort writes them (it
-      // writes nothing when it fails); they start as 0 here.
-      const portRef = localRef(0);
-      const hostRef = localRef("");
+      // UNVERIFIED: in the original the port and host are uninitialised locals when readMsg7aHostPort fails; 0 and
+      // "" here.
       const addr = zeroInit({}, 'SOCKADDR_IN');
       let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
-      packet.readMsg7aHostPort(portRef, hostRef);
-      const host = hostRef.get();
+      const hostPort = packet.readMsg7aHostPort() ?? { port: 0, hostName: "" };
+      const host = hostPort.hostName;
       let firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         hostEnt = Ordinal_WSOCK32_52(host);
@@ -216,7 +211,7 @@ export class CRefItem {
         addr.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
       }
       // htons
-      const netPort = Ordinal_WSOCK32_9(portRef.get());
+      const netPort = Ordinal_WSOCK32_9(hostPort.port);
       addr.field_0x2 = netPort & 0xffff;
       if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
         return 0;
@@ -224,10 +219,13 @@ export class CRefItem {
       if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
         return 0;
       }
-      const r = packet.readMsg7aTexts(ref(this, 'field_0x8'), portRef, ref(this, 'field_0x59'));
-      this.field_0xb0 = r | 0;
-      if (r !== 0) {
-        this.field_0xac = int16(portRef.get());
+      // the fields are CGameServerEntry's
+      const texts = packet.readMsg7aTexts();
+      this.field_0xb0 = texts !== null ? 1 : 0;
+      if (texts !== null) {
+        this.nameText = texts.name;
+        this.commentText = texts.comment;
+        this.field_0xac = int16(texts.port);
       }
       if (packet !== 0) {
         packet.destroy(1);
@@ -242,12 +240,10 @@ export class CRefItem {
     matchesPendingPacketSequence(packet: any) {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
         // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
-        const pendingSeq = localRef(0);
-        // only compared after the second read returned nonzero (it is then written)
-        const packetSeq = localRef(0);
-        this.field_0xc.readMsg78to7fDword(pendingSeq);
-        if (packet.readMsg78to7fDword(packetSeq) !== 0) {
-            if (pendingSeq.get() === packetSeq.get()) {
+        const pendingSeq = this.field_0xc.readMsg78to7fDword() ?? 0;
+        const packetSeq = packet.readMsg78to7fDword();
+        if (packetSeq !== null) {
+            if (pendingSeq === packetSeq) {
                 return 1;
             }
         }

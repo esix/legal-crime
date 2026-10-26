@@ -4,7 +4,7 @@
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { highUint16, int16, localRef, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
+import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.js";
@@ -138,24 +138,21 @@ export class CNetPlayerSlot extends CRefItem {
     /** Record receive, process ack, insert in order, answer pings. */
     receivePacket(packet: any) {
       this.lastReceiveTick = readTickCount() | 0;
-      const seqRef = localRef(0);                       // dword sequence
-      const senderRef = localRef(0);                       // byte sender id
-      const ackRef = localRef(0);                       // dword ack
-      packet.readHeader(seqRef, senderRef, ackRef);
-      this.acknowledgeUpTo(ackRef.get());
-      let result = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
+      const { sequence, ackSequence } = packet.readHeader();
+      this.acknowledgeUpTo(ackSequence);
+      let result = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
       L86: {
         if ((result & 0xffff) !== 0) break L86;
         const scanList = this.receivedList;
         let item = scanList.moveFirst();
         L03: {
           if (item === 0) break L03;
-          let seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
+          let seqCmp = this.isSeqBefore(item.getSequence(), sequence);
           if ((seqCmp & 0xffff) === 0) break L03;
           for (;;) {
             item = scanList.moveNext();
             if (item === 0) break L03;
-            seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
+            seqCmp = this.isSeqBefore(item.getSequence(), sequence);
             if ((seqCmp & 0xffff) === 0) break L03;
           }
         }
@@ -163,7 +160,7 @@ export class CNetPlayerSlot extends CRefItem {
           this.receivedList.insertItem(8, packet);
         } else {
           result = item.getSequence();
-          if (result === seqRef.get()) break L86;
+          if (result === sequence) break L86;
           this.receivedList.insertItem(6, packet);
         }
         const runList = this.receivedList;
@@ -180,25 +177,18 @@ export class CNetPlayerSlot extends CRefItem {
         }
         result = packet.getControlMessageType();
         if (result === 0xb) {
-          const pingWordRef = localRef(0);                   // int16 out-param
-          const pingStampRef = localRef(0);                   // int32 out-param
-          // UNVERIFIED: when readPingMessage fails to parse it returns 0 without writing the stamp; the original then
-          // uses stack garbage. The port keeps the zero.
-          packet.readPingMessage(pingWordRef, pingStampRef);
+          // UNVERIFIED: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
+          const sendTick = packet.readPingMessage().sendTick ?? 0;
           let reply = new CPacketAck().initPacketAck();
-          reply.buildPingReply(this.localPlayerId & 0xff, pingStampRef.get());
+          reply.buildPingReply(this.localPlayerId & 0xff, sendTick);
           return this.sendPacket(reply);
         }
         result = packet.getControlMessageType();
         if (result !== 0xc) {
           return result;
         }
-        const replyWordRef = localRef(0);                     // int16 out-param
-        const replyStampRef = localRef(0);                     // int32 out-param
-        // UNVERIFIED: when readPingReplyMessage fails to parse it returns 0 without writing the stamp; the original
-        // then uses stack garbage. The port keeps the zero.
-        packet.readPingReplyMessage(replyWordRef, replyStampRef);
-        return this.recordPingReply(replyStampRef.get());
+        // UNVERIFIED: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
+        return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
       }
       if (packet !== 0) {
         result = packet.destroy(1);

@@ -2,7 +2,7 @@
 // built from a received CDatagram record. Extends CRefItem (tag 0).
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
-import { csbyte, fieldPtr, int16, ref } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -35,10 +35,11 @@ export class CGameSessionInfo extends CRefItem {
     initGameSessionInfo(packet: any): any {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
-      const readOk = packet.readMsg7aGameRecord(ref(this, 'sessionId'), ref(this, 'versionCode'), ref(this, 'hostName'),
-        ref(this, 'port'), ref(this, 'gameTitle'), ref(this, 'hostPlayerName'), ref(this, 'playerCount'), ref(this, 'maxPlayers'),
-        ref(this, 'hostLocation'), ref(this, 'gameOption'), ref(this, 'versionText'), ref(this, 'description'), ref(this, 'comment'));
-      this.isValid = readOk | 0;
+      const record = packet.readMsg7aGameRecord();
+      this.isValid = record !== null ? 1 : 0;
+      if (record !== null) {
+        Object.assign(this, record);                      // the record's fields are named after this class's
+      }
       // hostEnt is set only by the gethostbyname path and read only when the host name again starts with a
       // non-digit, i.e. after that path ran.
       let hostEnt: any = 0;

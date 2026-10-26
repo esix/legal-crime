@@ -23,7 +23,6 @@ export class CPoliceArrestCommand extends CMovementCommand {
     findNearestPoliceStation() {
       let nearest = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
-      // Float out-param; getDistanceTo always writes it before it is read.
       let dist = 0;                          // float32
       const stations = this.world.getCategoryList(0xd);
       let station = stations.seek(4, 0);

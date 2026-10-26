@@ -3,7 +3,7 @@
 // WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
-import { csbyte, fieldPtr, int16, localRef, ref } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -31,26 +31,25 @@ export class CGameServerEntry extends CRefItem {
     initGameServerEntry(packet: any): any {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
-        const portRef = localRef(0);         // int16 port, out-param
-        // The host name (char[0x14] in the original). Uninitialised in the original, but always set before it is
-        // read: readMsg7aHostPort fails only on the checks readMsg7aTexts already passed.
-        const hostRef = localRef("");
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
         this.flagB0 = 1;
         this.nameText = "No name given";
         this.commentText = "Have fun!";
-        const readOk = packet.readMsg7aTexts(ref(this, 'nameText'), portRef, ref(this, 'commentText'));
-        this.isValid = readOk | 0;
-        if (readOk === 0) {
+        const texts = packet.readMsg7aTexts();
+        this.isValid = texts !== null ? 1 : 0;
+        if (texts === null) {
             return this;
         }
-        this.entryNumber = int16(portRef.get());
-        const eax2 = packet.readMsg7aHostPort(portRef, hostRef);
-        this.isValid = eax2 | 0;
+        this.nameText = texts.name;
+        this.commentText = texts.comment;
+        this.entryNumber = int16(texts.port);
+        // readMsg7aHostPort cannot fail here: it makes the checks readMsg7aTexts already passed.
+        const hostPort = packet.readMsg7aHostPort()!;
+        this.isValid = 1;
         if (packet !== 0) {
             packet.destroy(1);
         }
-        const host = hostRef.get();
+        const host = hostPort.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             hostEnt = Ordinal_WSOCK32_52(host);
@@ -72,7 +71,7 @@ export class CGameServerEntry extends CRefItem {
             this.address.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
         }
         // htons; reads the low word
-        this.address.field_0x2 = Ordinal_WSOCK32_9(portRef.get()) & 0xffff;
+        this.address.field_0x2 = Ordinal_WSOCK32_9(hostPort.port) & 0xffff;
         this.unknownB4 = 0;
         return this;
     }

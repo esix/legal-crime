@@ -420,7 +420,6 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415ed7 at 0x415ed7
     // Returns 1 when the object at the cell is closer than 2.1, else 0 (also for NaN).
     isInRangeOfCell(cellPos: any) {
-      // float out-parameter; getDistanceTo writes it before it is read
       // map cell object id
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId);

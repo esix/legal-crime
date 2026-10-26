@@ -9,7 +9,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { fillRect, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
+import { cadd, cbyte, highInt16, highUint16, int16, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.js";
@@ -1090,18 +1090,15 @@ export class CStartNetScreen {
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: any) {
       const listComm = G.data_477994.getListCommunication();
-      // playerId and outValue are uninitialised stack slots in the original until a callee writes them; here they
-      // start as 0. outValue is never read here, and in the 0x3f path playerId is read only after readMsg3fPlayerInfo returned 1 (it writes it first).
-      // UNVERIFIED: in the first block readMsg3cTo40PlayerId leaves playerId unwritten when the packet is shorter than
-      // 4 bytes, and the original then sends its stack garbage; 0 is sent here.
-      const playerId = localRef(0);                         // int32 out-param
+      // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the packet is shorter than 4 bytes, and the original
+      // then sends its stack garbage; 0 is sent here.
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
-          packet.readMsg3cTo40PlayerId(playerId);
+          const senderId = packet.readMsg3cTo40PlayerId();
           packet.copyPeerAddressTo(peerAddr);
-          reply.buildMsg40(playerId.get());
+          reply.buildMsg40(senderId ?? 0);
           reply.setPeerAddress(peerAddr);
           if (listComm.queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
@@ -1115,8 +1112,10 @@ export class CStartNetScreen {
         if (this.hasServerReply === 0) {
           this.silentTickCount = 0;
         }
-        // writes the int16 serverStatus
-        result = packet.readMsg100Word(ref(this, 'field_0x190'));
+        const status = packet.readMsg100Word();
+        if (status !== null) {
+          this.serverStatus = status;
+        }
       } else if (result === 0xb) {
         return this.tickerNames.addItemIfAbsent(packet);
       } else if (result === 0x7a || result === 0x7b) {
@@ -1124,17 +1123,11 @@ export class CStartNetScreen {
       } else if (result === 0x3e) {
         return addOrUpdatePlayer(this.lobbyPlayers, packet);
       } else if (result === 0x3f) {
-        const outValue = localRef(0);                     // int32 out-param
-        const playerName = localRef("");                  // char[0x1c], char[0xc] and char[0x54] in the original
-        const location = localRef("");
-        const chatText = localRef("");
-        result = packet.readMsg3fPlayerInfo(playerId, outValue, playerName, location, chatText);
-        if (result !== 0) {
+        const info = packet.readMsg3fPlayerInfo();
+        if (info !== null) {
           const chatList = this.chatLines;
-          result = hasChatMessageId(chatList, playerId.get());
-          if (result === 0) {
-            const line = format("%s: %s", playerName.get(), chatText.get());
-            result = addChatLine(chatList, line, playerId.get());
+          if (hasChatMessageId(chatList, info.playerId) === 0) {
+            addChatLine(chatList, format("%s: %s", info.name, info.text), info.playerId);
           }
         }
         result = 0;                                       // the original returns ReleaseDC's DD_OK here

@@ -23,7 +23,6 @@ export class CReachLocationCondition extends CVictoryCondition {
       do {
         if (unit.getOwner() === this.player) {
           if (unit.isAlive() !== 0) {
-            // Float out-parameter written by getDistanceTo, which also returns it.
             const distance = unit.getDistanceTo(target);
             const st1 = fromDouble(distance);
             const st0 = fromDouble(this.maxDistance);

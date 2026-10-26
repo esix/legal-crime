@@ -334,50 +334,42 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a230 at 0x45a230
-    // A CPacket method. Parses the payload text with "%*d %*ld %u %u %d" into three dword locals and stores their
-    // low byte / byte / word in the out-refs.
-    /** Parses a type-14 drop notice payload into slot id, drop turn and reason out-refs. */
-    readPlayerDroppedNotice(outSlotId: any, outDropTurn: any, outReason: any) {
+    // A CPacket method. Parses the payload text with "%*d %*ld %u %u %d" and keeps the low byte / byte / word.
+    // (The original stores them through pointers; its return value is not used.)
+    /** Parses a type-14 drop notice: slot id, drop turn and reason. */
+    readPlayerDroppedNotice(): { slotId: number; dropTurn: number; reason: number } {
       // UNVERIFIED: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
       // nothing); 0 here.
-      const { count, values } = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d");
-      const [slotId = 0, dropTurn = 0, reason = 0] = values;
-      outSlotId.set(slotId & 0xff);
-      outDropTurn.set(dropTurn & 0xff);
-      outReason.set(reason & 0xffff);
-      // upper half of the sscanf result | the word; the only caller does not read it
-      return (count & ~0xffff) | (reason & 0xffff);
+      const [slotId = 0, dropTurn = 0, reason = 0] = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d").values;
+      return { slotId: slotId & 0xff, dropTurn: dropTurn & 0xff, reason: reason & 0xffff };
     }
 
     // Original: sub_45a320 at 0x45a320
     // A CPacket method. Parses "%*d %*ld %u %u", then builds a CPacketAck and loads it from the bytes that follow
-    // the text's NUL: length byte at payload[2 + len], data from payload[3 + len]. Returns the new packet.
-    /** Parses a type-15 relay header and returns a new CPacketAck built from the embedded bytes. */
-    unwrapRelayedPacket(outRecoveryPeerId: any, outSlotId: any) {
+    // the text's NUL: length byte at payload[2 + len], data from payload[3 + len]. Returns the new packet and the
+    // low bytes of the two numbers (which the original stores through pointers).
+    /** Parses a type-15 relay header: the recovery peer and slot ids, and a new CPacketAck of the embedded bytes. */
+    unwrapRelayedPacket(): { packet: any; recoveryPeerId: number; slotId: number } {
       // UNVERIFIED: the two values are uninitialised locals in the original (garbage if sscanf does not assign
       // them); 0 here.
       const text = this.payload.subarray(1);
       const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
-      outRecoveryPeerId.set(peerId & 0xff);
-      outSlotId.set(slotId & 0xff);
       const textLen = strlen(text);
       let ack = new CPacketAck().initPacketAck();
       const textOff = (textLen << 16) >> 16;
       const len = (this.payload[2 + textOff] << 24) >> 24;
       // (called even when the new packet is NULL, as in the original)
       ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
-      return ack;
+      return { packet: ack, recoveryPeerId: peerId & 0xff, slotId: slotId & 0xff };
     }
 
     // Original: sub_45a6e0 at 0x45a6e0
-    // A CPacket method. Parses "%*d %*ld %u" and stores the low byte of the value.
-    /** Parses the third payload field ("%*d %*ld %u") into a player id byte out-ref. */
-    readControlPlayerId(outPlayerId: any) {
+    // A CPacket method. (The original stores the byte through a pointer and returns it merged into the sscanf
+    // count; no caller reads that.)
+    /** Returns the low byte of the third payload field ("%*d %*ld %u"): a player id. */
+    readControlPlayerId(): number {
       // UNVERIFIED: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
-      const { count, values } = scanText(this.payload.subarray(1), "%*d %*ld %u");
-      const playerId = (values[0] ?? 0) & 0xff;
-      outPlayerId.set(playerId);
-      return (count & ~0xff) | playerId;
+      return (scanText(this.payload.subarray(1), "%*d %*ld %u").values[0] ?? 0) & 0xff;
     }
 
     // Original: sub_45a710 at 0x45a710
@@ -460,13 +452,10 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a908 at 0x45a908
-    /** Copies a CPacketAck's sequence, player id byte and ack sequence into out-refs. */
-    readHeader(outSequence: any, outPlayerId: any, outAckSequence: any) {
-      outSequence.set(this.sequence);
-      outPlayerId.set(this.playerId);
-      const ackSeq = this.ackNumber;
-      outAckSequence.set(ackSeq);
-      return ackSeq;
+    // (The original stores them through pointers and returns the ack sequence.)
+    /** Returns a CPacketAck's sequence, player id byte and ack sequence. */
+    readHeader(): { sequence: number; playerId: number; ackSequence: number } {
+      return { sequence: this.sequence, playerId: this.playerId, ackSequence: this.ackNumber };
     }
 
     // Original: sub_45aa08 at 0x45aa08

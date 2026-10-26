@@ -5,7 +5,6 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
-import { localRef } from "../runtime/mem.js";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -96,10 +95,6 @@ export class CListServerLink {
     // has no constant return value).
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
     handleServerReply(packet: any) {
-      const statusRef = localRef(0);
-      // Uninitialised in the original; only passed to readMsg79 as an out-param and never read here, so the 0 is
-      // never observed.
-      const valueRef = localRef(0);
       let result = packet.getMessageType();
       if (result === 0x7e) {
         let entry = this.pendingPackets.moveFirst();
@@ -120,9 +115,10 @@ export class CListServerLink {
           result = entry;
         }
       } else if (result === 0x79) {
-        result = packet.readMsg79(statusRef, valueRef);
-        if (result !== 0) {
-          if ((statusRef.get() & 0xffff) === 1) {
+        const reply = packet.readMsg79();
+        result = reply !== null ? 1 : 0;
+        if (reply !== null) {
+          if ((reply.status & 0xffff) === 1) {
             this.hasServerReply = 1;
             result = readTickCount();
             this.replyTick = result | 0;

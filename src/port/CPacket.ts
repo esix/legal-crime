@@ -435,17 +435,19 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443550 at 0x443550
-    // Message layout: "<x> <x> <len> <sender> <len> <text> [<int>]". Returns 1 once both strings are copied,
-    // 0 on a malformed message.
-    // The original overwrites its own third argument with 0 and later stores the trailing atoi result through
-    // it, a word store to address 0. The caller's value slot is therefore never written.
-    /** Parses a type-7 notice packet (sender, text, value); the value is never stored. */
-    readNoticeMessage(outSenderName: any, outText: any, unusedValueSlot: any) {
+    // Message layout: "<x> <x> <len> <sender> <len> <text> [<int>]". ok is 1 once both strings are copied, 0 on a
+    // malformed message (the fields parsed before a failure are still set).
+    // The original takes a third pointer for the trailing value, overwrites it with 0 and stores the value
+    // through it, a word store to address 0; so the value is never returned.
+    /** Parses a type-7 notice packet: sender name and text. */
+    readNoticeMessage(): { ok: number; senderName?: string; text?: string } {
+      let senderName: any;
+      let text: any;
       let pos = 1;
       let count = 0;
       let value = this.getControlMessageType();
       if (value !== 7) {
-        return 0;
+        return { ok: 0, senderName, text };
       }
       const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
@@ -460,8 +462,8 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 2) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 2) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- length of string 1 ----
       const len1Pos = pos;
@@ -479,22 +481,22 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- string 1 -> outSenderName, NUL-terminated ----
-      const outSenderNameBytes: number[] = [];
+      const senderNameBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          outSenderNameBytes.push(ch);
+          senderNameBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outSenderName.set(cString(Uint8Array.from(outSenderNameBytes)));
+      senderName = cString(Uint8Array.from(senderNameBytes));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- length of string 2 ----
@@ -513,22 +515,22 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- string 2 -> outText, NUL-terminated ----
-      const outTextBytes: number[] = [];
+      const textBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          outTextBytes.push(ch);
+          textBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outText.set(cString(Uint8Array.from(outTextBytes)));
+      text = cString(Uint8Array.from(textBytes));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- optional trailing int ----
@@ -554,18 +556,21 @@ export class CPacket extends CRefItem {
           throw new Error('sub_443550: word store through NULL at 0x4436ab (arg_10 = ' + arg_10 + ', ax = ' + (value & 0xffff) + ')');
         }
       }
-      return 1;
+      return { ok: 1, senderName, text };
     }
 
     // Original: sub_443752 at 0x443752
-    // Message layout: "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
-    /** Parses a type-11 ping control packet into player id and send tick. */
-    readPingMessage(outPlayerId: any, outSendTick: any) {
+    // Message layout: "<x> <x> <int16> <int32>". ok is 1 on success, else 0; the fields parsed before a failure are
+    // still set. (The original returns ok and stores the fields through pointers.)
+    /** Parses a type-11 ping control packet: player id and send tick. */
+    readPingMessage(): { ok: number; playerId?: number; sendTick?: number } {
+      let playerId: any;
+      let sendTick: any;
       let pos = 1;
       let spaceCount = 0;
       let value = this.getControlMessageType();
       if (value !== 0xb) {
-        return 0;
+        return { ok: 0, playerId, sendTick };
       }
       const buf = this.payload;
       if (cbyte(buf, 1) !== spaceCount) {
@@ -580,12 +585,12 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (spaceCount !== 2) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (spaceCount !== 2) return { ok: 0, playerId, sendTick };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerId, sendTick };
 
       const idPos = pos;
       value = atoi(cadd(buf, pos));
-      outPlayerId.set((value << 16) >> 16);
+      playerId = (value << 16) >> 16;
       spaceCount = 0;
       if (cbyte(buf, idPos) !== spaceCount) {
         let p = pos;
@@ -599,23 +604,25 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (spaceCount !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (spaceCount !== 1) return { ok: 0, playerId, sendTick };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerId, sendTick };
 
       value = atol(cadd(buf, pos));
-      outSendTick.set(value | 0);
-      return 1;
+      sendTick = value | 0;
+      return { ok: 1, playerId, sendTick };
     }
 
     // Original: sub_443814 at 0x443814
-    // Same as readPingMessage for a type-12 message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
-    /** Parses a type-12 ping reply control packet into player id and echoed tick. */
-    readPingReplyMessage(outPlayerId: any, outEchoedTick: any) {
+    // Same as readPingMessage for a type-12 message "<x> <x> <int16> <int32>".
+    /** Parses a type-12 ping reply control packet: player id and echoed tick. */
+    readPingReplyMessage(): { ok: number; playerId?: number; echoedTick?: number } {
+      let playerId: any;
+      let echoedTick: any;
       let pos = 1;
       let spaceCount = 0;
       let value = this.getControlMessageType();
       if (value !== 0xc) {
-        return 0;
+        return { ok: 0, playerId, echoedTick };
       }
       const buf = this.payload;
       if (cbyte(buf, 1) !== spaceCount) {
@@ -630,12 +637,12 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (spaceCount !== 2) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (spaceCount !== 2) return { ok: 0, playerId, echoedTick };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerId, echoedTick };
 
       const idPos = pos;
       value = atoi(cadd(buf, pos));
-      outPlayerId.set((value << 16) >> 16);
+      playerId = (value << 16) >> 16;
       spaceCount = 0;
       if (cbyte(buf, idPos) !== spaceCount) {
         let p = pos;
@@ -649,24 +656,24 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (spaceCount !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (spaceCount !== 1) return { ok: 0, playerId, echoedTick };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerId, echoedTick };
 
       value = atol(cadd(buf, pos));
-      outEchoedTick.set(value | 0);
-      return 1;
+      echoedTick = value | 0;
+      return { ok: 1, playerId, echoedTick };
     }
 
     // Original: sub_4438d6 at 0x4438d6
-    // Same as readPlayerIdMessage for a type-6 message: skips past the second space and stores atoi of the rest
-    // into outPlayerId; returns 1, else 0.
-    /** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
-    readKickPlayerMessage(outPlayerId: any) {
+    // Same as readPlayerIdMessage for a type-6 message: skips past the second space and returns atoi of the rest.
+    // (The original stores it through a pointer and returns 1, or 0 for another message.)
+    /** Parses a "-1 6 <id>" kick-player control packet: the int16 player id, or null. */
+    readKickPlayerMessage(): number | null {
       let pos = 1;
       let spaceCount = 0;
       const msgType = this.getControlMessageType();
       if (msgType !== 6) {
-        return 0;
+        return null;
       }
       if (cbyte(this.payload, 1) !== spaceCount) {
         let p = 1;
@@ -681,23 +688,23 @@ export class CPacket extends CRefItem {
         }
       }
       if (spaceCount !== 2) {
-        return 0;
+        return null;
       }
-      const playerId = atoi(cadd(this.payload, pos));
-      outPlayerId.set((playerId << 16) >> 16);
-      return 1;
+      return int16(atoi(cadd(this.payload, pos)));
     }
 
     // Original: sub_443946 at 0x443946
     // Message layout: "<x> <x> <len> <sender> <len> <text>" (both strings copied byte by byte and NUL-terminated).
-    // Returns 1 on success, else 0.
-    /** Parses a type-5 chat control packet into sender name and text strings. */
-    readChatMessage(outSenderName: any, outText: any) {
+    // ok is 1 on success, else 0; the fields parsed before a failure are still set.
+    /** Parses a type-5 chat control packet: sender name and text. */
+    readChatMessage(): { ok: number; senderName?: string; text?: string } {
+      let senderName: any;
+      let text: any;
       let pos = 1;
       let count = 0;
       const msgType = this.getControlMessageType();
       if (msgType !== 5) {
-        return 0;
+        return { ok: 0, senderName, text };
       }
       const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
@@ -712,8 +719,8 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 2) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 2) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- length of string 1 ----
       const nameLenPos = pos;
@@ -731,22 +738,22 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- string 1 -> outSenderName, NUL-terminated ----
-      const outSenderNameBytes: number[] = [];
+      const senderNameBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
         do {
           const ch = cbyte(buf, src);
-          outSenderNameBytes.push(ch);
+          senderNameBytes.push(ch);
           src = src + 1;
           count = count + 1;
         } while (count < fieldLen);
       }
-      outSenderName.set(cString(Uint8Array.from(outSenderNameBytes)));
+      senderName = cString(Uint8Array.from(senderNameBytes));
       pos = (pos + (fieldLen + 1)) | 0;
 
       // ---- length of string 2 ----
@@ -765,39 +772,46 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, senderName, text };
+      if (cbyte(buf, pos) === 0) return { ok: 0, senderName, text };
 
       // ---- string 2 -> outText, NUL-terminated ----
-      const outTextBytes: number[] = [];
+      const textBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
         do {
           const ch = cbyte(buf, src);
-          outTextBytes.push(ch);
+          textBytes.push(ch);
           src = src + 1;
           count = count + 1;
         } while (count < fieldLen);
       }
-      outText.set(cString(Uint8Array.from(outTextBytes)));
-      return 1;
+      text = cString(Uint8Array.from(textBytes));
+      return { ok: 1, senderName, text };
     }
 
     // Original: sub_443ae4 at 0x443ae4
     // Message layout: "<x> <y> <num0> <num1> <n1> <name> <n2> <text> <value0> <value1>": skips two words, then
-    // reads two atoi values, the n1-byte name and n2-byte text (each NUL-terminated) and two atol values.
-    // Returns 1 on success, 0 on any parse failure.
+    // reads two atoi values, the n1-byte name and n2-byte text (each NUL-terminated) and two atol values. ok is 1
+    // on success, 0 on a parse failure; the fields parsed before a failure are still set.
     // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
     // UNVERIFIED: the name/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
-    readGameSettingsMessage(outNum0: any, outNum1: any, outName: any, outText: any, outValue0: any, outValue1: any) {
+    /** Parses a type-3 game-settings packet: mode, max players, map name, description, starting cash, option flag. */
+    readGameSettingsMessage(): { ok: number; gameMode?: number; maxPlayers?: number; mapName?: string; description?: string;
+        startingCash?: number; optionFlag?: number } {
+      let gameMode: any;
+      let maxPlayers: any;
+      let mapName: any;
+      let description: any;
+      let startingCash: any;
+      let optionFlag: any;
       let pos = 1;
       let count = 0;
       let tmp;
       let fieldLen;
       if (this.getControlMessageType() !== 3) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[1] !== 0) {
         tmp = 1;                                            // index 1 of the payload
@@ -813,15 +827,15 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 2) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
-      // ---- outNum0 = atoi ----
+      // ---- gameMode = atoi ----
       const num0Str = this.payload.subarray(pos);
       tmp = atoi(num0Str);
-      outNum0.set(tmp);
+      gameMode = tmp;
       count = 0;
       if (num0Str[0] !== 0) {
         tmp = pos;
@@ -837,15 +851,15 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
-      // ---- outNum1 = atoi ----
+      // ---- maxPlayers = atoi ----
       const num1Str = this.payload.subarray(pos);
       tmp = atoi(num1Str);
-      outNum1.set(tmp);
+      maxPlayers = tmp;
       count = 0;
       if (num1Str[0] !== 0) {
         tmp = pos;
@@ -861,10 +875,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       // ---- n1 = atoi ----
       const nameLenStr = this.payload.subarray(pos);
@@ -884,24 +898,24 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
-      // ---- outName = n1 bytes ----
-      const outNameBytes: number[] = [];
+      // ---- mapName = n1 bytes ----
+      const mapNameBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
         do {
           const ch = this.payload[src];
-          outNameBytes.push(ch);
+          mapNameBytes.push(ch);
           src = (src + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outName.set(cString(Uint8Array.from(outNameBytes)));
+      mapName = cString(Uint8Array.from(mapNameBytes));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
@@ -926,34 +940,34 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
-      // ---- outText = n2 bytes ----
-      const outTextBytes: number[] = [];
+      // ---- description = n2 bytes ----
+      const descriptionBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let src = pos;
         do {
           const ch = this.payload[src];
-          outTextBytes.push(ch);
+          descriptionBytes.push(ch);
           src = (src + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outText.set(cString(Uint8Array.from(outTextBytes)));
+      description = cString(Uint8Array.from(descriptionBytes));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
         throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED)');
       }
-      // ---- outValue0 = atol ----
+      // ---- startingCash = atol ----
       const value0Str = this.payload.subarray(pos);
       tmp = atol(value0Str);
-      outValue0.set(tmp);
+      startingCash = tmp;
       count = 0;
       if (value0Str[0] !== 0) {
         tmp = pos;
@@ -969,32 +983,34 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
-      // ---- outValue1 = atol ----
+      // ---- optionFlag = atol ----
       tmp = atol(this.payload.subarray(pos));
-      outValue1.set(tmp);
-      return 1;
+      optionFlag = tmp;
+      return { ok: 1, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
     }
 
     // Original: sub_443dc2 at 0x443dc2
     // Message layout: "<x> <y> <n1> <sender> <n2> <text> <id> <id> ...": skips two words, copies the sender and
-    // text (each NUL-terminated), then scans the remaining words and returns 1 if any word's low 16 bits equal
-    // playerId's, else 0.
+    // text (each NUL-terminated), then scans the remaining words; ok is 1 if any word's low 16 bits equal playerId's,
+    // else 0.
     // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
     // UNVERIFIED: the sender/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
-    readTargetedChatMessage(playerId: any, outSender: any, outText: any) {
+    /** Parses a type-9 chat packet: sender and text; ok is 1 if playerId is a recipient. */
+    readTargetedChatMessage(playerId: any): { ok: number; sender?: string; text?: string } {
+      let sender: any;
+      let text: any;
       let pos = 1;
       let count = 0;
       let tmp;
       let fieldLen;
       tmp = this.getControlMessageType();
       if (tmp !== 9) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       if (this.payload[1] !== 0) {
         tmp = 1;                                            // index 1 of the payload
@@ -1010,10 +1026,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 2) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       // ---- n1 = atol ----
       const senderLenStr = this.payload.subarray(pos);
@@ -1033,24 +1049,24 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       // ---- outSender = n1 bytes ----
-      const outSenderBytes: number[] = [];
+      const senderBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let senderSrc = pos;
         do {
           const ch = this.payload[senderSrc];
-          outSenderBytes.push(ch);
+          senderBytes.push(ch);
           senderSrc = (senderSrc + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outSender.set(cString(Uint8Array.from(outSenderBytes)));
+      sender = cString(Uint8Array.from(senderBytes));
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
@@ -1075,27 +1091,27 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       // ---- outText = n2 bytes ----
-      const outTextBytes: number[] = [];
+      const textBytes: number[] = [];
       count = 0;
       if (fieldLen > count) {
         let textSrc = pos;
         do {
           const ch = this.payload[textSrc];
-          outTextBytes.push(ch);
+          textBytes.push(ch);
           textSrc = (textSrc + 1) | 0;
           count = (count + 1) | 0;
         } while (count < fieldLen);
       }
-      outText.set(cString(Uint8Array.from(outTextBytes)));
+      text = cString(Uint8Array.from(textBytes));
       pos = (pos + ((count + 1) | 0)) | 0;                    // advances by count, not n2
       if (this.payload[pos] === 0) {
-        return 0;
+        return { ok: 0, sender, text };
       }
       // ---- scan the remaining words for playerId ----
       for (;;) {
@@ -1107,11 +1123,11 @@ export class CPacket extends CRefItem {
           } while (this.payload[idx] === 0x20);
         }
         if (this.payload[pos] === 0) {
-          return 0;
+          return { ok: 0, sender, text };
         }
         tmp = atoi(this.payload.subarray(pos));
         if ((tmp & 0xffff) === (playerId & 0xffff)) {
-          return 1;
+          return { ok: 1, sender, text };
         }
         const cur = this.payload[pos];
         if (cur !== 0) {
@@ -1131,7 +1147,7 @@ export class CPacket extends CRefItem {
           }
         }
         if (this.payload[pos] === 0) {
-          return 0;
+          return { ok: 0, sender, text };
         }
       }
     }
@@ -1144,14 +1160,11 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a530 at 0x45a530
-    // Stores the low byte of the value.
-    /** Parses the third payload number ("%*d %*d %d") into a sequence byte out-ref. */
-    readTurnEndSequence(outSequence: any) {
+    // (The original stores the low byte through a pointer and returns it merged into the sscanf count.)
+    /** Returns the low byte of the third payload number ("%*d %*d %d"): the turn sequence. */
+    readTurnEndSequence(): number {
       // UNVERIFIED: in the original the value is an uninitialised local (garbage if sscanf does not assign it).
-      const { count, values } = scanText(this.payload.subarray(1), "%*d %*d %d");
-      const sequence = (values[0] ?? 0) & 0xff;
-      outSequence.set(sequence);
-      return (count & ~0xff) | sequence;
+      return (scanText(this.payload.subarray(1), "%*d %*d %d").values[0] ?? 0) & 0xff;
     }
 
     // Original: sub_45a560 at 0x45a560

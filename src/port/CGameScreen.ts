@@ -14,7 +14,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, localRef, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
+import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
@@ -1958,7 +1958,6 @@ export class CGameScreen {
         if (this.tooltipButtonIndex !== -1) break L_c7e5;
         edi = this.world.getLocalPlayer();
         let category = 5;
-        // float out-params of getCategoryFactor / getFavourPoints
         do {
           // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
           const slider = SLIDERS[category - 5];
@@ -2783,7 +2782,6 @@ export class CGameScreen {
           blitRect.right = 0x190;
           blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
-          // double out-param of getFbiRaidProgress
           const plr = this.world.getLocalPlayer();
           const p = plr.getFbiRaidProgress();
           const st0 = mul(fromDouble(p), fromDouble(FBI_RAID_METER_SCALE));
@@ -4267,21 +4265,18 @@ export class CGameScreen {
     // message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
     addChatPacketMessage(packet: any) {
-      // char[0x34] and char[0x6c] in the original.
-      const sender = localRef("");
-      const chatText = localRef("");
       let message = "";
       const localPlayer = this.world.getLocalPlayer();
       let res = localPlayer.getPlayerNumber();
       // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
-      res = packet.readTargetedChatMessage(res, sender, chatText);
-      if (res === 0) {
-        return res;
+      const chat = packet.readTargetedChatMessage(res);
+      if (chat.ok === 0) {
+        return 0;
       }
       res = -1;
       const posLo = res & 0xffff;
       const posHi = res & 0xffff;
-      message = format("%s: %s", sender.get(), chatText.get());
+      message = format("%s: %s", chat.sender, chat.text);
       // packed posLo | posHi<<16
       res = this.addMessage(4, message, pack16(posLo, posHi));
       return res;

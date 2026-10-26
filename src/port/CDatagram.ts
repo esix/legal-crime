@@ -558,359 +558,364 @@ export class CDatagram extends CRefItem {
     }
 
     // The text of the payload field that starts at byte `start` and holds at most `maxLength` characters (up to its
-    // NUL). The readers below copy their text out-params this way (memmove or strcpy, then a NUL at the field end).
+    // NUL). The readers below read their text fields this way (memmove or strcpy, then a NUL at the field end).
     payloadText(start: number, maxLength = 0x100) {
       return cString(this.payload.subarray(start, start + Math.max(maxLength, 0)));
     }
 
     // Original: sub_43f5f0 at 0x43f5f0
     // Requires length >= 5; copies length-2 bytes and terminates them.
-    /** Reads a type-0xb message's bytes after the type word into outText; returns 1 or 0. */
-    readMsg0bText(outText: any) {
+    /** Returns a type-0xb message's text (the bytes after the type word), or null. */
+    readMsg0bText(): string | null {
       if (this.payloadLength < 5 || this.getMessageType() !== 0xb) {
-        return 0;
+        return null;
       }
-      outText.set(this.payloadText(2, this.payloadLength - 2));
-      return 1;
+      const text = this.payloadText(2, this.payloadLength - 2);
+      return text;
     }
 
     // Original: sub_43f643 at 0x43f643
     // Requires length >= 0xa: two ntohl dwords, a 0x14-byte block (terminated at [0x13]) and the remaining
     // length-0x1e bytes (terminated).
-    /** Reads a type-0x3e message: two dwords, a 20-byte name and trailing text; returns 1 or 0. */
-    readMsg3ePlayerInfo(outPlayerId: any, outValue: any, outName: any, outText: any) {
+    /** Reads a type-0x3e message: two dwords, a 20-byte name and trailing text, or null. */
+    readMsg3ePlayerInfo(): any {
       if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
-        return 0;
+        return null;
       }
-      outPlayerId.set(ntohl(rd32(this.payload, 2)));
-      outValue.set(ntohl(rd32(this.payload, 6)));
-      outName.set(this.payloadText(0xa, 0x13));
+      const playerId = ntohl(rd32(this.payload, 2));
+      const value = ntohl(rd32(this.payload, 6));
+      const name = this.payloadText(0xa, 0x13);
       // UNVERIFIED: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
-      outText.set(this.payloadText(0x1e, this.payloadLength - 0x1e));
-      return 1;
+      const text = this.payloadText(0x1e, this.payloadLength - 0x1e);
+      return { playerId, value, name, text };
     }
 
     // Original: sub_43f6c6 at 0x43f6c6
     // Requires length >= 0xb.
-    /** Reads a type-0x15 message: one word and two dwords; returns 1 or 0. */
-    readMsg15(outWord: any, outValue0: any, outValue1: any) {
+    /** Reads a type-0x15 message: one word and two dwords, or null. */
+    readMsg15(): any {
       if (this.payloadLength < 0xb || this.getMessageType() !== 0x15) {
-        return 0;
+        return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
-      outWord.set(ntohs(rd16u(this.payload, 2)) & 0xffff);
-      outValue0.set(ntohl(rd32(this.payload, 4)));
-      outValue1.set(ntohl(rd32(this.payload, 8)));
-      return 1;
+      const word = ntohs(rd16u(this.payload, 2)) & 0xffff;
+      const value0 = ntohl(rd32(this.payload, 4));
+      const value1 = ntohl(rd32(this.payload, 8));
+      return { status: word, clientId: value0, sessionId: value1 };
     }
 
     // Original: sub_43f720 at 0x43f720
     // Requires length >= 8.
-    /** Reads a type-0x86 message: one word and one dword; returns 1 or 0. */
-    readMsg86(outWord: any, outValue: any) {
+    /** Reads a type-0x86 message: one word and one dword, or null. */
+    readMsg86(): any {
       if (this.payloadLength < 8 || this.getMessageType() !== 0x86) {
-        return 0;
+        return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
-      outWord.set(ntohs(rd16u(this.payload, 2)) & 0xffff);
-      outValue.set(ntohl(rd32(this.payload, 4)));
-      return 1;
+      const word = ntohs(rd16u(this.payload, 2)) & 0xffff;
+      const value = ntohl(rd32(this.payload, 4));
+      return { status: word, challenge: value };
     }
 
     // Original: sub_43f770 at 0x43f770
     // Requires length >= 6.
-    /** Reads a type-0x40 message's dword; returns 1 or 0. */
-    readMsg40(outPlayerId: any) {
+    /** Reads a type-0x40 message's dword, or null. */
+    readMsg40(): number | null {
       if (this.payloadLength < 6 || this.getMessageType() !== 0x40) {
-        return 0;
+        return null;
       }
-      outPlayerId.set(ntohl(rd32(this.payload, 2)));
-      return 1;
+      const playerId = ntohl(rd32(this.payload, 2));
+      return playerId;
     }
 
     // Original: sub_43f7b0 at 0x43f7b0
     // Requires length >= 0x1e. The three strings are terminated at [0x13], [9] and [0x4f].
-    /** Reads a type-0x3f message: two dwords and three strings; returns 1 or 0. */
-    readMsg3fPlayerInfo(outPlayerId: any, outValue: any, outName: any, outLocation: any, outText: any) {
+    /** Reads a type-0x3f message: two dwords and three strings, or null. */
+    readMsg3fPlayerInfo(): any {
       if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
-        return 0;
+        return null;
       }
-      outPlayerId.set(ntohl(rd32(this.payload, 2)));
-      outValue.set(ntohl(rd32(this.payload, 6)));
-      outName.set(this.payloadText(0xa, 0x13));
-      outLocation.set(this.payloadText(0x1e, 9));
-      outText.set(this.payloadText(0x28, 0x4f));
-      return 1;
+      const playerId = ntohl(rd32(this.payload, 2));
+      const value = ntohl(rd32(this.payload, 6));
+      const name = this.payloadText(0xa, 0x13);
+      const location = this.payloadText(0x1e, 9);
+      const text = this.payloadText(0x28, 0x4f);
+      return { playerId, value, name, location, text };
     }
 
     // Original: sub_43f833 at 0x43f833
-    /** Reads two strings and a word from a type-0x7a message with sub-word 1; returns 1 or 0. */
-    readMsg7aTexts(outText26: any, outWord: any, outText50: any) {
+    /** Reads two strings and a word from a type-0x7a message with sub-word 1, or null. */
+    readMsg7aTexts(): any {
       const buf = this.payload;                                  // payload +0x8..+0x107
-      if (this.payloadLength < 0x4a) return 0;
-      if ((this.getMessageType() | 0) !== 0x7a) return 0;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
-      outText26.set(this.payloadText(0x28 - 8, 0x25));
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8))));
-      outText50.set(this.payloadText(0x52 - 8, 0x4f));
-      return 1;
+      if (this.payloadLength < 0x4a) return null;
+      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
+      const text26 = this.payloadText(0x28 - 8, 0x25);
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8)));
+      const text50 = this.payloadText(0x52 - 8, 0x4f);
+      return { name: text26, port: word, comment: text50 };
     }
 
     // Original: sub_43f8b0 at 0x43f8b0
-    /** Reads port and 16-byte host name from a type-0x7a message with sub-word 1; returns 1/0. */
-    readMsg7aHostPort(outPort: any, outHostName: any) {
+    /** Reads port and 16-byte host name from a type-0x7a message with sub-word 1, or null. */
+    readMsg7aHostPort(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x4a) return 0;
-      if ((this.getMessageType() | 0) !== 0x7a) return 0;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
-      outHostName.set(this.payloadText(0x16 - 8, 0xf));
-      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
-      return 1;
+      if (this.payloadLength < 0x4a) return null;
+      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
+      const hostName = this.payloadText(0x16 - 8, 0xf);
+      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
+      return { port, hostName };
     }
 
     // Original: sub_43f910 at 0x43f910
     // No direct call site.
-    /** Reads a type-8 record (sub-word 0): id, words and five strings; returns 1 or 0. */
-    readMsg08Record(outId: any, outWord0: any, outText0: any, outWord1: any, outWord2: any, outText1: any, outText2: any, outWord3: any, outText3: any, outText4: any) {
+    /** Reads a type-8 record (sub-word 0): id, words and five strings, or null. */
+    readMsg08Record(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x62) return 0;
-      if ((this.getMessageType() | 0) !== 8) return 0;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)) & 0xffff) !== 0) return 0;
-      outId.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);
-      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
-      outText0.set(this.payloadText(0x10 - 8));
-      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8))));
-      outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
-      outText1.set(this.payloadText(0x28 - 8));
-      outText2.set(this.payloadText(0x34 - 8));
-      outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8))));
-      outText3.set(this.payloadText(0x40 - 8));
-      outText4.set(this.payloadText(0x68 - 8));
-      return 1;
+      if (this.payloadLength < 0x62) return null;
+      if ((this.getMessageType() | 0) !== 8) return null;
+      if ((Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)) & 0xffff) !== 0) return null;
+      const id = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
+      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
+      const text0 = this.payloadText(0x10 - 8);
+      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8)));
+      const word2 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
+      const text1 = this.payloadText(0x28 - 8);
+      const text2 = this.payloadText(0x34 - 8);
+      const word3 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8)));
+      const text3 = this.payloadText(0x40 - 8);
+      const text4 = this.payloadText(0x68 - 8);
+      return { id, word0, text0, word1, word2, text1, text2, word3, text3, text4 };
     }
 
     // Original: sub_43f9d0 at 0x43f9d0
     // No direct call site.
-    /** Reads a type-7 message word, plus a second word when the flag dword is 1; returns 1/0. */
-    readMsg07Words(outWord: any, outOptionalWord: any) {
+    /** Reads a type-7 message word, plus a second word when the flag dword is 1, or null. */
+    readMsg07Words(): any {
+      let optionalWord: any;
       const buf = this.payload;
-      outOptionalWord.set(0);
-      if (this.payloadLength < 8) return 0;
-      if ((this.getMessageType() | 0) !== 7) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
+      optionalWord = 0;
+      if (this.payloadLength < 8) return null;
+      if ((this.getMessageType() | 0) !== 7) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
       if ((Ordinal_WSOCK32_14(rd32(buf, 0xc - 8)) | 0) === 1) {
-        outOptionalWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x10 - 8))));
+        optionalWord = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x10 - 8)));
       }
-      return 1;
+      return { word, optionalWord };
     }
 
     // Original: sub_43fa30 at 0x43fa30
     // No direct call site.
-    /** Reads the word at +0x30 of a type-8 message; returns 1 or 0. */
-    readMsg08Word(outWord: any) {
+    /** Reads the word at +0x30 of a type-8 message, or null. */
+    readMsg08Word(): number | null {
       const buf = this.payload;
-      if (this.payloadLength < 0x2a) return 0;
-      if ((this.getMessageType() | 0) !== 8) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8))));
-      return 1;
+      if (this.payloadLength < 0x2a) return null;
+      if ((this.getMessageType() | 0) !== 8) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)));
+      return word;
     }
 
     // Original: sub_43fa70 at 0x43fa70
-    /** Reads the word of a type-0x16 message; returns 1 or 0. */
-    readMsg16Word(outWord: any) {
+    /** Reads the word of a type-0x16 message, or null. */
+    readMsg16Word(): number | null {
       const buf = this.payload;
-      if (this.payloadLength < 4) return 0;
-      if ((this.getMessageType() | 0) !== 0x16) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
-      return 1;
+      if (this.payloadLength < 4) return null;
+      if ((this.getMessageType() | 0) !== 0x16) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      return word;
     }
 
     // Original: sub_43fab0 at 0x43fab0
-    /** Reads a type-6 message's string and optional word (default 0x2a08); returns 1 or 0. */
-    readMsg06TextAndPort(outText: any, outPort: any) {
+    /** Reads a type-6 message's string and optional word (default 0x2a08), or null. */
+    readMsg06TextAndPort(): any {
+      let port: any;
       const buf = this.payload;
-      if (this.payloadLength < 6) return 0;
-      if ((this.getMessageType() | 0) !== 6) return 0;
-      outText.set(this.payloadText(0xa - 8));
-      outPort.set(0x2a08);
+      if (this.payloadLength < 6) return null;
+      if ((this.getMessageType() | 0) !== 6) return null;
+      const text = this.payloadText(0xa - 8);
+      port = 0x2a08;
       if (this.payloadLength > 0x14) {
-        outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8))));
+        port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)));
       }
-      return 1;
+      return { host: text, port };
     }
 
     // Original: sub_43fb12 at 0x43fb12
-    /** Reads a type-0x2b message: 16-char string and a word; returns 1 or 0. */
-    readMsg2b(outText: any, outWord: any) {
+    /** Reads a type-0x2b message: 16-char string and a word, or null. */
+    readMsg2b(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x14) return 0;
-      if ((this.getMessageType() | 0) !== 0x2b) return 0;
-      outText.set(this.payloadText(0xa - 8, 0x10));
-      outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff);
-      return 1;
+      if (this.payloadLength < 0x14) return null;
+      if ((this.getMessageType() | 0) !== 0x2b) return null;
+      const text = this.payloadText(0xa - 8, 0x10);
+      const word = Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff;
+      return { host: text, port: word };
     }
 
     // Original: sub_43fb68 at 0x43fb68
-    /** Reads a type-0x2a message: two strings (49 and 16 chars) and a word; returns 1 or 0. */
-    readMsg2a(outText49: any, outText16: any, outWord: any) {
+    /** Reads a type-0x2a message: two strings (49 and 16 chars) and a word, or null. */
+    readMsg2a(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x46) return 0;
-      if ((this.getMessageType() | 0) !== 0x2a) return 0;
-      outText49.set(this.payloadText(0xa - 8, 0x31));
-      outText16.set(this.payloadText(0x3c - 8, 0x10));
-      outWord.set(Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff);
-      return 1;
+      if (this.payloadLength < 0x46) return null;
+      if ((this.getMessageType() | 0) !== 0x2a) return null;
+      const text49 = this.payloadText(0xa - 8, 0x31);
+      const text16 = this.payloadText(0x3c - 8, 0x10);
+      const word = Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff;
+      return { name: text49, host: text16, port: word };
     }
 
     // Original: sub_43fbd4 at 0x43fbd4
-    /** Reads a type-0x79 message: one word and one dword; returns 1 or 0. */
-    readMsg79(outWord: any, outValue: any) {
+    /** Reads a type-0x79 message: one word and one dword, or null. */
+    readMsg79(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0xc) return 0;
-      if ((this.getMessageType() | 0) !== 0x79) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
-      outValue.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      return 1;
+      if (this.payloadLength < 0xc) return null;
+      if ((this.getMessageType() | 0) !== 0x79) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
+      const value = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      return { status: word, count: value };
     }
 
     // Original: sub_43fc20 at 0x43fc20
     // No direct call site.
-    /** Reads a type-5 message's two dwords (+0xe then +0xa); returns 1 or 0. */
-    readMsg05(outValueE: any, outValueA: any) {
+    /** Reads a type-5 message's two dwords (+0xe then +0xa), or null. */
+    readMsg05(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0xa) return 0;
-      if ((this.getMessageType() | 0) !== 5) return 0;
-      outValueE.set(Ordinal_WSOCK32_14(rd32(buf, 0xe - 8)) | 0);
-      outValueA.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);
-      return 1;
+      if (this.payloadLength < 0xa) return null;
+      if ((this.getMessageType() | 0) !== 5) return null;
+      const valueE = Ordinal_WSOCK32_14(rd32(buf, 0xe - 8)) | 0;
+      const valueA = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
+      return { valueE, valueA };
     }
 
     // Original: sub_43fc66 at 0x43fc66
-    /** Reads a full type-0x7a game record into thirteen out-params; returns 1 or 0. */
-    readMsg7aGameRecord(outGameId: any, outWord0: any, outHostName: any, outPort: any, outText40: any, outPlayerName: any, outWord1: any, outWord2: any, outLocation: any, outWord3: any, outText10: any, outDescription: any, outComment: any) {
+    /** Reads a full type-0x7a game record, or null. */
+    readMsg7aGameRecord(): any {
+      let text40: any;
+      let comment: any;
       const buf = this.payload;
-      if (this.payloadLength < 0x79) return 0;
-      if ((this.getMessageType() | 0) !== 0x7a) return 0;
-      outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8))));
-      outHostName.set(this.payloadText(0x16 - 8, 0xf));
-      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
-      outText40.set(this.payloadText(0x28 - 8, 0x27));
-      outPlayerName.set(this.payloadText(0x50 - 8, 0x13));
-      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8))));
-      outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8))));
-      outLocation.set(this.payloadText(0x68 - 8, 9));
-      outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8))));
-      outText10.set(this.payloadText(0x74 - 8, 9));
-      outDescription.set(this.payloadText(0x7e - 8, 0x35));
-      outComment.set(this.payloadText(0xb5 - 8, 0x27));
-      if (outComment.get() === "") {
-        outComment.set(outText40.get());
+      if (this.payloadLength < 0x79) return null;
+      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      const gameId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8)));
+      const hostName = this.payloadText(0x16 - 8, 0xf);
+      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
+      text40 = this.payloadText(0x28 - 8, 0x27);
+      const playerName = this.payloadText(0x50 - 8, 0x13);
+      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8)));
+      const word2 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8)));
+      const location = this.payloadText(0x68 - 8, 9);
+      const word3 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8)));
+      const text10 = this.payloadText(0x74 - 8, 9);
+      const description = this.payloadText(0x7e - 8, 0x35);
+      comment = this.payloadText(0xb5 - 8, 0x27);
+      if (comment === "") {
+        comment = text40;
       }
-      return 1;
+      return { sessionId: gameId, versionCode: word0, hostName, port, gameTitle: text40, hostPlayerName: playerName, playerCount: word1,
+        maxPlayers: word2, hostLocation: location, gameOption: word3, versionText: text10, description, comment };
     }
 
     // Original: sub_43fd95 at 0x43fd95
-    /** Reads the word at +0xe of a type-0x7a/0x7b message; returns 1 or 0. */
-    readMsg7aOr7bSubWord(outWord: any) {
+    /** Reads the word at +0xe of a type-0x7a/0x7b message, or null. */
+    readMsg7aOr7bSubWord(): number | null {
       const buf = this.payload;
-      if (this.payloadLength < 8) return 0;
-      if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
-      return 1;
+      if (this.payloadLength < 8) return null;
+      if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
+      return word;
     }
 
     // Original: sub_43fde0 at 0x43fde0
-    /** Reads game id, 16-byte host name and port from a type-0x7b message; returns 1 or 0. */
-    readMsg7bHostKey(outGameId: any, outHostName: any, outPort: any) {
+    /** Reads game id, 16-byte host name and port from a type-0x7b message, or null. */
+    readMsg7bHostKey(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x22) return 0;
-      if ((this.getMessageType() | 0) !== 0x7b) return 0;
-      outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      outHostName.set(this.payloadText(0x18 - 8, 0xf));
-      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8))));
-      return 1;
+      if (this.payloadLength < 0x22) return null;
+      if ((this.getMessageType() | 0) !== 0x7b) return null;
+      const gameId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const hostName = this.payloadText(0x18 - 8, 0xf);
+      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8)));
+      return { gameId, hostName, port };
     }
 
     // Original: sub_43fe40 at 0x43fe40
-    /** Reads the dword at +0xa of a message typed 0x78..0x7f; returns 1 or 0. */
-    readMsg78to7fDword(outValue: any) {
+    /** Reads the dword at +0xa of a message typed 0x78..0x7f, or null. */
+    readMsg78to7fDword(): number | null {
       const buf = this.payload;
-      if (this.payloadLength < 6) return 0;
-      if ((this.getMessageType() | 0) < 0x78) return 0;
-      if ((this.getMessageType() | 0) > 0x7f) return 0;
-      outValue.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);
-      return 1;
+      if (this.payloadLength < 6) return null;
+      if ((this.getMessageType() | 0) < 0x78) return null;
+      if ((this.getMessageType() | 0) > 0x7f) return null;
+      const value = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
+      return value;
     }
 
     // Original: sub_43fe85 at 0x43fe85
-    /** Reads a type-0x7c message's two dwords; returns 1 or 0. */
-    readMsg7c(outValue0: any, outValue1: any) {
+    /** Reads a type-0x7c message's two dwords, or null. */
+    readMsg7c(): any {
       const buf = this.payload;
-      if (this.payloadLength < 0x10) return 0;
-      if ((this.getMessageType() | 0) !== 0x7c) return 0;
-      outValue0.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      outValue1.set(Ordinal_WSOCK32_14(rd32(buf, 0x14 - 8)) | 0);
-      return 1;
+      if (this.payloadLength < 0x10) return null;
+      if ((this.getMessageType() | 0) !== 0x7c) return null;
+      const value0 = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const value1 = Ordinal_WSOCK32_14(rd32(buf, 0x14 - 8)) | 0;
+      return { peerId: value0, gameKey: value1 };
     }
 
     // Original: sub_43fed0 at 0x43fed0
-    /** Reads a type-0x65 message's two words; returns 1 or 0. */
-    readMsg65Words(outWord0: any, outWord1: any) {
+    /** Reads a type-0x65 message's two words, or null. */
+    readMsg65Words(): any {
       const buf = this.payload;
-      if (this.payloadLength < 6) return 0;
-      if ((this.getMessageType() | 0) !== 0x65) return 0;
-      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
-      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8))));
-      return 1;
+      if (this.payloadLength < 6) return null;
+      if ((this.getMessageType() | 0) !== 0x65) return null;
+      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8)));
+      return { flag: word0, level: word1 };
     }
 
     // Original: sub_43ff18 at 0x43ff18
-    /** Reads the word of a type-0x100 message; returns 1 or 0. */
-    readMsg100Word(outWord: any) {
+    /** Reads the word of a type-0x100 message, or null. */
+    readMsg100Word(): number | null {
       const buf = this.payload;
-      if (this.payloadLength < 4) return 0;
-      if ((this.getMessageType() | 0) !== 0x100) return 0;
-      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
-      return 1;
+      if (this.payloadLength < 4) return null;
+      if ((this.getMessageType() | 0) !== 0x100) return null;
+      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      return word;
     }
 
     // Original: sub_43ff54 at 0x43ff54
     // Requires length >= 4.
-    /** Reads the dword at +0xa of a message typed 0x3c..0x40; returns 1 or 0. */
-    readMsg3cTo40PlayerId(outPlayerId: any) {
+    /** Reads the dword at +0xa of a message typed 0x3c..0x40, or null. */
+    readMsg3cTo40PlayerId(): number | null {
       if (this.payloadLength < 4) {
-        return 0;
+        return null;
       }
       let value = this.getMessageType();
       if (value < 0x3c) {
-        return 0;
+        return null;
       }
       value = this.getMessageType();
       if (value > 0x40) {
-        return 0;
+        return null;
       }
       value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
-      outPlayerId.set(value);
-      return 1;
+      const playerId = value;
+      return playerId;
     }
 
     // Original: sub_43ffa0 at 0x43ffa0
     // Requires length >= 0xa. Stores ntohl(+0xa) and ntohl(+0xe).
-    /** Reads a type-0x29 message's two dwords; returns 1 or 0. */
-    readMsg29(outValue0: any, outValue1: any) {
+    /** Reads a type-0x29 message's two dwords, or null. */
+    readMsg29(): any {
       if (this.payloadLength < 0xa) {
-        return 0;
+        return null;
       }
       let value = this.getMessageType();
       if (value !== 0x29) {
-        return 0;
+        return null;
       }
       value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
-      outValue0.set(value);
+      const value0 = value;
       value = Ordinal_WSOCK32_14(rd32(this.payload, 6));
-      outValue1.set(value);
-      return 1;
+      const value1 = value;
+      return { peerCount: value0, serverCount: value1 };
     }
 
     // Original: sub_43ffe6 at 0x43ffe6

@@ -6,7 +6,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
+import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { modularExponentiate } from "./bigNumber.js";
 import { CDatagram, CNetAddress } from "./classes.ts";
@@ -114,9 +114,8 @@ export class CCListCommunication {
     // last call (no caller reads it).
     /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
     addServerAddressFromMessage(message: any) {
-      const host = localRef("");                           // char[0x14] in the original
-      const portRef = localRef(0);                         // int32 port (out-param)
-      let result = message.readMsg2b(host, portRef);
+      const address = message.readMsg2b();
+      let result: any = address !== null ? 1 : 0;
       let addrItem;
       let item;
       let pc = 0x4401fd;
@@ -129,7 +128,7 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44023c; break; }
-            result = addrItem.resolveAddress(host.get(), portRef.get());
+            result = addrItem.resolveAddress(address.host, address.port);
             if (result !== 0) { pc = 0x440254; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
@@ -179,10 +178,8 @@ export class CCListCommunication {
     // list. The message is always deleted. Returns the result of the last call (no caller reads it).
     /** Parses name/host/port from the message and adds it to the peer list if new. */
     addPeerAddressFromMessage(message: any) {
-      const name = localRef("");                           // char[0x50] in the original
-      const host = localRef("");                           // char[0x14] in the original
-      const portRef = localRef(0);                         // int32 port (out-param)
-      let result = message.readMsg2a(name, host, portRef);
+      const address = message.readMsg2a();
+      let result: any = address !== null ? 1 : 0;
       let addrItem;
       let item;
       let pc = 0x440300;
@@ -195,7 +192,7 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44033f; break; }
-            result = addrItem.resolveAddress(host.get(), portRef.get());
+            result = addrItem.resolveAddress(address.host, address.port);
             if (result !== 0) { pc = 0x440357; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
@@ -248,9 +245,9 @@ export class CCListCommunication {
     // Returns the result of the last call (the caller does not read it).
     /** Reads LCData.bin and runs the licence handshake state machine against server addresses. */
     runLicenceHandshake() {
-      const statusRef = localRef(0);
+      let status = 0;                                       // the status word of the last 0x86 / 0x15 reply
       let stage = 0;
-      const challengeRef = localRef(0);
+      let challenge = 0;                                    // the challenge of the last 0x86 reply
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
       let msg: any = 0;                         // the current CDatagram
@@ -403,7 +400,7 @@ export class CCListCommunication {
               esi.buildMsg85(this.licenceId);
               msg.setPeerAddress(this.licenceServerAddress);
             } else if (stage === 1 || stage === 2) {
-              esi.buildMsg80(this.licenceId, challengeRef.get(), response);
+              esi.buildMsg80(this.licenceId, challenge, response);
               msg.setPeerAddress(this.licenceServerAddress);
             }
             result = this.sendToServer(msg);
@@ -424,12 +421,14 @@ export class CCListCommunication {
             if (result === 0x15) { pc = 0x440a43; break; }
             pc = 0x440720; break;
           case 0x4409d3:
-            result = msg.readMsg86(statusRef, challengeRef);
-            if (result === 0) { pc = 0x440a2a; break; }
-            if ((statusRef.get() & 0xffff) !== 0) { pc = 0x440a11; break; }
+            const challengeReply = msg.readMsg86();
+            if (challengeReply === null) { pc = 0x440a2a; break; }
+            status = challengeReply.status;
+            challenge = challengeReply.challenge;
+            if ((status & 0xffff) !== 0) { pc = 0x440a11; break; }
             esi = 1;
             stage = esi;
-            result = modularExponentiate(challengeRef.get(), licenceWords, 0x78b9aa25);
+            result = modularExponentiate(challenge, licenceWords, 0x78b9aa25);
             response = result;
             pc = 0x440a9f; break;
           case 0x440a11:
@@ -445,8 +444,13 @@ export class CCListCommunication {
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a43:
-            result = msg.readMsg15(statusRef, ref(this, 'field_0x164'), ref(this, 'field_0x168'));
-            if (result !== 0) { pc = 0x440ba0; break; }
+            const loginReply = msg.readMsg15();
+            if (loginReply !== null) {
+              status = loginReply.status;
+              this.clientId = loginReply.clientId;
+              this.sessionId = loginReply.sessionId;
+              pc = 0x440ba0; break;
+            }
             pc = 0x440a5d; break;
           case 0x440a5d:
             msg.buildMsg102();
@@ -507,18 +511,18 @@ export class CCListCommunication {
             if (addrItem === 0) { pc = 0x44083e; break; }
             pc = 0x4408bc; break;
           case 0x440ba0: {
-            const status = int16(statusRef.get());
-            if (status === 0) {
+            const statusWord = int16(status);
+            if (statusWord === 0) {
               if (msg !== 0) {
                 result = msg.destroy(1);
               }
               return result;
             }
-            if (status === 2) {
+            if (statusWord === 2) {
               msg.buildMsg104();
               pc = 0x440a65; break;
             }
-            if (status === 3) {
+            if (statusWord === 3) {
               stage = 2;
               waitCount = 0;
               retryCount = 0;
@@ -766,9 +770,6 @@ export class CCListCommunication {
         msg = datagram;
         return 1;
       };
-      // int32 out-params of the message 0x29 reader (read only when it returned nonzero)
-      const peerCountRef = localRef(0);
-      const serverCountRef = localRef(0);
       let result;
       let esi;
       let edi: any;
@@ -998,9 +999,10 @@ export class CCListCommunication {
           case 0x44193d: {
             const t = msg.getMessageType();
             if (t === 0x29) {
-              r = msg.readMsg29(peerCountRef, serverCountRef);
-              if (r === 0) { pc = 0x4419a9; break; }
-              expectedAddrs = (peerCountRef.get() + serverCountRef.get()) | 0;
+              const counts = msg.readMsg29();
+              r = counts !== null ? 1 : 0;
+              if (counts === null) { pc = 0x4419a9; break; }
+              expectedAddrs = (counts.peerCount + counts.serverCount) | 0;
               pc = 0x4419a9; break;
             }
             if (t === 0x2a) {
@@ -1032,8 +1034,10 @@ export class CCListCommunication {
             pc = 0x4415e5; break;
           // ---------------------------------------------------------------- phase 2: message 0x16
           case 0x441a27:
-            // writes a word to challengeWord
-            msg.readMsg16Word(ref(this, 'field_0x190'));
+            const challengeWord = msg.readMsg16Word();
+            if (challengeWord !== null) {
+              this.challengeWord = challengeWord;
+            }
             msg.buildMsg17(this.challengeWord, this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
             this.sendToServer(msg);
@@ -1421,13 +1425,9 @@ export class CCListCommunication {
     /** Receives one UDP datagram as a new CDatagram (acking 0x78-0x7f, updating peers on 0x65); it, or 0. */
     receiveDatagram(): any {
       const fromLen = localRef(0x10);
-      const flagRef = localRef(0);
-      const levelRef = localRef(0x7530);
+
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');        // sender address
       const recvBuf = new Uint8Array(0x100);
-      // UNVERIFIED: readMsg78to7fDword does not write seqRef when the payload is shorter than 6 bytes; the original
-      // then sends stack garbage, the port sends 0.
-      const seqRef = localRef(0);
       let ebx: any = this;
       let result = Ordinal_WSOCK32_17(ebx.field_0x0, recvBuf, 0xff, 0, fromAddr, fromLen);
       const recvLen = result | 0;
@@ -1442,10 +1442,12 @@ export class CCListCommunication {
         if ((datagram.getMessageType() | 0) < 0x78) return datagram;
         if ((datagram.getMessageType() | 0) > 0x7f) return datagram;
         if ((datagram.getMessageType() | 0) === 0x7e) return datagram;
-        datagram.readMsg78to7fDword(seqRef);
+        // UNVERIFIED: readMsg78to7fDword returns nothing when the payload is shorter than 6 bytes; the original
+        // then sends stack garbage, the port sends 0.
+        const sequence = datagram.readMsg78to7fDword() ?? 0;
         esi = new CDatagram().initDatagram();
         if (esi === 0) return datagram;
-        esi.buildMsg7e(seqRef.get());
+        esi.buildMsg7e(sequence);
         const len = esi.getPayloadLength();
         const buf = esi.getPayloadBytes();
         Ordinal_WSOCK32_20(ebx.field_0x0, buf, len, 0, fromAddr, 0x10);
@@ -1465,8 +1467,9 @@ export class CCListCommunication {
         ebx = esi.moveNext();
         if (ebx === 0) return datagram;
       }
-      datagram.readMsg65Words(flagRef, levelRef);
-      if (int16(levelRef.get()) > highInt16(G.data_476970) || int16(flagRef.get()) !== 1) {
+      // The flag and level keep 0 and 0x7530 when the message is too short.
+      const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
+      if (int16(peerState.level) > highInt16(G.data_476970) || int16(peerState.flag) !== 1) {
         ebx.field_0x18 = 0;
         return datagram;
       }

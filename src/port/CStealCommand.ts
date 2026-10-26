@@ -25,7 +25,6 @@ export class CStealCommand extends CUnitOrderCommand {
         if (!dest) {
           break end;
         }
-        // out-param for the distance
         const distance = this.actor.getDistanceTo(dest);
         const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);

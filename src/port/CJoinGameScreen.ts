@@ -6,7 +6,7 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
+import { cbyte, int16, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.js";
@@ -439,11 +439,15 @@ export class CJoinGameScreen {
           return this.playerList.applyPlayerPacket(packet);          // the message is kept by the list
         }
         case 0x418853: {                                  // type 3
-          // UNVERIFIED: uninitialised in the original if readGameSettingsMessage does not write it
-          const optFlagRef = localRef(0);
-          res = packet.readGameSettingsMessage(ref(this, 'field_0x278'), ref(this, 'field_0x274'), ref(this, 'mapName'),
-            ref(this, 'gameDescription'), ref(this, 'field_0x290'), optFlagRef);
-          if (optFlagRef.get() !== 0) {
+          // A field the message does not reach keeps its value.
+          // UNVERIFIED: the option flag is an uninitialised local in the original when it is not reached; 0 here.
+          const settings = packet.readGameSettingsMessage();
+          this.gameMode = settings.gameMode ?? this.gameMode;
+          this.maxPlayers = settings.maxPlayers ?? this.maxPlayers;
+          this.mapName = settings.mapName ?? this.mapName;
+          this.gameDescription = settings.description ?? this.gameDescription;
+          this.startingCash = settings.startingCash ?? this.startingCash;
+          if ((settings.optionFlag ?? 0) !== 0) {
             this.hostOptionFlag = 1;
           } else {
             this.hostOptionFlag = 0;
@@ -454,11 +458,9 @@ export class CJoinGameScreen {
           break;
         }
         case 0x4188b1: {                                  // type 6
-          // out-word; the upper bytes are never compared
-          const kickIdRef = localRef(0);
-          res = packet.readKickPlayerMessage(kickIdRef);
-          if (res === 0) break;
-          if (uint16(this.playerSlotId) !== uint16(kickIdRef.get())) break;
+          const kickedId = packet.readKickPlayerMessage();
+          if (kickedId === null) break;
+          if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
           obj = new CInfoWindow();
           res = obj;
           const str = G.data_4a0cc0.getString(8, 8);

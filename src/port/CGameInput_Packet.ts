@@ -1,6 +1,5 @@
 // Reads multiplayer commands from a received network packet, parsing the payload as text tokens. Extends CGameInput.
-// Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`);
-// scalar out-params are refs (`.set`).
+// Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // Original: vtable 0x476514, size 0x114.
 // <imports>
 import { int16, int8 } from "../runtime/mem.js";

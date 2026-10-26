@@ -3,7 +3,6 @@
 // Original: vtable 0x48e4a4, size 0x14.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { localRef } from "../runtime/mem.js";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
@@ -48,10 +47,9 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f315 at 0x45f315
     /** Returns 1 if the packet is a type-0x40 record whose id equals this item's id. */
     matchesAckPacket(packet: any) {
-        // out-param; only read after readMsg40 returned nonzero (it is then written)
-        const ackRef = localRef(0);
-        if (packet.readMsg40(ackRef) !== 0) {
-            if (this.ackId === ackRef.get()) {
+        const ackId = packet.readMsg40();
+        if (ackId !== null) {
+            if (this.ackId === ackId) {
                 return 1;
             }
         }

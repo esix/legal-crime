@@ -3,7 +3,7 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, int16, localRef } from "../runtime/mem.js";
+import { cbyte, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9, Sleep } from "../runtime/win32.js";
 import { CDatagram } from "./classes.ts";
 import { format, memmove, memset } from "./crt.js";
@@ -395,14 +395,12 @@ export function handleChatMouseMove(chatScreen, x, y) {
 /** Handles a received chat network message (join, presence, chat text, acknowledgement). */
 export function handleChatNetMessage(chatScreen, message) {
   const listComm = G.data_477994.getListCommunication();
-  // UNVERIFIED: senderId and var_c are uninitialised in the original until a callee writes them (only on
-  // success); they start as 0 here.
-  const senderId = localRef(0);                         // int32 (out-param)
+  // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the message is shorter than 4 bytes, and the original
+  // then sends its stack garbage; 0 is sent here.
   if ((message.getMessageType() | 0) >= 0x3c && (message.getMessageType() | 0) < 0x40) {
     let reply = new CDatagram().initDatagram();
     if (reply !== 0) {
-      message.readMsg3cTo40PlayerId(senderId);
-      reply.buildMsg40(senderId.get());
+      reply.buildMsg40(message.readMsg3cTo40PlayerId() ?? 0);
       reply.setPeerAddress(chatScreen.field_0x118);
       if (listComm.queueOutgoingMessage(reply) === 0) {
         if (reply !== 0) {
@@ -415,17 +413,11 @@ export function handleChatNetMessage(chatScreen, message) {
   if (result === 0x3e) {
     return addOrUpdatePlayer(chatScreen.field_0x128, message);
   } else if (result === 0x3f) {
-    const var_c = localRef(0);                      // int32 (out-param)
-    const senderName = localRef("");               // char[0x1c], char[0xc] and char[0x54] in the original
-    const location = localRef("");
-    const chatText = localRef("");
-    result = message.readMsg3fPlayerInfo(senderId, var_c, senderName, location, chatText);
-    if (result !== 0) {
+    const info = message.readMsg3fPlayerInfo();
+    if (info !== null) {
       const lineList = chatScreen.field_0x108;
-      result = hasChatMessageId(lineList, senderId.get());
-      if (result === 0) {
-        const line = format("%s: %s", senderName.get(), chatText.get());
-        result = addChatLine(lineList, line, senderId.get());
+      if (hasChatMessageId(lineList, info.playerId) === 0) {
+        addChatLine(lineList, format("%s: %s", info.name, info.text), info.playerId);
       }
     }
     result = 0;                                   // the original returns ReleaseDC's DD_OK here

@@ -589,7 +589,6 @@ export class CCharacter extends CMobileObject {
                 if (this.owner !== 0) {
                   const objOwner = obj.getOwner();
                   if (this.owner.getRelation(objOwner) === 1) {
-                    // float out-parameter written by getDistanceTo
                     const distance = this.getDistanceTo(obj);
                     const st_d = fromDouble(distance);
                     const dist = toFloat32(st_d);
@@ -642,7 +641,6 @@ export class CCharacter extends CMobileObject {
                     break L_ae60;
                   }
                 }
-                // float out-parameter written by getDistanceTo
                 const distance2 = this.getDistanceTo(unit);
                 const unitDist = distance2;
                 if (unit.isUnderAttack()) {
@@ -833,7 +831,6 @@ export class CCharacter extends CMobileObject {
           attack = mode === 4;
         }
         if (!attack && mode === 1) {
-          // float out-parameter written by getDistanceTo
           const distance3 = this.getDistanceTo(obj);
           const sw_5 = fcomSW(fromDouble(distance3), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
@@ -851,7 +848,6 @@ export class CCharacter extends CMobileObject {
           if (obj.getUnitType() !== 5) {
             break L_b2ca;
           }
-          // float out-parameter written by getDistanceTo
           const distance4 = this.getDistanceTo(obj);
           const sw_6 = fcomSW(fromDouble(distance4), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
@@ -1074,7 +1070,6 @@ export class CCharacter extends CMobileObject {
       if (this.visionMask[idx] === 0) {
         return 0;
       }
-      // float out-parameter written by getDistanceTo, which also returns it
       const distance = this.getDistanceTo(target);
       const st_a = fromDouble(distance);
       const st_b = fromDouble(UNIT_TYPES[this.unitType].range);

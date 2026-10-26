@@ -3,7 +3,6 @@
 // Original: vtable 0x48e4c4, size 0x88.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { localRef, ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -36,7 +35,14 @@ export class CLobbyPlayer extends CRefItem {
         this.nameText = cString(defaultName);
         // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
         // overwrites the following fields.
-        this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), ref(this, 'nameText'), ref(this, 'infoText')) | 0;
+        const info = packet.readMsg3ePlayerInfo();
+        this.isValid = info !== null ? 1 : 0;
+        if (info !== null) {
+            this.playerId = info.playerId;
+            this.infoValue = info.value;
+            this.nameText = info.name;
+            this.infoText = info.text;
+        }
         if (packet !== 0) {
             packet.destroy(1);
         }
@@ -73,21 +79,17 @@ export class CLobbyPlayer extends CRefItem {
     // info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
     /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
     updateFromPacket(packet: any) {
-        const unusedOut = localRef(0);                          // written by the decoder, never read here
-        const playerId = localRef(0);
-        const name = localRef("");                           // char[0x50] in the original
-        const info = localRef("");                           // char[0xc] in the original
-        const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, name, info);
-        if (ok === 0) {
+        const info = packet.readMsg3ePlayerInfo();
+        if (info === null) {
             return 0;
         }
-        if (this.infoValue !== playerId.get()) {
+        if (this.infoValue !== info.value) {
             return 0;
         }
         this.presentMark = 1;
         // UNVERIFIED: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
-        this.nameText = name.get();
-        this.infoText = info.get();
+        this.nameText = info.name;
+        this.infoText = info.text;
         if (packet !== 0) {
             packet.destroy(1);
         }
