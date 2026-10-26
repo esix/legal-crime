@@ -7,7 +7,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, int16 } from "../runtime/mem.js";
 import { DestroyWindow, GetMessageA } from "../runtime/win32.js";
 import { CApp } from "./classes.ts";
-import { atexit, crtOperatorDelete, strstr } from "./crt.js";
+import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";
 // </imports>
 
 // Original: sub_408a70 at 0x408a70
@@ -163,17 +163,19 @@ export function shutdownAppWindow(hwnd) {
 }
 
 // Original: sub_41eae8 at 0x41eae8
-// Finds optionName in cmdLine and copies the following word (or "quoted string") into outValue (may be NULL),
-// at most maxLength chars.
-// Returns 0 = ok, 1 = option not found, 2/3 = no value after it, 4 = unterminated quote.
-/** Finds an option in the command line and copies its word or quoted value; returns 0-4. */
-export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength) {
+// Finds optionName in cmdLine and reads the following word (or "quoted string"), at most maxLength chars; with
+// maxLength null only checks that the option is there. status: 0 = ok, 1 = option not found, 2/3 = no value after
+// it, 4 = unterminated quote. (The original copies the value into a buffer it is given, or none, and returns the
+// status; on status 4 the buffer holds the characters read so far.)
+/** Finds an option in the command line: { status 0-4, value (its word or quoted value) }. */
+export function parseCommandLineOption(cmdLine, optionName, maxLength) {
+    const bytes = [];
     const match = strstr(cmdLine, optionName);
     if (match === 0) {
-        return 1;
+        return { status: 1, value: "" };
     }
-    if (outValue === 0) {
-        return 0;
+    if (maxLength === null) {
+        return { status: 0, value: "" };
     }
     let p = 0;                                          // byte index into the strstr result
     let ch = cbyte(match, p);
@@ -185,7 +187,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
         } while (ch !== 0x20);
     }
     if (cbyte(match, p) === 0) {
-        return 2;
+        return { status: 2, value: cString(Uint8Array.from(bytes)) };
     }
     if (cbyte(match, p) === 0x20) {
         do {
@@ -193,7 +195,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
         } while (cbyte(match, p) === 0x20);
     }
     if (cbyte(match, p) === 0) {
-        return 3;
+        return { status: 3, value: cString(Uint8Array.from(bytes)) };
     }
     let len = 0;
     ch = 0x22;
@@ -203,7 +205,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
             const first = cbyte(match, p);
             if (first !== 0 && first !== ch) {
                 do {
-                    outValue[len] = cbyte(match, p);
+                    bytes.push(cbyte(match, p));
                     p++;
                     len++;
                     if (len >= maxLength) break;
@@ -213,14 +215,14 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
             }
         }
         if (cbyte(match, p) !== 0x22) {
-            return 4;
+            return { status: 4, value: cString(Uint8Array.from(bytes)) };
         }
     } else {
         if (maxLength > len) {
             ch = cbyte(match, p);
             if (ch !== 0 && ch !== 0x20) {
                 do {
-                    outValue[len] = cbyte(match, p);
+                    bytes.push(cbyte(match, p));
                     p++;
                     len++;
                     if (len >= maxLength) break;
@@ -230,8 +232,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
             }
         }
     }
-    outValue[len] = 0;
-    return 0;
+    return { status: 0, value: cString(Uint8Array.from(bytes)) };
 }
 
 // Original: sub_41ebd5 at 0x41ebd5
@@ -240,20 +241,19 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
 export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     let result;
     const msg = zeroInit({}, 'W32_MSG');
-    const hostBuf = new Uint8Array(0xfc);                // char buffer (0xfc bytes)
     let zero = 0;
     let hostArg = zero;
     G.data_4e49d0 = hInstance;
-    if (parseCommandLineOption(cmdLine, "-host", zero, zero) !== 0) {
-        result = parseCommandLineOption(cmdLine, "-client", hostBuf, 0x14);
-        switch (result) {
+    if (parseCommandLineOption(cmdLine, "-host", null).status !== 0) {
+        const client = parseCommandLineOption(cmdLine, "-client", 0x14);
+        switch (client.status) {
             case 0: {
-                const firstChar = csbyte(hostBuf, 0);
+                const firstChar = csbyte(client.value, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // must start with a digit
                     MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return 1;
                 }
-                hostArg = hostBuf;
+                hostArg = client.value;
                 G.data_4779b0 = 1;
                 break;
             }
@@ -270,9 +270,10 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
     } else {
         G.data_4779b0 = 1;
     }
-    result = parseCommandLineOption(cmdLine, "-name", G.data_4e4dcc, 0x13);
-    switch (result) {
+    const name = parseCommandLineOption(cmdLine, "-name", 0x13);
+    switch (name.status) {
         case 0:
+            G.data_4e4dcc = name.value;
             G.data_4779b4 = 1;
             break;
         case 1:

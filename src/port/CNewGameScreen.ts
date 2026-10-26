@@ -6,7 +6,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { fillRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, ref, uint16, ult } from "../runtime/mem.js";
+import { cbyte, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
@@ -940,7 +940,10 @@ export class CNewGameScreen {
     handleControlMessage(message: any) {
       let result = message.getControlMessageType();
       if (result === 2) {
-        result = message.readPlayerIdMessage(ref(this, 'field_0x47c'));
+        const playerId = message.readPlayerIdMessage();
+        if (playerId !== null) {
+          this.localPlayerId = playerId;
+        }
       } else if (result === 7 || result === 4) {
         return this.playerEntries.applyPlayerPacket(message);
       }

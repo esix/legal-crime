@@ -231,15 +231,15 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_4431c0 at 0x4431c0
-    // For a type-2 message: skips past the second space of the text and stores atoi of the rest into
-    // outPlayerId (int16); returns 1, else 0.
-    /** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
-    readPlayerIdMessage(outPlayerId: any) {
+    // For a type-2 message: skips past the second space of the text and returns atoi of the rest as an int16.
+    // (The original stores it through a pointer and returns 1, or 0 for another message.)
+    /** Parses a "-1 2 <id>" control packet: the int16 player id, or null. */
+    readPlayerIdMessage(): number | null {
       let pos = 1;
       let spaceCount = 0;
       const msgType = this.getControlMessageType();
       if (msgType !== 2) {
-        return 0;
+        return null;
       }
       if (cbyte(this.payload, 1) !== spaceCount) {
         let p = 1;
@@ -254,11 +254,10 @@ export class CPacket extends CRefItem {
         }
       }
       if (spaceCount !== 2) {
-        return 0;
+        return null;
       }
       const playerId = atoi(cadd(this.payload, pos));
-      outPlayerId.set((playerId << 16) >> 16);
-      return 1;
+      return int16(playerId);
     }
 
     // Original: sub_443230 at 0x443230
@@ -274,15 +273,22 @@ export class CPacket extends CRefItem {
 
     // Original: sub_443271 at 0x443271
     // Message layout: "<x> <x> <slot> <short> <len> <name> <reserved> <len> <extra> <long>" (fields separated by
-    // single spaces; the two strings are length-prefixed and copied byte by byte, then NUL-terminated).
-    // Returns 1 on success, 0 on a malformed message.
+    // single spaces; the two strings are length-prefixed and copied byte by byte, then NUL-terminated). ok is 1 on
+    // success, 0 on a malformed message; the fields parsed before a failure are still set.
     /** Parses a type-4 player-info control packet with its two length-prefixed strings. */
-    readPlayerInfoMessage(outPlayerSlot: any, outShortValue: any, outPlayerName: any, outReservedValue: any, outExtraText: any, outLongValue: any) {
+    readPlayerInfoMessage(): { ok: number; playerSlot?: number; shortValue?: number; playerName?: string; reservedValue?: number;
+        extraText?: string; longValue?: number } {
+      let playerSlot: any;
+      let shortValue: any;
+      let playerName: any;
+      let reservedValue: any;
+      let extraText: any;
+      let longValue: any;
       let pos = 1;
       let count = 0;
       let value = this.getControlMessageType();
       if (value !== 4) {
-        return 0;
+        return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
       }
       const buf = this.payload;
       if (cbyte(buf, 1) !== count) {
@@ -297,13 +303,13 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 2) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 2) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- field 1: int16 -> *outPlayerSlot ----
       const slotPos = pos;
       value = atoi(cadd(buf, pos));
-      outPlayerSlot.set((value << 16) >> 16);
+      playerSlot = (value << 16) >> 16;
       count = 0;
       if (cbyte(buf, slotPos) !== count) {
         let p = pos;
@@ -317,13 +323,13 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- field 2: int16 -> *outShortValue ----
       const shortPos = pos;
       value = atoi(cadd(buf, pos));
-      outShortValue.set((value << 16) >> 16);
+      shortValue = (value << 16) >> 16;
       count = 0;
       if (cbyte(buf, shortPos) !== count) {
         let p = pos;
@@ -337,8 +343,8 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- field 3: length of string 1 ----
       const len1Pos = pos;
@@ -356,28 +362,28 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- string 1 -> outPlayerName, NUL-terminated ----
-      const outPlayerNameBytes: number[] = [];
+      const playerNameBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          outPlayerNameBytes.push(ch);
+          playerNameBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outPlayerName.set(cString(Uint8Array.from(outPlayerNameBytes)));
+      playerName = cString(Uint8Array.from(playerNameBytes));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- field 4: int32 -> *outReservedValue ----
       const reservedPos = pos;
       value = atol(cadd(buf, pos));
-      outReservedValue.set(value | 0);
+      reservedValue = value | 0;
       count = 0;
       if (cbyte(buf, reservedPos) !== count) {
         let p = pos;
@@ -391,8 +397,8 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- field 5: length of string 2 ----
       const len2Pos = pos;
@@ -410,28 +416,28 @@ export class CPacket extends CRefItem {
           if (cbyte(buf, p) === 0) break;
         }
       }
-      if (count !== 1) return 0;
-      if (cbyte(buf, pos) === 0) return 0;
+      if (count !== 1) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
+      if (cbyte(buf, pos) === 0) return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
 
       // ---- string 2 -> outExtraText, NUL-terminated ----
-      const outExtraTextBytes: number[] = [];
+      const extraTextBytes: number[] = [];
       count = 0;
       if (strLen > count) {
         let srcPos = pos;
         do {
           const ch = cbyte(buf, srcPos);
-          outExtraTextBytes.push(ch);
+          extraTextBytes.push(ch);
           srcPos = srcPos + 1;
           count = count + 1;
         } while (count < strLen);
       }
-      outExtraText.set(cString(Uint8Array.from(outExtraTextBytes)));
+      extraText = cString(Uint8Array.from(extraTextBytes));
       pos = (pos + (strLen + 1)) | 0;
 
       // ---- field 6: int32 -> *outLongValue ----
       value = atol(cadd(buf, pos));
-      outLongValue.set(value | 0);
-      return 1;
+      longValue = value | 0;
+      return { ok: 1, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
     }
 
     // Original: sub_443550 at 0x443550

@@ -1,8 +1,7 @@
 // Integer width and memory-aliasing helpers: C type truncation, x86 sub-word reads/writes on a field stored at
-// its widest accessed width, out-param refs, interior pointers (ElemPtr / FieldPtr), char* reads of strings and
-// byte views (cbyte/csbyte), little-endian mixed-width access to raw byte buffers (rd16u/rd16s/rd32/wr16/wr32)
-// and x86 integer division that faults like the original.
-import { slotKey } from './layouts.js';
+// its widest accessed width, a scalar pointer for emulated API out-params, interior pointers (ElemPtr / FieldPtr),
+// char* reads of strings and byte views (cbyte/csbyte), little-endian mixed-width access to raw byte buffers
+// (rd16u/rd16s/rd32/wr16/wr32) and x86 integer division that faults like the original.
 import { cp1251Byte } from './cp1251.js';
 
 // ---- truncation to C types ----
@@ -31,11 +30,7 @@ export const setByteN = (v, n, x) => ((v & ~(0xff << (n * 8))) | ((x & 0xff) << 
 // ---- packed 16-bit pair in one 32-bit stack slot ----
 export const pack16 = (lo, hi) => ((lo & 0xffff) | ((hi & 0xffff) << 16)) | 0;
 
-// ---- pointers to scalars used as out-params ----
-export function ref(obj, key) {
-    key = slotKey(obj, key);
-    return { get: () => obj[key], set: (v) => { obj[key] = v; } };
-}
+// ---- a pointer to a scalar, for the emulated Win32 / C library out-params ----
 export function localRef(initial) {
     let cell = initial;
     return { get: () => cell, set: (v) => { cell = v; } };

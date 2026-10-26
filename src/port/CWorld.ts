@@ -22,7 +22,6 @@ import { appendErrorLog } from "./textLog.js";
 import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 
 // Initial contents of findDetourWaypoint's first 16 frame bytes (4 dwords, all zero).
 const DETOUR_FRAME_INIT = [0, 0, 0, 0];
@@ -365,8 +364,9 @@ export class CWorld {
     // historyOwner is the CMovementCommand whose position history is checked, or 0.
     // The locals live in one byte buffer: +0x00 int16 dirFlag[4], +0x08 int16 done[4], +0x10 int32 point[4]
     // (each packed {int16 x, int16 y}).
-    /** Searches a detour step around an obstacle from start toward goal; stores waypoint, returns 1 or 0 */
-    findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, outWaypoint: Ref, historyOwner: any) {
+    // (The original stores the waypoint through a pointer and returns 1, or 0 when there is none.)
+    /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
+    findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, historyOwner: any): number | null {
       const fr = new Uint8Array(0x20);
       wr32(fr, 0, DETOUR_FRAME_INIT[0]);
       wr32(fr, 4, DETOUR_FRAME_INIT[1]);
@@ -393,7 +393,7 @@ export class CWorld {
         wr16(fr, 0, 1);
       }
       if (!(((this.getMapWidth() << 16) >> 16) > 0)) {
-        return 0;
+        return null;
       }
       let sideDir = 0;                         // int16 direction temp
       let candA = 0;                         // candidate (always written before it is read)
@@ -426,12 +426,10 @@ export class CWorld {
                 candA = stepCellInDirection(rd32(fr, esiOff), sideDir);
                 if (this.canObjectEnterCell(actor, candA) !== 0) {
                   if (historyOwner === 0) {
-                    outWaypoint.set(candA);
-                    return 1;
+                    return candA;
                   }
                   if ((historyOwner.countPositionInHistory(candA) & 0xffff) === 0) {
-                    outWaypoint.set(candA);
-                    return 1;
+                    return candA;
                   }
                   wr16(fr, ebxOff, 1);
                 }
@@ -446,12 +444,10 @@ export class CWorld {
                 break L_42841d;
               }
               if (historyOwner === 0) {
-                outWaypoint.set(candB);
-                return 1;
+                return candB;
               }
               if ((historyOwner.countPositionInHistory(candB) & 0xffff) === 0) {
-                outWaypoint.set(candB);
-                return 1;
+                return candB;
               }
             }
             wr16(fr, 8 + 2 * ((dir << 16) >> 16), 1);
@@ -460,7 +456,7 @@ export class CWorld {
         } while (dir < 4);
         radius = ((radius + 1) << 16) >> 16;
       } while (((this.getMapWidth() << 16) >> 16) > radius);
-      return 0;
+      return null;
     }
 
     // Original: sub_437260 at 0x437260

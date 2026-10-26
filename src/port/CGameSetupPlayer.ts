@@ -6,7 +6,6 @@
 // packet, so a text of 0x34 chars or more overwrites the flags in the original.
 // Original: vtable 0x48d8c4, size 0x64.
 // <imports>
-import { ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -34,8 +33,7 @@ export class CGameSetupPlayer extends CRefItem {
       setClass(this, CGameSetupPlayer);
       this.presentFlag = 1;
       this.selectedFlag = 0;
-      packet.readPlayerInfoMessage(ref(this, 'playerId'), ref(this, 'readyFlag'), ref(this, 'playerName'), ref(this, 'infoValue20'),
-        ref(this, 'infoText'), ref(this, 'infoValue60'));
+      this.applyPlayerInfo(packet.readPlayerInfoMessage());
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -71,8 +69,7 @@ export class CGameSetupPlayer extends CRefItem {
         return 0;
       }
       this.presentFlag = 1;
-      packet.readPlayerInfoMessage(ref(this, 'playerId'), ref(this, 'readyFlag'), ref(this, 'playerName'), ref(this, 'infoValue20'),
-        ref(this, 'infoText'), ref(this, 'infoValue60'));
+      this.applyPlayerInfo(packet.readPlayerInfoMessage());
       if (packet !== 0) {
         packet.destroy(1);
       }
@@ -129,6 +126,16 @@ export class CGameSetupPlayer extends CRefItem {
     setSelected(selected: any) {
         this.selectedFlag = selected | 0;
         return selected;
+    }
+
+    // Stores the fields a player-info message reached (a field it did not reach keeps its value).
+    applyPlayerInfo(info: any) {
+      this.playerId = info.playerSlot ?? this.playerId;
+      this.readyFlag = info.shortValue ?? this.readyFlag;
+      this.playerName = info.playerName ?? this.playerName;
+      this.infoValue20 = info.reservedValue ?? this.infoValue20;
+      this.infoText = info.extraText ?? this.infoText;
+      this.infoValue60 = info.longValue ?? this.infoValue60;
     }
 }
 

@@ -6,7 +6,7 @@
 import { loadPictureSurface } from "../host/display.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, int16, ref, ugt, uint16, ult } from "../runtime/mem.js";
+import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.js";
@@ -431,8 +431,10 @@ export class CJoinGameScreen {
       }
       switch (target) {
         case 0x418828: {                                  // type 2
-          // writes a word to playerSlotId
-          res = packet.readPlayerIdMessage(ref(this, 'field_0xf8'));
+          const slotId = packet.readPlayerIdMessage();
+          if (slotId !== null) {
+            this.playerSlotId = slotId;
+          }
           break;
         }
         case 0x41883c: {                                  // types 4 and 7

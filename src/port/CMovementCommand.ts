@@ -3,7 +3,7 @@
 // Positions are packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
-import { highInt16, highUint16, int16, ref } from "../runtime/mem.js";
+import { highInt16, highUint16, int16 } from "../runtime/mem.js";
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -68,9 +68,11 @@ export class CMovementCommand extends CCommand {
           if (((visits << 16) >> 16) > 1) {
             break L_427b8b;
           }
-          if (this.world.findDetourWaypoint(this.actor, curPos, tmp, ref(this, 'field_0x38'), this) === 0) {
+          const waypoint = this.world.findDetourWaypoint(this.actor, curPos, tmp, this);
+          if (waypoint === null) {
             break L_427b8b;
           }
+          this.detourWaypoint = waypoint;
           this.isDetouring = 1;
           tmp = this.detourWaypoint;
           this.pushPositionHistory(tmp);

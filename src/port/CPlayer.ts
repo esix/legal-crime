@@ -353,9 +353,10 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430fc6 at 0x430fc6
     // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on bribeTotals[4]. Both
-    // outputs are float out-params (refs). Returns the last table base value.
+    // results are float32; tierBase is the last table base value (which the original returns, storing the other two
+    // through pointers). No caller.
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
-    getHeatFactors(incomeHeatOut: any, policeReliefOut: any) {
+    getHeatFactors(): { incomeHeat: number; policeRelief: number; tierBase: number } {
       let tier = 0;
       let ecx = this.grossIncome;
       if (ecx > INCOME_HEAT_CURVE[1].key) {
@@ -370,7 +371,7 @@ export class CPlayer extends CGameObject {
       diff = (INCOME_HEAT_CURVE[tier + 1].key - tierBase) | 0;
       st0 = div(st0, fromInt32(diff));
       st0 = add(st0, fromDouble(INCOME_HEAT_CURVE[tier].value));
-      incomeHeatOut.set(toFloat32(st0));
+      const incomeHeat = toFloat32(st0);
       tier = 0;
       ecx = this.bribeTotals[4];
       if (ecx > POLICE_RELIEF_CURVE[1].key) {
@@ -385,8 +386,8 @@ export class CPlayer extends CGameObject {
       diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
       st0 = div(st0, fromInt32(diff));
       st0 = add(st0, fromDouble(POLICE_RELIEF_CURVE[tier].value));
-      policeReliefOut.set(toFloat32(st0));
-      return tierBase;
+      const policeRelief = toFloat32(st0);
+      return { incomeHeat, policeRelief, tierBase };
     }
 
     // Original: sub_4310a0 at 0x4310a0

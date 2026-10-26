@@ -32,8 +32,7 @@ import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.js';
 // WinMain stack frame kept across pump calls (WinMain's locals).
 const F = {
     var_11c: null,      // MSG
-    var_fc: null,       // char buffer (0xfc bytes)
-    var_100: 0,         // pointer to var_fc or 0
+    var_100: 0,         // the -client host name, or 0
 };
 
 export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
@@ -45,22 +44,21 @@ let winMainResult = 0;
 export function winMainBegin(s0, s1, s2, s3) {
     let ebx;
     F.var_11c = zeroInit({}, 'W32_MSG');
-    F.var_fc = new Uint8Array(0xfc);
     let eax = 0;
     F.var_100 = eax;
     G.data_4e49d0 = s0;                                 // hInstance
     // "-host"
-    if (parseCommandLineOption(s2, "-host", eax, eax) !== 0) {
+    if (parseCommandLineOption(s2, "-host", null).status !== 0) {
         // "-client" and its argument
-        ebx = parseCommandLineOption(s2, "-client", F.var_fc, 0x14);
-        switch (ebx) {
+        const client = parseCommandLineOption(s2, "-client", 0x14);
+        switch (client.status) {
             case 0: {
-                const al = csbyte(F.var_fc, 0);
+                const al = csbyte(client.value, 0);
                 if (al < 0x30 || al > 0x39) {           // the argument must start with a digit
                     MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return { done: true, ret: 1 };
                 }
-                F.var_100 = F.var_fc;
+                F.var_100 = client.value;
                 G.data_4779b0 = 1;
                 break;
             }
@@ -78,9 +76,10 @@ export function winMainBegin(s0, s1, s2, s3) {
         G.data_4779b0 = 1;
     }
     // "-name" and its argument
-    ebx = parseCommandLineOption(s2, "-name", G.data_4e4dcc, 0x13);
-    switch (ebx) {
+    const name = parseCommandLineOption(s2, "-name", 0x13);
+    switch (name.status) {
         case 0:
+            G.data_4e4dcc = name.value;
             G.data_4779b4 = 1;
             break;
         case 1:

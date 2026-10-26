@@ -1,11 +1,10 @@
 // Control carrying one chunk of up to 30 map start points ({field_0x0, field_0x2}, int16 each) from the map setup
 // control; executing it appends them back to that control. Extends CControl.
-// The startPoints array is copied as a raw block through fieldPtr(this, 0x10); stream reads go through ref() on
-// the element's int16 members.
+// The startPoints array is copied as a raw block through fieldPtr(this, 0x10).
 // Original: vtable 0x476064, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { fieldPtr, int16, ref } from "../runtime/mem.js";
+import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
 // </imports>

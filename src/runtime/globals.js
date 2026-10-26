@@ -120,7 +120,7 @@ export function initGlobals() {
     G.data_4e4dc4 = 0; // scalar (never written)
     G.data_4e4dc8 = 0; // scalar int16 (colour value)
     G.data_4e4dca = 0; // scalar int16 (colour value)
-    G.data_4e4dcc = new Uint8Array(30); // char[0x1e] buffer (player name from "-name")
+    G.data_4e4dcc = ""; // char[0x1e] in the original (player name from "-name")
     G.data_4e4dea = new Uint8Array(22); // char buffer
 }
 

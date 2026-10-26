@@ -14,7 +14,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { fillRect, frameRect } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, ref, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
+import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
@@ -4479,7 +4479,7 @@ export class CGameScreen {
 
     // Original: sub_410ec3 at 0x410ec3
     // Only the low 16 bits of keyCode are used; unused1 is never read. The only caller ignores the result; the
-    // port returns what the original leaves at each exit.
+    // port returns what the original leaves at each exit, or nothing where that is the address of a window field.
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
     onKeyDown(keyCode: any, unused1: any) {
       let eax;
@@ -4588,31 +4588,26 @@ export class CGameScreen {
           eax = GetKeyState(0x11);
           eax = int16(eax) >>> 16;
           if (uint16(eax) !== 0) {
-            const msgSlot = ref(this, 'field_0xa14');
-            eax = msgSlot;                                       // the slot address
-            if (msgSlot.get() !== 0) {
-              return eax;
+            if (this.messageSendWindow !== 0) {
+              return;
             }
             let newWin = new CMessageSendWindow().initMessSend(this.world);
-            msgSlot.set(newWin);
-            eax = msgSlot;
+            this.messageSendWindow = newWin;
             if (newWin === 0) {
-              return eax;
+              return;
             }
             eax = G.data_477994.getDisplay();
-            eax = msgSlot.get().openWindow(eax);
+            eax = this.messageSendWindow.openWindow(eax);
             if (eax !== 0) {
               return eax;
             }
-            const oldMsgWin = msgSlot.get();
-            eax = msgSlot;
+            const oldMsgWin = this.messageSendWindow;
             if (oldMsgWin !== 0) {
               oldMsgWin.destroyMessSend();
-              eax = crtOperatorDelete(msgSlot.get());
+              eax = crtOperatorDelete(this.messageSendWindow);
             }
-            msgSlot.set(0);
-            eax = msgSlot;
-            return eax;
+            this.messageSendWindow = 0;
+            return;
           }
           eax = this;
           if (!(this.recruitButtonSlot < 0)) {
@@ -4749,31 +4744,26 @@ export class CGameScreen {
           eax = GetKeyState(0x11);
           eax = int16(eax) >>> 16;
           if (uint16(eax) !== 0) {
-            const rankSlot = ref(this, 'field_0xa20');
-            eax = rankSlot;                                       // the slot address
-            if (rankSlot.get() !== 0) {
-              return eax;
+            if (this.rankWindow !== 0) {
+              return;
             }
             let newWin = new CRankWindow().initGameRank(this.world);
-            rankSlot.set(newWin);
-            eax = rankSlot;
+            this.rankWindow = newWin;
             if (newWin === 0) {
-              return eax;
+              return;
             }
             eax = G.data_477994.getDisplay();
-            eax = rankSlot.get().openScreen(eax);
+            eax = this.rankWindow.openScreen(eax);
             if (eax !== 0) {
               return eax;
             }
-            const oldRankWin = rankSlot.get();
-            eax = rankSlot;
+            const oldRankWin = this.rankWindow;
             if (oldRankWin !== 0) {
               oldRankWin.releaseSurface();
-              eax = crtOperatorDelete(rankSlot.get());
+              eax = crtOperatorDelete(this.rankWindow);
             }
-            rankSlot.set(0);
-            eax = rankSlot;
-            return eax;
+            this.rankWindow = 0;
+            return;
           }
           eax = this;
           if (!(this.recruitButtonSlot < 0)) {
@@ -4800,31 +4790,26 @@ export class CGameScreen {
           eax = GetKeyState(0x11);
           eax = int16(eax) >>> 16;
           if (uint16(eax) !== 0) {
-            const moneySlot = ref(this, 'field_0xae4');
-            eax = moneySlot;                                       // the slot address
-            if (moneySlot.get() !== 0) {
-              return eax;
+            if (this.moneyWindow !== 0) {
+              return;
             }
             let newWin = new CMoneyWindow().initMoneyWin(this.world);
-            moneySlot.set(newWin);
-            eax = moneySlot;
+            this.moneyWindow = newWin;
             if (newWin === 0) {
-              return eax;
+              return;
             }
             eax = G.data_477994.getDisplay();
-            eax = moneySlot.get().openWindow(eax);
+            eax = this.moneyWindow.openWindow(eax);
             if (eax !== 0) {
               return eax;
             }
-            const oldMoneyWin = moneySlot.get();
-            eax = moneySlot;
+            const oldMoneyWin = this.moneyWindow;
             if (oldMoneyWin !== 0) {
               oldMoneyWin.destroyMoneyWin();
-              eax = crtOperatorDelete(moneySlot.get());
+              eax = crtOperatorDelete(this.moneyWindow);
             }
-            moneySlot.set(0);
-            eax = moneySlot;
-            return eax;
+            this.moneyWindow = 0;
+            return;
           }
           obj = this.selectionList.seek(4, 0);
           eax = obj;
@@ -4856,31 +4841,26 @@ export class CGameScreen {
           eax = GetKeyState(0x11);
           eax = int16(eax) >>> 16;
           if (uint16(eax) !== 0) {
-            const allySlot = ref(this, 'field_0x944');
-            eax = allySlot;                                       // the slot address
-            if (allySlot.get() !== 0) {
-              return eax;
+            if (this.allyWindow !== 0) {
+              return;
             }
             let newWin = new CAllyWindow().initAllyWin(this.world);
-            allySlot.set(newWin);
-            eax = allySlot;
+            this.allyWindow = newWin;
             if (newWin === 0) {
-              return eax;
+              return;
             }
             eax = G.data_477994.getDisplay();
-            eax = allySlot.get().openWindow(eax);
+            eax = this.allyWindow.openWindow(eax);
             if (eax !== 0) {
               return eax;
             }
-            const oldAllyWin = allySlot.get();
-            eax = allySlot;
+            const oldAllyWin = this.allyWindow;
             if (oldAllyWin !== 0) {
               oldAllyWin.destroyAllyWin();
-              eax = crtOperatorDelete(allySlot.get());
+              eax = crtOperatorDelete(this.allyWindow);
             }
-            allySlot.set(0);
-            eax = allySlot;
-            return eax;
+            this.allyWindow = 0;
+            return;
           }
           obj = this.selectionList.seek(4, 0);
           eax = obj;
