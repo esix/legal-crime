@@ -13,6 +13,7 @@ import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./p
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
 import { doNothing } from "./trivial.js";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // Original: sub_4654a1 at 0x4654a1
@@ -26,7 +27,7 @@ export function runUdpServerCommThread(comm: any) {
 }
 
 // vtable 0x491780
-export class CCUDPGameServerComm {
+export class CCUDPGameServerComm implements GameCommunication {
     [key: string]: any;   // fields are not declared yet
     declare serverHostName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
@@ -361,18 +362,6 @@ export class CCUDPGameServerComm {
       return this;
     }
 
-    // Original: sub_465f00 at 0x465f00
-    // index is read as int16. Returns retryTimeouts[index] when index < 2 (signed compare), else retryTimeouts[2].
-    /** Return resend timeout for retry index, clamped to entry 2. */
-    getRetryTimeout(index: any) {
-      const idx = (index << 16) >> 16;
-      if (idx < 2) {
-        // UNVERIFIED: a negative index makes the original read before retryTimeouts; ported literally.
-        return this.retryTimeouts[idx];
-      }
-      return this.retryTimeouts[2];
-    }
-
     // Original: sub_465f33 at 0x465f33
     /** Set keep-alive interval field (default 1500 ms). */
     setKeepAliveInterval(ms: any) {
@@ -393,16 +382,29 @@ export class CCUDPGameServerComm {
       return this.sendWindow;
     }
 
-    // Original: sub_465fb0 at 0x465fb0
-    // Returns lock()'s 0, or unlock()'s result.
-    /** Store max-player word under the mutex. */
+    // The game makes these four GameCommunication calls through CGameCommunication's vtable slots 0x34, 0x3c, 0x40
+    // and 0x44, but this class has its own vtable (0x491780), whose entries there are the methods below. Its own
+    // max-player setter (sub_465fb0) and retry timeout getter (sub_465f00), at slots 0x38 and 0x30, are never called.
+
+    /** Slot 0x34: sets the keep-alive interval, not the player count. */
     setMaxPlayers(count: any) {
-      let result = this.lock();
-      if (result !== 0) {
-        this.maxPlayers = (count << 16) >> 16;
-        result = this.unlock();
-      }
-      return result;
+      return this.setKeepAliveInterval(count);
+    }
+
+    /** Slot 0x3c: sets the send window to the player id. */
+    deactivatePlayer(playerId: any) {
+      return this.setSendWindow(playerId);
+    }
+
+    /** Slot 0x40: the send window. */
+    getCommStatus() {
+      return this.getSendWindow();
+    }
+
+    // Original: sub_466430 at 0x466430 (an empty function)
+    /** Slot 0x44: does nothing. */
+    getCommError() {
+      return; // the original returns a stale value here
     }
 
     // Original: sub_465fd8 at 0x465fd8
@@ -472,12 +474,6 @@ export class CCUDPGameServerComm {
           crtOperatorDelete(this);
         }
       return this;
-    }
-
-    // Original: sub_466430 at 0x466430
-    /** Empty stub; argument ignored. */
-    setServerOption(value: any) {
-      return; // the original returns a stale value here
     }
 
     // Original: sub_465940 at 0x465940
@@ -894,19 +890,5 @@ export class CCUDPGameServerComm {
       return;
       // the original returns a stale value here
     }
-
-    vt30(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
-
-    vt34(...args: any[]): any { return (this as any).setKeepAliveInterval(...args); }   // call sites not yet resolved
-
-    vt38(...args: any[]): any { return (this as any).setMaxPlayers(...args); }   // call sites not yet resolved
-
-    vt3c(...args: any[]): any { return (this as any).setSendWindow(...args); }   // call sites not yet resolved
-
-    vt40(...args: any[]): any { return (this as any).getSendWindow(...args); }   // call sites not yet resolved
-
-    vt44(...args: any[]): any { return (this as any).setServerOption(...args); }   // call sites not yet resolved
-
-    vt58(...args: any[]): any { return (this as any).getAverageRoundTrip(...args); }   // call sites not yet resolved
 }
 

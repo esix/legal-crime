@@ -3776,7 +3776,7 @@ export class CGameScreen {
         const obj = retVal;
         if (obj !== 0) {
           const r = object.getPlayerNumber();
-          retVal = obj.vt3c(r);
+          retVal = obj.deactivatePlayer(r);
         }
       }
       return retVal;

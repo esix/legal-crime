@@ -19,6 +19,7 @@ import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
 
@@ -79,6 +80,7 @@ const forwardWorldNotify = codePointer((app: CApp, value: any, code: number) => 
 export class CApp {
     [key: string]: any;   // fields are not declared yet
     declare hostAddress: string;
+    declare gameComm: GameCommunication | 0;
     declare gameEndMessage: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -1785,24 +1787,18 @@ export class CApp {
                 const cfg = this.config;
                 const port = int16(cfg.getServerPort());
                 const host = cfg.getHostAddress();
-                const c = this.gameComm;
-                if (c.start(host, port) !== 0) {
+                if (comm.start(host, port) !== 0) {
                     const str = G.stringTable.getString(9, 7);
                     this.clearScreen(1, str, 1);
                     return 5;
                 }
             } else {
-                let c = this.gameComm;
+                const c = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
                 c.setRetryTimeout(0, 0x12c);
-                c = this.gameComm;
                 c.setRetryTimeout(1, 0x3e8);
-                c = this.gameComm;
                 c.setRetryTimeout(2, 0x7d0);
-                c = this.gameComm;
-                c.vt30(0x5dc);
-                c = this.gameComm;
-                c.vt38(2);
-                c = this.gameComm;
+                c.setKeepAliveInterval(0x5dc);
+                c.setSendWindow(2);
                 if (c.start(0, 0x2a08) !== 0) {
                     const str = G.stringTable.getString(9, 8);
                     this.clearScreen(1, str, 1);
@@ -2028,20 +2024,14 @@ export class CApp {
             }
             let startError;
             if (this.shouldUseServerComm() !== 0) {
-                const c = this.gameComm;
-                startError = c.start(this.hostAddress, int16(this.hostPort));
+                startError = comm.start(this.hostAddress, int16(this.hostPort));
             } else {
-                let c = this.gameComm;
+                const c = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
                 c.setRetryTimeout(0, 0x12c);
-                c = this.gameComm;
                 c.setRetryTimeout(1, 0x3e8);
-                c = this.gameComm;
                 c.setRetryTimeout(2, 0x7d0);
-                c = this.gameComm;
-                c.vt30(0x5dc);
-                c = this.gameComm;
-                c.vt38(2);
-                c = this.gameComm;
+                c.setKeepAliveInterval(0x5dc);
+                c.setSendWindow(2);
                 startError = c.start(this.hostAddress, int16(this.hostPort));
             }
             if (startError !== 0) {
@@ -2143,22 +2133,16 @@ export class CApp {
             Sleep(0x64);
             const hostCfg = this.config;
             let r = hostCfg.getCommSetting(0);
-            let c = this.gameComm;
-            c.setRetryTimeout(0, r);
+            comm.setRetryTimeout(0, r);
             r = hostCfg.getCommSetting(1);
-            c = this.gameComm;
-            c.setRetryTimeout(1, r);
+            comm.setRetryTimeout(1, r);
             r = hostCfg.getCommSetting(2);
-            c = this.gameComm;
-            c.setRetryTimeout(2, r);
+            comm.setRetryTimeout(2, r);
             r = hostCfg.getCommSetting(3);
-            c = this.gameComm;
-            c.vt30(r);
+            comm.setKeepAliveInterval(r);
             r = hostCfg.getCommSetting(4);
-            c = this.gameComm;
-            c.vt38(r);
-            c = this.gameComm;
-            if (c.start(0, 0x2a08) !== 0) {
+            comm.setSendWindow(r);
+            if (comm.start(0, 0x2a08) !== 0) {
                 const str = G.stringTable.getString(9, 0x20);
                 this.clearScreen(1, str, 1);
                 return 0;
@@ -2195,23 +2179,17 @@ export class CApp {
         }
         const joinCfg = this.config;
         let r = joinCfg.getCommSetting(0);
-        let c = this.gameComm;
-        c.setRetryTimeout(0, r);
+        comm.setRetryTimeout(0, r);
         r = joinCfg.getCommSetting(1);
-        c = this.gameComm;
-        c.setRetryTimeout(1, r);
+        comm.setRetryTimeout(1, r);
         r = joinCfg.getCommSetting(2);
-        c = this.gameComm;
-        c.setRetryTimeout(2, r);
+        comm.setRetryTimeout(2, r);
         r = joinCfg.getCommSetting(3);
-        c = this.gameComm;
-        c.vt30(r);
+        comm.setKeepAliveInterval(r);
         // the original uses index 2 here (the host path above uses 4)
         r = joinCfg.getCommSetting(2);
-        c = this.gameComm;
-        c.vt38(r);
-        c = this.gameComm;
-        if (c.start(this.hostAddress, 0x2a08) === 0) {
+        comm.setSendWindow(r);
+        if (comm.start(this.hostAddress, 0x2a08) === 0) {
             this.joinRetryCount = 0;
             this.isJoinPending = 0;
             this.joinViaServer = 0;
@@ -2467,7 +2445,8 @@ export class CApp {
         // parse keeps what it did not reach.
         let chatSender: any = "";
         let chatText: any = "";
-        let packet = this.gameComm.receiveMessagePacket();
+        // (only called while there is a comm object)
+        let packet = (this.gameComm as GameCommunication).receiveMessagePacket();
         while (packet !== 0) {
             const msgType = packet.getControlMessageType();
             let deletePacket = true;
@@ -2527,7 +2506,7 @@ export class CApp {
             if (deletePacket) {
                 packet.destroy(1);
             }
-            packet = this.gameComm.receiveMessagePacket();
+            packet = (this.gameComm as GameCommunication).receiveMessagePacket();
         }
         return 0;
     }
@@ -2593,7 +2572,7 @@ export class CApp {
             return 5;
         }
         quitPacket.writeQuitMessage();
-        if (this.gameComm.sendPacket(quitPacket) === 0) {
+        if ((this.gameComm as GameCommunication).sendPacket(quitPacket) === 0) {   // hosting: there is one
             if (quitPacket) {
                 quitPacket.destroy(1);
             }

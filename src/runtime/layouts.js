@@ -294,20 +294,6 @@ const INIT = {
         o.secondaryServerAddress = zeroInit({}, "SOCKADDR_IN");
         o.challengeWord = 0;
     }],
-    // CCTCPGameCommunication — vtable 0x48d824, size 0x24c, base CGameCommunication (minimum from highest access; never instantiated)
-    "CCTCPGameCommunication": ["CGameCommunication", (o) => {
-        o.socket = 0;
-        o.hostName = "";
-        o.port = 0;
-        o.mutex = 0;
-        o.threadHandle = 0;
-        o.outgoingQueue = zeroInit({}, "CList");
-        o.gamePacketQueue = zeroInit({}, "CList");
-        o.messagePacketQueue = zeroInit({}, "CList");
-        o.isThreadRunning = 0;
-        o.receiveBuffer = new Uint8Array(258);
-        o.receiveBufferFill = 0;
-    }],
     // CCUDPGameCommunication — vtable 0x48dee4, size 0x2c8, base CGameCommunication
     "CCUDPGameCommunication": ["CGameCommunication", (o) => {
         o.socket = 0;
@@ -1786,7 +1772,6 @@ export const LAYOUT_SIZE = {
     "CBusinessBuilding": 0xd8,
     "CCDAudio": 0x20,
     "CCListCommunication": 0x194,
-    "CCTCPGameCommunication": 0x24c,
     "CCUDPGameCommunication": 0x2c8,
     "CCUDPGameServerComm": 0x208,
     "CCadillac": 0x10c,
@@ -2290,20 +2275,6 @@ export const LAYOUT_FIELDS = {
         { off: 0x170, key: "field_0x170", width: 16, type: "struct", nested: "SOCKADDR_IN" },
         { off: 0x180, key: "field_0x180", width: 16, type: "struct", nested: "SOCKADDR_IN" },
         { off: 0x190, key: "field_0x190", width: 2, type: "i16" },
-    ]),
-    "CCTCPGameCommunication": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
-        { off: 0x8, key: "field_0x8", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
-        { off: 0x108, key: "field_0x108", width: 4, type: "i32" },
-        { off: 0x10c, key: "field_0x10c", width: 4, type: "i32" },
-        { off: 0x110, key: "field_0x110", width: 4, type: "i32" },
-        { off: 0x114, key: "field_0x114", width: 16, type: "struct", nested: "CList" },
-        { off: 0x124, key: "field_0x124", width: 16, type: "struct", nested: "CList" },
-        { off: 0x134, key: "field_0x134", width: 16, type: "struct", nested: "CList" },
-        { off: 0x144, key: "field_0x144", width: 4, type: "i32" },
-        { off: 0x148, key: "field_0x148", width: 258, type: "array", count: 258, elem: { width: 1, type: "u8" } },
-        { off: 0x24a, key: "field_0x24a", width: 2, type: "i16" },
     ]),
     "CCUDPGameCommunication": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
@@ -4453,7 +4424,6 @@ const FIELD_NAMES = {
     "CBusinessBuilding": { field_0x44: "businessName", field_0xa8: "accumulatedIncome", field_0xac: "unknownAc", field_0xb0: "unknownB0", field_0xb4: "businessType", field_0xb8: "unusedTimeB8", field_0xbc: "incomePercent", field_0xc0: "incomePercentF", field_0xc4: "currentCommand", field_0xc8: "buildingAnimFrame", field_0xcc: "collectorActive", field_0xd0: "lastDamageTime", field_0xd4: "displayedBusinessType" },
     "CCDAudio": { field_0x4: "musicMode", field_0x8: "musicLevel", field_0x10: "deviceId", field_0x14: "isDeviceOpen", field_0x18: "currentTrack", field_0x1c: "trackCount" },
     "CCListCommunication": { field_0x0: "socket", field_0x4: "serverHostName", field_0x104: "serverPort", field_0x108: "serverAddress", field_0x118: "queueMutex", field_0x11c: "outgoingQueue", field_0x12c: "incomingQueue", field_0x13c: "isRunning", field_0x140: "peerList", field_0x150: "serverAddressList", field_0x160: "receiveThread", field_0x164: "clientId", field_0x168: "sessionId", field_0x16c: "licenceId", field_0x170: "licenceServerAddress", field_0x180: "secondaryServerAddress", field_0x190: "challengeWord" },
-    "CCTCPGameCommunication": { field_0x4: "socket", field_0x8: "hostName", field_0x108: "port", field_0x10c: "mutex", field_0x110: "threadHandle", field_0x114: "outgoingQueue", field_0x124: "gamePacketQueue", field_0x134: "messagePacketQueue", field_0x144: "isThreadRunning", field_0x148: "receiveBuffer", field_0x24a: "receiveBufferFill" },
     "CCUDPGameCommunication": { field_0x4: "socket", field_0x8: "hostName", field_0x108: "port", field_0x10c: "mutex", field_0x110: "threadHandle", field_0x114: "keepAliveInterval", field_0x118: "retryTimeouts", field_0x124: "sendWindow", field_0x128: "statsStartTick", field_0x12c: "bytesReceived", field_0x130: "bytesSent", field_0x134: "packetsSent", field_0x138: "packetsReceived", field_0x13c: "resendCount", field_0x140: "turnCount", field_0x144: "maxTurnElapsed", field_0x148: "creationTick", field_0x14c: "unusedStat14c", field_0x150: "statsState", field_0x154: "keepAlivesSent", field_0x158: "unusedPacketList", field_0x168: "gamePacketQueue", field_0x178: "messagePacketQueue", field_0x188: "playerSlots", field_0x198: "nextPlayerId", field_0x19c: "playerTableParam", field_0x1a0: "isThreadRunning", field_0x2a8: "localPlayerId", field_0x2a9: "turnSequence", field_0x2ac: "localAddress", field_0x2bc: "maxPlayers", field_0x2c0: "isPingEnabled", field_0x2c4: "lastPingTick" },
     "CCUDPGameServerComm": { field_0x4: "socket", field_0x8: "serverPort", field_0xc: "mutex", field_0x10: "threadHandle", field_0x14: "localAddress", field_0x24: "serverAddress", field_0x34: "serverHostName", field_0x134: "nextSendSequence", field_0x138: "receiveSequence", field_0x13c: "queuedGamePacketCount", field_0x140: "keepAliveInterval", field_0x144: "retryTimeouts", field_0x150: "sendWindow", field_0x154: "receiveQueue", field_0x164: "sendQueue", field_0x174: "gamePacketInbox", field_0x184: "messagePacketInbox", field_0x194: "awaitingAckList", field_0x1a4: "localPlayerId", field_0x1a6: "maxPlayers", field_0x1a8: "isThreadRunning", field_0x1ac: "isPingEnabled", field_0x1b0: "lastPingTick", field_0x1b4: "roundTripSamples", field_0x1dc: "pingSentTicks", field_0x204: "pingRingIndex" },
     "CCadillac": { field_0xfc: "passengers" },

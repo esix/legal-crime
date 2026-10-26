@@ -9,6 +9,7 @@ import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
+import type { CCUDPGameCommunication } from "./classes.ts";
 // </imports>
 
 // vtable 0x48df50
@@ -49,11 +50,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ace0 at 0x45ace0
-    // comm.vt58(resendCount) gives a timeout and comm.getSendWindow() a count. Walks the unacknowledged list while
-    // now <= item.lastSendTick + comm.vt58(item.resendCount); returns the last item reached if the send window is
-    // larger than the number of items walked, else 0.
+    // Walks the unacknowledged list while now <= item.lastSendTick + comm.getRetryTimeout(item.resendCount); returns
+    // the last item reached if comm.getSendWindow() is larger than the number of items walked, else 0.
     /** Return an awaiting-ack packet whose retry timeout expired within the send window. */
-    findPacketToResend(comm: any) {
+    findPacketToResend(comm: CCUDPGameCommunication) {
       let walked = 0;
       const list = this.unackedList;
       let packet = list.moveFirst();
@@ -63,7 +63,7 @@ export class CNetPlayerSlot extends CRefItem {
           const tick = readTickCount();
           const v = packet.getLastSendTick();
           const resends = packet.getResendCount() & 0xff;
-          const r = comm.vt58(resends);
+          const r = comm.getRetryTimeout(resends);
           const deadline = (v + r) | 0;
           if ((tick | 0) > deadline) break L8d;              // signed; GetTickCount is u32
         }
@@ -79,7 +79,7 @@ export class CNetPlayerSlot extends CRefItem {
           const tick = readTickCount();
           const v = packet.getLastSendTick();
           const resends = packet.getResendCount() & 0xff;
-          const r = comm.vt58(resends);
+          const r = comm.getRetryTimeout(resends);
           const deadline = (v + r) | 0;
           if ((tick | 0) > deadline) break L8d;              // signed; GetTickCount is u32
           const window = comm.getSendWindow();
@@ -666,19 +666,4 @@ export class CNetPlayerSlot extends CRefItem {
       this.pingRingIndex = 0;
       return this;
     }
-
-    vt30(...args: any[]): any { return (this as any).clearTurnHistory(...args); }   // call sites not yet resolved
-
-    vt34(...args: any[]): any { return (this as any).archiveTurnPacket(...args); }   // call sites not yet resolved
-
-    vt38(...args: any[]): any { return (this as any).getUnackedCount(...args); }   // call sites not yet resolved
-
-    vt3c(...args: any[]): any { return (this as any).getAddress(...args); }   // call sites not yet resolved
-
-    vt40(...args: any[]): any { return (this as any).setSenderId(...args); }   // call sites not yet resolved
-
-    vt44(...args: any[]): any { return (this as any).getPlayerId(...args); }   // call sites not yet resolved
-
-    vt58(...args: any[]): any { return (this as any).isInGame(...args); }   // call sites not yet resolved
-
 }

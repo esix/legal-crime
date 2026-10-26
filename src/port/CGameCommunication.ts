@@ -1,11 +1,31 @@
-// Abstract base of the network transports (CCTCPGameCommunication, CCUDPGameCommunication). No fields; the
-// methods here are the defaults the transports inherit or override.
+// Abstract base of CCUDPGameCommunication, the game's network transport. No fields; the methods here are the
+// defaults it inherits or overrides.
 // Original: vtable 0x48d86c, size 0x4.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+
+/**
+ * What the game uses of its comm object (CApp.gameComm): a CCUDPGameCommunication, or a CCUDPGameServerComm when it
+ * hosts through a relay server. The original makes the setMaxPlayers, deactivatePlayer, getCommStatus and
+ * getCommError calls through CGameCommunication's vtable, which CCUDPGameServerComm does not share (see there).
+ */
+export interface GameCommunication {
+    openSocket(): any;
+    start(host: any, port: any): any;
+    stop(): any;
+    destroy(flags: any): any;
+    sendPacket(packet: any): any;
+    receiveGamePacket(): any;
+    receiveMessagePacket(): any;
+    getPlayerPing(playerId: any): any;
+    setMaxPlayers(count: any): any;
+    deactivatePlayer(playerId: any): any;
+    getCommStatus(): any;
+    getCommError(): any;
+}
 
 // vtable 0x48d86c
 export class CGameCommunication {
@@ -60,17 +80,5 @@ export class CGameCommunication {
       setClass(this, CGameCommunication);
       return this;
     }
-
-    vt30(...args: any[]): any { return (this as any).setKeepAliveInterval(...args); }   // call sites not yet resolved
-
-    vt34(...args: any[]): any { return (this as any).setMaxPlayers(...args); }   // call sites not yet resolved
-
-    vt38(...args: any[]): any { return (this as any).setSendWindow(...args); }   // call sites not yet resolved
-
-    vt3c(...args: any[]): any { return (this as any).deactivatePlayer(...args); }   // call sites not yet resolved
-
-    vt40(...args: any[]): any { return (this as any).getCommStatus(...args); }   // call sites not yet resolved
-
-    vt44(...args: any[]): any { return (this as any).getCommError(...args); }   // call sites not yet resolved
 }
 

@@ -416,7 +416,7 @@ export class CNewGameScreen {
       }
       if (comm !== 0) {
         const playerCount = this.maxPlayersSpinner.getValue();
-        comm.vt34(playerCount);
+        comm.setMaxPlayers(playerCount);
       }
       this.newGameOptionSpinner.autoRepeatPressedButton();
       this.maxPlayersSpinner.autoRepeatPressedButton();

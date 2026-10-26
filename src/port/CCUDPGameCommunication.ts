@@ -16,6 +16,7 @@ import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, mems
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // Jump table of dispatchControlPacket's switch (code addresses of the case blocks), indexed by control type - 10
@@ -32,7 +33,7 @@ export function runUdpCommReceiveThread(comm: any) {
 }
 
 // vtable 0x48dee4
-export class CCUDPGameCommunication extends CGameCommunication {
+export class CCUDPGameCommunication extends CGameCommunication implements GameCommunication {
     declare hostName: string;
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
@@ -1212,8 +1213,5 @@ export class CCUDPGameCommunication extends CGameCommunication {
       packet.stampSendTimes();
       return 1;
     }
-
-    vt58(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
-
 }
 

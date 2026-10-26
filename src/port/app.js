@@ -84,26 +84,26 @@ export function isNetPlayerStatusNegative(playerId) {
 }
 
 // Original: sub_408cd4 at 0x408cd4
-/** Returns the app comm object's vtable +0x40 result, or 0 without app/comm. */
+/** The app comm object's getCommStatus(), or 0 without app/comm. */
 export function queryCommStatus() {
     let result = 0;
     if (G.app !== result) {
         if (G.app.getCommObject() !== 0) {
             const comm = G.app.getCommObject();
-            result = comm.vt40();
+            result = comm.getCommStatus();
         }
     }
     return result;
 }
 
 // Original: sub_408d10 at 0x408d10
-/** Returns the app comm object's vtable +0x44 result, or 0 without app/comm. */
+/** The app comm object's getCommError(), or 0 without app/comm. */
 export function queryCommError() {
     let result = 0;
     if (G.app !== result) {
         if (G.app.getCommObject() !== 0) {
             const comm = G.app.getCommObject();
-            result = comm.vt44();
+            result = comm.getCommError();
         }
     }
     return result;

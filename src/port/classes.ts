@@ -103,7 +103,6 @@ export * from './CNetAddress.ts';
 export * from './CDatagram.ts';
 export * from './CPacket.ts';
 export * from './CGameCommunication.ts';
-export * from './CCTCPGameCommunication.ts';
 export * from './CGameSetupPlayer.ts';
 export * from './CTcpClientConnection.ts';
 export * from './CPoliceCar.ts';

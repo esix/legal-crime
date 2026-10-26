@@ -178,19 +178,5 @@ export class CGameObject {
         this.objectId = 0;
         return this;
     }
-
-    vt30(...args: any[]): any { return (this as any).notifyChange(...args); }   // call sites not yet resolved
-
-    vt34(...args: any[]): any { return (this as any).setAuxFlag(...args); }   // call sites not yet resolved
-
-    vt38(...args: any[]): any { return (this as any).getAuxFlag(...args); }   // call sites not yet resolved
-
-    vt3c(...args: any[]): any { return (this as any).saveToBuffer(...args); }   // call sites not yet resolved
-
-    vt40(...args: any[]): any { return (this as any).loadFromBuffer(...args); }   // call sites not yet resolved
-
-    vt44(...args: any[]): any { return (this as any).getSaveTag(...args); }   // call sites not yet resolved
-
-    vt58(...args: any[]): any { return (this as any).canBeDeleted(...args); }   // call sites not yet resolved
 }
 
