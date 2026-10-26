@@ -18,7 +18,7 @@ import { EPISODE_FILE_NAMES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.js";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { appendErrorLog } from "./textLog.js";
-import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
+import { spreadVisibility } from "./visibility.js";
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
 
@@ -1596,22 +1596,11 @@ export class CWorld {
     // computeVisibilityByRings.
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9. */
     computeVisibilityArea(visBuffer: Uint8Array, packedCenter: number, radius: number) {
-      if (int16(radius) === 8) {
-        this.computeVisibilityShape(G.data_4e3058, packedCenter, 8);
-        return spreadVisibilityRadius8(visBuffer, G.data_4e3058);
-      }
       const r = int16(radius);
-      if (r === 4) {
-        this.computeVisibilityShape(G.data_4e3058, packedCenter, 4);
-        return propagateVisibilityRadius4(visBuffer, G.data_4e3058);
-      }
-      if (r === 3) {
-        this.computeVisibilityShape(G.data_4e3058, packedCenter, 3);
-        return spreadVisibilityRadius3(visBuffer, G.data_4e3058);
-      }
-      if (r === 9) {
-        this.computeVisibilityShape(G.data_4e3058, packedCenter, 9);
-        return spreadVisibilityRadius9(visBuffer, G.data_4e3058);
+      if (r === 8 || r === 4 || r === 3 || r === 9) {
+        this.computeVisibilityShape(G.data_4e3058, packedCenter, r);
+        spreadVisibility(visBuffer, G.data_4e3058, r);
+        return;                                       // (the original returns a value nobody reads)
       }
       return this.computeVisibilityByRings(visBuffer, packedCenter, r);
     }
