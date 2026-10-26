@@ -2,8 +2,7 @@
 // Factory id 0x26.
 // Original: vtable 0x485514, size 0x60.
 // <imports>
-import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { CUnitOrderCommand, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x485514
@@ -47,21 +46,6 @@ export class CBoardCarCommand extends CUnitOrderCommand {
     // Original: sub_42fc90 at 0x42fc90
     getFactoryId() {
       return 0x26;
-    }
-
-    // Original: sub_42fca0 at 0x42fca0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CBoardCarCommand);
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_42fc30 at 0x42fc30

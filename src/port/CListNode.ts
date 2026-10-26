@@ -73,40 +73,5 @@ export class CListNode extends CRefItem {
         return this;
     }
 
-    // Original: sub_41f200 at 0x41f200
-    // Dead code in the original (no callers).
-    /** Links node directly after this one; returns 0 if this was the tail, else 1. */
-    insertAfter(node: any) {
-        if (this.next === 0) {
-            this.next = node;
-            node.setPrev(this);
-            node.setNext(0);
-            return 0;
-        }
-        const oldNext = this.next;
-        this.next = node;
-        node.setPrev(this);
-        oldNext.setPrev(node);
-        node.setNext(oldNext);
-        return 1;
-    }
-
-    // Original: sub_41f258 at 0x41f258
-    // Dead code in the original (no callers).
-    /** Links node directly before this one; returns 2 if this was the head, else 1. */
-    insertBefore(node: any) {
-        if (this.prev === 0) {
-            this.prev = node;
-            node.setNext(this);
-            node.setPrev(0);
-            return 2;
-        }
-        const oldPrev = this.prev;
-        this.prev = node;
-        node.setNext(this);
-        oldPrev.setNext(node);
-        node.setPrev(oldPrev);
-        return 1;
-    }
 }
 

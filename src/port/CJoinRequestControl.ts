@@ -44,26 +44,5 @@ export class CJoinRequestControl extends CControl {
       return this;
     }
 
-    // Original: sub_4048c0 at 0x4048c0
-    /** Constructor (CJoinRequestControl). */
-    initJoinRequestControlSingle(session: any): any {
-      this.initFactoryObject();                       // CFactoryObject ctor
-      setClass(this, CControl);
-      setClass(this, CJoinRequestControl);
-      this.unused10 = 0;
-      this.sessionId = session | 0;
-      return this;
-    }
-
-    // Original: sub_4048f0 at 0x4048f0
-    /** Constructor (CJoinRequestControl). */
-    initJoinRequestControl(unusedWord: any, session: any): any {
-      this.initFactoryObject();                       // CFactoryObject ctor
-      setClass(this, CControl);
-      setClass(this, CJoinRequestControl);
-      this.unused10 = (unusedWord << 16) >> 16;
-      this.sessionId = session | 0;
-      return this;
-    }
 }
 

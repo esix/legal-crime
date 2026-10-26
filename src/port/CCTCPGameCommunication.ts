@@ -11,8 +11,6 @@ export class CCTCPGameCommunication extends CGameCommunication {
 
     openSocket(..._args: any[]) { return deadCode('sub_4441a8'); }   // not ported (dead code)
 
-    isOpen(..._args: any[]) { return deadCode('sub_444240'); }   // not ported (dead code)
-
     start(..._args: any[]) { return deadCode('sub_444258'); }   // not ported (dead code)
 
     runThreadLoop(..._args: any[]) { return deadCode('sub_444563'); }   // not ported (dead code)

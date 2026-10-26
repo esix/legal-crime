@@ -208,12 +208,6 @@ export class CScheduler {
         return this;
     }
 
-    vt8(...args: any[]): any { return (this as any).getCurrentEvent(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).advanceCursorHour(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).removeCurrentEvent(...args); }   // call sites not yet resolved
-
 }
 
 // Original: sub_417760 at 0x417760

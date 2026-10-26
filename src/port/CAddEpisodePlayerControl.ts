@@ -89,13 +89,6 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       return 1;
     }
 
-    // Original: sub_404c60 at 0x404c60
-    // vtable slot +0x6c. The original returns only a 16-bit value (the upper half of the register is garbage).
-    /** Returns the episode-file player id assigned to the created player. */
-    getEpisodePlayerId() {
-      return this.episodeFileId;
-    }
-
     // Original: sub_404390 at 0x404390
     /** Constructor (CAddEpisodePlayerControl). */
     initAddEpisodePlayerControl(id: number, kind: number, name: string, startsWithHq: number, aiLevel: number, episodeId: number): any {

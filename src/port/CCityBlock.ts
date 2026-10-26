@@ -148,13 +148,6 @@ export class CCityBlock extends CBlockBase {
         return BLOCK_TYPES[int16(this.blockType)].districtClass;
     }
 
-    // Original: sub_420bf0 at 0x420bf0
-    getBlockType() {
-        // UNVERIFIED: the original returns only a 16-bit value; its upper 16 bits are garbage (the high half of
-        // the `this` pointer). The port returns the int16 value only; callers using the upper bits must be marked there.
-        return this.blockType;
-    }
-
     // Original: sub_4202a0 at 0x4202a0
     // districtKey is compared with the type's districtClass (3 = any; callers pass getDistrictClass()), sizeKey
     // (1/2/3) with its tier (0 = any). Draws random business types 0..160 until one matches and is legal

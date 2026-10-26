@@ -27,17 +27,6 @@ export function initStringTableAndCountdown() {
     return (ticks / 0x64) | 0;
 }
 
-// Original: sub_420766 at 0x420766
-// Private LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
-/** Advances a private LCG and returns a 15-bit pseudo-random value. */
-export function nextLcgRandom15() {
-    const state = Math.imul(G.data_47ca94, 0x41c64e6d);
-    G.data_47ca94 = state;
-    G.data_47ca94 = (G.data_47ca94 + 0x3039) | 0;
-    // high word of the state
-    return highUint16(G.data_47ca94) & 0x7fff;
-}
-
 // Original: sub_461660 at 0x461660
 // AI LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
 /** Advances the AI linear congruential generator and returns a 15-bit random value. */
@@ -47,13 +36,4 @@ export function aiRand() {
     G.data_491178 = (G.data_491178 + 0x3039) | 0;
     // high word of the state
     return highUint16(G.data_491178) & 0x7fff;
-}
-
-// Original: sub_465130 at 0x465130
-// LCG on G.data_491738: seed = seed * 0x41c64e6d + 0x3039; returns the seed's high word & 0x7fff.
-/** Advances the LCG seed at 0x491738 and returns a 15-bit random value. */
-export function nextLcgRandom() {
-  G.data_491738 = Math.imul(G.data_491738, 0x41c64e6d);
-  G.data_491738 = (G.data_491738 + 0x3039) | 0;
-  return highUint16(G.data_491738) & 0x7fff;
 }

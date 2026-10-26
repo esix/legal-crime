@@ -21,20 +21,6 @@ export class CFootprintObject extends CStaticObject {
 
     setOwner(..._args: any[]) { return deadCode('sub_403380'); }   // not ported (dead code)
 
-    recomputeResourceStock(..._args: any[]) { return deadCode('sub_403067'); }   // not ported (dead code)
-
-    takeResourceFromNearby(..._args: any[]) { return deadCode('sub_403290'); }   // not ported (dead code)
-
-    addLinkedObject(..._args: any[]) { return deadCode('sub_4033a0'); }   // not ported (dead code)
-
-    removeLinkedObject(..._args: any[]) { return deadCode('sub_4033d0'); }   // not ported (dead code)
-
     getFirstLinkedObject(..._args: any[]) { return deadCode('sub_4033f0'); }   // not ported (dead code)
-
-    takeResource(..._args: any[]) { return deadCode('sub_403130'); }   // not ported (dead code)
-
-    consumeResource(..._args: any[]) { return deadCode('sub_4030f0'); }   // not ported (dead code)
-
-    getFootprintRect(..._args: any[]) { return deadCode('sub_403410'); }   // not ported (dead code)
 
 }

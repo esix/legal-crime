@@ -8,21 +8,6 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 import type { CWorld } from "./classes.ts";
 
 export class CLocalPlayer extends CPlayer {
-    // Original: sub_438410 at 0x438410
-    // vtable slot +0x80. Neither this nor unit is read; code is read as int16.
-    onUnitNotify(unit: any, code: any, target: any) {
-      const notifyCode = int16(code);
-      if (notifyCode === 1) {
-        return target.updateRelation();
-      }
-      if (notifyCode === 2) {
-        return target.updateRelation();
-      }
-      if (notifyCode === 3) {
-        return notifyCode;
-      }
-      return notifyCode;
-    }
 
     // Original: sub_438437 at 0x438437
     // vtable slot +0x24.

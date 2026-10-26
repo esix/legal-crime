@@ -2,8 +2,7 @@
 // waypointA/waypointB are resolved from targetIds[1]/[2] when the command starts; neither constructor sets them.
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
-import { CCommand, CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { CCommand, CUnitOrderCommand, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CRoad, CWorld } from "./classes.ts";
@@ -56,21 +55,6 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_429b70 at 0x429b70
     getFactoryId() {
       return 0x27;
-    }
-
-    // Original: sub_429b80 at 0x429b80
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CPatrolCommand);
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);              // CMovementCommand dtor, inlined
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4292e0 at 0x4292e0

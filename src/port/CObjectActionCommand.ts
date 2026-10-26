@@ -3,7 +3,6 @@
 // Original: vtable 0x483af4, size 0x28, factory id 0x18.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483af4
@@ -30,19 +29,6 @@ export class CObjectActionCommand extends CCommand {
     // Returns the factory type id.
     getFactoryId() {
       return 0x18;
-    }
-
-    // Original: sub_429960 at 0x429960
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CObjectActionCommand);
-        this.destructCommand();                     // base destructor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_428752 at 0x428752

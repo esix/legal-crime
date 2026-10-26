@@ -4,7 +4,7 @@
 // Original: vtable 0x477828, size 0x14.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { CPtr, CScheduledEvent, setClass } from "./classes.ts";
+import { CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CGameObject } from "./classes.ts";
@@ -24,31 +24,6 @@ export class CSchedulerBucket {
             return 0;
         }
         return record.getWrappedObject();
-    }
-
-    // Original: sub_416860 at 0x416860
-    // The third argument is never read. (The original stores the time in a CPtr it is given.)
-    /** Move cursor by CList op; return the event time, or 0 */
-    seekEventTime(op: any, unused: any): number {
-        const record = this.items.navigate(op);
-        if (!record) {
-            return 0;
-        }
-        return record.getEventTime();
-    }
-
-    // Original: sub_4168a0 at 0x4168a0
-    // The second argument is never read. Returns the event code or 0.
-    /** Move cursor by CList op; return the event's code or 0 */
-    seekEventCode(op: any, unused: any) {
-        const record = this.items.navigate(op);
-        if (!record) {
-            return 0;
-        }
-        // UNVERIFIED: in the original the code is only 16 bits and the upper 16 bits of the return value are the
-        // high half of the event pointer; here only the 16-bit code is returned. Callers that use the upper bits
-        // must be marked there.
-        return record.getEventCode();
     }
 
     // Original: sub_4168d4 at 0x4168d4
@@ -121,12 +96,6 @@ export class CSchedulerBucket {
         setClass(this, CSchedulerBucket);
         return this;
     }
-
-    vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).addEvent(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
 }
 

@@ -9,7 +9,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, setLo16, ugt, uint8, wr32 } from "../runtime/mem.js";
+import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ugt, uint8, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
@@ -110,14 +110,6 @@ export class CCUDPGameCommunication extends CGameCommunication {
       Ordinal_WSOCK32_3(this.socket);
       Ordinal_WSOCK32_116();
       return 3;
-    }
-
-    // Original: sub_458690 at 0x458690
-    // Returns 1 if the mutex handle exists, else 0.
-    isOpen() {
-      // the mutex is a host object; 0 means none
-      const result = (this.mutex === 0 ? -1 : 0) + 1;
-      return result;
     }
 
     // Original: sub_4586a8 at 0x4586a8
@@ -619,17 +611,6 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Return max unacknowledged packets in flight (+0x124). */
     getSendWindow() {
       return this.sendWindow;
-    }
-
-    // Original: sub_459f74 at 0x459f74
-    // Returns maxPlayers (read under the mutex), or 2 if the lock failed.
-    getMaxPlayers() {
-      let result = 2;
-      if (this.lock() !== 0) {
-        result = setLo16(result, this.maxPlayers);
-        this.unlock();
-      }
-      return result;
     }
 
     // Original: sub_459fa0 at 0x459fa0

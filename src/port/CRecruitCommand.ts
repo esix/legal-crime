@@ -7,7 +7,6 @@ import { idiv32, int16 } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound } from "./app.js";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.js";
 // </imports>
 import type { CHotelHQ, CWorld } from "./classes.ts";
@@ -154,19 +153,6 @@ export class CRecruitCommand extends CCommand {
     // Factory type id.
     getFactoryId() {
       return 0x16;
-    }
-
-    // Original: sub_429840 at 0x429840
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CRecruitCommand);
-        this.destructCommand();                     // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4274b5 at 0x4274b5

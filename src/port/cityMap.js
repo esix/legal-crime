@@ -3,7 +3,6 @@
 import { G } from "../runtime/globals.js";
 import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.js";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
-import { strcmp } from "./crt.js";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.js";
 import { codePointer } from "../runtime/codePointer.js";
 // </imports>
@@ -121,31 +120,6 @@ export function createRoad() {
 export function createEmptyLot() {
     let lot = new CEmptyLot().initEmptyLotDefault();
     return lot;
-}
-
-// Original: sub_42fdb6 at 0x42fdb6
-// G.data_485858 is a {tag; factory} table terminated by {0, 0}; initMapObjectTagTable fills it in.
-/** Looks the tag up in the factory table 0x485858 and returns the created object, or 0. */
-export function createCityObjectByTag(tag) {
-    let index = 0;                                          // 16-bit
-    if (G.data_485858[0].field_0x0 !== 0) {
-        if (strcmp(G.data_485858[0].field_0x0, tag) !== 0) {
-            for (;;) {
-                index = (index + 1) & 0xffff;
-                const entryTag = G.data_485858[int16(index)].field_0x0;
-                if (entryTag === 0) {
-                    break;
-                }
-                if (strcmp(entryTag, tag) === 0) {
-                    break;
-                }
-            }
-        }
-    }
-    if (G.data_485858[int16(index)].field_0x0 === 0) {
-        return 0;
-    }
-    return G.data_485858[int16(index)].field_0x4();
 }
 
 // Original: sub_4301d6 at 0x4301d6

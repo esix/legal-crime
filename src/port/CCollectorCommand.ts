@@ -5,8 +5,7 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";
 import { isUnsignedGreater } from "./math.js";
@@ -166,22 +165,6 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // Original: sub_429b00 at 0x429b00
     getFactoryId() {
       return 0x17;
-    }
-
-    // Original: sub_429b10 at 0x429b10
-    // Deleting destructor. The inlined destructor chain sets the CCollectorCommand, CUnitOrderCommand and
-    // CMovementCommand classes in turn.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CCollectorCommand);
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_429146 at 0x429146

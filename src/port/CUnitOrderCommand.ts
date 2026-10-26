@@ -5,7 +5,6 @@
 // <imports>
 import { ugt } from "../runtime/mem.js";
 import { CCommand, CMovementCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CPtr, CWorld } from "./classes.ts";
 
@@ -110,20 +109,6 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_4298e0 at 0x4298e0
     getFactoryId() {
       return 0x17;
-    }
-
-    // Original: sub_4298f0 at 0x4298f0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);               // CMovementCommand dtor inlined
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_429930 at 0x429930

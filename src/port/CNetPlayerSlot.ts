@@ -667,12 +667,6 @@ export class CNetPlayerSlot extends CRefItem {
       return this;
     }
 
-    vt8(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).peekOutgoingPacket(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).markHeadSent(...args); }   // call sites not yet resolved
-
     vt30(...args: any[]): any { return (this as any).clearTurnHistory(...args); }   // call sites not yet resolved
 
     vt34(...args: any[]): any { return (this as any).archiveTurnPacket(...args); }   // call sites not yet resolved

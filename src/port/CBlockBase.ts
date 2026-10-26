@@ -330,12 +330,6 @@ export class CBlockBase extends CStaticObject {
       return 0;
     }
 
-    // Original: sub_420a00 at 0x420a00
-    /** Returns the city block type index 0..37 (0 for the base class). */
-    getBlockType() {
-      return 0;
-    }
-
     // Original: sub_41fef0 at 0x41fef0
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
     findHeadquartersOfOwner(owner: CAIPlayer) {

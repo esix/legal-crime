@@ -154,14 +154,6 @@ export class BinaryFile {
         return end;
     }
 
-    /** Reads up to count bytes at offset into a byte array; returns the number read. */
-    readAt(offset: number, buffer: Uint8Array | Int8Array, count: number) {
-        const data = readFile(this.name)!;
-        const n = Math.max(0, Math.min(count, data.length - offset));
-        for (let i = 0; i < n; i++) buffer[i] = data[offset + i];
-        return n;
-    }
-
     /** Closes the file, freeing its slot. */
     close() {
         if (this.open) {

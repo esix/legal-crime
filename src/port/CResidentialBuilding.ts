@@ -9,7 +9,7 @@ import { G } from "../runtime/globals.js";
 import { fieldPtr, int16, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
-import { format, memmove } from "./crt.js";
+import { memmove } from "./crt.js";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.js";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.js";
 // </imports>
@@ -109,14 +109,6 @@ export class CResidentialBuilding extends CStaticObject {
       return 0xc19;
     }
 
-    // Original: sub_402640 at 0x402640
-    // The text is kept in the shared global G.data_4a0bbc, as in the original.
-    getDescription() {
-      const spending = this.getResidentSpending(0, 0);
-      G.data_4a0bbc = format("Building\nInhabitants %u\nSpending %u", this.inhabitants, spending);
-      return G.data_4a0bbc;
-    }
-
     // Original: sub_402680 at 0x402680
     // Clears the six HUD buttons and draws the building's sprite. shiftHeld is never read.
     drawInfoPanel(surface: any, shiftHeld: any) {
@@ -158,20 +150,9 @@ export class CResidentialBuilding extends CStaticObject {
       return G.data_4a0cc0.getString(0x15, 0);
     }
 
-    // Original: sub_402b80 at 0x402b80
-    getStructureClass() {
-      return 4;
-    }
-
     // Original: sub_402c40 at 0x402c40
     isSeeThrough() {
       return 0;
-    }
-
-    // Original: sub_402c50 at 0x402c50
-    /** Returns the number of inhabitants. */
-    getInhabitants() {
-      return this.inhabitants;
     }
 
     // Original: sub_4025d0 at 0x4025d0

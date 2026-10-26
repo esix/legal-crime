@@ -224,13 +224,6 @@ export class CPlayer extends CGameObject {
       return 1;
     }
 
-    // Original: sub_430bd0 at 0x430bd0
-    // No-op in the original; the arguments are not read.
-    /** Owner hook from a unit; local player refreshes target's relation cache for codes 1/2. */
-    onUnitNotify(unit: any, code: any, target: any) {
-      return; // the original returns a stale value here
-    }
-
     // Original: sub_430bd7 at 0x430bd7
     /** Return net income computed by the last economy recompute. */
     getNetIncome() {

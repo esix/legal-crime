@@ -1,60 +1,6 @@
 // Fog of war: spreading visibility from a unit over the cells around it.
 // <imports>
-import { highInt16, int16, pack16 } from "../runtime/mem.js";
-import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
-import { pow } from "./crt.js";
 // </imports>
-
-// Original: sub_447743 at 0x447743
-// Plain-disc visibility (no direct call site in the original): for every (dx, dy) in [-r, r]^2 clears the buffer
-// byte, then sets it to 1 when the cell is on the map, its object is see-through and sqrt(dx^2 + dy^2) < r.
-// The radius is a 16-bit value.
-/** Marks see-through cells within radius of the centre in a (2r+1)^2 visibility buffer. */
-export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
-  const r = int16(radius);
-  let result = 2 * r + 1;
-  let offX = int16(-r);
-  if (offX > r) {
-    // UNVERIFIED: the original's return value here has stale upper bits; the 16-bit-derived value is returned.
-    return result;
-  }
-  const startY = offX;
-  const stride = int16(result);
-  do {
-    let offY = startY;
-    if (offY <= r) {
-      const colOffset = offX;
-      const cellX = (offX + packedCenter) & 0xffff;
-      do {
-        const visIdx = (Math.imul(offY + r, stride) + colOffset + r) | 0;
-        visBuffer[visIdx] = 0;
-        const cellY = (offY + highInt16(packedCenter)) & 0xffff;
-        const pos = pack16(cellX, cellY);
-        result = world.isCellInMapBounds(pos);
-        if (result !== 0) {
-          result = world.getCellObjectId(pos);
-          const cell = world.getObjectById(result);
-          result = cell.isSeeThrough();
-          if (result !== 0) {
-            const st0_1 = pow(toDouble(fromInt32(offX)), 2.0);
-            const st0_2 = pow(toDouble(fromInt32(offY)), 2.0);
-            const st = sqrt(add(st0_2, st0_1));
-            // x87 compare with r
-            const sw = fcomSW(st, fromInt32(r));
-            // UNVERIFIED: the original returns the FPU status word here; only its low 16 bits are defined.
-            result = sw;
-            if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
-              visBuffer[visIdx] = 1;
-            }
-          }
-        }
-        offY = int16(offY + 1);
-      } while (offY <= r);
-    }
-    offX = int16(offX + 1);
-  } while (offX <= r);
-  return result;
-}
 
 // Original: sub_44c237 at 0x44c237
 // Straight-line code in the original: 289 byte stores into visGrid, in the original order and operand order.

@@ -7,7 +7,6 @@ import { CGameInput, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
 import { measureNextToken } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
 // </imports>
 
 // vtable 0x476514
@@ -82,19 +81,6 @@ export class CGameInput_Packet extends CGameInput {
         const len = this.packetData[cur];
         // UNVERIFIED: a negative length byte is a huge copy count in the original; here it reads nothing.
         return cString(this.packetData.subarray(cur + 1, cur + 1 + Math.max(len, 0)));
-    }
-
-    // Original: sub_4051a7 at 0x4051a7
-    // Writes the packet length and data to the error log.
-    dumpDebug() {
-        let message = "";
-        const dataLen = this.packetData[0];
-        // "Packet Data len: %ld"
-        message = format("Packet Data len: %ld", dataLen);
-        appendErrorLog(message, 0x123);
-        message = format("Data: (%s)", this.packetData.subarray(1));
-        const result = appendErrorLog(message, 0x125);
-        return result;
     }
 
     // Original: sub_405176 at 0x405176

@@ -5,7 +5,6 @@
 // <imports>
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 
@@ -72,19 +71,6 @@ export class CRepairCommand extends CCommand {
     // Factory type id.
     getFactoryId() {
       return 0x1e;
-    }
-
-    // Original: sub_429a20 at 0x429a20
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CRepairCommand);
-        this.destructCommand();                      // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4289a0 at 0x4289a0

@@ -13,12 +13,6 @@ export class CGameCommunication {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Original: sub_4447c0 at 0x4447c0
-    /** Return max players (base 0x100; UDP reads its stored value under the mutex). */
-    getMaxPlayers() {
-      return 0x100;
-    }
-
     // Original: sub_4447d0 at 0x4447d0
     /** Return average round-trip time of the given player's slot, or 0. */
     getPlayerPing(playerId: any) {
@@ -66,12 +60,6 @@ export class CGameCommunication {
       setClass(this, CGameCommunication);
       return this;
     }
-
-    vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).setKeepAliveInterval(...args); }   // call sites not yet resolved
 

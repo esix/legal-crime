@@ -3218,10 +3218,5 @@ export class CApp {
         return this.isActive;
     }
 
-    // Original: sub_468dc0 at 0x468dc0
-    /** Returns the sound system. */
-    getAudio() {
-        return this.audio;
-    }
 }
 

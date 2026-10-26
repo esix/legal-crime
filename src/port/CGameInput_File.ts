@@ -18,6 +18,4 @@ export class CGameInput_File extends CGameInput {
 
     readInt8(..._args: any[]) { return deadCode('sub_404df5'); }   // not ported (dead code)
 
-    setFileName(..._args: any[]) { return deadCode('sub_404e81'); }   // not ported (dead code)
-
 }

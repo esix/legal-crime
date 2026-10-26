@@ -121,6 +121,4 @@ export class CObList {
         return found;
     }
 
-    vt8(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
-
 }

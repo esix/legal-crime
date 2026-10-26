@@ -458,15 +458,5 @@ export class CPacketAck extends CPacket {
       return { sequence: this.sequence, playerId: this.playerId, ackSequence: this.ackNumber };
     }
 
-    // Original: sub_45aa08 at 0x45aa08
-    // No direct call site. firstSendTick counts as set when > 0 (signed).
-    /** Returns ticks elapsed since the packet's first-send tick, or 0 if never sent. */
-    getTicksSinceFirstSend() {
-      if (!(this.firstSendTick > 0)) {
-        return 0;
-      }
-      const now = readTickCount();
-      return (now - this.firstSendTick) | 0;
-    }
 }
 

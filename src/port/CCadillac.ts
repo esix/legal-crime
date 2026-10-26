@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.js";
-import { CCharacter, CObjectActionCommand, CPtr, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.js";
 import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>

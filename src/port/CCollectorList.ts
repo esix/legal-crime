@@ -50,6 +50,4 @@ export class CCollectorList {
         }
     }
 
-    vt8(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
-
 }

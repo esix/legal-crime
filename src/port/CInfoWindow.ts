@@ -266,13 +266,5 @@ export class CInfoWindow {
       return lineIdx;
     }
 
-    // Original: sub_4481d1 at 0x4481d1
-    // No direct call site. The fields it writes match CInfoWindow's layout, so it is placed here. Returns the title.
-    /** Sets the button mode and the title. */
-    setTitleAndButtonMode(text: any, value: any) {
-        this.buttonMode = value | 0;
-        this.title = cString(text);
-        return this.title;
-    }
 }
 

@@ -3,9 +3,7 @@
 // when it is 1).
 // Original: vtable 0x483c0c, size 0x28.
 // <imports>
-import { int16 } from "../runtime/mem.js";
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483c0c
@@ -31,31 +29,6 @@ export class CBuildHQCommand extends CCommand {
     // Original: sub_4299d0 at 0x4299d0
     getFactoryId() {
       return 0x1b;
-    }
-
-    // Original: sub_4299e0 at 0x4299e0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CBuildHQCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
-    }
-
-    // Original: sub_4288c0 at 0x4288c0
-    /** Constructor (CBuildHQCommand). */
-    initBuildHQCommand(world: any, target: any, mode: any): any {
-      this.initCommand(world);
-      setClass(this, CBuildHQCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // no actors, 1 target, 1 param
-      const id = target.getObjectId();
-      this.targetIds[0] = (id << 16) >> 16;
-      this.params[0] = int16(mode);
-      return this;
     }
 
     // Original: sub_430380 at 0x430380

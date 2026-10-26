@@ -87,13 +87,6 @@ export class CBusinessBuilding extends CStaticObject {
       return toFloat32(fromDouble(DISTRICT2_INCOME_FACTOR));
     }
 
-    // Original: sub_420ec7 at 0x420ec7
-    /** Returns 1.0: the multiplier applied to the table's risk value (+0x18). */
-    getRiskFactor(): number {
-      const st0 = fromInt32(1);
-      return toFloat32(st0);
-    }
-
     // Original: sub_420ed5 at 0x420ed5
     // Event 4: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and reschedule.
     // Event 1: income tick (bizTimerEvent1_42101f). Event 2: weekly reset of the income percentage. Returns 1.
@@ -472,12 +465,6 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421c53 at 0x421c53
     getKind() {
       return 0;
-    }
-
-    // Original: sub_421c60 at 0x421c60
-    /** Tier/class value (BUSINESS_TYPES tier, 1..4) of the business type. */
-    getBusinessTier() {
-      return BUSINESS_TYPES[this.businessType].tier;
     }
 
     // Original: sub_421c80 at 0x421c80
@@ -1043,15 +1030,6 @@ export class CBusinessBuilding extends CStaticObject {
       playGameSound(1, 0);
       this.notifyChange(0x40);
       return this.world.replaceBuildingWithEmptyLots(this);
-    }
-
-    // Original: sub_422e10 at 0x422e10
-    /** Base risk of the business type times getRiskFactor, as uint16. */
-    getRiskLevel() {
-      const baseRisk = fromInt32(BUSINESS_TYPES[this.businessType].baseRisk);
-      const p = this.getRiskFactor();
-      const st0 = mul(fromDouble(p), baseRisk);
-      return crtFtoUint16(st0);
     }
 
     // Original: sub_422e50 at 0x422e50

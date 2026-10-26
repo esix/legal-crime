@@ -4,7 +4,6 @@
 // <imports>
 import { playGameSound } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // Jump table of onTimerEvent's switch (code addresses of the case blocks), indexed by sound index 0..7.
@@ -16,19 +15,6 @@ export class CVoiceMessageCommand extends CCommand {
     // Factory type id.
     getFactoryId() {
       return 0x24;
-    }
-
-    // Original: sub_430530 at 0x430530
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CVoiceMessageCommand);
-        this.destructCommand();                      // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_447962

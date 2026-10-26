@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
-import { CObjectActionCommand, CPtr, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, format } from "./crt.js";
 import { FAVOUR_ACTIONS } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
@@ -698,11 +698,6 @@ export class CHotelHQ extends CStaticObject {
       return 9;
     }
 
-    // Original: sub_4166c0 at 0x4166c0
-    getDescription() {
-      return G.data_4a0cc0.getString(0x11, 0);
-    }
-
     // Original: sub_4166e0 at 0x4166e0
     getFootprintSize() {
       return 1;
@@ -738,11 +733,6 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_416780 at 0x416780
     isSeeThrough() {
       return 0;
-    }
-
-    // Original: sub_416760 at 0x416760
-    getStructureClass() {
-      return 2;
     }
 
     // Original: sub_415090 at 0x415090

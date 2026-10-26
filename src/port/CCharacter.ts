@@ -216,13 +216,6 @@ export class CCharacter extends CMobileObject {
       return mode;
     }
 
-    // Original: sub_42a460 at 0x42a460
-    /** Returns current HP (unsigned) multiplied by six. */
-    getHealthScore() {
-      const hp = uint16(this.hitPoints);     // zero-extend
-      return (hp + 2 * hp) * 2;           // <= 0x5fffa, no wrap
-    }
-
     // Original: sub_42a477 at 0x42a477
     // Schedules the first salary event (1) and month event (2) and joins the world's unit list (and the
     // local player's list).
@@ -387,12 +380,6 @@ export class CCharacter extends CMobileObject {
         }
       }
       return 1;
-    }
-
-    // Original: sub_42a884 at 0x42a884
-    /** Empty stub; ignores its argument. */
-    handleUnusedEvent(arg: any) {
-      return; // the original returns a stale value here
     }
 
     // Original: sub_42a890 at 0x42a890
@@ -1056,19 +1043,6 @@ export class CCharacter extends CMobileObject {
       return 1;
     }
 
-    // Original: sub_42b880 at 0x42b880
-    // Returns 0 when there is no owner.
-    /** Forwards (this, a, b) to the owning player's onUnitNotify if owned. */
-    notifyOwner(eventId: any, eventArg: any) {
-      const player = this.owner;
-      if (player !== 0) {
-        // UNVERIFIED: for a CPlayer/CAIPlayer owner, onUnitNotify returns nothing, so the original returns a
-        // stale value (the owner's vtable address); the port passes undefined through.
-        return player.onUnitNotify(this, eventId, eventArg);
-      }
-      return player;
-    }
-
     // Original: sub_42b8a3 at 0x42b8a3
     // killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
     // with a message, schedules the death animation (world event 6) and detaches from the host. Unit type 3
@@ -1357,12 +1331,6 @@ export class CCharacter extends CMobileObject {
       return result;
     }
 
-    // Original: sub_42c0a0 at 0x42c0a0
-    /** Removes this unit from the world object table and scheduler. */
-    removeFromWorld() {
-      return this.world.unregisterObject(this);
-    }
-
     // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
     // Command request; commandId is a 16-bit value.
     issueCommand(commandId: any) {
@@ -1603,24 +1571,6 @@ export class CCharacter extends CMobileObject {
       }
       this.setOwner(obj);
       return obj.spendMoney(0x30d40);
-    }
-
-    // Original: sub_42c6c6 at 0x42c6c6
-    // Only keyChar is read. Returns 1.
-    handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any) {
-      if (keyChar === 0x47 || keyChar === 0x67) {     // 'G' / 'g'
-        this.issueCommand(0);
-      } else if (keyChar === 0x41 || keyChar === 0x61) {   // 'A' / 'a'
-        this.issueCommand(1);
-      } else if (keyChar === 0x46 || keyChar === 0x66) {   // 'F' / 'f'
-        this.issueCommand(5);
-      } else if (keyChar === 0x53 || keyChar === 0x73) {   // 'S' / 's' (nothing)
-      } else if (keyChar === 0x4e || keyChar === 0x6e) {   // 'N' / 'n'
-        this.issueCommand(3);
-      } else if (keyChar === 0x50 || keyChar === 0x70) {   // 'P' / 'p'
-        this.issueCommand(2);
-      }
-      return 1;
     }
 
     // Original: sub_42c760 at 0x42c760
@@ -1931,21 +1881,6 @@ export class CCharacter extends CMobileObject {
         return tick;
       }
       return super.playEventSound(eventId);
-    }
-
-    // Original: sub_42d250 at 0x42d250
-    // Returns 1 if the order target is alive and in range, 2 if the cell is a road (and, with checkEnterable,
-    // free of idle units), else 0.
-    classifyMoveTarget(cell: any, checkEnterable: any) {
-      const target = this.orderTarget;
-      if (target && target.isAlive() !== 0 && this.isTargetInRange(this.orderTarget) !== 0) {
-        return 1;
-      }
-      if (checkEnterable !== 0) {
-        if (this.isCellFreeOfIdleUnits(cell) === 0) return 0;
-      }
-      if (cell.getStructureKind() === 1) return 2;
-      return 0;
     }
 
     // Original: sub_42d2c1 at 0x42d2c1..0x42d5e3
@@ -3124,18 +3059,6 @@ export class CCharacter extends CMobileObject {
       return this.currentCommand;
     }
 
-    // Original: sub_42fa50 at 0x42fa50
-    handlesHotkeys() {
-      return 1;
-    }
-
-    // Original: sub_42fa60 at 0x42fa60
-    /** Returns monthsServed, incremented every four game weeks by the timer handler. */
-    getMonthsServed() {
-      // UNVERIFIED: the original's upper 16 bits are garbage here; only the 16-bit value is returned.
-      return this.monthsServed & 0xffff;
-    }
-
     // Original: sub_42fa80 at 0x42fa80
     /** Returns the unit's salary. */
     getSalary() {
@@ -3176,12 +3099,6 @@ export class CCharacter extends CMobileObject {
       const value = hp & 0xffff;
       this.hitPoints = value;
       return value;
-    }
-
-    // Original: sub_42fb40 at 0x42fb40
-    /** Returns the action/animation state: walk dirs, fire dirs, dying. */
-    getActionState() {
-      return this.actionState;
     }
 
     // Original: sub_42fb60 at 0x42fb60

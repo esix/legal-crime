@@ -39,11 +39,6 @@ export class CRoad extends CStaticObject {
       return 0xc1f;
     }
 
-    // Original: sub_432e00 at 0x432e00
-    getDescription() {
-      return G.data_4a0cc0.getString(0x12, 0);
-    }
-
     // Original: sub_432e13 at 0x432e13
     // Returns 0 if any live occupant is under attack, else 1. The unit is not looked at.
     canBeEnteredBy(mobile: CCharacter) {

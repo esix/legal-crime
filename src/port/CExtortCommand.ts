@@ -3,8 +3,7 @@
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
@@ -56,21 +55,6 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Original: sub_429a50 at 0x429a50
     getFactoryId() {
       return 0x22;
-    }
-
-    // Original: sub_429a60 at 0x429a60
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CExtortCommand);
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);              // CMovementCommand dtor, inlined
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_429aa0 at 0x429aa0

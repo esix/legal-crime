@@ -122,23 +122,6 @@ export class CDatagram extends CRefItem {
       return 0;
     }
 
-    // Original: sub_43e760 at 0x43e760
-    /** Returns 1 if this is a type-8 message (len >= 0x5c) whose dword +0xa equals id. */
-    isMsg08ForId(id: any) {
-      if (this.payloadLength < 0x5c) {
-        return 0;
-      }
-      let value = this.getMessageType();
-      if (value !== 8) {
-        return 0;
-      }
-      value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
-      if ((value | 0) === (id | 0)) {
-        return 1;
-      }
-      return 0;
-    }
-
     // Original: sub_43e7a0 at 0x43e7a0
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
     buildMsg7e(value: any) {
@@ -668,54 +651,6 @@ export class CDatagram extends CRefItem {
       return { port, hostName };
     }
 
-    // Original: sub_43f910 at 0x43f910
-    // No direct call site.
-    /** Reads a type-8 record (sub-word 0): id, words and five strings, or null. */
-    readMsg08Record(): any {
-      const buf = this.payload;
-      if (this.payloadLength < 0x62) return null;
-      if ((this.getMessageType() | 0) !== 8) return null;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)) & 0xffff) !== 0) return null;
-      const id = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
-      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
-      const text0 = this.payloadText(0x10 - 8);
-      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8)));
-      const word2 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
-      const text1 = this.payloadText(0x28 - 8);
-      const text2 = this.payloadText(0x34 - 8);
-      const word3 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8)));
-      const text3 = this.payloadText(0x40 - 8);
-      const text4 = this.payloadText(0x68 - 8);
-      return { id, word0, text0, word1, word2, text1, text2, word3, text3, text4 };
-    }
-
-    // Original: sub_43f9d0 at 0x43f9d0
-    // No direct call site.
-    /** Reads a type-7 message word, plus a second word when the flag dword is 1, or null. */
-    readMsg07Words(): any {
-      let optionalWord: any;
-      const buf = this.payload;
-      optionalWord = 0;
-      if (this.payloadLength < 8) return null;
-      if ((this.getMessageType() | 0) !== 7) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
-      if ((Ordinal_WSOCK32_14(rd32(buf, 0xc - 8)) | 0) === 1) {
-        optionalWord = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x10 - 8)));
-      }
-      return { word, optionalWord };
-    }
-
-    // Original: sub_43fa30 at 0x43fa30
-    // No direct call site.
-    /** Reads the word at +0x30 of a type-8 message, or null. */
-    readMsg08Word(): number | null {
-      const buf = this.payload;
-      if (this.payloadLength < 0x2a) return null;
-      if ((this.getMessageType() | 0) !== 8) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)));
-      return word;
-    }
-
     // Original: sub_43fa70 at 0x43fa70
     /** Reads the word of a type-0x16 message, or null. */
     readMsg16Word(): number | null {
@@ -773,18 +708,6 @@ export class CDatagram extends CRefItem {
       const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
       const value = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
       return { status: word, count: value };
-    }
-
-    // Original: sub_43fc20 at 0x43fc20
-    // No direct call site.
-    /** Reads a type-5 message's two dwords (+0xe then +0xa), or null. */
-    readMsg05(): any {
-      const buf = this.payload;
-      if (this.payloadLength < 0xa) return null;
-      if ((this.getMessageType() | 0) !== 5) return null;
-      const valueE = Ordinal_WSOCK32_14(rd32(buf, 0xe - 8)) | 0;
-      const valueA = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
-      return { valueE, valueA };
     }
 
     // Original: sub_43fc66 at 0x43fc66
@@ -946,128 +869,5 @@ export class CDatagram extends CRefItem {
         return memmove(outAddress, this.peerAddress, 0x10);
     }
 
-    // Original: sub_43e851 at 0x43e851
-    // value → +0xe, values5[i] → +0x12 + 4*i (all htonl).
-    /** Builds a type-0x14 message with version word, one dword and five dwords; length 0x1e. */
-    buildMsg14(value: any, values5: any) {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x14));
-      wr16(this.payload, 2, htons(0));
-      // version word
-      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
-      let netValue = htonl(value);
-      wr32(this.payload, 6, netValue);
-      // 16-bit unsigned loop counter
-      for (let i = 0; i < 5; i = (i + 1) & 0xffff) {
-        const offset = int16(i) << 2;
-        // UNVERIFIED: no direct call site, so the representation of values5 (int32 array) cannot be checked against a
-        // caller.
-        netValue = htonl(values5[offset >> 2]);
-        wr32(this.payload, 0xa + offset, netValue);
-      }
-      this.payloadLength = 0x1e;
-      return; // the original returns no value
-    }
-
-    // Original: sub_43e8e0 at 0x43e8e0
-    // unused1 is never read. Length 0x64 + strlen(longText), or 0xc7 if longText has 100+ chars (then copied with
-    // strncpy 100 and terminated).
-    /** Builds a type-2 message with dwords, names, words and text; returns length. */
-    buildMsg02(value0: any, value1: any, playerName: any, word0: any, word1: any, unused1: any, locationName: any, word2: any, infoText: any, longText: any) {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(2));
-      wr32(this.payload, 2, htonl(value0));
-      wr32(this.payload, 6, htonl(value1));
-      strcpy(this.payload.subarray(0xa), playerName);
-      this.payload[0x1d] = 0;
-      wr16(this.payload, 0x1e, htons(word0));
-      wr16(this.payload, 0x20, htons(word1));
-      strcpy(this.payload.subarray(0x22), VERSION_STRING);
-      this.payload[0x2b] = 0;
-      wr16(this.payload, 0x2c, htons(0));
-      strcpy(this.payload.subarray(0x2e), locationName);
-      this.payload[0x37] = 0;
-      wr16(this.payload, 0x38, htons(word2));
-      strcpy(this.payload.subarray(0x3a), infoText);
-      this.payload[0x61] = 0;
-      let len = strlen(longText);
-      const maxLen = 0x64;
-      if ((len >>> 0) < (maxLen)) {
-        strcpy(this.payload.subarray(0x62), longText);
-        len = (strlen(longText) + 0x64) | 0;
-        this.payloadLength = len;
-        return len;
-      }
-      len = strncpy(this.payload.subarray(0x62), longText, maxLen);
-      this.payload[0xc6] = 0;
-      this.payloadLength = 0xc7;
-      return len;
-    }
-
-    // Original: sub_43ecb0 at 0x43ecb0
-    /** Builds a type-4 message holding the version word; length 6. */
-    buildMsg04() {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(4));
-      wr16(this.payload, 2, htons(0));
-      // version word
-      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
-      this.payloadLength = 6;
-      return; // the original returns no value
-    }
-
-    // Original: sub_43f1b6 at 0x43f1b6
-    // Length 0x60 + strlen(longText), or 0xc3 if longText has 100+ chars.
-    /** Builds a type-0 message with version, names, words and text; returns length. */
-    buildMsg00(playerName: any, word0: any, locationName: any, word1: any, infoText: any, longText: any) {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0));
-      wr16(this.payload, 2, htons(0));
-      // version word
-      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
-      strcpy(this.payload.subarray(6), playerName);
-      this.payload[0x19] = 0;
-      wr16(this.payload, 0x1a, htons(1));
-      wr16(this.payload, 0x1c, htons(word0));
-      strcpy(this.payload.subarray(0x1e), VERSION_STRING);
-      this.payload[0x27] = 0;
-      wr16(this.payload, 0x28, htons(0));
-      strcpy(this.payload.subarray(0x2a), locationName);
-      this.payload[0x33] = 0;
-      wr16(this.payload, 0x34, htons(word1));
-      strcpy(this.payload.subarray(0x36), infoText);
-      this.payload[0x5d] = 0;
-      let len = strlen(longText);
-      if ((len >>> 0) < 0x64) {
-        strcpy(this.payload.subarray(0x5e), longText);
-        len = (strlen(longText) + 0x60) | 0;
-        this.payloadLength = len;
-        return len;
-      }
-      len = strncpy(this.payload.subarray(0x5e), longText, 0x64);
-      this.payload[0xc2] = 0;
-      this.payloadLength = 0xc3;
-      return len;
-    }
-
-    // Original: sub_43f2c0 at 0x43f2c0
-    /** Builds an empty type-0x103 message; length 2. */
-    buildMsg103() {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x103));
-      this.payloadLength = 2;
-      return; // the original returns no value
-    }
-
-    // Original: sub_43f4a2 at 0x43f4a2
-    /** Builds a type-3 message holding two htonl dwords; length 0xa. */
-    buildMsg03(value0: any, value1: any) {
-      memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(3));
-      wr32(this.payload, 2, htonl(value0));
-      wr32(this.payload, 6, htonl(value1));
-      this.payloadLength = 0xa;
-      return; // the original returns no value
-    }
 }
 

@@ -60,9 +60,7 @@
 // distance 5->4, 15,20 -> 25-2^-59) come out of this model.
 
 const B0 = 0n, B1 = 1n;
-const BIT63 = 1n << 63n;              // leading significand bit (value 1.0 when e=0)
 const BIT64 = 1n << 64n;             // 2^64
-const MASK64 = BIT64 - B1;
 
 const PREC = 192n;                    // guard fraction bits for transcendental fixed-point
 const ONE_P = B1 << PREC;             // 1.0 in PREC-bit fixed point
@@ -101,7 +99,6 @@ export class X87 {
 
 // --- constructors ----------------------------------------------------------
 
-export function x87Zero(sign) { return new X87(1, sign & 1, B0, 0); }
 export function x87Inf(sign) { return new X87(2, sign & 1, B0, 0); }
 export function x87NaN() { return new X87(3, 0, B0, 0); }
 
@@ -427,18 +424,6 @@ function log2Fix(a) {
         if (x >= (ONE_P << B1)) { res |= B1; x >>= B1; } // frac^2 >= 2 -> bit 1, halve
     }
     return (BigInt(E) << PREC) + res;                  // signed, * 2^-PREC
-}
-
-// log2(a) for a normal a > 0, correctly rounded to a 64-bit significand.
-export function log2(a) {
-    if (a.k === 3) return a;
-    if (a.k === 1) return x87Inf(1);                   // log2(0) = -inf
-    if (a.s) return x87NaN();
-    if (a.k === 2) return x87Inf(0);
-    const total = log2Fix(a);
-    const sign = total < B0 ? 1 : 0;
-    const mag = sign ? -total : total;
-    return fromScaled(sign, mag, Number(-PREC), false);
 }
 
 // fyl2x: y * log2(x), computed in PREC fixed point and rounded ONCE to a 64-bit significand

@@ -1760,8 +1760,6 @@ const INIT = {
     }],
 };
 
-export const LAYOUT_BASE = Object.fromEntries(Object.entries(INIT).map(([k, v]) => [k, v[0]]));
-
 // cls -> sizeof(cls) in bytes (layout "size"), used by the CRT block shims to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known.
 export const LAYOUT_SIZE = {

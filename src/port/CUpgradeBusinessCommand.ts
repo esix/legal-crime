@@ -8,7 +8,6 @@ import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { postGameMessage } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 import { BUSINESS_TYPES } from "./gameData.js";
 // </imports>
 
@@ -143,19 +142,6 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_4297f0 at 0x4297f0
     getFactoryId() {
       return 0x15;
-    }
-
-    // Original: sub_429800 at 0x429800
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CUpgradeBusinessCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_427000 at 0x427000

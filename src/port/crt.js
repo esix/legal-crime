@@ -487,20 +487,6 @@ function crtLoadBytes(b, n) {
     for (let i = 0; i < n; i++) t[i] = cbyte(b, i);
     return t;
 }
-// fread / fwrite buffer that is a struct / FieldPtr / ElemPtr whose n-byte range is not a byte view: its block, else 0
-function crtStructBuf(p, n) {
-    if (n === 0 || ArrayBuffer.isView(p)) return 0;
-    if (!(p instanceof ElemPtr) && !(p instanceof FieldPtr) && !crtIsStruct(p)) return 0;
-    const B = crtElemAsStruct(crtBlock(p, n), n);
-    return (B.k === 'bytes') ? 0 : B;
-}
-// store the first n bytes of src into operand p (byte view, or struct / ElemPtr block re-resolved for n)
-function crtStoreBytes(p, src, n) {
-    if (n === 0) return;
-    const B = crtElemAsStruct(crtBlock(p, n), n);
-    if (B.k !== 'bytes') { crtDeserialize(B, src, n); return; }
-    for (let i = 0; i < n; i++) crtWr(B.b, i, src[i]);
-}
 function crtWr(b, i, v) {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
     // UNVERIFIED: the original can overflow the destination here.
@@ -1783,36 +1769,11 @@ export function crtOperatorDelete(unused1) {
     return;
 }
 
-// Original: sub_46b418 at 0x46b418
-// Block = next power of two >= max(size + 4, 8) (table 0x49f650, bins 0x49f568). Returns a
-// zeroed Uint8Array of the block capacity minus the 4-byte header, so _msize matches.
-// UNVERIFIED: a recycled block's stale contents cannot be reproduced.
-/** CRT malloc: zeroed byte buffer sized to the power-of-two block minus header. */
-export function malloc(n) {
-    let need = (n + 4) >>> 0;
-    if (need <= 8) need = 8;
-    let blk = 8;
-    while (blk < need) blk *= 2;
-    const buf = new Uint8Array(blk - 4);
-    buf.crtMsize = blk - 4;
-    return buf;
-}
-
 // Original: sub_46b5c0 at 0x46b5c0
 // No-op. The original returns p - 4; no caller reads it.
 /** CRT free: no-op in the port. */
 export function free(unused1) {
     return;
-}
-
-// Original: sub_46b768 at 0x46b768
-// Returns blocksize - 4 from the block header [p-4] -> bin record +4.
-/** CRT _msize: usable size of a block returned by malloc. */
-export function msize(ptr) {
-    if (typeof ptr.crtMsize !== 'number') {
-        throw new Error('sub_46b768: _msize of a pointer that sub_46b418 did not return (no block header)');
-    }
-    return ptr.crtMsize;
 }
 
 // Original: sub_46b8e8 at 0x46b8e8

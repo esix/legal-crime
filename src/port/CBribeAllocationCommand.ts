@@ -5,7 +5,7 @@
 // <imports>
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtFtol, crtOperatorDelete } from "./crt.js";
+import { crtFtol } from "./crt.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -36,19 +36,6 @@ export class CBribeAllocationCommand extends CCommand {
     // Factory type id.
     getFactoryId() {
       return 0x1a;
-    }
-
-    // Original: sub_4299a0 at 0x4299a0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CBribeAllocationCommand);
-        this.destructCommand();                     // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4287f0 at 0x4287f0

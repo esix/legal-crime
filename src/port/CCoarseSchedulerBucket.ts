@@ -23,30 +23,6 @@ export class CCoarseSchedulerBucket {
         return node.getWrappedObject();
     }
 
-    // Original: sub_4173f0 at 0x4173f0
-    // unused is never read. (The original stores the time in a CPtr it is given.)
-    /** Move cursor by CList op; return the event time, or 0 */
-    seekEventTime(op: any, unused: any): number {
-        const node = this.items.navigate(op);
-        if (!node) {
-            return 0;
-        }
-        return node.getEventTime();
-    }
-
-    // Original: sub_417430 at 0x417430
-    // unused is never read. Returns the event code or 0.
-    /** Move cursor by CList op; return the event's code or 0 */
-    seekEventCode(op: any, unused: any) {
-        const node = this.items.navigate(op);
-        if (!node) {
-            return 0;
-        }
-        // UNVERIFIED: in the original only the low 16 bits of the result are the code; the upper 16 bits are
-        // left over from the event pointer. The port returns the 16-bit code only.
-        return node.getEventCode();
-    }
-
     // Original: sub_417464 at 0x417464
     // unused is never read. Returns the raw list item (the event record).
     /** Move cursor by CList op; return the raw event record */
@@ -117,12 +93,6 @@ export class CCoarseSchedulerBucket {
         setClass(this, CCoarseSchedulerBucket);
         return this;
     }
-
-    vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).addEvent(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
 }
 

@@ -53,34 +53,6 @@ export class CMobileObject extends CMapObject {
       return host;
     }
 
-    // Original: sub_424180 at 0x424180
-    /** Setter for the unknown dword field auxValue; no known callers. */
-    setAuxValue30(value: any) {
-      const newValue = value | 0;
-      this.auxValue = newValue;
-      return newValue;
-    }
-
-    // Original: sub_4241a0 at 0x4241a0
-    /** Getter for the unknown dword field auxValue; no known callers. */
-    getAuxValue30() {
-      return this.auxValue;
-    }
-
-    // Original: sub_4241c0 at 0x4241c0
-    /** Classifies a cell for movement: 1 target reachable, 2 road, 0 blocked (base returns 2). */
-    classifyMoveTarget(cell: any, checkEnterable: any) {
-      return 2;
-    }
-
-    // Original: sub_4241d0 at 0x4241d0
-    /** Returns the movement step countdown. */
-    getStepCountdown() {
-      // UNVERIFIED: the original sets only the low 16 bits of the return value (the upper half is garbage);
-      // the int16 field value is returned.
-      return this.stepCountdown;
-    }
-
     // Original: sub_4241f0 at 0x4241f0
     // The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
     /** Returns the pixel offset of the in-progress step. */

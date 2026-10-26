@@ -3,7 +3,7 @@
 // Most methods here are default implementations that subclasses override.
 // Original: vtable 0x48b768, size 0x28.
 // <imports>
-import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
+import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
@@ -79,22 +79,10 @@ export class CMapObject extends CGameObject {
         return; // the original returns a stale, unset value
     }
 
-    // Original: sub_402a60 at 0x402a60
-    /** Maps a keyboard hotkey to a command request; returns 1 if handled. */
-    handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any) {
-        return 0;
-    }
-
     // Original: sub_402a70 at 0x402a70
     /** Issues the default right-click order against a target object. */
     issueOrderOnTarget(target: any, modifier: any) {
         return; // the original returns a stale, unset value
-    }
-
-    // Original: sub_402a80 at 0x402a80
-    /** Returns 1 if the object responds to hotkeys/orders (characters). */
-    handlesHotkeys() {
-        return 0;
     }
 
     // Original: sub_402a90 at 0x402a90
@@ -316,15 +304,6 @@ export class CMapObject extends CGameObject {
         this.onDestroyed(source);
       }
       return; // the original returns a stale, unset value
-    }
-
-    // Original: sub_438780 at 0x438780
-    // Unsigned compare.
-    /** Returns whether current HP is below maximum HP. */
-    isDamaged() {
-      const maxHp = this.getMaxHitPoints();
-      const hp = uint16(this.hitPoints);
-      return ugt(maxHp, hp) ? 1 : 0;
     }
 
     // Original: sub_4387a2 at 0x4387a2

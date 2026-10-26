@@ -4,7 +4,7 @@
 import { G } from "../runtime/globals.js";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
-import { CCop, CCopMoveCommand, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -16,11 +16,6 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_420a10 at 0x420a10
     getKind() {
       return 0xb;
-    }
-
-    // Original: sub_420a20 at 0x420a20
-    getDescription() {
-      return G.data_4a0cc0.getString(0x21, 0);
     }
 
     // Original: sub_420a40 at 0x420a40

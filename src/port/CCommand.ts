@@ -242,18 +242,6 @@ export class CCommand extends CFactoryObject {
       return this.world.addToCategoryList(this, 0xf);
     }
 
-    // Original: sub_429780 at 0x429780
-    /** Deleting destructor: runs command dtor, frees memory when flags bit 0 set. */
-    destroyCommand(flags: any) {
-      if (this) {
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
-    }
-
     // Original: sub_426a90 at 0x426a90
     /** Constructor (CCommand). */
     initCommand(world: any): any {
@@ -273,15 +261,6 @@ export class CCommand extends CFactoryObject {
       this.targetCount = 0;
       this.paramCount = 0;
       return this;
-    }
-
-    // Original: sub_426af5 at 0x426af5
-    // Returns freeArgLists' result.
-    /** Destructor (CCommand); does not free the object. */
-    destructCommand(): any {
-      setClass(this, CCommand);
-      this.issuingPlayerId = 0;
-      return CCommand.prototype.freeArgLists.call(this);
     }
 
 }

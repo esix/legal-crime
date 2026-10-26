@@ -6,8 +6,8 @@
 import { G } from "../runtime/globals.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage } from "./app.js";
-import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, format } from "./crt.js";
+import { CUnitOrderCommand, setClass } from "./classes.ts";
+import { format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CCharacter, CRoad_S, CWorld } from "./classes.ts";
@@ -126,21 +126,6 @@ export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42fce0 at 0x42fce0
     getFactoryId() {
       return 0x28;
-    }
-
-    // Original: sub_42fcf0 at 0x42fcf0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CStealCommand);
-        setClass(this, CUnitOrderCommand);
-        setClass(this, CMovementCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_42fc60 at 0x42fc60

@@ -1,7 +1,7 @@
 // Game time: minutes per day/week, time arithmetic, tick count and sleeping.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { GetTickCount, Sleep } from "../runtime/win32.js";
+import { GetTickCount } from "../runtime/win32.js";
 import { udiv32 } from "../runtime/mem.js";
 // </imports>
 
@@ -22,14 +22,6 @@ export function getMinutesPerWeek() {
 export function addGameTime(time, delta) {
   // 32-bit add, wraps
   return (time + delta) | 0;
-}
-
-// Original: sub_408a60
-/** Calls KERNEL32 Sleep for the given number of milliseconds. */
-export function sleepMs(milliseconds) {
-  // UNVERIFIED: Sleep returns void; the original passes on whatever value Sleep leaves behind, so the shim's
-  // return value is returned as-is.
-  return Sleep(milliseconds);
 }
 
 // Original: sub_408b87 at 0x408b87

@@ -23,13 +23,6 @@ export class CVictoryCondition {
       return 0;
     }
 
-    // Original: sub_4635e0 at 0x4635e0
-    // Shared by every victory condition subclass.
-    /** Unused condition query; every implementation returns 0. */
-    getConditionFlag() {
-      return 0;
-    }
-
     // Original: sub_4635b0 at 0x4635b0
     // Sets the class only.
     /** Constructor (CVictoryCondition). */
@@ -38,5 +31,4 @@ export class CVictoryCondition {
       return this;
     }
 
-    vt8(...args: any[]): any { return (this as any).getConditionFlag(...args); }   // call sites not yet resolved
 }

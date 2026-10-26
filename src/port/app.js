@@ -1,12 +1,9 @@
 // Helpers that go through the global app object: messages, sounds, banner, HUD buttons, comm status,
 // the window procedure, WinMain and the CD audio global.
 // <imports>
-import { DispatchMessageA, MessageBoxA, TranslateMessage } from "../host/user32.js";
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, csbyte, int16 } from "../runtime/mem.js";
-import { DestroyWindow, GetMessageA } from "../runtime/win32.js";
-import { CApp } from "./classes.ts";
+import { cbyte, int16 } from "../runtime/mem.js";
+import { DestroyWindow } from "../runtime/win32.js";
 import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";
 // </imports>
 
@@ -48,12 +45,6 @@ export function setCdMusicMode(mode, restart) {
     return G.data_4a0e54.setMusicMode(mode, restartFlag);
 }
 
-// Original: sub_408c00 at 0x408c00
-/** Returns the CD audio music mode. */
-export function getCdMusicMode() {
-    return G.data_4a0e54.getMusicMode();
-}
-
 // Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
 export function showBannerText(text) {
@@ -76,18 +67,6 @@ export function hideBannerText() {
         }
     }
     return; // the original returns no value
-}
-
-// Original: sub_408c71 at 0x408c71
-/** Returns the status of the network player slot with this id, or -1. */
-export function getNetPlayerStatus(playerId) {
-    if (G.data_477994 !== 0) {
-        const player = G.data_477994.findPlayerById(playerId);
-        if (player !== 0) {
-            return player.getStatus();
-        }
-    }
-    return -1;
 }
 
 // Original: sub_408ca0 at 0x408ca0
@@ -235,76 +214,6 @@ export function parseCommandLineOption(cmdLine, optionName, maxLength) {
     return { status: 0, value: cString(Uint8Array.from(bytes)) };
 }
 
-// Original: sub_41ebd5 at 0x41ebd5
-// Not called in the browser: src/host/winmain.js runs the same steps around a non-blocking message pump.
-/** WinMain: parses -host/-client/-name, creates the app and runs the message loop. */
-export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
-    let result;
-    const msg = zeroInit({}, 'W32_MSG');
-    let zero = 0;
-    let hostArg = zero;
-    G.data_4e49d0 = hInstance;
-    if (parseCommandLineOption(cmdLine, "-host", null).status !== 0) {
-        const client = parseCommandLineOption(cmdLine, "-client", 0x14);
-        switch (client.status) {
-            case 0: {
-                const firstChar = csbyte(client.value, 0);
-                if (firstChar < 0x30 || firstChar > 0x39) {           // must start with a digit
-                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
-                    return 1;
-                }
-                hostArg = client.value;
-                G.data_4779b0 = 1;
-                break;
-            }
-            case 1:
-                break;
-            case 2:
-            case 3:
-            case 4:
-                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
-                return 1;
-            default:                                    // > 4 unsigned, incl. negative
-                break;
-        }
-    } else {
-        G.data_4779b0 = 1;
-    }
-    const name = parseCommandLineOption(cmdLine, "-name", 0x13);
-    switch (name.status) {
-        case 0:
-            G.data_4e4dcc = name.value;
-            G.data_4779b4 = 1;
-            break;
-        case 1:
-            break;
-        case 2:
-        case 3:
-        case 4:
-            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
-            return 1;
-        default:                                        // > 4 unsigned, incl. negative
-            break;
-    }
-    result = new CApp().initApp();
-    G.data_477994 = result;
-    if (result === 0) {
-        return 0;
-    }
-    if (result.initWindowAndDisplay(hInstance, nCmdShow, G.data_4779b0, hostArg) === 0) {
-        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
-        return 0;
-    }
-    if (GetMessageA(msg, 0, 0, 0) !== 0) {
-        do {
-            TranslateMessage(msg);
-            DispatchMessageA(msg);
-        } while (GetMessageA(msg, 0, 0, 0) !== 0);
-    }
-    destroyGlobalApp();
-    return msg.field_0x8;
-}
-
 // Original: sub_41ede4 at 0x41ede4
 // Registered by constructCDAudioGlobal.
 /** atexit callback that destroys the static CD audio object. */
@@ -327,14 +236,6 @@ export function clearGameHudButton(buttonIndex) {
     const screen = G.data_477994.getGameScreen();
     screen.clearHudButton(buttonIndex);
     return; // the original returns no value
-}
-
-// Original: sub_4378e6 at 0x4378e6
-// No direct callers. Returns drawSurface's result.| DDBLTFAST_WAIT. Returns drawSurface's HRESULT.
-/** Draws a source rectangle onto the app back buffer. */
-export function drawToBackBuffer(x, y, srcSurface, srcRect) {
-    const backBuffer = G.data_477994.getBackBuffer();
-    return backBuffer.drawSurface(srcSurface, srcRect, x, y);
 }
 
 // Original: sub_4383b0 at 0x4383b0

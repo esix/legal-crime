@@ -64,13 +64,6 @@ export class CCDAudio {
       return 0;
     }
 
-    // Original: sub_460ae4 at 0x460ae4
-    // vtable slot +0x8: empty body, no arguments read. No caller found.
-    /** Empty 4-argument handler, no callers found (likely device notify callback) */
-    onDeviceCallback(handle: any, msg: any, param1: any, param2: any) {
-      return;                         // the original returns no value
-    }
-
     // Original: sub_460868 at 0x460868
     // Called by the atexit callback destroyCdAudioAtExit.
     /** Destructor: closes the MCI CD device if it was opened. */
@@ -198,12 +191,6 @@ export class CCDAudio {
       this.currentTrack = 2;
       this.trackCount = 0xe;
       return this;
-    }
-
-    // Original: sub_408db0 at 0x408db0
-    /** Returns the current music mode. */
-    getMusicMode() {
-      return this.musicMode;
     }
 
 }

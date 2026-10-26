@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, format } from "./crt.js";
+import { format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 
@@ -65,19 +65,6 @@ export class CGiveMoneyCommand extends CCommand {
     // Original: sub_429bc0 at 0x429bc0
     getFactoryId() {
       return 0x29;
-    }
-
-    // Original: sub_429bd0 at 0x429bd0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CGiveMoneyCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_429470 at 0x429470

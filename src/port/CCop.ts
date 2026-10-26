@@ -173,12 +173,6 @@ export class CCop extends CMobileObject {
       return 3;
     }
 
-    // Original: sub_423e80 at 0x423e80
-    /** Constant stub returning 5. */
-    getCopTypeCode() {
-      return 5;
-    }
-
     // Original: sub_423e90 at 0x423e90
     getHitChance(distance: any) {
       return 0x32;

@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete, format } from "./crt.js";
+import { format } from "./crt.js";
 // </imports>
 
 // Message position "none".
@@ -47,19 +47,6 @@ export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_429c00 at 0x429c00
     getFactoryId() {
       return 0x2a;
-    }
-
-    // Original: sub_429c10 at 0x429c10
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CDemoTimeoutCommand);
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_429620 at 0x429620

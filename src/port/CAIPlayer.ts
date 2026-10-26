@@ -206,24 +206,6 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(cmd);
     }
 
-    // Original: sub_461b05 at 0x461b05
-    /** Return first owned active unit that is not a money collector with no current command. */
-    findIdleUnit() {
-      const objList = this.world.getCategoryList(1);
-      let unit = objList.seek(4, 0);
-      if (unit === 0) {
-        return 0;
-      }
-      do {
-        if (unit.isAlive() !== 0 && unit.getUnitType() !== 7 && unit.getOwner() === this &&
-            unit.getCurrentCommand() === 0) {
-          return unit;
-        }
-        unit = objList.seek(5, 0);
-      } while (unit !== 0);
-      return 0;
-    }
-
     // Original: sub_461b80 at 0x461b80
     /** Post a recruit command for unit type 0 (thug) on the HQ. */
     recruitThug() {

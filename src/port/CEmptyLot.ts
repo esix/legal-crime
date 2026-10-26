@@ -15,11 +15,6 @@ export class CEmptyLot extends CStaticObject {
       return 3;
     }
 
-    // Original: sub_409440 at 0x409440
-    getDescription() {
-      return "Empty space";
-    }
-
     // Original: sub_409450 at 0x409450
     // Pointer to the "FRPL" tag.
     getSaveTag() {

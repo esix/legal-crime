@@ -20,7 +20,6 @@ export const highInt16 = (v) => v >> 16;
 export const highUint16 = (v) => (v >>> 16) & 0xffff;
 // n = byte index 0..3 (little-endian, byte 0 = lowest address)
 export const byteN  = (v, n) => (v >>> (n * 8)) & 0xff;
-export const sbyteN = (v, n) => ((v >>> (n * 8)) << 24) >> 24;
 
 // ---- sub-word writes: return the new 32-bit field value ----
 export const setLo16 = (v, x) => ((v & 0xffff0000) | (x & 0xffff)) | 0;
@@ -200,19 +199,4 @@ export function urem32(a, b, addr) {
     a >>>= 0; b >>>= 0;
     if (b === 0) throw new DivideError(addr);
     return (a % b) >>> 0;
-}
-// 16-bit idiv r16 (dx:ax / r16): the quotient must fit in int16, else #DE
-export function idiv16(a, b, addr) {
-    a |= 0; b = (b << 16) >> 16;
-    if (b === 0) throw new DivideError(addr);
-    const q = (a / b) | 0;
-    if (q < -0x8000 || q > 0x7fff) throw new DivideError(addr);
-    return q;
-}
-export function irem16(a, b, addr) {
-    a |= 0; b = (b << 16) >> 16;
-    if (b === 0) throw new DivideError(addr);
-    const q = (a / b) | 0;
-    if (q < -0x8000 || q > 0x7fff) throw new DivideError(addr);
-    return (a % b) | 0;
 }

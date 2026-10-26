@@ -7406,55 +7406,6 @@ export function randomBelow(limit: number) {
     return irem32(r, n, 0x43b194);
 }
 
-// Original: sub_43b5d8 at 0x43b5d8
-// No direct call site.
-/** Notifies, posts the local defeat message and removes the local player, checking victory. */
-export function eliminateLocalPlayer(world: any) {
-    const noPos = NO_MESSAGE_POS;
-    const player = world.getLocalPlayer();
-    world.invokeNotifyCallback(player, 0x1000);
-    const message = G.data_4a0cc0.getString(0x13, 0);
-    postGameMessage(2, noPos, message);
-    const localPlayer = world.getLocalPlayer();
-    return world.removePlayerAndCheckVictory(localPlayer);
-}
-
-// Original: sub_43bb25 at 0x43bb25
-// No direct call site. Same spiral search as CWorld.findFreeRoadCellNearObject, with canBeEnteredBy as the
-// condition.
-/** Spiral search from an object for an unoccupied grid object the mobile may enter. */
-export function findEnterableFreeCellNearObject(world: any, object: any, mobile: any) {
-    const center = object.getPosition();
-    let radius = 1;
-    let negRadius = -1;
-    for (;;) {
-        if (!(negRadius > radius)) {
-            const maxY = int16(radius + highInt16(center));
-            let cellX = int16(negRadius + int16(center));
-            const minY = int16(negRadius + highInt16(center));
-            const maxX = int16(radius + int16(center));
-            do {
-                if (!(negRadius > radius)) {
-                    let cellY = minY;
-                    do {
-                        const cell = pack16(cellX, cellY);
-                        if (world.isCellInMapBounds(cell) !== 0) {
-                            const candidate = world.getObjectById(world.getCellObjectId(cell));
-                            if (candidate.canBeEnteredBy(mobile) !== 0 && candidate.getFirstOccupant() === 0) {
-                                return candidate;
-                            }
-                        }
-                        cellY = int16(cellY + 1);
-                    } while (cellY <= maxY);
-                }
-                cellX = int16(cellX + 1);
-            } while (maxX >= cellX);
-        }
-        negRadius = int16(negRadius - 1);
-        radius = int16(radius + 1);
-    }
-}
-
 // Original: sub_43c300 at 0x43c300
 // Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
 /** Destroys the world's 16 embedded CObList elements. */

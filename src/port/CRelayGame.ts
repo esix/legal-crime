@@ -2,11 +2,9 @@
 // The sessions are elements of a static array of 1000.
 // Original: size 0x8c, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte } from "../runtime/mem.js";
-import { format, printf } from "./crt.js";
-import { BinaryFile } from "./gameFiles.ts";
+import { printf } from "./crt.js";
 import { formatTurnMessage } from "./packets.js";
 // </imports>
 
@@ -24,95 +22,6 @@ export class CRelayGame {
         return this;
     }
 
-    // Original: sub_442450 at 0x442450
-    // Creates the next "gam%05ld" log file. Returns -1 if it cannot be created, else 0.
-    /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
-    openGameSession() {
-      let fileName = "";
-      let value = 1;
-      this.useState = value;
-      G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
-      fileName = format("gam%05ld", G.data_48d6f8);
-      this.logFile = BinaryFile.create(fileName);
-      if (!this.logFile) {
-        return -1;
-      }
-      value = 0;
-      this.firstPlayer = value;
-      this.lastPlayer = value;
-      this.playerNodeCount = 0;
-      this.connectedPlayerCount = 0;
-      this.turnDoneCount = 0;
-      this.currentTurn = 0;
-      this.logLength = value;
-      this.unknown80 = value;
-      this.unknown84 = value;
-      this.lastPlayerId = 2;
-      return value;
-    }
-
-    // Original: sub_4425f6 at 0x4425f6
-    /** Returns the first player node whose state is 3 (disconnected), or 0. */
-    findDisconnectedPlayer() {
-      let node = this.firstPlayer;
-      if (node) {
-        if (node.getState() !== 3) {
-          do {
-            node = node.getNext();
-            if (!node) {
-              break;
-            }
-          } while (node.getState() !== 3);
-        }
-      }
-      return node;
-    }
-
-    // Original: sub_442634 at 0x442634
-    /** Increments the active player count and sets the node back to state 1. */
-    reactivatePlayer(node: any) {
-      this.connectedPlayerCount = ((this.connectedPlayerCount + 1) << 16) >> 16;
-      node.setState(1);
-      return node.updateSentOffset(0);
-    }
-
-    // Original: sub_442660 at 0x442660
-    /** Appends a player node to the list tail, links it to this session and bumps both counters. */
-    appendPlayer(node: any) {
-      const tail = this.lastPlayer;
-      if (tail) {
-        tail.setNext(node);
-        node.setPrev(this.lastPlayer);
-        node.setNext(0);
-        this.lastPlayer = node;
-      } else {
-        node.setPrev(0);
-        node.setNext(0);
-        this.firstPlayer = node;
-        this.lastPlayer = node;
-      }
-      node.attachToTransfer(this);
-      this.playerNodeCount = ((this.playerNodeCount + 1) << 16) >> 16;
-      this.connectedPlayerCount = ((this.connectedPlayerCount + 1) << 16) >> 16;
-      return; // the original returns a stale value here
-    }
-
-    // Original: sub_4427c0 at 0x4427c0
-    /** Increments and returns the next player id counter at +0x78. */
-    allocatePlayerId() {
-      this.lastPlayerId = ((this.lastPlayerId + 1) << 16) >> 16;
-      // The original returns only a 16-bit value (the upper half of the register is stale); both callers use only
-      // the low word.
-      return this.lastPlayerId;
-    }
-
-    // Original: sub_4427e7 at 0x4427e7
-    // The session allocator picks the first of the 1000 elements returning 0.
-    /** Returns the in-use state at +0x88 (0 = free). */
-    getUseState() {
-        return this.useState | 0;
-    }
-
     // Original: sub_4424e0 at 0x4424e0
     /** Frees a game session: unlinks all its players and closes its log file. */
     closeSession() {
@@ -124,14 +33,6 @@ export class CRelayGame {
       }
       this.logFile.close();
       return 0;
-    }
-
-    // Original: sub_442520 at 0x442520
-    // Returns this.
-    /** Sets a game session's +0x88 state to 2 and returns it. */
-    markClosing() {
-      this.useState = 2;
-      return this;
     }
 
     // Original: sub_442538 at 0x442538
@@ -184,12 +85,6 @@ export class CRelayGame {
       return this.logLength;
     }
 
-    // Original: sub_442716 at 0x442716
-    /** Reads bytes from a game session's log file at the given offset. */
-    readLog(buffer: any, byteCount: any, fileOffset: any) {
-      return this.logFile.readAt(fileOffset, buffer, byteCount);
-    }
-
     // Original: sub_442750 at 0x442750
     // When turnDoneCount has reached connectedPlayerCount, resets it, advances currentTurn modulo 0x80, formats it
     // into a turn message and appends that to the log file. Returns turnDoneCount on the early exit (only its low
@@ -209,19 +104,6 @@ export class CRelayGame {
       return this.appendRecord(msgBuffer);
     }
 
-    // Original: sub_4427a0 at 0x4427a0
-    /** Counts one more player done with the turn; advances the session turn when all are done. */
-    registerTurnDone() {
-      this.turnDoneCount = ((this.turnDoneCount + 1) << 16) >> 16;
-      return this.advanceTurn();
-    }
-
-    // Original: sub_4427d6 at 0x4427d6
-    /** Returns the session log file's write position (bytes logged so far). */
-    getLogLength() {
-      return this.logLength | 0;
-    }
-
     // Original: sub_442800 at 0x442800
     /** Recounts session players whose turn byte equals the session's current turn. */
     recountTurnDone() {
@@ -239,12 +121,5 @@ export class CRelayGame {
       return; // the original returns a stale value here (0 when the loop ran)
     }
 
-    // Original: sub_442b50 at 0x442b50
-    /** Returns the session's current turn byte. */
-    getCurrentTurn() {
-      // The original returns only a byte (the upper 24 bits of the register are stale); the only caller compares
-      // the low byte.
-      return this.currentTurn & 0xff;
-    }
 }
 

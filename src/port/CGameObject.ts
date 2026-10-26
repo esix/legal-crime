@@ -76,13 +76,6 @@ export class CGameObject {
         return 1;
     }
 
-    // Original: sub_414f14 at 0x414f14
-    // A placeholder text ("Kokeilu" is Finnish for "test").
-    /** Returns the multi-line description text for the object. */
-    getDescription() {
-        return "Kokeilu\nKok";
-    }
-
     // Original: sub_414f20 at 0x414f20
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag(): string | 0 {
@@ -185,12 +178,6 @@ export class CGameObject {
         this.objectId = 0;
         return this;
     }
-
-    vt8(...args: any[]): any { return (this as any).getObjectId(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).drawInfoPanel(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).getDescription(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).notifyChange(...args); }   // call sites not yet resolved
 

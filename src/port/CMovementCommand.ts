@@ -5,7 +5,6 @@
 // <imports>
 import { highInt16, highUint16, int16 } from "../runtime/mem.js";
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -15,19 +14,6 @@ export class CMovementCommand extends CCommand {
     /** Returns the destination/target object. */
     getTargetObject() {
       return this.destination;
-    }
-
-    // Original: sub_424330 at 0x424330
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CMovementCommand);
-        this.destructCommand();                      // base destructor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4279e7 at 0x4279e7

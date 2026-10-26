@@ -2,59 +2,11 @@
 // <imports>
 import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.js";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { crtFtoUint16, pow } from "./crt.js";
+import { pow } from "./crt.js";
 // </imports>
 
 // Jump table of stepCellInDirection's switch (code addresses of the case blocks), indexed by direction 0..3.
 const STEP_DIRECTION_JUMP_TABLE = [0x427c3c, 0x427c48, 0x427c42, 0x427c4e];
-
-// Original: sub_403165 at 0x403165
-// Each argument is a packed pair of int16 words (low, high). Builds 4 corner points A[] from the A ranges and B[]
-// from the B ranges; returns the minimum over all 16 pairs of trunc16(sqrt(pow(dx,2) + pow(dy,2))), starting
-// from 0x2710.
-/** Returns the minimum distance between the corners of two rectangles (capped at 10000). */
-export function getMinRectCornerDistance(xRangeA, yRangeA, xRangeB, yRangeB) {
-    let minDist = 0x2710;
-    // A[2*i] = x, A[2*i+1] = y
-    const A = new Int16Array(8);
-    const B = new Int16Array(8);
-    A[0] = int16(xRangeA);
-    A[2] = int16(xRangeA);
-    A[4] = highInt16(xRangeA);
-    A[6] = highInt16(xRangeA);
-    B[0] = int16(xRangeB);
-    B[2] = int16(xRangeB);
-    B[4] = highInt16(xRangeB);
-    B[6] = highInt16(xRangeB);
-    A[1] = int16(yRangeA);
-    A[3] = highInt16(yRangeA);
-    A[5] = int16(yRangeA);
-    A[7] = highInt16(yRangeA);
-    B[1] = int16(yRangeB);
-    B[3] = highInt16(yRangeB);
-    B[5] = int16(yRangeB);
-    B[7] = highInt16(yRangeB);
-    // 16-bit loop counter
-    for (let i = 0; i < 4; i = (i + 1) & 0xffff) {
-        const pAx = 2 * i;
-        const pAy = 2 * i + 1;
-        for (let j = 0; j < 4; j = (j + 1) & 0xffff) {
-            const deltaX = (A[pAx] - B[2 * j]) | 0;
-            // int32 -> double is exact; pow returns an X87 value
-            const st0_1 = pow(deltaX, 2.0);
-            const dy = (A[pAy] - B[2 * j + 1]) | 0;
-            // the first pow result is kept as the full X87 value
-            const st0_2 = pow(dy, 2.0);
-            // one x87 rounding for the sum, then x87 sqrt on the 80-bit sum
-            const r = sqrt(add(st0_2, st0_1));
-            const dist = crtFtoUint16(r);       // X87 → uint16, truncated
-            if (int16(dist) < int16(minDist)) {
-                minDist = dist;
-            }
-        }
-    }
-    return minDist;
-}
 
 // Original: sub_420b10 at 0x420b10
 /** Returns 1 if a < b as unsigned 32-bit values, else 0. */
@@ -87,21 +39,6 @@ export function stepCellInDirection(packedCell, direction) {
         }
     }
     return v;
-}
-
-// Original: sub_427c82 at 0x427c82
-// Nothing in the original binary calls or references this function.
-/** Returns 1 if stepping packedFrom in the given direction lands on packedTo, else 0. */
-export function isCellStepInDirection(packedFrom, packedTo, direction) {
-    const stepped = stepCellInDirection(packedFrom, direction);
-    let result;
-    if (int16(stepped) === int16(packedTo) && highInt16(stepped) === highInt16(packedTo)) {
-        result = 1;
-    } else {
-        result = 0;
-    }
-    result = ((result < 1) ? -1 : 0) + 1;
-    return result;
 }
 
 // Original: sub_428116 at 0x428116

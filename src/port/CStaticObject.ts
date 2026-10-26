@@ -39,36 +39,6 @@ export class CStaticObject extends CMapObject {
       return block;
     }
 
-    // Original: sub_402bb0 at 0x402bb0
-    /** Stub returning 0; never overridden or called. */
-    unusedQuery140() {
-      return 0;
-    }
-
-    // Original: sub_402bc0 at 0x402bc0
-    /** Stub returning 0; never overridden or called. */
-    unusedQuery144() {
-      return 0;
-    }
-
-    // Original: sub_402bd0 at 0x402bd0
-    /** Empty stub taking one argument; never overridden or called. */
-    unusedNotify148(value: any) {
-      return; // the original returns a stale value here
-    }
-
-    // Original: sub_402be0 at 0x402be0
-    /** Empty stub taking one argument; never overridden or called. */
-    unusedNotify14c(value: any) {
-      return; // the original returns a stale value here
-    }
-
-    // Original: sub_402bf0 at 0x402bf0
-    /** Stub returning 0; never overridden or called. */
-    unusedQuery150() {
-      return 0;
-    }
-
     // Original: sub_402c00 at 0x402c00
     /** Structure kind: 0 generic, 1 road, 2 residential, 3 hotel/HQ, 4 business, 5 police. */
     getStructureKind() {
@@ -91,12 +61,6 @@ export class CStaticObject extends CMapObject {
     /** One capture attempt by a unit; returns 1 when done (captured or not capturable). */
     attemptCapture(attacker: any, attemptCount: any) {
       return 1;
-    }
-
-    // Original: sub_402c80 at 0x402c80
-    /** Constant per-class code: 0 default, 4 residential, 2 hotel/HQ; no known callers. */
-    getStructureClass() {
-      return 0;
     }
 
     // Original: sub_402c90 at 0x402c90

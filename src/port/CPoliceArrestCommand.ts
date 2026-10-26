@@ -8,7 +8,6 @@ import { int16, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
 // </imports>
 
@@ -195,20 +194,6 @@ export class CPoliceArrestCommand extends CMovementCommand {
     // Original: sub_4466d0 at 0x4466d0
     getFactoryId() {
       return 0x21;
-    }
-
-    // Original: sub_4466e0 at 0x4466e0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CPoliceArrestCommand);
-        setClass(this, CMovementCommand);               // CMovementCommand destructor, inlined
-        this.destructCommand();
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_4460c5 at 0x4460c5

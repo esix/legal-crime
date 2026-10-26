@@ -1158,13 +1158,6 @@ export class CPacket extends CRefItem {
       }
     }
 
-    // Original: sub_45a440 at 0x45a440
-    // No direct call site. Format "%d %d 0 \n" with type 2 and value as int16.
-    /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
-    writeType2Message(value: any) {
-      return this.setPayloadMessage(format("%d %d 0 \n", 2, int16(value)));
-    }
-
     // Original: sub_45a530 at 0x45a530
     // (The original stores the low byte through a pointer and returns it merged into the sscanf count.)
     /** Returns the low byte of the third payload number ("%*d %*d %d"): the turn sequence. */

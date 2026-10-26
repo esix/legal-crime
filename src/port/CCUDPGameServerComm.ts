@@ -4,7 +4,7 @@
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
+import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CPacket, CPacketAck, setClass } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.js";
@@ -104,13 +104,6 @@ export class CCUDPGameServerComm {
       Ordinal_WSOCK32_3(this.socket);
       Ordinal_WSOCK32_116();
       return 3;
-    }
-
-    // Original: sub_465657 at 0x465657
-    /** Returns 1 if the mutex handle exists (comm initialised). */
-    isOpen() {
-      const result = (ult(this.mutex, 1) ? -1 : 0) + 1;
-      return result;
     }
 
     // Original: sub_465670 at 0x465670
@@ -400,19 +393,6 @@ export class CCUDPGameServerComm {
       return this.sendWindow;
     }
 
-    // Original: sub_465f84 at 0x465f84
-    // The word is merged into the low half of the default 2, i.e. zero-extended.
-    /** Returns max-player word read under the mutex, 2 if lock fails. */
-    getMaxPlayers() {
-      let result = 2;
-      const locked = this.lock();
-      if (locked !== 0) {
-        result = (result & 0xffff0000) | (this.maxPlayers & 0xffff);
-        this.unlock();
-      }
-      return result;
-    }
-
     // Original: sub_465fb0 at 0x465fb0
     // Returns lock()'s 0, or unlock()'s result.
     /** Store max-player word under the mutex. */
@@ -430,21 +410,6 @@ export class CCUDPGameServerComm {
     getPlayerPing(playerId: any) {
       // playerId is not read.
       return this.getAverageRoundTrip();
-    }
-
-    // Original: sub_466306 at 0x466306
-    // Also 0 when the mutex wait fails.
-    /** Returns 1 under the mutex when queued "5 " game packet count is nonzero. */
-    hasQueuedGamePackets() {
-      let result = 0;
-      const locked = this.lock();
-      if (locked !== 0) {
-        if (this.queuedGamePacketCount !== result) {
-          result = 1;
-        }
-        this.unlock();
-      }
-      return result;
     }
 
     // Original: sub_466334 at 0x466334
@@ -513,12 +478,6 @@ export class CCUDPGameServerComm {
     /** Empty stub; argument ignored. */
     setServerOption(value: any) {
       return; // the original returns a stale value here
-    }
-
-    // Original: sub_466440 at 0x466440
-    /** Stub that always returns 1. */
-    isServerConnected() {
-      return 1;
     }
 
     // Original: sub_465940 at 0x465940
@@ -935,12 +894,6 @@ export class CCUDPGameServerComm {
       return;
       // the original returns a stale value here
     }
-
-    vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
 

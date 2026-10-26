@@ -40,12 +40,6 @@ export class CGameInput {
       return "";
     }
 
-    // Original: sub_404cd7 at 0x404cd7
-    /** Sets maximum string width used by readString (text input). */
-    setMaxStringLength(maxLength: any) {
-      return; // the original returns a stale value
-    }
-
     // Original: sub_404ce0 at 0x404ce0
     /** Starts a read pass (packet: receive into buffer; file: open and seek); 1 if data. */
     beginRead() {
@@ -64,12 +58,6 @@ export class CGameInput {
       return this.world;
     }
 
-    // Original: sub_405220 at 0x405220
-    /** Logs the packet length and data for debugging. */
-    dumpDebug() {
-      return; // the original returns a stale value
-    }
-
     // Original: sub_404ca0 at 0x404ca0
     // Returns this.
     /** Constructor (CGameInput). */
@@ -78,11 +66,5 @@ export class CGameInput {
       this.world = gameWorld;
       return this;
     }
-
-    vt8(...args: any[]): any { return (this as any).beginRead(...args); }   // call sites not yet resolved
-
-    vt10(...args: any[]): any { return (this as any).readInt16(...args); }   // call sites not yet resolved
-
-    vt14(...args: any[]): any { return (this as any).readInt32(...args); }   // call sites not yet resolved
 
 }

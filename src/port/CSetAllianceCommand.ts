@@ -3,7 +3,6 @@
 // Original: vtable 0x485af0, size 0x28.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x485af0
@@ -12,19 +11,6 @@ export class CSetAllianceCommand extends CCommand {
     // Command type id. The original sets only the low byte of the return value.
     getFactoryId() {
       return 0x25;
-    }
-
-    // Original: sub_430570 at 0x430570
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CSetAllianceCommand);
-        this.destructCommand();                      // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_432ae0 at 0x432ae0

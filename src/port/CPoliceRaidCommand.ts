@@ -9,7 +9,6 @@ import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 
@@ -21,20 +20,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
       return 0x21;
-    }
-
-    // Original: sub_4304e0 at 0x4304e0
-    // Deleting destructor.
-    destroyCommand(flags: any) {
-      if (this) {
-        setClass(this, CPoliceRaidCommand);
-        setClass(this, CMovementCommand);               // CMovementCommand dtor inlined
-        this.destructCommand();                      // CCommand dtor
-        if (flags & 1) {
-          crtOperatorDelete(this);
-        }
-      }
-      return this;
     }
 
     // Original: sub_445cf1 at 0x445cf1
