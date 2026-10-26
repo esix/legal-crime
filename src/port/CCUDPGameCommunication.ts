@@ -182,7 +182,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 5;
       }
       // thread procedure: runUdpCommReceiveThread
-      result = crtBeginThread(0x4584a0, 0, this);
+      result = crtBeginThread(runUdpCommReceiveThread, 0, this);
       this.threadHandle = result;
       if ((result | 0) === -1) {
         Ordinal_WSOCK32_3(this.socket);

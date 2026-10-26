@@ -17,8 +17,8 @@
 //               SendMessageA / DispatchMessageA / DestroyWindow for them, and fills hostId/kind/parent/destroyed.
 //               Notifications to the game (MCIWNDM_NOTIFYMODE 0x4c8, MM_MCINOTIFY 0x3b9) are posted with
 //               user32.js PostMessageA(H.hwnd, ...).
-//   wndProcVA   lpfnWndProc address from RegisterClassA (0x4192b0); dispatch = callAddr(wndProcVA, ...).
-//   wndClass    { name, style, wndProcVA, hInstance, hIcon, hCursor, hbrBackground } registered class.
+//   wndProc     lpfnWndProc from RegisterClassA (mainWindowProc); hostSend calls it.
+//   wndClass    { name, style, wndProc, hInstance, hIcon, hCursor, hbrBackground } registered class.
 //   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }. Records:
 //               { hwnd, message, wParam, lParam, time, x, y, key, ctrl, alt } (msgqueue.js header).
 //   timers      Map key -> { hwnd, id, period, proc, nextDue, ready }.
@@ -46,7 +46,7 @@ export const H = {
   // core
   hInstance: 0,
   hwnd: 0,
-  wndProcVA: 0,
+  wndProc: 0,
   wndClass: null,
   msgQueue: { posted: [], input: [], quitPending: false, exitCode: 0 },
   timers: new Map(),

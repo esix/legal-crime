@@ -2,10 +2,9 @@
 // the scheduler, players, game time, episode loading and the end-of-game checks.
 // The cell grid is an Array of rows; each row is a Uint16Array of object ids (0xea60 = empty).
 // Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
-// notifyCallback is a code address called with callAddr.
+// notifyCallback is a function fn(notifyContext, value, code), or 0.
 // Original: vtable 0x48d2f0, size 0x50c.
 // <imports>
-import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
@@ -723,9 +722,9 @@ export class CWorld {
     }
 
     // Original: sub_43af34 at 0x43af34
-    /** Stores the notification callback code pointer and its context */
-    setNotifyCallback(callbackAddr: number, context: CApp) {
-        this.notifyCallback = callbackAddr;             // code address
+    /** Stores the notification callback fn(context, value, code) and its context */
+    setNotifyCallback(callback: (context: CApp, value: any, code: number) => any, context: CApp) {
+        this.notifyCallback = callback;
         this.notifyContext = context;
         return context;
     }
@@ -834,7 +833,7 @@ export class CWorld {
     invokeNotifyCallback(param: CGameObject | 0, eventCode: number) {
         let result = this.notifyCallback;
         if (result !== 0) {
-            result = callAddr(result, this.notifyContext, param, eventCode);
+            result = result(this.notifyContext, param, eventCode);
         }
         return result;
     }
@@ -7038,7 +7037,7 @@ export class CWorld {
     /** Constructor (CWorld). */
     initWorld(comm: any): any {
         // 16 CObLists, constructor at 0x414bc0
-        crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -7106,7 +7105,7 @@ export class CWorld {
     // The second argument is never read (the only caller passes 0).
     /** Constructor (CWorld). */
     initWorldB(comm: any, unused: any): any {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -7174,7 +7173,7 @@ export class CWorld {
     // The second argument is never read.
     /** Constructor (CWorld). */
     initWorldC(hostFlag: number, unused: number, relayFlag: number): any {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -7460,6 +7459,6 @@ export function findEnterableFreeCellNearObject(world: any, object: any, mobile:
 // Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
 /** Destroys the world's 16 embedded CObList elements. */
 export function destroyWorldObListArray(obLists: any) {
-    crtVecDtor(obLists, 0x14, 0x10, 0x414c40);
+    crtVecDtor(obLists, 0x14, 0x10, (list: any, flags: number) => list.destroyList(flags));
     return; // the original returns a stale value here
 }

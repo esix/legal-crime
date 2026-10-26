@@ -132,6 +132,7 @@ async function runChild(name, { shots, every, dist }) {
 // structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
 // Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer) and the
 // constant string table are left out, so the port can drop them.
+// A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array, or a Uint8Array in one of
 // the text globals) hashes as its C string (cp1251, up to the NUL), the same as the equal JS string; in the
 // string-pointer globals a number is an address of a string in the exe image and hashes as that string.
@@ -149,6 +150,7 @@ function stateDigest(G) {
         if (t === 'string') { mix('"' + v); return; }
         if (t === 'number' && pointers && v !== 0) { mix('"' + imageString(v)); return; }
         if (t === 'number' || t === 'boolean') { mix(v); return; }
+        if (t === 'function' && typeof v.codeAddress === 'number') { mix(v.codeAddress); return; }   // a code pointer
         if (v === null || v === undefined || t !== 'object') { mix(t); return; }
         if (ArrayBuffer.isView(v)) {
             if (v instanceof Int8Array || (text && v instanceof Uint8Array)) { mix('"' + cString(v)); return; }

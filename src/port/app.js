@@ -318,7 +318,7 @@ export function destroyCdAudioAtExit() {
 /** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
 export function constructCDAudioGlobal() {
     G.data_4a0e54.initCDAudio();
-    return atexit(0x41ede4);
+    return atexit(destroyCdAudioAtExit);
 }
 
 // Original: sub_437760 at 0x437760

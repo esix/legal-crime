@@ -1392,7 +1392,7 @@ export class CPlayer extends CGameObject {
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
       // construct the 8 CPtr skill-effect timestamps
-      crtVecCtor(this.skillEffectTimes, 4, 8, 0x4208f0, 0);
+      crtVecCtor(this.skillEffectTimes, 4, 8, (time: any) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
       G.data_4a139c[0] = G.data_4a0cc0.getString(0x14, 3);

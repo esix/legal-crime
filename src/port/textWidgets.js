@@ -8,6 +8,6 @@ import { crtVecDtor } from "./crt.js";
 /** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
 export function destroyLicenceTextWidgets(widgets) {
   // element destructor: sub_45d080
-  crtVecDtor(widgets, 0x48, 7, 0x45d080);
+  crtVecDtor(widgets, 0x48, 7, (widget, flags) => widget.destroyArrayElement(flags));
   return; // the original returns a stale, unset value
 }

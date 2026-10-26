@@ -246,7 +246,7 @@ export function startTcpServer(server) {
     return 3;
   }
   G.data_48d8cc = 1;
-  rc = crtBeginThread(0x4455f2, 0, server);
+  rc = crtBeginThread(tcpServerThreadMain, 0, server);
   if ((rc | 0) === -1) {
     return 4;
   }

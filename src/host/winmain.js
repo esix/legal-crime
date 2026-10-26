@@ -6,7 +6,7 @@
 //   winMainPump()                = one loop iteration: GetMessageA → TranslateMessage → DispatchMessageA,
 //   winMainEnd(msg)              = after the loop (destroy the app, return MSG.wParam).
 //
-// Bootstrap order: image + globals + registry, asset preload (before the static ctors), CRT clock base, game
+// Bootstrap order: globals, asset preload (before the static ctors), CRT clock base, game
 // static constructors in table order, WinMain, CRT exit (crtExit throws HostExit; only the top level here
 // catches it).
 // <imports>
@@ -14,7 +14,6 @@ import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from
 import { initMapObjectTagTable } from '../port/cityMap.js';
 import { clock, crtExit, crtOperatorNew } from '../port/crt.js';
 import { initStringTableAndCountdown } from '../port/random.js';
-import { initRegistry } from '../port/registry.js';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
@@ -209,9 +208,8 @@ function topLevelCatch(e) {
 // Host bootstrap.
 export async function boot(canvas) {
     H.canvas = canvas;
-    // Step 1: globals, vtables + VA registry (registry.js initRegistry).
+    // Step 1: globals.
     initGlobals();
-    initRegistry();
     // Step 2: virtual file store — every listed asset is preloaded before the static ctors.
     await preloadAssets();
     await Promise.all([preloadPictures(), preloadSounds()]);

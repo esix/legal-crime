@@ -159,7 +159,7 @@ export class CCoarseScheduler extends CScheduler {
                 page[n] = new CCoarseSchedulerBucket();
             }
             if (page) {
-                crtVecCtor(page, 0x14, 0x90, 0x417840, 0);
+                crtVecCtor(page, 0x14, 0x90, (bucket: any) => bucket.initCoarseSchedulerBucket(), 0);
             }
             this.slotPages[0][dayOfYear] = page;
         }
@@ -212,5 +212,5 @@ export class CCoarseScheduler extends CScheduler {
 // Runs the vector destructor over a day's 0x90 CCoarseSchedulerBucket entries.
 /** Destroys the 0x90 per-slot event lists of the coarse scheduler. */
 export function destroyCoarseSchedulerDayLists(dayLists: any) {
-    return crtVecDtor(dayLists, 0x14, 0x90, 0x417810);
+    return crtVecDtor(dayLists, 0x14, 0x90, (bucket: any, flags: number) => bucket.destructCoarseSchedulerBucket(flags));
 }

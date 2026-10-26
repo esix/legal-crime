@@ -13,7 +13,6 @@
 // ===================================================================================
 // <imports>
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.js";
-import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.js";
@@ -1817,14 +1816,15 @@ export function msize(ptr) {
 }
 
 // Original: sub_46b8e8 at 0x46b8e8
-// (p, size, count, ctor, dtor): ctor(this = p[i]) for i = 0..count-1 (unsigned); returns p.
+// (p, size, count, ctor, dtor): ctor(p[i]) for i = 0..count-1 (unsigned); returns p. ctor is a function (the
+// original's code pointer) or 0.
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i]).
 /** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
-export function crtVecCtor(array, elemSize, count, ctorAddr, unused1) {
-    if (array !== 0 && ctorAddr !== 0) {
+export function crtVecCtor(array, elemSize, count, ctor, unused1) {
+    if (array !== 0 && ctor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
-        for (let i = 0; i < count; i++) callAddr(ctorAddr, arr[base + i]);
+        for (let i = 0; i < count; i++) ctor(arr[base + i]);
     }
     return array;
 }
@@ -1840,13 +1840,14 @@ function vecElems(p, size, who) {
 }
 
 // Original: sub_46b7c4 at 0x46b7c4
-// (p, size, count, dtor): dtor(this = p[i], 2) for i = count-1 .. 0.
+// (p, size, count, dtor): dtor(p[i], 2) for i = count-1 .. 0. dtor is a function (the original's code pointer)
+// or 0.
 // p is a JS Array or an ElemPtr into one, as for crtVecCtor.
 /** CRT __vec_dtor: runs a destructor on each array element in reverse order. */
-export function crtVecDtor(array, elemSize, count, dtorAddr) {
-    if (array !== 0 && dtorAddr !== 0) {
+export function crtVecDtor(array, elemSize, count, dtor) {
+    if (array !== 0 && dtor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
-        for (let i = (count >>> 0) - 1; i >= 0; i--) callAddr(dtorAddr, arr[base + i], 2);
+        for (let i = (count >>> 0) - 1; i >= 0; i--) dtor(arr[base + i], 2);
     }
     return;                                                   // the original returns a stale value
 }
@@ -2025,9 +2026,9 @@ export function crtSleep(seconds) {
 // Original: sub_46c1c0 at 0x46c1c0
 // LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
 /** CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full. */
-export function atexit(fnAddr) {
+export function atexit(fn) {
     if (CRT_ATEXIT.length >= 64) return 1;                    // limit <= ptr
-    CRT_ATEXIT.push(fnAddr | 0);
+    CRT_ATEXIT.push(fn);
     return 0;
 }
 const CRT_ATEXIT = [];
@@ -2037,7 +2038,7 @@ const CRT_ATEXIT = [];
 // no file open for writing.) ExitProcess never returns, so the host is stopped with a HostExit.
 /** CRT exit: runs atexit handlers, then exits the process. */
 export function crtExit(exitCode) {
-    while (CRT_ATEXIT.length > 0) callAddr(CRT_ATEXIT.pop());
+    while (CRT_ATEXIT.length > 0) CRT_ATEXIT.pop()();
     throw new HostExit(exitCode, 'Capone exit (sub_46ca50: ExitProcess)');
 }
 

@@ -159,7 +159,7 @@ export class CCUDPGameServerComm {
         return 5;
       }
       // thread procedure address (runUdpServerCommThread)
-      result = crtBeginThread(0x4654a1, 0, this);
+      result = crtBeginThread(runUdpServerCommThread, 0, this);
       this.threadHandle = result | 0;
       if ((result | 0) === -1) {
         Ordinal_WSOCK32_3(this.socket);

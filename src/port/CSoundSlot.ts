@@ -122,6 +122,6 @@ export class CSoundSlot {
 // Destructor of the application's CSoundSlot[0xcd] array.
 /** Destroys the application's 0xcd sound slots. */
 export function destroySoundSlotArray(slots: any) {
-    crtVecDtor(slots, 0x108, 0xcd, 0x41ee40);
+    crtVecDtor(slots, 0x108, 0xcd, (slot: any, flags: number) => slot.destroySoundSlot(flags));
     return; // the original returns a stale value here
 }

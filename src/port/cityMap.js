@@ -1,12 +1,13 @@
 // The city block type table, the map object tag table and factories, and business value tiers.
 // <imports>
-import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.js";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { strcmp } from "./crt.js";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.js";
+import { codePointer } from "../runtime/codePointer.js";
 // </imports>
+
 
 // Original: sub_4207d0 at 0x4207d0
 // BLOCK_TYPE_COUNT is 0x26.
@@ -123,7 +124,7 @@ export function createEmptyLot() {
 }
 
 // Original: sub_42fdb6 at 0x42fdb6
-// G.data_485858 is a {tag; factory} table terminated by {0, 0}; the tags are filled in by initMapObjectTagTable.
+// G.data_485858 is a {tag; factory} table terminated by {0, 0}; initMapObjectTagTable fills it in.
 /** Looks the tag up in the factory table 0x485858 and returns the created object, or 0. */
 export function createCityObjectByTag(tag) {
     let index = 0;                                          // 16-bit
@@ -144,14 +145,17 @@ export function createCityObjectByTag(tag) {
     if (G.data_485858[int16(index)].field_0x0 === 0) {
         return 0;
     }
-    // code pointer, no arguments
-    return callAddr(G.data_485858[int16(index)].field_0x4);
+    return G.data_485858[int16(index)].field_0x4();
 }
 
 // Original: sub_4301d6 at 0x4301d6
-// The tags are the strings "BUIL", "ROAD" and "FRPL".
-/** Fills the BUIL/ROAD/FRPL tag pointers of the map object tag table. */
+// The tags are the strings "BUIL", "ROAD" and "FRPL". (The factories are static data in the original; they are set
+// here too, before anything reads the table.)
+/** Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table. */
 export function initMapObjectTagTable() {
+    G.data_485858[0].field_0x4 = codePointer(createResidentialBuilding, 0x42fd50);
+    G.data_485858[1].field_0x4 = codePointer(createRoad, 0x42fd72);
+    G.data_485858[2].field_0x4 = codePointer(createEmptyLot, 0x42fd94);
     let ptr = MAP_OBJECT_TAG_BUILDING;
     G.data_485858[0].field_0x0 = ptr;
     ptr = MAP_OBJECT_TAG_ROAD;

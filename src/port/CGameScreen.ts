@@ -158,16 +158,16 @@ export class CGameScreen {
     /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
     initGameScreen(): any {
       // Construct the 6 large buttons (elements 0..5).
-      crtVecCtor(this.hudButtons, 0x78, 6, 0x402010, 0);
+      crtVecCtor(this.hudButtons, 0x78, 6, (button: any) => button.initHudButton(), 0);
       // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, 0x402010, 0);
+      crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, (button: any) => button.initHudButton(), 0);
       // Construct the embedded selection list.
       const selList = this.selectionList;
       selList.items.initList();
       setClass(selList, CObList);
       this.messageLog.initMsgLog();
       // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, 0xa, 0x414bc0, 0);
+      crtVecCtor(this.unitGroups, 0x14, 0xa, (list: any) => list.initObList(), 0);
       this.backSurface = 0;
       this.buttonSurface = 0;
       this.minimapSurface = 0;
@@ -5683,7 +5683,7 @@ function qwordSlots(x: number) {
 // Array destructor of the game screen's 10 unit-group lists.
 /** Destroys the game screen's 10 unit-group CObList elements. */
 export function destroyUnitGroupLists(groupLists: any) {
-  crtVecDtor(groupLists, 0x14, 0xa, 0x414c40);
+  crtVecDtor(groupLists, 0x14, 0xa, (list: any, flags: number) => list.destroyList(flags));
   return; // the original returns a stale value here
 }
 
@@ -5691,7 +5691,7 @@ export function destroyUnitGroupLists(groupLists: any) {
 // Array destructor of the 12 small buttons (elements 6..17 of the button array).
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
 export function destroySmallHudButtons(buttons: any) {
-  crtVecDtor(buttons, 0x78, 0xc, 0x414c70);
+  crtVecDtor(buttons, 0x78, 0xc, (button: any, flags: number) => button.destroyHudButton(flags));
   return; // the original returns a stale value here
 }
 
@@ -5699,6 +5699,6 @@ export function destroySmallHudButtons(buttons: any) {
 // Array destructor of the 6 large buttons (elements 0..5).
 /** Destroys the 6 large HUD buttons (elements 0..5 of the button array). */
 export function destroyLargeHudButtons(buttons: any) {
-  crtVecDtor(buttons, 0x78, 6, 0x414c70);
+  crtVecDtor(buttons, 0x78, 6, (button: any, flags: number) => button.destroyHudButton(flags));
   return; // the original returns a stale value here
 }

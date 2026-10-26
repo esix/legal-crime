@@ -10,7 +10,7 @@ import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { setCdMusicMode, shutdownAppWindow } from "./app.js";
+import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { cString, crtOperatorDelete, crtOperatorNew, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
@@ -18,6 +18,7 @@ import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
+import { codePointer } from "../runtime/codePointer.js";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
 
@@ -68,6 +69,11 @@ const MENU_SOUND_FILES = (() => {
     t[25] = "LoseEffect.wav";
     return t;
 })();
+
+// The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback (the original
+// registers the code addresses of the two CApp methods).
+const onWorldLoadNotify = codePointer((app: CApp, value: any, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
+const forwardWorldNotify = codePointer((app: CApp, value: any, code: number) => app.forwardWorldNotify(value, code), 0x419310);
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -185,7 +191,7 @@ export class CApp {
     initApp(): any {
         this.gameList.initSortedList();
         // 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
-        crtVecCtor(this.soundSlots, 0x108, 0xcd, 0x408550, 0);
+        crtVecCtor(this.soundSlots, 0x108, 0xcd, (slot: any) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
         this.packetQueue.initPacketQueue();
@@ -601,7 +607,7 @@ export class CApp {
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = zeroInit({}, 'W32_WNDCLASSA');
         wndClass.field_0x0 = 3;
-        wndClass.field_0x4 = 0x4192b0;                        // lpfnWndProc, as a code address
+        wndClass.field_0x4 = mainWindowProc;                  // lpfnWndProc
         const zeroVal = 0;
         wndClass.field_0x8 = zeroVal;
         wndClass.field_0xc = zeroVal;
@@ -1512,7 +1518,7 @@ export class CApp {
                                 PostMessageA(hwnd, 0x10, 0, 0);
                                 break dflt;
                             }
-                            ebx.setNotifyCallback(0x4192f5, this);
+                            ebx.setNotifyCallback(onWorldLoadNotify, this);
                             this.isHost = 1;
                             this.playerList.clearItems();
                             if (G.data_4a0e74 === 0xa) {
@@ -1955,7 +1961,7 @@ export class CApp {
         localPlayer.setName(name);
         this.clearScreen(1, 0, 0);
         // forwardWorldNotify, as a code address
-        this.world.setNotifyCallback(0x419310, this);
+        this.world.setNotifyCallback(forwardWorldNotify, this);
         let obj = new CGameScreen().initGameScreen();
         this.gameScreen = obj;
         let res = obj;
@@ -2566,7 +2572,7 @@ export class CApp {
             if (ebx.getInitError() !== 0) {
                 return 6;
             }
-            this.world.setNotifyCallback(0x4192f5, this);
+            this.world.setNotifyCallback(onWorldLoadNotify, this);
             entryList = this.joinGameScreen.getPlayerSlotList();
             this.playerList.clearItems();
             ebx = entryList.popFirstItem();
@@ -2625,7 +2631,7 @@ export class CApp {
             appendErrorLog("Game world creation failed!", 1);
             return 2;
         }
-        ebx.setNotifyCallback(0x4192f5, this);
+        ebx.setNotifyCallback(onWorldLoadNotify, this);
         if (this.newGameScreen.isTickBoxChecked() !== 0) {
             ebx = new CMapSetupControl();
             const r120 = this.newGameScreen.getStartingMoney();
@@ -2691,7 +2697,7 @@ export class CApp {
                 res = PostMessageA(hwnd, 0x10, 0, 0);
                 return res;
             }
-            esi.setNotifyCallback(0x4192f5, this);
+            esi.setNotifyCallback(onWorldLoadNotify, this);
             this.isHost = 1;
             this.playerList.clearItems();
             if (G.data_4a0e74 === 0xa) {

@@ -13,7 +13,7 @@ import { CDatagram, CNetAddress } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
-import { setSocketNonBlocking } from "./sockets.js";
+import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 
@@ -695,7 +695,7 @@ export class CCListCommunication {
               return 5;
             }
             // address of the thread procedure
-            result = crtBeginThread(0x4403e0, 0, this);
+            result = crtBeginThread(listCommReceiveThreadMain, 0, this);
             this.receiveThread = result;
             if ((result | 0) === -1) { pc = 0x440fa8; break; }
             return 0;

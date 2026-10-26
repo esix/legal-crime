@@ -5,7 +5,6 @@
 // MoveWindow / MCIWndCreateA (mm.js). SendMessageA / DestroyWindow / DispatchMessageA forward to a child window's
 // host procedure (contract in state.js) for the MCIWnd video window (mm.js registers it as a child).
 import { H } from './state.js';
-import { callAddr } from '../runtime/fnreg.js';
 import { int16 } from '../runtime/mem.js';
 import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.js';
 import { cursorCss, loadCursor, loadIcon } from './cursor.js';
@@ -27,20 +26,20 @@ export function hostRegisterChildWindow(parent, child) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// RegisterClassA — called once at startup with a W32_WNDCLASSA: +0 style 3, +4 lpfnWndProc 0x4192b0,
+// RegisterClassA — called once at startup with a W32_WNDCLASSA: +0 style 3, +4 lpfnWndProc (mainWindowProc),
 // +0x10 hInstance, +0x14 hIcon, +0x18 hCursor, +0x1c hbrBackground, +0x20 lpszMenuName 0,
 // +0x24 lpszClassName "Legal Crime". The game ignores the result.
 export function RegisterClassA(wc) {
     H.wndClass = {
         name: cstrToJs(wc.field_0x24),
         style: wc.field_0x0,
-        wndProcVA: wc.field_0x4,
+        wndProc: wc.field_0x4,
         hInstance: wc.field_0x10,
         hIcon: wc.field_0x14,
         hCursor: wc.field_0x18,
         hbrBackground: wc.field_0x1c,
     };
-    H.wndProcVA = wc.field_0x4;                            // dispatched with callAddr
+    H.wndProc = wc.field_0x4;                              // called by hostSend
     // UNVERIFIED: ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
     return 0xc000;
 }
@@ -165,12 +164,13 @@ export function TranslateMessage(lpMsg) {
     return 1;
 }
 
-// DispatchMessageA — game window → its window procedure (0x4192b0); MCIWnd window → its host procedure;
-// hwnd 0 → 0. WM_TIMER with lParam != 0 calls the TIMERPROC (never the case: the game always passes NULL).
+// DispatchMessageA — game window → its window procedure (mainWindowProc); MCIWnd window → its host procedure;
+// hwnd 0 → 0. WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
+// NULL).
 export function DispatchMessageA(lpMsg) {
     const hwnd = lpMsg.field_0x0;
     if (lpMsg.field_0x4 === WM_TIMER && lpMsg.field_0xc !== 0) {
-        return callAddr(lpMsg.field_0xc, hwnd, WM_TIMER, lpMsg.field_0x8, lpMsg.field_0x10);
+        return lpMsg.field_0xc(hwnd, WM_TIMER, lpMsg.field_0x8, lpMsg.field_0x10);
     }
     if (hwnd === 0) return 0;
     return hostSend(hwnd, lpMsg.field_0x4, lpMsg.field_0x8, lpMsg.field_0xc);

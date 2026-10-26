@@ -13,7 +13,6 @@
 //   TranslateMessage).
 import { H } from './state.js';
 import { hostTickMs } from '../runtime/hosttime.js';
-import { callAddr } from '../runtime/fnreg.js';
 
 // Message numbers (Win32 SDK winuser.h values).
 export const WM_CREATE = 0x1;
@@ -36,13 +35,13 @@ export const WM_RBUTTONDOWN = 0x204;   // handler 0x41b995
 export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
 
 // ---- window send (SendMessage semantics) ----
-// Main game window: the registered window procedure (VA 0x4192b0 from RegisterClassA @0x419fe4) called
-// synchronously with callAddr. Child host windows (the MCIWnd video window owned by the video module)
+// Main game window: the registered window procedure (mainWindowProc, from RegisterClassA @0x419fe4) called
+// synchronously. Child host windows (the MCIWnd video window owned by the video module)
 // carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.js).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
 export function hostSend(hwnd, message, wParam, lParam) {
     if (hwnd === 0 || hwnd.destroyed) return 0;
-    if (hwnd === H.hwnd) return callAddr(H.wndProcVA, hwnd, message, wParam, lParam);
+    if (hwnd === H.hwnd) return H.wndProc(hwnd, message, wParam, lParam);
     if (hwnd.hostWndProc) return hwnd.hostWndProc(hwnd, message, wParam, lParam);
     return 0;
 }

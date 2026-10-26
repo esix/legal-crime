@@ -164,7 +164,7 @@ export class CScheduler {
             // new[] of 0x5a0 CSchedulerBucket, constructed by the vector constructor below.
             const dayLists = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
             if (dayLists) {                                // always true; kept as in the original
-                crtVecCtor(dayLists, 0x14, 0x5a0, 0x4177c0, 0);
+                crtVecCtor(dayLists, 0x14, 0x5a0, (bucket: any) => bucket.initSchedulerBucket(), 0);
             }
             this.pages[0][yday] = dayLists;
         }
@@ -219,5 +219,5 @@ export class CScheduler {
 // Original: sub_417760 at 0x417760
 /** Destroys the scheduler's 0x5a0 per-slot event lists. */
 export function destroySchedulerDayLists(dayLists: any) {
-    return crtVecDtor(dayLists, 0x14, 0x5a0, 0x417790);
+    return crtVecDtor(dayLists, 0x14, 0x5a0, (bucket: any, flags: number) => bucket.destroySchedList(flags));
 }
