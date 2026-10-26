@@ -248,17 +248,16 @@ export class CLicenceScreen {
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
     handleClick(x: any, y: any) {
       const primary = G.data_477994.getPrimarySurface();
-      let edi = uint16(y);
+      const my = uint16(y);
       const mx = uint16(x);
       let i = 0;
       do {
-        if (this.numberInputs[i].containsPoint(mx, edi) !== 0) {
-          edi = i;
+        if (this.numberInputs[i].containsPoint(mx, my) !== 0) {
           const focused = G.data_477994.getFocusedWidget();
           if (focused !== 0) {
             focused.setFocused(0);
           }
-          const input = this.numberInputs[edi];
+          const input = this.numberInputs[i];
           G.data_477994.setFocusedWidget(input);
           input.setFocused(1);
           G.data_477994.playSound(0, 0);

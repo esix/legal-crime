@@ -55,24 +55,21 @@ export class CVideoPlayer {
       const filePath = new Int8Array(0x100);               // filled by sprintf below
       // UNVERIFIED: the original can overflow filePath here (unbounded sprintf of registry path + file name)
       sprintf(filePath, "%s%s", videoDir, this.fileName);
-      let eax = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
-      this.hwnd = eax;
+      const hwnd = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
+      this.hwnd = hwnd;
       // RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom). Uninitialised in the original;
       // filled by GetWindowRect and only read after it succeeded.
       const blitRect = zeroInit({}, 'W32_RECT');
-      if (GetWindowRect(eax, blitRect) === 0) {
+      if (GetWindowRect(hwnd, blitRect) === 0) {
         return 0;
       }
       // Only the low 16 bits of the difference are kept.
       const width = int16((blitRect.right - blitRect.left) | 0);
       // signed /2, truncating toward zero
-      let ecx = (width / 2) | 0;
-      eax = (0x190 - ecx) | 0;
-      const winX = int16(eax);
-      ecx = 0x12c;
+      const winX = int16((0x190 - ((width / 2) | 0)) | 0);
       const height = int16((blitRect.bottom - blitRect.top) | 0);
-      ecx = (ecx - ((height / 2) | 0)) | 0;
-      if (MoveWindow(this.hwnd, winX, int16(ecx), width, height, 0) === 0) {
+      const winY = (0x12c - ((height / 2) | 0)) | 0;
+      if (MoveWindow(this.hwnd, winX, int16(winY), width, height, 0) === 0) {
         return 0;
       }
       SendMessageA(this.hwnd, 0x806, 0, 0);

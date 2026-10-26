@@ -30,8 +30,8 @@ import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.js';
 
 // WinMain stack frame kept across pump calls (WinMain's locals).
 const F = {
-    var_11c: null,      // MSG
-    var_100: 0,         // the -client host name, or 0
+    msg: null,          // MSG
+    clientHost: 0,      // the -client host name, or 0
 };
 
 export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
@@ -41,10 +41,8 @@ let winMainResult = 0;
 // WinMain up to its message loop. Returns { done: true, ret } when WinMain returns before the loop
 // (option errors, allocation failure, window/display init failure), else { done: false }.
 export function winMainBegin(s0, s1, s2, s3) {
-    let ebx;
-    F.var_11c = zeroInit({}, 'W32_MSG');
-    let eax = 0;
-    F.var_100 = eax;
+    F.msg = zeroInit({}, 'W32_MSG');
+    F.clientHost = 0;
     G.data_4e49d0 = s0;                                 // hInstance
     // "-host"
     if (parseCommandLineOption(s2, "-host", null).status !== 0) {
@@ -52,12 +50,12 @@ export function winMainBegin(s0, s1, s2, s3) {
         const client = parseCommandLineOption(s2, "-client", 0x14);
         switch (client.status) {
             case 0: {
-                const al = csbyte(client.value, 0);
-                if (al < 0x30 || al > 0x39) {           // the argument must start with a digit
+                const firstChar = csbyte(client.value, 0);
+                if (firstChar < 0x30 || firstChar > 0x39) {           // the argument must start with a digit
                     MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return { done: true, ret: 1 };
                 }
-                F.var_100 = client.value;
+                F.clientHost = client.value;
                 G.data_4779b0 = 1;
                 break;
             }
@@ -91,16 +89,16 @@ export function winMainBegin(s0, s1, s2, s3) {
         default:                                        // result > 4 (unsigned)
             break;
     }
-    ebx = crtOperatorNew(0x10844);
-    if (ebx !== 0) {
-        zeroInit(ebx, 'CApp');                          // new memory is zero-filled
-        ebx = ebx.initApp();
+    let app = crtOperatorNew(0x10844);
+    if (app !== 0) {
+        zeroInit(app, 'CApp');                          // new memory is zero-filled
+        app = app.initApp();
     }
-    G.data_477994 = ebx;                                // the global app object
-    if (ebx === 0) {
+    G.data_477994 = app;                                // the global app object
+    if (app === 0) {
         return { done: true, ret: 0 };
     }
-    if (ebx.initWindowAndDisplay(s0, s3, G.data_4779b0, F.var_100) === 0) {
+    if (app.initWindowAndDisplay(s0, s3, G.data_4779b0, F.clientHost) === 0) {
         MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };
     }
@@ -111,16 +109,16 @@ export function winMainBegin(s0, s1, s2, s3) {
 // GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
 export function winMainPump() {
     // GetMessageA, non-blocking host form
-    const r = hostGetMessage(F.var_11c);
+    const r = hostGetMessage(F.msg);
     if (r < 0) return PUMP_IDLE;
     if (r === 0) {                                      // WM_QUIT
-        winMainResult = winMainEnd(F.var_11c);
+        winMainResult = winMainEnd(F.msg);
         return PUMP_DONE;
     }
-    const m = F.var_11c.field_0x4;
-    TranslateMessage(F.var_11c);
-    DispatchMessageA(F.var_11c);
-    return m;
+    const message = F.msg.field_0x4;
+    TranslateMessage(F.msg);
+    DispatchMessageA(F.msg);
+    return message;
 }
 
 // WinMain after the loop.

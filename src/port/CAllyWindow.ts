@@ -319,10 +319,10 @@ export class CAllyWindow {
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
-      const t_8 = (ZONES[0].y2 + 0x1e - ZONES[3].y) | 0;
-      const splitY = (((t_8 / 2) | 0) + ZONES[0].y2 + 0x1e) | 0;
-      const t_4 = (ZONES[0].x2 + 0x1e - ZONES[3].x) | 0;
-      const splitX = (((t_4 / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
+      const gapY = (ZONES[0].y2 + 0x1e - ZONES[3].y) | 0;
+      const splitY = (((gapY / 2) | 0) + ZONES[0].y2 + 0x1e) | 0;
+      const gapX = (ZONES[0].x2 + 0x1e - ZONES[3].x) | 0;
+      const splitX = (((gapX / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
       const dragged = this.draggedItem;
       if (dragged === 0) {
         return splitX;                                     // the last value computed

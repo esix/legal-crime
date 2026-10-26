@@ -115,8 +115,8 @@ export class CAppStats {
         }
         this.playerCount = 1;
         this.players[0] = world.getLocalPlayer();
-        const ebx = world.getLocalPlayer();
-        const name0 = ebx.getName();
+        const localPlayer = world.getLocalPlayer();
+        const name0 = localPlayer.getName();
         this.playerNames[0] = cString(name0);
         playerObj = playerList.seek(4, 0);
         if (playerObj !== 0) {
@@ -138,36 +138,36 @@ export class CAppStats {
       this.lastSampleTick = readTickCount() | 0;
       if (this.sampleColumn > 0x1e) {
         if (this.playerCount > 0) {
-          let ebx = 0;                      // row byte offset, step 0x7c
+          let rowOff = 0;                   // row byte offset, step 0x7c
           do {
-            const r = (ebx / 0x7c) | 0;     // row
-            let esi = 0;                    // source column byte offset, step 8
+            const r = (rowOff / 0x7c) | 0;  // row
+            let srcOff = 0;                 // source column byte offset, step 8
             let dstOff = 0;                    // destination column byte offset, step 4
             do {
-              let value = (this.cashHistory[r][esi >>> 2] + this.cashHistory[r][(esi >>> 2) + 1]) | 0;
+              let value = (this.cashHistory[r][srcOff >>> 2] + this.cashHistory[r][(srcOff >>> 2) + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
               this.cashHistory[r][dstOff >>> 2] = value;
-              value = (this.unitCountHistory[r][esi >>> 2] + this.unitCountHistory[r][(esi >>> 2) + 1]) | 0;
+              value = (this.unitCountHistory[r][srcOff >>> 2] + this.unitCountHistory[r][(srcOff >>> 2) + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
               this.unitCountHistory[r][dstOff >>> 2] = value;
-              value = (this.incomeHistory[r][esi >>> 2] + this.incomeHistory[r][(esi >>> 2) + 1]) | 0;
+              value = (this.incomeHistory[r][srcOff >>> 2] + this.incomeHistory[r][(srcOff >>> 2) + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
               this.incomeHistory[r][dstOff >>> 2] = value;
-              esi = (esi + 8) | 0;
+              srcOff = (srcOff + 8) | 0;
               dstOff = (dstOff + 4) | 0;
             } while ((dstOff >>> 0) < 0x3c);
             this.cashHistory[r][15] = this.cashHistory[r][30];
             this.unitCountHistory[r][15] = this.unitCountHistory[r][30];
             this.incomeHistory[r][15] = this.incomeHistory[r][30];
-            let edx = 0x40;
+            let colOff = 0x40;
             do {
-              this.cashHistory[r][edx >>> 2] = 0;
-              this.unitCountHistory[r][edx >>> 2] = 0;
-              this.incomeHistory[r][edx >>> 2] = 0;
-              edx = (edx + 4) | 0;
-            } while ((edx >>> 0) < 0x7c);
-            ebx = (ebx + 0x7c) | 0;
-          } while (Math.imul(this.playerCount, 0x7c) > ebx);
+              this.cashHistory[r][colOff >>> 2] = 0;
+              this.unitCountHistory[r][colOff >>> 2] = 0;
+              this.incomeHistory[r][colOff >>> 2] = 0;
+              colOff = (colOff + 4) | 0;
+            } while ((colOff >>> 0) < 0x7c);
+            rowOff = (rowOff + 0x7c) | 0;
+          } while (Math.imul(this.playerCount, 0x7c) > rowOff);
         }
         this.columnSamples = this.samplesPerColumn;
         this.samplesPerColumn = this.samplesPerColumn << 1;
@@ -187,15 +187,15 @@ export class CAppStats {
             }
           }
           let unitCount = 0;
-          const esi = world.getCategoryList(1);
-          let ebx = esi.seek(4, 0);
-          while (ebx !== 0) {
-            if (ebx.getOwner() === playerObj) {
-              if (ebx.getUnitType() !== 7) {
+          const unitList = world.getCategoryList(1);
+          let unit = unitList.seek(4, 0);
+          while (unit !== 0) {
+            if (unit.getOwner() === playerObj) {
+              if (unit.getUnitType() !== 7) {
                 unitCount = (unitCount + 1) | 0;
               }
             }
-            ebx = esi.seek(5, 0);
+            unit = unitList.seek(5, 0);
           }
           // UNVERIFIED: if the player search above ended with playerObj = 0, the original calls through a NULL
           // object below; ported literally (the JS access throws).
@@ -207,15 +207,15 @@ export class CAppStats {
             this.unitCountHistory[r][this.sampleColumn] = unitCount;
           } else {
             let value = playerObj.getCash();
-            let edx = this.columnSamples;
+            let samples = this.columnSamples;
             let col = this.sampleColumn;
-            value = (value + Math.imul(edx, this.cashHistory[r][col])) | 0;
-            this.cashHistory[r][col] = idiv32(value, (edx + 1) | 0, 0x460f66);
+            value = (value + Math.imul(samples, this.cashHistory[r][col])) | 0;
+            this.cashHistory[r][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
             value = playerObj.getNetIncome();
-            edx = this.columnSamples;
+            samples = this.columnSamples;
             col = this.sampleColumn;
-            value = (value + Math.imul(edx, this.incomeHistory[r][col])) | 0;
-            this.incomeHistory[r][col] = idiv32(value, (edx + 1) | 0, 0x460f8c);
+            value = (value + Math.imul(samples, this.incomeHistory[r][col])) | 0;
+            this.incomeHistory[r][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
             const prevSamples = this.columnSamples;
             col = this.sampleColumn;
             value = (Math.imul(prevSamples, this.unitCountHistory[r][col]) + unitCount) | 0;

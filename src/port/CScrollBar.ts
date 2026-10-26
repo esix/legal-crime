@@ -33,80 +33,49 @@ export class CScrollBar extends CTextWidgetBase {
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     // Returns the back buffer on the early exits, otherwise the last drawSurface result.
     draw() {
-      let result = G.data_477994.getBackBuffer();
-      const backBuffer = result;
-      let ecx = (this.maxValue - this.minValue) | 0;
-      if (ecx === 0) {
+      const backBuffer = G.data_477994.getBackBuffer();
+      let result = backBuffer;
+      if (((this.maxValue - this.minValue) | 0) === 0) {
         return result;
       }
-      ecx = this.sourceSurface;
-      if (!ecx) {
+      const source = this.sourceSurface;
+      if (!source) {
         return result;
       }
-      let edx = this.decButtonSrcRect.left;
-      if (edx !== this.decButtonSrcRect.right && this.pressedPart !== 2) {
-        result = backBuffer.drawSurface(ecx, this.decButtonSrcRect, this.barLeft, this.barTop);
-      } else {
-        ecx = this.decButtonPressedSrcRect.left;
-        if (ecx !== this.decButtonPressedSrcRect.right && this.pressedPart === 2) {
-          result = backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
-        }
+      if (this.decButtonSrcRect.left !== this.decButtonSrcRect.right && this.pressedPart !== 2) {
+        result = backBuffer.drawSurface(source, this.decButtonSrcRect, this.barLeft, this.barTop);
+      } else if (this.decButtonPressedSrcRect.left !== this.decButtonPressedSrcRect.right && this.pressedPart === 2) {
+        result = backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
       }
-      let span;
       if (this.isVertical !== 0) {
-        result = this.currentValue;
-        ecx = this.minValue;
-        result = (result - ecx) | 0;
-        result = Math.imul(result, this.trackLength);
-        span = this.maxValue;
-        span = (span - ecx) | 0;
-        result = idiv32(result, span, 0x406b37);
-        result = (result + this.trackOrigin) | 0;
-        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, result);
+        const minValue = this.minValue;
+        const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
+        const thumbY = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b37) + this.trackOrigin) | 0;
+        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, thumbY);
       } else {
         // same thumb position formula
-        result = this.currentValue;
-        ecx = this.minValue;
-        result = (result - ecx) | 0;
-        result = Math.imul(result, this.trackLength);
-        span = this.maxValue;
-        span = (span - ecx) | 0;
-        result = idiv32(result, span, 0x406b69);
-        result = (result + this.trackOrigin) | 0;
-        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, result, this.barTop);
+        const minValue = this.minValue;
+        const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
+        const thumbX = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b69) + this.trackOrigin) | 0;
+        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, thumbX, this.barTop);
       }
-      ecx = this.incButtonSrcRect.left;
-      edx = this.incButtonSrcRect.right;
-      if (ecx !== edx && this.pressedPart !== 3) {
-        result = this.barBottom;
-        span = this.incButtonSrcRect.bottom;
-        span = (span - this.incButtonSrcRect.top) | 0;
-        result = (result - span) | 0;
-        const y = result;
-        result = this.barRight;
-        edx = (edx - ecx) | 0;
-        result = (result - edx) | 0;
-        result = backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, result, y);
-        return result;
+      const incLeft = this.incButtonSrcRect.left;
+      const incRight = this.incButtonSrcRect.right;
+      if (incLeft !== incRight && this.pressedPart !== 3) {
+        const y = (this.barBottom - ((this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0)) | 0;
+        const x = (this.barRight - ((incRight - incLeft) | 0)) | 0;
+        return backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, x, y);
       }
-      ecx = this.incButtonPressedSrcRect.left;
-      if (ecx === this.incButtonPressedSrcRect.right) {
+      if (this.incButtonPressedSrcRect.left === this.incButtonPressedSrcRect.right) {
         return result;
       }
       if (this.pressedPart !== 3) {
         return result;
       }
-      ecx = this.barBottom;
-      edx = this.incButtonSrcRect.bottom;
-      edx = (edx - this.incButtonSrcRect.top) | 0;
-      ecx = (ecx - edx) | 0;
-      const y_1 = ecx;
-      ecx = this.barRight;
-      edx = this.incButtonSrcRect.right;
-      edx = (edx - this.incButtonSrcRect.left) | 0;
-      ecx = (ecx - edx) | 0;
-      result = backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, ecx, y_1);
-      return result;
+      // positioned by the unpressed increment button's size
+      const y = (this.barBottom - ((this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0)) | 0;
+      const x = (this.barRight - ((this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0)) | 0;
+      return backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, x, y);
     }
 
     // Original: sub_406a34 at 0x406a34
@@ -410,16 +379,15 @@ export class CScrollBar extends CTextWidgetBase {
     // otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value).
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
     handleMouseDown(mouseX: number, mouseY: number) {
-      let ecx = this.minValue;
-      if (ecx === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
+      if (this.minValue === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
           this.barTop >= mouseY || !(this.barBottom > mouseY)) {
         return 0;
       }
       this.lastRepeatTick = readTickCount() >>> 0;
-      ecx = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
-      let span = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
-      let edx = this.barLeft;
-      if (edx < mouseX && ((edx + ecx) | 0) > mouseX && this.barTop < mouseY && ((this.barTop + span) | 0) > mouseY) {
+      const decWidth = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
+      const decHeight = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
+      const barLeft = this.barLeft;
+      if (barLeft < mouseX && ((barLeft + decWidth) | 0) > mouseX && this.barTop < mouseY && ((this.barTop + decHeight) | 0) > mouseY) {
         // button 1 (up/left)
         if (this.stepMode === 1) {
           this.currentValue = (this.currentValue - 1) | 0;
@@ -432,14 +400,12 @@ export class CScrollBar extends CTextWidgetBase {
         this.pressedPart = 2;
         return 2;
       }
-      span = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
-      ecx = this.barRight;
-      edx = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
-      const rightEdge = ecx;
-      if (((ecx - edx) | 0) < mouseX && rightEdge > mouseX) {
-        ecx = this.barBottom;
-        const bottomEdge = ecx;
-        if (((ecx - span) | 0) < mouseY && bottomEdge > mouseY) {
+      const incHeight = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
+      const rightEdge = this.barRight;
+      const incWidth = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
+      if (((rightEdge - incWidth) | 0) < mouseX && rightEdge > mouseX) {
+        const bottomEdge = this.barBottom;
+        if (((bottomEdge - incHeight) | 0) < mouseY && bottomEdge > mouseY) {
           // button 2 (down/right)
           if (this.stepMode === 1) {
             this.currentValue = (this.currentValue + 1) | 0;
@@ -454,83 +420,53 @@ export class CScrollBar extends CTextWidgetBase {
         }
       }
       this.pressedPart = 0;
-      let value;
       // Shared tails of the original, selected by `target` (jump address):
       //   0x4070e9 thumb grabbed, 0x407092 page up-value, 0x407209 page down-value,
       //   0x4071ae clamp-low then 0x4071b4 clamp-high (drag-to-click formula paths).
       let target;
       if (this.isVertical !== 0) {
-        value = this.stepMode;
-        if (value === 1) {
-          value = this.currentValue;
-          value = Math.imul(value, this.trackLength);
-          ecx = (this.maxValue - this.minValue) | 0;
-          value = idiv32(value, ecx, 0x407070);
-          span = value;
-          span = (span + this.trackOrigin) | 0;
-          if (span < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + span) | 0) > mouseY) {
+        if (this.stepMode === 1) {
+          const scaled = Math.imul(this.currentValue, this.trackLength);
+          const thumbY = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x407070) + this.trackOrigin) | 0;
+          if (thumbY < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + thumbY) | 0) > mouseY) {
             target = 0x4070e9;
-          } else if (mouseY < span) {
+          } else if (mouseY < thumbY) {
             target = 0x407209;
           } else {
             target = 0x407092;
           }
         } else {
-          value = this.maxValue;
-          ecx = this.minValue;
-          value = (value - ecx) | 0;
-          span = mouseY;
-          span = (span - this.trackOrigin) | 0;
-          value = Math.imul(value, span);          // low 32 bits
-          value = idiv32(value, this.trackLength, 0x407188);
-          const pushed = value;
-          value = this.stepSize;
-          const stepY = value;
-          value = (value - (value >> 31)) >> 1;
-          edx = value;
-          value = pushed;
-          value = (value + edx) | 0;
-          span = stepY;
-          value = idiv32(value, span, 0x4071a0);
-          value = Math.imul(value, span);          // low 32 bits
-          value = (value + ecx) | 0;
+          const minValue = this.minValue;
+          const range = (this.maxValue - minValue) | 0;
+          const offset = (mouseY - this.trackOrigin) | 0;
+          const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x407188);   // Math.imul: low 32 bits
+          const step = this.stepSize;
+          const halfStep = (step - (step >> 31)) >> 1;
+          const steps = idiv32((raw + halfStep) | 0, step, 0x4071a0);
+          const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
           target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
         }
       } else {
-        ecx = this.stepMode;
-        if (ecx === 1) {
-          value = this.currentValue;
-          value = Math.imul(value, this.trackLength);
-          ecx = (this.maxValue - this.minValue) | 0;
-          value = idiv32(value, ecx, 0x4071e8);
-          value = (value + this.trackOrigin) | 0;
-          if (value < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + value) | 0) > mouseX) {
+        if (this.stepMode === 1) {
+          const scaled = Math.imul(this.currentValue, this.trackLength);
+          const thumbX = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x4071e8) + this.trackOrigin) | 0;
+          if (thumbX < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + thumbX) | 0) > mouseX) {
             target = 0x4070e9;
-          } else if (mouseX >= value) {
+          } else if (mouseX >= thumbX) {
             target = 0x407092;
           } else {
             target = 0x407209;
           }
         } else {
-          value = this.maxValue;
-          ecx = this.minValue;
-          value = (value - ecx) | 0;
-          span = mouseX;
-          span = (span - this.trackOrigin) | 0;
-          value = Math.imul(value, span);          // low 32 bits
-          value = idiv32(value, this.trackLength, 0x4070b7);
-          const pushed = value;
-          value = this.stepSize;
-          const stepX = value;
-          value = (value - (value >> 31)) >> 1;
-          edx = value;
-          value = pushed;
-          value = (value + edx) | 0;
-          span = stepX;
-          value = idiv32(value, span, 0x4070cf);
-          value = Math.imul(value, span);          // low 32 bits
-          value = (value + ecx) | 0;
+          const minValue = this.minValue;
+          const range = (this.maxValue - minValue) | 0;
+          const offset = (mouseX - this.trackOrigin) | 0;
+          const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x4070b7);   // Math.imul: low 32 bits
+          const step = this.stepSize;
+          const halfStep = (step - (step >> 31)) >> 1;
+          const steps = idiv32((raw + halfStep) | 0, step, 0x4070cf);
+          const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
           target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
         }
@@ -554,10 +490,9 @@ export class CScrollBar extends CTextWidgetBase {
         target = 0x4071b4;
       }
       if (target === 0x4071b4) {
-        value = this.currentValue;
-        ecx = this.maxValue;
-        if (value > ecx) {
-          this.currentValue = ecx;
+        const maxValue = this.maxValue;
+        if (this.currentValue > maxValue) {
+          this.currentValue = maxValue;
         }
       }
       this.pressedPart = 1;

@@ -170,11 +170,11 @@ export class CScenarioScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const maps = this.mapList;
       if ((maps.getMapCount() | 0) > 0xd) {
-        const ebx = (maps.getMapCount() - 0xd) | 0;
+        const maxValue = (maps.getMapCount() - 0xd) | 0;
         const bar = this.scrollBar;
-        bar.setMaxValue(ebx);
-        if ((bar.getValue() | 0) > ebx) {
-          bar.setValue(ebx);
+        bar.setMaxValue(maxValue);
+        if ((bar.getValue() | 0) > maxValue) {
+          bar.setValue(maxValue);
         }
       } else {
         const bar2 = this.scrollBar;
@@ -184,56 +184,49 @@ export class CScenarioScreen {
       this.scrollBar.autoRepeatPressedButton();
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      let eax: any = 0;
       blitRect.left = 0;
       blitRect.top = 0;
       blitRect.right = 0x320;
       blitRect.bottom = 0x258;
       if (backBuffer === 0) {
-        return eax;
+        return 0;
       }
-      eax = this;
-      if (eax.backgroundSurface === 0) {
-        return eax;
+      if (this.backgroundSurface === 0) {
+        return this;
       }
-      if (eax.buttonSurface === 0) {
-        return eax;
+      if (this.buttonSurface === 0) {
+        return this;
       }
-      let ebx;
-      ebx = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       blitRect.left = 0;
       blitRect.top = 0xa8;
       blitRect.right = 0xc8;
       blitRect.bottom = 0xd2;
-      ebx = this;
-      backBuffer.drawSurface(ebx.buttonSurface, blitRect, SCEN_BUTTONS[0].left, SCEN_BUTTONS[0].top);
-      eax = ebx.hoveredButton;
-      if (eax === 0) {
+      backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[0].left, SCEN_BUTTONS[0].top);
+      const hovered = this.hoveredButton;
+      if (hovered === 0) {
         blitRect.left = 0;
         blitRect.top = 0;
         blitRect.right = 0xc8;
         blitRect.bottom = 0x2a;
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
-      } else if (eax === 1) {
+      } else if (hovered === 1) {
         blitRect.left = 0;
         blitRect.top = 0x54;
         blitRect.right = 0xc8;
         blitRect.bottom = 0x7e;
-        backBuffer.drawSurface(ebx.buttonSurface, blitRect, SCEN_BUTTONS[ebx.hoveredButton].left, SCEN_BUTTONS[ebx.hoveredButton].top);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       }
       blitRect.left = 0x2de;
       blitRect.top = 0x19c;
       blitRect.right = 0x303;
       blitRect.bottom = 0x1a3;
-      eax = this;
-      if ((eax.selectedScenario | 0) > 0) {
+      if ((this.selectedScenario | 0) > 0) {
         let stepY = 0;
-        let stepEnd: any;
         do {
           backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x2de, (0x195 - stepY) | 0);
           stepY = (stepY + 7) | 0;
-          stepEnd = Math.imul(eax.selectedScenario, 7);
-        } while (stepEnd > stepY);
+        } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
       drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].name, 0x19a, 0x46, 0x2bc, 0x68, 2);
       let lineOff = 0;                                    // byte offset into the story lines
@@ -270,14 +263,12 @@ export class CScenarioScreen {
       const mx = uint16(x);
       const my = uint16(y);
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax = mx;
       // index-up area (signed compares)
-      if (!(eax < SCEN_INDEX_UP.left) && !(eax > SCEN_INDEX_UP.right)) {
-        eax = my;
-        if (!(eax < SCEN_INDEX_UP.top) && !(eax > SCEN_INDEX_UP.bottom)) {
+      if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right)) {
+        if (!(my < SCEN_INDEX_UP.top) && !(my > SCEN_INDEX_UP.bottom)) {
           if ((this.selectedScenario | 0) < 0x14) {
-            eax = G.data_477994.getConfig().getHighestEpisode();
-            if ((eax | 0) > (this.selectedScenario | 0)) {
+            const highestEpisode = G.data_477994.getConfig().getHighestEpisode();
+            if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
               this.selectedScenario = (this.selectedScenario + 1) | 0;
               G.data_477994.playSound(0, 0);
             }
@@ -285,9 +276,8 @@ export class CScenarioScreen {
           return 0;
         }
       }
-      eax = mx;
       // index-down area (signed compares)
-      if (!(eax < SCEN_INDEX_DOWN.left) && !(eax > SCEN_INDEX_DOWN.right)) {
+      if (!(mx < SCEN_INDEX_DOWN.left) && !(mx > SCEN_INDEX_DOWN.right)) {
         if (!(my < SCEN_INDEX_DOWN.top) && my <= SCEN_INDEX_DOWN.bottom) {
           if ((this.selectedScenario | 0) > 0) {
             this.selectedScenario = (this.selectedScenario - 1) | 0;
@@ -296,12 +286,11 @@ export class CScenarioScreen {
           return 0;
         }
       }
-      const px = eax;
       let btnIndex = 0;
       for (;;) {
         // left <= x <= right, top <= y <= bottom (signed)
         const r = SCEN_BUTTONS[btnIndex];
-        if (!(r.left > px) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
+        if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
           G.data_477994.playSound(0, 0);
           // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
           const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct

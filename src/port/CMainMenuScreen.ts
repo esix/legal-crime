@@ -96,7 +96,6 @@ export class CMainMenuScreen {
     // back buffer's DC with nothing drawn in between.)
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
     drawScreen() {
-      let esi: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');
@@ -107,41 +106,40 @@ export class CMainMenuScreen {
       if (backBuffer === 0) {
         return backBuffer;
       }
-      if (esi.backgroundSurface === 0) {
+      if (this.backgroundSurface === 0) {
         return backBuffer;
       }
-      if (esi.buttonSurface === 0) {
+      if (this.buttonSurface === 0) {
         return backBuffer;
       }
-      let hr;
-      hr = backBuffer.drawSurface(esi.backgroundSurface, blitRect, 0, 0);
-      if ((esi.hoveredButton | 0) >= 0) {
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
+      if ((this.hoveredButton | 0) >= 0) {
         blitRect.left = 0;
-        blitRect.top = Math.imul(esi.hoveredButton, 0x2a);
+        blitRect.top = Math.imul(this.hoveredButton, 0x2a);
         blitRect.right = 0x11b;
         blitRect.bottom = (blitRect.top + 0x2a) | 0;
         // hoveredButton is re-read on every pass.
-        hr = backBuffer.drawSurface(esi.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[esi.hoveredButton].top);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[this.hoveredButton].top);
       }
-      if ((readTickCount() | 0) > ((esi.lastAnimTick + 0xc8) | 0)) {
-        esi.lastAnimTick = readTickCount() >>> 0;
-        const animIds = esi.slotAnimIds;
-        const animFrames = esi.slotAnimFrames;
+      if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc8) | 0)) {
+        this.lastAnimTick = readTickCount() >>> 0;
+        const animIds = this.slotAnimIds;
+        const animFrames = this.slotAnimFrames;
         let slotOff = 0;                                    // byte offset; element index = slotOff >> 2
         do {
           if ((animIds[slotOff >> 2] | 0) < 0) {
             animFrames[slotOff >> 2] = 0;
-            esi = ((readTickCount() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0
+            const animId = ((readTickCount() | 0) % 0x1a) | 0;  // `| 0` folds a JS -0 remainder to 0
             let inUse = 0;
             let j = 0;                                // index into slotAnimIds
             do {
-              if (animIds[j] === esi) {
+              if (animIds[j] === animId) {
                 inUse = 1;
               }
               j = j + 1;
             } while (j < 5);
             if (inUse === 0) {
-              animIds[slotOff >> 2] = esi;
+              animIds[slotOff >> 2] = animId;
             }
           } else {
             animFrames[slotOff >> 2] = (animFrames[slotOff >> 2] + 1) | 0;
@@ -163,19 +161,17 @@ export class CMainMenuScreen {
     handleClick(x: number, y: number) {
       const my = uint16(y);
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax = uint16(x);
-      if (eax <= MENU_BUTTONS.left) {
+      const mx = uint16(x);
+      if (mx <= MENU_BUTTONS.left) {
         return 0;
       }
-      if (eax >= MENU_BUTTONS.right) {
+      if (mx >= MENU_BUTTONS.right) {
         return 0;
       }
       let btnIndex = 0;
       do {
-        eax = MENU_BUTTONS.rows[btnIndex].top;
-        if (eax < my) {
-          eax = my;
-          if (eax < MENU_BUTTONS.rows[btnIndex].bottom) {
+        if (MENU_BUTTONS.rows[btnIndex].top < my) {
+          if (my < MENU_BUTTONS.rows[btnIndex].bottom) {
             // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
             const blitRect = zeroInit({}, 'W32_RECT');
             blitRect.left = 0;

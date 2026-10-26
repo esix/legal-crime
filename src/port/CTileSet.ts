@@ -23,14 +23,13 @@ export class CTileSet {
     // Original: sub_414ca0 at 0x414ca0
     /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
     advanceGlobalFrame() {
-      let eax = this.globalFrame;
-      eax = (eax + 1) | 0;
+      const next = (this.globalFrame + 1) | 0;
       // signed quotient and remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only
       // raises it)
-      const wrapped = irem32(eax, this.maxFrameCount, 0x414ca8);
-      eax = idiv32(eax, this.maxFrameCount, 0x414ca8);
+      const wrapped = irem32(next, this.maxFrameCount, 0x414ca8);
+      const wraps = idiv32(next, this.maxFrameCount, 0x414ca8);
       this.globalFrame = wrapped;
-      return eax;
+      return wraps;
     }
 
     // Original: sub_414d10 at 0x414d10
@@ -78,20 +77,14 @@ export class CTileSet {
       let res = this.tiles;
       if (res !== 0) {
         const tiles = res;
-        let ebx = 0;                      // element index into `tiles`
-        let esi = 0;
-        if (this.tileCount > esi) {
-          do {
-            const tileObj = tiles[ebx];
-            if (tileObj !== 0) {
-              if (tileObj !== 0) {            // redundant second test
-                tileObj.destroyTile();
-                res = crtOperatorDelete(tiles[ebx]);
-              }
+        for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
+          const tileObj = tiles[i];
+          if (tileObj !== 0) {
+            if (tileObj !== 0) {            // redundant second test
+              tileObj.destroyTile();
+              res = crtOperatorDelete(tiles[i]);
             }
-            ebx = ebx + 1;
-            esi = (esi + 1) | 0;
-          } while (this.tileCount > esi);
+          }
         }
         res = crtOperatorDelete(this.tiles);
       }
@@ -106,87 +99,70 @@ export class CTileSet {
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
     drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
       let destX = centerX | 0;
-      let arg_y = bottomY | 0;
-      let arg_frame = frame | 0;
+      let destY = bottomY | 0;
+      let frameIndex = frame | 0;
       // source RECT: left, top, right, bottom
       const rect = zeroInit({}, 'W32_RECT'); // every field is written before drawSurface reads it
       const backBuffer = G.data_477994.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
-      let eax = tileObj.getImageIndex();
-      const srcSurface = this.imageSurfaces[eax];
-      if (arg_frame === -1) {
+      const srcSurface = this.imageSurfaces[tileObj.getImageIndex()];
+      if (frameIndex === -1) {
         rect.left = tileObj.getFrameX(this.globalFrame);
-        eax = tileObj.getWidth();
-        rect.right = (eax + rect.left) | 0;
+        rect.right = (tileObj.getWidth() + rect.left) | 0;
         rect.top = tileObj.getFrameY(this.globalFrame);
-        eax = tileObj.getHeight();
-        rect.bottom = (eax + rect.top) | 0;
+        rect.bottom = (tileObj.getHeight() + rect.top) | 0;
       } else {
-        eax = tileObj.getFrameCount();
-        if (!(eax > arg_frame)) {
-          arg_frame = 0;
+        if (!(tileObj.getFrameCount() > frameIndex)) {
+          frameIndex = 0;
         }
-        rect.left = tileObj.getFrameX(arg_frame);
-        eax = tileObj.getWidth();
-        rect.right = (eax + rect.left) | 0;
-        rect.top = tileObj.getFrameY(arg_frame);
-        eax = tileObj.getHeight();
-        rect.bottom = (eax + rect.top) | 0;
+        rect.left = tileObj.getFrameX(frameIndex);
+        rect.right = (tileObj.getWidth() + rect.left) | 0;
+        rect.top = tileObj.getFrameY(frameIndex);
+        rect.bottom = (tileObj.getHeight() + rect.top) | 0;
       }
-      eax = tileObj.getWidth();
+      const width = tileObj.getWidth();
       // x -= width / 2, signed, toward zero
-      eax = (eax - (eax >> 31)) >> 1;
-      destX = (destX - eax) | 0;
-      eax = tileObj.getHeight();
-      arg_y = (arg_y - eax) | 0;
-      let edx = this.clipRight;
-      if (edx < destX) {
-        return eax;
+      destX = (destX - ((width - (width >> 31)) >> 1)) | 0;
+      const height = tileObj.getHeight();
+      destY = (destY - height) | 0;
+      // The early exits return the last value the original computed.
+      if (this.clipRight < destX) {
+        return height;
       }
-      eax = tileObj.getWidth();
-      eax = (eax + destX) | 0;
-      if (eax < this.clipLeft) {
-        return eax;
+      const spriteRight = (tileObj.getWidth() + destX) | 0;
+      if (spriteRight < this.clipLeft) {
+        return spriteRight;
       }
-      edx = this.clipBottom;
-      if (edx < arg_y) {
-        return eax;
+      if (this.clipBottom < destY) {
+        return spriteRight;
       }
-      eax = tileObj.getHeight();
-      eax = (eax + arg_y) | 0;
-      if (eax < this.clipTop) {
-        return eax;
+      const spriteBottom = (tileObj.getHeight() + destY) | 0;
+      if (spriteBottom < this.clipTop) {
+        return spriteBottom;
       }
-      let ecx = this.clipLeft;
-      if (ecx > destX) {
-        eax = (ecx - destX) | 0;
-        destX = (destX + eax) | 0;
-        rect.left = (rect.left + eax) | 0;
+      const clipLeft = this.clipLeft;
+      if (clipLeft > destX) {
+        const cut = (clipLeft - destX) | 0;
+        destX = (destX + cut) | 0;
+        rect.left = (rect.left + cut) | 0;
       }
-      eax = rect.right;
-      eax = (eax - rect.left) | 0;
-      eax = (eax + destX) | 0;
-      ecx = this.clipRight;
-      if (eax > ecx) {
-        edx = (eax - ecx) | 0;
-        rect.right = (rect.right - edx) | 0;
+      const drawRight = (((rect.right - rect.left) | 0) + destX) | 0;
+      const clipRight = this.clipRight;
+      if (drawRight > clipRight) {
+        rect.right = (rect.right - ((drawRight - clipRight) | 0)) | 0;
       }
-      ecx = this.clipTop;
-      if (ecx > arg_y) {
-        eax = (ecx - arg_y) | 0;
-        arg_y = (arg_y + eax) | 0;
-        rect.top = (rect.top + eax) | 0;
+      const clipTop = this.clipTop;
+      if (clipTop > destY) {
+        const cut = (clipTop - destY) | 0;
+        destY = (destY + cut) | 0;
+        rect.top = (rect.top + cut) | 0;
       }
-      eax = rect.bottom;
-      eax = (eax - rect.top) | 0;
-      eax = (eax + arg_y) | 0;
-      ecx = this.clipBottom;
-      if (eax > ecx) {
-        edx = (eax - ecx) | 0;
-        rect.bottom = (rect.bottom - edx) | 0;
+      const drawBottom = (((rect.bottom - rect.top) | 0) + destY) | 0;
+      const clipBottom = this.clipBottom;
+      if (drawBottom > clipBottom) {
+        rect.bottom = (rect.bottom - ((drawBottom - clipBottom) | 0)) | 0;
       }
-      eax = backBuffer.drawSurface(srcSurface, rect, destX, arg_y);
-      return eax;
+      return backBuffer.drawSurface(srcSurface, rect, destX, destY);
     }
 
     // Original: sub_437910 at 0x437910

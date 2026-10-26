@@ -228,7 +228,7 @@ export class CMoneyWindow {
     // recipient), 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
     handleMouseDown(x_: number, y: number) {
-      let my = uint16(y);
+      const my = uint16(y);
       if (this.amountSlider.handleMouseDown(uint16(x_), my) !== 0) {
         return 0;
       }
@@ -240,11 +240,11 @@ export class CMoneyWindow {
         if (recipItem !== 0) {
           do {
             if (recipItem.isRecipientChecked() !== 0) {
-              let esi = new CGiveMoneyCommand();
+              let command = new CGiveMoneyCommand();
               const amount = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;
               const recipient = recipItem.getRecipientPlayer();
-              esi = esi.initGiveMoneyCommand(this.world, recipient, amount);
-              this.world.issueCommand(esi);
+              command = command.initGiveMoneyCommand(this.world, recipient, amount);
+              this.world.issueCommand(command);
             }
             recipItem = okList.moveNext();
           } while (recipItem !== 0);
@@ -260,20 +260,20 @@ export class CMoneyWindow {
       let recipItem;                                            // used by the common tail below
       let found = false;                                  // control-flow flag: a column-2 hit goes to the common tail
       if (x > 0xdc && x < 0xf6) {
-        let esi = 0;
+        let row1 = 0;
         const col1List = this.recipientItems;
-        let edi = 0xd5;
+        let rowBottom = 0xd5;
         do {
-          if ((edi - 0x18) < my && my < edi && int16(col1List.getCount()) > esi) {
-            edi = 0;
+          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col1List.getCount()) > row1) {
+            let skipped = 0;
             const col1Scan = this.recipientItems;
             recipItem = col1Scan.moveFirst();
-            if (recipItem !== 0 && esi !== 0) {
+            if (recipItem !== 0 && row1 !== 0) {
               do {
-                edi = (edi + 1) | 0;
+                skipped = (skipped + 1) | 0;
                 recipItem = col1Scan.moveNext();
                 if (recipItem === 0) break;
-              } while (edi < esi);
+              } while (skipped < row1);
             }
             if (recipItem === 0) {
               return 0;
@@ -285,29 +285,28 @@ export class CMoneyWindow {
             recipItem.setRecipientChecked(1);
             return 0;
           }
-          edi = (edi + 0x1e) | 0;
-          esi = (esi + 1) | 0;
-        } while (ult(esi, 6));
+          rowBottom = (rowBottom + 0x1e) | 0;
+          row1 = (row1 + 1) | 0;
+        } while (ult(row1, 6));
       }
       if (x > 0x154 && x < 0x164) {
         const col2List = this.recipientItems;
         let row2 = 6;
-        let esi = 0xd5;
+        let rowBottom = 0xd5;
         do {
-          if ((esi - 0x18) < my && my < esi && int16(col2List.getCount()) > row2) {
-            esi = (row2 + -6) | 0;
-            let edi = 0;
+          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col2List.getCount()) > row2) {
+            let skipped = 0;
             const col2Scan = this.recipientItems;
             recipItem = col2Scan.moveFirst();
-            while (recipItem !== 0 && ((esi + 6) | 0) > edi) {
+            while (recipItem !== 0 && row2 > skipped) {
               recipItem = col2Scan.moveNext();
-              edi = (edi + 1) | 0;
+              skipped = (skipped + 1) | 0;
             }
             found = true;
             break;
           }
           row2 = (row2 + 1) | 0;
-          esi = (esi + 0x1e) | 0;
+          rowBottom = (rowBottom + 0x1e) | 0;
         } while (ult(row2, 0xc));
       }
       if (!found) {
@@ -319,21 +318,20 @@ export class CMoneyWindow {
         }
         const col3List = this.recipientItems;
         let row3 = 0xc;
-        let esi = 0xd5;
+        let rowBottom = 0xd5;
         for (;;) {
-          if ((esi - 0x18) < my && my < esi && int16(col3List.getCount()) > row3) {
-            esi = (row3 + -0xc) | 0;
-            let edi = 0;
+          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col3List.getCount()) > row3) {
+            let skipped = 0;
             const col3Scan = this.recipientItems;
             recipItem = col3Scan.moveFirst();
-            while (recipItem !== 0 && ((esi + 0xc) | 0) > edi) {
+            while (recipItem !== 0 && row3 > skipped) {
               recipItem = col3Scan.moveNext();
-              edi = (edi + 1) | 0;
+              skipped = (skipped + 1) | 0;
             }
             break;                                        // to the common tail
           }
           row3 = (row3 + 1) | 0;
-          esi = (esi + 0x1e) | 0;
+          rowBottom = (rowBottom + 0x1e) | 0;
           if (uge(row3, 0x12)) {
             return 0;
           }
