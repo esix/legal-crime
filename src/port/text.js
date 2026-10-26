@@ -1,8 +1,8 @@
 // Text helpers: copying lines, tokenizing, number formatting, character translation and shadowed text drawing.
 // <imports>
 import { drawText, textWidth } from "../host/draw.js";
-import { G } from "../runtime/globals.js";
 import { cp1251Byte } from "../runtime/cp1251.js";
+import { G } from "../runtime/globals.js";
 import { cbyte } from "../runtime/mem.js";
 import { ctypeFlags, format, strlen } from "./crt.js";
 // </imports>

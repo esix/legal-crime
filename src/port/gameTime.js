@@ -1,8 +1,8 @@
 // Game time: minutes per day/week, time arithmetic, tick count and sleeping.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { GetTickCount } from "../runtime/win32.js";
 import { udiv32 } from "../runtime/mem.js";
+import { GetTickCount } from "../runtime/win32.js";
 // </imports>
 
 // Original: sub_402ca0 at 0x402ca0

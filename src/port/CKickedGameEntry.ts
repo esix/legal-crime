@@ -32,5 +32,32 @@ export class CKickedGameEntry extends CRefItem {
         this.timestamp = readTickCount() | 0;
         return this;
     }
+
+    // Original: sub_4643e0 at 0x4643e0
+    /** Returns the session id (+0x8) stored in this message-history record. */
+    getHistorySessionId() {
+        return this.sessionId;
+    }
+
+    // Original: sub_464400 at 0x464400
+    // The original leaves garbage in the upper 16 bits; the only caller compares the low 16 bits.
+    /** Returns the 16-bit port (+0x1c) stored in this message-history record. */
+    getHistorySessionPort() {
+        return this.port;
+    }
+
+    // Original: sub_464420 at 0x464420
+    // Returns the embedded char[0x10].
+    /** Returns the host name buffer (+0xc) stored in this message-history record. */
+    getHistoryHostName() {
+        return this.hostName;
+    }
+
+    // Original: sub_464440 at 0x464440
+    // CKickedGameEntry accessor; the caller adds 0x927c0 (10 minutes).
+    /** Returns the GetTickCount time (+0x20) when this message-history record was made. */
+    getHistoryTimestamp() {
+        return this.timestamp;
+    }
 }
 

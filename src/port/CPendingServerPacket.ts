@@ -2,8 +2,10 @@
 // Extends CRefItem (tag 1). The destructor deletes the packet.
 // Original: vtable 0x48e7f4, size 0x14.
 // <imports>
-import { CRefItem, setClass } from "./classes.ts";
+import { G } from "../runtime/globals.js";
+import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // vtable 0x48e7f4
@@ -40,5 +42,70 @@ export class CPendingServerPacket extends CRefItem {
             pkt.destroy(1);
         }
         return this.destructRefItem();
+    }
+
+    // Original: sub_461085 at 0x461085
+    // Reads a dword from the stored packet (+0xc) and from the given packet (record
+    // types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are equal, else 0.
+    /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
+    matchesPendingPacketSequence(packet: any) {
+        // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
+        // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
+        const pendingSeq = this.packet.readMsg78to7fDword() ?? 0;
+        const packetSeq = packet.readMsg78to7fDword();
+        if (packetSeq !== null) {
+            if (pendingSeq === packetSeq) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    // Original: sub_4610c8 at 0x4610c8
+    // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
+    // more than 2000 ms have passed: builds a CDatagram copy and queues it on the app's communication object.
+    /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
+    resendPendingPacketIfDue() {
+        let rc = G.app.getListCommunication();
+        const commList = rc;
+        if (commList === 0) {
+            return rc;
+        }
+        rc = readTickCount();
+        const lim = (this.lastSendTick + 0x7d0) | 0;
+        if ((rc | 0) <= lim) {
+            return rc;
+        }
+        let outMsg: any = new CDatagram();
+        rc = outMsg;
+        rc = outMsg.initDatagram();
+        outMsg = rc;
+        if (outMsg === 0) {
+            return rc;
+        }
+        const a = this.packet.getPayloadLength();
+        const b = this.packet.getPayloadBytes();
+        outMsg.loadRawPayload(b, a);
+        const peerAddr = new Int8Array(0x10);
+        this.packet.copyPeerAddressTo(peerAddr);
+        outMsg.setPeerAddress(peerAddr);
+        rc = commList.queueOutgoingMessage(outMsg);
+        if (rc === 0) {
+            if (outMsg !== 0) {
+                rc = outMsg.destroy(1);
+            }
+            return rc;
+        }
+        rc = readTickCount();
+        this.lastSendTick = rc | 0;
+        this.sendCount = (this.sendCount + 1) | 0;
+        return rc;
+    }
+
+    // Original: sub_4614f0 at 0x4614f0
+    // CPendingServerPacket accessor; the caller compares the count with 5.
+    /** Returns how many times this pending packet has been resent (+0x10). */
+    getPendingResendCount() {
+        return this.sendCount;
     }
 }

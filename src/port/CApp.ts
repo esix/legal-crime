@@ -6,6 +6,7 @@
 import { AudioSystem } from "../host/audio.js";
 import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
+import { codePointer } from "../runtime/codePointer.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
@@ -18,7 +19,6 @@ import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
-import { codePointer } from "../runtime/codePointer.js";
 // </imports>
 import type { CGameObject, CTextWidget } from "./classes.ts";
 

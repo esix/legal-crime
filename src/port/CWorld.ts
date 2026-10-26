@@ -12,9 +12,9 @@ import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } fr
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.js";
-import { TextFile } from "./gameFiles.ts";
 import { readEpisodeSection } from "./episode.js";
 import { EPISODE_FILE_NAMES } from "./gameData.js";
+import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.js";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { appendErrorLog } from "./textLog.js";

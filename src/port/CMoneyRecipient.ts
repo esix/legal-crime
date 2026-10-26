@@ -42,5 +42,18 @@ export class CMoneyRecipient extends CRefItem {
         this.checked = 0;
         return this;
     }
+
+    // Original: sub_463570 at 0x463570
+    /** Returns the recipient player object (+0x8) of this money-transfer list entry. */
+    getRecipientPlayer() {
+        return this.player;
+    }
+
+    // Original: sub_463590 at 0x463590
+    /** Sets the recipient's checked flag (+0xc) in the money-transfer window; returns it. */
+    setRecipientChecked(checked: any) {
+        this.checked = checked | 0;
+        return checked | 0;
+    }
 }
 

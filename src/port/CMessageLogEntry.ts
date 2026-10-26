@@ -53,5 +53,11 @@ export class CMessageLogEntry extends CRefItem {
         this.creationTick = readTickCount() | 0;
         return this;
     }
+
+    // Original: sub_43c770 at 0x43c770
+    /** Returns the packed map location (+0x10c) stored with a message-log entry. */
+    getMessageLocation() {
+        return this.location;
+    }
 }
 

@@ -70,5 +70,11 @@ export class CAllyWindowIcon extends CRefItem {
       this.iconY = 0x12c;
       return this;
     }
+
+    // Original: sub_45c2a0 at 0x45c2a0
+    /** Returns the player object (+0x8) represented by this alliance-window icon. */
+    getAllianceIconPlayer() {
+      return this.player;
+    }
 }
 

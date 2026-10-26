@@ -3,6 +3,7 @@
 // WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
+import { zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -113,5 +114,102 @@ export class CGameServerEntry extends CRefItem {
     setSelected(selected: any) {
         this.unknownB4 = selected | 0;
         return selected;
+    }
+
+    // Original: sub_45edb6 at 0x45edb6
+    // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
+    /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
+    isPacketFromHostAddress(packet: any) {
+        // UNVERIFIED: in the original the host and port are uninitialised locals when readMsg7bHostKey fails; ""
+        // and 0 here.
+        const addr = zeroInit({}, 'SOCKADDR_IN');
+        let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
+        const hostKey = packet.readMsg7bHostKey() ?? { hostName: "", port: 0 };
+        const host = hostKey.hostName;
+        let firstChar = csbyte(host, 0);
+        if (firstChar < 0x30 || firstChar > 0x39) {
+            hostEnt = Ordinal_WSOCK32_52(host);
+            if (hostEnt === 0) {
+                return 0;
+            }
+        }
+        addr.sinFamily = 2;
+        firstChar = csbyte(host, 0);
+        if (firstChar < 0x30 || firstChar > 0x39) {
+            // copy h_addr_list[0] into sin_addr
+            // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
+            // with h_length (int16) and h_addr_list (JS Array of byte buffers).
+            // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
+            // memmove's struct<->bytes rule.
+            memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        } else {
+            addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+        }
+
+        // htons
+        const netPort = Ordinal_WSOCK32_9(hostKey.port);
+        addr.sinPort = netPort & 0xffff;
+        if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
+            return 0;
+        }
+
+        if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Original: sub_45ee60 at 0x45ee60
+    // updates the entry from a 0x7a packet if the packet's host/port matches the entry's
+    // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
+    // deleting the packet.
+    /** If the packet comes from this host's address, re-parses host info, deletes packet. */
+    refreshHostFromPacket(packet: any) {
+      // UNVERIFIED: in the original the port and host are uninitialised locals when readMsg7aHostPort fails; 0 and
+      // "" here.
+      const addr = zeroInit({}, 'SOCKADDR_IN');
+      let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
+      const hostPort = packet.readMsg7aHostPort() ?? { port: 0, hostName: "" };
+      const host = hostPort.hostName;
+      let firstChar = csbyte(host, 0);
+      if (firstChar < 0x30 || firstChar > 0x39) {
+        hostEnt = Ordinal_WSOCK32_52(host);
+        if (hostEnt === 0) {
+          return 0;
+        }
+      }
+      addr.sinFamily = 2;
+      firstChar = csbyte(host, 0);
+      if (firstChar < 0x30 || firstChar > 0x39) {
+        // copy h_addr_list[0] into sin_addr
+        // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
+        // with h_length (int16) and h_addr_list (JS Array of byte buffers).
+        // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
+        // memmove's struct<->bytes rule.
+        memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+      } else {
+        addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+      }
+      // htons
+      const netPort = Ordinal_WSOCK32_9(hostPort.port);
+      addr.sinPort = netPort & 0xffff;
+      if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
+        return 0;
+      }
+      if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
+        return 0;
+      }
+      // the fields are CGameServerEntry's
+      const texts = packet.readMsg7aTexts();
+      this.flagB0 = texts !== null ? 1 : 0;
+      if (texts !== null) {
+        this.nameText = texts.name;
+        this.commentText = texts.comment;
+        this.entryNumber = int16(texts.port);
+      }
+      if (packet !== 0) {
+        packet.destroy(1);
+      }
+      return this.flagB0;
     }
 }

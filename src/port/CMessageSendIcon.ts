@@ -74,5 +74,11 @@ export class CMessageSendIcon extends CRefItem {
         this.iconY = 0x12c;
         return this;
     }
+
+    // Original: sub_45dd30 at 0x45dd30
+    /** Returns the player object (+0x8) of this dragged message-send recipient icon. */
+    getDraggedRecipientPlayer() {
+        return this.player;
+    }
 }
 
