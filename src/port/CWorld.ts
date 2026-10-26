@@ -8,7 +8,7 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
-import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
@@ -23,8 +23,6 @@ import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRa
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
 
-// Initial contents of findDetourWaypoint's first 16 frame bytes (4 dwords, all zero).
-const DETOUR_FRAME_INIT = [0, 0, 0, 0];
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
 const NAME_TABLES = {
@@ -362,100 +360,69 @@ export class CWorld {
 
     // Original: sub_428244 at 0x428244
     // historyOwner is the CMovementCommand whose position history is checked, or 0.
-    // The locals live in one byte buffer: +0x00 int16 dirFlag[4], +0x08 int16 done[4], +0x10 int32 point[4]
-    // (each packed {int16 x, int16 y}).
-    // (The original stores the waypoint through a pointer and returns 1, or 0 when there is none.)
+    // Up to four probes walk out from startPos, one per direction (0..3, as stepCellInDirection) that has a
+    // neighbouring direction leading toward the goal. Each round, every probe that has not stopped steps one cell;
+    // from an enterable cell it tries a sidestep in each neighbouring direction that leads toward the goal, and the
+    // first enterable sidestep cell the mover has not visited is the waypoint. A probe stops on a blocked cell, or
+    // when a sidestep it found was already visited. There are as many rounds as the map is wide.
+    // (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
+    // or 0 when there is none.)
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
     findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, historyOwner: any): number | null {
-      const fr = new Uint8Array(0x20);
-      wr32(fr, 0, DETOUR_FRAME_INIT[0]);
-      wr32(fr, 4, DETOUR_FRAME_INIT[1]);
-      wr32(fr, 8, DETOUR_FRAME_INIT[2]);
-      wr32(fr, 0xc, DETOUR_FRAME_INIT[3]);
-      let radius = 0;
-      let i = 0;
-      do {
-        const slotOff = ((i << 16) >> 16) << 2;
-        wr16(fr, 0x10 + slotOff, int16(startPos));
-        wr16(fr, 0x12 + slotOff, highInt16(startPos));
-        i = (i + 1) & 0xffff;
-      } while (i < 4);
+      const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
+      const stopped = [0, 0, 0, 0];                         // per probe
+      const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
       if (highInt16(startPos) < highInt16(goalPos)) {
-        wr16(fr, 2, 1);
+        towardGoal[1] = 1;
       }
       if (highInt16(startPos) > highInt16(goalPos)) {
-        wr16(fr, 6, 1);
+        towardGoal[3] = 1;
       }
       if (int16(startPos) < int16(goalPos)) {
-        wr16(fr, 4, 1);
+        towardGoal[2] = 1;
       }
       if (int16(startPos) > int16(goalPos)) {
-        wr16(fr, 0, 1);
+        towardGoal[0] = 1;
       }
-      if (!(((this.getMapWidth() << 16) >> 16) > 0)) {
-        return null;
-      }
-      let sideDir = 0;                         // int16 direction temp
-      let candA = 0;                         // candidate (always written before it is read)
-      let candB = 0;                         // candidate (always written before it is read)
-      let curDir = 0;
-      let dirCopy = 0;
-      do {
-        let dir = 0;
-        do {
-          L_42841d: {
-            const dirIdx = (dir << 16) >> 16;
-            const ebxOff = 8 + 2 * dirIdx;
-            curDir = dirIdx;
-            if (rd16s(fr, ebxOff) !== 0) {
-              break L_42841d;
-            }
-            let neighDir = ((dirIdx + 1) % 4) | 0;
-            if (rd16s(fr, 2 * neighDir) === 0) {
-              neighDir = ((curDir + 3) % 4) | 0;
-              if (rd16s(fr, 2 * neighDir) === 0) {
-                break L_42841d;
-              }
-            }
-            const esiOff = 0x10 + 4 * curDir;
-            const nextPos = stepCellInDirection(rd32(fr, esiOff), dir);
-            wr32(fr, esiOff, nextPos);
-            if (this.canObjectEnterCell(actor, nextPos) !== 0) {
-              sideDir = ((((curDir + 1) % 4) | 0) << 16) >> 16;
-              if (rd16s(fr, 2 * sideDir) !== 0) {
-                candA = stepCellInDirection(rd32(fr, esiOff), sideDir);
-                if (this.canObjectEnterCell(actor, candA) !== 0) {
-                  if (historyOwner === 0) {
-                    return candA;
-                  }
-                  if ((historyOwner.countPositionInHistory(candA) & 0xffff) === 0) {
-                    return candA;
-                  }
-                  wr16(fr, ebxOff, 1);
-                }
-              }
-              dirCopy = (dir << 16) >> 16;
-              sideDir = ((((dirCopy + 3) % 4) | 0) << 16) >> 16;
-              if (rd16s(fr, 2 * sideDir) === 0) {
-                break L_42841d;
-              }
-              candB = stepCellInDirection(rd32(fr, 0x10 + 4 * dirCopy), sideDir);
-              if (this.canObjectEnterCell(actor, candB) === 0) {
-                break L_42841d;
-              }
-              if (historyOwner === 0) {
-                return candB;
-              }
-              if ((historyOwner.countPositionInHistory(candB) & 0xffff) === 0) {
-                return candB;
-              }
-            }
-            wr16(fr, 8 + 2 * ((dir << 16) >> 16), 1);
+      const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
+      for (let radius = 0; radius < int16(this.getMapWidth()); radius++) {
+        for (let dir = 0; dir < 4; dir++) {
+          if (stopped[dir] !== 0) {
+            continue;
           }
-          dir = (dir + 1) & 0xffff;
-        } while (dir < 4);
-        radius = ((radius + 1) << 16) >> 16;
-      } while (((this.getMapWidth() << 16) >> 16) > radius);
+          const sideA = (dir + 1) % 4;
+          const sideB = (dir + 3) % 4;
+          if (towardGoal[sideA] === 0 && towardGoal[sideB] === 0) {
+            continue;
+          }
+          const next = stepCellInDirection(probe[dir], dir);
+          probe[dir] = next;
+          if (this.canObjectEnterCell(actor, next) === 0) {
+            stopped[dir] = 1;
+            continue;
+          }
+          if (towardGoal[sideA] !== 0) {
+            const cell = stepCellInDirection(probe[dir], sideA);
+            if (this.canObjectEnterCell(actor, cell) !== 0) {
+              if (notVisited(cell)) {
+                return cell;
+              }
+              stopped[dir] = 1;
+            }
+          }
+          if (towardGoal[sideB] === 0) {
+            continue;
+          }
+          const cell = stepCellInDirection(probe[dir], sideB);
+          if (this.canObjectEnterCell(actor, cell) === 0) {
+            continue;
+          }
+          if (notVisited(cell)) {
+            return cell;
+          }
+          stopped[dir] = 1;
+        }
+      }
       return null;
     }
 
