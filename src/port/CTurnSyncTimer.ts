@@ -37,17 +37,16 @@ export class CTurnSyncTimer extends CGameObject {
           return 0;
         }
         if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
-          let esi = new CTurnAckControl();
-          const push_6c = this.world.getSyncPhase();
-          const push_77 = this.world.getLocalPlayerNumber();
-          esi = esi.initTurnAckControl(push_77, push_6c);
-          this.world.issueCommand(esi);
+          const ack = new CTurnAckControl();
+          const syncPhase = this.world.getSyncPhase();
+          const localPlayerNumber = this.world.getLocalPlayerNumber();
+          this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
           this.hasLocalNotice = 1;
         }
         if (this.isSyncTimedOut === 0) {
-          const push_9e = readTickCount();
+          const now = readTickCount();
           const deadline = (this.world.getSyncIntervalMs() + this.syncStartTick) | 0;
-          if ((push_9e | 0) > deadline) {
+          if ((now | 0) > deadline) {
             this.world.markLocalTurnDoneAndBroadcastNext();
             this.isSyncTimedOut = 1;
           }
@@ -73,21 +72,20 @@ export class CTurnSyncTimer extends CGameObject {
           // result unused
           this.world.scheduleEvent(this, 2, periodTime);
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
-            let esi = new CTurnAckControl();
-            const push_a5 = this.world.getSyncPhase();
-            const push_b0 = this.world.getLocalPlayerNumber();
-            esi = esi.initTurnAckControl(push_b0, push_a5);
-            this.world.issueCommand(esi);
+            const ack = new CTurnAckControl();
+            const syncPhase = this.world.getSyncPhase();
+            const localPlayerNumber = this.world.getLocalPlayerNumber();
+            this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
             this.hasLocalNotice = 1;
           }
           this.world.checkVictoryConditionsAndEndEpisode();          // result unused
           res = 1;
         } else {
           // Otherwise delete the first entry of category list 0xf.
-          const esi = this.world.getCategoryList(0xf);
-          const entry = esi.seek(4, 0);
+          const list = this.world.getCategoryList(0xf);
+          const entry = list.seek(4, 0);
           if (entry) {
-            esi.removeCurrent();             // result unused
+            list.removeCurrent();             // result unused
             if (entry.canBeDeleted() !== 0) {
               crtOperatorDelete(entry);
             }

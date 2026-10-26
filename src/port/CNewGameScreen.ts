@@ -660,7 +660,7 @@ export class CNewGameScreen {
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
     handleClick(x: any, y: any) {
       const clickY = uint16(y);
-      let edi = G.data_477994.getCommObject();
+      const comm = G.data_477994.getCommObject();
       const primary = G.data_477994.getPrimarySurface();
       const xPos = uint16(x);
       if (this.newGameOptionSpinner.handleMouseDown(xPos, clickY) !== 0) {
@@ -727,13 +727,13 @@ export class CNewGameScreen {
               do {
                 if (item.isSelected() !== 0) {
                   item.setSelected(0);
-                  let esi = new CPacket().initPacket();
-                  if (esi !== 0) {
+                  const packet = new CPacket().initPacket();
+                  if (packet !== 0) {
                     const peerId = item.getPlayerId();
-                    esi.writeKickPlayerMessage(peerId);
-                    if (edi.sendPacket(esi) === 0) {
-                      if (esi !== 0) {
-                        esi.destroy(1);
+                    packet.writeKickPlayerMessage(peerId);
+                    if (comm.sendPacket(packet) === 0) {
+                      if (packet !== 0) {
+                        packet.destroy(1);
                       }
                     }
                   }
@@ -758,13 +758,13 @@ export class CNewGameScreen {
             if (item !== 0) {
               do {
                 if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-                  let esi = new CPacket().initPacket();
-                  if (esi !== 0) {
+                  const packet = new CPacket().initPacket();
+                  if (packet !== 0) {
                     const peerId = item.getPlayerId();
-                    esi.writeKickPlayerMessage(peerId);
-                    if (edi.sendPacket(esi) === 0) {
-                      if (esi !== 0) {
-                        esi.destroy(1);
+                    packet.writeKickPlayerMessage(peerId);
+                    if (comm.sendPacket(packet) === 0) {
+                      if (packet !== 0) {
+                        packet.destroy(1);
                       }
                     }
                   }
@@ -772,14 +772,14 @@ export class CNewGameScreen {
                 item = entries2.getFirstOrNextItem(0);
               } while (item !== 0);
             }
-            item = new CPacket().initPacket();
-            if (item !== 0) {
+            const notice = new CPacket().initPacket();
+            if (notice !== 0) {
               const noticeText = G.data_4a0cc0.getString(0xc, 6);
               const playerName = G.data_477994.getConfig().getPlayerName();
-              item.writeNoticeMessage(playerName, noticeText, 0);
-              if (edi.sendPacket(item) === 0) {
-                if (item !== 0) {
-                  item.destroy(1);
+              notice.writeNoticeMessage(playerName, noticeText, 0);
+              if (comm.sendPacket(notice) === 0) {
+                if (notice !== 0) {
+                  notice.destroy(1);
                 }
               }
             }
@@ -804,27 +804,27 @@ export class CNewGameScreen {
         if ((maps.getMapCount() | 0) <= index) {
           return 0;
         }
-        let esi = 0;
+        let mapIndex = 0;
         let item = maps.iterateMaps(1);
         if (item === 0) {
           return 0;
         }
-        edi = this.maxPlayersSpinner;
+        const spinner = this.maxPlayersSpinner;
         for (;;) {
-          if (index === esi) {
+          if (index === mapIndex) {
             if (item.isSelected() === 0) {
               G.data_477994.playSound(0, 0);
               this.isAnnounceDirty = 1;
               item.setSelected(1);
               const mapPlayers = item.getMapPlayerCount();
-              edi.setMaxValue(mapPlayers);
-              const maxVal = edi.getMaxValue();
-              edi.setValue(maxVal);
+              spinner.setMaxValue(mapPlayers);
+              const maxVal = spinner.getMaxValue();
+              spinner.setValue(maxVal);
             }
           } else {
             item.setSelected(0);
           }
-          esi = (esi + 1) | 0;
+          mapIndex = (mapIndex + 1) | 0;
           item = maps.iterateMaps(0);
           if (item === 0) {
             return 0;
@@ -838,15 +838,14 @@ export class CNewGameScreen {
         if (((entries3.field_0x0.getSignedCount() - 1) | 0) <= index) {
           return 0;
         }
-        let esi = 0;
+        let rowIndex = 0;
         let item = entries3.getFirstOrNextItem(1);
         if (item === 0) {
           return 0;
         }
-        edi = this;                                     // edi.field_0x47c below is localPlayerId
         for (;;) {
-          if (uint16(item.getPlayerId()) !== uint16(edi.field_0x47c)) {
-            if (index === esi) {
+          if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
+            if (index === rowIndex) {
               G.data_477994.playSound(0, 0);
               if (item.isSelected() !== 0) {
                 item.setSelected(0);
@@ -856,7 +855,7 @@ export class CNewGameScreen {
             } else {
               item.setSelected(0);
             }
-            esi = (esi + 1) | 0;
+            rowIndex = (rowIndex + 1) | 0;
           }
           item = entries3.getFirstOrNextItem(0);
           if (item === 0) {
@@ -966,7 +965,7 @@ export class CNewGameScreen {
       const config = G.data_477994.getConfig();
       const packetQueue = G.data_477994.getPacketQueue();
       const listComm = G.data_477994.getListCommunication();
-      let esi = G.data_477994.getConfig();
+      const announceConfig = G.data_477994.getConfig();  // a second getConfig() call
       result = G.data_477994.hasServerReply();
       if (result === 0 && G.data_4779b0 === 0) {
         result = G.data_477994.hasInfoWindow();
@@ -1016,24 +1015,24 @@ export class CNewGameScreen {
         if (uint16(G.data_476970) !== 0) {
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
-          const a6 = esi.getLocationName();
+          const a6 = announceConfig.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
-          const a3 = esi.getPlayerName();
+          const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = listComm.getClientId();
           announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
         } else if (G.data_477994.shouldUseServerComm() !== 0) {
-          const a11 = esi.getServerPort();
-          const a10 = esi.getHostAddress();
+          const a11 = announceConfig.getServerPort();
+          const a10 = announceConfig.getHostAddress();
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
-          const a7 = esi.getNewGameOption();
-          const a6 = esi.getLocationName();
+          const a7 = announceConfig.getNewGameOption();
+          const a6 = announceConfig.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
-          const a3 = esi.getPlayerName();
+          const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = listComm.getClientId();
@@ -1041,11 +1040,11 @@ export class CNewGameScreen {
         } else {
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
-          const a7 = esi.getNewGameOption();
-          const a6 = esi.getLocationName();
+          const a7 = announceConfig.getNewGameOption();
+          const a6 = announceConfig.getLocationName();
           const a5 = this.getFirstSpinnerValue();
           const a4 = this.getPlayerEntryCount();
-          const a3 = esi.getPlayerName();
+          const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = listComm.getClientId();
@@ -1060,22 +1059,22 @@ export class CNewGameScreen {
         return result;
       }
       this.lastStatusTick = readTickCount() | 0;
-      esi = new CPacket().initPacket();       // new memory is zero-filled
-      if (esi === 0) {
+      const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
+      if (statusPacket === 0) {
         return 0;
       }
       if (this.localPlayerId < 1) {
         L4266e1: {
           if (this.isJoinRequestSent === 0) {
-            esi.writeJoinRequestMessage();
-            result = comm.sendPacket(esi);
+            statusPacket.writeJoinRequestMessage();
+            result = comm.sendPacket(statusPacket);
             if (result !== 0) {
               this.isJoinRequestSent = 1;
               break L4266e1;
             }
           }
-          if (esi !== 0) {
-            result = esi.destroy(1);
+          if (statusPacket !== 0) {
+            result = statusPacket.destroy(1);
           }
         }
       } else {
@@ -1083,15 +1082,15 @@ export class CNewGameScreen {
         const b3 = this.playerInfoTextInput.getText();
         const b1 = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
-        esi.writePlayerInfoMessage(this.localPlayerId, b1, 0, b3, 1, b5);
-        result = comm.sendPacket(esi);
+        statusPacket.writePlayerInfoMessage(this.localPlayerId, b1, 0, b3, 1, b5);
+        result = comm.sendPacket(statusPacket);
         if (result === 0) {
-          if (esi !== 0) {
-            result = esi.destroy(1);
+          if (statusPacket !== 0) {
+            result = statusPacket.destroy(1);
           }
         }
-        esi = new CPacket().initPacket();     // new memory is zero-filled
-        if (esi === 0) {
+        const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
+        if (settingsPacket === 0) {
           return 0;
         }
         if (uint16(G.data_476970) !== 0) {
@@ -1101,7 +1100,7 @@ export class CNewGameScreen {
           const c3 = this.gameDescriptionInput.getText();
           const c2 = this.getSelectedMapName(1);
           const c1 = this.maxPlayersSpinner.getValue();
-          esi.writeGameSettingsMessage(5, c1, c2, c3, c4, c5);
+          settingsPacket.writeGameSettingsMessage(5, c1, c2, c3, c4, c5);
         } else {
           const c5 = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
@@ -1110,12 +1109,12 @@ export class CNewGameScreen {
           const c2 = this.getSelectedMapName(1);
           const c1 = this.maxPlayersSpinner.getValue();
           const c0 = this.newGameOptionSpinner.getValue();
-          esi.writeGameSettingsMessage(c0, c1, c2, c3, c4, c5);
+          settingsPacket.writeGameSettingsMessage(c0, c1, c2, c3, c4, c5);
         }
-        result = comm.sendPacket(esi);
+        result = comm.sendPacket(settingsPacket);
         if (result === 0) {
-          if (esi !== 0) {
-            result = esi.destroy(1);
+          if (settingsPacket !== 0) {
+            result = settingsPacket.destroy(1);
           }
         }
         if (this.pruneCounter > 0xf) {
@@ -1129,19 +1128,19 @@ export class CNewGameScreen {
       if (peers === 0) {
         return 0;
       }
-      esi = peers.getFirstOrNextItem(1);
-      if (esi === 0) {
+      let peer = peers.getFirstOrNextItem(1);
+      if (peer === 0) {
         return 0;
       }
       // registeredPeerId is re-read on every iteration.
       do {
-        result = esi.getSessionId();
+        result = peer.getSessionId();
         if (result === this.registeredPeerId) {
-          result = esi.getSessionComment();
+          result = peer.getSessionComment();
           this.titleText = cString(result);
         }
-        esi = peers.getFirstOrNextItem(0);
-      } while (esi !== 0);
+        peer = peers.getFirstOrNextItem(0);
+      } while (peer !== 0);
       return 0;
     }
 

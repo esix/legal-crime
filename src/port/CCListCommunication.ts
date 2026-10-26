@@ -264,11 +264,11 @@ export class CCListCommunication {
       let retryCount = 0;
       let waitCount = 0;
       let checksum = 0;
-      let newMsg: any = 0;
       let addrList: any = 0, inQueue1: any = 0, inQueue2: any = 0, inQueue3: any = 0, inQueue4: any = 0; // list pointers
-      let esi;
+      // Set when a 0x86 challenge was answered: ends the current wait loop so the response is sent at once.
+      let hasResponse = 0;
       let result: any;
-      let r: any;
+      let inserted: any;
       const licenceFile = TextFile.open("LCData.bin");
       if (licenceFile === null) {
         result = this.serverAddressList.moveFirst();
@@ -313,9 +313,8 @@ export class CCListCommunication {
         if (sumMod === (licenceWords[5] >>> 0)) {
           pc = 0x44088d;
         } else {
-          esi = new CDatagram().initDatagram();
-          msg = esi;
-          esi.buildMsg102();                                // no null check
+          msg = new CDatagram().initDatagram();
+          msg.buildMsg102();                                // no null check
           do {
             result = this.lockQueues();
           } while (result === 0);
@@ -339,10 +338,9 @@ export class CCListCommunication {
           case 0x440764:
             retryCount = (retryCount + 1) | 0;
             if (((retryCount % 4) | 0) !== 2) { pc = 0x440b59; break; }
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi === 0) { pc = 0x440b59; break; }
-            esi.buildMsg100(1);
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x440b59; break; }
+            msg.buildMsg100(1);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b30; break; }
             if (msg !== 0) {
@@ -353,10 +351,9 @@ export class CCListCommunication {
             result = addrList.moveNext();
             addrItem = result;
             if (result === 0) { pc = 0x440b91; break; }
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi === 0) { pc = 0x440b91; break; }
-            esi.buildMsg100(2);
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x440b91; break; }
+            msg.buildMsg100(2);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b68; break; }
             if (msg !== 0) {
@@ -364,9 +361,8 @@ export class CCListCommunication {
             }
             pc = 0x440b91; break;
           case 0x44083e:
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            esi.buildMsg101();                              // no null check
+            msg = new CDatagram().initDatagram();
+            msg.buildMsg101();                              // no null check
             do {
               result = this.lockQueues();
             } while (result === 0);
@@ -393,26 +389,25 @@ export class CCListCommunication {
             pc = 0x4408f5; break;
           case 0x4408f5:
             waitCount = 0;
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi === 0) { pc = 0x440764; break; }
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x440764; break; }
             if (stage === 0) {
-              esi.buildMsg85(this.licenceId);
+              msg.buildMsg85(this.licenceId);
               msg.setPeerAddress(this.licenceServerAddress);
             } else if (stage === 1 || stage === 2) {
-              esi.buildMsg80(this.licenceId, challenge, response);
+              msg.buildMsg80(this.licenceId, challenge, response);
               msg.setPeerAddress(this.licenceServerAddress);
             }
             result = this.sendToServer(msg);
             if (msg !== 0) {
               result = msg.destroy(1);
             }
-            esi = 0;
+            hasResponse = 0;
             pc = 0x440984; break;
           case 0x440984:
             result = receive();
             if (result === 0) { pc = 0x440747; break; }
-            if (esi !== 0) { pc = 0x440747; break; }
+            if (hasResponse !== 0) { pc = 0x440747; break; }
             inQueue4 = this.incomingQueue;
             pc = 0x4409ba; break;
           case 0x4409ba:
@@ -426,8 +421,8 @@ export class CCListCommunication {
             status = challengeReply.status;
             challenge = challengeReply.challenge;
             if ((status & 0xffff) !== 0) { pc = 0x440a11; break; }
-            esi = 1;
-            stage = esi;
+            hasResponse = 1;
+            stage = 1;
             result = modularExponentiate(challenge, licenceWords, 0x78b9aa25);
             response = result;
             pc = 0x440a9f; break;
@@ -461,9 +456,9 @@ export class CCListCommunication {
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a76:
-            r = inQueue4.insertItem(8, msg);
-            result = r;
-            if ((r & 0xffff) !== 1 && msg !== 0) {
+            inserted = inQueue4.insertItem(8, msg);
+            result = inserted;
+            if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
             }
             result = this.unlockQueues();
@@ -471,17 +466,15 @@ export class CCListCommunication {
           case 0x440a9f:
             result = receive();
             if (result === 0) { pc = 0x440747; break; }
-            if (esi !== 0) { pc = 0x440747; break; }
+            if (hasResponse !== 0) { pc = 0x440747; break; }
             pc = 0x4409ba; break;
           case 0x440abf:
             waitCount = (waitCount + 1) | 0;
             if (((waitCount % 10) | 0) !== 5) { pc = 0x440c27; break; }
             result = new CDatagram();
-            newMsg = result;
-            newMsg = result.initDatagram();
-            msg = newMsg;
-            if (newMsg === 0) { pc = 0x440c27; break; }
-            newMsg.buildMsg100(1);
+            msg = result.initDatagram();
+            if (msg === 0) { pc = 0x440c27; break; }
+            msg.buildMsg100(1);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440bfe; break; }
             if (msg !== 0) {
@@ -489,9 +482,9 @@ export class CCListCommunication {
             }
             pc = 0x440c27; break;
           case 0x440b30:
-            r = inQueue2.insertItem(8, msg);
-            result = r;
-            if ((r & 0xffff) !== 1 && msg !== 0) {
+            inserted = inQueue2.insertItem(8, msg);
+            result = inserted;
+            if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
             }
             result = this.unlockQueues();
@@ -500,9 +493,9 @@ export class CCListCommunication {
             if ((retryCount) >= 0xa) { pc = 0x4407d2; break; }
             pc = 0x4408f5; break;
           case 0x440b68:
-            r = inQueue1.insertItem(8, msg);
-            result = r;
-            if ((r & 0xffff) !== 1 && msg !== 0) {
+            inserted = inQueue1.insertItem(8, msg);
+            result = inserted;
+            if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
             }
             result = this.unlockQueues();
@@ -534,16 +527,16 @@ export class CCListCommunication {
             pc = 0x440a5d; break;
           }
           case 0x440bfe:
-            r = inQueue3.insertItem(8, msg);
-            result = r;
-            if ((r & 0xffff) !== 1 && msg !== 0) {
+            inserted = inQueue3.insertItem(8, msg);
+            result = inserted;
+            if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
             }
             result = this.unlockQueues();
             pc = 0x440c27; break;
           case 0x440c27:
             if ((waitCount) >= 0x64) { pc = 0x440764; break; }
-            if (esi !== 0) { pc = 0x440764; break; }
+            if (hasResponse !== 0) { pc = 0x440764; break; }
             pc = 0x440984; break;
         }
       }
@@ -574,7 +567,6 @@ export class CCListCommunication {
     // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
     /** Starts Winsock, binds the UDP socket, resolves server addresses, starts receive thread. */
     start() {
-      let edi: any = 0;
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
       let hostEnt: any = 0;                                    // HOSTENT (gethostbyname result)
@@ -592,7 +584,7 @@ export class CCListCommunication {
         Ordinal_WSOCK32_116();
         return 2;
       }
-      result = Ordinal_WSOCK32_23(2, 2, edi);
+      result = Ordinal_WSOCK32_23(2, 2, 0);
       this.socket = result | 0;
       if ((result | 0) === -1) {
         Ordinal_WSOCK32_116();
@@ -613,20 +605,22 @@ export class CCListCommunication {
         Ordinal_WSOCK32_116();
         return 3;
       }
-      localAddr.field_0x4 = edi >>> 0;
+      localAddr.field_0x4 = 0;                                 // INADDR_ANY
       // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
-      let esi: any = 0x29fe;
+      let port = 0x29fe;
+      let isBound = 0;
       do {
-        localAddr.field_0x2 = Ordinal_WSOCK32_9(esi) & 0xffff;
+        localAddr.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
         result = Ordinal_WSOCK32_2(this.socket, localAddr, 0x10);
         if (result === 0) {
-          edi = 1;
+          isBound = 1;
         }
-        esi = (esi & 0xffff0000) | ((esi + 1) & 0xffff);
-        if ((edi & 0xffff) !== 0) break;
-      } while ((esi & 0xffff) < 0x29ff);
+        port = (port & 0xffff0000) | ((port + 1) & 0xffff);
+        if ((isBound & 0xffff) !== 0) break;
+      } while ((port & 0xffff) < 0x29ff);
+      let secondaryHost: any = 0;                              // the config's local address string
       let pc;
-      if ((edi & 0xffff) === 0) {
+      if ((isBound & 0xffff) === 0) {
         pc = 0x440fa8;
       } else {
         pc = 0x440d80;
@@ -649,11 +643,11 @@ export class CCListCommunication {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             this.serverAddress.field_0x2 = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
-            edi = G.data_477994.getConfig().getLocalAddress();
-            if (cbyte(edi, 0) === 0) { pc = 0x440eec; break; }
-            let ch = csbyte(edi, 0);
+            secondaryHost = G.data_477994.getConfig().getLocalAddress();
+            if (cbyte(secondaryHost, 0) === 0) { pc = 0x440eec; break; }
+            let ch = csbyte(secondaryHost, 0);
             if (ch < 0x30 || ch > 0x39) {
-              result = Ordinal_WSOCK32_52(edi);
+              result = Ordinal_WSOCK32_52(secondaryHost);
               hostEnt = result;
               if (result === 0) { pc = 0x440e37; break; }
             }
@@ -666,23 +660,23 @@ export class CCListCommunication {
             return 4;
           case 0x440e55: {
             this.secondaryServerAddress.field_0x0 = 2;
-            const ch = csbyte(edi, 0);
+            const ch = csbyte(secondaryHost, 0);
             if (ch < 0x30 || ch > 0x39) {
               // h_addr_list[0] into sin_addr, as above
               memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
             } else {
-              this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
+              this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(secondaryHost) >>> 0;
             }
             this.secondaryServerAddress.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
-            esi = new CNetAddress().initNetAddress();
-            if (esi === 0) { pc = 0x440eec; break; }
-            result = esi.resolveAddress(edi, 0x31dc);
+            const peerAddr = new CNetAddress().initNetAddress();
+            if (peerAddr === 0) { pc = 0x440eec; break; }
+            result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
             if (result !== 0) {
-              result = this.peerList.insertItem(4, esi);
+              result = this.peerList.insertItem(4, peerAddr);
               if ((result & 0xffff) === 1) { pc = 0x440eec; break; }
             }
-            if (esi !== 0) {
-              esi.destroy(1);
+            if (peerAddr !== 0) {
+              peerAddr.destroy(1);
             }
             pc = 0x440eec; break;
           }
@@ -771,9 +765,7 @@ export class CCListCommunication {
         return 1;
       };
       let result;
-      let esi;
-      let edi: any;
-      let r;
+      let peer: any = 0;                                       // peer list iterator, from 0x4414ba into 0x44176a
       const tick = readTickCount();
       let cnt = G.data_477994.getConfig().getServerAddressCount();
       let hostIdx = irem32(tick, cnt, 0x441329);
@@ -785,12 +777,9 @@ export class CCListCommunication {
           case 0x441341:
             if (int16(this.serverAddressList.getCount()) < 1) { pc = 0x441679; break; }
             this.runLicenceHandshake();
-            esi = new CDatagram();
-            result = esi;
-            result = esi.initDatagram();
-            esi = result;
-            msg = esi;
-            if (esi === 0) { pc = 0x4413c1; break; }
+            msg = new CDatagram().initDatagram();
+            result = msg;
+            if (msg === 0) { pc = 0x4413c1; break; }
             do {
               result = this.lockQueues();
             } while (result === 0);
@@ -812,8 +801,7 @@ export class CCListCommunication {
             pc = 0x441443; break;
           case 0x441443:
             if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) === 0) { pc = 0x441a7b; break; }
-            r = this.sendToSecondaryServer(msg, 0);
-            if (r !== 0) { pc = 0x441a8f; break; }
+            if (this.sendToSecondaryServer(msg, 0) !== 0) { pc = 0x441a8f; break; }
             pc = 0x441467; break;
           case 0x441467:
             appendErrorLog("Send Failed", msg.getMessageType());
@@ -827,26 +815,24 @@ export class CCListCommunication {
             if (msg !== 0) { pc = 0x441443; break; }
             pc = 0x4414a0; break;
           case 0x4414a0:
-            r = receive();
-            if (r !== 0) { pc = 0x4416e3; break; }
+            if (receive() !== 0) { pc = 0x4416e3; break; }
             pc = 0x4414b3; break;
           case 0x4414b3:
             this.unlockQueues();
             pc = 0x4414ba; break;
           case 0x4414ba: {
             Sleep(0x64);
-            const t = readTickCount();
-            if ((t | 0) <= ((lastKeepAlive + 0x1d4c0) | 0)) { pc = 0x441552; break; }
-            esi = this.peerList.moveFirst();
-            if (esi !== 0) { pc = 0x44176a; break; }
+            const now = readTickCount();
+            if ((now | 0) <= ((lastKeepAlive + 0x1d4c0) | 0)) { pc = 0x441552; break; }
+            peer = this.peerList.moveFirst();
+            if (peer !== 0) { pc = 0x44176a; break; }
             pc = 0x4414e8; break;
           }
           case 0x4414e8:
             lastKeepAlive = readTickCount() | 0;
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi === 0) { pc = 0x441552; break; }
-            esi.buildMsg64();
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x441552; break; }
+            msg.buildMsg64();
             if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) !== 0) {
               this.sendToSecondaryServer(msg, 0);
             } else {
@@ -871,17 +857,16 @@ export class CCListCommunication {
             resendCounter = (resendCounter + 1) | 0;
             pc = 0x4415bc; break;
           case 0x4415bc:
-            r = receive();
-            if (r !== 0) { pc = 0x44193d; break; }
+            if (receive() !== 0) { pc = 0x44193d; break; }
             if (pollCount > 5 && phase1Ticks < 0x5dc) { pc = 0x4419c1; break; }
             pollCount = (pollCount + 1) | 0;
             pc = 0x4415e5; break;
           case 0x4415e5: {
             this.unlockQueues();
             if (expectedAddrs <= 0) { pc = 0x441646; break; }
-            const a = int16(this.peerList.getCount());
-            const b = int16(this.serverAddressList.getCount());
-            if ((a + b) >= expectedAddrs) { pc = 0x44163f; break; }
+            const peerCount = int16(this.peerList.getCount());
+            const serverCount = int16(this.serverAddressList.getCount());
+            if ((peerCount + serverCount) >= expectedAddrs) { pc = 0x44163f; break; }
             if (phase1Ticks <= 0x96) { pc = 0x441646; break; }
             if (int16(this.peerList.getCount()) <= 0) { pc = 0x441646; break; }
             if (int16(this.serverAddressList.getCount()) <= 0) { pc = 0x441646; break; }
@@ -901,10 +886,9 @@ export class CCListCommunication {
           case 0x441679:
             result = this.lockQueues();
             if (result === 0) { pc = 0x441564; break; }
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi !== 0) {
-              esi.buildMsg101();
+            msg = new CDatagram().initDatagram();
+            if (msg !== 0) {
+              msg.buildMsg101();
               result = this.incomingQueue.insertItem(8, msg);
               if ((result & 0xffff) !== 1 && msg !== 0) {
                 msg.destroy(1);
@@ -931,18 +915,17 @@ export class CCListCommunication {
             pc = 0x441a63; break;
           case 0x44176a:
             do {
-              esi.field_0x18 = 0;
-              esi = this.peerList.moveNext();
-            } while (esi !== 0);
+              peer.field_0x18 = 0;
+              peer = this.peerList.moveNext();
+            } while (peer !== 0);
             pc = 0x4414e8; break;
           case 0x441786:
             pollCount = 0;
             if (int16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
-            esi = new CDatagram().initDatagram();
-            msg = esi;
-            if (esi === 0) { pc = 0x4417ee; break; }
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x4417ee; break; }
             // challengeWord is int16; the callee uses 16 bits
-            esi.buildMsg17(this.challengeWord, this.licenceId);
+            msg.buildMsg17(this.challengeWord, this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
             this.sendToServer(msg);
             if (msg !== 0) {
@@ -954,62 +937,60 @@ export class CCListCommunication {
             if (this.isRunning === 0) { pc = 0x441564; break; }
             pc = 0x441417; break;
           // ---------------------------------------------------------------- phase 1: server request / host cycling
-          case 0x4417ff:
+          case 0x4417ff: {
             hostRetry = (hostRetry + 1) | 0;
             if (expectedAddrs >= 1) { pc = 0x44189d; break; }
             if (hostRetry <= 3) { pc = 0x44189d; break; }
             hostRetry = 0;
-            edi = hostIdx;
+            const serverIdx = hostIdx;
             {
-              const t = (hostIdx + 1) | 0;
+              const nextIdx = (hostIdx + 1) | 0;
               cnt = G.data_477994.getConfig().getServerAddressCount();
-              hostIdx = irem32(t, cnt, 0x44183b);
+              hostIdx = irem32(nextIdx, cnt, 0x44183b);
             }
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
-            this.serverHostName = G.data_477994.getConfig().getServerAddress(edi);
+            this.serverHostName = G.data_477994.getConfig().getServerAddress(serverIdx);
             if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
-              edi = Ordinal_WSOCK32_52(this.serverHostName);
-              if (edi !== 0) {
+              const hostEnt: any = Ordinal_WSOCK32_52(this.serverHostName);
+              if (hostEnt !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()
-                memmove(fieldPtr(this.serverAddress, 4), edi.field_0xc[0], int16(edi.field_0xa));
+                memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
               }
             } else {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             pc = 0x44189d; break;
+          }
           case 0x44189d:
-            edi = new CDatagram().initDatagram();
-            msg = edi;
-            if (edi !== 0) {
+            msg = new CDatagram().initDatagram();
+            if (msg !== 0) {
               resendCounter = 0;
-              edi.buildMsg28();
+              msg.buildMsg28();
               this.sendToServer(msg);
               if (msg !== 0) {
                 msg.destroy(1);
               }
             }
             if (!ult(phase1Ticks, 0x5dc)) { pc = 0x4415bc; break; }
-            edi = new CDatagram().initDatagram();
-            msg = edi;
-            if (edi === 0) { pc = 0x4415bc; break; }
-            edi.buildMsg100(0);
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x4415bc; break; }
+            msg.buildMsg100(0);
             result = this.incomingQueue.insertItem(8, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415bc; break; }
             pc = 0x4419a9; break;
           case 0x44193d: {
-            const t = msg.getMessageType();
-            if (t === 0x29) {
+            const msgType = msg.getMessageType();
+            if (msgType === 0x29) {
               const counts = msg.readMsg29();
-              r = counts !== null ? 1 : 0;
               if (counts === null) { pc = 0x4419a9; break; }
               expectedAddrs = (counts.peerCount + counts.serverCount) | 0;
               pc = 0x4419a9; break;
             }
-            if (t === 0x2a) {
+            if (msgType === 0x2a) {
               this.addPeerAddressFromMessage(msg);
               pc = 0x4415bc; break;
             }
-            if (t === 0x2b) {
+            if (msgType === 0x2b) {
               this.addServerAddressFromMessage(msg);
               pc = 0x4415bc; break;
             }
@@ -1022,11 +1003,10 @@ export class CCListCommunication {
             msg.destroy(1);
             pc = 0x4415bc; break;
           case 0x4419c1:
-            edi = new CDatagram().initDatagram();
-            msg = edi;
-            if (edi === 0) { pc = 0x4415e5; break; }
+            msg = new CDatagram().initDatagram();
+            if (msg === 0) { pc = 0x4415e5; break; }
             pollCount = 0;
-            edi.buildMsg100(0);
+            msg.buildMsg100(0);
             result = this.incomingQueue.insertItem(8, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415e5; break; }
             if (msg === 0) { pc = 0x4415e5; break; }
@@ -1046,13 +1026,11 @@ export class CCListCommunication {
             }
             pc = 0x441a63; break;
           case 0x441a63:
-            r = receive();
-            if (r !== 0) { pc = 0x441701; break; }
+            if (receive() !== 0) { pc = 0x441701; break; }
             pc = 0x4414b3; break;
           // ---------------------------------------------------------------- phase 2: outgoing queue, no broadcast port
           case 0x441a7b:
-            r = this.sendToPeers(msg, 0);
-            if (r === 0) { pc = 0x441467; break; }
+            if (this.sendToPeers(msg, 0) === 0) { pc = 0x441467; break; }
             pc = 0x441a8f; break;
           case 0x441a8f:
             this.outgoingQueue.removeCurrent();
@@ -1290,7 +1268,6 @@ export class CCListCommunication {
         return 1;
       };
       let waiting = 0;
-      let esi: any = 0;
       let result: any = G.data_477994.getPacketQueue();
       const packetQueue = result;
       if (this.isRunning === 0) {
@@ -1298,13 +1275,10 @@ export class CCListCommunication {
       }
       result = result.isConnected();
       if (result !== 0) {
-        esi = new CDatagram();
-        result = esi;
-        result = esi.initDatagram();
-        esi = result;
-        msg = esi;
-        if (esi !== 0) {
-          esi.buildMsg79(0);
+        msg = new CDatagram().initDatagram();
+        result = msg;
+        if (msg !== 0) {
+          msg.buildMsg79(0);
           result = packetQueue.enqueuePacket(msg);
           result = packetQueue.updateQueue();
         }
@@ -1344,13 +1318,10 @@ export class CCListCommunication {
           }
         }
         if (done === 0) {
-          esi = new CDatagram();
-          result = esi;
-          result = esi.initDatagram();
-          esi = result;
-          msg = esi;
-          if (esi !== 0) {
-            esi.buildMsg18(this.licenceId, this.sessionId);
+          msg = new CDatagram().initDatagram();
+          result = msg;
+          if (msg !== 0) {
+            msg.buildMsg18(this.licenceId, this.sessionId);
             result = msg.setPeerAddress(licenceAddr);
             result = this.sendToServer(msg);
             if (msg !== 0) {
@@ -1361,7 +1332,7 @@ export class CCListCommunication {
           }
         }
         result = packetQueue.updateQueue();
-        esi = 0;
+        let sleepCount = 0;
         if (done === 0) {
           for (;;) {
             waiting = (done === 0) ? 1 : 0;
@@ -1390,8 +1361,8 @@ export class CCListCommunication {
             // UNVERIFIED: Sleep returns nothing; in the original the return value after it is whatever the API left.
             // The previous value is kept here (no caller reads the result).
             Sleep(0x64);
-            esi = (esi + 1) | 0;
-            if (uge(esi, 5)) break;
+            sleepCount = (sleepCount + 1) | 0;
+            if (uge(sleepCount, 5)) break;
             if (waiting === 0) break;
           }
         }
@@ -1428,15 +1399,13 @@ export class CCListCommunication {
 
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');        // sender address
       const recvBuf = new Uint8Array(0x100);
-      let ebx: any = this;
-      let result = Ordinal_WSOCK32_17(ebx.field_0x0, recvBuf, 0xff, 0, fromAddr, fromLen);
+      const result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0xff, 0, fromAddr, fromLen);
       const recvLen = result | 0;
       if (recvLen <= 0) {
         return 0;
       }
       const datagram = new CDatagram().initDatagram();
-      let esi: any = datagram;
-      esi.loadRawPayload(recvBuf, recvLen);
+      datagram.loadRawPayload(recvBuf, recvLen);
       datagram.setPeerAddress(fromAddr);
       if (datagram.getMessageType() !== 0x65) {
         if ((datagram.getMessageType() | 0) < 0x78) return datagram;
@@ -1445,49 +1414,48 @@ export class CCListCommunication {
         // UNVERIFIED: readMsg78to7fDword returns nothing when the payload is shorter than 6 bytes; the original
         // then sends stack garbage, the port sends 0.
         const sequence = datagram.readMsg78to7fDword() ?? 0;
-        esi = new CDatagram().initDatagram();
-        if (esi === 0) return datagram;
-        esi.buildMsg7e(sequence);
-        const len = esi.getPayloadLength();
-        const buf = esi.getPayloadBytes();
-        Ordinal_WSOCK32_20(ebx.field_0x0, buf, len, 0, fromAddr, 0x10);
-        if (esi !== 0) {
-          esi.destroy(1);
+        const ack = new CDatagram().initDatagram();
+        if (ack === 0) return datagram;
+        ack.buildMsg7e(sequence);
+        const len = ack.getPayloadLength();
+        const buf = ack.getPayloadBytes();
+        Ordinal_WSOCK32_20(this.socket, buf, len, 0, fromAddr, 0x10);
+        if (ack !== 0) {
+          ack.destroy(1);
         }
         return datagram;
       }
       const peers = this.peerList;
-      ebx = peers.moveFirst();
-      if (ebx === 0) return datagram;
-      esi = peers;
+      let sender = peers.moveFirst();
+      if (sender === 0) return datagram;
       for (;;) {
-        if ((ebx.field_0xa & 0xffff) === (fromAddr.field_0x2 & 0xffff) && (ebx.field_0xc | 0) === (fromAddr.field_0x4 | 0)) {
+        if ((sender.field_0xa & 0xffff) === (fromAddr.field_0x2 & 0xffff) && (sender.field_0xc | 0) === (fromAddr.field_0x4 | 0)) {
           break;
         }
-        ebx = esi.moveNext();
-        if (ebx === 0) return datagram;
+        sender = peers.moveNext();
+        if (sender === 0) return datagram;
       }
       // The flag and level keep 0 and 0x7530 when the message is too short.
       const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
       if (int16(peerState.level) > highInt16(G.data_476970) || int16(peerState.flag) !== 1) {
-        ebx.field_0x18 = 0;
+        sender.field_0x18 = 0;
         return datagram;
       }
-      ebx.field_0x18 = 1;
+      sender.field_0x18 = 1;
       const peers2 = this.peerList;
       peers2.removeCurrent();
-      esi = peers2.moveFirst();
-      if (esi !== 0 && esi.field_0x18 !== 0) {
+      let peer = peers2.moveFirst();
+      if (peer !== 0 && peer.field_0x18 !== 0) {
         do {
-          esi = peers2.moveNext();
-          if (esi === 0) break;
-        } while (esi.field_0x18 !== 0);
+          peer = peers2.moveNext();
+          if (peer === 0) break;
+        } while (peer.field_0x18 !== 0);
       }
-      if (esi === 0) {
-        this.peerList.insertItem(8, ebx);
+      if (peer === 0) {
+        this.peerList.insertItem(8, sender);
         return datagram;
       }
-      this.peerList.insertItem(6, ebx);
+      this.peerList.insertItem(6, sender);
       return datagram;
     }
 }

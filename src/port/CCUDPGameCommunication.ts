@@ -313,25 +313,19 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // keep-alives, advances the turn, drops slots silent for 60000 ms and posts their drop notices; then Sleep(10).
     // Returns a pointer to isThreadRunning (fieldPtr), as the original does.
     runThreadLoop() {
-      let value: any = 1;
-      this.isThreadRunning = value;
-      if (value === 0) {
-        return value;
-      }
+      this.isThreadRunning = 1;
       let packet: any = 0;
-      let pingPkt: any = 0;
       const srcAddr = zeroInit({}, 'SOCKADDR_IN');
       const addrOut = zeroInit({}, 'SOCKADDR_IN');
       let activeCount = 0;                                     // int16 count (always set before use)
       let dropQuorum: any = 0;
       let slot: any = 0;
-      let esi: any = 0;
       let slots: any = 0;
       do {
         if (this.lock() !== 0) {
           if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
               (readTickCount() | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
-            pingPkt = new CPacketAck().initPacketAck();
+            const pingPkt = new CPacketAck().initPacketAck();
             if (pingPkt !== 0) {
               this.lastPingTick = readTickCount() | 0;
               slot = this.playerSlots.moveFirst();
@@ -348,12 +342,12 @@ export class CCUDPGameCommunication extends CGameCommunication {
           }
           if ((packet = this.receiveDatagram()) !== 0) {
             do {
-              esi = packet.copyAddressTo(addrOut);
+              const fromAddr = packet.copyAddressTo(addrOut);
               // copy the 16-byte SOCKADDR_IN
-              srcAddr.field_0x0 = esi.field_0x0;
-              srcAddr.field_0x2 = esi.field_0x2;
-              srcAddr.field_0x4 = esi.field_0x4;
-              srcAddr.field_0x8.set(esi.field_0x8);
+              srcAddr.field_0x0 = fromAddr.field_0x0;
+              srcAddr.field_0x2 = fromAddr.field_0x2;
+              srcAddr.field_0x4 = fromAddr.field_0x4;
+              srcAddr.field_0x8.set(fromAddr.field_0x8);
               slot = this.findSlotByAddress(srcAddr);
               if (slot === 0) {
                 if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === 0xa) {
@@ -369,14 +363,15 @@ export class CCUDPGameCommunication extends CGameCommunication {
             } while ((packet = this.receiveDatagram()) !== 0);
           }
           slots = this.playerSlots;
+          let anyReceived = 0;                                   // int16 flag
           do {
-            esi = 0;
+            anyReceived = 0;
             slot = this.playerSlots.moveFirst();
             if (slot !== 0) {
               do {
                 packet = slot.popReceivedPacket();
                 if (packet !== 0) {
-                  esi = 1;
+                  anyReceived = 1;
                   if (packet.isAckControlMessage() !== 0) {
                     this.dispatchControlPacket(packet);
                   } else if (packet.isTextControlMessage() !== 0) {
@@ -388,24 +383,25 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 slot = slots.moveNext();
               } while (slot !== 0);
             }
-          } while ((esi & 0xffff) !== 0);
+          } while ((anyReceived & 0xffff) !== 0);
           slots = this.playerSlots;
+          let anySent = 0;                                       // int16 flag
           do {
-            esi = 0;
+            anySent = 0;
             slot = this.playerSlots.moveFirst();
             while (slot !== 0) {
               packet = slot.peekOutgoingPacket();
               if (packet !== 0) {
-                esi = 1;
+                anySent = 1;
                 if (this.transmitPacketToSlot(packet, slot) === 0) {
-                  esi = 0;
+                  anySent = 0;
                   break;
                 }
                 slot.markHeadSent();
               }
               slot = slots.moveNext();
             }
-          } while ((esi & 0xffff) !== 0);
+          } while ((anySent & 0xffff) !== 0);
           activeCount = 0;
           slot = this.playerSlots.moveFirst();
           if (slot !== 0) {
@@ -416,8 +412,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               packet = slot.findPacketToResend(this);
               if (packet !== 0) {
                 do {
-                  value = slot.getAckSequence();
-                  packet.setAckNumber(value);
+                  packet.setAckNumber(slot.getAckSequence());
                   packet.incrementResendCount();
                   if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                     this.resendCount = (this.resendCount + 1) | 0;
@@ -428,14 +423,13 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   packet = slot.findPacketToResend(this);
                 } while (packet !== 0);
               }
-              const tick = readTickCount();
-              const ecx_ = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
-              if ((tick | 0) > ecx_) {
-                esi = new CPacketAck().initPacketAck();
-                packet = esi;
-                value = slot.getAckSequence();
+              const now = readTickCount();
+              const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
+              if ((now | 0) > keepAliveDue) {
+                packet = new CPacketAck().initPacketAck();
+                const ackSeq = slot.getAckSequence();
                 // localPlayerId is used as a byte
-                packet.setHeader(0, this.localPlayerId, value);
+                packet.setHeader(0, this.localPlayerId, ackSeq);
                 if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                   this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
                 }
@@ -456,9 +450,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
             slots = this.playerSlots;
             do {
               if ((slot.isConnected() & 0xffff) !== 0) {
-                const t = readTickCount();
-                const lim = (slot.getLastReceiveTime() + 0xea60) | 0;
-                if ((t | 0) > lim) {
+                const now = readTickCount();
+                const silenceLimit = (slot.getLastReceiveTime() + 0xea60) | 0;
+                if ((now | 0) > silenceLimit) {
                   slot.setDropTurn(this.turnSequence);
                   this.dropPlayer(slot, 0);
                   slot = slots.moveNext();
@@ -469,11 +463,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
                 slot = slots.moveNext();
               } else {
-                esi = new CPacket().initPacket();
-                const a80 = slot.getDropReason();
-                const a44 = slot.getPlayerId() & 0xff;
-                esi.writeValuePairMessage(a44, a80);
-                this.messagePacketQueue.insertItem(8, esi);
+                const dropNotice = new CPacket().initPacket();
+                const dropReason = slot.getDropReason();
+                const playerId = slot.getPlayerId() & 0xff;
+                dropNotice.writeValuePairMessage(playerId, dropReason);
+                this.messagePacketQueue.insertItem(8, dropNotice);
                 slots.removeCurrent();
                 if (slot !== 0) {
                   slot.destroy(1);
@@ -497,26 +491,21 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // drop notice (slot id, turn sequence, reason). Then deletes every turn packet the slot still holds. Returns 0.
     /** Disconnect slot, broadcast drop notice, discard its pending turn packets. */
     dropPlayer(slot: any, reason: any) {
-      let ebx: any = this;
       slot.setConnected(0);
       slot.setDropReason(reason);
-      let edi = ebx.findSlotById(ebx.field_0x2a8);
-      if (edi !== 0 && (edi.isInGame() & 0xffff) !== 0) {
-        edi = new CPacketAck().initPacketAck();
-        const result = slot.getPlayerId();
-        edi.buildPlayerDroppedNotice(result, ebx.field_0x2a9, reason);
-        ebx.broadcastPacket(edi);
+      const localSlot = this.findSlotById(this.localPlayerId);
+      if (localSlot !== 0 && (localSlot.isInGame() & 0xffff) !== 0) {
+        const notice = new CPacketAck().initPacketAck();
+        const playerId = slot.getPlayerId();
+        notice.buildPlayerDroppedNotice(playerId, this.turnSequence, reason);
+        this.broadcastPacket(notice);
       }
-      let result = slot.popTurnPacket();
-      ebx = result;
-      while (ebx !== 0) {
-        if (ebx !== 0) {
-          ebx.destroy(1);
-        }
-        result = slot.popTurnPacket();
-        ebx = result;
+      let turnPacket = slot.popTurnPacket();
+      while (turnPacket !== 0) {
+        turnPacket.destroy(1);
+        turnPacket = slot.popTurnPacket();
       }
-      return result;
+      return 0;
     }
 
     // Original: sub_459dc0 at 0x459dc0
@@ -701,10 +690,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
     dispatchControlPacket(packet: any) {
       let result: any = packet.parseControlType();
-      let ebx: any = (result - 0xa) | 0;
-      let edi: any;
-      if (!ugt(ebx, 5)) {
-        switch (CONTROL_PACKET_JUMP_TABLE[ebx]) {
+      const typeIndex = (result - 0xa) | 0;
+      if (!ugt(typeIndex, 5)) {
+        switch (CONTROL_PACKET_JUMP_TABLE[typeIndex]) {
           case 0x458d08: {
             // ---- message 10
             const senderAddr = zeroInit({}, 'SOCKADDR_IN');
@@ -716,38 +704,38 @@ export class CCUDPGameCommunication extends CGameCommunication {
             result = slots.getCount();
             if (int16(result) >= int16(this.maxPlayers)) {
               // ---- game full
-              ebx = new CPacketAck().initPacketAck();
-              ebx.buildGameFullReply();                            // even when NULL
-              result = this.sendUnsequencedReply(ebx, packet);
-              if (ebx !== 0) {
-                result = ebx.destroy(1);
+              const fullReply = new CPacketAck().initPacketAck();
+              fullReply.buildGameFullReply();                      // even when NULL
+              result = this.sendUnsequencedReply(fullReply, packet);
+              if (fullReply !== 0) {
+                result = fullReply.destroy(1);
               }
               if (packet !== 0) {
                 result = packet.destroy(1);
               }
               return result;
             }
-            edi = new CNetPlayerSlot();
-            const s5 = this.localPlayerId;
+            const slotMemory = new CNetPlayerSlot();
+            const localId = this.localPlayerId;
             const peerAddr = zeroInit({}, 'SOCKADDR_IN');
-            ebx = packet.copyAddressTo(peerAddr);
+            const addr = packet.copyAddressTo(peerAddr);
             // the SOCKADDR_IN by value (4 dwords)
-            edi = edi.initNetPlayerSlot(this.nextPlayerId, pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
-              rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
-            slots.insertItem(8, edi);
+            const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.field_0x0, addr.field_0x2),
+              addr.field_0x4 | 0, rd32(addr.field_0x8, 0), rd32(addr.field_0x8, 4), localId);
+            slots.insertItem(8, newSlot);
             let acceptPkt = new CPacketAck().initPacketAck();
             acceptPkt.buildJoinAccepted(this.nextPlayerId);
-            edi.sendPacket(acceptPkt);
+            newSlot.sendPacket(acceptPkt);
             let idPkt = new CPacketAck().initPacketAck();
             idPkt.writePlayerIdMessage(this.nextPlayerId);
-            edi.sendPacket(idPkt);
+            newSlot.sendPacket(idPkt);
             this.nextPlayerId = (this.nextPlayerId + 1) | 0;
             let tablePkt = new CPacketAck().initPacketAck();
             // UNVERIFIED: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
             tablePkt.buildPlayerTable(this.playerTableParam, slots);
             this.broadcastPacket(tablePkt);
             result = packet.getSequence();
-            result = edi.setAckSequence(result);
+            result = newSlot.setAckSequence(result);
             break;
           }
           case 0x458e4f: {
@@ -757,14 +745,13 @@ export class CCUDPGameCommunication extends CGameCommunication {
             result = slots2.moveFirst();
             // Called on the first list item even when the list is empty (NULL), as in the original.
             result.setSenderId(playerId);
-            edi = new CNetPlayerSlot();
-            const s5 = playerId;
+            const slotMemory = new CNetPlayerSlot();
             const localAddr = zeroInit({}, 'SOCKADDR_IN');
-            ebx = this.copyLocalAddress(localAddr);
+            const addr = this.copyLocalAddress(localAddr);
             // the id byte, then the SOCKADDR_IN by value
-            edi = edi.initNetPlayerSlot(playerId, pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
-              rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
-            result = slots2.insertItem(8, edi);
+            const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.field_0x0, addr.field_0x2), addr.field_0x4 | 0,
+              rd32(addr.field_0x8, 0), rd32(addr.field_0x8, 4), playerId);
+            result = slots2.insertItem(8, ownSlot);
             this.localPlayerId = int8(playerId);
             break;
           }
@@ -772,37 +759,36 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // ---- message 12
             result = packet.applyPlayerTable(this, this.localPlayerId);
             break;
-          case 0x458edc:
+          case 0x458edc: {
             // ---- message 13
-            ebx = new CPacket();
-            result = ebx;
-            ebx = ebx.initPacket();
-            result = ebx;
-            if (ebx === 0) break;
-            ebx.writeControlMessage10();
-            result = this.messagePacketQueue.insertItem(8, ebx);
+            const message = new CPacket().initPacket();
+            result = message;
+            if (message === 0) break;
+            message.writeControlMessage10();
+            result = this.messagePacketQueue.insertItem(8, message);
             if ((result & 0xffff) === 1) break;
-            if (ebx === 0) break;
-            result = ebx.destroy(1);
+            if (message === 0) break;
+            result = message.destroy(1);
             break;
+          }
           case 0x458f34: {
             // ---- message 14
             // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
             const drop = packet.readPlayerDroppedNotice();
-            edi = this.findSlotById(drop.slotId);
-            ebx = this.findSlotById(this.localPlayerId);
+            const droppedSlot = this.findSlotById(drop.slotId);
+            const localSlot = this.findSlotById(this.localPlayerId);
             result = packet.getPlayerId();
             const senderSlot = this.findSlotById(result & 0xff);
             result = packet.getPlayerId();
             if ((result & 0xff) === (this.localPlayerId & 0xff)) break;
-            if (edi === 0) break;
-            result = ebx.isInGame();
+            if (droppedSlot === 0) break;
+            result = localSlot.isInGame();
             if ((result & 0xffff) === 0) break;
-            edi.incrementDropNoticeCount();
-            result = edi.isConnected();
+            droppedSlot.incrementDropNoticeCount();
+            result = droppedSlot.isConnected();
             if ((result & 0xffff) !== 0) {
-              result = this.dropPlayer(edi, drop.reason);
-              result = edi.setDropTurn(this.turnSequence);
+              result = this.dropPlayer(droppedSlot, drop.reason);
+              result = droppedSlot.setDropTurn(this.turnSequence);
             }
             const curTurn = int8(this.turnSequence);
             const b27 = int8(drop.dropTurn);                 // signed compares below
@@ -820,44 +806,44 @@ export class CCUDPGameCommunication extends CGameCommunication {
               toFf6 = true;
             }
             if (toFf6) {
-              result = edi.nextArchivedPacket(1);
+              result = droppedSlot.nextArchivedPacket(1);
               let archived: any = result;
               if (result === 0) break;
               for (;;) {
-                ebx = new CPacketAck().initPacketAck();
-                ebx.buildRelayedPacket(this.localPlayerId, drop.slotId, archived);
-                senderSlot.sendPacket(ebx);
-                result = edi.nextArchivedPacket(0);
+                const relay = new CPacketAck().initPacketAck();
+                relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived);
+                senderSlot.sendPacket(relay);
+                result = droppedSlot.nextArchivedPacket(0);
                 archived = result;
                 if (result === 0) break;
               }
             } else {
-              result = edi.setDropTurn(drop.dropTurn);
+              result = droppedSlot.setDropTurn(drop.dropTurn);
             }
             break;
           }
           case 0x45906c: {
             // ---- message 15
             const relayed = packet.unwrapRelayedPacket();
-            edi = relayed.packet;
+            const turnPacket = relayed.packet;
             const srcSlot = this.findSlotById(relayed.recoveryPeerId);
-            result = this.findSlotById(relayed.slotId);
-            ebx = result;
-            if (ebx === 0) break;
+            const droppedSlot = this.findSlotById(relayed.slotId);
+            result = droppedSlot;
+            if (droppedSlot === 0) break;
             if (srcSlot === 0) break;
-            result = ebx.getDropTurn();
+            result = droppedSlot.getDropTurn();
             if ((result | 0) === int8(this.turnSequence)) break;
-            result = ebx.getRecoveryPeerId();
+            result = droppedSlot.getRecoveryPeerId();
             if ((result & 0xff) === 0) {
-              result = ebx.setRecoveryPeerId(relayed.recoveryPeerId);
+              result = droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
             }
-            result = ebx.getRecoveryPeerId();
+            result = droppedSlot.getRecoveryPeerId();
             if ((result & 0xff) === (relayed.recoveryPeerId & 0xff)) {
-              result = ebx.queueTurnPacket(edi);
+              result = droppedSlot.queueTurnPacket(turnPacket);
               break;
             }
-            if (edi === 0) break;
-            result = edi.destroy(1);
+            if (turnPacket === 0) break;
+            result = turnPacket.destroy(1);
             break;
           }
         }
@@ -902,11 +888,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
         slot = result;
         if (slot !== 0) {
           for (;;) {
-            let esi = new CPacketAck().initPacketAck();
+            const quitPkt = new CPacketAck().initPacketAck();
             result = slot.getPlayerId();
             result = result & 0xff;
-            esi.buildHostPlayerQuitMessage(result);
-            slot.sendPacket(esi);
+            quitPkt.buildHostPlayerQuitMessage(result);
+            slot.sendPacket(quitPkt);
             let type19Pkt = new CPacketAck().initPacketAck();
             result = slot.getPlayerId();
             result = result & 0xff;
@@ -922,12 +908,12 @@ export class CCUDPGameCommunication extends CGameCommunication {
         if (result === 7) {
           const senderAddr = zeroInit({}, 'SOCKADDR_IN');
           const addrCopy = zeroInit({}, 'SOCKADDR_IN');
-          const esi = packet.copyAddressTo(senderAddr);
+          const fromAddr = packet.copyAddressTo(senderAddr);
           // 16-byte copy
-          addrCopy.field_0x0 = esi.field_0x0;
-          addrCopy.field_0x2 = esi.field_0x2;
-          addrCopy.field_0x4 = esi.field_0x4;
-          addrCopy.field_0x8.set(esi.field_0x8);
+          addrCopy.field_0x0 = fromAddr.field_0x0;
+          addrCopy.field_0x2 = fromAddr.field_0x2;
+          addrCopy.field_0x4 = fromAddr.field_0x4;
+          addrCopy.field_0x8.set(fromAddr.field_0x8);
           result = this.findSlotByAddress(addrCopy);
           slot = result;
           if (slot !== 0) {
@@ -978,7 +964,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // the statistics. Returns 0 on the early exit, else this.
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
     advanceTurnIfAllReady() {
-      let esi: any = 1;
+      let allReady = 1;                                        // int16 flag
       // UNVERIFIED: if no turn-end packet was found, the original reads an uninitialised local here; the port uses 0.
       let turnSequence = 0;                                    // the last turn-end sequence read
       const slots = this.playerSlots;
@@ -986,21 +972,20 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (item !== 0) {
         do {
           if ((item.isTurnReady() & 0xffff) === 0) {
-            esi = 0;
+            allReady = 0;
           }
           item = slots.moveNext();
         } while (item !== 0);
       }
-      if ((esi & 0xffff) === 0) {
+      if ((allReady & 0xffff) === 0) {
         return 0;
       }
       const slots2 = this.playerSlots;
       item = slots2.moveFirst();
       if (item !== 0) {
-        esi = slots2;
         do {
           item.clearTurnHistory();
-          item = esi.moveNext();
+          item = slots2.moveNext();
         } while (item !== 0);
       }
       const slots3 = this.playerSlots;
@@ -1009,16 +994,16 @@ export class CCUDPGameCommunication extends CGameCommunication {
         const queue = this.gamePacketQueue;
         do {
           if ((item.isInGame() & 0xffff) !== 0) {
-            esi = item.popTurnPacket();
-            while (esi.isTurnEndMessage() === 0) {
-              item.archiveTurnPacket(esi);
-              queue.insertItem(8, esi);
-              esi = item.popTurnPacket();
+            let turnPacket = item.popTurnPacket();
+            while (turnPacket.isTurnEndMessage() === 0) {
+              item.archiveTurnPacket(turnPacket);
+              queue.insertItem(8, turnPacket);
+              turnPacket = item.popTurnPacket();
             }
-            item.archiveTurnPacket(esi);
-            turnSequence = esi.readTurnEndSequence();
-            if (esi !== 0) {
-              esi.destroy(1);
+            item.archiveTurnPacket(turnPacket);
+            turnSequence = turnPacket.readTurnEndSequence();
+            if (turnPacket !== 0) {
+              turnPacket.destroy(1);
             }
           }
           item = slots3.moveNext();
