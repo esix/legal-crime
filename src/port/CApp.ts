@@ -8,7 +8,7 @@ import { createDisplay } from "../host/display.js";
 import { createFont, textWidth } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
+import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, ref, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCreditsScreen, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
@@ -2482,13 +2482,6 @@ export class CApp {
         const packetRef = localRef(0);                             // packet out-param
         const chatSender = localRef("");                           // char[0x34] in the original
         const chatText = localRef("");                             // char[0x68] in the original
-        // Original quirk: the two sscanf "%d %d" targets of readValuePairMessage overlap (they are 2 bytes apart and
-        // each %d stores a dword). Kept as one raw 6-byte area with dword refs at offsets 0 and 2, so the overlapping
-        // stores land exactly as in the original.
-        // UNVERIFIED: the bytes are uninitialised in the original (stale if sscanf assigns fewer than 2); zero here.
-        const pairBytes = new Uint8Array(6);
-        const firstRef = { get: () => rd32(pairBytes, 0), set: (v: any) => { wr32(pairBytes, 0, v); } };
-        const secondRef = { get: () => rd32(pairBytes, 2), set: (v: any) => { wr32(pairBytes, 2, v); } };
         let result = this.gameComm.receiveMessagePacket(packetRef);
         if (result === 0) {
             return result;
@@ -2526,8 +2519,11 @@ export class CApp {
                 }
                 case 8:
                     if (this.isInGame !== 0 && this.world !== 0) {
-                        packetRef.get().readValuePairMessage(firstRef, secondRef);
-                        this.world.dropPlayerById(rd32(pairBytes, 0), rd32(pairBytes, 2));
+                        // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
+                        // second number reads as the high half of the first. dropPlayerById reads only low words.
+                        // UNVERIFIED: with both numbers missing the original reads stack garbage; 0 here.
+                        const [playerId = 0, reasonFlag = playerId >> 16] = packetRef.get().readValuePairMessage()!;
+                        this.world.dropPlayerById(playerId, reasonFlag);
                     }
                     break;
                 case 7:

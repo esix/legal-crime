@@ -1344,7 +1344,7 @@ function crtScanset(st) {
 }
 
 // _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1.
-export function crtDoscan(ungetc, getc, fmt, args) {
+function crtDoscan(ungetc, getc, fmt, args) {
     const st = { F: crtB(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
     let ai = 0;
@@ -1503,26 +1503,88 @@ export function crtDoscan(ungetc, getc, fmt, args) {
     }
 }
 
-// Original: sub_46a404 at 0x46a404
-// getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance); ungetc 0x46a3e4: if c != -1, *--p = c.
-/** CRT sscanf: parses formatted input from a string; returns fields assigned. */
-export function sscanf(str, format, ...args) {
-    const b = crtB(str);
+// The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'.
+function conversionKinds(format) {
+    const kinds = [];
+    let i = 0;
+    while (i < format.length) {
+        if (format[i++] !== '%') continue;
+        if (format[i] === '%') {
+            i++;
+            continue;
+        }
+        const assigns = format[i] !== '*';
+        if (!assigns) i++;
+        while (/[0-9hlL]/.test(format[i] ?? '')) i++;
+        const type = format[i++];
+        if (type === '[') {
+            if (format[i] === '^') i++;
+            if (format[i] === ']') i++;
+            while (i < format.length && format[i] !== ']') i++;
+            i++;
+        }
+        if (type === 'n') throw new Error('scanFields: %n is not supported');
+        if (assigns) kinds.push(type === 's' || type === 'c' || type === '[' ? 'text' : 'number');
+    }
+    return kinds;
+}
+
+// scanf over a character source (getc returns -1 at the end; ungetc pushes the last character back), with the
+// format's conversions read into fresh variables. Returns { count, values }: values has one entry per assigning
+// conversion, a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where nothing was assigned;
+// count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
+// gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
+// of the input cuts short is not counted, so it reads as undefined.)
+export function scanFields(getc, ungetc, format, textCapacity) {
+    const kinds = conversionKinds(format);
+    const values = new Array(kinds.length).fill(undefined);
+    const texts = [];
+    let numbersAssigned = 0;
+    const args = kinds.map((kind, i) => {
+        if (kind === 'text') {
+            const buffer = new Uint8Array(textCapacity);
+            texts.push(buffer);
+            return buffer;
+        }
+        return {
+            set: (v) => {
+                values[i] = v;
+                numbersAssigned++;
+            },
+        };
+    });
+    const count = crtDoscan(ungetc, getc, format, args);
+    // A string conversion either assigns or ends the scan, so the assigned ones are the first of them.
+    let textsAssigned = Math.max(0, count - numbersAssigned);
+    let t = 0;
+    kinds.forEach((kind, i) => {
+        if (kind !== 'text') return;
+        if (textsAssigned > 0) {
+            values[i] = cString(texts[t]);
+            textsAssigned--;
+        }
+        t++;
+    });
+    return { count, values };
+}
+
+// Original: sub_46a404 at 0x46a404 (sscanf)
+// getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
+// byte that was there, so the text is unchanged.)
+/** sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields. */
+export function scanText(text, format) {
+    const b = crtB(text);
+    const end = b.indexOf(0);
+    const length = end < 0 ? b.length : end;
     let pos = 0;
     const getc = () => {
-        const c = cbyte(b, pos);
-        if (c === 0) return -1;
-        pos++;
-        return (c << 24) >> 24;
+        if (pos >= length) return -1;
+        return (b[pos++] << 24) >> 24;
     };
     const ungetc = (c) => {
-        if (c === -1) return;
-        pos--;
-        // the byte written back is the byte that was just read, so a read-only string is unchanged
-        if (b.readOnly) { if (b[pos] !== (c & 0xff)) throw new Error('sscanf ungetc mismatch'); }
-        else crtWr(b, pos, c);
+        if (c !== -1) pos--;
     };
-    return crtDoscan(ungetc, getc, format, args);
+    return scanFields(getc, ungetc, format, length + 2);
 }
 
 // ===================================================================================

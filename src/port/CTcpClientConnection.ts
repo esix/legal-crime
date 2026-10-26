@@ -2,7 +2,7 @@
 // slot it was assigned and a small receive/send state machine (state 0/1/2).
 // Original: vtable 0x48d8d0, size 0x1c.
 // <imports>
-import { int16, localRef, pack16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
 import { CPacket, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -54,12 +54,8 @@ export class CTcpClientConnection extends CRefItem {
     /** Receives one control message from the socket and dispatches on its code (0x32/6/0x12). */
     receiveCommandMessage() {
       const msgBuf = new Uint8Array(0x100);              // receive buffer
-      // sscanf outputs of parseJoinRequest ("%d" and "%ld"). In the original the two locals overlap: the %ld store
-      // overwrites the upper half of the %d store, so the combined dword is pack16(low word of %d, low word of %ld).
-      // In the 0x32 path the session id is never written (stack garbage in the original, 0 here), but it only
-      // reaches the high word of a value whose low word alone is read, so the garbage is never observed.
-      const sessionIdRef = localRef(0);
-      const startOffsetRef = localRef(0);
+      // (The original keeps the player id and the session index in adjacent 16-bit variables and passes them as one
+      // dword; every callee reads only its low word.)
       let playerId = 0;                                     // int16
       let rc: any = recvWholeMessage(this.socket, msgBuf, 0x100);
       let esi: any = int16(rc);
@@ -88,18 +84,18 @@ export class CTcpClientConnection extends CRefItem {
         playerId = rc & 0xffff;
         this.playerNode.setPlayerId(rc);
         this.playerNode.setStartOffset(0);
-        formatJoinReplyMessage(msgBuf, 0, pack16(playerId, sessionIdRef.get()));
+        formatJoinReplyMessage(msgBuf, 0, playerId);
         rc = sendLengthPrefixedMessage(this.socket, msgBuf);
         return rc;
       }
       if ((esi & 0xffff) === 6) {
-        rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-        if (int16(rc) < 0) {
+        const join = parseJoinRequest(msgBuf);
+        if (join === null) {
           this.errorCode = 7;
-          return rc;
+          return -1;
         }
 
-        rc = getGameSession(pack16(sessionIdRef.get(), startOffsetRef.get()));
+        rc = getGameSession(join.sessionIndex);
         esi = rc;
         if (esi === 0) {
           this.errorCode = 8;
@@ -117,22 +113,22 @@ export class CTcpClientConnection extends CRefItem {
         rc = esi.allocatePlayerId();
         playerId = rc & 0xffff;
         this.playerNode.setPlayerId(rc);
-        this.playerNode.setStartOffset(startOffsetRef.get());
-        formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
+        this.playerNode.setStartOffset(join.startOffset);
+        formatJoinReplyMessage(msgBuf, join.startOffset, playerId);
         sendLengthPrefixedMessage(this.socket, msgBuf);
-        formatPlayerJoinRecord(msgBuf, pack16(playerId, sessionIdRef.get()), 0);
+        formatPlayerJoinRecord(msgBuf, playerId, 0);
         rc = esi.appendRecord(msgBuf);
         return rc;
       }
       if ((esi & 0xffff) !== 0x12) {
         return rc;
       }
-      rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-      if (int16(rc) < 0) {
+      const join = parseJoinRequest(msgBuf);
+      if (join === null) {
         this.errorCode = 9;
-        return rc;
+        return -1;
       }
-      rc = getGameSession(pack16(sessionIdRef.get(), startOffsetRef.get()));
+      rc = getGameSession(join.sessionIndex);
       esi = rc;
       if (esi === 0) {
         this.errorCode = 0xa;
@@ -152,8 +148,8 @@ export class CTcpClientConnection extends CRefItem {
       }
       esi.reactivatePlayer(rc);
       playerId = this.playerNode.getPlayerId() & 0xffff;
-      this.playerNode.setStartOffset(startOffsetRef.get());
-      formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
+      this.playerNode.setStartOffset(join.startOffset);
+      formatJoinReplyMessage(msgBuf, join.startOffset, playerId);
       rc = sendLengthPrefixedMessage(this.socket, msgBuf);
       return rc;
     }

@@ -11,7 +11,7 @@
 import { readFile, writeFile } from "../host/files.js";
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.js";
 import { cbyte } from "../runtime/mem.js";
-import { crtDoscan, cString } from "./crt.js";
+import { scanFields } from "./crt.js";
 // </imports>
 
 const MAX_OPEN_FILES = 57;
@@ -91,73 +91,14 @@ export class TextFile {
         return decodeCp1251(nul < 0 ? line : line.subarray(0, nul));
     }
 
-    /**
-     * fscanf with the format's conversions read into fresh variables. values holds one entry per assigning
-     * conversion: a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where fscanf assigned
-     * nothing. count is what fscanf returns: the number of fields assigned, or -1 at the end of the file.
-     */
-    scanValues(format: string): { count: number; values: (any | undefined)[] } {
-        const kinds = conversionKinds(format);
-        const values: any[] = new Array(kinds.length).fill(undefined);
-        // A string field gets a buffer the rest of the file fits in, so the unbounded %s of the original cannot
-        // overflow it.
-        const texts: Uint8Array[] = [];
-        let numbersAssigned = 0;
-        const args = kinds.map((kind, i) => {
-            if (kind === "text") {
-                const buffer = new Uint8Array(this.data.length - this.pos + 2);
-                texts.push(buffer);
-                return buffer;
-            }
-            return {
-                set: (v: number) => {
-                    values[i] = v;
-                    numbersAssigned++;
-                },
-            };
-        });
+    /** fscanf with the format's conversions read into fresh variables: see scanFields. */
+    scanValues(format: string): { count: number; values: any[] } {
         const ungetc = (c: number) => {
             if (c !== -1) this.pos--;
         };
-        const count = crtDoscan(ungetc, () => this.getc(), format, args);
-        // A string conversion either assigns or ends the scan, so the assigned ones are the first of them.
-        let textsAssigned = Math.max(0, count - numbersAssigned);
-        let t = 0;
-        kinds.forEach((kind, i) => {
-            if (kind === "text" && textsAssigned > 0) {
-                values[i] = cString(texts[t]);
-                textsAssigned--;
-            }
-            if (kind === "text") t++;
-        });
-        return { count, values };
+        // A string field's buffer holds the rest of the file, so the unbounded %s of the original cannot overflow.
+        return scanFields(() => this.getc(), ungetc, format, this.data.length - this.pos + 2);
     }
-}
-
-// The kind of each assigning conversion of a scanf format, in order.
-function conversionKinds(format: string) {
-    const kinds: ("number" | "text")[] = [];
-    let i = 0;
-    while (i < format.length) {
-        if (format[i++] !== "%") continue;
-        if (format[i] === "%") {
-            i++;
-            continue;
-        }
-        const assigns = format[i] !== "*";
-        if (!assigns) i++;
-        while (/[0-9hlL]/.test(format[i] ?? "")) i++;
-        const type = format[i++];
-        if (type === "[") {
-            if (format[i] === "^") i++;
-            if (format[i] === "]") i++;
-            while (i < format.length && format[i] !== "]") i++;
-            i++;
-        }
-        if (type === "n") throw new Error("scanValues: %n is not supported");
-        if (assigns) kinds.push(type === "s" || type === "c" || type === "[" ? "text" : "number");
-    }
-    return kinds;
 }
 
 function textFileBytes(text: string) {

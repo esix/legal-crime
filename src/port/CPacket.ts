@@ -3,9 +3,9 @@
 // payload[0] = text length and payloadLength = text length + 1.
 // Original: vtable 0x48d81c, size 0x10c.
 // <imports>
-import { cadd, cbyte, int16, localRef, uge } from "../runtime/mem.js";
+import { cadd, cbyte, int16, uge } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { atoi, atol, cString, crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
+import { atoi, atol, cString, crtOperatorDelete, memmove, memset, scanText, sprintf, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x48d81c
@@ -344,15 +344,14 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443230 at 0x443230
-    /** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
-    readValuePairMessage(outFirstValue: any, outSecondValue: any) {
+    // (The original stores the two values through out-pointers and returns 1, or 0 for another message type.)
+    /** Parses a type-8 "-1 8 <a> <b>" control packet: its two numbers (undefined where missing), or null. */
+    readValuePairMessage(): any[] | null {
       const msgType = this.getControlMessageType();
       if (msgType !== 8) {
-        return 0;
+        return null;
       }
-      // "%*d %*ld %d %d\n"; the sscanf result is discarded.
-      sscanf(cadd(this.payload, 1), "%*d %*ld %d %d\n", outFirstValue, outSecondValue);
-      return 1;
+      return scanText(cadd(this.payload, 1), "%*d %*ld %d %d\n").values;
     }
 
     // Original: sub_443271 at 0x443271
@@ -1237,36 +1236,28 @@ export class CPacket extends CRefItem {
     // Stores the low byte of the value.
     /** Parses the third payload number ("%*d %*d %d") into a sequence byte out-ref. */
     readTurnEndSequence(outSequence: any) {
-      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
-      const seqRef = localRef(0);
-      let result = sscanf(this.payload.subarray(1), "%*d %*d %d", seqRef);
-      result = (result & ~0xff) | (seqRef.get() & 0xff);
-      outSequence.set(seqRef.get() & 0xff);
-      return result | 0;
+      // UNVERIFIED: in the original the value is an uninitialised local (garbage if sscanf does not assign it).
+      const { count, values } = scanText(this.payload.subarray(1), "%*d %*d %d");
+      const sequence = (values[0] ?? 0) & 0xff;
+      outSequence.set(sequence);
+      return (count & ~0xff) | sequence;
     }
 
     // Original: sub_45a560 at 0x45a560
     // Type 4 is the acknowledge message.
     /** Returns 1 if the payload's message type is 4, else 0. */
     isTurnEndMessage() {
-      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
-      const typeRef = localRef(0);
-      sscanf(this.payload.subarray(1), "%d", typeRef);
-      let result = 1;
-      if ((typeRef.get() & 0xffff) !== 4) {
-        result = 0;
-      }
-      return result;
+      // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
+      const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
+      return (type & 0xffff) === 4 ? 1 : 0;
     }
 
     // Original: sub_45a593 at 0x45a593
     // Compares the low 16 bits of the message type.
     /** Returns 1 if the payload's message type is one of 1,2,3,7,0x13,0x1f,0x20,0x32, else 0. */
     isImmediateType() {
-      // UNVERIFIED: in the original this local is uninitialised (garbage if sscanf does not assign it).
-      const typeRef = localRef(0);
-      sscanf(this.payload.subarray(1), "%d", typeRef);
-      const type = typeRef.get() & 0xffff;
+      // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
+      const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
       let result;
       if (type === 1 ||
           type === 0x1f ||

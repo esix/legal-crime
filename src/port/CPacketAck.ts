@@ -7,9 +7,9 @@
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { highUint16, localRef, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { CNetPlayerSlot, CPacket, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
+import { crtOperatorDelete, memmove, memset, scanText, sprintf, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
@@ -304,10 +304,8 @@ export class CPacketAck extends CPacket {
     // sscanf(text, "%*d %ld") and returns the second number of the text.
     /** Parses and returns the second number of the payload text (the control message type). */
     parseControlType() {
-        // UNVERIFIED: the local is stack-uninitialised in the original; it stays 0 here if sscanf assigns nothing
-        const typeRef = localRef(0);
-        sscanf(this.payload.subarray(1), "%*d %ld", typeRef);
-        return typeRef.get();
+        // UNVERIFIED: the type is an uninitialised local in the original; 0 here if sscanf assigns nothing.
+        return scanText(this.payload.subarray(1), "%*d %ld").values[0] ?? 0;
     }
 
     // Original: sub_45a8a1 at 0x45a8a1
@@ -416,20 +414,15 @@ export class CPacketAck extends CPacket {
     // low byte / byte / word in the out-refs.
     /** Parses a type-14 drop notice payload into slot id, drop turn and reason out-refs. */
     readPlayerDroppedNotice(outSlotId: any, outDropTurn: any, outReason: any) {
-      // UNVERIFIED: the three locals are uninitialised stack dwords; when sscanf assigns fewer than three
-      // fields the original stores stack garbage. The cells start at 0 here.
-      const slotRef = localRef(0);
-      const turnRef = localRef(0);
-      const reasonRef = localRef(0);
-      let retVal = sscanf(this.payload.subarray(1), "%*d %*ld %u %u %d", slotRef, turnRef, reasonRef);
-      retVal = (retVal & ~0xff) | (slotRef.get() & 0xff);
-      outSlotId.set(slotRef.get() & 0xff);
-      retVal = (retVal & ~0xff) | (turnRef.get() & 0xff);
-      outDropTurn.set(turnRef.get() & 0xff);
-      retVal = (retVal & ~0xffff) | (reasonRef.get() & 0xffff);
-      outReason.set(reasonRef.get() & 0xffff);
+      // UNVERIFIED: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
+      // nothing); 0 here.
+      const { count, values } = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d");
+      const [slotId = 0, dropTurn = 0, reason = 0] = values;
+      outSlotId.set(slotId & 0xff);
+      outDropTurn.set(dropTurn & 0xff);
+      outReason.set(reason & 0xffff);
       // upper half of the sscanf result | the word; the only caller does not read it
-      return retVal | 0;
+      return (count & ~0xffff) | (reason & 0xffff);
     }
 
     // Original: sub_45a320 at 0x45a320
@@ -437,13 +430,12 @@ export class CPacketAck extends CPacket {
     // the text's NUL: length byte at payload[2 + len], data from payload[3 + len]. Returns the new packet.
     /** Parses a type-15 relay header and returns a new CPacketAck built from the embedded bytes. */
     unwrapRelayedPacket(outRecoveryPeerId: any, outSlotId: any) {
-      // UNVERIFIED: the two locals are uninitialised stack dwords (garbage if sscanf does not assign them).
-      const peerRef = localRef(0);
-      const slotRef = localRef(0);
+      // UNVERIFIED: the two values are uninitialised locals in the original (garbage if sscanf does not assign
+      // them); 0 here.
       const text = this.payload.subarray(1);
-      sscanf(text, "%*d %*ld %u %u", peerRef, slotRef);
-      outRecoveryPeerId.set(peerRef.get() & 0xff);
-      outSlotId.set(slotRef.get() & 0xff);
+      const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
+      outRecoveryPeerId.set(peerId & 0xff);
+      outSlotId.set(slotId & 0xff);
       const textLen = strlen(text);
       let ack = new CPacketAck().initPacketAck();
       const textOff = (textLen << 16) >> 16;
@@ -457,12 +449,11 @@ export class CPacketAck extends CPacket {
     // A CPacket method. Parses "%*d %*ld %u" and stores the low byte of the value.
     /** Parses the third payload field ("%*d %*ld %u") into a player id byte out-ref. */
     readControlPlayerId(outPlayerId: any) {
-      // UNVERIFIED: the local is an uninitialised stack dword (garbage if sscanf does not assign it).
-      const idRef = localRef(0);
-      let result = sscanf(this.payload.subarray(1), "%*d %*ld %u", idRef);
-      result = (result & ~0xff) | (idRef.get() & 0xff);
-      outPlayerId.set(idRef.get() & 0xff);
-      return result | 0;
+      // UNVERIFIED: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
+      const { count, values } = scanText(this.payload.subarray(1), "%*d %*ld %u");
+      const playerId = (values[0] ?? 0) & 0xff;
+      outPlayerId.set(playerId);
+      return (count & ~0xff) | playerId;
     }
 
     // Original: sub_45a710 at 0x45a710

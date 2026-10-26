@@ -1,7 +1,7 @@
 // Building and parsing network messages; sequence number comparisons.
 // <imports>
-import { cadd, csbyte, int16, localRef, ule, ult } from "../runtime/mem.js";
-import { sprintf, sscanf, strlen } from "./crt.js";
+import { cadd, csbyte, int16, ule, ult } from "../runtime/mem.js";
+import { scanText, sprintf, strlen } from "./crt.js";
 // </imports>
 
 // Original: sub_442210 at 0x442210
@@ -9,9 +9,6 @@ import { sprintf, sscanf, strlen } from "./crt.js";
 // success, else 0.
 /** Parses the leading integer code of a Pascal-style message; 0 on failure. */
 export function parseMessageCode(message) {
-  // The original leaves the upper half of this local stale; "%d" overwrites it on success and the local is only
-  // read on success, so the stale half is never observed.
-  const code = localRef(0);
   const text = cadd(message, 1);
   const len = csbyte(message, 0);
   // A length byte of 0xff (-1) hits the length byte itself. A length byte in 0x80..0xfe is sign-extended, so
@@ -22,11 +19,8 @@ export function parseMessageCode(message) {
   // Here the length is -1..0x7f, so the target is message[0..0x80]. Both callers pass 0x100-byte receive buffers,
   // so this store is always inside the buffer.
   cadd(message, 0)[1 + len] = 0;
-  const scanned = sscanf(text, "%d", code);
-  if (scanned !== 1) {
-    return 0;
-  }
-  return code.get() & 0xffff;
+  const { count, values } = scanText(text, "%d");
+  return count === 1 ? values[0] & 0xffff : 0;
 }
 
 // Original: sub_442250 at 0x442250
@@ -39,14 +33,8 @@ export function formatShortDecimal(buffer, value) {
 // Original: sub_442275 at 0x442275
 /** Parses the third integer of a Pascal-style message as a byte; 0 on failure. */
 export function parseMessageThirdByte(message) {
-  // uninitialised in the original; only read after sscanf assigned it
-  const value = localRef(0);
-  // "%*d %*d %d"
-  const scanned = sscanf(cadd(message, 1), "%*d %*d %d", value);
-  if (scanned !== 1) {
-    return 0;
-  }
-  return value.get() & 0xff;
+  const { count, values } = scanText(cadd(message, 1), "%*d %*d %d");
+  return count === 1 ? values[0] & 0xff : 0;
 }
 
 // Original: sub_4422a4 at 0x4422a4
@@ -62,14 +50,11 @@ export function formatJoinReplyMessage(buffer, value, playerId) {
 }
 
 // Original: sub_4422e0 at 0x4422e0
-/** Parses the session index and value of a join message; 0 if both read, else -1. */
-export function parseJoinRequest(message, outSessionIndex, outValue) {
-  // "%*d %d %ld"
-  const scanned = sscanf(cadd(message, 1), "%*d %d %ld", outSessionIndex, outValue);
-  if (scanned !== 2) {
-    return -1;
-  }
-  return 0;
+// (The original stores the two numbers through out-pointers and returns 0, or -1 when it could not read both.)
+/** Parses "<code> <session index> <start offset>": { sessionIndex, startOffset }, or null if malformed. */
+export function parseJoinRequest(message) {
+  const { count, values } = scanText(cadd(message, 1), "%*d %d %ld");
+  return count === 2 ? { sessionIndex: values[0], startOffset: values[1] } : null;
 }
 
 // Original: sub_442310 at 0x442310

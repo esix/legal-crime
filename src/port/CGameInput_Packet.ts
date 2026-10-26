@@ -5,7 +5,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, format, memmove, sscanf } from "./crt.js";
+import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
 import { measureNextToken } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
@@ -53,9 +53,7 @@ export class CGameInput_Packet extends CGameInput {
     // Returns the token length.
     readInt8(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), " %d ", valueRef);
-        const parsed = valueRef.get() & 0xff;
+        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %d ").values[0] ?? 0) & 0xff;
         out.set((parsed << 24) >> 24);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
         this.readCursor = (this.readCursor + consumed) | 0;
@@ -66,9 +64,7 @@ export class CGameInput_Packet extends CGameInput {
     // Returns the token length.
     readInt16(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), " %d ", valueRef);
-        const parsed = valueRef.get() & 0xffff;
+        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %d ").values[0] ?? 0) & 0xffff;
         out.set((parsed << 16) >> 16);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
         this.readCursor = (this.readCursor + consumed) | 0;
@@ -79,9 +75,7 @@ export class CGameInput_Packet extends CGameInput {
     // Returns the token length.
     readInt32(out: any) {
         // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const valueRef = localRef(0);
-        sscanf(this.packetData.subarray(this.readCursor), " %ld ", valueRef);
-        const parsed = valueRef.get() | 0;
+        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %ld ").values[0] ?? 0) | 0;
         out.set(parsed);
         const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
         this.readCursor = (this.readCursor + consumed) | 0;

@@ -5,8 +5,8 @@
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.js";
 import { initLayout } from "../runtime/layouts.js";
-import { int16, localRef, ref, ugt } from "../runtime/mem.js";
-import { atol, cString, format, sscanf } from "./crt.js";
+import { int16, ugt } from "../runtime/mem.js";
+import { atol, cString, format, scanText } from "./crt.js";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
 
@@ -180,11 +180,14 @@ export class CAppConfig {
         return rewrite();
       }
       if (line.length > 8) {
-        // The original's format has six "%ld" for five targets; a sixth number lands in the line buffer, which is
+        // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
         // not read again.
-        sscanf(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld",
-          ref(this.commSettings, 0), ref(this.commSettings, 1), ref(this.commSettings, 2),
-          ref(this.commSettings, 3), ref(this.commSettings, 4), localRef(0));
+        const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
+        for (let i = 0; i < 5; i++) {
+          if (values[i] !== undefined) {
+            this.commSettings[i] = values[i];
+          }
+        }
       }
 
       // ---- line 9: currentEpisode (0..0x14) ----
@@ -204,13 +207,20 @@ export class CAppConfig {
         return rewrite();
       }
       if (line.length !== 0) {
-        // Each %d stores 32 bits through an int16 slot: the high half overwrites the next word; for
-        // usageCounters[3] that is usageFlags[0].
-        const count = sscanf(line.slice(0, -1), "%d %d %d %d",
-          spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
-          spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
-          spill16Ref(this.usageCounters, 2, this.usageCounters, 3),
-          spill16Ref(this.usageCounters, 3, this.usageFlags, 0));
+        // Each %d stores 32 bits into a 16-bit counter, so its high half lands in the next word: the next counter
+        // (until that one is read too) or, after the last counter, usageFlags[0].
+        const { count, values } = scanText(line.slice(0, -1), "%d %d %d %d");
+        values.forEach((value, i) => {
+          if (value === undefined) {
+            return;
+          }
+          this.usageCounters[i] = value;
+          if (i < 3) {
+            this.usageCounters[i + 1] = value >> 16;
+          } else {
+            this.usageFlags[0] = value >> 16;
+          }
+        });
         if (count !== 4) {
           this.usageCounters[3] = 0x64;
         }
@@ -223,8 +233,9 @@ export class CAppConfig {
       if (line === null) {
         return rewrite();
       }
-      if (line.length !== 0 && sscanf(line.slice(0, -1), "%d", ref(this, 'highestEpisode')) !== 1) {
-        this.highestEpisode = 0;
+      if (line.length !== 0) {
+        const { count, values } = scanText(line.slice(0, -1), "%d");
+        this.highestEpisode = count === 1 ? values[0] : 0;
       }
       file.close();
       return 0;
@@ -435,13 +446,3 @@ export class CAppConfig {
       return this.serverAddresses[index];
     }
 }
-
-// A pointer to a 16-bit slot that sscanf stores a 32-bit "%d" through: the low half goes to loArr[loIdx], the
-// high half to hiArr[hiIdx] (the next int16). Int16Array stores truncate mod 2^16.
-function spill16Ref(loArr: Int16Array, loIdx: number, hiArr: Int16Array, hiIdx: number) {
-  return {
-    get: () => (loArr[loIdx] & 0xffff) | (hiArr[hiIdx] << 16),
-    set: (v: any) => { loArr[loIdx] = v; hiArr[hiIdx] = v >> 16; },
-  };
-}
-
