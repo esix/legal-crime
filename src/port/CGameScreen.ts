@@ -24,7 +24,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { CCharacter, CMapObject } from "./classes.ts";
+import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, PixelRect, Surface } from "../host/display.ts";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
@@ -141,15 +141,67 @@ const KEY_HANDLERS = [
 ];
 
 export class CGameScreen {
-    [key: string]: any;   // fields are not declared yet
-    declare syncWindowText: string;
-    declare bannerText: string;
+    // Fields in layout order (runtime/layouts.js "CGameScreen").
     declare backSurface: Surface | 0;
-    declare bloodSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
-    declare menuSurface: Surface | 0;
     declare minimapSurface: Surface | 0;
+    declare palette: number;                       // never set
     declare syncSurface: Surface | 0;
+    declare bloodSurface: Surface | 0;
+    declare menuSurface: Surface | 0;
+    declare sprites: CTileSet | 0;
+    declare hudButtons: CHudButton[];
+    declare tooltipButtonIndex: number;
+    declare sliderValues: Int32Array;
+    declare activeSlider: number;
+    declare scrollX: number;
+    declare scrollY: number;
+    declare world: CWorld;                         // set by the constructor (the world exists before the game screen)
+    declare selectionList: CObList;
+    declare rubberBandState: number;
+    declare rubberBandStartX: number;
+    declare rubberBandStartY: number;
+    declare rubberBandEndX: number;
+    declare rubberBandEndY: number;
+    declare armedButtonIndex: number;
+    declare lastAnimTick: number;
+    declare colorTable: Uint16Array;
+    declare isMinimapTerrainReady: number;
+    declare mapViewLeft: number;
+    declare mapViewTop: number;
+    declare mapViewWidth: number;
+    declare mapViewHeight: number;
+    declare notifyFlag910: number;
+    declare messageLog: CMsgLog;
+    declare edgeScrollDirX: number;
+    declare edgeScrollDirY: number;
+    declare isAnimFrameDue: number;
+    declare recruitButtonSlot: number;
+    declare recruitIconSprite: number;
+    declare isRecruitInProgress: number;
+    declare textEntryWidget: CTextWidget | 0;
+    declare hoveredMenuButton: number;
+    declare allyWindow: CAllyWindow | 0;
+    declare unitGroups: CObList[];
+    declare selectedGroupNumber: number;
+    declare messageSendWindow: CMessageSendWindow | 0;
+    declare textEntryMode: number;
+    declare createTick: number;
+    declare rankWindow: CRankWindow | 0;
+    declare markerAnimFrame: number;
+    declare markedObject: CMapObject | 0;
+    declare recruitOrderTick: number;
+    declare bloodAnimFrame: number;
+    declare syncPhaseSnapshot: number;
+    declare syncWaitStartTick: number;
+    declare isSyncWindowShown: number;
+    declare isBannerShown: number;
+    declare bannerText: string;
+    declare syncWindowText: string;
+    declare moneyWindow: CMoneyWindow | 0;
+    declare lastEdgeScrollTick: number;
+    declare edgeScrollSpeed: number;
+    declare infoWindow: CInfoWindow | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -203,7 +255,7 @@ export class CGameScreen {
       this.activeSlider = -1;
       this.scrollX = 0;
       this.scrollY = 0;
-      this.world = G.app.getWorld();
+      this.world = G.app.getWorld() as CWorld;
       this.rubberBandState = 0;
       this.armedButtonIndex = -1;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -290,52 +342,34 @@ export class CGameScreen {
         soundId = soundId + 1;
       } while (ult(soundId, 0xcd));
       G.app.setFocusedWidget(0);
-      let obj = this.infoWindow;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.releaseSurface();
-          crtOperatorDelete(this.infoWindow);
-        }
+      if (this.infoWindow !== 0) {
+        this.infoWindow.releaseSurface();
+        crtOperatorDelete(this.infoWindow);
         this.infoWindow = 0;
       }
-      obj = this.allyWindow;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.destroyAllyWin();
-          crtOperatorDelete(this.allyWindow);
-        }
+      if (this.allyWindow !== 0) {
+        this.allyWindow.destroyAllyWin();
+        crtOperatorDelete(this.allyWindow);
         this.allyWindow = 0;
       }
-      obj = this.messageSendWindow;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.destroyMessSend();
-          crtOperatorDelete(this.messageSendWindow);
-        }
+      if (this.messageSendWindow !== 0) {
+        this.messageSendWindow.destroyMessSend();
+        crtOperatorDelete(this.messageSendWindow);
         this.messageSendWindow = 0;
       }
-      obj = this.rankWindow;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.releaseSurface();
-          crtOperatorDelete(this.rankWindow);
-        }
+      if (this.rankWindow !== 0) {
+        this.rankWindow.releaseSurface();
+        crtOperatorDelete(this.rankWindow);
         this.rankWindow = 0;
       }
-      obj = this.moneyWindow;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.destroyMoneyWin();
-          crtOperatorDelete(this.moneyWindow);
-        }
+      if (this.moneyWindow !== 0) {
+        this.moneyWindow.destroyMoneyWin();
+        crtOperatorDelete(this.moneyWindow);
         this.moneyWindow = 0;
       }
-      obj = this.textEntryWidget;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.destructTextBox();
-          crtOperatorDelete(this.textEntryWidget);
-        }
+      if (this.textEntryWidget !== 0) {
+        this.textEntryWidget.destructTextBox();
+        crtOperatorDelete(this.textEntryWidget);
         this.textEntryWidget = 0;
       }
       this.bloodSurface = 0;
@@ -344,12 +378,9 @@ export class CGameScreen {
       this.backSurface = 0;
       this.buttonSurface = 0;
       this.minimapSurface = 0;
-      obj = this.sprites;
-      if (obj !== 0) {
-        if (obj !== 0) {
-          obj.destroyTileSet();
-          crtOperatorDelete(this.sprites);
-        }
+      if (this.sprites !== 0) {
+        this.sprites.destroyTileSet();
+        crtOperatorDelete(this.sprites);
         this.sprites = 0;
       }
       destroyUnitGroupLists(this.unitGroups);
@@ -391,7 +422,7 @@ export class CGameScreen {
       const now = retVal;
       if (((this.lastAnimTick + 0xfa) | 0) < (now | 0)) {
         this.isAnimFrameDue = 1;
-        retVal = this.sprites.advanceGlobalFrame();
+        retVal = (this.sprites as CTileSet).advanceGlobalFrame();
         this.lastAnimTick = now >>> 0;
       }
       return retVal;
@@ -679,14 +710,14 @@ export class CGameScreen {
     drawBudgetPanel() {
       const backBuffer = G.app.getBackBuffer() as Surface;
       const localPlayer = this.world.getLocalPlayer();
-      const netIncome = localPlayer.getNetIncome();
-      let tmp = localPlayer.getCash();
+      const netIncome = (localPlayer as CLocalPlayer).getNetIncome();
+      let tmp = (localPlayer as CLocalPlayer).getCash();
       const barRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       barRect.top = 0x2b;
       barRect.right = 0x94;
       barRect.left = 0x10;
       barRect.bottom = 0x3f;
-      this.sprites.setClipRect(HUD.budgetPanel.left, HUD.budgetPanel.top, HUD.budgetPanel.right, HUD.budgetPanel.bottom);
+      (this.sprites as CTileSet).setClipRect(HUD.budgetPanel.left, HUD.budgetPanel.top, HUD.budgetPanel.right, HUD.budgetPanel.bottom);
       let barWidth = this.sliderValues[0];
       if (barWidth > 0) {
         barRect.right = (barRect.left + barWidth) | 0;
@@ -749,11 +780,11 @@ export class CGameScreen {
         barRect.left = (slider.left + 1) | 0;
         barRect.top = (slider.bottom + -3) | 0;
         maxWidth = ((slider.right - slider.left) + -0x16) | 0;
-        let r = localPlayer.getFavourPoints(i);
+        let r = (localPlayer as CLocalPlayer).getFavourPoints(i);
         let st0 = mul(div(sqrt(fromDouble(r)), fromDouble(scale)), fromInt32(maxWidth));
         barWidth = crtFtol(st0);                            // truncate to int32
         if (barWidth > maxWidth) {
-          r = localPlayer.getFavourPoints(i);
+          r = (localPlayer as CLocalPlayer).getFavourPoints(i);
           st0 = sub(fromDouble(r), mul(fromDouble(scale), fromDouble(scale)));
           excess = toDouble(st0);
           // compare 1 with the value: 1 > value?
@@ -786,13 +817,13 @@ export class CGameScreen {
     drawCommandPanel() {
       const backBuffer = G.app.getBackBuffer() as Surface;
       let shiftHeld = 0;
-      let tmp = this.world.getLocalPlayer();
+      let tmp: any = this.world.getLocalPlayer();
       let res = GetKeyState(0x10);
       res = int16(res) >>> 16;
       if (uint16(res) !== 0) {
         shiftHeld = 1;
       }
-      this.sprites.setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
+      (this.sprites as CTileSet).setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
       if (tmp !== 0) {
         tmp.fillRecruitMenu(this.sprites, shiftHeld);
         const r = tmp.getRecruitProgress();
@@ -819,7 +850,7 @@ export class CGameScreen {
           if (this.recruitIconSprite > -1 && this.recruitButtonSlot > -1) {
             this.isRecruitInProgress = 1;
             const iconPos = SMALL_BUTTONS[this.recruitButtonSlot];
-            this.sprites.drawSprite(this.recruitIconSprite, (iconPos.x + 0xf) | 0,
+            (this.sprites as CTileSet).drawSprite(this.recruitIconSprite, (iconPos.x + 0xf) | 0,
               (iconPos.y + 0x1e) | 0, -1);
           }
         } else {
@@ -830,7 +861,7 @@ export class CGameScreen {
           res = this.recruitIconSprite;
           if (res > -1 && this.recruitButtonSlot > -1) {
             const slotPos = SMALL_BUTTONS[this.recruitButtonSlot];
-            this.sprites.drawSprite(res, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
+            (this.sprites as CTileSet).drawSprite(res, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
             if (this.isRecruitInProgress === 0) {
               if ((readTickCount() | 0) > ((this.recruitOrderTick + 0x2710) | 0)) {
                 this.recruitButtonSlot = -1;
@@ -840,7 +871,7 @@ export class CGameScreen {
             // the 12 small buttons (elements 6..17)
             let k = 0;
             do {
-              this.hudButtons[6 + k].drawIcon(this.sprites);
+              this.hudButtons[6 + k].drawIcon((this.sprites as CTileSet));
               k = k + 1;
             } while (k < 12);
           }
@@ -866,11 +897,11 @@ export class CGameScreen {
       if (uint16(res) === 0) {
         return res;
       }
-      this.sprites.setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
+      (this.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
       // the 6 large buttons
       k = 0;
       do {
-        this.hudButtons[k].drawIcon(this.sprites);
+        this.hudButtons[k].drawIcon((this.sprites as CTileSet));
         k = k + 1;
       } while (k < 6);
       res = this.tooltipButtonIndex;
@@ -908,9 +939,9 @@ export class CGameScreen {
       }
       const shiftHeld = uint16(int16(GetKeyState(0x10)) >>> 16) !== 0 ? 1 : 0;
       const obj = this.selectionList.seek(4, 0);
-      this.sprites.setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
+      (this.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
       if (int16(this.selectionList.items.getCount()) > 1) {
-        this.sprites.drawSprite(0xdba, 0x113, 0x1e8, -1);
+        (this.sprites as CTileSet).drawSprite(0xdba, 0x113, 0x1e8, -1);
         obj.drawGroupPanel(this.sprites, shiftHeld);
         return;
       }
@@ -961,17 +992,17 @@ export class CGameScreen {
               continue;
             }
             drawShadowedText(backBuf, G.stringTable.getString(5, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);
-            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(1)), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(1)), fromDouble(PERCENT_SCALE)));
             // sprintf(buf, fmt, double)
             textBuf = format(G.stringTable.getString(5, 0x1b), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(2)), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(2)), fromDouble(PERCENT_SCALE)));
             textBuf = format(G.stringTable.getString(5, 0x1c), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(3)), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(3)), fromDouble(PERCENT_SCALE)));
             textBuf = format(G.stringTable.getString(5, 0x1d), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(4)), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(4)), fromDouble(PERCENT_SCALE)));
             textBuf = format(G.stringTable.getString(5, 0x1e), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
@@ -1026,7 +1057,7 @@ export class CGameScreen {
             }
             const ownerName = owner.getName();
             textBuf = format(G.stringTable.getString(5, 0x27), ownerName);
-            if (this.world.getLocalPlayer().getRelation(owner) === 2) {
+            if ((this.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
@@ -1181,7 +1212,7 @@ export class CGameScreen {
             continue;
           }
           case 0x40b482:
-            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(obj.getIllegalKind())), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(obj.getIllegalKind())), fromDouble(PERCENT_SCALE)));
             textBuf = format(G.stringTable.getString(5, 0x24), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
@@ -1322,7 +1353,7 @@ export class CGameScreen {
       const clipBottom = (clipTop + this.mapViewHeight) | 0;
       const clipLeft = this.mapViewLeft;
       const clipRight = (clipLeft + this.mapViewWidth) | 0;
-      this.sprites.setClipRect(clipLeft, clipTop, clipRight, clipBottom);
+      (this.sprites as CTileSet).setClipRect(clipLeft, clipTop, clipRight, clipBottom);
       let stepX = 0;
       const viewTopY = this.scrollY;
       const viewBottomY = (viewTopY + this.mapViewHeight) | 0;
@@ -1399,15 +1430,15 @@ export class CGameScreen {
         const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
         posX = 0;
         posY = 0;
-        if (this.markedObject.isMobileObject() !== 0) {
-          ({ dx: posX, dy: posY } = this.markedObject.getDrawOffset(1));
+        if ((this.markedObject as CMapObject).isMobileObject() !== 0) {
+          ({ dx: posX, dy: posY } = (this.markedObject as CMapObject).getDrawOffset(1));
           posY = (posY + -2) | 0;
         } else {
           posY = (posY + 1) | 0;
         }
-        this.sprites.drawSprite(0xad3, (drawX + posX) | 0, (drawY + posY) | 0, this.markerAnimFrame);
+        (this.sprites as CTileSet).drawSprite(0xad3, (drawX + posX) | 0, (drawY + posY) | 0, this.markerAnimFrame);
         this.markerAnimFrame = (this.markerAnimFrame + 1) | 0;
-        if (!(this.sprites.getTileFrameCount(0xad3) > this.markerAnimFrame)) {
+        if (!((this.sprites as CTileSet).getTileFrameCount(0xad3) > this.markerAnimFrame)) {
           this.markerAnimFrame = 0;
           this.markedObject = 0;
         }
@@ -1877,7 +1908,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.stringTable.getString(5, 0x40), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = localPlayer.getFavourPoints(1);
+                  const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -1896,7 +1927,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.stringTable.getString(5, 0x43), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = localPlayer.getFavourPoints(2);
+                  const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -1914,7 +1945,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.stringTable.getString(5, 0x46), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = localPlayer.getFavourPoints(3);
+                  const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -1932,7 +1963,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.stringTable.getString(5, 0x49), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = localPlayer.getFavourPoints(4);
+                  const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -1997,7 +2028,7 @@ export class CGameScreen {
     /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
     drawMinimap() {
       const backBuf = G.app.getBackBuffer() as Surface;
-      this.sprites.setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
+      (this.sprites as CTileSet).setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
       const mapSpan = mapWidth + mapHeight;
@@ -2389,8 +2420,8 @@ export class CGameScreen {
                 return 0;
             }
             // setColorKey reads only the low byte of the colour.
-            this.sprites.setColorKey(this.colorTable[0]);
-            if (this.sprites.loadTileFile("Chicago.tile") !== 0) {
+            (this.sprites as CTileSet).setColorKey(this.colorTable[0]);
+            if ((this.sprites as CTileSet).loadTileFile("Chicago.tile") !== 0) {
                 appendErrorLog("Can't load game pictures!", 0xbd8);
                 return 0;
             }
@@ -2523,7 +2554,7 @@ export class CGameScreen {
       this.drawCommandPanel();
       this.drawMapView();
       this.drawMinimap();
-      if ((this.world.getLocalPlayer().isBribePanelEnabled() & 0xffff) !== 0) {
+      if (((this.world.getLocalPlayer() as CLocalPlayer).isBribePanelEnabled() & 0xffff) !== 0) {
         this.drawBudgetPanel();
       }
       this.drawMessagesAndTooltips();
@@ -2665,7 +2696,7 @@ export class CGameScreen {
           blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           const plr = this.world.getLocalPlayer();
-          const p = plr.getFbiRaidProgress();
+          const p = (plr as CLocalPlayer).getFbiRaidProgress();
           const st0 = mul(fromDouble(p), fromDouble(FBI_RAID_METER_SCALE));
           const barHeight = crtFtol(st0);                 // truncate to int32
           const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
@@ -2795,18 +2826,12 @@ export class CGameScreen {
       // menu item: allies
       if (menuHover > noButton && x >= MENU_ITEMS.allies.left && x <= MENU_ITEMS.allies.right && y >= MENU_ITEMS.allies.top && y <= MENU_ITEMS.allies.bottom) {
         this.hoveredMenuButton = noButton;
-        if (this.allyWindow) {
-          if (this.allyWindow) {
-            this.allyWindow.destroyAllyWin();
-            crtOperatorDelete(this.allyWindow);
-          }
-          this.allyWindow = 0;
-        }
+        // (the original first deletes an open allyWindow here; there is none: an open window takes the click above)
         this.allyWindow = new CAllyWindow().initAllyWin(this.world);
         if (!this.allyWindow) {
           return 0;
         }
-        if (this.allyWindow.openWindow(G.app.getDisplay()) !== 0) {
+        if (this.allyWindow.openWindow() !== 0) {
           return 0;
         }
         if (this.allyWindow) {
@@ -2819,18 +2844,12 @@ export class CGameScreen {
       // menu item: rank
       if (menuOpen !== 0 && x >= MENU_ITEMS.rank.left && x <= MENU_ITEMS.rank.right && y >= MENU_ITEMS.rank.top && y <= MENU_ITEMS.rank.bottom) {
         this.hoveredMenuButton = noButton;
-        if (this.rankWindow) {
-          if (this.rankWindow) {
-            this.rankWindow.releaseSurface();
-            crtOperatorDelete(this.rankWindow);
-          }
-          this.rankWindow = 0;
-        }
+        // (the original first deletes an open rankWindow here; there is none: an open window takes the click above)
         this.rankWindow = new CRankWindow().initGameRank(this.world);
         if (!this.rankWindow) {
           return 0;
         }
-        if (this.rankWindow.openScreen(G.app.getDisplay()) !== 0) {
+        if (this.rankWindow.openScreen() !== 0) {
           return 0;
         }
         if (this.rankWindow) {
@@ -2843,18 +2862,12 @@ export class CGameScreen {
       // menu item: message
       if (menuOpen !== 0 && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
         this.hoveredMenuButton = noButton;
-        if (this.messageSendWindow) {
-          if (this.messageSendWindow) {
-            this.messageSendWindow.destroyMessSend();
-            crtOperatorDelete(this.messageSendWindow);
-          }
-          this.messageSendWindow = 0;
-        }
+        // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click above)
         this.messageSendWindow = new CMessageSendWindow().initMessSend(this.world);
         if (!this.messageSendWindow) {
           return 0;
         }
-        if (this.messageSendWindow.openWindow(G.app.getDisplay()) !== 0) {
+        if (this.messageSendWindow.openWindow() !== 0) {
           return 0;
         }
         if (this.messageSendWindow) {
@@ -2867,18 +2880,12 @@ export class CGameScreen {
       // menu item: money
       if (menuOpen !== 0 && x >= MENU_ITEMS.money.left && x <= MENU_ITEMS.money.right && y >= MENU_ITEMS.money.top && y <= MENU_ITEMS.money.bottom) {
         this.hoveredMenuButton = noButton;
-        if (this.moneyWindow) {
-          if (this.moneyWindow) {
-            this.moneyWindow.destroyMoneyWin();
-            crtOperatorDelete(this.moneyWindow);
-          }
-          this.moneyWindow = 0;
-        }
+        // (the original first deletes an open moneyWindow here; there is none: an open window takes the click above)
         this.moneyWindow = new CMoneyWindow().initMoneyWin(this.world);
         if (!this.moneyWindow) {
           return 0;
         }
-        if (this.moneyWindow.openWindow(G.app.getDisplay()) !== 0) {
+        if (this.moneyWindow.openWindow() !== 0) {
           return 0;
         }
         if (this.moneyWindow) {
@@ -2940,7 +2947,7 @@ export class CGameScreen {
         if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
           const recruitSlot = this.recruitButtonSlot;
           if (!(recruitSlot < 0)) {
-            if (this.hudButtons[6 + recruitSlot].containsPoint(this.sprites, x, y, 1) !== 0) {
+            if (this.hudButtons[6 + recruitSlot].containsPoint((this.sprites as CTileSet), x, y, 1) !== 0) {
               if (!localPlayer) {
                 return 0;
               }
@@ -2960,14 +2967,14 @@ export class CGameScreen {
           let k = 0;
           do {
             const slotBtn = this.hudButtons[6 + k];
-            if (slotBtn.containsPoint(this.sprites, x, y, 0) !== 0) {
+            if (slotBtn.containsPoint((this.sprites as CTileSet), x, y, 0) !== 0) {
               if (hasPlayer !== 0) {
                 this.recruitButtonSlot = slot;
                 this.recruitIconSprite = (this.hudButtons[6 + k].getSpriteIndex() + 1) | 0;
                 const commandCode = this.hudButtons[6 + k].getCommandCode();
                 // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
                 // the low 16 bits.
-                localPlayer.orderRecruit(commandCode);
+                (localPlayer as CLocalPlayer).orderRecruit(commandCode);
                 this.recruitOrderTick = readTickCount() >>> 0;
               }
               playGameSound(0, 0);
@@ -3008,7 +3015,7 @@ export class CGameScreen {
           let k = 0;
           do {
             const cmdBtn = this.hudButtons[k];
-            if (cmdBtn.containsPoint(this.sprites, x, y, 0) !== 0) {
+            if (cmdBtn.containsPoint((this.sprites as CTileSet), x, y, 0) !== 0) {
               let unit = this.selectionList.seek(4, 0);
               if (!unit) {
                 return 0;
@@ -3517,7 +3524,7 @@ export class CGameScreen {
       const cursorY = uint16(mouseY);
       let buttonIndex = 0;
       do {
-        if (this.hudButtons[buttonIndex].containsPoint(this.sprites, mx, cursorY, 0) !== 0) {
+        if (this.hudButtons[buttonIndex].containsPoint((this.sprites as CTileSet), mx, cursorY, 0) !== 0) {
           this.tooltipButtonIndex = buttonIndex;
         }
         buttonIndex = (buttonIndex + 1) | 0;
@@ -3526,7 +3533,7 @@ export class CGameScreen {
       // the small buttons, elements 6..17
       const cursorY2 = uint16(mouseY);
       do {
-        if (this.hudButtons[buttonIndex].containsPoint(this.sprites, mx, cursorY2, 0) !== 0) {
+        if (this.hudButtons[buttonIndex].containsPoint((this.sprites as CTileSet), mx, cursorY2, 0) !== 0) {
           this.tooltipButtonIndex = buttonIndex;
         }
         buttonIndex = (buttonIndex + 1) | 0;
@@ -3873,19 +3880,12 @@ export class CGameScreen {
         wnd = wnd.initInfoWindow(str, 1);
         this.infoWindow = wnd;
       }
-      if (this.infoWindow !== 0) {
-        const s = G.app.getDisplay();
-        if (this.infoWindow.openInfoWindow(s) !== 0) {
-          return; // the original returns a stale value here
-        }
+      // (the original tests the new window for NULL here and below; it always exists)
+      if (this.infoWindow.openInfoWindow(G.app.getDisplay() as Display) !== 0) {
+        return; // the original returns a stale value here
       }
-      const oldWnd = this.infoWindow;
-      if (oldWnd !== 0) {
-        if (oldWnd !== 0) {
-          oldWnd.releaseSurface();
-          crtOperatorDelete(this.infoWindow);
-        }
-      }
+      this.infoWindow.releaseSurface();
+      crtOperatorDelete(this.infoWindow);
       this.infoWindow = 0;
       return; // the original returns a stale value here
     }
@@ -3967,7 +3967,7 @@ export class CGameScreen {
                 return fieldPtr(this, 0x93c);
             }
             widget.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
-            this.textEntryWidget.setFocused(1);
+            (this.textEntryWidget as CTextWidget).setFocused(1);
             G.app.setFocusedWidget(this.textEntryWidget);
             this.textEntryMode = 0;
             return this;
@@ -4027,7 +4027,7 @@ export class CGameScreen {
                                     packet = new CPacket().initPacket();
                                     if (packet === 0) {
                                         // same cleanup as at the end
-                                        const p = this.textEntryWidget;
+                                        const p = this.textEntryWidget as CTextWidget | 0;
                                         if (p !== 0) {
                                             p.destructTextBox();
                                             crtOperatorDelete(this.textEntryWidget);
@@ -4045,7 +4045,7 @@ export class CGameScreen {
                                     if (packet !== 0) {
                                         packet.destroy(1);
                                     }
-                                    const p = this.textEntryWidget;
+                                    const p = this.textEntryWidget as CTextWidget | 0;
                                     if (p !== 0) {
                                         p.destructTextBox();
                                         crtOperatorDelete(this.textEntryWidget);
@@ -4067,7 +4067,7 @@ export class CGameScreen {
             }
         }
 
-        const p = this.textEntryWidget;
+        const p = this.textEntryWidget as CTextWidget | 0;
         if (p !== 0) {
             p.destructTextBox();
             crtOperatorDelete(this.textEntryWidget);
@@ -4084,7 +4084,7 @@ export class CGameScreen {
     addChatPacketMessage(packet: any) {
       let message = "";
       const localPlayer = this.world.getLocalPlayer();
-      let res = localPlayer.getPlayerNumber();
+      let res = (localPlayer as CLocalPlayer).getPlayerNumber();
       // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
       const chat = packet.readTargetedChatMessage(res);
       if (chat.ok === 0) {
@@ -4168,7 +4168,7 @@ export class CGameScreen {
         }
 
         obj.initLayout(0x5f, 0x64, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        this.textEntryWidget.setFocused(1);
+        (this.textEntryWidget as CTextWidget).setFocused(1);
         retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 9;
         return retVal;
@@ -4227,7 +4227,7 @@ export class CGameScreen {
         }
 
         obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        this.textEntryWidget.setFocused(1);
+        (this.textEntryWidget as CTextWidget).setFocused(1);
         retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xb;
         return retVal;
@@ -4286,7 +4286,7 @@ export class CGameScreen {
         }
 
         obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        this.textEntryWidget.setFocused(1);
+        (this.textEntryWidget as CTextWidget).setFocused(1);
         retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xc;
         return retVal;                                         // the setFocusedWidget result
@@ -4391,7 +4391,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.messageSendWindow.openWindow(G.app.getDisplay()) !== 0) {
+            if ((this.messageSendWindow as CMessageSendWindow).openWindow() !== 0) {
               return;
             }
             const oldMsgWin = this.messageSendWindow;
@@ -4513,7 +4513,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.rankWindow.openScreen(G.app.getDisplay()) !== 0) {
+            if ((this.rankWindow as CRankWindow).openScreen() !== 0) {
               return;
             }
             const oldRankWin = this.rankWindow;
@@ -4550,7 +4550,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.moneyWindow.openWindow(G.app.getDisplay()) !== 0) {
+            if ((this.moneyWindow as CMoneyWindow).openWindow() !== 0) {
               return;
             }
             const oldMoneyWin = this.moneyWindow;
@@ -4591,7 +4591,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.allyWindow.openWindow(G.app.getDisplay()) !== 0) {
+            if ((this.allyWindow as CAllyWindow).openWindow() !== 0) {
               return;
             }
             const oldAllyWin = this.allyWindow;
