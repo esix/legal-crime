@@ -896,38 +896,29 @@ export class CGameScreen {
     /** Draws the info panel (portrait, name, status, health, details) of the first selected object. */
     drawSelectionInfo() {
       const backBuf = G.data_477994.getBackBuffer();
-      let ebx: any = 0;
       const localPlayer = this.world.getLocalPlayer();
-      // selection count
-      let eax: any = this.selectionList.items.getCount();
-      if (uint16(eax) === 0) {
-        return eax;
+      if (uint16(this.selectionList.items.getCount()) === 0) {
+        return;
       }
-      eax = GetKeyState(0x10);
-      eax = int16(eax) >>> 16;
-      if (uint16(eax) !== 0) {
-        ebx = 1;
-      }
+      const shiftHeld = uint16(int16(GetKeyState(0x10)) >>> 16) !== 0 ? 1 : 0;
       const obj = this.selectionList.seek(4, 0);
       this.sprites.setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
-      eax = this.selectionList.items.getCount();
-      if (int16(eax) > 1) {
+      if (int16(this.selectionList.items.getCount()) > 1) {
         this.sprites.drawSprite(0xdba, 0x113, 0x1e8, -1);
-        return obj.drawGroupPanel(this.sprites, ebx);
+        obj.drawGroupPanel(this.sprites, shiftHeld);
+        return;
       }
-      obj.drawInfoPanel(this.sprites, ebx);
+      obj.drawInfoPanel(this.sprites, shiftHeld);
       let textBuf = "";
-      eax = obj.getTypeName();
-      textBuf = format("%s", eax);
-      ebx = obj.getRelation();
+      textBuf = format("%s", obj.getTypeName());
+      const nameRelation = obj.getRelation();
       const boxRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
       let barColor = 0;
       let progress = 0;
-      let ecx: any = 0;
-      let fmt = 0;
-      let r: any = 0;
-      let d: any = 0;
-      let pc = ugt(ebx, 4) ? 0x40aa98 : INFO_NAME_BY_RELATION[ebx];
+      let healthPercent = 0;
+      let sharePercent = 0;
+      let jumpIndex = 0;
+      let pc = ugt(nameRelation, 4) ? 0x40aa98 : INFO_NAME_BY_RELATION[nameRelation];
       for (;;) {
         switch (pc) {
           case 0x40aa98:
@@ -947,76 +938,59 @@ export class CGameScreen {
             pc = 0x40aabf;
             continue;
           case 0x40aabf:
-            eax = obj.isMobileObject();
-            if (eax !== 0) {
+            if (obj.isMobileObject() !== 0) {
               pc = 0x40b103;
               continue;
             }
-            eax = obj.getKind();
-            if (eax === 0) {
+            if (obj.getKind() === 0) {
               pc = 0x40b5fd;
               continue;
             }
-            eax = obj.getKind();
-            if (eax !== 9) {
+            if (obj.getKind() !== 9) {
               pc = 0x40ad3e;
               continue;
             }
-            eax = obj.getOwner();
-            ecx = this.world.getLocalPlayer();
-            if (eax !== ecx) {
+            if (obj.getOwner() !== this.world.getLocalPlayer()) {
               pc = 0x40acc8;
               continue;
             }
-            eax = G.data_4a0cc0.getString(5, 0x19);
-            drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 0);
-            r = localPlayer.getMarketShare(1);
-            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
-            fmt = G.data_4a0cc0.getString(5, 0x1b);
+            drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);
+            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(1)), fromDouble(PERCENT_SCALE)));
             // sprintf(buf, fmt, double)
-            textBuf = format(fmt, d);
+            textBuf = format(G.data_4a0cc0.getString(5, 0x1b), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(2);
-            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
-            fmt = G.data_4a0cc0.getString(5, 0x1c);
-            textBuf = format(fmt, d);
+            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(2)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.data_4a0cc0.getString(5, 0x1c), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(3);
-            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
-            fmt = G.data_4a0cc0.getString(5, 0x1d);
-            textBuf = format(fmt, d);
+            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(3)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.data_4a0cc0.getString(5, 0x1d), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(4);
-            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
-            fmt = G.data_4a0cc0.getString(5, 0x1e);
-            textBuf = format(fmt, d);
+            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(4)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.data_4a0cc0.getString(5, 0x1e), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
-          case 0x40acc8:
-            eax = obj.getRelation();
-            if (eax === 1) {
-              eax = G.data_4a0cc0.getString(5, 0x1f);
-              drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 1);
-            } else if (eax === 2) {
-              eax = G.data_4a0cc0.getString(5, 0x20);
-              drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 2);
+          case 0x40acc8: {
+            const relation = obj.getRelation();
+            if (relation === 1) {
+              drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);
+            } else if (relation === 2) {
+              drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);
             }
             pc = 0x40ad3e;
             continue;
-          case 0x40ad3e:
-            eax = obj.getMaxHitPoints();
-            if (eax === 0) {
-              ebx = 0x64;
+          }
+          case 0x40ad3e: {
+            if (obj.getMaxHitPoints() === 0) {
+              healthPercent = 0x64;
             } else {
-              eax = Math.imul(obj.getHitPoints(), 0x64);
-              ecx = obj.getMaxHitPoints();
-              ebx = udiv32(eax, ecx, 0x40ad70);
+              const scaledHitPoints = Math.imul(obj.getHitPoints(), 0x64);
+              healthPercent = udiv32(scaledHitPoints, obj.getMaxHitPoints(), 0x40ad70);
             }
             // health bar: green above 50 %, yellow above 25 %, else red, on a black box
-            if (ugt(ebx, 0x32)) {
+            if (ugt(healthPercent, 0x32)) {
               barColor = 0x00ff00;
-            } else if (ugt(ebx, 0x19)) {
+            } else if (ugt(healthPercent, 0x19)) {
               barColor = 0x00ffff;
             } else {
               barColor = 0x0000ff;
@@ -1029,58 +1003,45 @@ export class CGameScreen {
             boxRect.left = 0xeb;
             boxRect.top = 0x1ef;
             boxRect.bottom = 0x1f4;
-            boxRect.right = (Math.floor((Math.imul(ebx, 0x51) >>> 0) / 0x64) + boxRect.left) | 0;
+            boxRect.right = (Math.floor((Math.imul(healthPercent, 0x51) >>> 0) / 0x64) + boxRect.left) | 0;
             fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, barColor);
-            eax = obj.getOwner();
-            ecx = this.world.getLocalPlayer();
-            if (eax === ecx) {
+            if (obj.getOwner() === this.world.getLocalPlayer()) {
               pc = 0x40b37b;
               continue;
             }
-            eax = obj.getRelation();
-            if (eax === 5) {
+            if (obj.getRelation() === 5) {
               pc = 0x40af11;
               continue;
             }
-            ebx = obj.getOwner();
-            if (ebx === 0) {
+            const owner = obj.getOwner();
+            if (owner === 0) {
               pc = 0x40af11;
               continue;
             }
-            eax = ebx.getName();
-            fmt = G.data_4a0cc0.getString(5, 0x27);
-            textBuf = format(fmt, eax);
-            ecx = this.world.getLocalPlayer();
-            eax = ecx.getRelation(ebx);
-            if (eax === 2) {
+            const ownerName = owner.getName();
+            textBuf = format(G.data_4a0cc0.getString(5, 0x27), ownerName);
+            if (this.world.getLocalPlayer().getRelation(owner) === 2) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
             }
             pc = 0x40af11;
             continue;
+          }
           case 0x40af11: {
-            eax = obj.getKind();
-            if (eax !== 0) {
-              return eax;
+            if (obj.getKind() !== 0) {
+              return;
             }
-            eax = obj.getOwner();
-            ecx = this.world.getLocalPlayer();
-            if (eax !== ecx) {
-              return eax;
+            if (obj.getOwner() !== this.world.getLocalPlayer()) {
+              return;
             }
-            eax = obj.getCurrentCommand();
-            if (eax === 0) {
-              return eax;
+            if (obj.getCurrentCommand() === 0) {
+              return;
             }
-            ebx = obj.getCurrentCommand();
-            eax = ebx.getFactoryId();
-            if ((eax & 0xff) === 0x16) {
-              return eax;
+            if ((obj.getCurrentCommand().getFactoryId() & 0xff) === 0x16) {
+              return;
             }
-            ebx = obj.getCurrentCommand();
-            r = ebx.getProgress();
-            const st0 = fromDouble(r);
+            const st0 = fromDouble(obj.getCurrentCommand().getProgress());
             progress = toFloat32(st0);
             const sw = fcomSW(fromDouble(NO_PROGRESS), st0);
             if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
@@ -1095,219 +1056,182 @@ export class CGameScreen {
             boxRect.top = 0x3f;
             boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(PROGRESS_BAR_WIDTH)));
             boxRect.bottom = 0x64;
-            return backBuf.drawSurface(this.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom + -0x2e) | 0);
+            backBuf.drawSurface(this.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom + -0x2e) | 0);
+            return;
           }
-          case 0x40b103:
-            eax = obj.getKind();
-            if (eax === 5) {
-              ebx = obj.getUnitType();
-              pc = ugt(ebx, 0xc) ? 0x40b2ad : INFO_BY_UNIT_TYPE[ebx];
+          case 0x40b103: {
+            const kind = obj.getKind();
+            if (kind === 5) {
+              const unitType = obj.getUnitType();
+              pc = ugt(unitType, 0xc) ? 0x40b2ad : INFO_BY_UNIT_TYPE[unitType];
               continue;
             }
-            if (eax === 0xc) {
+            if (kind === 0xc) {
               pc = 0x40b2f9;
               continue;
             }
             pc = 0x40b319;
             continue;
+          }
           case 0x40b138:
             // sprintf with the string as format, no arguments
-            fmt = G.data_4a0cc0.getString(5, 1);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 1));
             pc = 0x40b2cb;
             continue;
           case 0x40b15b:
-            fmt = G.data_4a0cc0.getString(5, 2);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 2));
             pc = 0x40b2cb;
             continue;
           case 0x40b17e:
-            fmt = G.data_4a0cc0.getString(5, 3);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 3));
             pc = 0x40b2cb;
             continue;
           case 0x40b1a1:
-            fmt = G.data_4a0cc0.getString(5, 4);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 4));
             pc = 0x40b2cb;
             continue;
           case 0x40b1c4:
-            fmt = G.data_4a0cc0.getString(5, 5);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 5));
             pc = 0x40b2cb;
             continue;
           case 0x40b1e7:
-            fmt = G.data_4a0cc0.getString(5, 6);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 6));
             pc = 0x40b2cb;
             continue;
           case 0x40b20a:
-            fmt = G.data_4a0cc0.getString(5, 7);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 7));
             pc = 0x40b2cb;
             continue;
           case 0x40b22d:
-            fmt = G.data_4a0cc0.getString(5, 8);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 8));
             pc = 0x40b2cb;
             continue;
           case 0x40b24d:
-            fmt = G.data_4a0cc0.getString(5, 9);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 9));
             pc = 0x40b2cb;
             continue;
           case 0x40b26d:
-            fmt = G.data_4a0cc0.getString(5, 0xa);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 0xa));
             pc = 0x40b2cb;
             continue;
           case 0x40b28d:
-            fmt = G.data_4a0cc0.getString(5, 0x57);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 0x57));
             pc = 0x40b2cb;
             continue;
           case 0x40b2ad:
-            fmt = G.data_4a0cc0.getString(5, 0xb);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 0xb));
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
-            eax = obj.isDisguised();
-            if (eax !== 0) {
-              eax = G.data_4a0cc0.getString(5, 0xc);
-              textBuf += cString(eax);
+            if (obj.isDisguised() !== 0) {
+              textBuf += cString(G.data_4a0cc0.getString(5, 0xc));
             }
             pc = 0x40b337;
             continue;
           case 0x40b2f9:
-            fmt = G.data_4a0cc0.getString(5, 0xd);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 0xd));
             pc = 0x40b337;
             continue;
           case 0x40b319:
-            fmt = G.data_4a0cc0.getString(5, 0xe);
-            textBuf = format(fmt);
+            textBuf = format(G.data_4a0cc0.getString(5, 0xe));
             pc = 0x40b337;
             continue;
           case 0x40b337:
-            ebx = obj.getRelation();
-            pc = ugt(ebx, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[ebx];
+            jumpIndex = obj.getRelation();
+            pc = ugt(jumpIndex, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[jumpIndex];
             continue;
           case 0x40b34f:
             drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
             pc = 0x40ad3e;
             continue;
           case 0x40b37b:
-            eax = obj.isMobileObject();
-            if (eax !== 0) {
+            if (obj.isMobileObject() !== 0) {
               pc = 0x40b6d8;
               continue;
             }
-            eax = obj.getKind();
-            if (eax !== 9) {
-              eax = obj.computeIncome();
-              eax = formatNumberWithSpaces(eax);
-              fmt = G.data_4a0cc0.getString(5, 0x22);
-              textBuf = format(fmt, eax);
+            if (obj.getKind() !== 9) {
+              const income = formatNumberWithSpaces(obj.computeIncome());
+              textBuf = format(G.data_4a0cc0.getString(5, 0x22), income);
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
             continue;
-          case 0x40b3f1:
-            eax = obj.getKind();
-            if (eax !== 0) {
+          case 0x40b3f1: {
+            if (obj.getKind() !== 0) {
               pc = 0x40b4f0;
               continue;
             }
-            eax = obj.getAccumulatedIncome();
-            eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(5, 0x23);
-            textBuf = format(fmt, eax);
-            eax = obj.getIllegalKind();
-            if (eax !== 5) {
+            const accumulated = formatNumberWithSpaces(obj.getAccumulatedIncome());
+            textBuf = format(G.data_4a0cc0.getString(5, 0x23), accumulated);
+            if (obj.getIllegalKind() !== 5) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
-            ebx = (obj.getIllegalKind() - 1) | 0;
-            if (ugt(ebx, 3)) {
+            jumpIndex = (obj.getIllegalKind() - 1) | 0;
+            if (ugt(jumpIndex, 3)) {
               pc = 0x40b4f0;
               continue;
             }
-            pc = INFO_SHARE_BY_ILLEGAL_KIND[ebx];
+            pc = INFO_SHARE_BY_ILLEGAL_KIND[jumpIndex];
             continue;
+          }
           case 0x40b482:
-            eax = obj.getIllegalKind();
-            r = localPlayer.getMarketShare(eax);
-            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
-            fmt = G.data_4a0cc0.getString(5, 0x24);
-            textBuf = format(fmt, d);
+            sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(obj.getIllegalKind())), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.data_4a0cc0.getString(5, 0x24), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
           case 0x40b4f0:
-            eax = obj.getKind();
-            if (eax === 5) {
-              eax = obj.getUnitType();
-              if (eax === 7) {
-                eax = obj.getCarriedMoney();
-                eax = formatNumberWithSpaces(eax);
-                fmt = G.data_4a0cc0.getString(5, 0x25);
-                textBuf = format(fmt, eax);
+            if (obj.getKind() === 5) {
+              if (obj.getUnitType() === 7) {
+                const carried = formatNumberWithSpaces(obj.getCarriedMoney());
+                textBuf = format(G.data_4a0cc0.getString(5, 0x25), carried);
                 drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
             }
             pc = 0x40b567;
             continue;
-          case 0x40b567:
-            eax = obj.getKind();
-            if (eax !== 5) {
+          case 0x40b567: {
+            if (obj.getKind() !== 5) {
               pc = 0x40af11;
               continue;
             }
-            eax = obj.getUnitType();
-            if (eax !== 0xb) {
+            if (obj.getUnitType() !== 0xb) {
               pc = 0x40af11;
               continue;
             }
-            eax = obj.getCarriedMoney();
-            if (eax <= 0) {
+            if (obj.getCarriedMoney() <= 0) {
               pc = 0x40af11;
               continue;
             }
-            eax = obj.getCarriedMoney();
-            eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(5, 0x26);
-            textBuf = format(fmt, eax);
+            const carried = formatNumberWithSpaces(obj.getCarriedMoney());
+            textBuf = format(G.data_4a0cc0.getString(5, 0x26), carried);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
+          }
           case 0x40b5fd:
-            eax = obj.getRelation();
-            if (eax === 0) {
+            if (obj.getRelation() === 0) {
               pc = 0x40b748;
               continue;
             }
-            eax = obj.getRelation();
-            if (eax === 4) {
+            if (obj.getRelation() === 4) {
               pc = 0x40b748;
               continue;
             }
-            eax = obj.getRelation();
-            if (eax === 1) {
+            if (obj.getRelation() === 1) {
               pc = 0x40b748;
               continue;
             }
-            eax = obj.getRelation();
-            if (eax === 3) {
+            if (obj.getRelation() === 3) {
               pc = 0x40b748;
               continue;
             }
-            eax = obj.getTypeName();
-            textBuf = format("%s", eax);
+            textBuf = format("%s", obj.getTypeName());
             pc = 0x40b664;
             continue;
           case 0x40b664:
-            ebx = obj.getRelation();
-            pc = ugt(ebx, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[ebx];
+            jumpIndex = obj.getRelation();
+            pc = ugt(jumpIndex, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[jumpIndex];
             continue;
           case 0x40b680:
             drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
@@ -1317,69 +1241,57 @@ export class CGameScreen {
             drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 2);
             pc = 0x40ad3e;
             continue;
-          case 0x40b6d8:
-            eax = obj.getSalary();
-            if (eax === 0) {
+          case 0x40b6d8: {
+            if (obj.getSalary() === 0) {
               pc = 0x40b3f1;
               continue;
             }
-            eax = obj.getSalary();
-            eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(5, 0x21);
-            textBuf = format(fmt, eax);
+            const salary = formatNumberWithSpaces(obj.getSalary());
+            textBuf = format(G.data_4a0cc0.getString(5, 0x21), salary);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
+          }
           case 0x40b748:
-            ebx = obj.getIllegalKind();
-            pc = ugt(ebx, 5) ? 0x40b8c5 : INFO_DETAIL_BY_ILLEGAL_KIND[ebx];
+            jumpIndex = obj.getIllegalKind();
+            pc = ugt(jumpIndex, 5) ? 0x40b8c5 : INFO_DETAIL_BY_ILLEGAL_KIND[jumpIndex];
             continue;
-          case 0x40b764:
-            ebx = obj.getParentBlock();
-            eax = ebx.getDistrictClass();
-            if (eax === 0) {
-              eax = G.data_4a0cc0.getString(5, 0xf);
-              textBuf = cString(eax);
-            } else if (eax === 1) {
-              eax = G.data_4a0cc0.getString(5, 0x10);
-              textBuf = cString(eax);
-            } else if (eax === 2) {
-              eax = G.data_4a0cc0.getString(5, 0x11);
-              textBuf = cString(eax);
+          case 0x40b764: {
+            const districtClass = obj.getParentBlock().getDistrictClass();
+            if (districtClass === 0) {
+              textBuf = cString(G.data_4a0cc0.getString(5, 0xf));
+            } else if (districtClass === 1) {
+              textBuf = cString(G.data_4a0cc0.getString(5, 0x10));
+            } else if (districtClass === 2) {
+              textBuf = cString(G.data_4a0cc0.getString(5, 0x11));
             } else {
-              eax = G.data_4a0cc0.getString(5, 0x12);
-              textBuf = cString(eax);
+              textBuf = cString(G.data_4a0cc0.getString(5, 0x12));
             }
             pc = 0x40b664;
             continue;
+          }
           case 0x40b816:
-            eax = G.data_4a0cc0.getString(5, 0x13);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x13));
             pc = 0x40b664;
             continue;
           case 0x40b839:
-            eax = G.data_4a0cc0.getString(5, 0x14);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x14));
             pc = 0x40b664;
             continue;
           case 0x40b85c:
-            eax = G.data_4a0cc0.getString(5, 0x15);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x15));
             pc = 0x40b664;
             continue;
           case 0x40b87f:
-            eax = G.data_4a0cc0.getString(5, 0x16);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x16));
             pc = 0x40b664;
             continue;
           case 0x40b8a2:
-            eax = G.data_4a0cc0.getString(5, 0x17);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x17));
             pc = 0x40b664;
             continue;
           case 0x40b8c5:
-            eax = G.data_4a0cc0.getString(5, 0x18);
-            textBuf = cString(eax);
+            textBuf = cString(G.data_4a0cc0.getString(5, 0x18));
             pc = 0x40b664;
             continue;
           case 0x40b8e8:
@@ -1400,42 +1312,27 @@ export class CGameScreen {
     /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
     drawMapView() {
       const backBuf = G.data_477994.getBackBuffer();
-      let edx = this.mapViewTop;
-      const clipTop = edx;
-      const clipBottom = (edx + this.mapViewHeight) | 0;
-      edx = this.mapViewLeft;
-      const clipLeft = edx;
-      const clipRight = (edx + this.mapViewWidth) | 0;
+      const clipTop = this.mapViewTop;
+      const clipBottom = (clipTop + this.mapViewHeight) | 0;
+      const clipLeft = this.mapViewLeft;
+      const clipRight = (clipLeft + this.mapViewWidth) | 0;
       this.sprites.setClipRect(clipLeft, clipTop, clipRight, clipBottom);
       let stepX = 0;
-      edx = this.scrollY;
-      const viewTopY = edx;
-      edx = (edx + this.mapViewHeight) | 0;
-      let eax = (TILE.halfHeight - irem32(edx, TILE.halfHeight, 0x40b996)) | 0;
-      edx = (edx + eax) | 0;
-      edx = (edx + TILE.overhang) | 0;
-      const endY = edx;
-      let esi = this.scrollX;
-      const viewLeftX = esi;
-      esi = (esi + this.mapViewWidth) | 0;
-      eax = TILE.width;
-      eax = (eax - (eax >> 31)) >> 1;
-      const halfTileW = eax;
-      eax = (halfTileW - irem32(esi, halfTileW, 0x40b9d1)) | 0;
-      esi = (esi + eax) | 0;
-      edx = viewLeftX;
-      eax = irem32(edx, TILE.stepX, 0x40b9df);
-      edx = (edx - eax) | 0;
-      edx = (edx - TILE.stepX) | 0;
-      const endX = edx;
-      let edi = viewTopY;
-      edi = (edi - irem32(edi, TILE.halfHeight, 0x40b9fc)) | 0;
-      edi = (edi - TILE.height) | 0;
-      let posY = edi;
+      const viewTopY = this.scrollY;
+      const viewBottomY = (viewTopY + this.mapViewHeight) | 0;
+      const bottomRowY = (viewBottomY + ((TILE.halfHeight - irem32(viewBottomY, TILE.halfHeight, 0x40b996)) | 0)) | 0;
+      const endY = (bottomRowY + TILE.overhang) | 0;
+      const viewLeftX = this.scrollX;
+      const viewRightX = (viewLeftX + this.mapViewWidth) | 0;
+      const halfTileW = (TILE.width - (TILE.width >> 31)) >> 1;
+      const startX = (viewRightX + ((halfTileW - irem32(viewRightX, halfTileW, 0x40b9d1)) | 0)) | 0;
+      const endX = (((viewLeftX - irem32(viewLeftX, TILE.stepX, 0x40b9df)) | 0) - TILE.stepX) | 0;
+      const startY = (((viewTopY - irem32(viewTopY, TILE.halfHeight, 0x40b9fc)) | 0) - TILE.height) | 0;
+      let posY = startY;
       let posX = 0;
       // packed map cell (x | y<<16)
       let rowCell = 0;
-      rowCell = this.screenToCell(esi, edi);
+      rowCell = this.screenToCell(startX, startY);
       if (posY <= endY) {
         do {
           let cell = rowCell;
@@ -1448,19 +1345,18 @@ export class CGameScreen {
           stepX = setByteN(stepX, 0, byteN(stepX, 0) ^ 1);
           ({ x: posX, y: posY } = this.cellToScreen(cell));
           let drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
-          edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+          let drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
           if (posX >= endX) {
             do {
-              eax = this.world.isCellInMapBounds(cell);
-              if (eax !== 0) {
-                eax = this.world.getCellObjectId(cell);
+              if (this.world.isCellInMapBounds(cell) !== 0) {
+                const objectId = this.world.getCellObjectId(cell);
                 const world = this.world;
-                const obj = world.getObjectById(eax);
-                obj.draw(this.sprites, edi, drawY, cell, this.isAnimFrameDue);
+                const obj = world.getObjectById(objectId);
+                obj.draw(this.sprites, drawX, drawY, cell, this.isAnimFrameDue);
               }
               const tileStepX = TILE.stepX;
               posX = (posX - tileStepX) | 0;
-              edi = (edi - tileStepX) | 0;
+              drawX = (drawX - tileStepX) | 0;
               cell = setLo16(cell, uint16(cell) - 1);
               cell = setHi16(cell, highUint16(cell) + 1);
             } while (posX >= endX);
@@ -1473,10 +1369,9 @@ export class CGameScreen {
       let obj = selList.seek(4, 0);
       if (obj !== 0) {
         do {
-          eax = obj.getPosition();
-          ({ x: posX, y: posY } = this.cellToScreen(eax));
+          ({ x: posX, y: posY } = this.cellToScreen(obj.getPosition()));
           const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
-          edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+          const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
           posX = 0;
           posY = 0;
           if (obj.isMobileObject() !== 0) {
@@ -1485,7 +1380,7 @@ export class CGameScreen {
           } else {
             posY = (posY + 2) | 0;
           }
-          obj.drawSelectionMarker(this.sprites, (edi + posX) | 0, (drawY + posY) | 0,
+          obj.drawSelectionMarker(this.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
             this.isAnimFrameDue);
           // seek: 5 = next
           obj = selList.seek(5, 0);
@@ -1493,24 +1388,20 @@ export class CGameScreen {
       }
       const marked = this.markedObject;
       if (marked !== 0) {
-        eax = marked.getPosition();
-        ({ x: posX, y: posY } = this.cellToScreen(eax));
+        ({ x: posX, y: posY } = this.cellToScreen(marked.getPosition()));
         const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
-        edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+        const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
         posX = 0;
         posY = 0;
-        const a28 = this.markedObject;
-        if (a28.isMobileObject() !== 0) {
-          const a28b = this.markedObject;
-          ({ dx: posX, dy: posY } = a28b.getDrawOffset(1));
+        if (this.markedObject.isMobileObject() !== 0) {
+          ({ dx: posX, dy: posY } = this.markedObject.getDrawOffset(1));
           posY = (posY + -2) | 0;
         } else {
           posY = (posY + 1) | 0;
         }
-        this.sprites.drawSprite(0xad3, (edi + posX) | 0, (drawY + posY) | 0, this.markerAnimFrame);
+        this.sprites.drawSprite(0xad3, (drawX + posX) | 0, (drawY + posY) | 0, this.markerAnimFrame);
         this.markerAnimFrame = (this.markerAnimFrame + 1) | 0;
-        eax = this.sprites.getTileFrameCount(0xad3);
-        if (!(eax > this.markerAnimFrame)) {
+        if (!(this.sprites.getTileFrameCount(0xad3) > this.markerAnimFrame)) {
           this.markerAnimFrame = 0;
           this.markedObject = 0;
         }
@@ -1524,17 +1415,16 @@ export class CGameScreen {
         obj = groupList.seek(4, 0);
         if (obj !== 0) {
           do {
-            eax = obj.getPosition();
-            ({ x: posX, y: posY } = this.cellToScreen(eax));
+            ({ x: posX, y: posY } = this.cellToScreen(obj.getPosition()));
             const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
-            edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+            const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
             posX = 0;
             posY = 0;
             if (obj.isMobileObject() !== 0) {
               ({ dx: posX, dy: posY } = obj.getDrawOffset(1));
               posY = (posY + -8) | 0;
             }
-            const labelX = (edi + posX) | 0;
+            const labelX = (drawX + posX) | 0;
             if (((labelX + -0xf) | 0) > this.mapViewLeft &&
                 ((labelX + 0xf) | 0) < ((this.mapViewLeft + this.mapViewWidth) | 0)) {
               const labelY = (drawY + posY) | 0;
@@ -1653,30 +1543,29 @@ export class CGameScreen {
     /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
     drawMessagesAndTooltips() {
       const backBuf = G.data_477994.getBackBuffer();
-      let edi: any = HUD.menuButton.bottom;
+      let lineY = HUD.menuButton.bottom;
       let textBuf = "";
-      let eax: any = 0;
       const msgLog = this.messageLog;
       let msg = this.messageLog.iterateMessages(1);
       if (msg !== null) {
         do {
           const msgText = msg.text;
-          const ebx = (msg.kind - 2) | 0;
-          if (ugt(ebx, 3)) {
-            drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 2);
+          const kindIndex = (msg.kind - 2) | 0;
+          if (ugt(kindIndex, 3)) {
+            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 2);
           } else {
-            switch (ebx) {
+            switch (kindIndex) {
               case 2:
-                drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 0);
+                drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 0);
                 break;
               case 0: case 1: case 3:
                 if (this.world.isCommandRelayEnabled() !== 0) {
-                  drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 1);
+                  drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 1);
                 }
                 break;
             }
           }
-          edi = (edi + 0x10) | 0;
+          lineY = (lineY + 0x10) | 0;
           msg = msgLog.iterateMessages(0);
         } while (msg !== null);
       }
@@ -1686,26 +1575,25 @@ export class CGameScreen {
       let labelY = 0;
       L_c7e5: {
         if (cursor.y < 0x17c) {
-          edi = this.findObjectAtScreen(cursor.x, cursor.y, 0);
-          if (edi === 0) break L_c7e5;
+          const hovered = this.findObjectAtScreen(cursor.x, cursor.y, 0);
+          if (hovered === 0) break L_c7e5;
           // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
           // call at the end.
           let tail = -1;
           L_tail: {
-            if (edi.getKind() === 0 || edi.getKind() === 9) {
-              eax = edi.getPosition();
-              ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+            if (hovered.getKind() === 0 || hovered.getKind() === 9) {
+              ({ x: labelX, y: labelY } = this.cellToScreen(hovered.getPosition()));
               labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
               labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              textBuf = format("%s", edi.getTypeName());
+              textBuf = format("%s", hovered.getTypeName());
               if (this.mapViewLeft >= labelX) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
               if (this.mapViewTop >= labelY) break L_tail;
               if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
-              const ebx = edi.getRelation();
-              if (ugt(ebx, 4)) break L_tail;
-              switch (ebx) {
+              const relation = hovered.getRelation();
+              if (ugt(relation, 4)) break L_tail;
+              switch (relation) {
                 case 0: case 4:
                   tail = 0x64;
                   break;
@@ -1722,29 +1610,29 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (edi.getKind() === 9) {
-                        const name = edi.getTypeName();
+                      if (hovered.getKind() === 9) {
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x28), name);
                       } else {
                         // same with string (5, 0x29)
-                        const name = edi.getTypeName();
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x29), name);
                       }
                       break;
                     case 1: case 6: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x2a), name);
                       break;
                     }
                     case 2: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x2b), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x2c), name);
                       break;
                     }
@@ -1764,28 +1652,28 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (edi.getKind() === 9) {
-                        const name = edi.getTypeName();
+                      if (hovered.getKind() === 9) {
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x2d), name);
                       } else {
-                        const name = edi.getTypeName();
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x2e), name);
                       }
                       break;
                     case 1: case 6: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x2f), name);
                       break;
                     }
                     case 2: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x30), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x31), name);
                       break;
                     }
@@ -1805,28 +1693,28 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (edi.getKind() === 9) {
-                        const name = edi.getTypeName();
+                      if (hovered.getKind() === 9) {
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x32), name);
                       } else {
-                        const name = edi.getTypeName();
+                        const name = hovered.getTypeName();
                         textBuf = format(G.data_4a0cc0.getString(5, 0x33), name);
                       }
                       break;
                     case 1: case 3:
                       break;
                     case 2: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x35), name);
                       break;
                     }
                     case 4: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x36), name);
                       break;
                     }
                     case 6: {
-                      const name = edi.getTypeName();
+                      const name = hovered.getTypeName();
                       textBuf = format(G.data_4a0cc0.getString(5, 0x34), name);
                       break;
                     }
@@ -1835,13 +1723,12 @@ export class CGameScreen {
                 }
               }
             } else {
-              if (edi.getKind() === 0xb) {
-                eax = edi.getPosition();
-                ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+              if (hovered.getKind() === 0xb) {
+                ({ x: labelX, y: labelY } = this.cellToScreen(hovered.getPosition()));
                 labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
                 labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
                 // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                textBuf = format("%s", edi.getTypeName());
+                textBuf = format("%s", hovered.getTypeName());
                 if (this.mapViewLeft >= labelX) break L_tail;
                 if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
                 if (this.mapViewTop >= labelY) break L_tail;
@@ -1849,20 +1736,19 @@ export class CGameScreen {
                 tail = 0x67;
                 break L_tail;
               }
-              if (edi.isMobileObject() === 0) break L_tail;
-              eax = edi.getPosition();
-              ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+              if (hovered.isMobileObject() === 0) break L_tail;
+              ({ x: labelX, y: labelY } = this.cellToScreen(hovered.getPosition()));
               labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
               labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              textBuf = format("%s", edi.getTypeName());
+              textBuf = format("%s", hovered.getTypeName());
               if (this.mapViewLeft >= labelX) break L_tail;
               if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
               if (this.mapViewTop >= labelY) break L_tail;
               if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
-              const ebx = edi.getRelation();
-              if (ugt(ebx, 4)) break L_tail;
-              switch (ebx) {
+              const relation = hovered.getRelation();
+              if (ugt(relation, 4)) break L_tail;
+              switch (relation) {
                 case 0: case 4:
                   tail = 0x64;
                   break;
@@ -1879,31 +1765,31 @@ export class CGameScreen {
                     if (!ugt(t, 6)) {
                       switch (t) {
                         case 0: case 5: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x37), name);
                           break;
                         }
                         case 1: case 6: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x38), name);
                           break;
                         }
                         case 2: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x39), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x3a), name);
                           break;
                         }
                       }
                     }
                   }
-                  const owner = edi.getHostObject();
+                  const owner = hovered.getHostObject();
                   if (owner.isVisible() === 0) break L_tail;
                   tail = 0x65;
                   break;
@@ -1918,31 +1804,31 @@ export class CGameScreen {
                     if (!ugt(t, 6)) {
                       switch (t) {
                         case 0: case 5: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x3b), name);
                           break;
                         }
                         case 1: case 6: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x3c), name);
                           break;
                         }
                         case 2: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x3d), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
-                          const name = edi.getTypeName();
+                          const name = hovered.getTypeName();
                           textBuf = format(G.data_4a0cc0.getString(5, 0x3e), name);
                           break;
                         }
                       }
                     }
                   }
-                  const owner = edi.getHostObject();
+                  const owner = hovered.getHostObject();
                   if (owner.isVisible() === 0) break L_tail;
                   tail = 0x66;
                   break;
@@ -1956,7 +1842,7 @@ export class CGameScreen {
           break L_c7e5;
         }
         if (this.tooltipButtonIndex !== -1) break L_c7e5;
-        edi = this.world.getLocalPlayer();
+        const localPlayer = this.world.getLocalPlayer();
         let category = 5;
         do {
           // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
@@ -1965,14 +1851,14 @@ export class CGameScreen {
               ((slider.right + 0x28) | 0) > cursor.x &&
               slider.top < cursor.y &&
               slider.bottom > cursor.y) {
-            const ebx = (category - 5) | 0;
-            if (!ugt(ebx, 4)) {
+            const sliderIndex = (category - 5) | 0;
+            if (!ugt(sliderIndex, 4)) {
               // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
               let sw;
               let st0;
               let lo, hi;
               let favour;
-              switch (ebx) {
+              switch (sliderIndex) {
                 case 0: {
                   const p = this.world.getCategoryFactor(0);
                   const d = toDouble(fromDouble(p));
@@ -1985,7 +1871,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x40), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(1);
+                  const q = localPlayer.getFavourPoints(1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -2004,7 +1890,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x43), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(2);
+                  const q = localPlayer.getFavourPoints(2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -2022,7 +1908,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x46), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(3);
+                  const q = localPlayer.getFavourPoints(3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -2040,7 +1926,7 @@ export class CGameScreen {
                   const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x49), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(4);
+                  const q = localPlayer.getFavourPoints(4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
@@ -2061,19 +1947,19 @@ export class CGameScreen {
       }
       if (this.textEntryWidget !== 0) {
         textBuf = format(G.data_4a0cc0.getString(5, 0x4c));
-        eax = this.textEntryMode;
-        if (eax === 0) {
+        const mode = this.textEntryMode;
+        if (mode === 0) {
           textBuf = format(G.data_4a0cc0.getString(5, 0x4d));
-        } else if (eax === 9) {
+        } else if (mode === 9) {
           textBuf = format(G.data_4a0cc0.getString(5, 0x4e));
-        } else if (eax === 0xb) {
+        } else if (mode === 0xb) {
           textBuf = format(G.data_4a0cc0.getString(5, 0x4f));
-        } else if (eax === 0xc) {
+        } else if (mode === 0xc) {
           textBuf = format(G.data_4a0cc0.getString(5, 0x50));
         }
         drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
-      edi = HUD.menuButton.bottom;
+      let iconY = HUD.menuButton.bottom;
       const iconRect = zeroInit({}, 'W32_RECT');
       iconRect.left = 0;
       iconRect.top = 0x2b;
@@ -2082,18 +1968,18 @@ export class CGameScreen {
       const iconLog = this.messageLog;
       if (this.messageLog.iterateMessages(1) !== null) {
         do {
-          backBuf.drawSurface(this.buttonSurface, iconRect, 5, edi);
-          edi = (edi + 0x10) | 0;
+          backBuf.drawSurface(this.buttonSurface, iconRect, 5, iconY);
+          iconY = (iconY + 0x10) | 0;
         } while (iconLog.iterateMessages(0) !== null);
       }
-      eax = this.textEntryWidget;
-      if (eax !== 0) {
+      const widget = this.textEntryWidget;
+      if (widget !== 0) {
         // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. UNVERIFIED: on its early
         // exits draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and here
         // undefined is returned instead. The only caller ignores the result.
-        eax = eax.draw();
+        return widget.draw();
       }
-      return eax;
+      return 0;
     }
 
     // Original: sub_40dd60 at 0x40dd60
@@ -2578,7 +2464,6 @@ export class CGameScreen {
         this.isMinimapTerrainReady = 0;
       }
       const blitRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
-      let retVal: any;
       // clear the map view to black
       blitRect.left = 0;
       blitRect.top = 0;
@@ -2589,43 +2474,42 @@ export class CGameScreen {
       blitRect.top = 0;
       blitRect.right = 0x320;
       blitRect.bottom = 0xdc;
-      let ebx;
-      ebx = backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
+      backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
       const selection = this.selectionList;
-      ebx = selection.seek(4, 0);
-      if (ebx !== 0) {
+      let selected = selection.seek(4, 0);
+      if (selected !== 0) {
         for (;;) {
           let removeIt = false;
-          if (ebx.isMobileObject() !== 0) {
+          if (selected.isMobileObject() !== 0) {
             // Only mobile objects reach this call; their getHostObject takes no arguments.
-            const edi = ebx.getHostObject();
-            if (edi.isVisible() === 0 || ebx.isAlive() === 0) {
+            const host = selected.getHostObject();
+            if (host.isVisible() === 0 || selected.isAlive() === 0) {
               removeIt = true;
             }
           }
           if (removeIt) {
             selection.removeCurrent();
-            ebx = selection.seek(4, 0);
+            selected = selection.seek(4, 0);
           } else {
-            ebx = selection.seek(5, 0);
+            selected = selection.seek(5, 0);
           }
-          if (ebx === 0) break;
+          if (selected === 0) break;
         }
       }
       const groups = this.unitGroups;
       let groupOfs = 0;
       do {
         const group = groups[groupOfs / 0x14];
-        ebx = group.seek(4, 0);
-        if (ebx !== 0) {
+        let member = group.seek(4, 0);
+        if (member !== 0) {
           do {
-            if (ebx.isMobileObject() !== 0 && ebx.isAlive() === 0) {
+            if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
               group.removeCurrent();
-              ebx = group.seek(4, 0);
+              member = group.seek(4, 0);
             } else {
-              ebx = group.seek(5, 0);
+              member = group.seek(5, 0);
             }
-          } while (ebx !== 0);
+          } while (member !== 0);
         }
         groupOfs = (groupOfs + 0x14) | 0;
       } while (ult(groupOfs, 0xc8));
@@ -2633,50 +2517,44 @@ export class CGameScreen {
       this.drawCommandPanel();
       this.drawMapView();
       this.drawMinimap();
-      ebx = this.world.getLocalPlayer();
-      if ((ebx.isBribePanelEnabled() & 0xffff) !== 0) {
+      if ((this.world.getLocalPlayer().isBribePanelEnabled() & 0xffff) !== 0) {
         this.drawBudgetPanel();
       }
       this.drawMessagesAndTooltips();
       this.drawMenuStrip();
-      retVal = this.allyWindow;
-      if (retVal !== 0) {
-        retVal.drawWindow();
+      if (this.allyWindow !== 0) {
+        this.allyWindow.drawWindow();
       }
-      retVal = this.messageSendWindow;
-      if (retVal !== 0) {
-        retVal.drawWindow();
+      if (this.messageSendWindow !== 0) {
+        this.messageSendWindow.drawWindow();
       }
-      retVal = this.rankWindow;
-      if (retVal !== 0) {
-        retVal.drawScreen();
+      if (this.rankWindow !== 0) {
+        this.rankWindow.drawScreen();
       }
-      retVal = this.moneyWindow;
-      if (retVal !== 0) {
-        retVal.drawWindow();
+      if (this.moneyWindow !== 0) {
+        this.moneyWindow.drawWindow();
       }
-      retVal = this.infoWindow;
-      if (retVal !== 0) {
-        retVal.drawInfoWindow();
+      if (this.infoWindow !== 0) {
+        this.infoWindow.drawInfoWindow();
       }
       this.isAnimFrameDue = 0;
       this.tickSpriteAnimation();
       this.bloodAnimFrame = (this.bloodAnimFrame + 1) | 0;
       this.bloodAnimFrame = (this.bloodAnimFrame % 6) | 0;
       this.messageLog.expireOldMessages();
-      retVal = readTickCount();
+      const now = readTickCount();
       // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
       // always >= 3.
-      if (!((retVal | 0) <= ((this.lastEdgeScrollTick + 0x15e) | 0))) {
+      if (!((now | 0) <= ((this.lastEdgeScrollTick + 0x15e) | 0))) {
         const d0 = G.data_477994.getTicksPerSecond();
         this.edgeScrollSpeed = idiv32(0xc8, d0, 0x4103db);
       } else {
         const d1 = G.data_477994.getTicksPerSecond();
-        retVal = idiv32(0xc8, d1, 0x4103fa);
-        this.edgeScrollSpeed = (this.edgeScrollSpeed + retVal) | 0;
+        const speedStep = idiv32(0xc8, d1, 0x4103fa);
+        this.edgeScrollSpeed = (this.edgeScrollSpeed + speedStep) | 0;
         const d2 = G.data_477994.getTicksPerSecond();
-        retVal = idiv32(0x3e8, d2, 0x410422);
-        if (!(retVal >= this.edgeScrollSpeed)) {
+        const maxSpeed = idiv32(0x3e8, d2, 0x410422);
+        if (!(maxSpeed >= this.edgeScrollSpeed)) {
           const d3 = G.data_477994.getTicksPerSecond();
           this.edgeScrollSpeed = idiv32(0x3e8, d3, 0x410440);
         }
@@ -2684,49 +2562,49 @@ export class CGameScreen {
       if (this.edgeScrollDirX >= 0 || this.edgeScrollDirY >= 0) {
         this.lastEdgeScrollTick = readTickCount() | 0;
       }
-      let ecx = this.edgeScrollDirX;
-      if (ecx === 0) {
+      const dirX = this.edgeScrollDirX;
+      if (dirX === 0) {
         this.scrollX = (this.scrollX - this.edgeScrollSpeed) | 0;
         if (this.scrollX < 0) {
           this.scrollX = 0;
         }
-      } else if (ecx === 1) {
+      } else if (dirX === 1) {
         this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
         let t0 = int16(this.world.getMapWidth());
         let t1 = int16(this.world.getMapHeight());
-        retVal = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
-        if (!(retVal >= this.scrollX)) {
+        const maxScrollX = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
+        if (!(maxScrollX >= this.scrollX)) {
           t0 = int16(this.world.getMapWidth());
           t1 = int16(this.world.getMapHeight());
           this.scrollX = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
         }
       }
-      ecx = this.edgeScrollDirY;
-      if (ecx === 0) {
+      const dirY = this.edgeScrollDirY;
+      if (dirY === 0) {
         this.scrollY = (this.scrollY - this.edgeScrollSpeed) | 0;
         const minScrollY = (-TILE.overhang) | 0;
         if (this.scrollY < minScrollY) {
           this.scrollY = minScrollY;
         }
-      } else if (ecx === 1) {
+      } else if (dirY === 1) {
         this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
         let t0 = int16(this.world.getMapWidth());
         let t1 = int16(this.world.getMapHeight());
-        retVal = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
-        if (!(retVal >= this.scrollY)) {
+        const maxScrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
+        if (!(maxScrollY >= this.scrollY)) {
           t0 = int16(this.world.getMapWidth());
           t1 = int16(this.world.getMapHeight());
           this.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
         }
       }
       const chars = this.world.getCategoryList(1);
-      ebx = chars.seek(4, 0);
-      if (ebx !== 0) {
+      let character = chars.seek(4, 0);
+      if (character !== 0) {
         do {
           // World list 1 holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites, flag).
-          ebx.advanceAnimation(this.sprites, this.isAnimFrameDue);
-          ebx = chars.seek(5, 0);
-        } while (ebx !== 0);
+          character.advanceAnimation(this.sprites, this.isAnimFrameDue);
+          character = chars.seek(5, 0);
+        } while (character !== 0);
       }
       G.data_477994.getStats().recordSamples(this.world);
       L_410981: {
@@ -2747,33 +2625,31 @@ export class CGameScreen {
           blitRect.right = 0x190;
           blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
-          let edi = (readTickCount() - this.syncWaitStartTick) | 0;
-          ebx = (((edi / 0xea60) | 0) + 1) | 0;
-          retVal = idiv32(Math.imul(edi, 0x64), Math.imul(ebx, 0xea60), 0x410737);
-          edi = retVal;
-          if (retVal > 0x64) {
-            edi = 0x64;
+          const waited = (readTickCount() - this.syncWaitStartTick) | 0;
+          const minutes = (((waited / 0xea60) | 0) + 1) | 0;
+          let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, 0xea60), 0x410737);
+          if (percent > 0x64) {
+            percent = 0x64;
           }
-          if (edi < 0) {
-            edi = 0;
+          if (percent < 0) {
+            percent = 0;
           }
-          ecx = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.left = ecx;
-          blitRect.right = (ecx + 0x3c) | 0;
+          const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
+          blitRect.left = frameLeft;
+          blitRect.right = (frameLeft + 0x3c) | 0;
           blitRect.top = 0;
-          retVal = (Math.imul(edi, 0xd2) / 0x64) | 0;
-          let barTop = retVal;
-          blitRect.bottom = retVal;
-          barTop = (0xd2 - retVal) | 0;
+          const barHeight = (Math.imul(percent, 0xd2) / 0x64) | 0;
+          blitRect.bottom = barHeight;
+          const barTop = (0xd2 - barHeight) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
           drawShadowedText(backBuffer, this.syncWindowText, 0x190, 0xd7, 0xfa, 2, 0x64);
-          return 0;
+          return;
         }
-        ecx = this.isBannerShown;
-        if (ecx === 0 && this.isSyncWindowShown === 0 && this.syncSurface !== 0) {
+        const bannerShown = this.isBannerShown;
+        if (bannerShown === 0 && this.isSyncWindowShown === 0 && this.syncSurface !== 0) {
           this.releaseSyncWindow();
-        } else if (ecx !== 0) {
+        } else if (bannerShown !== 0) {
           if (this.syncSurface === 0) {
             this.loadSyncWindow();
           }
@@ -2785,14 +2661,13 @@ export class CGameScreen {
           const plr = this.world.getLocalPlayer();
           const p = plr.getFbiRaidProgress();
           const st0 = mul(fromDouble(p), fromDouble(FBI_RAID_METER_SCALE));
-          retVal = crtFtol(st0);                          // truncate to int32
-          let barTop = retVal;
-          ecx = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.left = ecx;
-          blitRect.right = (ecx + 0x3c) | 0;
+          const barHeight = crtFtol(st0);                 // truncate to int32
+          const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
+          blitRect.left = frameLeft;
+          blitRect.right = (frameLeft + 0x3c) | 0;
           blitRect.top = 0;
-          blitRect.bottom = retVal;
-          barTop = (0xd2 - retVal) | 0;
+          blitRect.bottom = barHeight;
+          const barTop = (0xd2 - barHeight) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
           drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
@@ -2800,19 +2675,15 @@ export class CGameScreen {
         if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.data_477994.hasInfoWindow() !== 0) {
           break L_410981;
         }
-        retVal = readTickCount();
-        if ((retVal | 0) <= ((this.syncWaitStartTick + 0x1388) | 0)) {
-          return retVal;
+        if ((readTickCount() | 0) <= ((this.syncWaitStartTick + 0x1388) | 0)) {
+          return;
         }
         this.isSyncWindowShown = 1;
-        retVal = G.data_4a0cc0.getString(5, 0x51);
-        this.syncWindowText = cString(retVal);
-        return this.syncWindowText;
+        this.syncWindowText = cString(G.data_4a0cc0.getString(5, 0x51));
+        return;
       }
       this.syncWaitStartTick = readTickCount() >>> 0;
-      retVal = this.world.getSyncPhase();
-      this.syncPhaseSnapshot = retVal & 0xff;
-      return retVal;
+      this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
     }
 
     // Original: sub_411f84 at 0x411f84
@@ -2825,11 +2696,11 @@ export class CGameScreen {
       const menuHover = this.hoveredMenuButton;
 
       // Shared tail 0x412421: delete the CInfoWindow (or 0) and return 1.
-      const tail_412421 = (esi: any) => {
-        if (esi) {
-          if (esi) {
-            esi.releaseSurface();
-            crtOperatorDelete(esi);
+      const tail_412421 = (infoWindow: any) => {
+        if (infoWindow) {
+          if (infoWindow) {
+            infoWindow.releaseSurface();
+            crtOperatorDelete(infoWindow);
           }
         }
         return 1;
@@ -2845,8 +2716,7 @@ export class CGameScreen {
       // Shared tail 0x412ee7: clear the pending command and look up the object at the target cell.
       const tail_412ee7 = (clickCell: any) => {
         this.armedButtonIndex = -1;
-        const eax = this.world.getCellObjectId(clickCell);
-        this.markedObject = this.world.getObjectById(eax);
+        this.markedObject = this.world.getObjectById(this.world.getCellObjectId(clickCell));
         this.markerAnimFrame = 0;
         return 0;
       };
@@ -2926,13 +2796,11 @@ export class CGameScreen {
           }
           this.allyWindow = 0;
         }
-        let ebx = new CAllyWindow().initAllyWin(this.world);
-        this.allyWindow = ebx;
-        if (!ebx) {
+        this.allyWindow = new CAllyWindow().initAllyWin(this.world);
+        if (!this.allyWindow) {
           return 0;
         }
-        const eax = G.data_477994.getDisplay();
-        if (this.allyWindow.openWindow(eax) !== 0) {
+        if (this.allyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
           return 0;
         }
         if (this.allyWindow) {
@@ -2952,13 +2820,11 @@ export class CGameScreen {
           }
           this.rankWindow = 0;
         }
-        let ebx = new CRankWindow().initGameRank(this.world);
-        this.rankWindow = ebx;
-        if (!ebx) {
+        this.rankWindow = new CRankWindow().initGameRank(this.world);
+        if (!this.rankWindow) {
           return 0;
         }
-        const eax = G.data_477994.getDisplay();
-        if (this.rankWindow.openScreen(eax) !== 0) {
+        if (this.rankWindow.openScreen(G.data_477994.getDisplay()) !== 0) {
           return 0;
         }
         if (this.rankWindow) {
@@ -2978,13 +2844,11 @@ export class CGameScreen {
           }
           this.messageSendWindow = 0;
         }
-        let ebx = new CMessageSendWindow().initMessSend(this.world);
-        this.messageSendWindow = ebx;
-        if (!ebx) {
+        this.messageSendWindow = new CMessageSendWindow().initMessSend(this.world);
+        if (!this.messageSendWindow) {
           return 0;
         }
-        const eax = G.data_477994.getDisplay();
-        if (this.messageSendWindow.openWindow(eax) !== 0) {
+        if (this.messageSendWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
           return 0;
         }
         if (this.messageSendWindow) {
@@ -3004,13 +2868,11 @@ export class CGameScreen {
           }
           this.moneyWindow = 0;
         }
-        let ebx = new CMoneyWindow().initMoneyWin(this.world);
-        this.moneyWindow = ebx;
-        if (!ebx) {
+        this.moneyWindow = new CMoneyWindow().initMoneyWin(this.world);
+        if (!this.moneyWindow) {
           return 0;
         }
-        const eax = G.data_477994.getDisplay();
-        if (this.moneyWindow.openWindow(eax) !== 0) {
+        if (this.moneyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
           return 0;
         }
         if (this.moneyWindow) {
@@ -3030,40 +2892,32 @@ export class CGameScreen {
       if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
         if (this.world.isCommandRelayEnabled() === 0) {
           this.hoveredMenuButton = noButton;
-          let ebx = new CInfoWindow();
-          const eax = G.data_4a0cc0.getString(5, 0x52);
-          ebx = ebx.initInfoWindow(eax, 2);
-          const esi = ebx;
-          if (!ebx) {
-            return tail_412421(esi);
+          const confirmWindow = new CInfoWindow().initInfoWindow(G.data_4a0cc0.getString(5, 0x52), 2);
+          if (!confirmWindow) {
+            return tail_412421(confirmWindow);
           }
-          const eax2 = G.data_477994.getDisplay();
-          if (ebx.openInfoWindow(eax2) === 0) {
-            return tail_412421(esi);
+          if (confirmWindow.openInfoWindow(G.data_477994.getDisplay()) === 0) {
+            return tail_412421(confirmWindow);
           }
-          ebx.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
-          ebx.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
-          G.data_477994.replaceInfoWindow(ebx, 8);
+          confirmWindow.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
+          confirmWindow.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
+          G.data_477994.replaceInfoWindow(confirmWindow, 8);
           return 0;
         }
       }
       // menu item: quit
       if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
         this.hoveredMenuButton = noButton;
-        let ebx = new CInfoWindow();
-        const eax = G.data_4a0cc0.getString(5, 0x52);
-        ebx = ebx.initInfoWindow(eax, 2);
-        const esi = ebx;
-        if (!ebx) {
-          return tail_412421(esi);
+        const confirmWindow = new CInfoWindow().initInfoWindow(G.data_4a0cc0.getString(5, 0x52), 2);
+        if (!confirmWindow) {
+          return tail_412421(confirmWindow);
         }
-        const eax2 = G.data_477994.getDisplay();
-        if (ebx.openInfoWindow(eax2) === 0) {
-          return tail_412421(esi);
+        if (confirmWindow.openInfoWindow(G.data_477994.getDisplay()) === 0) {
+          return tail_412421(confirmWindow);
         }
-        ebx.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
-        ebx.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
-        G.data_477994.replaceInfoWindow(ebx, 5);
+        confirmWindow.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
+        confirmWindow.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
+        G.data_477994.replaceInfoWindow(confirmWindow, 5);
         return 0;
       }
       if (this.isSyncWindowShown !== 0) {
@@ -3078,9 +2932,9 @@ export class CGameScreen {
         // ---- lower HUD panel / minimap ----
         // the recruit panel: the small (recruit) buttons
         if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
-          const eax = this.recruitButtonSlot;
-          if (!(eax < 0)) {
-            if (this.hudButtons[6 + eax].containsPoint(this.sprites, x, y, 1) !== 0) {
+          const recruitSlot = this.recruitButtonSlot;
+          if (!(recruitSlot < 0)) {
+            if (this.hudButtons[6 + recruitSlot].containsPoint(this.sprites, x, y, 1) !== 0) {
               if (!localPlayer) {
                 return 0;
               }
@@ -3089,10 +2943,8 @@ export class CGameScreen {
               }
               this.recruitButtonSlot = -1;
               this.recruitIconSprite = -1;
-              let ebx = new CObjectActionCommand();
-              const hq = localPlayer.findHeadquarters();
-              ebx = ebx.initObjectActionCommand(this.world, hq, 0xd);
-              this.world.issueCommand(ebx);
+              const command = new CObjectActionCommand().initObjectActionCommand(this.world, localPlayer.findHeadquarters(), 0xd);
+              this.world.issueCommand(command);
               playGameSound(0, 0);
               return 0;
             }
@@ -3106,10 +2958,10 @@ export class CGameScreen {
               if (hasPlayer !== 0) {
                 this.recruitButtonSlot = slot;
                 this.recruitIconSprite = (this.hudButtons[6 + k].getSpriteIndex() + 1) | 0;
-                const eax = this.hudButtons[6 + k].getCommandCode();
+                const commandCode = this.hudButtons[6 + k].getCommandCode();
                 // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
                 // the low 16 bits.
-                localPlayer.orderRecruit(eax);
+                localPlayer.orderRecruit(commandCode);
                 this.recruitOrderTick = readTickCount() >>> 0;
               }
               playGameSound(0, 0);
@@ -3124,48 +2976,48 @@ export class CGameScreen {
         }
         // the budget panel: the sliders
         if (x >= HUD.budgetPanel.left && x <= HUD.budgetPanel.right && y >= HUD.budgetPanel.top && y <= HUD.budgetPanel.bottom) {
-          let ecx = 0;                                                    // index into SLIDER_HIT_RECTS
+          let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
           for (;;) {
             // hit test against slider entry {left, top, right, bottom} (signed)
-            const rect = SLIDER_HIT_RECTS[ecx];
+            const rect = SLIDER_HIT_RECTS[sliderIndex];
             if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
-              this.activeSlider = ecx;
-              const edx2 = (x - rect.left) | 0;
+              this.activeSlider = sliderIndex;
+              const value = (x - rect.left) | 0;
               // UNVERIFIED: the original writes past the end of sliderValues (int32[5]) for table entry 5
               // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
-              this.sliderValues[ecx] = edx2;
+              this.sliderValues[sliderIndex] = value;
               this.rebalanceSliders(this.activeSlider, 1);
               return 0;
             }
-            ecx = ecx + 1;
-            if (ecx >= SLIDER_HIT_RECTS.length) {
+            sliderIndex = sliderIndex + 1;
+            if (sliderIndex >= SLIDER_HIT_RECTS.length) {
               return 0;
             }
           }
         }
         // the selection panel: the large command buttons
         if (x >= HUD.selectionPanel.left && x <= HUD.selectionPanel.right && y >= HUD.selectionPanel.top && y <= HUD.selectionPanel.bottom) {
-          const esi = this.selectionList;
+          const selection = this.selectionList;
           let btnOffset = 0;                                                // byte offset k*0x78
           let k = 0;
           do {
             const cmdBtn = this.hudButtons[k];
             if (cmdBtn.containsPoint(this.sprites, x, y, 0) !== 0) {
-              let ebx = this.selectionList.seek(4, 0);
-              if (!ebx) {
+              let unit = this.selectionList.seek(4, 0);
+              if (!unit) {
                 return 0;
               }
               const btn = this.hudButtons[k];
-              const eax = btn.getCommandCode();
+              const commandCode = btn.getCommandCode();
               // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
               // the low 16 bits.
-              if (ebx.isCommandEnabled(eax) !== 0) {
+              if (unit.isCommandEnabled(commandCode) !== 0) {
                 playGameSound(0, 0);
                 btn.setPressed(1);
-                const ax = btn.getCommandCode();
-                this.armedButtonIndex = int16(ax);
-                ebx = int16(ax) - 1;
-                const target = ugt(ebx, 5) ? 0x412a7d : CURSOR_BY_COMMAND[ebx];
+                const armedCode = btn.getCommandCode();
+                this.armedButtonIndex = int16(armedCode);
+                const cursorIndex = int16(armedCode) - 1;
+                const target = ugt(cursorIndex, 5) ? 0x412a7d : CURSOR_BY_COMMAND[cursorIndex];
                 switch (target) {
                   case 0x412a7d:                                          // ids 3, 5 and default
                     G.data_477994.setCursor(1);
@@ -3181,14 +3033,14 @@ export class CGameScreen {
                 }
                 shouldDisarm = 0;
               } else {
-                if (ebx !== 0) {
+                if (unit !== 0) {
                   const issueBtn = this.hudButtons[k];
                   do {
                     // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
                     // the low 16 bits.
-                    ebx.issueCommand(issueBtn.getCommandCode());
-                    ebx = esi.seek(5, 0);
-                  } while (ebx);
+                    unit.issueCommand(issueBtn.getCommandCode());
+                    unit = selection.seek(5, 0);
+                  } while (unit);
                 }
                 this.armedButtonIndex = -1;
                 G.data_477994.setCursor(0);
@@ -3227,34 +3079,32 @@ export class CGameScreen {
         let clickCell = 0;                                                  // both halves are written below before any read
         if (!(int16(this.world.getMapWidth()) > 0x64)) {
           // ---- map width <= 100 ----
-          const p_eax = (minimapRight - minimapLeft) | 0;
-          let ebx = int16(this.world.getMapWidth());
-          ebx = (ebx + int16(this.world.getMapHeight())) | 0;
-          let margin = (((p_eax - ebx) | 0) / 2) | 0;
-          let esi = y;
-          const t_eax = (((((((minimapBottom - minimapTop) | 0) - ebx) | 0) / 2) | 0) + minimapTop) | 0;
-          esi = (esi - t_eax) | 0;
-          let localX = (x - ((margin + minimapLeft) | 0)) | 0;
-          if (localX >= ebx) {
+          const minimapWidth = (minimapRight - minimapLeft) | 0;
+          const diamondSize = (int16(this.world.getMapWidth()) + int16(this.world.getMapHeight())) | 0;
+          const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
+          const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
+          const localY = (y - diamondTop) | 0;
+          const localX = (x - ((margin + minimapLeft) | 0)) | 0;
+          if (localX >= diamondSize) {
             return 0;
           }
-          if (esi >= ebx) {
+          if (localY >= diamondSize) {
             return 0;
           }
-          if (int16(this.world.getMapHeight()) > esi) {
-            let ecx = (int16(this.world.getMapHeight()) - esi) | 0;
-            ecx = (((localX - ecx) | 0) / 2) | 0;
-            const ax = (esi - ecx) | 0;
-            clickCell = setHi16(clickCell, ax);
-            clickCell = setLo16(clickCell, (esi - ax) | 0);
+          if (int16(this.world.getMapHeight()) > localY) {
+            const fromLeftEdge = (int16(this.world.getMapHeight()) - localY) | 0;
+            const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
+            const cellYWord = (localY - half) | 0;
+            clickCell = setHi16(clickCell, cellYWord);
+            clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
           } else {
-            margin = (esi - (int16(this.world.getMapHeight()) - 1)) | 0;
+            const overflow = (localY - (int16(this.world.getMapHeight()) - 1)) | 0;
             // only its low 16 bits reach the stores below
-            const p = this.world.getMapHeight();
-            const ecx = (((localX - margin) | 0) / 2) | 0;
-            const ax = (p - ecx) | 0;
-            clickCell = setHi16(clickCell, ax);
-            clickCell = setLo16(clickCell, (esi - ax) | 0);
+            const mapHeight = this.world.getMapHeight();
+            const half = (((localX - overflow) | 0) / 2) | 0;
+            const cellYWord = (mapHeight - half) | 0;
+            clickCell = setHi16(clickCell, cellYWord);
+            clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
           }
           // clamp negative halves to 0
           if (int16(clickCell) < 0) {
@@ -3269,8 +3119,8 @@ export class CGameScreen {
           if (!(int16(this.world.getMapHeight()) > highInt16(clickCell))) {
             clickCell = setHi16(clickCell, (this.world.getMapHeight() + 0xffff) | 0);
           }
-          const ax = int16(clickCell);
-          if (ax < 0) {
+          const cellX = int16(clickCell);
+          if (cellX < 0) {
             return 0;
           }
           const cellY = highInt16(clickCell);
@@ -3297,35 +3147,34 @@ export class CGameScreen {
           return tail_412ee7(clickCell);
         }
         // ---- map width > 100 ----
-        const p_eax = (minimapRight - minimapLeft) | 0;
-        const ebx = int16(this.world.getMapWidth());
-        const margin = (((p_eax - ebx) | 0) / 2) | 0;
-        let esi = y;
-        const t_eax = (((((((minimapBottom - minimapTop) | 0) - ebx) | 0) / 2) | 0) + minimapTop) | 0;
-        esi = (esi - t_eax) | 0;
+        const minimapWidth = (minimapRight - minimapLeft) | 0;
+        const diamondSize = int16(this.world.getMapWidth());
+        const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
+        const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
+        let localY = (y - diamondTop) | 0;
         let localX = (x - ((margin + minimapLeft) | 0)) | 0;
-        if (localX >= ebx) {
+        if (localX >= diamondSize) {
           return 0;
         }
-        if (esi >= ebx) {
+        if (localY >= diamondSize) {
           return 0;
         }
         localX = (localX + localX) | 0;
-        esi = (esi + esi) | 0;
-        if (int16(this.world.getMapHeight()) > esi) {
-          let ecx = (int16(this.world.getMapHeight()) - esi) | 0;
-          ecx = (((localX - ecx) | 0) / 2) | 0;
-          const ax = (esi - ecx) | 0;
-          clickCell = setHi16(clickCell, ax);
-          clickCell = setLo16(clickCell, (esi - ax) | 0);
+        localY = (localY + localY) | 0;
+        if (int16(this.world.getMapHeight()) > localY) {
+          const fromLeftEdge = (int16(this.world.getMapHeight()) - localY) | 0;
+          const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
+          const cellYWord = (localY - half) | 0;
+          clickCell = setHi16(clickCell, cellYWord);
+          clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
         } else {
-          const overflow = (esi - (int16(this.world.getMapHeight()) - 1)) | 0;
+          const overflow = (localY - (int16(this.world.getMapHeight()) - 1)) | 0;
           // only its low 16 bits reach the stores below
-          const p = this.world.getMapHeight();
-          const ecx = (((localX - overflow) | 0) / 2) | 0;
-          const ax = (p - ecx) | 0;
-          clickCell = setHi16(clickCell, ax);
-          clickCell = setLo16(clickCell, (esi - ax) | 0);
+          const mapHeight = this.world.getMapHeight();
+          const half = (((localX - overflow) | 0) / 2) | 0;
+          const cellYWord = (mapHeight - half) | 0;
+          clickCell = setHi16(clickCell, cellYWord);
+          clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
         }
         // clamp negative halves to 0
         if (int16(clickCell) < 0) {
@@ -3340,8 +3189,8 @@ export class CGameScreen {
         if (!(int16(this.world.getMapHeight()) > highInt16(clickCell))) {
           clickCell = setHi16(clickCell, (this.world.getMapHeight() + 0xffff) | 0);
         }
-        const ax = int16(clickCell);
-        if (ax < 0) {
+        const cellX = int16(clickCell);
+        if (cellX < 0) {
           return 0;
         }
         const cellY = highInt16(clickCell);
@@ -3367,10 +3216,10 @@ export class CGameScreen {
           const bi = int16(this.armedButtonIndex);
           // UNVERIFIED: an index outside 0..17 addresses memory outside the 18 hudButtons elements in the original.
           if (bi < 0 || bi >= 18) throw new Error('hudButtonAt: button index ' + bi + ' is outside the 18 CHudButton elements');
-          const eax = this.hudButtons[bi].getCommandCode();
+          const commandCode = this.hudButtons[bi].getCommandCode();
           // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
           // the low 16 bits.
-          unit.issueCommandAtCell(eax, clickCell);
+          unit.issueCommandAtCell(commandCode, clickCell);
           unit = selList.seek(5, 0);
         } while (unit);
         return tail_412ee7(clickCell);
@@ -3378,13 +3227,11 @@ export class CGameScreen {
 
       // click on a message icon
       if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
-        const q = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
-        const eax = this.messageLog.getMessageCell(q);
-        if (!(int16(eax) < 0) && !(highInt16(eax) < 0)) {
-          this.centerViewOnCell(eax);
-          const eax2 = this.world.getCellObjectId(eax);
-          const eax3 = this.world.getObjectById(eax2);
-          this.selectOnly(eax3);
+        const row = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
+        const messageCell = this.messageLog.getMessageCell(row);
+        if (!(int16(messageCell) < 0) && !(highInt16(messageCell) < 0)) {
+          this.centerViewOnCell(messageCell);
+          this.selectOnly(this.world.getObjectById(this.world.getCellObjectId(messageCell)));
           return 0;
         }
       }
@@ -3408,12 +3255,12 @@ export class CGameScreen {
         this.rubberBandEndY = y;
         return 0;
       }
-      const ebx = this.findObjectAtScreen(x, y, 1);
-      if (!ebx) {
+      const target = this.findObjectAtScreen(x, y, 1);
+      if (!target) {
         return 0;
       }
       G.data_477994.setCursor(0);
-      const clickCell = ebx.getPosition();
+      const clickCell = target.getPosition();
       const selList = this.selectionList;
       let unit = selList.seek(4, 0);
       if (!unit) {
@@ -3435,10 +3282,10 @@ export class CGameScreen {
     onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) {
       const mx = uint16(mouseX);
       let selectedAny = 0;
-      const edx0 = this.allyWindow;
-      if (edx0 !== 0) {
+      const allyWindow = this.allyWindow;
+      if (allyWindow !== 0) {
         // reads only the low 16 bits of both
-        edx0.handleMouseUp(mx, mouseY);
+        allyWindow.handleMouseUp(mx, mouseY);
         return 0;
       }
       if (this.messageSendWindow !== 0) {
@@ -3462,29 +3309,25 @@ export class CGameScreen {
         return 0;
       }
       if (this.activeSlider > -1) {
-        let ebx = (mx - SLIDERS[0].left) | 0;
-        if (ebx < 0) {
-          ebx = 0;
+        let value = (mx - SLIDERS[0].left) | 0;
+        if (value < 0) {
+          value = 0;
         }
         const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-        if (sliderMax < ebx) {
-          ebx = sliderMax;
+        if (sliderMax < value) {
+          value = sliderMax;
         }
-        this.sliderValues[this.activeSlider] = ebx;
+        this.sliderValues[this.activeSlider] = value;
         this.rebalanceSliders(this.activeSlider, 1);
         this.activeSlider = -1;
       }
-      let edx = this.mapViewLeft;
       // inside the view rectangle?
       let inView = false;
-      if (!(mx < edx)) {
-        edx = (edx + this.mapViewWidth) | 0;
-        if (!(edx <= mx)) {
+      if (!(mx < this.mapViewLeft)) {
+        if (!(((this.mapViewLeft + this.mapViewWidth) | 0) <= mx)) {
           const y = uint16(mouseY);
-          let eax = this.mapViewTop;
-          if (!(y < eax)) {
-            eax = (eax + this.mapViewHeight) | 0;
-            if (eax > y) {
+          if (!(y < this.mapViewTop)) {
+            if (((this.mapViewTop + this.mapViewHeight) | 0) > y) {
               inView = true;
             }
           }
@@ -3498,36 +3341,36 @@ export class CGameScreen {
       }
       const state = this.rubberBandState;
       if (state === 1) {
-        let ebx = this.findObjectAtScreen(mx, uint16(mouseY), 0);
-        if (ebx !== 0) {
-          let edi = 0;
+        let clicked = this.findObjectAtScreen(mx, uint16(mouseY), 0);
+        if (clicked !== 0) {
+          let canAddToSelection = 0;
           const firstSel = this.selectionList.seek(4, 0);
           if (firstSel === 0) {
-            edi = 1;
+            canAddToSelection = 1;
           } else if (firstSel.isMobileObject() !== 0) {
             const t = firstSel.getOwner();
             if (t === this.world.getLocalPlayer()) {
-              edi = 1;
+              canAddToSelection = 1;
             }
           }
-          if (edi !== 0 && ebx.isMobileObject() !== 0) {
-            const t = ebx.getOwner();
+          if (canAddToSelection !== 0 && clicked.isMobileObject() !== 0) {
+            const t = clicked.getOwner();
             if (t === this.world.getLocalPlayer()) {
-              edi = 1;
+              canAddToSelection = 1;
             } else {
-              edi = 0;
+              canAddToSelection = 0;
             }
           } else {
-            edi = 0;
+            canAddToSelection = 0;
           }
-          if (ebx.getKind() === 2 || ebx.getKind() === 3) {
-            edi = 0;
-            ebx = 0;
+          if (clicked.getKind() === 2 || clicked.getKind() === 3) {
+            canAddToSelection = 0;
+            clicked = 0;
           }
-          if ((keyFlags & 4) !== 0 && edi !== 0) {
-            this.toggleObjectSelection(ebx);
+          if ((keyFlags & 4) !== 0 && canAddToSelection !== 0) {
+            this.toggleObjectSelection(clicked);
           } else {
-            this.selectOnly(ebx);
+            this.selectOnly(clicked);
           }
         }
         this.rubberBandState = 0;
@@ -3542,65 +3385,56 @@ export class CGameScreen {
       if (mx < this.mapViewLeft) {
         this.rubberBandEndX = this.mapViewLeft;
       }
-      {
-        const eax = (this.mapViewLeft + this.mapViewWidth) | 0;
-        if (eax < this.rubberBandEndX) {
-          this.rubberBandEndX = eax;
-        }
+      const viewRight = (this.mapViewLeft + this.mapViewWidth) | 0;
+      if (viewRight < this.rubberBandEndX) {
+        this.rubberBandEndX = viewRight;
       }
-      {
-        const eax = uint16(mouseY);
-        this.rubberBandEndY = eax;
-        if (eax < this.mapViewTop) {
-          this.rubberBandEndY = this.mapViewTop;
-        }
+      const my = uint16(mouseY);
+      this.rubberBandEndY = my;
+      if (my < this.mapViewTop) {
+        this.rubberBandEndY = this.mapViewTop;
       }
-      {
-        const eax = (this.mapViewTop + this.mapViewHeight) | 0;
-        if (eax < this.rubberBandEndY) {
-          this.rubberBandEndY = eax;
-        }
+      const viewBottom = (this.mapViewTop + this.mapViewHeight) | 0;
+      if (viewBottom < this.rubberBandEndY) {
+        this.rubberBandEndY = viewBottom;
       }
-      {
-        const eax = this.rubberBandStartX;
-        const c = this.rubberBandEndX;
-        if (eax > c) {
-          this.rubberBandStartX = c;
-          this.rubberBandEndX = eax;
-        }
+      // order the corners
+      const startX = this.rubberBandStartX;
+      const endX = this.rubberBandEndX;
+      if (startX > endX) {
+        this.rubberBandStartX = endX;
+        this.rubberBandEndX = startX;
       }
-      {
-        const eax = this.rubberBandStartY;
-        const c = this.rubberBandEndY;
-        if (eax > c) {
-          this.rubberBandStartY = c;
-          this.rubberBandEndY = eax;
-        }
+      const startY = this.rubberBandStartY;
+      const endY = this.rubberBandEndY;
+      if (startY > endY) {
+        this.rubberBandStartY = endY;
+        this.rubberBandEndY = startY;
       }
       // convert from screen to map coordinates (+ scroll - view origin)
       this.rubberBandStartX = (this.rubberBandStartX + ((this.scrollX - this.mapViewLeft) | 0)) | 0;
       this.rubberBandEndX = (this.rubberBandEndX + ((this.scrollX - this.mapViewLeft) | 0)) | 0;
       this.rubberBandStartY = (this.rubberBandStartY + ((this.scrollY - this.mapViewTop) | 0)) | 0;
       this.rubberBandEndY = (this.rubberBandEndY + ((this.scrollY - this.mapViewTop) | 0)) | 0;
-      const edi = this.world.getCategoryList(3);
-      let ebx = edi.seek(4, 0);
-      if (ebx !== 0) {
+      const units = this.world.getCategoryList(3);
+      let unit = units.seek(4, 0);
+      if (unit !== 0) {
         do {
-          const { x: screenX, y: screenY } = this.cellToScreen(ebx.getPosition());
+          const { x: screenX, y: screenY } = this.cellToScreen(unit.getPosition());
           if (this.rubberBandStartX < screenX
               && this.rubberBandEndX > screenX
               && this.rubberBandStartY < screenY
-              && ((ebx.getPickHeight() + this.rubberBandEndY) | 0) > screenY
-              && ebx.getUnitType() !== 7) {
+              && ((unit.getPickHeight() + this.rubberBandEndY) | 0) > screenY
+              && unit.getUnitType() !== 7) {
             if (selectedAny !== 0) {
-              this.toggleObjectSelection(ebx);
+              this.toggleObjectSelection(unit);
             } else {
               selectedAny = 1;
-              this.selectOnly(ebx);
+              this.selectOnly(unit);
             }
           }
-          ebx = edi.seek(5, 0);
-        } while (ebx !== 0);
+          unit = units.seek(5, 0);
+        } while (unit !== 0);
       }
       this.rubberBandState = 0;
       return 0;
@@ -3610,13 +3444,14 @@ export class CGameScreen {
     // Only the low 16 bits of mouseX/mouseY are used.
     // Mouse move: forwards to an open sub-window, else updates the menu hover zone (hoveredMenuButton), the hovered
     // HUD button (tooltipButtonIndex), the rubber band and the edge-scroll directions.
-    // The only caller ignores the result; the port returns what the original leaves.
+    // The only caller ignores the result; the port returns the sub-window handler's result, else nothing (the
+    // original leaves a stale register value).
     /** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
     onMouseMove(mouseX: number, mouseY: number) {
       const mx = uint16(mouseX);
-      const ecx0 = this.infoWindow;
-      if (ecx0 !== 0) {
-        return ecx0.updateHoveredButton(mx, mouseY);
+      const infoWindow = this.infoWindow;
+      if (infoWindow !== 0) {
+        return infoWindow.updateHoveredButton(mx, mouseY);
       }
       if (this.allyWindow !== 0) {
         return this.allyWindow.handleMouseMove(mx, mouseY);
@@ -3672,50 +3507,43 @@ export class CGameScreen {
       if (this.isSyncWindowShown !== 0 || this.isBannerShown !== 0) {
         return; // the original returns a stale value here
       }
-      let eax;
       this.tooltipButtonIndex = -1;
       const cursorY = uint16(mouseY);
-      let ebx = 0;
+      let buttonIndex = 0;
       do {
-        eax = this.hudButtons[ebx].containsPoint(this.sprites, mx, cursorY, 0);
-        if (eax !== 0) {
-          this.tooltipButtonIndex = ebx;
+        if (this.hudButtons[buttonIndex].containsPoint(this.sprites, mx, cursorY, 0) !== 0) {
+          this.tooltipButtonIndex = buttonIndex;
         }
-        ebx = (ebx + 1) | 0;
-      } while (ult(ebx, 6));
-      ebx = 6;
+        buttonIndex = (buttonIndex + 1) | 0;
+      } while (ult(buttonIndex, 6));
+      buttonIndex = 6;
       // the small buttons, elements 6..17
       const cursorY2 = uint16(mouseY);
       do {
-        eax = this.hudButtons[ebx].containsPoint(this.sprites, mx, cursorY2, 0);
-        if (eax !== 0) {
-          this.tooltipButtonIndex = ebx;
+        if (this.hudButtons[buttonIndex].containsPoint(this.sprites, mx, cursorY2, 0) !== 0) {
+          this.tooltipButtonIndex = buttonIndex;
         }
-        ebx = (ebx + 1) | 0;
-      } while (ult(ebx, 0x12));
+        buttonIndex = (buttonIndex + 1) | 0;
+      } while (ult(buttonIndex, 0x12));
       if (this.activeSlider > -1) {
-        ebx = (mx - SLIDERS[0].left) | 0;
-        if (ebx < 0) {
-          ebx = 0;
+        let value = (mx - SLIDERS[0].left) | 0;
+        if (value < 0) {
+          value = 0;
         }
         const c = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-        if (c < ebx) {
-          ebx = c;
+        if (c < value) {
+          value = c;
         }
-        this.sliderValues[this.activeSlider] = ebx;
-        eax = this.rebalanceSliders(this.activeSlider, 1);
+        this.sliderValues[this.activeSlider] = value;
+        this.rebalanceSliders(this.activeSlider, 1);
       }
-      let edx = this.mapViewLeft;
       // inside the view rectangle?
       let inView = false;
-      if (!(mx < edx)) {
-        edx = (edx + this.mapViewWidth) | 0;
-        if (!(edx <= mx)) {
-          edx = uint16(mouseY);
-          eax = this.mapViewTop;
-          if (!(edx < eax)) {
-            eax = (eax + this.mapViewHeight) | 0;
-            if (!(eax <= edx)) {
+      if (!(mx < this.mapViewLeft)) {
+        if (!(((this.mapViewLeft + this.mapViewWidth) | 0) <= mx)) {
+          const y = uint16(mouseY);
+          if (!(y < this.mapViewTop)) {
+            if (!(((this.mapViewTop + this.mapViewHeight) | 0) <= y)) {
               inView = true;
             }
           }
@@ -3723,15 +3551,15 @@ export class CGameScreen {
       }
       if (inView) {
         // (the original subtracts y from the x end point here; ported as written)
-        ebx = (this.rubberBandEndX - uint16(mouseY)) | 0;
-        eax = (this.rubberBandStartX - mx) | 0;
-        if (eax < 0) {
-          eax = (-eax) | 0;
+        let distY = (this.rubberBandEndX - uint16(mouseY)) | 0;
+        let distX = (this.rubberBandStartX - mx) | 0;
+        if (distX < 0) {
+          distX = (-distX) | 0;
         }
-        if (ebx < 0) {
-          ebx = (-ebx) | 0;
+        if (distY < 0) {
+          distY = (-distY) | 0;
         }
-        if (this.rubberBandState > 0 && eax > 5 && ebx > 5) {
+        if (this.rubberBandState > 0 && distX > 5 && distY > 5) {
           this.rubberBandState = 2;
           this.rubberBandEndX = mx;
           this.rubberBandEndY = uint16(mouseY);
@@ -3777,32 +3605,31 @@ export class CGameScreen {
       } else if (!(uint16(mouseY) < 0x256)) {
         this.edgeScrollDirY = 1;
       }
-      return eax;
+      return;
     }
 
     // Original: sub_413ea2 at 0x413ea2
     // Only the low 16 bits of mouseX/mouseY are used.
     // Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
     // hit in the map view, or a map cell clicked on the minimap rectangle).
-    // The only caller ignores the result; the port returns what the original leaves.
+    // The only caller ignores the result, so the port returns nothing. UNVERIFIED: the original returns what it leaves
+    // in a register, on several early exits with garbage in the upper 16 bits.
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
     onRightButtonDown(mouseX: number, mouseY: number) {
       let shiftHeld = 0;
-      let retVal = GetKeyState(0x10);
-      retVal = int16(retVal) >>> 16;
-      if (uint16(retVal) !== 0) {
+      if (uint16(int16(GetKeyState(0x10)) >>> 16) !== 0) {
         shiftHeld = 1;
       }
       // any sub-window open: return
-      if (this.infoWindow !== 0) return retVal;
-      if (this.allyWindow !== 0) return retVal;
-      if (this.messageSendWindow !== 0) return retVal;
-      if (this.rankWindow !== 0) return retVal;
-      if (this.isSyncWindowShown !== 0) return retVal;
-      if (this.isBannerShown !== 0) return retVal;
-      if (this.moneyWindow !== 0) return retVal;
-      retVal = uint16(mouseX);
-      if (!(retVal < HUD.minimap.left) && !(retVal > HUD.minimap.right)
+      if (this.infoWindow !== 0) return;
+      if (this.allyWindow !== 0) return;
+      if (this.messageSendWindow !== 0) return;
+      if (this.rankWindow !== 0) return;
+      if (this.isSyncWindowShown !== 0) return;
+      if (this.isBannerShown !== 0) return;
+      if (this.moneyWindow !== 0) return;
+      const mx = uint16(mouseX);
+      if (!(mx < HUD.minimap.left) && !(mx > HUD.minimap.right)
           && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
         // click on the minimap rectangle
         const rectLeft = HUD.minimap.left;
@@ -3812,120 +3639,106 @@ export class CGameScreen {
         const big = int16(this.world.getMapWidth()) > 0x64;
         let cellX;                                         // target cell x
         let cellY;                                         // target cell y
-        let esi;
         let mapSpan;
         if (!big) {
           mapSpan = int16(this.world.getMapWidth());
           mapSpan = (mapSpan + int16(this.world.getMapHeight())) | 0;
           const marginX = ((((rectRight - rectLeft) | 0) - mapSpan) | 0) / 2 | 0;
-          esi = uint16(mouseY);
-          retVal = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
-          esi = (esi - retVal) | 0;
+          const diamondTop = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
+          const relY = (uint16(mouseY) - diamondTop) | 0;
           const relX = (uint16(mouseX) - ((marginX + rectLeft) | 0)) | 0;
-          if (relX >= mapSpan) return retVal;
-          if (esi >= mapSpan) return retVal;
-          if (int16(this.world.getMapHeight()) > esi) {
-            let c = (int16(this.world.getMapHeight()) - esi) | 0;
+          if (relX >= mapSpan) return;
+          if (relY >= mapSpan) return;
+          if (int16(this.world.getMapHeight()) > relY) {
+            let c = (int16(this.world.getMapHeight()) - relY) | 0;
             c = (((relX - c) | 0) / 2) | 0;
-            retVal = (esi - c) | 0;
-            cellY = int16(retVal);
-            cellX = int16((esi - retVal) | 0);
+            const rowY = (relY - c) | 0;
+            cellY = int16(rowY);
+            cellX = int16((relY - rowY) | 0);
           } else {
-            const overflow = (esi - (int16(this.world.getMapHeight()) - 1)) | 0;
+            const overflow = (relY - (int16(this.world.getMapHeight()) - 1)) | 0;
             const t = this.world.getMapHeight();
             const c = (((relX - overflow) | 0) / 2) | 0;
             // UNVERIFIED: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
-            // pointer); only the low 16 bits are stored below, but the value returned on the following early exits keeps
-            // those upper bits, which cannot be represented.
-            retVal = (t - c) | 0;
-            cellY = int16(retVal);
-            cellX = int16((esi - retVal) | 0);
+            // pointer); only the low 16 bits are stored below.
+            const rowY = (t - c) | 0;
+            cellY = int16(rowY);
+            cellX = int16((relY - rowY) | 0);
           }
         } else {
           mapSpan = int16(this.world.getMapWidth());
           const marginX = ((((rectRight - rectLeft) | 0) - mapSpan) | 0) / 2 | 0;
-          esi = uint16(mouseY);
-          retVal = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
-          esi = (esi - retVal) | 0;
+          const diamondTop = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
+          let relY = (uint16(mouseY) - diamondTop) | 0;
           let relX = (uint16(mouseX) - ((marginX + rectLeft) | 0)) | 0;
-          if (relX >= mapSpan) return retVal;
-          if (esi >= mapSpan) return retVal;
+          if (relX >= mapSpan) return;
+          if (relY >= mapSpan) return;
           relX = (relX + relX) | 0;
-          esi = (esi + esi) | 0;
-          if (int16(this.world.getMapHeight()) > esi) {
-            let c = (int16(this.world.getMapHeight()) - esi) | 0;
+          relY = (relY + relY) | 0;
+          if (int16(this.world.getMapHeight()) > relY) {
+            let c = (int16(this.world.getMapHeight()) - relY) | 0;
             c = (((relX - c) | 0) / 2) | 0;
-            retVal = (esi - c) | 0;
-            cellY = int16(retVal);
-            cellX = int16((esi - retVal) | 0);
+            const rowY = (relY - c) | 0;
+            cellY = int16(rowY);
+            cellX = int16((relY - rowY) | 0);
           } else {
-            const overflow = (esi - (int16(this.world.getMapHeight()) - 1)) | 0;
+            const overflow = (relY - (int16(this.world.getMapHeight()) - 1)) | 0;
             const t = this.world.getMapHeight();
             const c = (((relX - overflow) | 0) / 2) | 0;
             // UNVERIFIED: same upper-16-bit garbage as above.
-            retVal = (t - c) | 0;
-            cellY = int16(retVal);
-            cellX = int16((esi - retVal) | 0);
+            const rowY = (t - c) | 0;
+            cellY = int16(rowY);
+            cellX = int16((relY - rowY) | 0);
           }
         }
-        retVal = setLo16(retVal, cellX);
-        if (cellX < 0) return retVal;
-        if (cellY < 0) return retVal;
-        retVal = this.world.getMapWidth();
-        // UNVERIFIED: on this exit the upper 16 bits of the original's return value are garbage.
-        if (int16(retVal) <= cellX) return retVal;
-        retVal = this.world.getMapHeight();
-        // UNVERIFIED: on this exit the upper 16 bits of the original's return value are garbage.
-        if (int16(retVal) <= cellY) return retVal;
-        esi = this.selectionList.seek(4, 0);
-        if (esi !== 0) {
-          if (esi.isMobileObject() !== 0) {
+        if (cellX < 0) return;
+        if (cellY < 0) return;
+        if (int16(this.world.getMapWidth()) <= cellX) return;
+        if (int16(this.world.getMapHeight()) <= cellY) return;
+        let unit = this.selectionList.seek(4, 0);
+        if (unit !== 0) {
+          if (unit.isMobileObject() !== 0) {
             const cell = this.world.getCellObjectId(pack16(cellX, cellY));
             this.markedObject = this.world.getObjectById(cell);
             this.markerAnimFrame = 0;
           }
         }
-        if (esi === 0) {
-          return 0;
+        if (unit === 0) {
+          return;
         }
         do {
           const cell = this.world.getCellObjectId(pack16(cellX, cellY));
           const target = this.world.getObjectById(cell);
-          esi.issueOrderOnTarget(target, shiftHeld);
-          esi = this.selectionList.seek(5, 0);
-        } while (esi !== 0);
-        return 0;
+          unit.issueOrderOnTarget(target, shiftHeld);
+          unit = this.selectionList.seek(5, 0);
+        } while (unit !== 0);
+        return;
       }
       // inside the view rectangle? (signed)
-      let ecx = this.mapViewLeft;
-      if (retVal < ecx) return retVal;
-      ecx = (ecx + this.mapViewWidth) | 0;
-      if (ecx <= retVal) return retVal;
-      ecx = uint16(mouseY);
-      let edx = this.mapViewTop;
-      if (ecx < edx) return retVal;
-      edx = (edx + this.mapViewHeight) | 0;
-      if (edx <= ecx) return retVal;
-      if (int16(this.armedButtonIndex) !== -1) return retVal;
-      const clickedObj = this.findObjectAtScreen(retVal, uint16(mouseY), 0);
+      if (mx < this.mapViewLeft) return;
+      if (((this.mapViewLeft + this.mapViewWidth) | 0) <= mx) return;
+      const my = uint16(mouseY);
+      if (my < this.mapViewTop) return;
+      if (((this.mapViewTop + this.mapViewHeight) | 0) <= my) return;
+      if (int16(this.armedButtonIndex) !== -1) return;
+      const clickedObj = this.findObjectAtScreen(mx, uint16(mouseY), 0);
       if (clickedObj === 0) {
-        return 0;
+        return;
       }
-      let esi = this.selectionList.seek(4, 0);
-      if (esi !== 0) {
-        if (esi.isMobileObject() !== 0) {
+      let unit = this.selectionList.seek(4, 0);
+      if (unit !== 0) {
+        if (unit.isMobileObject() !== 0) {
           this.markedObject = clickedObj;
           this.markerAnimFrame = 0;
         }
       }
-      if (esi === 0) {
-        return 0;
+      if (unit === 0) {
+        return;
       }
       do {
-        esi.issueOrderOnTarget(clickedObj, shiftHeld);
-        esi = this.selectionList.seek(5, 0);
-      } while (esi !== 0);
-      return 0;
+        unit.issueOrderOnTarget(clickedObj, shiftHeld);
+        unit = this.selectionList.seek(5, 0);
+      } while (unit !== 0);
     }
 
     // Original: sub_4143e8 at 0x4143e8
@@ -4142,12 +3955,12 @@ export class CGameScreen {
             if (cancel !== 0) {
                 return fieldPtr(this, 0x93c);
             }
-            let ebx = new CTextWidget().initTextWidget();
-            this.textEntryWidget = ebx;
-            if (ebx === 0) {
+            const widget = new CTextWidget().initTextWidget();
+            this.textEntryWidget = widget;
+            if (widget === 0) {
                 return fieldPtr(this, 0x93c);
             }
-            ebx.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
+            widget.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
             this.textEntryWidget.setFocused(1);
             G.data_477994.setFocusedWidget(this.textEntryWidget);
             this.textEntryMode = 0;
@@ -4161,11 +3974,10 @@ export class CGameScreen {
         let packet: any = 0;                                            // set on every path below before it is read
         if (cancel === 0 && cbyte(text, 0) !== 0) {
             if (!(int16(this.textEntryMode) > 0)) {
-                let ebx = new CPacket().initPacket();
-                packet = ebx;
-                if (ebx !== 0) {
-                    ebx.writeChatMessage(G.data_477994.getConfig().getPlayerName(), text);
-                    if (comm.sendPacket(ebx) === 0) {
+                packet = new CPacket().initPacket();
+                if (packet !== 0) {
+                    packet.writeChatMessage(G.data_477994.getConfig().getPlayerName(), text);
+                    if (comm.sendPacket(packet) === 0) {
                         if (packet !== 0) {
                             packet.destroy(1);
                         }
@@ -4178,36 +3990,35 @@ export class CGameScreen {
                 if (chatPacket !== 0) {
                     chatPacket.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
                     const players = this.world.getCategoryList(2);
-                    let ebx: any = players.seek(4, 0);
-                    if (ebx !== 0) {
+                    let player: any = players.seek(4, 0);
+                    if (player !== 0) {
                         do {
-                            let esi2: any = 0;
+                            let isRecipient = 0;
                             const mode = int16(this.textEntryMode);
                             if (mode === 0) {
-                                if ((ebx.getMessageGroup() & 0xffff) === 0) {
-                                    esi2 = 1;
+                                if ((player.getMessageGroup() & 0xffff) === 0) {
+                                    isRecipient = 1;
                                 }
                             } else if (mode === 9) {
-                                if ((ebx.getMessageGroup() & 0xffff) === 1 && ebx.isAlive() !== 0) {
-                                    esi2 = 1;
+                                if ((player.getMessageGroup() & 0xffff) === 1 && player.isAlive() !== 0) {
+                                    isRecipient = 1;
                                 }
                             } else if (mode === 0xb) {
-                                if ((ebx.getMessageGroup() & 0xffff) === 2 && ebx.isAlive() !== 0) {
-                                    esi2 = 1;
+                                if ((player.getMessageGroup() & 0xffff) === 2 && player.isAlive() !== 0) {
+                                    isRecipient = 1;
                                 }
                             } else if (mode === 0xc) {
-                                if ((ebx.getMessageGroup() & 0xffff) === 3 && ebx.isAlive() !== 0) {
-                                    esi2 = 1;
+                                if ((player.getMessageGroup() & 0xffff) === 3 && player.isAlive() !== 0) {
+                                    isRecipient = 1;
                                 }
                             }
-                            if (this.world.getLocalPlayer() === ebx) {
-                                esi2 = 1;
+                            if (this.world.getLocalPlayer() === player) {
+                                isRecipient = 1;
                             }
-                            if (esi2 !== 0 && packet.appendChatRecipientId(ebx.getPlayerNumber()) === 0) {
+                            if (isRecipient !== 0 && packet.appendChatRecipientId(player.getPlayerNumber()) === 0) {
                                 let cont = 0;                   // 1 = continue with the next player
                                 if (comm.sendPacket(packet) !== 0) {
-                                    let esi3 = new CPacket().initPacket();
-                                    packet = esi3;
+                                    packet = new CPacket().initPacket();
                                     if (packet === 0) {
                                         // same cleanup as at the end
                                         const p = this.textEntryWidget;
@@ -4219,8 +4030,8 @@ export class CGameScreen {
                                         this.textEntryMode = -1;
                                         return this;
                                     }
-                                    esi3.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
-                                    if (esi3.appendChatRecipientId(ebx.getPlayerNumber()) !== 0) {
+                                    packet.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
+                                    if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
                                         cont = 1;
                                     }
                                 }
@@ -4238,8 +4049,8 @@ export class CGameScreen {
                                     return this;
                                 }
                             }
-                            ebx = players.seek(5, 0);
-                        } while (ebx !== 0);
+                            player = players.seek(5, 0);
+                        } while (player !== 0);
                     }
                     if (packet !== 0 && comm.sendPacket(packet) === 0) {
                         if (packet !== 0) {
@@ -4478,561 +4289,441 @@ export class CGameScreen {
     }
 
     // Original: sub_410ec3 at 0x410ec3
-    // Only the low 16 bits of keyCode are used; unused1 is never read. The only caller ignores the result; the
-    // port returns what the original leaves at each exit, or nothing where that is the address of a window field.
+    // Only the low 16 bits of keyCode are used; unused1 is never read. The only caller ignores the result, so the
+    // port returns nothing.
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
     onKeyDown(keyCode: any, unused1: any) {
-      let eax;
-      let ecx;
-      let obj;
-      let ebx;
       const localPlayer = this.world.getLocalPlayer();
-      eax = this;
       if (this.infoWindow !== 0) {
-        return eax;
+        return;
       }
       if (this.allyWindow !== 0) {
-        return eax;
+        return;
       }
       if (this.messageSendWindow !== 0) {
-        return eax;
+        return;
       }
       if (this.textEntryWidget !== 0) {
-        return eax;
+        return;
       }
       if (this.moneyWindow !== 0) {
-        return eax;
+        return;
       }
       if (this.isSyncWindowShown !== 0) {
-        return eax;
+        return;
       }
       if (this.isBannerShown !== 0) {
-        return eax;
+        return;
       }
-      ebx = (keyCode & 0xffff) - 0x30;
-      if (ugt(ebx, 0x44)) {
-        return eax;
+      const keyIndex = (keyCode & 0xffff) - 0x30;
+      if (ugt(keyIndex, 0x44)) {
+        return;
       }
-      switch (KEY_HANDLERS[ebx]) {
+      switch (KEY_HANDLERS[keyIndex]) {
         case 0x410f60: {                                    // 'H' / 'h'
           // world list 4
-          ebx = this.world.getCategoryList(4);
-          obj = ebx.seek(4, 0);
-          eax = obj;
+          const list = this.world.getCategoryList(4);
+          let obj = list.seek(4, 0);
           if (obj !== 0) {
-            eax = obj.getKind();
-            if (eax !== 9) {
+            if (obj.getKind() !== 9) {
               do {
-                obj = ebx.seek(5, 0);
-                eax = obj;
+                obj = list.seek(5, 0);
                 if (obj === 0) {
                   break;
                 }
-                eax = obj.getKind();
-              } while (eax !== 9);
+              } while (obj.getKind() !== 9);
             }
           }
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.getPosition();
-          eax = this.centerViewOnCell(eax);
+          this.centerViewOnCell(obj.getPosition());
           playGameSound(0, 0);
-          return eax;
+          return;
         }
         case 0x410fd7: {                                    // 'T' / 't': recruit slot 0
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[6].hasCommand();
+          if (this.hudButtons[6].hasCommand() === 0) {
+            return;
+          }
           const btnT = this.hudButtons[6];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 0;
-            eax = this.hudButtons[6].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnT.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[6].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnT.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[6].setPressed(1);
-          return eax;
+          this.hudButtons[6].setPressed(1);
+          return;
         }
         case 0x411060: {                                    // 'P' / 'p': recruit slot 1
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[7].hasCommand();
+          if (this.hudButtons[7].hasCommand() === 0) {
+            return;
+          }
           const btnP = this.hudButtons[7];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 1;
-            eax = this.hudButtons[7].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnP.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[7].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnP.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[7].setPressed(1);
-          return eax;
+          this.hudButtons[7].setPressed(1);
+          return;
         }
         case 0x4110e9: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
-          eax = GetKeyState(0x11);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
+          if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             if (this.messageSendWindow !== 0) {
               return;
             }
-            let newWin = new CMessageSendWindow().initMessSend(this.world);
+            const newWin = new CMessageSendWindow().initMessSend(this.world);
             this.messageSendWindow = newWin;
             if (newWin === 0) {
               return;
             }
-            eax = G.data_477994.getDisplay();
-            eax = this.messageSendWindow.openWindow(eax);
-            if (eax !== 0) {
-              return eax;
+            if (this.messageSendWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+              return;
             }
             const oldMsgWin = this.messageSendWindow;
             if (oldMsgWin !== 0) {
               oldMsgWin.destroyMessSend();
-              eax = crtOperatorDelete(this.messageSendWindow);
+              crtOperatorDelete(this.messageSendWindow);
             }
             this.messageSendWindow = 0;
             return;
           }
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[8].hasCommand();
+          if (this.hudButtons[8].hasCommand() === 0) {
+            return;
+          }
           const btnM = this.hudButtons[8];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 2;
-            eax = this.hudButtons[8].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnM.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[8].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnM.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[8].setPressed(1);
-          return eax;
+          this.hudButtons[8].setPressed(1);
+          return;
         }
         case 0x411186: {                                    // 'S' / 's': recruit slot 4
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[10].hasCommand();
+          if (this.hudButtons[10].hasCommand() === 0) {
+            return;
+          }
           const btnS = this.hudButtons[10];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 4;
-            eax = this.hudButtons[10].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnS.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[10].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnS.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[10].setPressed(1);
-          return eax;
+          this.hudButtons[10].setPressed(1);
+          return;
         }
         case 0x41120e: {                                    // 'B' / 'b': recruit slot 3
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[9].hasCommand();
+          if (this.hudButtons[9].hasCommand() === 0) {
+            return;
+          }
           const btnB = this.hudButtons[9];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 3;
-            eax = this.hudButtons[9].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnB.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[9].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnB.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[9].setPressed(1);
-          return eax;
+          this.hudButtons[9].setPressed(1);
+          return;
         }
         case 0x411296: {                                    // 'K' / 'k': recruit slot 6
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[12].hasCommand();
+          if (this.hudButtons[12].hasCommand() === 0) {
+            return;
+          }
           const btnK = this.hudButtons[12];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 6;
-            eax = this.hudButtons[12].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnK.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[12].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnK.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[12].setPressed(1);
-          return eax;
+          this.hudButtons[12].setPressed(1);
+          return;
         }
         case 0x41131e: {                                    // 'L' / 'l': recruit slot 5
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[11].hasCommand();
+          if (this.hudButtons[11].hasCommand() === 0) {
+            return;
+          }
           const btnL = this.hudButtons[11];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 5;
-            eax = this.hudButtons[11].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnL.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[11].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnL.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[11].setPressed(1);
-          return eax;
+          this.hudButtons[11].setPressed(1);
+          return;
         }
         case 0x4113a6: {                                    // 'C' / 'c': recruit slot 7
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[13].hasCommand();
+          if (this.hudButtons[13].hasCommand() === 0) {
+            return;
+          }
           const btnC = this.hudButtons[13];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 7;
-            eax = this.hudButtons[13].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnC.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[13].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnC.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[13].setPressed(1);
-          return eax;
+          this.hudButtons[13].setPressed(1);
+          return;
         }
         case 0x41142e: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
-          eax = GetKeyState(0x11);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
+          if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             if (this.rankWindow !== 0) {
               return;
             }
-            let newWin = new CRankWindow().initGameRank(this.world);
+            const newWin = new CRankWindow().initGameRank(this.world);
             this.rankWindow = newWin;
             if (newWin === 0) {
               return;
             }
-            eax = G.data_477994.getDisplay();
-            eax = this.rankWindow.openScreen(eax);
-            if (eax !== 0) {
-              return eax;
+            if (this.rankWindow.openScreen(G.data_477994.getDisplay()) !== 0) {
+              return;
             }
             const oldRankWin = this.rankWindow;
             if (oldRankWin !== 0) {
               oldRankWin.releaseSurface();
-              eax = crtOperatorDelete(this.rankWindow);
+              crtOperatorDelete(this.rankWindow);
             }
             this.rankWindow = 0;
             return;
           }
-          eax = this;
           if (!(this.recruitButtonSlot < 0)) {
-            return eax;
+            return;
           }
-          eax = this.hudButtons[14].hasCommand();
+          if (this.hudButtons[14].hasCommand() === 0) {
+            return;
+          }
           const btnI = this.hudButtons[14];
-          if (eax === 0) {
-            return eax;
-          }
           if (localPlayer !== 0) {
             this.recruitButtonSlot = 8;
-            eax = this.hudButtons[14].getSpriteIndex();
-            eax = (eax + 1) | 0;
-            this.recruitIconSprite = eax;
-            eax = btnI.getCommandCode();
-            eax = localPlayer.orderRecruit(eax);
+            this.recruitIconSprite = (this.hudButtons[14].getSpriteIndex() + 1) | 0;
+            localPlayer.orderRecruit(btnI.getCommandCode());
           }
           playGameSound(0, 0);
-          eax = this.hudButtons[14].setPressed(1);
-          return eax;
+          this.hudButtons[14].setPressed(1);
+          return;
         }
         case 0x4114cb: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
-          eax = GetKeyState(0x11);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
+          if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             if (this.moneyWindow !== 0) {
               return;
             }
-            let newWin = new CMoneyWindow().initMoneyWin(this.world);
+            const newWin = new CMoneyWindow().initMoneyWin(this.world);
             this.moneyWindow = newWin;
             if (newWin === 0) {
               return;
             }
-            eax = G.data_477994.getDisplay();
-            eax = this.moneyWindow.openWindow(eax);
-            if (eax !== 0) {
-              return eax;
+            if (this.moneyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+              return;
             }
             const oldMoneyWin = this.moneyWindow;
             if (oldMoneyWin !== 0) {
               oldMoneyWin.destroyMoneyWin();
-              eax = crtOperatorDelete(this.moneyWindow);
+              crtOperatorDelete(this.moneyWindow);
             }
             this.moneyWindow = 0;
             return;
           }
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isMobileObject();
-          if (eax === 0) {
-            return eax;
+          if (obj.isMobileObject() === 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = this.hudButtons[0].hasCommand();
+          if (this.hudButtons[0].hasCommand() === 0) {
+            return;
+          }
           const btnG = this.hudButtons[0];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
           btnG.setPressed(1);
-          eax = btnG.getCommandCode();
-          this.armedButtonIndex = (eax << 16) >> 16;
-          eax = G.data_477994.setCursor(1);
-          return eax;
+          this.armedButtonIndex = (btnG.getCommandCode() << 16) >> 16;
+          G.data_477994.setCursor(1);
+          return;
         }
         case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
-          eax = GetKeyState(0x11);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
+          if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             if (this.allyWindow !== 0) {
               return;
             }
-            let newWin = new CAllyWindow().initAllyWin(this.world);
+            const newWin = new CAllyWindow().initAllyWin(this.world);
             this.allyWindow = newWin;
             if (newWin === 0) {
               return;
             }
-            eax = G.data_477994.getDisplay();
-            eax = this.allyWindow.openWindow(eax);
-            if (eax !== 0) {
-              return eax;
+            if (this.allyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+              return;
             }
             const oldAllyWin = this.allyWindow;
             if (oldAllyWin !== 0) {
               oldAllyWin.destroyAllyWin();
-              eax = crtOperatorDelete(this.allyWindow);
+              crtOperatorDelete(this.allyWindow);
             }
             this.allyWindow = 0;
             return;
           }
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isMobileObject();
-          if (eax === 0) {
-            return eax;
+          if (obj.isMobileObject() === 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = this.hudButtons[1].hasCommand();
+          if (this.hudButtons[1].hasCommand() === 0) {
+            return;
+          }
           const btnA = this.hudButtons[1];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
           btnA.setPressed(1);
-          eax = btnA.getCommandCode();
-          this.armedButtonIndex = (eax << 16) >> 16;
-          eax = G.data_477994.setCursor(2);
-          return eax;
+          this.armedButtonIndex = (btnA.getCommandCode() << 16) >> 16;
+          G.data_477994.setCursor(2);
+          return;
         }
         case 0x411660: {                                    // 'E' / 'e': large button 2
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isMobileObject();
-          if (eax === 0) {
-            return eax;
+          if (obj.isMobileObject() === 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = this.hudButtons[2].hasCommand();
+          if (this.hudButtons[2].hasCommand() === 0) {
+            return;
+          }
           const btnE = this.hudButtons[2];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
           btnE.setPressed(1);
-          eax = btnE.getCommandCode();
-          this.armedButtonIndex = (eax << 16) >> 16;
-          eax = G.data_477994.setCursor(3);
-          return eax;
+          this.armedButtonIndex = (btnE.getCommandCode() << 16) >> 16;
+          G.data_477994.setCursor(3);
+          return;
         }
         case 0x411717: {                                    // 'O' / 'o': large button 5
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isMobileObject();
-          if (eax === 0) {
-            return eax;
+          if (obj.isMobileObject() === 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = this.hudButtons[5].hasCommand();
+          if (this.hudButtons[5].hasCommand() === 0) {
+            return;
+          }
           const btnO = this.hudButtons[5];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
           btnO.setPressed(1);
-          eax = btnO.getCommandCode();
-          this.armedButtonIndex = (eax << 16) >> 16;
-          eax = G.data_477994.setCursor(1);
-          return eax;
+          this.armedButtonIndex = (btnO.getCommandCode() << 16) >> 16;
+          G.data_477994.setCursor(1);
+          return;
         }
         case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isMobileObject();
-          if (eax === 0) {
-            return eax;
+          if (obj.isMobileObject() === 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = this.hudButtons[4].hasCommand();
+          if (this.hudButtons[4].hasCommand() === 0) {
+            return;
+          }
           const btnD = this.hudButtons[4];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
           btnD.setPressed(1);
-          eax = btnD.getCommandCode();
-          eax = obj.issueCommand(eax);
-          eax = G.data_477994.setCursor(0);
-          return eax;
+          obj.issueCommand(btnD.getCommandCode());
+          G.data_477994.setCursor(0);
+          return;
         }
         case 0x411883: {                                    // 'R' / 'r'
           // selection count
-          eax = this.selectionList.field_0x4.getCount();
-          if (uint16(eax) !== 1) {
-            return eax;
+          if (uint16(this.selectionList.field_0x4.getCount()) !== 1) {
+            return;
           }
-          obj = this.selectionList.seek(4, 0);
-          eax = obj;
+          const obj = this.selectionList.seek(4, 0);
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.getKind();
-          if (eax !== 0) {
-            return eax;
+          if (obj.getKind() !== 0) {
+            return;
           }
-          eax = obj.getOwner();
-          ecx = this.world.getLocalPlayer();
-          if (eax !== ecx) {
-            return eax;
+          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            return;
           }
-          eax = obj.getCurrentCommand();
-          if (eax !== 0) {
-            return eax;
+          if (obj.getCurrentCommand() !== 0) {
+            return;
           }
-          eax = this.hudButtons[5].hasCommand();
+          if (this.hudButtons[5].hasCommand() === 0) {
+            return;
+          }
           const btnR = this.hudButtons[5];
-          if (eax === 0) {
-            return eax;
-          }
           playGameSound(0, 0);
-          eax = btnR.getCommandCode();
-          eax = obj.issueCommand(eax);
-          return eax;
+          obj.issueCommand(btnR.getCommandCode());
+          return;
         }
         case 0x41194a: {                                    // '0'..'9': unit groups
           const groupIdx = (keyCode & 0xffff) + -0x30;
-          eax = GetKeyState(0x11);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
+          if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             // Ctrl held: assign the selection to group groupIdx.
-            obj = this.selectionList.seek(4, 0);
-            eax = obj;
+            let obj = this.selectionList.seek(4, 0);
             if (obj === 0) {
-              return eax;
+              return;
             }
-            eax = obj.isMobileObject();
-            if (eax !== 0) {
-              eax = obj.getOwner();
-              ecx = this.world.getLocalPlayer();
-              if (eax === ecx) {
-                eax = obj.getUnitType();
-                if (eax !== 7) {
+            if (obj.isMobileObject() !== 0) {
+              if (obj.getOwner() === this.world.getLocalPlayer()) {
+                if (obj.getUnitType() !== 7) {
                   playGameSound(0, 0);
                   const grp = this.unitGroups[groupIdx];
-                  eax = grp.seek(4, 0);
-                  if (eax !== 0) {
-                    ebx = grp;
+                  if (grp.seek(4, 0) !== 0) {
                     do {
                       grp.removeCurrent();
-                      eax = ebx.seek(4, 0);
-                    } while (eax !== 0);
+                    } while (grp.seek(4, 0) !== 0);
                   }
                   if (obj !== 0) {
-                    const groupRef = this.unitGroups[groupIdx];
                     const targetGroup = this.unitGroups[groupIdx];
                     const allGroups = this.unitGroups;
                     const selList = this.selectionList;
@@ -5043,17 +4734,16 @@ export class CGameScreen {
                       do {
                         if (gi !== groupIdx) {
                           const otherGroup = allGroups[(groupOffset / 0x14) | 0];
-                          const otherGroup2 = this.unitGroups[(groupOffset / 0x14) | 0];
-                          ebx = otherGroup.seek(4, 0);
-                          if (ebx !== 0) {
+                          let member = otherGroup.seek(4, 0);
+                          if (member !== 0) {
                             for (;;) {
-                              if (ebx === obj) {
+                              if (member === obj) {
                                 otherGroup.removeCurrent();
-                                ebx = 0;
+                                member = 0;
                               } else {
-                                ebx = otherGroup.seek(5, 0);
+                                member = otherGroup.seek(5, 0);
                               }
-                              if (ebx === 0) {
+                              if (member === 0) {
                                 break;
                               }
                             }
@@ -5068,80 +4758,63 @@ export class CGameScreen {
                       }
                     }
                   }
-                  eax = groupIdx;
-                  this.selectedGroupNumber = eax;
-                  return eax;
+                  this.selectedGroupNumber = groupIdx;
+                  return;
                 }
               }
             }
-            eax = obj.isStaticObject();
-            if (eax === 0) {
-              return eax;
+            if (obj.isStaticObject() === 0) {
+              return;
             }
             playGameSound(0, 0);
             const staticGroup = this.unitGroups[groupIdx];
-            eax = staticGroup.seek(4, 0);
-            if (eax !== 0) {
-              ebx = staticGroup;
+            if (staticGroup.seek(4, 0) !== 0) {
               do {
                 staticGroup.removeCurrent();
-                eax = ebx.seek(4, 0);
-              } while (eax !== 0);
+              } while (staticGroup.seek(4, 0) !== 0);
             }
-            eax = this.unitGroups[groupIdx].insert(8, obj);
-            eax = this;
+            this.unitGroups[groupIdx].insert(8, obj);
             this.selectedGroupNumber = -1;
-            return eax;
+            return;
           }
           // no Ctrl: select group groupIdx.
-          eax = this.unitGroups[groupIdx].field_0x4.getCount();
-          if (int16(eax) <= 0) {
-            return eax;
+          if (int16(this.unitGroups[groupIdx].field_0x4.getCount()) <= 0) {
+            return;
           }
           playGameSound(0, 0);
           const curSel = this.selectionList;
-          obj = curSel.seek(4, 0);
+          let obj = curSel.seek(4, 0);
           if (obj !== 0) {
-            ebx = curSel;
             do {
               obj.setSelected(0);
-              ebx.removeCurrent();
-              obj = ebx.seek(4, 0);
+              curSel.removeCurrent();
+              obj = curSel.seek(4, 0);
             } while (obj !== 0);
           }
           obj = this.unitGroups[groupIdx].seek(4, 0);
-          eax = obj;
           if (obj === 0) {
-            return eax;
+            return;
           }
-          eax = obj.isStaticObject();
-          if (eax !== 0) {
-            eax = obj.getPosition();
-            eax = this.centerViewOnCell(eax);
-            eax = this;
+          if (obj.isStaticObject() !== 0) {
+            this.centerViewOnCell(obj.getPosition());
             this.selectedGroupNumber = -1;
-            return eax;
+            return;
           }
-          eax = GetKeyState(0x10);
-          eax = int16(eax) >>> 16;
-          if (uint16(eax) !== 0) {
-            eax = obj.getPosition();
-            eax = this.centerViewOnCell(eax);
+          if (uint16(int16(GetKeyState(0x10)) >>> 16) !== 0) {
+            this.centerViewOnCell(obj.getPosition());
           }
           if (obj !== 0) {
-            ebx = this.unitGroups[groupIdx];
-            const recallGroup = ebx;
+            const recallGroup = this.unitGroups[groupIdx];
             do {
-              eax = this.toggleObjectSelection(obj);
+              this.toggleObjectSelection(obj);
               obj = recallGroup.seek(5, 0);
             } while (obj !== 0);
           }
-          eax = groupIdx;
-          this.selectedGroupNumber = eax;
-          return eax;
+          this.selectedGroupNumber = groupIdx;
+          return;
         }
         case 0x411b54:                                      // keys 0x3a..0x40, 'F', 'J', 'N', 'Q', 0x55..0x60, 'f', 'j', 'n', 'q'
-          return eax;
+          return;
       }
     }
 
