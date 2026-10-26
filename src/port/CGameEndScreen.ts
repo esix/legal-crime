@@ -187,7 +187,6 @@ export class CGameEndScreen {
       let playerListY = 0;                                     // player list y
       const commObj = G.data_477994.getCommObject();
       const stats = G.data_477994.getStats();
-      const msgKindRef = localRef(0);                         // out-param of iterateMessages
       if (commObj !== 0) {
         // The out-param is uninitialised in the original but never read before the callee writes it: the comm
         // object (CCUDPGameServerComm or CCUDPGameCommunication) stores it on every path returning 1, and it is
@@ -306,10 +305,11 @@ export class CGameEndScreen {
       this.chatInput.draw();
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();                                  // expire old messages
-      let cur = msgLog.iterateMessages(msgKindRef, 1);
-      if (cur !== 0) {
+      let msg = msgLog.iterateMessages(1);
+      if (msg !== null) {
         do {
-          value = (msgKindRef.get() - 2) | 0;
+          const cur = msg.text;
+          value = (msg.kind - 2) | 0;
           const tgt = ugt(value, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[value];
           // The jump table picks the text colour by message kind.
           switch (tgt) {
@@ -328,8 +328,8 @@ export class CGameEndScreen {
               throw new Error('sub_43ccd0: log colour jump table target ' + tgt);
           }
           logY = (logY + 0x10) | 0;
-          cur = msgLog.iterateMessages(msgKindRef, 0);
-        } while (cur !== 0);
+          msg = msgLog.iterateMessages(0);
+        } while (msg !== null);
       }
       if (commObj !== 0) {
         const commLabel = G.data_4a0cc0.getString(6, 0);
@@ -356,7 +356,7 @@ export class CGameEndScreen {
           graphMax = 5;
         }
       }
-      cur = 0;
+      let cur = 0;
       if ((stats.getCounter(cur) | 0) > cur) {
         do {
           value = 0;

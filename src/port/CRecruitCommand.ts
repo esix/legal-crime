@@ -142,7 +142,7 @@ export class CRecruitCommand extends CCommand {
 
     // Original: sub_427850 at 0x427850
     // Progress: *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
-    getProgress(outProgress: any) {
+    getProgress(): number {
       const nowPtr = new CPtr();
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       const start = this.startTime.getValue();
@@ -154,8 +154,7 @@ export class CRecruitCommand extends CCommand {
       const st0 = fromInt32(total);
       // elapsed / total
       const q = div(elapsedFp, st0);
-      outProgress.set(toFloat32(q));
-      return outProgress;
+      return toFloat32(q);
     }
 
     // Original: sub_429830 at 0x429830

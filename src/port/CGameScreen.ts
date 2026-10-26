@@ -735,8 +735,6 @@ export class CGameScreen {
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;                                            // slider index 1..4
-      const favourOut = localRef(0);                         // float out-param of getFavourPoints
-      const favourOut2 = localRef(0);                          // float out-param of getFavourPoints
       let excess = 0;
       let maxWidth;                                         // int32 bar width
       do {
@@ -745,12 +743,12 @@ export class CGameScreen {
         barRect.left = (slider.left + 1) | 0;
         barRect.top = (slider.bottom + -3) | 0;
         maxWidth = ((slider.right - slider.left) + -0x16) | 0;
-        let r = localPlayer.getFavourPoints(favourOut, i);
-        let st0 = mul(div(sqrt(fromDouble(r.get())), fromDouble(scale)), fromInt32(maxWidth));
+        let r = localPlayer.getFavourPoints(i);
+        let st0 = mul(div(sqrt(fromDouble(r)), fromDouble(scale)), fromInt32(maxWidth));
         barWidth = crtFtol(st0);                            // truncate to int32
         if (barWidth > maxWidth) {
-          r = localPlayer.getFavourPoints(favourOut2, i);
-          st0 = sub(fromDouble(r.get()), mul(fromDouble(scale), fromDouble(scale)));
+          r = localPlayer.getFavourPoints(i);
+          st0 = sub(fromDouble(r), mul(fromDouble(scale), fromDouble(scale)));
           excess = toDouble(st0);
           // compare 1 with the value: 1 > value?
           const sw = fcomSW(fromInt32(1), st0);
@@ -791,9 +789,8 @@ export class CGameScreen {
       this.sprites.setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
       if (tmp !== 0) {
         tmp.fillRecruitMenu(this.sprites, shiftHeld);
-        const progressOut = localRef(0);                        // float out-param of getRecruitProgress
-        const r = tmp.getRecruitProgress(progressOut);
-        const st0 = fromDouble(r.get());
+        const r = tmp.getRecruitProgress();
+        const st0 = fromDouble(r);
         const progress = toFloat32(st0);
         // skipped when progress < 0
         const sw = fcomSW(st0, fromInt32(0));
@@ -924,12 +921,6 @@ export class CGameScreen {
       textBuf = format("%s", eax);
       ebx = obj.getRelation();
       const boxRect = zeroInit({}, 'W32_RECT');            // Win32 RECT {left, top, right, bottom}
-      const shareOut1 = localRef(0);                         // float out-params of getMarketShare
-      const shareOut2 = localRef(0);
-      const shareOut3 = localRef(0);
-      const shareOut4 = localRef(0);
-      const shareOut = localRef(0);
-      const progressOut = localRef(0);                          // float out-param of the current command's getProgress
       let barColor = 0;
       let progress = 0;
       let ecx: any = 0;
@@ -979,24 +970,24 @@ export class CGameScreen {
             }
             eax = G.data_4a0cc0.getString(5, 0x19);
             drawShadowedText(backBuf, eax, 0x140, 0x1a3, 0xa5, 3, 0);
-            r = localPlayer.getMarketShare(shareOut1, 1);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
+            r = localPlayer.getMarketShare(1);
+            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1b);
             // sprintf(buf, fmt, double)
             textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(shareOut2, 2);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
+            r = localPlayer.getMarketShare(2);
+            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1c);
             textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(shareOut3, 3);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
+            r = localPlayer.getMarketShare(3);
+            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1d);
             textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
-            r = localPlayer.getMarketShare(shareOut4, 4);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
+            r = localPlayer.getMarketShare(4);
+            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x1e);
             textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
@@ -1088,8 +1079,8 @@ export class CGameScreen {
               return eax;
             }
             ebx = obj.getCurrentCommand();
-            r = ebx.getProgress(progressOut);
-            const st0 = fromDouble(r.get());
+            r = ebx.getProgress();
+            const st0 = fromDouble(r);
             progress = toFloat32(st0);
             const sw = fcomSW(fromDouble(NO_PROGRESS), st0);
             if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
@@ -1245,8 +1236,8 @@ export class CGameScreen {
             continue;
           case 0x40b482:
             eax = obj.getIllegalKind();
-            r = localPlayer.getMarketShare(shareOut, eax);
-            d = toDouble(mul(fromDouble(r.get()), fromDouble(PERCENT_SCALE)));
+            r = localPlayer.getMarketShare(eax);
+            d = toDouble(mul(fromDouble(r), fromDouble(PERCENT_SCALE)));
             fmt = G.data_4a0cc0.getString(5, 0x24);
             textBuf = format(fmt, d);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
@@ -1663,14 +1654,14 @@ export class CGameScreen {
     drawMessagesAndTooltips() {
       const backBuf = G.data_477994.getBackBuffer();
       let edi: any = HUD.menuButton.bottom;
-      const msgCursor = localRef(0);
       let textBuf = "";
       let eax: any = 0;
       const msgLog = this.messageLog;
-      let msgText = this.messageLog.iterateMessages(msgCursor, 1);
-      if (msgText !== 0) {
+      let msg = this.messageLog.iterateMessages(1);
+      if (msg !== null) {
         do {
-          const ebx = (msgCursor.get() - 2) | 0;
+          const msgText = msg.text;
+          const ebx = (msg.kind - 2) | 0;
           if (ugt(ebx, 3)) {
             drawShadowedText(backBuf, msgText, 0x19, edi, 0x2bc, 3, 2);
           } else {
@@ -1686,8 +1677,8 @@ export class CGameScreen {
             }
           }
           edi = (edi + 0x10) | 0;
-          msgText = msgLog.iterateMessages(msgCursor, 0);
-        } while (msgText !== 0);
+          msg = msgLog.iterateMessages(0);
+        } while (msg !== null);
       }
       const cursor = zeroInit({}, 'W32_POINT');
       GetCursorPos(cursor);
@@ -1968,9 +1959,6 @@ export class CGameScreen {
         edi = this.world.getLocalPlayer();
         let category = 5;
         // float out-params of getCategoryFactor / getFavourPoints
-        const factorOut0 = localRef(0), factorOut1 = localRef(0), favourOut1 = localRef(0), factorOut2 = localRef(0);
-        const favourOut2 = localRef(0), factorOut3 = localRef(0), favourOut3 = localRef(0), factorOut4 = localRef(0);
-        const favourOut4 = localRef(0);
         do {
           // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
           const slider = SLIDERS[category - 5];
@@ -1987,19 +1975,19 @@ export class CGameScreen {
               let favour;
               switch (ebx) {
                 case 0: {
-                  const p = this.world.getCategoryFactor(factorOut0, 0);
-                  const d = toDouble(fromDouble(p.get()));
+                  const p = this.world.getCategoryFactor(0);
+                  const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x3f), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   break;
                 }
                 case 1: {
-                  const p = this.world.getCategoryFactor(factorOut1, 1);
-                  const d = toDouble(fromDouble(p.get()));
+                  const p = this.world.getCategoryFactor(1);
+                  const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x40), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(favourOut1, 1);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  const q = edi.getFavourPoints(1);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
@@ -2013,12 +2001,12 @@ export class CGameScreen {
                   break;
                 }
                 case 2: {
-                  const p = this.world.getCategoryFactor(factorOut2, 2);
-                  const d = toDouble(fromDouble(p.get()));
+                  const p = this.world.getCategoryFactor(2);
+                  const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x43), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(favourOut2, 2);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  const q = edi.getFavourPoints(2);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
@@ -2031,12 +2019,12 @@ export class CGameScreen {
                   break;
                 }
                 case 3: {
-                  const p = this.world.getCategoryFactor(factorOut3, 3);
-                  const d = toDouble(fromDouble(p.get()));
+                  const p = this.world.getCategoryFactor(3);
+                  const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x46), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(favourOut3, 3);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  const q = edi.getFavourPoints(3);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
@@ -2049,12 +2037,12 @@ export class CGameScreen {
                   break;
                 }
                 case 4: {
-                  const p = this.world.getCategoryFactor(factorOut4, 4);
-                  const d = toDouble(fromDouble(p.get()));
+                  const p = this.world.getCategoryFactor(4);
+                  const d = toDouble(fromDouble(p));
                   textBuf = format(G.data_4a0cc0.getString(5, 0x49), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = edi.getFavourPoints(favourOut4, 4);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q.get())));
+                  const q = edi.getFavourPoints(4);
+                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   st0 = crtFloor(lo, hi);
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
@@ -2093,11 +2081,11 @@ export class CGameScreen {
       iconRect.right = 0x10;
       iconRect.bottom = 0x3b;
       const iconLog = this.messageLog;
-      if (this.messageLog.iterateMessages(msgCursor, 1) !== 0) {
+      if (this.messageLog.iterateMessages(1) !== null) {
         do {
           backBuf.drawSurface(this.buttonSurface, iconRect, 5, edi);
           edi = (edi + 0x10) | 0;
-        } while (iconLog.iterateMessages(msgCursor, 0) !== 0);
+        } while (iconLog.iterateMessages(0) !== null);
       }
       eax = this.textEntryWidget;
       if (eax !== 0) {
@@ -2796,10 +2784,9 @@ export class CGameScreen {
           blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
           // double out-param of getFbiRaidProgress
-          const progressOut = localRef(0);
           const plr = this.world.getLocalPlayer();
-          const p = plr.getFbiRaidProgress(progressOut);
-          const st0 = mul(fromDouble(p.get()), fromDouble(FBI_RAID_METER_SCALE));
+          const p = plr.getFbiRaidProgress();
+          const st0 = mul(fromDouble(p), fromDouble(FBI_RAID_METER_SCALE));
           retVal = crtFtol(st0);                          // truncate to int32
           let barTop = retVal;
           ecx = Math.imul(this.bloodAnimFrame, 0x3c);

@@ -2,7 +2,6 @@
 // Base CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>
-import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
@@ -17,10 +16,9 @@ export class CMarketShareCondition extends CVictoryCondition {
       const objList = world.getCategoryList(2);
       const playerObj = objList.seek(4, 0);
       // Float local written by the callee, which returns the same reference
-      const shareRef = localRef(0);
       // (the original does not test for NULL here; an empty list 2 dereferences NULL, ported literally)
-      const shareOut = playerObj.getMarketShare(shareRef, this.marketIndex);
-      const st1 = fromDouble(shareOut.get());
+      const shareOut = playerObj.getMarketShare(this.marketIndex);
+      const st1 = fromDouble(shareOut);
       const st0 = fromDouble(this.marketShareThreshold);
       const sw = fcomSW(st0, st1);                        // st0 vs st1
       // PF = C2, unordered -> 0; CF = C0 -> 1

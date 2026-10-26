@@ -4,7 +4,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
@@ -15,7 +15,6 @@ import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } fr
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CCharacter, CWorld } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -78,30 +77,26 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420e70 at 0x420e70
-    /** Writes the district multiplier (1.0, 1.25, ...) into outFactor and returns it. */
-    getDistrictIncomeFactor(outFactor: Ref) {
+    /** Returns the district multiplier (1.0, 1.25, 1.875). */
+    getDistrictIncomeFactor(): number {
       const blk = this.parentBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === 0) {
-        outFactor.set(toFloat32(fromInt32(1)));
-        return outFactor;
+        return toFloat32(fromInt32(1));
       }
       if (districtClass === 1) {
         // float32 1.25
-        outFactor.set(toFloat32(fromDouble(DISTRICT1_INCOME_FACTOR)));
-        return outFactor;
+        return toFloat32(fromDouble(DISTRICT1_INCOME_FACTOR));
       }
       // float32 1.875
-      outFactor.set(toFloat32(fromDouble(DISTRICT2_INCOME_FACTOR)));
-      return outFactor;
+      return toFloat32(fromDouble(DISTRICT2_INCOME_FACTOR));
     }
 
     // Original: sub_420ec7 at 0x420ec7
-    /** Writes constant 1.0 into outFactor; multiplier applied to the table's risk value (+0x18). */
-    getRiskFactor(outFactor: any) {
+    /** Returns 1.0: the multiplier applied to the table's risk value (+0x18). */
+    getRiskFactor(): number {
       const st0 = fromInt32(1);
-      outFactor.set(toFloat32(st0));
-      return outFactor;
+      return toFloat32(st0);
     }
 
     // Original: sub_420ed5 at 0x420ed5
@@ -954,24 +949,21 @@ export class CBusinessBuilding extends CStaticObject {
       let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
       st0 = mul(st0, fromInt32(BUSINESS_TYPES[businessType].income));
       let acc = st0;
-      const conditionFactor = localRef(0);                         // float out-param
-      let p = this.getConditionIncomeFactor(conditionFactor);
-      st0 = mul(fromDouble(p.get()), acc);
+      let p = this.getConditionIncomeFactor();
+      st0 = mul(fromDouble(p), acc);
       let income = crtFtol(st0);
       if (BUSINESS_TYPES[businessType].illegalKind === 0) {
         acc = fromInt32(income);
-        const districtFactor = localRef(0);                         // float out-param
-        p = this.getDistrictIncomeFactor(districtFactor);
-        st0 = mul(fromDouble(p.get()), acc);
+        p = this.getDistrictIncomeFactor();
+        st0 = mul(fromDouble(p), acc);
         income = crtFtol(st0);
       }
       if (this.owner !== 0) {
         acc = fromInt32(income);
         const e = this.getIllegalKind();
-        const categoryFactor = localRef(0);                         // float out-param
         const owner = this.owner;
-        p = owner.getCategoryMultiplier(categoryFactor, e);
-        st0 = mul(fromDouble(p.get()), acc);
+        p = owner.getCategoryMultiplier(e);
+        st0 = mul(fromDouble(p), acc);
         income = crtFtol(st0);
       }
       return income;
@@ -987,15 +979,13 @@ export class CBusinessBuilding extends CStaticObject {
       let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
       st0 = mul(st0, fromInt32(BUSINESS_TYPES[this.businessType].income));
       let acc = st0;
-      const conditionFactor = localRef(0);                         // float out-param
-      let p = this.getConditionIncomeFactor(conditionFactor);
-      st0 = mul(fromDouble(p.get()), acc);
+      let p = this.getConditionIncomeFactor();
+      st0 = mul(fromDouble(p), acc);
       let income = crtFtol(st0);
       if (BUSINESS_TYPES[this.businessType].illegalKind === 0) {
         acc = fromInt32(income);
-        const districtFactor = localRef(0);                         // float out-param
-        p = this.getDistrictIncomeFactor(districtFactor);
-        st0 = mul(fromDouble(p.get()), acc);
+        p = this.getDistrictIncomeFactor();
+        st0 = mul(fromDouble(p), acc);
         income = crtFtol(st0);
       }
       return income;
@@ -1070,9 +1060,8 @@ export class CBusinessBuilding extends CStaticObject {
     /** Base risk of the business type times getRiskFactor, as uint16. */
     getRiskLevel() {
       const baseRisk = fromInt32(BUSINESS_TYPES[this.businessType].baseRisk);
-      const riskFactor = localRef(0);                         // float out-param
-      const p = this.getRiskFactor(riskFactor);
-      const st0 = mul(fromDouble(p.get()), baseRisk);
+      const p = this.getRiskFactor();
+      const st0 = mul(fromDouble(p), baseRisk);
       return crtFtoUint16(st0);
     }
 
@@ -1089,13 +1078,12 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422e60 at 0x422e60
     // 1.0 at full HP, 0.0 at or below 75% of max HP, else (hp - 0.75 * maxHp) / (0.25 * maxHp).
-    /** Writes the HP-ratio income multiplier into outFactor and returns it. */
-    getConditionIncomeFactor(outFactor: Ref) {
+    /** Returns the HP-ratio income multiplier. */
+    getConditionIncomeFactor(): number {
       let maxHp = this.getMaxHitPoints();
       let hp = uint16(this.hitPoints);
       if (maxHp === hp) {
-        outFactor.set(toFloat32(fromInt32(1)));
-        return outFactor;
+        return toFloat32(fromInt32(1));
       }
       maxHp = this.getMaxHitPoints();
       let intSlot = maxHp | 0;
@@ -1105,8 +1093,7 @@ export class CBusinessBuilding extends CStaticObject {
       const sw = fcomSW(st0, fromInt32(intSlot));
       // 0.75 * maxHp >= hp, or unordered
       if ((sw & 0x100) === 0 || (sw & 0x400) !== 0) {
-        outFactor.set(toFloat32(fromInt32(0)));
-        return outFactor;
+        return toFloat32(fromInt32(0));
       }
       intSlot = hp;
       let acc = fromInt32(intSlot);
@@ -1119,8 +1106,7 @@ export class CBusinessBuilding extends CStaticObject {
       intSlot = maxHp | 0;
       st0 = mul(fromInt32(intSlot), fromDouble(CONDITION_RAMP_FRACTION));
       st0 = div(acc, st0);
-      outFactor.set(toFloat32(st0));
-      return outFactor;
+      return toFloat32(st0);
     }
 
     // Original: sub_422f13 at 0x422f13

@@ -4,7 +4,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { int16, localRef, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
+import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
@@ -16,7 +16,6 @@ import { isUnsignedLess, lookupStepTable } from "./math.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 const PERCENT = 100;
@@ -590,7 +589,6 @@ export class CPlayer extends CGameObject {
       let message10 = "";
       let message11 = "";
       let message13 = "";
-      const shareOut = localRef(0);          // float out-param of getMarketShare
       // int16 loop counter
       let slot = 7;
       do {
@@ -774,8 +772,8 @@ export class CPlayer extends CGameObject {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
                     const noPos11 = NO_MESSAGE_POS;
-                    const p = item.getMarketShare(shareOut, category);
-                    const dbl = toDouble(mul(fromDouble(p.get()), fromDouble(PERCENT)));
+                    const p = item.getMarketShare(category);
+                    const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
                     const name = item.getName();
                     const str = G.data_4a139c[catNameIdx];
                     const fmt = G.data_4a0cc0.getString(0x14, 0xd);
@@ -954,7 +952,6 @@ export class CPlayer extends CGameObject {
     fillRecruitMenu(menu: CTileSet, reserved: number) {
       // UNVERIFIED: the original can overflow this 0x98-byte stack buffer (unbounded sprintf).
       let message = "";
-      const progressRef = localRef(0);            // float out-param of getRecruitProgress
       let button = 6;
       do {
         clearGameHudButton(button);
@@ -963,8 +960,8 @@ export class CPlayer extends CGameObject {
       if (this.findHeadquarters() === 0) {
         return;                             // the original returns a stale value here
       }
-      const p = this.getRecruitProgress(progressRef);
-      const sw = fcomSW(fromDouble(p.get()), fromInt32(0));
+      const p = this.getRecruitProgress();
+      const sw = fcomSW(fromDouble(p), fromInt32(0));
       if ((sw & 0x100) === 0) {             // C0 clear: not below 0
         return;                             // the original returns a stale value here
       }
@@ -1035,22 +1032,19 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432384 at 0x432384
-    /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
-    getRecruitProgress(out: Ref) {
-      const progressRef = localRef(0);            // float out-param of getProgress
+    /** Returns the HQ's current recruit command progress, or -1 if there is none. */
+    getRecruitProgress(): number {
       const hq = this.findHeadquarters();
       if (hq !== 0) {
         const command = hq.getCurrentCommand();
         if (command !== 0) {
           if ((command.getFactoryId() & 0xff) === 0x16) {
-            const p = command.getProgress(progressRef);
-            out.set(toFloat32(fromDouble(p.get())));
-            return out;
+            const p = command.getProgress();
+            return toFloat32(fromDouble(p));
           }
         }
       }
-      out.set(toFloat32(fromDouble(NO_RECRUIT_PROGRESS)));
-      return out;
+      return toFloat32(fromDouble(NO_RECRUIT_PROGRESS));
     }
 
     // Original: sub_4323f0
@@ -1124,9 +1118,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432691 at 0x432691
-    // *out = clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(30 base time intervals), 0, 1).
-    /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
-    getFbiRaidProgress(out: any) {
+    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(30 base time intervals), 0, 1).
+    /** Returns the fraction (0..1) of the FBI raid period elapsed. */
+    getFbiRaidProgress(): number {
       const timePtr = new CPtr();
       const gameTime = this.world.copyGameTimeTo(timePtr);
       let elapsed = gameTime.getValue();
@@ -1136,8 +1130,7 @@ export class CPlayer extends CGameObject {
       let ratio = toDouble(st0);
       const sw1 = fcomSW(st0, fromInt32(0));
       if (!((sw1 & 0x100) === 0) && !((sw1 & 0x400) !== 0)) {
-        out.set(toDouble(fromInt32(0)));
-        return out;
+        return toDouble(fromInt32(0));
       }
       const raidDuration = Math.imul(getBaseTimeInterval(), 0x1e);
       st0 = crtLoadDouble(crtUint32ToDouble(raidDuration));
@@ -1146,11 +1139,9 @@ export class CPlayer extends CGameObject {
       // 1.0 vs ratio
       const sw2 = fcomSW(fromInt32(1), fromDouble(ratio));
       if (!((sw2 & 0x100) === 0) && !((sw2 & 0x400) !== 0)) {
-        out.set(toDouble(fromInt32(1)));
-        return out;
+        return toDouble(fromInt32(1));
       }
-      out.set(toDouble(fromDouble(ratio)));
-      return out;
+      return toDouble(fromDouble(ratio));
     }
 
     // Original: sub_432723 at 0x432723
@@ -1366,11 +1357,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ca0 at 0x432ca0
-    /** Write the player's market share for a business category to out; return out. */
-    getMarketShare(out: Ref, category: number) {
+    /** Returns the player's market share for a business category. */
+    getMarketShare(category: number): number {
       const st0 = fromDouble(this.categoryMarketShare[category]);
-      out.set(toFloat32(st0));
-      return out;
+      return toFloat32(st0);
     }
 
     // Original: sub_432cc0 at 0x432cc0
@@ -1380,11 +1370,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ce0 at 0x432ce0
-    /** Write the income multiplier for a business category to out; return out. */
-    getCategoryMultiplier(out: Ref, category: number) {
+    /** Returns the income multiplier for a business category. */
+    getCategoryMultiplier(category: number): number {
       const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
-      out.set(toFloat32(st0));
-      return out;
+      return toFloat32(st0);
     }
 
     // Original: sub_432d00 at 0x432d00
@@ -1397,11 +1386,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d20 at 0x432d20
-    /** Write the favour points accumulated with a body to out; return out. */
-    getFavourPoints(out: Ref, body: number) {
+    /** Returns the favour points accumulated with a body. */
+    getFavourPoints(body: number): number {
       const st0 = fromDouble(this.favourPoints[body]);
-      out.set(toFloat32(st0));
-      return out;
+      return toFloat32(st0);
     }
 
     // Original: sub_432d40 at 0x432d40

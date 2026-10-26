@@ -19,12 +19,10 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_4242d0 at 0x4242d0
-    // Returns the out-param it was given.
-    /** Writes elapsed fraction (now-start)/(end-start) to out float; base writes -1.0. */
-    getProgress(outProgress: any) {
+    /** Returns the elapsed fraction (now-start)/(end-start) of the command; the base returns -1.0. */
+    getProgress(): number {
       const st0 = fromDouble(NO_PROGRESS);
-      outProgress.set(toFloat32(st0));
-      return outProgress;
+      return toFloat32(st0);
     }
 
     // Original: sub_4242f0 at 0x4242f0

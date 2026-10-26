@@ -3,7 +3,6 @@
 // NUL-terminated char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
-import { localRef } from "../runtime/mem.js";
 import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { cString } from "./crt.js";
@@ -21,9 +20,8 @@ export class CAddPlayerControl extends CControl {
     // Execute. eventCode is never read. Players other than the local machine's own become plain CPlayer
     // objects.
     onTimerEvent(eventCode: any) {
-      // Written by pickFreeStartPosition only when it succeeds.
-      const startPosRef = localRef(0);
-      if (!this.world.pickFreeStartPosition(startPosRef)) {
+      const startPos = this.world.pickFreeStartPosition();
+      if (startPos === null) {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
@@ -74,7 +72,7 @@ export class CAddPlayerControl extends CControl {
         const randomName = this.world.pickUniqueRandomName(6, 0);
         player.setName(randomName);
       }
-      let obj = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
+      let obj = new CHotelHQ().initHotelHQ(this.world, startPos, player);
       this.world.registerObject(obj);
       let firstUnit = new CCharacter();
       const firstCell = this.world.findFreeRoadCellNearObject(obj);

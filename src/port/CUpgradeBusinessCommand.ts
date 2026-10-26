@@ -134,7 +134,7 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_427450 at 0x427450
     // Stores (float)((now - start) / (end - start)) in outProgress and returns it.
-    getProgress(outProgress: any) {
+    getProgress(): number {
       const nowPtr = new CPtr();
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       const start = this.startTime.getValue();
@@ -145,8 +145,7 @@ export class CUpgradeBusinessCommand extends CCommand {
       const total = (end - start2) | 0;
       const st0 = fromInt32(total);
       const q = div(elapsedFp, st0);
-      outProgress.set(toFloat32(q));
-      return outProgress;
+      return toFloat32(q);
     }
 
     // Original: sub_4297f0 at 0x4297f0

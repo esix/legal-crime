@@ -63,7 +63,7 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_428b63 at 0x428b63
     // *out = (float)((now - start) / (end - start)); returns out.
-    getProgress(outProgress: any) {
+    getProgress(): number {
       const nowPtr = new CPtr();
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       const start = this.repairStartTime.getValue();
@@ -74,8 +74,7 @@ export class CRepairCommand extends CCommand {
       const total = (end - start2) | 0;
       const st_b = fromInt32(total);
       const st0 = div(elapsedFp, st_b);
-      outProgress.set(toFloat32(st0));
-      return outProgress;
+      return toFloat32(st0);
     }
 
     // Original: sub_429a10 at 0x429a10

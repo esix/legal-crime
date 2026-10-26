@@ -4,7 +4,7 @@
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { highInt16, int16, localRef, pack16, ugt, uint16 } from "../runtime/mem.js";
+import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
@@ -13,7 +13,6 @@ import { getBaseTimeInterval } from "./gameTime.js";
 import { aiRand } from "./random.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
@@ -393,28 +392,29 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461f88 at 0x461f88
-    // Over the player's alive units: returns the sum of the int16 strength table 0x491188[unit type], sums the
-    // salaries into salaryTotalOut and counts the thugs (type 0) into thugCountOut (int16).
-    /** Sum unit strength weights for a player's units; output thug count and salaries. */
-    measureArmyStrength(player: CPlayer, thugCountOut: Ref, salaryTotalOut: Ref) {
+    // Over the player's alive units: the sum of the int16 strength table 0x491188[unit type], the sum of the
+    // salaries and the number of thugs (type 0, int16). (The original returns the strength and stores the other
+    // two through pointers.)
+    /** Measures a player's army: unit strength total, thug count and salary total. */
+    measureArmyStrength(player: CPlayer): { strength: number; thugCount: number; salaryTotal: number } {
       let strength = 0;
+      let thugCount = 0;
+      let salaryTotal = 0;
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
-      thugCountOut.set(0);
-      salaryTotalOut.set(0);
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() === player) {
           const unitType = unit.getUnitType();
           strength = (strength + UNIT_STRENGTH[unitType]) | 0;
           const salary = unit.getSalary();
-          salaryTotalOut.set((salaryTotalOut.get() + salary) | 0);
+          salaryTotal = (salaryTotal + salary) | 0;
           if (unit.getUnitType() === 0) {
-            thugCountOut.set(int16(thugCountOut.get() + 1));
+            thugCount = int16(thugCount + 1);
           }
         }
         unit = objList.seek(5, 0);
       }
-      return strength;
+      return { strength, thugCount, salaryTotal };
     }
 
     // Original: sub_462028 at 0x462028
@@ -457,20 +457,15 @@ export class CAIPlayer extends CPlayer {
       this.isAttackingRival = 0;
       this.intruderTarget = 0;
       this.rivalTarget = 0;
-      // The callee writes only the low word of thugCount; salaryTotal is a dword.
-      const thugCount = localRef(0);
-      const salaryTotal = localRef(0);
-      const strength = this.measureArmyStrength(this, thugCount, salaryTotal);
+      const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
       let incomeGap = 0x540be400;
       const objList = this.world.getCategoryList(2);
       let esi = objList.seek(4, 0);
       if (esi !== 0) {
         const halfStrength = ((strength | 0) / 2) | 0;
-        const rivalThugs = localRef(0);                       // out-param (word)
-        const rivalSalary = localRef(0);                       // out-param (dword)
         do {
           if (esi !== this && esi.isAlive() !== 0 && this.world.getLocalPlayer() === esi) {
-            const rivalStrength = this.measureArmyStrength(esi, rivalThugs, rivalSalary);
+            const rivalStrength = this.measureArmyStrength(esi).strength;
             if (((rivalStrength + 5) | 0) > (strength | 0)) {
               this.isOutgunned = 1;
             } else if ((halfStrength) > (rivalStrength | 0)) {
@@ -498,7 +493,7 @@ export class CAIPlayer extends CPlayer {
           }
         }
       }
-      if (int16(thugCount.get()) < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
+      if (thugCount < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
         esi = (esi - UNIT_TYPES[0].cost) | 0;
       }
@@ -506,7 +501,7 @@ export class CAIPlayer extends CPlayer {
         const st1 = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
         const st0p = mul(st1, fromInt32(this.grossIncome));
         // salaryTotal vs product
-        const sw = fcomSW(fromInt32(salaryTotal.get() | 0), st0p);
+        const sw = fcomSW(fromInt32(salaryTotal | 0), st0p);
         // This value of res is dead: both outcomes overwrite it before the return.
         res =(res & 0xffff0000) | (sw & 0xffff);
         // C0 set (less than) and C2 clear (ordered)
@@ -520,7 +515,7 @@ export class CAIPlayer extends CPlayer {
         res = this.getNetIncome();
         if ((res | 0) > 0x1e8480 && (this.aiParams[11] | 0) < (esi | 0)) {
           res = (incomeGap / 2) | 0;
-          if (res > (salaryTotal.get() | 0)) {
+          if (res > (salaryTotal | 0)) {
             this.wantsRecruitBest = 1;
             res = this.chooseRecruitType();
             esi = (esi - UNIT_TYPES[res].cost) | 0;
@@ -537,7 +532,7 @@ export class CAIPlayer extends CPlayer {
       }
       let took = false;
       if (this.aiParams[10] !== 0) {
-        res = (strength - int16(thugCount.get())) | 0;
+        res = (strength - thugCount) | 0;
         if (res >= 0xc) {
           this.isAttackingLocalPlayer = 1;
           took = true;
@@ -545,7 +540,7 @@ export class CAIPlayer extends CPlayer {
       }
       if (!took) {
         if (this.aiParams[10] !== 0) {
-          res = (strength - int16(thugCount.get())) | 0;
+          res = (strength - thugCount) | 0;
           if (res < 7) {
             this.isAttackingLocalPlayer = 0;
           }

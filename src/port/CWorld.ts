@@ -162,12 +162,10 @@ export class CWorld {
     }
 
     // Original: sub_414de0 at 0x414de0
-    // The callers pass a float out-parameter and read the result back through the returned ref.
-    /** Writes per-category float factor [index] to outValue and returns it */
-    getCategoryFactor(outValue: Ref, index: number) {
+    /** Returns the per-category float factor [index]. */
+    getCategoryFactor(index: number): number {
         const st0 = fromDouble(this.categoryFactorTable[int16(index)]);
-        outValue.set(toFloat32(st0));
-        return outValue;
+        return toFloat32(st0);
     }
 
     // Original: sub_414ed0 at 0x414ed0
@@ -1268,8 +1266,9 @@ export class CWorld {
 
     // Original: sub_43bdb7 at 0x43bdb7
     // A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
-    /** Picks an unowned start position (random or first); writes it to out, returns 1, or 0 if none. */
-    pickFreeStartPosition(outPackedPos: Ref) {
+    // (The original stores the position through a pointer and returns 1, or 0 when there is none.)
+    /** Picks an unowned start position (random or first): its packed cell, or null if none is free. */
+    pickFreeStartPosition(): number | null {
         let freeCount = 0;
         let idx = 0;
         if (int16(this.startPositionCount) > 0) {
@@ -1282,7 +1281,7 @@ export class CWorld {
             } while (int16(this.startPositionCount) > idx);
         }
         if (freeCount === 0) {
-            return 0;
+            return null;
         }
         if (int16(this.isRandomStart) !== 0) {
             let cellObj;
@@ -1293,7 +1292,7 @@ export class CWorld {
         } else {
             idx = 0;
             if (!(int16(this.startPositionCount) > 0)) {
-                return 0;
+                return null;
             }
             for (;;) {
                 const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
@@ -1302,12 +1301,11 @@ export class CWorld {
                 }
                 idx = int16(idx + 1);
                 if (!(int16(this.startPositionCount) > idx)) {
-                    return 0;
+                    return null;
                 }
             }
         }
-        outPackedPos.set(this.startPositions[int16(idx)]);
-        return 1;
+        return this.startPositions[int16(idx)];
     }
 
     // Original: sub_43bee0 at 0x43bee0

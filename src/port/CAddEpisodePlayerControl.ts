@@ -2,7 +2,6 @@
 // player, optionally with a starting hotel HQ and two characters, and applies the AI difficulty.
 // Original: vtable 0x47613c, size 0x80.
 // <imports>
-import { localRef } from "../runtime/mem.js";
 import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CAddPlayerControl, CCharacter, CHotelHQ, CLocalPlayer, CPlayer, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
@@ -11,9 +10,8 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
     // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); eventCode is never read.
     onTimerEvent(eventCode: number) {
-      // written by pickFreeStartPosition only on its success path
-      const startPosRef = localRef(0);
-      if (!this.world.pickFreeStartPosition(startPosRef)) {
+      const startPos = this.world.pickFreeStartPosition();
+      if (startPos === null) {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
@@ -73,7 +71,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
         player.applyDifficulty(difficulty);
       }
       if (this.spawnsStartingHq !== 0) {
-        let obj = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
+        let obj = new CHotelHQ().initHotelHQ(this.world, startPos, player);
         this.world.registerObject(obj);
         let firstUnit = new CCharacter();
         const firstCell = this.world.findFreeRoadCellNearObject(obj);

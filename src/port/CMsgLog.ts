@@ -8,7 +8,6 @@ import { cbyte, int16, uint16 } from "../runtime/mem.js";
 import { CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
-import type { Ref } from "../runtime/types.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {
@@ -73,10 +72,11 @@ export class CMsgLog {
     }
 
     // Original: sub_43c688 at 0x43c688
-    /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
-    iterateMessages(outKind: Ref, fromFirst: number) {
+    // (The original returns the text, or 0 when there is none, and stores the kind through a pointer.)
+    /** Returns the first or next message (its text and kind), or null when there is none. */
+    iterateMessages(fromFirst: number): { text: string; kind: number } | null {
       if (uint16(this.messages.getCount()) === 0) {
-        return 0;
+        return null;
       }
       let msgItem;
       if (fromFirst !== 0) {
@@ -85,10 +85,10 @@ export class CMsgLog {
         msgItem = this.messages.moveNext();
       }
       if (msgItem === 0) {
-        return 0;
+        return null;
       }
-      outKind.set(msgItem.getMessageKind());
-      return msgItem.getMessageText();
+      const kind = msgItem.getMessageKind();
+      return { text: msgItem.getMessageText(), kind };
     }
 
     // Original: sub_43c6e0 at 0x43c6e0
