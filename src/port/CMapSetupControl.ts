@@ -3,7 +3,7 @@
 // CMapStartPointChunkControl) and collected back here before the city is built.
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";

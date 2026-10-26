@@ -2,7 +2,7 @@
 // (name, size and player count), selected flag and player count.
 // Original: vtable 0x48dda8, size 0x210.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.js";
 import { CMapSetupControl, CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format } from "./crt.js";

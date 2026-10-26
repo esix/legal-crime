@@ -4,7 +4,7 @@
 // Original: size 0x29c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -14,6 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -315,7 +316,7 @@ export class CJoinGameScreen {
       for (;;) {
         if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
           const playerId = entry.getPlayerId();
-          if (comm.getPlayerPing(playerId) === 0) {
+          if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
             pruneList.deleteFirstItem();
             entry = pruneList.getFirstOrNextItem(1);
             if (entry === 0) {

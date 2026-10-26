@@ -2,10 +2,11 @@
 // Extends CControl.
 // Original: vtable 0x475ff8, size 0x8c.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
+import type { CMapSetupControl } from "./classes.ts";
 // </imports>
 
 // vtable 0x475ff8
@@ -46,7 +47,7 @@ export class CMapBlockChunkControl extends CControl {
     // Appends the records to the map setup control. Returns 1.
     onTimerEvent(eventCode: number) {
         const control01 = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
-        control01.appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
+        (control01 as CMapSetupControl).appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
         return 1;
     }
 

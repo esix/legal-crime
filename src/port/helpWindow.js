@@ -2,7 +2,7 @@
 // +0x0 HelpWin.bmp surface, +0x4 page mode (0 first, 1 middle, 2 last), +0x8 title,
 // +0x108 hovered button, +0x10c current tip index.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 // </imports>
 
 // The episode files whose TIPTEXT sections fill G.helpTipLines (one row per file). Table at 0x49198c.

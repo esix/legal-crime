@@ -3,10 +3,11 @@
 // The startPoints array is copied as a raw block through fieldPtr(this, 0x10).
 // Original: vtable 0x476064, size 0x8c.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
+import type { CMapSetupControl } from "./classes.ts";
 // </imports>
 
 // vtable 0x476064
@@ -46,7 +47,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Execute: appends this chunk's start points to the map setup control. The event code is never read.
     onTimerEvent(eventCode: number) {
         const control01 = G.currentMapSetupControl;                      // CMapSetupControl stored by sub_403457
-        control01.appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
+        (control01 as CMapSetupControl).appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
         return 1;
     }
 

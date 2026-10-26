@@ -4,7 +4,7 @@
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, uint16, ult } from "../runtime/mem.js";
 import { CMessageSendIcon, Rect } from "./classes.ts";

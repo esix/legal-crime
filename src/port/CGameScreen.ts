@@ -12,7 +12,7 @@
 import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
 import { loadPictureSurface } from "../host/display.ts";
 import { fillRect, frameRect } from "../host/draw.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.js";
@@ -4105,7 +4105,7 @@ export class CGameScreen {
     // the key in textEntryMode.
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
     openPrivateChatEntry(keyCode: any) {
-      let retVal = G.app.getCommObject();
+      let retVal: any = G.app.getCommObject();
       if (retVal === 0) {
         return retVal;
       }

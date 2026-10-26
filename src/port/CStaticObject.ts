@@ -3,7 +3,7 @@
 // cellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x475920, size 0x44.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>

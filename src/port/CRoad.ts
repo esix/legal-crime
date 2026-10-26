@@ -1,7 +1,7 @@
 // Road cell ('R' in the block grids); extends CStaticObject.
 // Original: vtable 0x47d0bc, size 0x44.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CStaticObject, setClass } from "./classes.ts";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";

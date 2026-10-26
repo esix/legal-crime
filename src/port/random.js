@@ -1,6 +1,6 @@
 // Pseudo-random generators (game, AI) and the random countdown.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highUint16 } from "../runtime/mem.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>

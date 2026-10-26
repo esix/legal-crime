@@ -3,7 +3,7 @@
 // arrestPhase: 0xa driving to the suspect, 0xb closing in, 0xc returning to the station.
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { int16, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";

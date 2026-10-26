@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { drawLine } from "../host/draw.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -17,6 +17,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -541,7 +542,7 @@ export class CGameEndScreen {
           }
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
-            if ((commObj.getPlayerPing(pingPlayer) | 0) > 0) {
+            if (((commObj as GameCommunication).getPlayerPing(pingPlayer) | 0) > 0) {
               const pingName = stats.getPlayerName(cur);
               drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, 3, 2);
               playerListY = (playerListY + 0xf) | 0;

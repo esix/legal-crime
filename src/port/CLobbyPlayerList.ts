@@ -2,7 +2,7 @@
 // Instances live in CApp, CJoinGameScreen and CNewGameScreen.
 // Original: size 0x10, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { int16 } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";

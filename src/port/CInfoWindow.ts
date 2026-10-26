@@ -5,7 +5,7 @@
 // Original: size 0x6c4, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { uge, uint16, ult } from "../runtime/mem.js";
 import { cString, crtChkstk } from "./crt.js";

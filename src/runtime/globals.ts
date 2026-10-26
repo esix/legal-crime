@@ -1,8 +1,85 @@
 // Mutable global variables of the original executable with their initial values; each comment ends with the
 // original address.
 import { zeroInit } from './layouts.js';
+import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapSetupControl, CRelayGame, CRelayPlayer,
+    CStringTable } from '../port/classes.ts';
 
-export const G = /** @type {any} */ ({});
+/** A C string pointer: a string-table entry or another text, or 0 (NULL). */
+type TextPtr = string | 0;
+
+/** One episode's texts for the scenario screen (from the episode files). */
+export interface ScenarioText {
+    name: TextPtr;
+    storyLines: TextPtr[];
+    objectiveLines: TextPtr[];
+    mapName: TextPtr;
+}
+
+/** The globals; initGlobals gives each its initial value. */
+export interface Globals {
+    creditLines: TextPtr[];
+    versionAndUnlicensedFlag: number;
+    blinkPhase: number;
+    /** 0 until WinMain creates the app, before any game code runs; typed as always present. */
+    app: CApp;
+    mainWindow: any;
+    networkFromCommandLine: number;
+    playerNameFromCommandLine: number;
+    housekeepingCounter: number;
+    businessMenuBuilding: CBusinessBuilding | 0;
+    businessMenuKind: number;
+    mapObjectTagTable: { tag: TextPtr; factory: ((...args: any[]) => any) | 0 }[];
+    gameTypeNames: TextPtr[];
+    serverStatusBlinkCounter: number;
+    eventTimingWindowStart: number;
+    eventProcessingStart: number;
+    eventProcessingTime: number;
+    tipTableLoaded: number;
+    tickerNameIndex: number;
+    aiRandomState: number;
+    scenarioTextsLoaded: number;
+    crtRandomState: number;
+    currentMapSetupControl: CMapSetupControl | 0;
+    stringTable: CStringTable;
+    lastFormattedNumber: string;
+    randomCountdown: number;
+    cdAudio: CCDAudio;
+    selectedScenario: number;
+    selectedMapPath: string;
+    businessVisionGrid: Uint8Array;
+    commandLabelGoTo: TextPtr;
+    commandLabelAttack: TextPtr;
+    commandLabelExtort: TextPtr;
+    commandLabelStandGround: TextPtr;
+    commandLabelFrenzy: TextPtr;
+    commandLabelForceGoTo: TextPtr;
+    commandLabelForceAttack: TextPtr;
+    commandLabelEmpty: TextPtr;
+    commandLabelPatrol: TextPtr;
+    commandLabelUnload: TextPtr;
+    commandLabelDisguise: TextPtr;
+    commandLabelAskCopsToArrest: TextPtr;
+    commandLabelPaySnitch: TextPtr;
+    businessCategoryNames: TextPtr[];
+    netTickerText: string;
+    staticObjectVisionGrid: Uint8Array;
+    bigNumberOpBuffer: Uint8Array;
+    relayGamePool: CRelayGame[];
+    relayPlayerPool: CRelayPlayer[];
+    visibilityShapeGrid: Uint8Array;
+    infoTipLines: TextPtr[][];
+    udpGameComm: CCUDPGameCommunication | 0;
+    tickerNames: TextPtr[];
+    scenarioTexts: ScenarioText[];
+    helpTipLines: TextPtr[][];
+    crtClockBase: number;
+    hInstance: any;
+    fogColor: number;
+    minimapFrameColor: number;
+    commandLinePlayerName: string;
+}
+
+export const G = {} as Globals;
 
 export function initGlobals() {
     // Credits lines (char*[32], 0 separates the sections); the section titles are replaced from the string table.
@@ -11,7 +88,7 @@ export function initGlobals() {
         "Aleksi Alku", "Tapio Laakso", "Giorgi Siradze", 0, 0, "Spanish Version", 0, "Cronis On-Line"]; // 0x476744
     G.versionAndUnlicensedFlag = 0x190000; // hi16 = network protocol version (0x19); lo16 = 1 when there is no licence (no LCData.bin, or the licence screen was cancelled): new games are limited to option 0 and the list server is not used (0x476970)
     G.blinkPhase = 0; // toggled every frame; flashing objects are drawn on one phase only (0x476f50)
-    G.app = 0; // ptr -> the app object (CApp, 0x10844 bytes) (0x477994)
+    G.app = 0 as unknown as CApp; // ptr -> the app object (CApp, 0x10844 bytes) (0x477994)
     G.mainWindow = 0; // the main window (HWND) (0x477998)
     G.networkFromCommandLine = 0; // 1 when -host or -client was given: start the network game directly (0x4779b0)
     G.playerNameFromCommandLine = 0; // 1 when -name was given (the name is commandLinePlayerName) (0x4779b4)

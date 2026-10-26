@@ -3,7 +3,7 @@
 // Execute is inherited. Factory id 0x28.
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CUnitOrderCommand, setClass } from "./classes.ts";

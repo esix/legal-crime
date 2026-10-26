@@ -5,10 +5,11 @@
 // <imports>
 import { drawText, fillRect, textWidth } from "../host/draw.ts";
 import { decodeCp1251 } from "../runtime/cp1251.js";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
+import type { CApp } from "./classes.ts";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
@@ -21,7 +22,7 @@ export class CTextWidget extends CTextWidgetBase {
                 return;                                     // the original returns a stale value here
             }
         }
-        if (G.app === 0) {
+        if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
             return;                                         // the original returns a stale value here
         }
         const backBuffer = G.app.getBackBuffer();
@@ -95,7 +96,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Key input. keyFlags bit 0x1000000 marks an extended key (left/right arrow). Returns 1 after an extended
     // key, else 0.
     handleKey(keyCode: number, keyFlags: number) {
-        if (G.app === 0) {
+        if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
             return 0;
         }
         const font = G.app.getFont(this.fontIndex);

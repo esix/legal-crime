@@ -3,7 +3,7 @@
 // lists, send and acknowledge sequence numbers, ping round-trip samples and drop/recovery bookkeeping.
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
@@ -40,7 +40,7 @@ export class CNetPlayerSlot extends CRefItem {
           return msgType;
         }
       }
-      return G.udpGameComm.transmitPacketToSlot(packet, this);
+      return (G.udpGameComm as CCUDPGameCommunication).transmitPacketToSlot(packet, this);
     }
 
     // Original: sub_45acc6 at 0x45acc6

@@ -3,7 +3,7 @@
 // Pressed part: 0 none, 1 thumb, 2 decrement button, 3 increment button.
 // Original: vtable 0x476658, size 0xa0.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";

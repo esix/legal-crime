@@ -2,7 +2,7 @@
 // infoText are fixed char buffers (char[0x14] and char[0xf]).
 // Original: vtable 0x48e4c4, size 0x88.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";
 // </imports>

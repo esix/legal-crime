@@ -1,7 +1,7 @@
 // A police station building: spawns two cops and directs their patrol and pursuit orders. Base CStaticObject.
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";

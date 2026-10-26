@@ -3,7 +3,7 @@
 // Original: size 0x78, no vtable.
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { ugt } from "../runtime/mem.js";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.js";

@@ -3,7 +3,7 @@
 // aiParams holds 13 int32 tuning parameters, overwritten per difficulty by applyDifficulty.
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";

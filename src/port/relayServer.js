@@ -1,6 +1,6 @@
 // The relay server's pools of game sessions and player nodes.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { crtVecCtor } from "./crt.js";
 // </imports>
 

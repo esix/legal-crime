@@ -1,6 +1,6 @@
 // Multi-byte number arithmetic used by the network key exchange.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.js";
 import { crtExit, crtLdiv, crtLmul, printf } from "./crt.js";
 // </imports>

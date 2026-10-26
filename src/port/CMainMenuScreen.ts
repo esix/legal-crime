@@ -1,7 +1,7 @@
 // The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
 // button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -56,7 +56,7 @@ export class CMainMenuScreen {
     // Returns 0 if a surface field was cleared, otherwise the primary surface.
     /** Clears the main menu and button surface fields. */
     releaseSurfaces() {
-      let res = G.app.getPrimarySurface();
+      let res: Surface | 0 = G.app.getPrimarySurface();
       if (this.backgroundSurface !== 0) {
         res = 0;
         this.backgroundSurface = 0;

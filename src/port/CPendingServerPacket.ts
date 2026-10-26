@@ -2,7 +2,7 @@
 // Extends CRefItem (tag 1). The destructor deletes the packet.
 // Original: vtable 0x48e7f4, size 0x14.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

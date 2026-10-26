@@ -4,7 +4,7 @@
 // MCI_OPEN_PARMS is an object { deviceId, deviceType }.
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.js";
 import { mciSendCommandA } from "../runtime/win32.js";

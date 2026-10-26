@@ -3,7 +3,7 @@
 // Original: size 0x1c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";

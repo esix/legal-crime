@@ -16,7 +16,7 @@ import { CApp, WinMsg } from '../port/classes.ts';
 import { clock, crtExit } from '../port/crt.js';
 import { initStringTableAndCountdown } from '../port/random.js';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
-import { G, initGlobals } from '../runtime/globals.js';
+import { G, initGlobals } from '../runtime/globals.ts';
 import { HostExit } from '../runtime/hostexit.ts';
 import { csbyte } from '../runtime/mem.js';
 import { preloadSounds } from './audio.ts';

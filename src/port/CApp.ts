@@ -7,7 +7,7 @@ import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
 import { codePointer } from "../runtime/codePointer.js";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
@@ -102,9 +102,9 @@ export class CApp {
     }
 
     // Original: sub_407800 at 0x407800
-    /** Returns the Display primary surface. */
-    getPrimarySurface() {
-        return this.primarySurface;
+    /** Returns the Display primary surface (it exists from initWindowAndDisplay on; callers do not test it). */
+    getPrimarySurface(): Surface {
+        return this.primarySurface as Surface;
     }
 
     // Original: sub_407820 at 0x407820
@@ -840,18 +840,12 @@ export class CApp {
     }
 
     // Original: sub_41ab73 at 0x41ab73
-    /** Returns font handle 0..4; out-of-range indices give font 1. */
-    getFont(fontIndex: number) {
+    /** Returns font 0..4 (they exist from initWindowAndDisplay on); out-of-range indices give font 1. */
+    getFont(fontIndex: number): Font {
         if (ugt(fontIndex, 4)) {
-            return this.font16;
+            return this.font16 as Font;
         }
-        switch (fontIndex) {
-        case 0: return this.font14;
-        case 1: return this.font16;
-        case 2: return this.font24Bold;
-        case 3: return this.font16Bold;
-        case 4: return this.font28Bold;
-        }
+        return [this.font14, this.font16, this.font24Bold, this.font16Bold, this.font28Bold][fontIndex] as Font;
     }
 
     // Original: sub_41abb0 at 0x41abb0
@@ -2765,7 +2759,7 @@ export class CApp {
 
     // Original: sub_41ea00 at 0x41ea00
     /** Deletes the current info window and stores the new one and its mode; returns mode. */
-    replaceInfoWindow(infoWindow: CInfoWindow, mode: number) {
+    replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const c = this.infoWindow;
         if (c) {
             if (c) {

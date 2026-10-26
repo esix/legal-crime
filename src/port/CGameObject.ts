@@ -53,7 +53,7 @@ export class CGameObject {
 
     // Original: sub_402c70 at 0x402c70
     /** Returns the object's type name string. */
-    getTypeName() {
+    getTypeName(): string | 0 {
         return "";
     }
 

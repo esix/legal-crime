@@ -1,7 +1,7 @@
 // Player-name pool embedded in CStartNetScreen: a CList of names plus the selected index.
 // Original: size 0x14, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { CTickerText } from "./classes.ts";
 // </imports>

@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { fillRect } from "../host/draw.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
@@ -14,6 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -641,7 +642,7 @@ export class CNewGameScreen {
         if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
           // (comm is not NULL-checked here in the original)
           const peerId = item.getPlayerId();
-          if (comm.getPlayerPing(peerId) === 0) {
+          if ((comm as GameCommunication).getPlayerPing(peerId) === 0) {
             pruneEntries.deleteFirstItem();
             item = pruneEntries.getFirstOrNextItem(1);
             if (item === 0) {
@@ -734,7 +735,7 @@ export class CNewGameScreen {
                   if (packet !== 0) {
                     const peerId = item.getPlayerId();
                     packet.writeKickPlayerMessage(peerId);
-                    if (comm.sendPacket(packet) === 0) {
+                    if ((comm as GameCommunication).sendPacket(packet) === 0) {
                       if (packet !== 0) {
                         packet.destroy(1);
                       }
@@ -765,7 +766,7 @@ export class CNewGameScreen {
                   if (packet !== 0) {
                     const peerId = item.getPlayerId();
                     packet.writeKickPlayerMessage(peerId);
-                    if (comm.sendPacket(packet) === 0) {
+                    if ((comm as GameCommunication).sendPacket(packet) === 0) {
                       if (packet !== 0) {
                         packet.destroy(1);
                       }
@@ -780,7 +781,7 @@ export class CNewGameScreen {
               const noticeText = G.stringTable.getString(0xc, 6);
               const playerName = G.app.getConfig().getPlayerName();
               notice.writeNoticeMessage(playerName, noticeText, 0);
-              if (comm.sendPacket(notice) === 0) {
+              if ((comm as GameCommunication).sendPacket(notice) === 0) {
                 if (notice !== 0) {
                   notice.destroy(1);
                 }
@@ -1070,7 +1071,7 @@ export class CNewGameScreen {
         L4266e1: {
           if (this.isJoinRequestSent === 0) {
             statusPacket.writeJoinRequestMessage();
-            result = comm.sendPacket(statusPacket);
+            result = (comm as GameCommunication).sendPacket(statusPacket);
             if (result !== 0) {
               this.isJoinRequestSent = 1;
               break L4266e1;
@@ -1086,7 +1087,7 @@ export class CNewGameScreen {
         const b1 = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
         statusPacket.writePlayerInfoMessage(this.localPlayerId, b1, 0, b3, 1, b5);
-        result = comm.sendPacket(statusPacket);
+        result = (comm as GameCommunication).sendPacket(statusPacket);
         if (result === 0) {
           if (statusPacket !== 0) {
             result = statusPacket.destroy(1);
@@ -1114,7 +1115,7 @@ export class CNewGameScreen {
           const c0 = this.newGameOptionSpinner.getValue();
           settingsPacket.writeGameSettingsMessage(c0, c1, c2, c3, c4, c5);
         }
-        result = comm.sendPacket(settingsPacket);
+        result = (comm as GameCommunication).sendPacket(settingsPacket);
         if (result === 0) {
           if (settingsPacket !== 0) {
             result = settingsPacket.destroy(1);

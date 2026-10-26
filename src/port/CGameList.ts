@@ -2,7 +2,7 @@
 // updated from game-list packets. Embedded in CApp.
 // Original: size 0x14, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";

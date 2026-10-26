@@ -2,7 +2,7 @@
 // rivals (FBI raid, investigation, rumour, ...) and category upgrades; losing it eliminates the owner.
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";

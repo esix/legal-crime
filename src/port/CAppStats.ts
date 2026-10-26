@@ -2,7 +2,7 @@
 // sample tables (cash, unit count, net income). Embedded in CApp as `stats`.
 // Original: size 0x1f18, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { idiv32 } from "../runtime/mem.js";
 import { cString } from "./crt.js";

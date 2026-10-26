@@ -2,7 +2,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y. facing is 0..3.
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.js";

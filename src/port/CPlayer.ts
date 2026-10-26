@@ -3,7 +3,7 @@
 // menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";

@@ -2,7 +2,7 @@
 // The packet is owned and deleted by the destructor.
 // Original: vtable 0x48e4a4, size 0x14.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

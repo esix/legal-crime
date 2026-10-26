@@ -3,7 +3,7 @@
 // (params[0] != 0) the cost depends on the district and the business value tier.
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";

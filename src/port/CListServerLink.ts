@@ -3,7 +3,7 @@
 // 16-byte server address block.
 // Original: size 0x30, no vtable.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.js";

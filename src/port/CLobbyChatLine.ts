@@ -4,7 +4,7 @@
 // Original: vtable 0x48e4bc, size 0x138.
 // <imports>
 import { textWidth } from "../host/draw.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";
 // </imports>

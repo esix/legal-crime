@@ -3,7 +3,7 @@
 // switches dispatch on the original's jump-table targets (the *_JUMP_TABLE arrays below).
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.js";
 import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";

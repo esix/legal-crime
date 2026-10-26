@@ -2,7 +2,7 @@
 // Extends CCommand, no fields of its own; the target player's id is targetIds[0]. Factory id 0x2a.
 // Original: vtable 0x483f74, size 0x28.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";

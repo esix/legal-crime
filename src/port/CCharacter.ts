@@ -4,7 +4,7 @@
 // arrays below).
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
@@ -2958,7 +2958,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42fa00 at 0x42fa00
     // Returns the unit's own name.
-    getTypeName() {
+    getTypeName(): string | 0 {
       return this.unitName;
     }
 

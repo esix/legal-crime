@@ -3,7 +3,7 @@
 // Original: size 0xbc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";

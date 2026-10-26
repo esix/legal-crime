@@ -13,7 +13,7 @@
 // ===================================================================================
 // <imports>
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.js";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.js";
 import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.js";

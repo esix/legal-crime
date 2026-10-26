@@ -2,7 +2,7 @@
 // Factory id 0x29. No fields of its own: targetIds[0] is the payee's object id, params[0] the amount.
 // Original: vtable 0x483ee8, size 0x28.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";

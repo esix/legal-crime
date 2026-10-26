@@ -2,7 +2,7 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
 import { cp1251Byte } from "../runtime/cp1251.js";
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { cbyte } from "../runtime/mem.js";
 import { ctypeFlags, format, strlen } from "./crt.js";
 // </imports>

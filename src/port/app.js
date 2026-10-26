@@ -1,7 +1,7 @@
 // Helpers that go through the global app object: messages, sounds, banner, HUD buttons, comm status,
 // the window procedure, WinMain and the CD audio global.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.js";
 import { DestroyWindow } from "../runtime/win32.js";
 import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";

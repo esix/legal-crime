@@ -2,7 +2,7 @@
 // raids businesses and arrests attackers. A CMobileObject.
 // Original: vtable 0x480858, size 0x48.
 // <imports>
-import { G } from "../runtime/globals.js";
+import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
