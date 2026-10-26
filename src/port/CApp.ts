@@ -2479,15 +2479,11 @@ export class CApp {
     // Original: sub_41d700 at 0x41d700
     /** Drains received packets from the comm object and dispatches them by packet type. */
     processCommPackets() {
-        const packetRef = localRef(0);                             // packet out-param
         const chatSender = localRef("");                           // char[0x34] in the original
         const chatText = localRef("");                             // char[0x68] in the original
-        let result = this.gameComm.receiveMessagePacket(packetRef);
-        if (result === 0) {
-            return result;
-        }
-        for (;;) {
-            const msgType = packetRef.get().getControlMessageType();
+        let packet = this.gameComm.receiveMessagePacket();
+        while (packet !== 0) {
+            const msgType = packet.getControlMessageType();
             let deletePacket = true;
             switch (msgType) {
                 case 0:
@@ -2498,7 +2494,7 @@ export class CApp {
                 case 5:
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         const msgPos = pack16(0xffff, 0xffff);
-                        packetRef.get().readChatMessage(chatSender, chatText);
+                        packet.readChatMessage(chatSender, chatText);
                         const chatLine = format("%s: %s", chatSender.get(), chatText.get());
                         const c4c = this.gameScreen;
                         if (c4c) {
@@ -2513,7 +2509,7 @@ export class CApp {
                 case 9: {
                     const c4c = this.gameScreen;
                     if (c4c) {
-                        c4c.addChatPacketMessage(packetRef.get());
+                        c4c.addChatPacketMessage(packet);
                     }
                     break;
                 }
@@ -2522,36 +2518,30 @@ export class CApp {
                         // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
                         // second number reads as the high half of the first. dropPlayerById reads only low words.
                         // UNVERIFIED: with both numbers missing the original reads stack garbage; 0 here.
-                        const [playerId = 0, reasonFlag = playerId >> 16] = packetRef.get().readValuePairMessage()!;
+                        const [playerId = 0, reasonFlag = playerId >> 16] = packet.readValuePairMessage()!;
                         this.world.dropPlayerById(playerId, reasonFlag);
                     }
                     break;
                 case 7:
                 default:
                     if (this.newGameScreen !== 0) {
-                        this.newGameScreen.handleControlMessage(packetRef.get());
+                        this.newGameScreen.handleControlMessage(packet);
                         deletePacket = false;
                     } else {
                         const c34 = this.joinGameScreen;
                         if (c34) {
-                            c34.handleNetworkPacket(packetRef.get());
+                            c34.handleNetworkPacket(packet);
                             deletePacket = false;
                         }
                     }
                     break;
             }
             if (deletePacket) {
-                if (packetRef.get() !== 0) {
-                    const pkt = packetRef.get();
-                    pkt.destroy(1);
-                }
+                packet.destroy(1);
             }
-            result = this.gameComm.receiveMessagePacket(packetRef);
-            if (result === 0) {
-                break;
-            }
+            packet = this.gameComm.receiveMessagePacket();
         }
-        return result;
+        return 0;
     }
 
     // Original: sub_41e140 at 0x41e140
@@ -2997,13 +2987,13 @@ export class CApp {
     // Finally runs tickMenusAndNetwork.
     /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
     dispatchListCommPackets() {
-        const pktRef = localRef(0);                              // packet out-param
+        let message: any = 0;                              // the current incoming message
         let infoWin: any = 0;                                          // info window under construction
         let textBuf = "";
         const subTypeOut = localRef(0);                              // int16 out-param
         const kindOut = localRef(0);                              // int16 out-param
         const countOut = localRef(0);                              // int32 out-param
-        let more = this.listCommunication.popIncomingMessage(pktRef) !== 0;
+        let more = (message = this.listCommunication.popIncomingMessage()) !== 0;
 
         // delete infoWin if it exists
         const loc_41dee7 = () => {
@@ -3037,11 +3027,11 @@ export class CApp {
 
         while (more) {
             let deletePacket = false;
-            const msgType = pktRef.get().getMessageType();
+            const msgType = message.getMessageType();
             if (msgType === 6) {
-                pktRef.get().readMsg06TextAndPort(ref(this, 'hostAddress'), ref(this, 'field_0xd0'));
-                if (pktRef.get() !== 0) {
-                    const pkt = pktRef.get();
+                message.readMsg06TextAndPort(ref(this, 'hostAddress'), ref(this, 'field_0xd0'));
+                if (message !== 0) {
+                    const pkt = message;
                     pkt.destroy(1);
                 }
             } else if (msgType === 0xa) {
@@ -3128,20 +3118,20 @@ export class CApp {
                     loc_41dee7();
                 }
             } else if (msgType === 0x7a || msgType === 0x7b) {
-                if (pktRef.get().readMsg7aOr7bSubWord(subTypeOut) === 0) {
+                if (message.readMsg7aOr7bSubWord(subTypeOut) === 0) {
                     deletePacket = true;
                 } else {
                     const w = int16(subTypeOut.get());
                     if (w === 0) {
-                        this.gameList.handleGameListPacket(pktRef.get());
+                        this.gameList.handleGameListPacket(message);
                     } else if (w === 1) {
-                        this.serverList.processGameListPacket(pktRef.get());
+                        this.serverList.processGameListPacket(message);
                     } else {
                         deletePacket = true;
                     }
                 }
             } else if (msgType === 0x79) {
-                if (pktRef.get().readMsg79(kindOut, countOut) !== 0) {
+                if (message.readMsg79(kindOut, countOut) !== 0) {
                     if (int16(kindOut.get()) === 1) {
                         const c38 = this.startNetScreen;
                         if (c38) {
@@ -3150,36 +3140,36 @@ export class CApp {
                         if (this.packetQueue.isConnected() === 0) {
                             this.packetQueue.markConnected();
                             const blk = this.packetQueue.getServerAddress();
-                            pktRef.get().copyPeerAddressTo(blk);
+                            message.copyPeerAddressTo(blk);
                         }
                     }
-                    this.packetQueue.handleServerReply(pktRef.get());
+                    this.packetQueue.handleServerReply(message);
                 }
             } else if (msgType === 0x7c) {
                 if (this.newGameScreen !== 0) {
-                    handleNewGameScreenMessage(this.newGameScreen, pktRef.get());
+                    handleNewGameScreenMessage(this.newGameScreen, message);
                 }
             } else if (msgType === 0x7e) {
-                this.packetQueue.handleServerReply(pktRef.get());
+                this.packetQueue.handleServerReply(message);
             } else {
                 if (this.newGameScreen !== 0) {
-                    handleNewGameScreenMessage(this.newGameScreen, pktRef.get());
+                    handleNewGameScreenMessage(this.newGameScreen, message);
                 } else {
                     const c38 = this.startNetScreen;
                     if (c38) {
-                        c38.handleNetworkPacket(pktRef.get());
+                        c38.handleNetworkPacket(message);
                     } else {
                         deletePacket = true;
                     }
                 }
             }
             if (deletePacket) {
-                if (pktRef.get() !== 0) {
-                    const pkt = pktRef.get();
+                if (message !== 0) {
+                    const pkt = message;
                     pkt.destroy(1);
                 }
             }
-            more = this.listCommunication.popIncomingMessage(pktRef) !== 0;
+            more = (message = this.listCommunication.popIncomingMessage()) !== 0;
         }
 
         return this.tickMenusAndNetwork();

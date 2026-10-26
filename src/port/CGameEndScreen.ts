@@ -6,7 +6,7 @@ import { loadPictureSurface } from "../host/display.js";
 import { drawLine } from "../host/draw.js";
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, localRef, ugt, uint16 } from "../runtime/mem.js";
+import { cbyte, ugt, uint16 } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { playGameSound, setCdMusicMode } from "./app.js";
@@ -188,17 +188,9 @@ export class CGameEndScreen {
       const commObj = G.data_477994.getCommObject();
       const stats = G.data_477994.getStats();
       if (commObj !== 0) {
-        // The out-param is uninitialised in the original but never read before the callee writes it: the comm
-        // object (CCUDPGameServerComm or CCUDPGameCommunication) stores it on every path returning 1, and it is
-        // read only after a nonzero return.
-        const packetRef = localRef(0);
-        if (commObj.receiveGamePacket(packetRef) !== 0) {
-          do {
-            if (packetRef.get() !== 0) {
-              const packet = packetRef.get();
-              packet.destroy(1);
-            }
-          } while (commObj.receiveGamePacket(packetRef) !== 0);
+        // Drop the game packets that are still queued.
+        for (let packet = commObj.receiveGamePacket(); packet !== 0; packet = commObj.receiveGamePacket()) {
+          packet.destroy(1);
         }
       }
       const srcRect = zeroInit({}, 'W32_RECT');

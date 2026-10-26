@@ -194,9 +194,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
     }
 
     // Original: sub_458900 at 0x458900
-    // Under the mutex, takes the first item of gamePacketQueue, copies its payload into a new CPacket (outPacket)
-    // and deletes the item. Returns 1 when a packet was produced, else 0.
-    receiveGamePacket(outPacket: any) {
+    // Under the mutex, takes the first item of gamePacketQueue, copies its payload into a new CPacket and deletes
+    // the item. Returns the packet, or 0. (The original stores the packet through a pointer and returns 1.)
+    receiveGamePacket(): any {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -207,22 +207,21 @@ export class CCUDPGameCommunication extends CGameCommunication {
         this.unlock();
         return 0;
       }
-      let packet = new CPacket().initPacket();
-      outPacket.set(packet);
+      const packet = new CPacket().initPacket();
       const len = queued.getPayloadLength();
       const data = queued.getPayloadBuffer();
-      outPacket.get().setPayloadBytes(data, len);
+      packet.setPayloadBytes(data, len);
       queue.removeCurrent();
       if (queued !== 0) {
         queued.destroy(1);
       }
       this.unlock();
-      return 1;
+      return packet;
     }
 
     // Original: sub_4589b0 at 0x4589b0
     // Same as receiveGamePacket for messagePacketQueue.
-    receiveMessagePacket(outPacket: any) {
+    receiveMessagePacket(): any {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -233,17 +232,16 @@ export class CCUDPGameCommunication extends CGameCommunication {
         this.unlock();
         return 0;
       }
-      let packet = new CPacket().initPacket();
-      outPacket.set(packet);
+      const packet = new CPacket().initPacket();
       const len = queued.getPayloadLength();
       const data = queued.getPayloadBuffer();
-      outPacket.get().setPayloadBytes(data, len);
+      packet.setPayloadBytes(data, len);
       queue.removeCurrent();
       if (queued !== 0) {
         queued.destroy(1);
       }
       this.unlock();
-      return 1;
+      return packet;
     }
 
     // Original: sub_458b83 at 0x458b83
@@ -328,7 +326,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (value === 0) {
         return value;
       }
-      const pktRef = localRef(0);                         // out-param of receiveDatagram and packet temp
+      let packet: any = 0;
       let pingPkt: any = 0;
       const srcAddr = zeroInit({}, 'SOCKADDR_IN');
       const addrOut = zeroInit({}, 'SOCKADDR_IN');
@@ -356,9 +354,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
               this.broadcastPacket(pingPkt);
             }
           }
-          if (this.receiveDatagram(pktRef) !== 0) {
+          if ((packet = this.receiveDatagram()) !== 0) {
             do {
-              esi = pktRef.get().copyAddressTo(addrOut);
+              esi = packet.copyAddressTo(addrOut);
               // copy the 16-byte SOCKADDR_IN
               srcAddr.field_0x0 = esi.field_0x0;
               srcAddr.field_0x2 = esi.field_0x2;
@@ -366,17 +364,17 @@ export class CCUDPGameCommunication extends CGameCommunication {
               srcAddr.field_0x8.set(esi.field_0x8);
               slot = this.findSlotByAddress(srcAddr);
               if (slot === 0) {
-                if (pktRef.get().isAckControlMessage() !== 0 && pktRef.get().parseControlType() === 0xa) {
-                  this.dispatchControlPacket(pktRef.get());
-                } else if (pktRef.get() !== 0) {
-                  pktRef.get().destroy(1);
+                if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === 0xa) {
+                  this.dispatchControlPacket(packet);
+                } else if (packet !== 0) {
+                  packet.destroy(1);
                 }
               } else if ((slot.isConnected() & 0xffff) !== 0) {
-                slot.receivePacket(pktRef.get());
-              } else if (pktRef.get() !== 0) {
-                pktRef.get().destroy(1);
+                slot.receivePacket(packet);
+              } else if (packet !== 0) {
+                packet.destroy(1);
               }
-            } while (this.receiveDatagram(pktRef) !== 0);
+            } while ((packet = this.receiveDatagram()) !== 0);
           }
           slots = this.playerSlots;
           do {
@@ -384,15 +382,15 @@ export class CCUDPGameCommunication extends CGameCommunication {
             slot = this.playerSlots.moveFirst();
             if (slot !== 0) {
               do {
-                pktRef.set(slot.popReceivedPacket());
-                if (pktRef.get() !== 0) {
+                packet = slot.popReceivedPacket();
+                if (packet !== 0) {
                   esi = 1;
-                  if (pktRef.get().isAckControlMessage() !== 0) {
-                    this.dispatchControlPacket(pktRef.get());
-                  } else if (pktRef.get().isTextControlMessage() !== 0) {
-                    this.routeMessagePacket(pktRef.get());
+                  if (packet.isAckControlMessage() !== 0) {
+                    this.dispatchControlPacket(packet);
+                  } else if (packet.isTextControlMessage() !== 0) {
+                    this.routeMessagePacket(packet);
                   } else {
-                    this.routeGamePacket(slot, pktRef.get());
+                    this.routeGamePacket(slot, packet);
                   }
                 }
                 slot = slots.moveNext();
@@ -404,10 +402,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
             esi = 0;
             slot = this.playerSlots.moveFirst();
             while (slot !== 0) {
-              pktRef.set(slot.peekOutgoingPacket());
-              if (pktRef.get() !== 0) {
+              packet = slot.peekOutgoingPacket();
+              if (packet !== 0) {
                 esi = 1;
-                if (this.transmitPacketToSlot(pktRef.get(), slot) === 0) {
+                if (this.transmitPacketToSlot(packet, slot) === 0) {
                   esi = 0;
                   break;
                 }
@@ -423,37 +421,37 @@ export class CCUDPGameCommunication extends CGameCommunication {
               if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
                 activeCount = int16(activeCount + 1);
               }
-              pktRef.set(slot.findPacketToResend(this));
-              if (pktRef.get() !== 0) {
+              packet = slot.findPacketToResend(this);
+              if (packet !== 0) {
                 do {
                   value = slot.getAckSequence();
-                  pktRef.get().setAckNumber(value);
-                  pktRef.get().incrementResendCount();
+                  packet.setAckNumber(value);
+                  packet.incrementResendCount();
                   if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                     this.resendCount = (this.resendCount + 1) | 0;
                   }
-                  if (this.transmitPacketToSlot(pktRef.get(), slot) !== 0) {
+                  if (this.transmitPacketToSlot(packet, slot) !== 0) {
                     slot.touchSendTime();
                   }
-                  pktRef.set(slot.findPacketToResend(this));
-                } while (pktRef.get() !== 0);
+                  packet = slot.findPacketToResend(this);
+                } while (packet !== 0);
               }
               const tick = readTickCount();
               const ecx_ = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
               if ((tick | 0) > ecx_) {
                 esi = new CPacketAck().initPacketAck();
-                pktRef.set(esi);
+                packet = esi;
                 value = slot.getAckSequence();
                 // localPlayerId is used as a byte
-                pktRef.get().setHeader(0, this.localPlayerId, value);
+                packet.setHeader(0, this.localPlayerId, value);
                 if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                   this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
                 }
-                if (this.transmitPacketToSlot(pktRef.get(), slot) !== 0) {
+                if (this.transmitPacketToSlot(packet, slot) !== 0) {
                   slot.touchSendTime();
                 }
-                if (pktRef.get() !== 0) {
-                  pktRef.get().destroy(1);
+                if (packet !== 0) {
+                  packet.destroy(1);
                 }
               }
               slot = this.playerSlots.moveNext();
@@ -668,8 +666,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_458a60 at 0x458a60
     // Receives up to 0x10a bytes. Datagram header: dword [0..3], sender id byte [4], dword [5..8]; payload from
     // byte 9. Datagrams from other players add (length + 0x14) to bytesReceived and count in packetsReceived.
-    /** recvfrom one datagram into a new CPacketAck (*outPacket), updating receive stats; returns 1/0. */
-    receiveDatagram(outPacket: any) {
+    // (The original stores the packet through a pointer and returns 1.)
+    /** Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0. */
+    receiveDatagram(): any {
       const fromLenRef = localRef(0x10);
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');
       const recvBuf = new Uint8Array(0x10a);
@@ -678,23 +677,19 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (recvLen <= 0) {
         return 0;
       }
-      let packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
+      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
         rd32(fromAddr.field_0x8, 0), rd32(fromAddr.field_0x8, 4));
-      outPacket.set(packet);
-      if (packet === 0) {
-        return 0;
-      }
       const senderId = recvBuf[4];
       packet.setHeader(rd32(recvBuf, 0), senderId, rd32(recvBuf, 5));
       if (recvLen > 9) {
-        outPacket.get().setPayloadBytes(recvBuf.subarray(9), (recvLen - 9) | 0);
+        packet.setPayloadBytes(recvBuf.subarray(9), (recvLen - 9) | 0);
       }
       const localId = this.localPlayerId;
       if ((localId & 0xff) !== (senderId & 0xff)) {
         this.bytesReceived = (this.bytesReceived + ((recvLen + 0x14) | 0)) | 0;
         this.packetsReceived = (this.packetsReceived + 1) | 0;
       }
-      return 1;
+      return packet;
     }
 
     // Original: sub_458b36 at 0x458b36

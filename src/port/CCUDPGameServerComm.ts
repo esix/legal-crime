@@ -172,10 +172,10 @@ export class CCUDPGameServerComm {
 
     // Original: sub_4657d0 at 0x4657d0
     // Under the mutex, pops the first item of gamePacketInbox; if it is a "5 " packet, queuedGamePacketCount is
-    // decremented (when nonzero). *outPacket = a new CPacket holding a copy of the item's payload; the item is deleted.
-    // Returns 1 if an item was taken, else 0.
-    /** Pop next queued game ("5 ") packet as a new CPacket; returns 1 if taken. */
-    receiveGamePacket(outPacket: any) {
+    // decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload (the item is deleted),
+    // or 0 when the inbox is empty. (The original stores the packet through a pointer and returns 1.)
+    /** Pops the next queued game ("5 ") packet as a new CPacket, or 0. */
+    receiveGamePacket(): any {
       let result = this.lock();
       if (result === 0) {
         return 0;
@@ -189,23 +189,22 @@ export class CCUDPGameServerComm {
       if ((result & 0xffff) !== 0 && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
-      let packet = new CPacket().initPacket();
-      outPacket.set(packet);
+      const packet = new CPacket().initPacket();
       const len = inPacket.getPayloadLength();
       const data = inPacket.getPayloadBuffer();
-      outPacket.get().setPayloadBytes(data, len);
+      packet.setPayloadBytes(data, len);
       this.gamePacketInbox.removeCurrent();
       if (inPacket !== 0) {
         inPacket.destroy(1);
       }
       this.unlock();
-      return 1;
+      return packet;
     }
 
     // Original: sub_465897 at 0x465897
-    // Same as receiveGamePacket for messagePacketInbox, without the "5 " counter. Returns 1 if an item was taken, else 0.
-    /** Pop next queued control/message packet as a new CPacket; returns 1 if taken. */
-    receiveMessagePacket(outPacket: any) {
+    // Same as receiveGamePacket for messagePacketInbox, without the "5 " counter.
+    /** Pops the next queued control/message packet as a new CPacket, or 0. */
+    receiveMessagePacket(): any {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -216,17 +215,16 @@ export class CCUDPGameServerComm {
         this.unlock();
         return 0;
       }
-      let packet = new CPacket().initPacket();
-      outPacket.set(packet);
+      const packet = new CPacket().initPacket();
       const len = inPacket.getPayloadLength();
       const data = inPacket.getPayloadBuffer();
-      outPacket.get().setPayloadBytes(data, len);
+      packet.setPayloadBytes(data, len);
       inbox.removeCurrent();
       if (inPacket !== 0) {
         inPacket.destroy(1);
       }
       this.unlock();
-      return 1;
+      return packet;
     }
 
     // Original: sub_465b81 at 0x465b81
@@ -236,7 +234,7 @@ export class CCUDPGameServerComm {
     // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(10).
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop() {
-      const packetRef = localRef(0);                         // packet pointer (out-param of receiveDatagram, then plain local)
+      let packet: any = 0;
       let result = 1;
       this.isThreadRunning = result;
       if (result === 0) {
@@ -260,50 +258,46 @@ export class CCUDPGameServerComm {
             }
           }
           // receive every pending datagram
-          result = this.receiveDatagram(packetRef);
-          if (result !== 0) {
-            do {
-              this.acceptIncomingPacket(packetRef.get());
-              result = this.receiveDatagram(packetRef);
-            } while (result !== 0);
+          for (let received = this.receiveDatagram(); received !== 0; received = this.receiveDatagram()) {
+            this.acceptIncomingPacket(received);
           }
           // dispatch the queued messages
           result = this.popInOrderPacket();
-          packetRef.set(result);
+          packet = result;
           if (result !== 0) {
             do {
-              result = packetRef.get().isAckControlMessage();
+              result = packet.isAckControlMessage();
               if (result !== 0) {
-                this.applyControlPacket(packetRef.get());
+                this.applyControlPacket(packet);
               } else {
-                result = packetRef.get().isTextControlMessage();
+                result = packet.isTextControlMessage();
                 if (result !== 0) {
-                  this.enqueueMessagePacket(packetRef.get());
+                  this.enqueueMessagePacket(packet);
                 } else {
-                  this.enqueueGamePacket(packetRef.get());
+                  this.enqueueGamePacket(packet);
                 }
               }
               result = this.popInOrderPacket();
-              packetRef.set(result);
+              packet = result;
             } while (result !== 0);
           }
           // send the outgoing packets, moving each one sent to the awaiting-ack list
           result = this.peekOutgoingPacket();
-          packetRef.set(result);
+          packet = result;
           if (result !== 0) {
             for (;;) {
-              result = this.transmitToServer(packetRef.get());
+              result = this.transmitToServer(packet);
               if (result === 0) break;
               this.moveSentToAwaitingAck();
               result = this.peekOutgoingPacket();
-              packetRef.set(result);
+              packet = result;
               if (result === 0) break;
             }
           }
           // resend overdue packets
           for (;;) {
             result = this.findPacketToResend();
-            packetRef.set(result);
+            packet = result;
             if (result === 0) break;
             result = this.transmitToServer(result);
             if (result === 0) break;
@@ -530,9 +524,9 @@ export class CCUDPGameServerComm {
     // Original: sub_465940 at 0x465940
     // Reads up to 0x10a bytes; on success *outPacket = a new CPacketAck (constructed with the sender SOCKADDR_IN by
     // value) whose sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword) and whose payload is
-    // the rest. Returns 1 when a packet was taken, else 0.
-    /** recvfrom one datagram into a new CPacketAck (*outPacket); returns 1 if one was read, else 0. */
-    receiveDatagram(outPacket: any) {
+    // the rest. (The original stores the packet through a pointer and returns 1.)
+    /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
+    receiveDatagram(): any {
       const fromLen = localRef(0x10);
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');         // sender address
       const recvBuf = new Uint8Array(0x10a);
@@ -541,22 +535,18 @@ export class CCUDPGameServerComm {
       if (bytesRead <= 0) {
         return 0;
       }
-      let value = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
+      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
         rd32(fromAddr.field_0x8, 0), rd32(fromAddr.field_0x8, 4));
-      outPacket.set(value);
-      if (value === 0) {
-        return 0;
-      }
-      value = Ordinal_WSOCK32_14(rd32(recvBuf, 0));
+      const sequence = Ordinal_WSOCK32_14(rd32(recvBuf, 0));
       playerId = recvBuf[4];
       const ackNumber = Ordinal_WSOCK32_14(rd32(recvBuf, 5));
       // In the original the upper three bytes of the id argument are uninitialised; setHeader reads only the low
       // byte, so the byte is passed.
-      outPacket.get().setHeader(value, playerId, ackNumber);
+      packet.setHeader(sequence, playerId, ackNumber);
       if (bytesRead > 9) {
-        outPacket.get().setPayloadBytes(recvBuf.subarray(9), (bytesRead - 9) | 0);
+        packet.setPayloadBytes(recvBuf.subarray(9), (bytesRead - 9) | 0);
       }
-      return 1;
+      return packet;
     }
 
     // Original: sub_465a13 at 0x465a13

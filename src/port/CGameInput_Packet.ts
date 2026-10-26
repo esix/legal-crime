@@ -3,7 +3,7 @@
 // scalar out-params are refs (`.set`).
 // Original: vtable 0x476514, size 0x114.
 // <imports>
-import { int16, int8, localRef } from "../runtime/mem.js";
+import { int16, int8 } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
@@ -16,22 +16,13 @@ export class CGameInput_Packet extends CGameInput {
     // Original: sub_404f58 at 0x404f58
     // Fetches the next packet into packetData.
     beginRead() {
-        // UNVERIFIED: uninitialised in the original; 0 here. It is only read after the receive call below, which is
-        // expected to write it.
-        const packetRef = localRef(0);
-        const gameComm = this.comm;
-        const received = gameComm.receiveGamePacket(packetRef);
-        if (received === 0) {
+        const packet = this.comm.receiveGamePacket();
+        if (packet === 0) {
             return 0;
         }
-        const len = packetRef.get().getPayloadLength();
-        const src = packetRef.get().getPayloadBuffer();
-        memmove(this.packetData, src, len);
-        const payloadLen = packetRef.get().getPayloadLength() | 0;
-        if (packetRef.get() !== 0) {
-            const inPacket = packetRef.get();
-            inPacket.destroy(1);
-        }
+        memmove(this.packetData, packet.getPayloadBuffer(), packet.getPayloadLength());
+        const payloadLen = packet.getPayloadLength() | 0;
+        packet.destroy(1);
         if (payloadLen < 0) {
             return 0;
         }
