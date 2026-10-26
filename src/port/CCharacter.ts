@@ -227,8 +227,6 @@ export class CCharacter extends CMobileObject {
     // Schedules the first salary event (1) and month event (2) and joins the world's unit list (and the
     // local player's list).
     onAddedToWorld() {
-      const nowPtr = new CPtr();
-      const tickPtr = new CPtr();
       super.onAddedToWorld();
       const t_1 = this.world.getGameTimeValue();
       const tickTime = (t_1 + 1) >>> 0;
@@ -421,7 +419,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a8e1 at 0x42a8e1
     /** If target in range, schedules a CUnitOrderCommand attack (mode 3) order on it. */
     issueAttackOrder(target: any) {
-      const nowPtr = new CPtr();
       let obj = this.getHostObject();
       let res = obj.getKind();
       if (res === 5) {
@@ -624,8 +621,7 @@ export class CCharacter extends CMobileObject {
                     break L_ae60;
                   }
                 }
-                const distance2 = this.getDistanceTo(unit);
-                const unitDist = distance2;
+                const unitDist = this.getDistanceTo(unit);
                 if (unit.isUnderAttack()) {
                   const sw_2 = fcomSW(fromDouble(unitDist), fromDouble(fighterDist));
                   if ((sw_2 & 0x100) !== 0 && (sw_2 & 0x400) === 0) {
@@ -863,9 +859,6 @@ export class CCharacter extends CMobileObject {
         }
         return 1;
       }
-      const nowPtr = new CPtr();
-      const delayPtr = new CPtr();
-      const laterPtr = new CPtr();
       const now = this.world.getGameTimeValue();
       const interval = getBaseTimeInterval();
       const disguiseEnd = (Math.imul(interval, 0x3c) + this.disguiseStartTime) | 0;
@@ -1167,8 +1160,6 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      const nowPtr = new CPtr();
-      const tickPtr = new CPtr();
       const now = this.world.getGameTimeValue();
       const tickTime = (now + 1) >>> 0;
       this.world.scheduleEvent(this, 6, tickTime);
@@ -1226,10 +1217,7 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      const nowTmp = new CPtr();
-      const copyTmp = new CPtr();
-      const now = this.world.getGameTimeValue();
-      return this.lastHitTime.setValueAndCopyTo(copyTmp, now);
+      this.lastHitTime.setValue(this.world.getGameTimeValue());   // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
     // Original: sub_42bcf7 at 0x42bcf7
@@ -1275,7 +1263,6 @@ export class CCharacter extends CMobileObject {
       this.attackTickCount = ((this.attackTickCount + 1) << 16) >> 16;
       let incCa = true;                       // false: type 8 still reloading, fireAnimCounter not advanced
       if (this.getUnitType() === 8) {
-        const nowTmp = new CPtr();
         const reload = (int16(this.getReloadTime())) >>> 0;
         const readyTime = addGameTime(this.lastShotTime.value, reload);
         const now = this.world.getGameTimeValue();
@@ -1322,7 +1309,6 @@ export class CCharacter extends CMobileObject {
           if (visible) {
             playGameSound(UNIT_SHOT_SOUNDS[this.unitType], 0);
           }
-          const copyTmp = new CPtr();
           const shotTime = this.world.getGameTimeValue();
           this.lastShotTime.setValue(shotTime);
           this.attackTickCount = 0;
@@ -1540,7 +1526,6 @@ export class CCharacter extends CMobileObject {
     // 0xb has the police arrest the unit (sender spends favours), 0xc lets sender buy the unit for 200000.
     handleNotification(eventCode: any, sender: any) {
       let message = "";
-      const nowPtr = new CPtr();
       const code = eventCode & 0xffff;
       let obj = sender;
       let res;
@@ -1557,8 +1542,8 @@ export class CCharacter extends CMobileObject {
         if (!res) return res;
         res = res.spendFavoursFor(0x12);
         if (res === 0) return res;
-        const nowTime = this.world.copyGameTimeTo(nowPtr);
-        res = nowTime.getValue();
+        const nowTime = this.world.getGameTimeValue();
+        res = nowTime;
         this.disguiseStartTime = res | 0;
         return res;
       }
@@ -1689,8 +1674,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c890 at 0x42c890
     // A recently-fired type-9 unit uses a fixed value against units on foot.
     getMinDamage(target: CMapObject) {
-      const nowPtr = new CPtr();
-      const delayPtr = new CPtr();
       if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
           const now = this.world.getGameTimeValue();
@@ -1712,7 +1695,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c960 at 0x42c960
     // A recently-fired type-9 unit uses a fixed value against units on foot.
     getMaxDamage(target: CMapObject) {
-      const nowTmp = new CPtr();
       if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
           const now = this.world.getGameTimeValue();
@@ -1769,7 +1751,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42caf0 at 0x42caf0
     /** Returns 1 if the given command id may be executed by this unit now. */
     canExecuteCommand(commandId: number) {
-      const nowTmp = new CPtr();
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
@@ -1788,8 +1769,7 @@ export class CCharacter extends CMobileObject {
         if (cmd !== 0xa) return 0;
         const pl = this.owner;
         if (pl.hasFavoursFor(0x12) === 0) return 0;
-        const nowRef = this.world.copyGameTimeTo(nowTmp);
-        const now = nowRef.getValue();
+        const now = this.world.getGameTimeValue();
         const value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
         if ((now | 0) > value) return 1;
         return 0;
@@ -1817,7 +1797,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42cce5 at 0x42cce5
     /** Returns 1 if the command panel shows the button for this command id. */
     hasCommandButton(commandId: number) {
-      const nowPtr = new CPtr();
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
@@ -1838,8 +1817,7 @@ export class CCharacter extends CMobileObject {
         if (cmd !== 0xa) return 0;
         const pl2 = this.owner;
         if (pl2.hasFavoursFor(0x12) === 0) return 0;
-        const nowTime = this.world.copyGameTimeTo(nowPtr);
-        const now = nowTime.getValue();
+        const now = this.world.getGameTimeValue();
         const value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
         if ((now | 0) > value) return 1;
         return 0;
@@ -2698,16 +2676,13 @@ export class CCharacter extends CMobileObject {
     // 1 while attacking (actionState 5..8) or when the last hit is no older than one base time interval,
     // else 0.
     isUnderAttack() {
-      const intervalPtr = new CPtr();
-      const nowPtr = new CPtr();
       const state = this.actionState;
       if (state === 5 || state === 6 || state === 7 || state === 8) {
         return 1;
       }
-      const p_8 = intervalPtr.setValue(getBaseTimeInterval());
-      const expireTime = addGameTime(this.lastHitTime.value, p_8.value);
-      const p_4 = this.world.copyGameTimeTo(nowPtr);
-      const now = p_4.getValue();
+      const p_8 = (getBaseTimeInterval()) >>> 0;
+      const expireTime = addGameTime(this.lastHitTime.value, p_8);
+      const now = this.world.getGameTimeValue();
       if (ult(expireTime, now)) {
         return 0;
       }
@@ -3072,19 +3047,16 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42ec08 at 0x42ec08
     /** 1 if disguised within the last 60 hours and not fired in last 30. */
     isDisguised() {
-      const nowPtr = new CPtr();
-      const delayPtr = new CPtr();
-      const laterPtr = new CPtr();
-      const p_c = this.world.copyGameTimeTo(nowPtr);
-      let res = p_c.getValue();
+      const p_c = this.world.getGameTimeValue();
+      let res = p_c;
       let value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
       if (res >= value) {
         res = 0;
       } else {
-        const p_8 = delayPtr.setValue(Math.imul(getBaseTimeInterval(), 0x1e));
-        const readyTime = addGameTime(this.lastShotTime.field_0x0, p_8.field_0x0);
-        const p_4 = this.world.copyGameTimeTo(laterPtr);
-        value = p_4.getValue();
+        const p_8 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
+        const readyTime = addGameTime(this.lastShotTime.field_0x0, p_8);
+        const p_4 = this.world.getGameTimeValue();
+        value = p_4;
         if (ult(readyTime, value)) {
           res = 1;
         } else {
@@ -3098,9 +3070,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42ec88 at 0x42ec88
     /** 1 while now < exposure time + 61, i.e. location revealed. */
     isExposed() {
-      const nowPtr = new CPtr();
-      const p_4 = this.world.copyGameTimeTo(nowPtr);
-      const now = p_4.getValue();
+      const now = this.world.getGameTimeValue();
       const deadline = (this.exposedTime + 0x3d) | 0;
       if (now < deadline) {
         return 1;
@@ -3315,7 +3285,7 @@ export class CCharacter extends CMobileObject {
       this.lastVoiceTick = -1000;
       const hitInit = (-0xa) >>> 0;
       this.lastHitTime.setValue(hitInit);
-      const shotInit = 0 >>> 0;
+      const shotInit = 0;
       this.lastShotTime.setValue(shotInit);
       this.disguiseStartTime = (-Math.imul(getBaseTimeInterval(), 0x3c) - 1) | 0;
       this.exposedTime = -62;

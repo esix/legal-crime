@@ -5,7 +5,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
-import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";
 import { isUnsignedLess } from "./math.js";
@@ -27,9 +27,6 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {
-      const nowBuf = new CPtr();
-      const zeroBuf = new CPtr();
-      const resultBuf = new CPtr();
       const minutesPerWeek = getMinutesPerWeek();
       const delay = randomBelow(minutesPerWeek);
       const delayTime = (int16(delay)) >>> 0;
@@ -37,14 +34,12 @@ export class CBlockBase extends CStaticObject {
       const wakeTime = addGameTime(now, delayTime);
       const wakeValue = wakeTime >>> 0;
       this.world.scheduleEvent(this, 1, wakeValue);
-      const s1b = 0 >>> 0;
-      return this.favourCooldownUntil.setValueAndCopyTo(resultBuf, s1b);
+      this.favourCooldownUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
     // Original: sub_41fc15 at 0x41fc15
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
     ensureCollectorFor(building: CBusinessBuilding) {
-      const zeroBuf = new CPtr();
       let rc = building.getOwner();
       if (rc === 0) {
         return rc;
@@ -78,7 +73,7 @@ export class CBlockBase extends CStaticObject {
       edi.collectorId = int16(rc);
       edi.collectorActive = 1;
       edi.unknown14 = 0;
-      const zeroTime = 0 >>> 0;
+      const zeroTime = 0;
       edi.timeStamp.setValue(zeroTime);
       return records.insert(8, edi);
     }
@@ -98,8 +93,6 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fda0 at 0x41fda0
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
     onCollectorLost(collector: CCharacter) {
-      const nowBuf = new CPtr();
-      const resultBuf = new CPtr();
       const records = this.collectorRecords;
       // op 4 = first
       let record = records.seek(4, 0);
@@ -120,7 +113,8 @@ export class CBlockBase extends CStaticObject {
       }
       record.collectorActive = 0;
       const now = this.world.getGameTimeValue();
-      return record.timeStamp.setValueAndCopyTo(resultBuf, now);
+      record.timeStamp.setValue(now);           // (the original returns a pointer to a temporary copy of the time; no caller reads it)
+      return;
     }
 
     // Original: sub_41fe20 at 0x41fe20
@@ -178,7 +172,6 @@ export class CBlockBase extends CStaticObject {
     // Weekly: drops records of dead owners and respawns collectors lost more than a week ago. The event code is
     // never read.
     onTimerEvent(eventCode: number) {
-      const nowBuf = new CPtr();
       const records = this.collectorRecords;
       // op 4 = first
       let record = records.seek(4, 0);
@@ -234,10 +227,8 @@ export class CBlockBase extends CStaticObject {
     // Returns 1 if favourCooldownUntil <= now (unsigned).
     /** True when the block's game-time deadline has passed. */
     isBlockTimerExpired() {
-      const nowBuf = new CPtr();
       const cooldownEnd = this.favourCooldownUntil.getValue();
-      const nowPtr = this.world.copyGameTimeTo(nowBuf);
-      const now = nowPtr.getValue();
+      const now = this.world.getGameTimeValue();
       if ((cooldownEnd >>> 0) <= (now >>> 0)) {
         return 1;
       }

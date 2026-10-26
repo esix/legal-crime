@@ -4,7 +4,7 @@
 // Original: vtable 0x477844, size 0x30.
 // <imports>
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
-import { CCoarseSchedulerBucket, CPtr, CScheduler, setClass } from "./classes.ts";
+import { CCoarseSchedulerBucket, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
@@ -166,11 +166,10 @@ export class CCoarseScheduler extends CScheduler {
         // unsigned division
         const tenMinSlot = (((minutes >>> 0) % 0x3c) / 10) >>> 0;
         minutes = (minutes - ((minutes >>> 0) % 10)) | 0;
-        const timePtr = new CPtr();
-        const timeRef = timePtr.setValue(minutes);
+        const timeRef = minutes >>> 0;
         const idx = (Math.imul(tm.field_0x8, 6) + tenMinSlot) | 0;
         const slotList = this.slotPages[0][dayOfYear][idx];
-        return slotList.addEvent(target, code, timeRef.field_0x0);
+        return slotList.addEvent(target, code, timeRef);
     }
 
     // Original: sub_4173a6 at 0x4173a6

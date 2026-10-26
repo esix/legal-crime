@@ -2,7 +2,7 @@
 // Original: vtable 0x488f5c, size 0x1d4.
 // <imports>
 import { int16, urem32 } from "../runtime/mem.js";
-import { CBribeAllocationCommand, CPlayer, CPtr, setClass } from "./classes.ts";
+import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
@@ -27,10 +27,7 @@ export class CLocalPlayer extends CPlayer {
     // Original: sub_438437 at 0x438437
     // vtable slot +0x24.
     onAddedToWorld() {
-      const gameTimePtr = new CPtr();   // stack-local CPtr
-      const wakeTimePtr = new CPtr();   // stack-local CPtr
-      const gameTime = this.world.copyGameTimeTo(gameTimePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       // UNVERIFIED: the dividend is (uint32)this, the heap address of the object.
       // JS objects have no address; 0 is used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
@@ -38,8 +35,8 @@ export class CLocalPlayer extends CPlayer {
       const period = Math.imul(baseInterval, 0x1e);
       const phase = urem32(thisAddr, period, 0x438462);
       const wakeTime = (now + phase) | 0;
-      const wakeTimeRef = wakeTimePtr.setValue(wakeTime);
-      this.world.scheduleEvent(this, 0x65, wakeTimeRef.value);
+      const wakeTimeRef = wakeTime >>> 0;
+      this.world.scheduleEvent(this, 0x65, wakeTimeRef);
       return super.onAddedToWorld();
     }
 
@@ -54,17 +51,13 @@ export class CLocalPlayer extends CPlayer {
       const categoryFactors = this.world.getCategoryFactors();
       command = command.initBribeAllocationCommand(this.world, categoryFactors);
       this.world.issueCommand(command);
-      const delayPtr = new CPtr();   // stack-local CPtrs
-      const gameTimePtr = new CPtr();
-      const wakeTimePtr = new CPtr();
       const baseInterval = getBaseTimeInterval();           // returns 0x3c
       const period = Math.imul(baseInterval, 0x1e);
-      const delayRef = delayPtr.setValue(period);
-      const delay = delayRef.value;
-      const gameTime = this.world.copyGameTimeTo(gameTimePtr);
-      const wakeTime = addGameTime(gameTime.value, delay);
-      const wakeTimeRef = wakeTimePtr.setValue(wakeTime);
-      this.world.scheduleEvent(this, 0x65, wakeTimeRef.value);
+      const delay = period >>> 0;
+      const gameTime = this.world.getGameTimeValue();
+      const wakeTime = addGameTime(gameTime, delay);
+      const wakeTimeRef = wakeTime >>> 0;
+      this.world.scheduleEvent(this, 0x65, wakeTimeRef);
       return 1;
     }
 

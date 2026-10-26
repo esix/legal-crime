@@ -24,14 +24,14 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_4173f0 at 0x4173f0
-    // unused is never read. *outTime = event time or 0; returns outTime.
-    /** Move cursor by CList op; write event time (or 0) to out param */
-    seekEventTime(outTime: any, op: any, unused: any) {
+    // unused is never read. (The original stores the time in a CPtr it is given.)
+    /** Move cursor by CList op; return the event time, or 0 */
+    seekEventTime(op: any, unused: any): number {
         const node = this.items.navigate(op);
         if (!node) {
-            return outTime.setValue(0);
+            return 0;
         }
-        return node.getEventTime(outTime);
+        return node.getEventTime();
     }
 
     // Original: sub_417430 at 0x417430

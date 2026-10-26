@@ -133,11 +133,10 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4298b0 at 0x4298b0
-    /** Copies the command's timestamp CPtr (moveStartTime) into outTime and returns it. */
-    getTimestamp(outTime: CPtr) {
-        const time = this.moveStartTime.value;
-        outTime.value = time >>> 0;
-        return outTime;
+    // (The original copies the time into a CPtr it is given and returns that.)
+    /** Returns the command's timestamp (moveStartTime). */
+    getTimestamp(): number {
+        return this.moveStartTime.value >>> 0;
     }
 
     // Original: sub_4284b0 at 0x4284b0

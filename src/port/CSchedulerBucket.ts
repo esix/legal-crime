@@ -27,14 +27,14 @@ export class CSchedulerBucket {
     }
 
     // Original: sub_416860 at 0x416860
-    // outTime is a CPtr out-parameter; the third argument is never read. Returns outTime.
-    /** Move cursor by CList op; write event time (or 0) to out param */
-    seekEventTime(outTime: any, op: any, unused: any) {
+    // The third argument is never read. (The original stores the time in a CPtr it is given.)
+    /** Move cursor by CList op; return the event time, or 0 */
+    seekEventTime(op: any, unused: any): number {
         const record = this.items.navigate(op);
         if (!record) {
-            return outTime.setValue(0);
+            return 0;
         }
-        return record.getEventTime(outTime);
+        return record.getEventTime();
     }
 
     // Original: sub_4168a0 at 0x4168a0
@@ -62,10 +62,9 @@ export class CSchedulerBucket {
     // Only the low 16 bits of code are used. Appends the record (insert mode 8); returns the insertItem result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
-        const timePtr = new CPtr(); // stack temporary
         let record = new CScheduledEvent();
-        const timeVal = timePtr.setValue(time);
-        record = record.initScheduledEvent(target, code, timeVal.value);
+        const timeVal = time >>> 0;
+        record = record.initScheduledEvent(target, code, timeVal);
         return this.items.insertItem(8, record);
     }
 

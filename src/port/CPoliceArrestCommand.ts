@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.js";
 import { int16, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
-import { CMovementCommand, CPoliceCar, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
 // </imports>
@@ -91,12 +91,6 @@ export class CPoliceArrestCommand extends CMovementCommand {
     // State machine on arrestPhase. 0xa: head for the suspect (or give up if they are more than 5.0 away);
     // 0xb: load the suspect into the police car; otherwise: arrest (or release) the suspect and remove the car.
     finishCommand() {
-      const gameTimeBuf = new CPtr();
-      const wakeBuf = new CPtr();
-      const gameTimeBuf2 = new CPtr();
-      const wakeBuf2 = new CPtr();
-      const gameTimeBuf3 = new CPtr();
-      const wakeBuf3 = new CPtr();
       this.resetPositionHistory();
       if (this.arrestPhase === 0xa) {
         const distance = this.policeCar.getDistanceTo(this.suspect);
@@ -107,18 +101,16 @@ export class CPoliceArrestCommand extends CMovementCommand {
           stopGameSound(8);
           this.arrestPhase = 0xc;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
-          const gameTime2 = this.world.copyGameTimeTo(gameTimeBuf2);
-          const timeVal2 = gameTime2.getValue();
-          const wake2 = wakeBuf2.setValue(timeVal2);
-          return this.world.scheduleEvent(this, 0x3ea, wake2.field_0x0);
+          const timeVal2 = this.world.getGameTimeValue();
+          const wake2 = timeVal2 >>> 0;
+          return this.world.scheduleEvent(this, 0x3ea, wake2);
         }
         this.arrestPhase = 0xb;
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
-        const gameTime = this.world.copyGameTimeTo(gameTimeBuf);
-        const timeVal = gameTime.getValue();
-        const wake = wakeBuf.setValue(timeVal);
-        return this.world.scheduleEvent(this, 0x3ea, wake.field_0x0);
+        const timeVal = this.world.getGameTimeValue();
+        const wake = timeVal >>> 0;
+        return this.world.scheduleEvent(this, 0x3ea, wake);
       }
       if (this.arrestPhase === 0xb) {
         stopGameSound(8);
@@ -153,10 +145,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
         }
         this.arrestPhase = 0xc;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
-        const gameTime3 = this.world.copyGameTimeTo(gameTimeBuf3);
-        const timeVal3 = gameTime3.getValue();
-        const wake3 = wakeBuf3.setValue(timeVal3);
-        return this.world.scheduleEvent(this, 0x3ea, wake3.field_0x0);
+        const timeVal3 = this.world.getGameTimeValue();
+        const wake3 = timeVal3 >>> 0;
+        return this.world.scheduleEvent(this, 0x3ea, wake3);
       }
       if (this.hasSuspectAboard !== 0) {
         let doArrest = 1;

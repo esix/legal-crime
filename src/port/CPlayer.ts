@@ -152,28 +152,19 @@ export class CPlayer extends CGameObject {
     // Schedules events 0x64, 0x66, 0x67.
     onAddedToWorld() {
       this.world.addToCategoryList(this, 2);
-      const timePtr1 = new CPtr();
-      const duePtr1 = new CPtr();
-      const timePtr2 = new CPtr();
-      const duePtr2 = new CPtr();
-      const timePtr3 = new CPtr();
-      const duePtr3 = new CPtr();
-      const gameTime1 = this.world.copyGameTimeTo(timePtr1);
-      const time1 = gameTime1.getValue();
-      const due1 = duePtr1.setValue((time1 + 1) | 0);
-      this.world.scheduleEvent(this, 0x64, due1.value);
-      const gameTime2 = this.world.copyGameTimeTo(timePtr2);
-      const time2 = gameTime2.getValue();
-      const due2 = duePtr2.setValue((time2 + 1) | 0);
-      this.world.scheduleEvent(this, 0x66, due2.value);
-      const gameTime3 = this.world.copyGameTimeTo(timePtr3);
-      const now = gameTime3.getValue();
+      const time1 = this.world.getGameTimeValue();
+      const due1 = ((time1 + 1) | 0) >>> 0;
+      this.world.scheduleEvent(this, 0x64, due1);
+      const time2 = this.world.getGameTimeValue();
+      const due2 = ((time2 + 1) | 0) >>> 0;
+      this.world.scheduleEvent(this, 0x66, due2);
+      const now = this.world.getGameTimeValue();
       const tick = readTickCount();
       const weekMinutes = getMinutesPerWeek();
       const jitter = urem32(tick, weekMinutes, 0x430a1b);
       const dueTime = (now + jitter) | 0;
-      const due3 = duePtr3.setValue(dueTime);
-      return this.world.scheduleEvent(this, 0x67, due3.value);
+      const due3 = dueTime >>> 0;
+      return this.world.scheduleEvent(this, 0x67, due3);
     }
 
     // Original: sub_430a40 at 0x430a40
@@ -193,17 +184,13 @@ export class CPlayer extends CGameObject {
           const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
           this.spendMoney(payment);
         }
-        const intervalPtr = new CPtr();
-        const nowPtr = new CPtr();
-        const duePtr = new CPtr();
         const minutesPerWeek = getMinutesPerWeek();
         const q = ((minutesPerWeek >>> 0) / 0xa) >>> 0;
-        const intervalRef = intervalPtr.setValue(q);
-        const interval = intervalRef.value;
-        const nowRef = this.world.copyGameTimeTo(nowPtr);
-        const due = addGameTime(nowRef.value, interval);
-        const dueRef = duePtr.setValue(due);
-        this.world.scheduleEvent(this, 0x66, dueRef.value);
+        const interval = q >>> 0;
+        const now = this.world.getGameTimeValue();
+        const due = addGameTime(now, interval);
+        const dueRef = due >>> 0;
+        this.world.scheduleEvent(this, 0x66, dueRef);
         return 1;
       }
       if (code === 0x64) {
@@ -215,31 +202,23 @@ export class CPlayer extends CGameObject {
             hideBannerText();
           }
         }
-        const intervalPtr2 = new CPtr();
-        const nowPtr2 = new CPtr();
-        const duePtr2 = new CPtr();
         const baseInterval = getBaseTimeInterval();
-        const intervalRef2 = intervalPtr2.setValue(baseInterval);
-        const interval = intervalRef2.value;
-        const nowRef2 = this.world.copyGameTimeTo(nowPtr2);
-        const due2 = addGameTime(nowRef2.value, interval);
-        const dueRef2 = duePtr2.setValue(due2);
-        this.world.scheduleEvent(this, 0x64, dueRef2.value);
+        const interval = baseInterval >>> 0;
+        const now2 = this.world.getGameTimeValue();
+        const due2 = addGameTime(now2, interval);
+        const dueRef2 = due2 >>> 0;
+        this.world.scheduleEvent(this, 0x64, dueRef2);
         return 1;
       }
       if (code === 0x67) {
         if (this.world.getLocalPlayer() === this) {
           this.runTimedSkillEffects();                          // timed tech events
-          const intervalPtr3 = new CPtr();
-          const nowPtr3 = new CPtr();
-          const duePtr3 = new CPtr();
           const minutesPerDay = getMinutesPerDay();
-          const intervalRef3 = intervalPtr3.setValue(minutesPerDay);
-          const interval = intervalRef3.value;
-          const nowRef3 = this.world.copyGameTimeTo(nowPtr3);
-          const due3 = addGameTime(nowRef3.value, interval);
-          const dueRef3 = duePtr3.setValue(due3);
-          this.world.scheduleEvent(this, 0x67, dueRef3.value);
+          const interval = minutesPerDay >>> 0;
+          const now3 = this.world.getGameTimeValue();
+          const due3 = addGameTime(now3, interval);
+          const dueRef3 = due3 >>> 0;
+          this.world.scheduleEvent(this, 0x67, dueRef3);
         }
       }
       return 1;
@@ -572,8 +551,6 @@ export class CPlayer extends CGameObject {
     // for it. The case bodies of the original's jump table (indexed by code - 7) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects() {
-      // stack CPtr temporaries
-      const dueTime = new CPtr();
       // char[0x100] stack buffers
       // UNVERIFIED: the original can overflow these 0x100-byte buffers (unbounded sprintf with names).
       let message7 = "";
@@ -1078,9 +1055,7 @@ export class CPlayer extends CGameObject {
     // now < rumourStartTime + 2 weeks (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
     isRumourActive() {
-      const timePtr = new CPtr();
-      const gameTime = this.world.copyGameTimeTo(timePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
       const endTime = (this.rumourStartTime + 2 * weekMinutes) | 0;
       return ((now | 0) < endTime) ? 1 : 0;
@@ -1090,9 +1065,7 @@ export class CPlayer extends CGameObject {
     // now < investigationStartTime + 2 weeks (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
     isInvestigationActive() {
-      const timePtr = new CPtr();
-      const gameTime = this.world.copyGameTimeTo(timePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
       const endTime = (this.investigationStartTime + 2 * weekMinutes) | 0;
       return ((now | 0) < endTime) ? 1 : 0;
@@ -1102,9 +1075,7 @@ export class CPlayer extends CGameObject {
     // now < fbiRaidStartTime + 30 base time intervals (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
     isFbiRaidActive() {
-      const timePtr = new CPtr();
-      const gameTime = this.world.copyGameTimeTo(timePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       let raidEnd = Math.imul(getBaseTimeInterval(), 0x1e);
       raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
       return ((now | 0) < raidEnd) ? 1 : 0;
@@ -1114,9 +1085,8 @@ export class CPlayer extends CGameObject {
     // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(30 base time intervals), 0, 1).
     /** Returns the fraction (0..1) of the FBI raid period elapsed. */
     getFbiRaidProgress(): number {
-      const timePtr = new CPtr();
-      const gameTime = this.world.copyGameTimeTo(timePtr);
-      let elapsed = gameTime.getValue();
+      const gameTime = this.world.getGameTimeValue();
+      let elapsed = gameTime;
       elapsed = (elapsed - this.fbiRaidStartTime) | 0;
       // (double)(uint32)elapsed
       let st0 = crtLoadDouble(crtUint32ToDouble(elapsed));
@@ -1143,7 +1113,6 @@ export class CPlayer extends CGameObject {
     startBlackmailRumour() {
       // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
       let message = "";
-      const nowPtr = new CPtr();
       playGameSound(0x15, 0);
       const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
@@ -1152,8 +1121,7 @@ export class CPlayer extends CGameObject {
       // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
       // the first three
       postGameMessage(0, msgPos, message, message, fmt, name, 0x15, 0);
-      const nowRef = this.world.copyGameTimeTo(nowPtr);
-      const now = nowRef.getValue();
+      const now = this.world.getGameTimeValue();
       this.rumourStartTime = now | 0;
       return now;
     }
@@ -1164,13 +1132,11 @@ export class CPlayer extends CGameObject {
     startInvestigation() {
       const msgPos = NO_MESSAGE_POS_U32;
       let message = "";
-      const nowPtr = new CPtr();
       const name = this.getName();
       const fmt = G.data_4a0cc0.getString(0x14, 0x1b);
       message = format(fmt, name);
       postGameMessage(0, msgPos, message);
-      const nowRef = this.world.copyGameTimeTo(nowPtr);
-      const now = nowRef.getValue();
+      const now = this.world.getGameTimeValue();
       this.investigationStartTime = now | 0;
       return now;
     }
@@ -1248,9 +1214,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432a35 at 0x432a35
     /** Timestamp the start of an FBI raid on this player. */
     startFbiRaid() {
-      const nowPtr = new CPtr();
-      const nowRef = this.world.copyGameTimeTo(nowPtr);
-      const now = nowRef.getValue();
+      const now = this.world.getGameTimeValue();
       this.fbiRaidStartTime = now | 0;
       return now;
     }
@@ -1455,10 +1419,9 @@ export class CPlayer extends CGameObject {
         i = (i + 1) & 0xffff;
       } while (i < 0x10);
       i = 0;
-      const initPtr = new CPtr();
       do {
-        const minusOne = initPtr.setValue(-1);
-        this.skillEffectTimes[int16(i)].setValue(minusOne.value);
+        const minusOne = (-1) >>> 0;
+        this.skillEffectTimes[int16(i)].setValue(minusOne);
         i = (i + 1) & 0xffff;
       } while (i < 8);
       const baseInterval = getBaseTimeInterval();

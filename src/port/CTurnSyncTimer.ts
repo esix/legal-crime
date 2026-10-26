@@ -4,9 +4,9 @@
 // <imports>
 import { int16 } from "../runtime/mem.js";
 import { queryCommStatus } from "./app.js";
-import { CGameObject, CPtr, CTurnAckControl, setClass } from "./classes.ts";
+import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { readTickCount, roundUpToNextPeriod } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -15,16 +15,14 @@ export class CTurnSyncTimer extends CGameObject {
     // Original: sub_436fa7 at 0x436fa7
     // Starts the first sync period.
     onAddedToWorld() {
-      const periodTime = new CPtr();
-      const gameTime = new CPtr();
-      const timeRef = this.world.copyGameTimeTo(gameTime);
+      const timeRef = this.world.getGameTimeValue();
       // result unused
-      timeRef.roundUpToNextPeriod(periodTime);
+      const periodTime = roundUpToNextPeriod(timeRef);
       this.syncStartTick = readTickCount() | 0;
       this.isSyncTimedOut = 0;
       this.hasLocalNotice = 0;
       this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
-      return this.world.scheduleEvent(this, 2, periodTime.value);
+      return this.world.scheduleEvent(this, 2, periodTime);
     }
 
     // Original: sub_437000 at 0x437000
@@ -65,17 +63,15 @@ export class CTurnSyncTimer extends CGameObject {
         } while (this.world.receiveRelayedCommand() !== 0);
         if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff) &&
             (this.world.isEpisodeLoadedAndJoined() === 0 || this.isSyncTimedOut !== 0)) {
-          const periodTime = new CPtr();
-          const gameTime = new CPtr();
           this.isSyncTimedOut = 0;
           this.hasLocalNotice = 0;
           this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
-          const timeRef = this.world.copyGameTimeTo(gameTime);
+          const timeRef = this.world.getGameTimeValue();
           // result unused
-          timeRef.roundUpToNextPeriod(periodTime);
+          const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;
           // result unused
-          this.world.scheduleEvent(this, 2, periodTime.value);
+          this.world.scheduleEvent(this, 2, periodTime);
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
             let esi = new CTurnAckControl();
             const push_a5 = this.world.getSyncPhase();

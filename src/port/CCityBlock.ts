@@ -4,7 +4,7 @@
 // Original: vtable 0x47cf28, size 0x68.
 // <imports>
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.js";
-import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CPtr, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
+import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.js";
 // </imports>
 
@@ -14,13 +14,11 @@ import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.js";
 // and registers it with the world.
 /** Constructs a city block and creates a static object for every cell of its grid. */
 export function initCityBlock(block: any, world: any, packedPos: any, blockType: any) {
-    const tmpPtrA = new CPtr();    // stack CPtr temporary
     block.initBlockBase(world, packedPos);
     let eax = block;
     setClass(eax, CCityBlock);
     eax.field_0x64 = int16(blockType);
-    const zeroRef = tmpPtrA.setValue(0);
-    block.field_0x60.setValue(zeroRef.value);
+    block.field_0x60.setValue(0);
     // only the low 16 bits of the following sums are stored
     const posX = int16(packedPos);
     let blk = block;

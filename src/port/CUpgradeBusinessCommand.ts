@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { postGameMessage } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
-import { CCommand, CPtr, setClass } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { BUSINESS_TYPES } from "./gameData.js";
 // </imports>
@@ -34,11 +34,10 @@ export class CUpgradeBusinessCommand extends CCommand {
           return 1;
         }
         this.newBusinessType = this.params[0] | 0;
-        const nowPtr = new CPtr();
         this.startTime.setValue(this.world.getGameTimeValue());
         const now = this.world.getGameTimeValue();
         const endValue = (now + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.endTime.setValue((endValue >>> 0));
+        this.endTime.setValue(endValue >>> 0);
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
@@ -129,7 +128,6 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_427450 at 0x427450
     // Stores (float)((now - start) / (end - start)) in outProgress and returns it.
     getProgress(): number {
-      const nowPtr = new CPtr();
       const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
       const elapsed = (now - start) | 0;

@@ -4,7 +4,7 @@
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
 import { highInt16, highUint16, int16, ref } from "../runtime/mem.js";
-import { CCommand, CPtr, setClass } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
@@ -34,14 +34,11 @@ export class CMovementCommand extends CCommand {
     // Execute: one path-following step. Asks the world for the move direction toward the destination, looks for a
     // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
     onTimerEvent(eventCode: number) {
-      const nowBuf = new CPtr();
-      const nowBuf2 = new CPtr();
-      const wakeBuf = new CPtr();
       if (int16(eventCode) === 1) {
         this.actorStartPos = this.actor.getPosition() | 0;
       }
-      const now = this.world.copyGameTimeTo(nowBuf);
-      this.moveStartTime.setValue(now.value);
+      const now = this.world.getGameTimeValue();
+      this.moveStartTime.setValue(now);
       const curPos = this.actor.getPosition();
       let tmp;
       if (this.isDetouring !== 0) {
@@ -97,11 +94,10 @@ export class CMovementCommand extends CCommand {
         if (((tmp << 16) >> 16) === 0) {
           this.finishCommand();
         } else {
-          const now2 = this.world.copyGameTimeTo(nowBuf2);
-          const nowVal = now2.getValue();
+          const nowVal = this.world.getGameTimeValue();
           const wakeTime = (nowVal + ((tmp << 16) >> 16)) | 0;
-          const wake = wakeBuf.setValue(wakeTime);
-          this.world.scheduleEvent(this, 0x3ea, wake.value);
+          const wake = wakeTime >>> 0;
+          this.world.scheduleEvent(this, 0x3ea, wake);
         }
         return 1;
       }

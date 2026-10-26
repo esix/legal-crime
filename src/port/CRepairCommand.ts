@@ -14,7 +14,6 @@ export class CRepairCommand extends CCommand {
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
     // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
     onTimerEvent(eventCode: any) {
-      const nowPtr = new CPtr();
       const building = this.world.getObjectById(this.actorIds[0]);
       const player = this.getIssuingPlayer();
       if (!building || !player) {
@@ -57,7 +56,6 @@ export class CRepairCommand extends CCommand {
     // Original: sub_428b63 at 0x428b63
     // *out = (float)((now - start) / (end - start)); returns out.
     getProgress(): number {
-      const nowPtr = new CPtr();
       const now = this.world.getGameTimeValue();
       const start = this.repairStartTime.getValue();
       const elapsed = (now - start) | 0;

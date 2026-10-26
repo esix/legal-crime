@@ -8,7 +8,7 @@ import { ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
-import { CCommand, CMovementCommand, CPoliceCar, CPtr, setClass } from "./classes.ts";
+import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>
@@ -68,8 +68,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Execute. Event 1 starts the raid, 3 = the car arrived at the business, 4 = reroll the business type
     // and drive back to the police station.
     onTimerEvent(eventCode: any) {
-      const nowPtr = new CPtr();    // stack CPtr temporary
-      const wakePtr = new CPtr();    // stack CPtr temporary
       const code = (eventCode << 16) >> 16;
       if (code === 1) {
         const target = this.world.getObjectById(this.targetIds[0]);
@@ -176,8 +174,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
 
     // Original: sub_446060 at 0x446060
     finishCommand() {
-      const nowPtr = new CPtr();     // stack CPtr temporary
-      const wakePtr = new CPtr();     // stack CPtr temporary
       if (this.raidPhase === 1) {
         this.raidPhase = 2;
         const now = this.world.getGameTimeValue();

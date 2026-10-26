@@ -11,7 +11,7 @@ import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { format, memmove } from "./crt.js";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.js";
-import { addGameTime, getWeekLengthMinutes } from "./gameTime.js";
+import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -21,13 +21,9 @@ export class CResidentialBuilding extends CStaticObject {
     // Schedules the first shopping event: start of this week plus a random delay.
     onAddedToWorld() {
       super.onAddedToWorld();
-      const now = new CPtr();
-      const weekTime = new CPtr();
-      const delay = new CPtr();
-      const nextTime = new CPtr();
-      this.world.copyGameTimeTo(now);
-      const delayValue = this.rollShoppingDelay(delay).field_0x0;
-      const weekValue = now.roundDownToWeek(weekTime).field_0x0;
+      const now = this.world.getGameTimeValue();
+      const delayValue = this.rollShoppingDelay();
+      const weekValue = roundDownToWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
       return this.world.scheduleEvent(this, 1, v);
@@ -37,14 +33,10 @@ export class CResidentialBuilding extends CStaticObject {
     // Shopping event: spends at the cheapest business, then reschedules for next week plus a random delay. The
     // event code is never read.
     onTimerEvent(eventCode: any) {
-      const now = new CPtr();
-      const weekTime = new CPtr();
-      const delay = new CPtr();
-      const nextTime = new CPtr();
-      this.world.copyGameTimeTo(now);
+      const now = this.world.getGameTimeValue();
       this.spendAtCheapestBusiness();
-      const delayValue = this.rollShoppingDelay(delay).field_0x0;
-      const weekValue = now.roundUpToNextWeek(weekTime).field_0x0;
+      const delayValue = this.rollShoppingDelay();
+      const weekValue = roundUpToNextWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
       this.world.scheduleEvent(this, 1, v);
@@ -199,14 +191,11 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4023f6 at 0x4023f6
-    /** Stores a random delay below 0x2760 in outDelay and returns it. */
-    rollShoppingDelay(outDelay: any) {
-      const now = new CPtr();
-      this.world.copyGameTimeTo(now);
-      // 0x2760 minutes
+    // (The original stores the delay in a CPtr it is given, after reading the game time, which it does not use.)
+    /** Returns a random delay below 0x2760 minutes (one week). */
+    rollShoppingDelay(): number {
       const weekLen = getWeekLengthMinutes();
-      const delay = randomBelow(weekLen);
-      return outDelay.setValue(int16(delay));
+      return int16(randomBelow(weekLen)) >>> 0;
     }
 
     // Original: sub_4023d0 at 0x4023d0

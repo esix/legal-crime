@@ -4,7 +4,7 @@
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
 import { highInt16, idiv32, int16, irem32, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
-import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CMapObject, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 import type { CTileSet, CRoad, CWorld } from "./classes.ts";
@@ -111,11 +111,8 @@ export class CMobileObject extends CMapObject {
     // Original: sub_4395c0 at 0x4395c0
     // Schedules event 5 for this object at a random 16-bit delay below the base time interval.
     onAddedToWorld() {
-      const gameTimePtr = new CPtr();
-      const wakeTimePtr = new CPtr();
       super.onAddedToWorld();
-      const gameTime = this.world.copyGameTimeTo(gameTimePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       const baseInterval = getBaseTimeInterval();
       const jitter = randomBelow(baseInterval);
       const jitter16 = int16(jitter);
@@ -127,8 +124,6 @@ export class CMobileObject extends CMapObject {
     // Original: sub_439620 at 0x439620
     // Event 5: while alive, scan the surroundings and reschedule after the base time interval.
     onTimerEvent(eventCode: any) {
-      const gameTimePtr = new CPtr();
-      const wakeTimePtr = new CPtr();
       if (uint16(eventCode) === 5) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();

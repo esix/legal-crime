@@ -8,7 +8,7 @@ import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udi
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
-import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.js";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
@@ -39,10 +39,6 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events 1 (income), 2 (weekly) and 4 (periodic scan and repair).
     onAddedToWorld() {
-      const nowTmp = new CPtr();
-      const nowTmp2 = new CPtr();
-      const weekTmp = new CPtr();
-      const dueTmp = new CPtr();
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, 1, now);
@@ -104,9 +100,6 @@ export class CBusinessBuilding extends CStaticObject {
     onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
       if (code === 4) {
-        const nowTmp = new CPtr();
-        const intervalTmp = new CPtr();
-        const dueTmp = new CPtr();
         const blk = this.parentBlock;
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;
         this.scanSurroundings();
@@ -137,8 +130,6 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (code === 2) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
-          const nowTmp2 = new CPtr();
-          const weekTmp = new CPtr();
           this.incomePercent = 0x64;
           // float32 100.0
           this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
@@ -1177,7 +1168,6 @@ export class CBusinessBuilding extends CStaticObject {
         value = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (int16(value) === attempts) {
           let alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, attacker, 0);
-          const timeBuf = new CPtr();
           const tick = this.world.getGameTimeValue();
           this.world.scheduleEvent(alarmCmd, 1, tick);
           chance = int16(chance + -0x64);
@@ -1464,24 +1454,18 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_4237b0 at 0x4237b0
     // Returns 1 iff lastDamageTime + the base time interval >= now (unsigned).
     isUnderAttack() {
-      const intervalTmp = new CPtr();
-      const nowTmp = new CPtr();
       const interval = getBaseTimeInterval();
-      const intervalRef = intervalTmp.setValue(interval);
-      const expiry = addGameTime(this.lastDamageTime.value, intervalRef.value);
-      const nowRef = this.world.copyGameTimeTo(nowTmp);
-      const now = nowRef.getValue();
+      const intervalRef = interval >>> 0;
+      const expiry = addGameTime(this.lastDamageTime.value, intervalRef);
+      const now = this.world.getGameTimeValue();
       return uge(expiry, now) ? 1 : 0;
     }
 
     // Original: sub_423800 at 0x423800
     // Also records the time of the damage.
     adjustHitPoints(delta: number, source: CCharacter | 0) {
-      const nowBuf = new CPtr();
-      const resultBuf = new CPtr();
       super.adjustHitPoints(delta, source);
-      const now = this.world.copyGameTimeTo(nowBuf);
-      return this.lastDamageTime.setValueAndCopyTo(resultBuf, now.value);
+      this.lastDamageTime.setValue(this.world.getGameTimeValue());   // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
     // Original: sub_423840 at 0x423840
@@ -1628,7 +1612,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;
-      const zeroTime = 0 >>> 0;
+      const zeroTime = 0;
       this.unusedTimeB8.setValue(zeroTime);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
@@ -1647,14 +1631,7 @@ export class CBusinessBuilding extends CStaticObject {
 // no command runs and a collector is active); negative income is paid by the owner. Reschedules for the next slot
 // with a random jitter. Returns 1.
 function bizTimerEvent1_42101f(building: CBusinessBuilding) {
-  const nowPtr = new CPtr();
-  const wakePtr = new CPtr();
-  const timeBuf = new CPtr();
-  nowPtr.clearValue();
-  wakePtr.clearValue();
-  const gameTime = building.field_0x8.getGameTimeValue();
-  nowPtr.setValue(gameTime);
-  const nowValue = nowPtr.getValue();
+  const nowValue = building.field_0x8.getGameTimeValue() >>> 0;
   const minutesPerWeek = getMinutesPerWeek();
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
   const slotLen = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
@@ -1671,7 +1648,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
     }
 
     const weekLen = getMinutesPerWeek();
-    const curTime = nowPtr.getValue();
+    const curTime = nowValue;
     const weekLen2 = getMinutesPerWeek();
     const weeks = udiv32(curTime, weekLen2, 0x4210e6);
     // low 32 bits kept
@@ -1684,8 +1661,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
     const jitter = randomBelow(jitterRange);
     const wakeTime = (nextSlotTime + int16(jitter)) | 0;
     const wakeValue = wakeTime >>> 0;
-    wakePtr.setValue(wakeValue);
-    building.field_0x8.scheduleEvent(building, 1, wakePtr.value);
+    building.field_0x8.scheduleEvent(building, 1, wakeValue);
     return 1;
   }
   const netIncome = building.computeIncome();
@@ -1697,7 +1673,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   }
   // same rescheduling as above
   const weekLenN = getMinutesPerWeek();
-  const curTimeN = nowPtr.getValue();
+  const curTimeN = nowValue;
   const weekLen2N = getMinutesPerWeek();
   const weeksN = udiv32(curTimeN, weekLen2N, 0x421187);
   // low 32 bits kept
@@ -1710,8 +1686,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const jitterN = randomBelow(jitterRangeN);
   const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
   const wakeValueN = wakeTimeN >>> 0;
-  wakePtr.setValue(wakeValueN);
-  building.field_0x8.scheduleEvent(building, 1, wakePtr.field_0x0);
+  building.field_0x8.scheduleEvent(building, 1, wakeValueN);
   return 1;
 }
 

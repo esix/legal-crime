@@ -22,11 +22,10 @@ export class CScheduledEvent extends CObjectRef {
     }
 
     // Original: sub_4175e0 at 0x4175e0
-    /** Copies the event's scheduled time into outTime and returns it. */
-    getEventTime(outTime: CPtr) {
-        const time = this.scheduledTime.value;
-        outTime.value = time;
-        return outTime;
+    // (The original copies the time into a CPtr it is given and returns that.)
+    /** Returns the event's scheduled time. */
+    getEventTime(): number {
+        return this.scheduledTime.value;
     }
 
     // Original: sub_417600 at 0x417600

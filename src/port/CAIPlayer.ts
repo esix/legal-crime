@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
-import { CBribeAllocationCommand, CExtortCommand, CPlayer, CPtr, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
+import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.js";
 import { getBaseTimeInterval } from "./gameTime.js";
@@ -577,12 +577,6 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462480 at 0x462480
     // Calls the CPlayer base, then schedules events 0x44d..0x450 at world time + 60/120/180/180.
     onAddedToWorld() {
-      const timeA = new CPtr();                // stack CPtr temporaries
-      const dueA = new CPtr();
-      const timeB = new CPtr();
-      const dueB = new CPtr();
-      const timeC = new CPtr();
-      const dueC = new CPtr();
       super.onAddedToWorld();
       let time = this.world.getGameTimeValue();
       let interval = getBaseTimeInterval();
@@ -612,12 +606,6 @@ export class CAIPlayer extends CPlayer {
     // Events 0x44d..0x450 run orderIdleUnits / executePlan / updatePlan / applyBribeAllocation (the first three
     // reschedule themselves); other codes go to the CPlayer base handler.
     onTimerEvent(eventCode: number) {
-      const timeA = new CPtr();                // stack CPtr temporaries
-      const dueA = new CPtr();
-      const timeB = new CPtr();
-      const dueB = new CPtr();
-      const timeC = new CPtr();
-      const dueC = new CPtr();
       const eventIdx = int16(eventCode) - 0x44d;
       if (ugt(eventIdx, 3)) {
         return super.onTimerEvent(eventCode);

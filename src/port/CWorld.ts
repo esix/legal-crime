@@ -11,12 +11,12 @@ import { initLayout } from "../runtime/layouts.js";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
-import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
+import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { readEpisodeSection } from "./episode.js";
 import { EPISODE_FILE_NAMES } from "./gameData.js";
-import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
+import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.js";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
 import { appendErrorLog } from "./textLog.js";
 import { propagateVisibilityRadius4, spreadVisibilityRadius3, spreadVisibilityRadius8, spreadVisibilityRadius9 } from "./visibility.js";
@@ -201,11 +201,6 @@ export class CWorld {
     // Original: sub_427cc0 at 0x427cc0
     /** Classifies a path cell: 0 blocked, 1..5 occupancy classes, 6 when the cell is the goal. */
     classifyPathCellForMover(mover: CCharacter, packedCell: number, packedGoal: number) {
-        const intervalPtr = new CPtr();
-        const timestampPtr = new CPtr();
-        const gameTimePtr = new CPtr();
-        const periodPtr = new CPtr();
-        const deadlinePtr = new CPtr();
         if (this.isCellInMapBounds(packedCell) === 0) {
             return 0;
         }
@@ -233,16 +228,14 @@ export class CWorld {
             return 2;
         }
         if ((command.getFactoryId() & 0xff) === 0x17) {
-            const gameTime = this.copyGameTimeTo(gameTimePtr);
-            const periodEnd = gameTime.roundUpToNextPeriod(periodPtr);
-            const push_d90 = periodEnd.value;
+            const gameTime = this.getGameTimeValue();
+            const push_d90 = roundUpToNextPeriod(gameTime);
             const baseInterval = getBaseTimeInterval();
-            const intervalRef = intervalPtr.setValue(baseInterval);
-            const push_da0 = intervalRef.value;
-            const timestamp = command.getTimestamp(timestampPtr);
-            const deadlineValue = addGameTime(timestamp.value, push_da0);
-            const deadline = deadlinePtr.setValue(deadlineValue);
-            if (isUnsignedLess(deadline.value, push_d90) !== 0) {
+            const push_da0 = baseInterval >>> 0;
+            const timestamp = command.getTimestamp();
+            const deadlineValue = addGameTime(timestamp, push_da0);
+            const deadline = deadlineValue >>> 0;
+            if (isUnsignedLess(deadline, push_d90) !== 0) {
                 return 4;
             }
         }
@@ -677,8 +670,6 @@ export class CWorld {
             this.eventsPerTickBudget = idiv32(numer, ticksPerSec, 0x43ac2a);
         }
         const pendingAtStart = this.scheduler.countPendingEventsInHour();
-        const timeTmp = new CPtr();
-        const timeCopy = new CPtr();
         let processed = 0;
         do {
             const deadline = (readTickCount() + timeBudget) | 0;
@@ -687,9 +678,9 @@ export class CWorld {
             if ((readTickCount() | 0) < deadline) {
                 for (;;) {
                     const curEvent = this.scheduler.getCurrentEvent();
-                    const eventTime = curEvent.getEventTime(timeTmp);
+                    const eventTime = curEvent.getEventTime();
                     // gameTime = event time
-                    this.gameTime.setValue(eventTime.value);
+                    this.gameTime.setValue(eventTime);
                     const eventCode = curEvent.getEventCode();
                     const eventTarget = curEvent.getEventTarget();
                     // The original passes the 16-bit event code with stale upper bits (the high word of the event
@@ -890,8 +881,6 @@ export class CWorld {
     /** Relays the command to the output channel or executes it now / schedules it next hour */
     issueCommand(command: CFactoryObject) {
         let esi: any = this;
-        const nowTime = new CPtr();
-        const nextHour = new CPtr();
         if (esi.isRelayMode !== 0) {
             command.onBeforeIssue();
             esi.field_0x4ce.writeCommand(command);
@@ -910,10 +899,10 @@ export class CWorld {
             }
             return esi;
         }
-        const gameTime = esi.copyGameTimeTo(nowTime);
+        const gameTime = esi.getGameTimeValue();
         // next whole hour
-        const nextPeriod = gameTime.roundUpToNextPeriod(nextHour);
-        const result = esi.scheduleEvent(command, 1, nextPeriod.field_0x0);
+        const nextPeriod = roundUpToNextPeriod(gameTime);
+        const result = esi.scheduleEvent(command, 1, nextPeriod);
         command.onAfterIssue();
         return result;
     }
@@ -928,8 +917,6 @@ export class CWorld {
     // Does nothing unless relay mode is on.
     /** Reads one command from the input channel and executes or schedules it; 1 if read */
     receiveRelayedCommand() {
-        const nowTime = new CPtr();
-        const nextHour = new CPtr();
         if (this.isRelayMode === 0) {
             return 0;
         }
@@ -942,9 +929,9 @@ export class CWorld {
                 crtOperatorDelete(cmd);
             }
         } else {
-            const gameTime = this.copyGameTimeTo(nowTime);
-            const nextPeriod = gameTime.roundUpToNextPeriod(nextHour);
-            this.scheduleEvent(cmd, 1, nextPeriod.field_0x0);
+            const gameTime = this.getGameTimeValue();
+            const nextPeriod = roundUpToNextPeriod(gameTime);
+            this.scheduleEvent(cmd, 1, nextPeriod);
         }
         return 1;
     }
@@ -1022,7 +1009,6 @@ export class CWorld {
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
     removePlayerAndCheckVictory(player: CAIPlayer) {
         const msgPos = NO_MESSAGE_POS;
-        const timeTmp = new CPtr();
         this.unregisterObject(player);
         if (this.isRelayMode === 0) {
             return this;
@@ -1363,14 +1349,6 @@ export class CWorld {
     getCategoryLevel(categoryIndex: number) {
         // The original keeps the upper half of the index in the result; callers use only the low 16 bits.
         return (categoryIndex & 0xffff0000) | uint16(this.categoryLevels[categoryIndex]);
-    }
-
-    // Original: sub_43c150 at 0x43c150
-    /** Copies the current game time into the out CPtr and returns it. */
-    copyGameTimeTo(outTime: CPtr) {
-        const time = this.gameTime.value;
-        outTime.value = time;
-        return outTime;
     }
 
     // Original: sub_43c170 at 0x43c170
@@ -7096,9 +7074,6 @@ export class CWorld {
     // Original: sub_43a100 at 0x43a100
     /** Constructor (CWorld). */
     initWorld(comm: any): any {
-        const zeroTime = new CPtr();
-        const timeCopy = new CPtr();
-        const startTime = new CPtr();
         // 16 CObLists, constructor at 0x414bc0
         crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
         this.gameTime.clearValue();
@@ -7108,8 +7083,8 @@ export class CWorld {
         this.objectCount = 0;
         this.notifyContext = 0;
         this.notifyCallback = 0;
-        const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValue(zeroRef.field_0x0);
+        const zeroRef = 0;
+        this.gameTime.setValue(zeroRef);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
         this.gameRunning = 0;
@@ -7146,8 +7121,8 @@ export class CWorld {
         this.localPlayer = 0;
         let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
-        const startRef = startTime.setValue(0);
-        this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
+        const startRef = 0;
+        this.scheduleEvent(this.timerObject, 1, startRef);
         this.scheduler.seekFirstEvent();
         this.localPlayerNumber = 1;
         this.syncPhase = 0;
@@ -7168,9 +7143,6 @@ export class CWorld {
     // The second argument is never read (the only caller passes 0).
     /** Constructor (CWorld). */
     initWorldB(comm: any, unused: any): any {
-        const zeroTime = new CPtr();
-        const timeCopy = new CPtr();
-        const startTime = new CPtr();
         crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
@@ -7179,8 +7151,8 @@ export class CWorld {
         this.objectCount = 0;
         this.notifyContext = 0;
         this.notifyCallback = 0;
-        const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValue(zeroRef.field_0x0);
+        const zeroRef = 0;
+        this.gameTime.setValue(zeroRef);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
         this.gameRunning = 0;
@@ -7217,8 +7189,8 @@ export class CWorld {
         this.localPlayer = 0;
         let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
-        const startRef = startTime.setValue(0);
-        this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
+        const startRef = 0;
+        this.scheduleEvent(this.timerObject, 1, startRef);
         this.scheduler.seekFirstEvent();
         this.localPlayerNumber = 0;
         this.syncPhase = 0;
@@ -7239,9 +7211,6 @@ export class CWorld {
     // The second argument is never read.
     /** Constructor (CWorld). */
     initWorldC(hostFlag: number, unused: number, relayFlag: number): any {
-        const zeroTime = new CPtr();
-        const timeCopy = new CPtr();
-        const startTime = new CPtr();
         crtVecCtor(this.categoryLists, 0x14, 0x10, 0x414bc0, 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
@@ -7250,8 +7219,8 @@ export class CWorld {
         this.objectCount = 0;
         this.notifyContext = 0;
         this.notifyCallback = 0;
-        const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValue(zeroRef.value);
+        const zeroRef = 0;
+        this.gameTime.setValue(zeroRef);
         this.syncIntervalMs = 0x3e8;
         this.isHost = hostFlag | 0;
         this.gameRunning = 0;
@@ -7287,8 +7256,8 @@ export class CWorld {
         this.localPlayer = 0;
         let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
-        const startRef = startTime.setValue(0);
-        this.scheduleEvent(this.timerObject, 1, startRef.value);
+        const startRef = 0;
+        this.scheduleEvent(this.timerObject, 1, startRef);
         this.scheduler.seekFirstEvent();
         if (relayFlag === 0) {
             this.isRelayMode = 0;
@@ -7372,12 +7341,11 @@ export class CWorld {
     // The command is scheduled with event code 1 at getBaseTimeInterval() * 0x384 from time 0.
     /** Schedules a CDemoTimeoutCommand for the player 0x3c*0x384 time units from time 0. */
     schedulePlayerTimeoutCommand(player: any) {
-        const delay = new CPtr();
         let command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
         const ticks = Math.imul(getBaseTimeInterval(), 0x384);
-        const delayRef = delay.setValue(ticks);
-        return this.scheduleEvent(command, 1, delayRef.field_0x0);
+        const delay = ticks >>> 0;
+        return this.scheduleEvent(command, 1, delay);
     }
 
     // Original: sub_43bff1 at 0x43bff1

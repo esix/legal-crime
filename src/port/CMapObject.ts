@@ -6,7 +6,7 @@
 import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
-import { CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
@@ -439,8 +439,7 @@ export class CMapObject extends CGameObject {
                       }
                     }
                   }
-                  const distance = this.getDistanceTo(victim);
-                  const dist = distance;
+                  const dist = this.getDistanceTo(victim);
                   if (victim !== this) {
                     const t_2 = randomBelow(0x64);
                     const r_2 = this.getHitChance(dist);
@@ -494,9 +493,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438b50 at 0x438b50
     /** Records the current world tick as last-seen time. */
     markSeen() {
-      const gameTimePtr = new CPtr();
-      const gameTime = this.world.copyGameTimeTo(gameTimePtr);
-      const now = gameTime.getValue();
+      const now = this.world.getGameTimeValue();
       this.lastSeenTime = now | 0;
       return now;
     }

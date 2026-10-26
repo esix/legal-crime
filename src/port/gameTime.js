@@ -2,6 +2,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { GetTickCount, Sleep } from "../runtime/win32.js";
+import { udiv32 } from "../runtime/mem.js";
 // </imports>
 
 // Original: sub_402ca0 at 0x402ca0
@@ -77,4 +78,33 @@ export function isGameTimeEqual(firstTime, secondTime) {
         return 1;
     }
     return 0;
+}
+
+// Original: sub_429870 at 0x429870 (a CPtr method)
+// P * (time / P + 1), unsigned, with P = getBaseTimeIntervalIndirect() = 60. (The original reads the time from a CPtr
+// and stores the result in another.)
+/** Returns the next multiple of 60 minutes strictly above a game time. */
+export function roundUpToNextPeriod(time) {
+  const periodA = getBaseTimeIntervalIndirect();
+  const periodB = getBaseTimeIntervalIndirect();
+  const q = udiv32(time, periodB, 0x42988d);
+  return Math.imul(periodA, (q + 1) | 0) >>> 0;
+}
+
+// Original: sub_402ce0 at 0x402ce0 (a CPtr method)
+// (time / P) * P with P = getWeekLengthMinutes(), unsigned.
+/** Returns a game time rounded down to a multiple of one week (10080 minutes). */
+export function roundDownToWeek(time) {
+  const t0 = getWeekLengthMinutes();
+  const d = getWeekLengthMinutes();
+  return Math.imul(t0, udiv32(time, d, 0x402cfd)) >>> 0;
+}
+
+// Original: sub_402d30 at 0x402d30 (a CPtr method)
+// As roundDownToWeek but (time / P + 1) * P.
+/** Returns the next multiple of one week (10080 minutes) strictly above a game time. */
+export function roundUpToNextWeek(time) {
+  const t0 = getWeekLengthMinutes();
+  const d = getWeekLengthMinutes();
+  return Math.imul(t0, (udiv32(time, d, 0x402d4d) + 1) | 0) >>> 0;
 }

@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
+import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { BUSINESS_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";
@@ -131,8 +131,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
               pc = 0x428f42;
               continue;
             }
-            const nextRound = new CPtr();
-            nextRound.clearValue();
+            let nextRound = 0;
             // Detach the actor from the map object hosting it.
             const actor_15 = this.actor;
             const host2 = actor_15.getHostObject();
@@ -148,16 +147,15 @@ export class CCollectorCommand extends CUnitOrderCommand {
               const p_1 = interval4 >>> 0;
               const p_2 = this.world.getGameTimeValue();
               const nextTime = addGameTime(p_2, p_1);
-              nextRound.setValue((nextTime >>> 0));
+              nextRound = nextTime >>> 0;
             } else {
               const quarterWeek2 = getMinutesPerWeek() >>> 2;
               const q_2 = quarterWeek2 >>> 0;
               const roundEnd2 = addGameTime(this.collectionRoundTime.value, q_2);
-              nextRound.setValue((roundEnd2 >>> 0));
+              nextRound = roundEnd2 >>> 0;
             }
-            const copyPtr = new CPtr();
-            this.collectionRoundTime.setValue(nextRound.value);
-            return this.world.scheduleEvent(this, 0x3ea, nextRound.value);
+            this.collectionRoundTime.setValue(nextRound);
+            return this.world.scheduleEvent(this, 0x3ea, nextRound);
           }
           default:
             throw new Error('sub_428d62: bad pc 0x' + pc.toString(16));
@@ -279,7 +277,6 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.collectionBlock = area;
       this.world = world;
       this.actor = actor;
-      const copyPtr = new CPtr();
       this.collectionRoundTime.setValue(this.world.getGameTimeValue());
       this.isCollectorStarted = 0;
       return this;
