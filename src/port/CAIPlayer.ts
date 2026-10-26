@@ -27,7 +27,18 @@ const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
-    [key: string]: any;   // fields are not declared yet
+    // The plan flags recomputed by updatePlan (0/1).
+    declare wantsRecruitBest: number;
+    declare wantsRecruitThug: number;
+    declare wantsOpenBusiness: number;
+    declare isOutgunned: number;
+    declare isAttackingIntruder: number;
+    declare isAttackingRival: number;
+    declare isAttackingLocalPlayer: number;
+    declare rivalTarget: CPlayer | 0;
+    declare intruderTarget: CCharacter | 0;
+    declare businessPreference: number;  // 1..3
+    declare aiParams: Int32Array;
     // Original: sub_461690 at 0x461690
     // cell is packed (x | y<<16). If the cell holds a business (kind 0) owned by another player who is not an ally
     // (relation != 2), a 50% AI roll passes and the building's district class != 2: posts a CExtortCommand and
@@ -162,7 +173,7 @@ export class CAIPlayer extends CPlayer {
         }
         if (this.isAttackingRival !== 0) {
           if (this.getRelation(this.rivalTarget) !== 2) {
-            const rivalHq = this.rivalTarget.findHeadquarters();
+            const rivalHq = (this.rivalTarget as CPlayer).findHeadquarters();   // set whenever isAttackingRival is
             if (rivalHq === 0) {
               return rivalHq;
             }
@@ -401,14 +412,14 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462028 at 0x462028
     // Returns the last matching unit in the list.
     /** Return a rival unit that is not a money collector within 30 cells of the HQ, or null. */
-    findIntruderNearHq() {
+    findIntruderNearHq(): CCharacter | 0 {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return 0;
       }
-      let intruder = 0;
+      let intruder: CCharacter | 0 = 0;
       // Float local written by getDistanceTo, which returns the same reference
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
