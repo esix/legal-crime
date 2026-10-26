@@ -14,7 +14,7 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CTileSet, CCharacter, CWorld } from "./classes.ts";
+import type { CCharacter, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -141,13 +141,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4211f0 at 0x4211f0
-    setOwner(owner: any) {
+    setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
         let changed = 0;
         if (oldOwner !== 0) {
           const localPlayer = this.world.getLocalPlayer();
-          const own = this.owner;
+          const own = this.owner as CPlayer;
           if (localPlayer === own) {
             if (own.isAlive() !== 0) {
               this.world.removeFromCategoryList(this, 4);
@@ -213,12 +213,12 @@ export class CBusinessBuilding extends CStaticObject {
                 if (bizEntry.illegalKind !== int16(G.businessMenuKind)) {
                   break next;
                 }
-                const own = this.owner;
+                const own = this.owner as CPlayer;
                 if (own.canOpenBusiness(int16(bizType)) === 0) {
                   break next;
                 }
                 if ((row) < 5) {
-                  const own2 = this.owner;
+                  const own2 = this.owner as CPlayer;
                   const policePoints = own2.getBusinessPolicePoints(int16(bizType));
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
@@ -281,7 +281,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.getBusinessCategory() !== 4) {
             break tail;
           }
-          const own3 = this.owner;
+          const own3 = this.owner as CPlayer;
           if (own3.findHeadquarters() === this) {
             break tail;
           }
@@ -652,7 +652,7 @@ export class CBusinessBuilding extends CStaticObject {
     setBusinessType(businessType: any) {
       let wasFull = 0;
       let lhs = this.getMaxHitPoints();
-      let rhs = uint16(this.hitPoints);
+      let rhs: any = uint16(this.hitPoints);
       if (lhs === rhs) {
         wasFull = 1;
       }
@@ -670,7 +670,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (BUSINESS_TYPES[this.businessType].visibility === 2 && rhs !== 0) {
           this.updateRelation();
           const name = this.getTypeName();
-          const owner = this.owner;
+          const owner = this.owner as CPlayer;
           const ownerName = owner.getName();
           const fmt = G.stringTable.getString(0x1e, 0x16);
           // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
@@ -1569,7 +1569,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420c90 at 0x420c90
     /** Constructor (CBusinessBuilding). */
-    initBusinessBuilding(world: CWorld, packedPos: number, owner: number, businessIdx: number): any {
+    initBusinessBuilding(world: CWorld, packedPos: number, owner: CPlayer | 0, businessIdx: number): any {
       this.initStaticObject(world, packedPos);
       this.unusedTimeB8.clearValue();
       this.lastDamageTime.clearValue();

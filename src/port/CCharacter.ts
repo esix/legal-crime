@@ -227,7 +227,7 @@ export class CCharacter extends CMobileObject {
       const monthTime = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
       this.world.scheduleEvent(this, 2, monthTime);
       this.world.addToCategoryList(this, 1);
-      if (this.owner.isPlayer()) {
+      if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
       }
       let res = this.world.getLocalPlayer();
@@ -1086,7 +1086,7 @@ export class CCharacter extends CMobileObject {
           if (toBb5e) {
             let message = "";
             const moneyStr = formatNumberWithSpaces(this.carriedMoney);
-            const p14 = this.owner;
+            const p14 = this.owner as CPlayer;
             const nameStr = p14.getName();
             const fmt = G.stringTable.getString(0x1d, 0x10);
             message = format(fmt, nameStr, moneyStr);
@@ -1605,7 +1605,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c890 at 0x42c890
     // A recently-fired type-9 unit uses a fixed value against units on foot.
     getMinDamage(target: CMapObject) {
-      if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
+      if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
           const now = this.world.getGameTimeValue();
           const c1 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
@@ -1626,7 +1626,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c960 at 0x42c960
     // A recently-fired type-9 unit uses a fixed value against units on foot.
     getMaxDamage(target: CMapObject) {
-      if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
+      if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
           const now = this.world.getGameTimeValue();
           const c1 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
@@ -1698,7 +1698,7 @@ export class CCharacter extends CMobileObject {
           return 1;
         }
         if (cmd !== 0xa) return 0;
-        const pl = this.owner;
+        const pl = this.owner as CPlayer;
         if (pl.hasFavoursFor(0x12) === 0) return 0;
         const now = this.world.getGameTimeValue();
         const value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
@@ -1741,12 +1741,12 @@ export class CCharacter extends CMobileObject {
           if (cmd === 1 || cmd === 2 || cmd === 8) return 0;
         }
         if (cmd === 2) {
-          const pl = this.owner;
+          const pl = this.owner as CPlayer;
           if ((pl.isBribePanelEnabled() & 0xffff) === 0) return 0;
         }
         if (cmd === 0 || cmd === 1 || cmd === 2 || cmd === 8) return 1;
         if (cmd !== 0xa) return 0;
-        const pl2 = this.owner;
+        const pl2 = this.owner as CPlayer;
         if (pl2.hasFavoursFor(0x12) === 0) return 0;
         const now = this.world.getGameTimeValue();
         const value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;

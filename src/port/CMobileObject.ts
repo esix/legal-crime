@@ -12,7 +12,9 @@ import type { CTileSet, CRoad, CWorld } from "./classes.ts";
 // The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
 const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
 
-export class CMobileObject extends CMapObject {
+export abstract class CMobileObject extends CMapObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind() {
       return 2;

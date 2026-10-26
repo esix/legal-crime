@@ -9,7 +9,9 @@ import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
 import type { CTileSet, CCharacter, CCityBlock, CWorld } from "./classes.ts";
 
-export class CStaticObject extends CMapObject {
+export abstract class CStaticObject extends CMapObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_402910 at 0x402910
     getPosition() {
       return this.cellPos;

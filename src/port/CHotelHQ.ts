@@ -72,7 +72,7 @@ export class CHotelHQ extends CStaticObject {
         const msg = G.stringTable.getString(0x11, 0);
         postGameMessage(1, this.cellPos, msg);
       } else {
-        const ownerName = this.owner.getName();
+        const ownerName = (this.owner as CPlayer).getName();
         const fmt = G.stringTable.getString(0x11, 1);
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
@@ -260,7 +260,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(1, 5, 0xad6, repairText, 0x72);
           }
         }
-        if (this.owner.findHeadquarters() !== this) {
+        if ((this.owner as CPlayer).findHeadquarters() !== this) {
           let showMsg = false;
           if (!this.getCurrentCommand()) {
             showMsg = true;
@@ -279,7 +279,7 @@ export class CHotelHQ extends CStaticObject {
         if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== 5) {
           const plrFbiRaid = this.world.getLocalPlayer();
           if (plrFbiRaid.hasFavoursFor(0x11)) {
-            if (!this.owner.isFbiRaidActive()) {
+            if (!(this.owner as CPlayer).isFbiRaidActive()) {
               // favour cost, truncated to int32
               const n_415343 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x11].points));
               if (n_415343 > 1) {
@@ -292,7 +292,7 @@ export class CHotelHQ extends CStaticObject {
           }
           const plrInvestig = this.world.getLocalPlayer();
           if (plrInvestig.hasFavoursFor(0x16)) {
-            if (!this.owner.isInvestigationActive()) {
+            if (!(this.owner as CPlayer).isInvestigationActive()) {
               // favour cost, truncated to int32
               const n_4153d6 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x16].points));
               if (n_4153d6 > 1) {
@@ -305,7 +305,7 @@ export class CHotelHQ extends CStaticObject {
           }
           const plrRumour = this.world.getLocalPlayer();
           if (plrRumour.hasFavoursFor(0x1a)) {
-            if (!this.owner.isRumourActive()) {
+            if (!(this.owner as CPlayer).isRumourActive()) {
               // favour cost, truncated to int32
               const n_415469 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1a].points));
               if (n_415469 > 1) {
@@ -358,7 +358,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415d24 at 0x415d24
     // Command request; commandId is read as int16.
     issueCommand(commandId: any) {
-      let value = this.owner;
+      let value: any = this.owner;
       if (!value) {
         return value;
       }
@@ -441,7 +441,7 @@ export class CHotelHQ extends CStaticObject {
         const msg = G.stringTable.getString(0x11, 0x25);
         postGameMessage(1, this.cellPos, msg);
       } else {
-        const owner = this.getOwner();
+        const owner = this.getOwner() as CPlayer;
         const ownerName = owner.getName();
         const fmt = G.stringTable.getString(0x11, 0x26);
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
@@ -493,39 +493,39 @@ export class CHotelHQ extends CStaticObject {
         return retVal;
       }
       if (code === 0x14) {
-        retVal = this.owner.isFbiRaidActive();
+        retVal = (this.owner as CPlayer).isFbiRaidActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x11);
         if (retVal === 0) return retVal;
-        retVal = this.owner.startFbiRaid();
+        retVal = (this.owner as CPlayer).startFbiRaid();
         return retVal;
       }
       if (code === 0x15) {
-        retVal = this.owner.isInvestigationActive();
+        retVal = (this.owner as CPlayer).isInvestigationActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x16);
         if (retVal === 0) return retVal;
-        retVal = this.owner.startInvestigation();
+        retVal = (this.owner as CPlayer).startInvestigation();
         return retVal;
       }
       if (code === 0x16) {
-        retVal = this.owner.isRumourActive();
+        retVal = (this.owner as CPlayer).isRumourActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x1a);
         if (retVal === 0) return retVal;
-        retVal = this.owner.startBlackmailRumour();
+        retVal = (this.owner as CPlayer).startBlackmailRumour();
         return retVal;
       }
       if (code === 0x17) {
         retVal = obj.spendFavoursFor(0x20);
         if (retVal === 0) return retVal;
-        retVal = this.owner.exposeAsSnitch();
+        retVal = (this.owner as CPlayer).exposeAsSnitch();
         return retVal;
       }
       if (code === 0x18) {
         retVal = obj.spendFavoursFor(0x22);
         if (retVal === 0) return retVal;
-        retVal = this.owner.announceDeath();
+        retVal = (this.owner as CPlayer).announceDeath();
         return retVal;
       }
       if (code === 0x1a) {

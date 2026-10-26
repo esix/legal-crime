@@ -24,7 +24,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
+import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, PixelRect, Surface } from "../host/display.ts";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
@@ -1431,7 +1431,7 @@ export class CGameScreen {
         posX = 0;
         posY = 0;
         if ((this.markedObject as CMapObject).isMobileObject() !== 0) {
-          ({ dx: posX, dy: posY } = (this.markedObject as CMapObject).getDrawOffset(1));
+          ({ dx: posX, dy: posY } = (this.markedObject as CMobileObject).getDrawOffset(1));
           posY = (posY + -2) | 0;
         } else {
           posY = (posY + 1) | 0;

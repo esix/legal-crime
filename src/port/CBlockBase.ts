@@ -10,7 +10,7 @@ import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";
 import { isUnsignedLess } from "./math.js";
 // </imports>
-import type { CAIPlayer, CBusinessBuilding, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
 // Favour cooldown after favour action 0x15, in days (double 3.5).
 const FAVOUR_15_COOLDOWN_DAYS = 3.5;
@@ -46,7 +46,7 @@ export class CBlockBase extends CStaticObject {
       if (this.findHeadquartersOfOwner(building.getOwner()) === 0) {
         return 0;
       }
-      const ownerObjectId = building.getOwner().getObjectId();
+      const ownerObjectId = (building.getOwner() as CPlayer).getObjectId();
       const ownerId = int16(ownerObjectId);
       const records = this.collectorRecords;
       const existing = records.containsObjectId(ownerObjectId);
@@ -55,7 +55,7 @@ export class CBlockBase extends CStaticObject {
       }
       const record = new CCollectorRecord().initCollectorRecord();
       let collector = new CCharacter();
-      const owner = building.getOwner();
+      const owner = building.getOwner() as CPlayer;
       const hqOwner = building.getOwner();
       const hq = this.findHeadquartersOfOwner(hqOwner);
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
@@ -320,7 +320,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_41fef0 at 0x41fef0
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
-    findHeadquartersOfOwner(owner: CAIPlayer) {
+    findHeadquartersOfOwner(owner: CPlayer | 0) {
       const list = this.world.getCategoryList(0);
       let obj = list.seek(4, 0);   // op 4 = first
       if (obj === 0) {

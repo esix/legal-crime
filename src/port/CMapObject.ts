@@ -9,12 +9,24 @@ import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
-import type { CCharacter, CWorld } from "./classes.ts";
+import type { CCharacter, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
-export class CMapObject extends CGameObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+export abstract class CMapObject extends CGameObject {
+    // Set by the constructor. The default constructor leaves it as allocated, but only the map-object tag table's
+    // factories use it, and nothing calls them.
+    declare world: CWorld;
+    declare selected: number;
+    declare owner: CPlayer | 0;
+    declare localRelation: number;      // of the local player to the owner
+    declare lastSeenTime: number;
+    declare hitPoints: number;
+    declare selectionMarkerFrame: number;
+
+    // Pure virtual in the original (null vtable slots 0 and 24).
+    abstract getKind(): number;
+    abstract getPosition(): number;
+
     // Original: sub_402930 at 0x402930
     /** Returns the selection flag. */
     isSelected() {
@@ -227,7 +239,7 @@ export class CMapObject extends CGameObject {
     // Recomputes localRelation: 0 when the object is of kind 5 and owned by the local player, else 5.
     // Returns the last value computed (the kind, or the local player).
     onAddedToWorld() {
-      let result = this.getKind();
+      let result: any = this.getKind();
       if (result === 5) {
         result = this.world.getLocalPlayer();
         if (result === this.owner) {
@@ -253,14 +265,14 @@ export class CMapObject extends CGameObject {
     // Original: sub_438690 at 0x438690
     // When the owner changes to the local player, the relation is recomputed.
     /** Changes the owning player and refreshes relation/notifications. */
-    setOwner(owner: any) {
+    setOwner(owner: CPlayer | 0) {
       if (this.owner === owner) {
         // UNVERIFIED: the original returns a pointer to the owner field on this path; represented as fieldPtr.
         // No caller was found to read it.
         return fieldPtr(this, 0x14);
       }
       this.owner = owner;
-      let result = this.world.getLocalPlayer();
+      let result: any = this.world.getLocalPlayer();
       if (result === this.owner) {
         result = this.updateRelation();
       }
@@ -270,7 +282,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_4386d0 at 0x4386d0
     /** Recomputes the local player's relation to the owner. */
     updateRelation() {
-      const localPlayer = this.world.getLocalPlayer();
+      const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
       const relation = localPlayer.getRelation(this.owner);
       this.localRelation = relation | 0;
       return relation;
