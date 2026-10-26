@@ -43,10 +43,8 @@ export class CRecruitCommand extends CCommand {
         }
         this.recruitUnitType = this.params[0] | 0;
         const nowPtr = new CPtr();  // stack CPtr temporaries
-        const copyPtr = new CPtr();
-        this.startTime.setValueAndCopyTo(copyPtr, this.world.copyGameTimeTo(nowPtr).value);
-        const nowPtr2 = new CPtr();
-        const now = this.world.copyGameTimeTo(nowPtr2).getValue();
+        this.startTime.setValue(this.world.getGameTimeValue());
+        const now = this.world.getGameTimeValue();
         const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
         const player2 = this.getIssuingPlayer();
         const baseCount = player2.countBases();
@@ -54,13 +52,10 @@ export class CRecruitCommand extends CCommand {
         // signed 32-bit division, truncates toward zero
         const scaledDuration = idiv32(duration, bases, 0x42776b);
         const endValue = (now + scaledDuration) | 0;
-        const endPtr = new CPtr();
-        const copyPtr2 = new CPtr();
-        this.endTime.setValueAndCopyTo(copyPtr2, endPtr.setValue(endValue).value);
+        this.endTime.setValue((endValue >>> 0));
         this.recruitSite.setCurrentCommand(this);
         const end = this.endTime.getValue();
-        const wakePtr = new CPtr();
-        this.world.scheduleEvent(this, 0x3e8, wakePtr.setValue(end).value);
+        this.world.scheduleEvent(this, 0x3e8, (end >>> 0));
         return 1;
       }
       if (code !== 0x3e8) {
@@ -144,7 +139,7 @@ export class CRecruitCommand extends CCommand {
     // Progress: *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
     getProgress(): number {
       const nowPtr = new CPtr();
-      const now = this.world.copyGameTimeTo(nowPtr).getValue();
+      const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
       const elapsed = (now - start) | 0;
       const elapsedFp = fromInt32(elapsed);     // kept at 80-bit precision

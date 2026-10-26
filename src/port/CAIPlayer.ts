@@ -583,30 +583,28 @@ export class CAIPlayer extends CPlayer {
       const dueB = new CPtr();
       const timeC = new CPtr();
       const dueC = new CPtr();
-      const timeD = new CPtr();
-      const dueD = new CPtr();
       super.onAddedToWorld();
-      let time = this.world.copyGameTimeTo(timeA).getValue();
+      let time = this.world.getGameTimeValue();
       let interval = getBaseTimeInterval();
       time = (time + interval) | 0;
-      let dueTime = dueA.setValue(time).value;
+      let dueTime = time >>> 0;
       this.world.scheduleEvent(this, 0x44d, dueTime);
-      time = this.world.copyGameTimeTo(timeB).getValue();
+      time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       time = (time + Math.imul(2, interval)) | 0;
-      dueTime = dueB.setValue(time).value;
+      dueTime = time >>> 0;
       this.world.scheduleEvent(this, 0x44e, dueTime);
-      time = this.world.copyGameTimeTo(timeC).getValue();
+      time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       interval = Math.imul(3, interval);
       time = (time + interval) | 0;
-      dueTime = dueC.setValue(time).value;
+      dueTime = time >>> 0;
       this.world.scheduleEvent(this, 0x44f, dueTime);
-      time = this.world.copyGameTimeTo(timeD).getValue();
+      time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       interval = Math.imul(3, interval);
       time = (time + interval) | 0;
-      dueTime = dueD.setValue(time).value;
+      dueTime = time >>> 0;
       return this.world.scheduleEvent(this, 0x450, dueTime);
     }
 
@@ -627,31 +625,31 @@ export class CAIPlayer extends CPlayer {
       switch (eventIdx) {
         case 0: {
           this.orderIdleUnits();
-          let time = this.world.copyGameTimeTo(timeA).getValue();
+          let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
-          const dueTime = dueA.setValue(time).value;
+          const dueTime = time >>> 0;
           this.world.scheduleEvent(this, 0x44d, dueTime);
           break;
         }
         case 1: {
           this.executePlan();
-          let time = this.world.copyGameTimeTo(timeB).getValue();
+          let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
-          const dueTime = dueB.setValue(time).value;
+          const dueTime = time >>> 0;
           this.world.scheduleEvent(this, 0x44e, dueTime);
           break;
         }
         case 2: {
           this.updatePlan();
-          let time = this.world.copyGameTimeTo(timeC).getValue();
+          let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
-          const dueTime = dueC.setValue(time).value;
+          const dueTime = time >>> 0;
           this.world.scheduleEvent(this, 0x44f, dueTime);
           break;
         }

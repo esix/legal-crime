@@ -15,13 +15,12 @@ import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.js";
 /** Constructs a city block and creates a static object for every cell of its grid. */
 export function initCityBlock(block: any, world: any, packedPos: any, blockType: any) {
     const tmpPtrA = new CPtr();    // stack CPtr temporary
-    const tmpPtrB = new CPtr();    // stack CPtr temporary
     block.initBlockBase(world, packedPos);
     let eax = block;
     setClass(eax, CCityBlock);
     eax.field_0x64 = int16(blockType);
     const zeroRef = tmpPtrA.setValue(0);
-    block.field_0x60.setValueAndCopyTo(tmpPtrB, zeroRef.value);
+    block.field_0x60.setValue(zeroRef.value);
     // only the low 16 bits of the following sums are stored
     const posX = int16(packedPos);
     let blk = block;

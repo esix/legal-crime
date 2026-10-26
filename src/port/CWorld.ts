@@ -689,7 +689,7 @@ export class CWorld {
                     const curEvent = this.scheduler.getCurrentEvent();
                     const eventTime = curEvent.getEventTime(timeTmp);
                     // gameTime = event time
-                    this.gameTime.setValueAndCopyTo(timeCopy, eventTime.value);
+                    this.gameTime.setValue(eventTime.value);
                     const eventCode = curEvent.getEventCode();
                     const eventTarget = curEvent.getEventTarget();
                     // The original passes the 16-bit event code with stale upper bits (the high word of the event
@@ -1043,7 +1043,7 @@ export class CWorld {
                 const playerNum = this.localPlayer.getPlayerNumber();
                 let print = 1;
                 if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
-                    const gameTime = this.copyGameTimeTo(timeTmp).getValue();
+                    const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getBaseTimeInterval(), 0x384);
                     if ((gameTime | 0) === (endTime)) {
                         print = 0;
@@ -7109,7 +7109,7 @@ export class CWorld {
         this.notifyContext = 0;
         this.notifyCallback = 0;
         const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.field_0x0);
+        this.gameTime.setValue(zeroRef.field_0x0);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
         this.gameRunning = 0;
@@ -7180,7 +7180,7 @@ export class CWorld {
         this.notifyContext = 0;
         this.notifyCallback = 0;
         const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.field_0x0);
+        this.gameTime.setValue(zeroRef.field_0x0);
         this.syncIntervalMs = 0x3e8;
         this.isHost = 0;
         this.gameRunning = 0;
@@ -7251,7 +7251,7 @@ export class CWorld {
         this.notifyContext = 0;
         this.notifyCallback = 0;
         const zeroRef = zeroTime.setValue(0);
-        this.gameTime.setValueAndCopyTo(timeCopy, zeroRef.value);
+        this.gameTime.setValue(zeroRef.value);
         this.syncIntervalMs = 0x3e8;
         this.isHost = hostFlag | 0;
         this.gameRunning = 0;

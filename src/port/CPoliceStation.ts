@@ -167,9 +167,7 @@ export class CPoliceStation extends CStaticObject {
         const world = this.world;
         const destObj = world.getObjectById(destId);
         let cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
-        const nowPtr1 = new CPtr();      // stack CPtr temporaries
-        const timePtr1 = new CPtr();
-        const when1 = timePtr1.setValue(this.world.copyGameTimeTo(nowPtr1).getValue()).field_0x0;
+        const when1 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd1, 1, when1);
         return;
       }
@@ -181,17 +179,13 @@ export class CPoliceStation extends CStaticObject {
         }
         this.isCancellingOrder = 0;
         let cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);
-        const nowPtr2 = new CPtr();
-        const timePtr2 = new CPtr();
-        const when2 = timePtr2.setValue(this.world.copyGameTimeTo(nowPtr2).getValue()).field_0x0;
+        const when2 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd2, 1, when2);
         return;
       }
       if ((code === 3 || code === 1) && int16(this.isCancellingOrder) === 0) {
         let cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
-        const nowPtr3 = new CPtr();
-        const timePtr3 = new CPtr();
-        const when3 = timePtr3.setValue(this.world.copyGameTimeTo(nowPtr3).getValue()).field_0x0;
+        const when3 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd3, 1, when3);
         return;
       }
@@ -203,9 +197,7 @@ export class CPoliceStation extends CStaticObject {
         }
         this.isCancellingOrder = 0;
         let cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);
-        const nowPtr4 = new CPtr();
-        const timePtr4 = new CPtr();
-        const when4 = timePtr4.setValue(this.world.copyGameTimeTo(nowPtr4).getValue()).field_0x0;
+        const when4 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd4, 1, when4);
       }
     }

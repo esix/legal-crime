@@ -227,10 +227,8 @@ export class CCadillac extends CCharacter {
       if (toC9) {
         playGameSound(1, 0);
       }
-      const nowTmp = new CPtr();
-      const dueTmp = new CPtr();
-      const now = this.world.copyGameTimeTo(nowTmp).getValue();
-      const due = dueTmp.setValue((now + 1) | 0).field_0x0;
+      const now = this.world.getGameTimeValue();
+      const due = (now + 1) >>> 0;
       this.world.scheduleEvent(this, 6, due);
       this.actionState = 0xc;
       this.animFrame = 0;

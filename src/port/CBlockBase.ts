@@ -28,27 +28,23 @@ export class CBlockBase extends CStaticObject {
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {
       const nowBuf = new CPtr();
-      const delayBuf = new CPtr();
-      const wakeBuf = new CPtr();
       const zeroBuf = new CPtr();
       const resultBuf = new CPtr();
       const minutesPerWeek = getMinutesPerWeek();
       const delay = randomBelow(minutesPerWeek);
-      const delayTime = delayBuf.setValue(int16(delay)).value;
-      const now = this.world.copyGameTimeTo(nowBuf).value;
+      const delayTime = (int16(delay)) >>> 0;
+      const now = this.world.getGameTimeValue();
       const wakeTime = addGameTime(now, delayTime);
-      const wakeValue = wakeBuf.setValue(wakeTime).value;
+      const wakeValue = wakeTime >>> 0;
       this.world.scheduleEvent(this, 1, wakeValue);
-      const s1b = zeroBuf.setValue(0).value;
+      const s1b = 0 >>> 0;
       return this.favourCooldownUntil.setValueAndCopyTo(resultBuf, s1b);
     }
 
     // Original: sub_41fc15 at 0x41fc15
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
     ensureCollectorFor(building: CBusinessBuilding) {
-      const timeBuf = new CPtr();
       const zeroBuf = new CPtr();
-      const copyBuf = new CPtr();
       let rc = building.getOwner();
       if (rc === 0) {
         return rc;
@@ -75,15 +71,15 @@ export class CBlockBase extends CStaticObject {
       collector = collector.initCharacter(this.world, spawnCell, 7, owner);
       this.world.registerObject(collector);
       let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
-      const gameTime = this.world.copyGameTimeTo(timeBuf).value;
+      const gameTime = this.world.getGameTimeValue();
       this.world.scheduleEvent(command, 1, gameTime);
       edi.ownerId = ownerId;
       rc = collector.getObjectId();
       edi.collectorId = int16(rc);
       edi.collectorActive = 1;
       edi.unknown14 = 0;
-      const zeroTime = zeroBuf.setValue(0).value;
-      edi.timeStamp.setValueAndCopyTo(copyBuf, zeroTime);
+      const zeroTime = 0 >>> 0;
+      edi.timeStamp.setValue(zeroTime);
       return records.insert(8, edi);
     }
 
@@ -123,7 +119,7 @@ export class CBlockBase extends CStaticObject {
         }
       }
       record.collectorActive = 0;
-      const now = this.world.copyGameTimeTo(nowBuf).value;
+      const now = this.world.getGameTimeValue();
       return record.timeStamp.setValueAndCopyTo(resultBuf, now);
     }
 
@@ -182,13 +178,7 @@ export class CBlockBase extends CStaticObject {
     // Weekly: drops records of dead owners and respawns collectors lost more than a week ago. The event code is
     // never read.
     onTimerEvent(eventCode: number) {
-      const periodBuf = new CPtr();
       const nowBuf = new CPtr();
-      const dueBuf = new CPtr();
-      const schedNowBuf = new CPtr();
-      const nextNowBuf = new CPtr();
-      const nextPeriodBuf = new CPtr();
-      const nextWakeBuf = new CPtr();
       const records = this.collectorRecords;
       // op 4 = first
       let record = records.seek(4, 0);
@@ -206,12 +196,12 @@ export class CBlockBase extends CStaticObject {
               }
             }
             if (!skip) {
-              const t1 = this.world.copyGameTimeTo(nowBuf).field_0x0;
+              const t1 = this.world.getGameTimeValue();
               const minutesPerWeek = getMinutesPerWeek();
-              const u1 = periodBuf.setValue(minutesPerWeek).field_0x0;
+              const u1 = minutesPerWeek >>> 0;
               const u0 = record.timeStamp.field_0x0;
               const dueTime = addGameTime(u0, u1);
-              const t0 = dueBuf.setValue(dueTime).field_0x0;
+              const t0 = dueTime >>> 0;
               // unsigned t0 < t1
               if (isUnsignedLess(t0, t1)) {
                 collector = new CCharacter();
@@ -220,7 +210,7 @@ export class CBlockBase extends CStaticObject {
                 collector = collector.initCharacter(this.world, spawnCell, 7, owner);
                 this.world.registerObject(collector);
                 let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
-                const now = this.world.copyGameTimeTo(schedNowBuf).field_0x0;
+                const now = this.world.getGameTimeValue();
                 this.world.scheduleEvent(command, 1, now);
                 const collectorId = collector.getObjectId();
                 record.collectorId = int16(collectorId);
@@ -232,10 +222,10 @@ export class CBlockBase extends CStaticObject {
         } while (record !== 0);
       }
       const nextPeriod = getMinutesPerWeek();
-      const nextDelay = nextPeriodBuf.setValue(nextPeriod).value;
-      const nextNow = this.world.copyGameTimeTo(nextNowBuf).value;
+      const nextDelay = nextPeriod >>> 0;
+      const nextNow = this.world.getGameTimeValue();
       const nextWake = addGameTime(nextNow, nextDelay);
-      const s2b = nextWakeBuf.setValue(nextWake).value;
+      const s2b = nextWake >>> 0;
       this.world.scheduleEvent(this, 1, s2b);
       return 1;
     }
@@ -268,48 +258,36 @@ export class CBlockBase extends CStaticObject {
         return;                               // the original returns a stale value
       }
       if (sender.spendFavoursFor(0x1c)) {
-        const nowPtr1 = new CPtr();
-        const durPtr1 = new CPtr();
-        const endPtr1 = new CPtr();
-        const outPtr1 = new CPtr();
         let minutes = getMinutesPerWeek();
         minutes = (minutes + minutes) | 0;
-        const duration = durPtr1.setValue(minutes).field_0x0;
-        const now = this.world.copyGameTimeTo(nowPtr1).field_0x0;
+        const duration = minutes >>> 0;
+        const now = this.world.getGameTimeValue();
         const eax_2 = addGameTime(now, duration);
-        const v = endPtr1.setValue(eax_2).field_0x0;
-        this.favourCooldownUntil.setValueAndCopyTo(outPtr1, v);
+        const v = eax_2 >>> 0;
+        this.favourCooldownUntil.setValue(v);
         return;
       }
       if (sender.spendFavoursFor(0x19)) {
-        const nowPtr2 = new CPtr();
-        const durPtr2 = new CPtr();
-        const endPtr2 = new CPtr();
-        const outPtr2 = new CPtr();
         const minutes = getMinutesPerWeek();
-        const duration = durPtr2.setValue(minutes).field_0x0;
-        const now = this.world.copyGameTimeTo(nowPtr2).field_0x0;
+        const duration = minutes >>> 0;
+        const now = this.world.getGameTimeValue();
         const eax_2 = addGameTime(now, duration);
-        const v = endPtr2.setValue(eax_2).field_0x0;
-        this.favourCooldownUntil.setValueAndCopyTo(outPtr2, v);
+        const v = eax_2 >>> 0;
+        this.favourCooldownUntil.setValue(v);
         return;
       }
       if (sender.spendFavoursFor(0x15)) {
-        const nowPtr3 = new CPtr();
-        const durPtr3 = new CPtr();
-        const endPtr3 = new CPtr();
-        const outPtr3 = new CPtr();
         const dayMinutes = getMinutesPerDay();
         // (double)(uint32) dayMinutes, loaded as an X87 value
         const st0 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
         const scaled = toDouble(mul(st0, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
         const [lo, hi] = qwordHalves(scaled);
         const eax_2 = crtDoubleToUint32(hi, lo);
-        const duration = durPtr3.setValue(eax_2).field_0x0;
-        const now = this.world.copyGameTimeTo(nowPtr3).field_0x0;
+        const duration = eax_2 >>> 0;
+        const now = this.world.getGameTimeValue();
         const endTime = addGameTime(now, duration);
-        const v = endPtr3.setValue(endTime).field_0x0;
-        this.favourCooldownUntil.setValueAndCopyTo(outPtr3, v);
+        const v = endTime >>> 0;
+        this.favourCooldownUntil.setValue(v);
       }
       return;                                 // the original returns the last callee's result
     }

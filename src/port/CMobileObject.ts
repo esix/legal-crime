@@ -120,7 +120,7 @@ export class CMobileObject extends CMapObject {
       const jitter = randomBelow(baseInterval);
       const jitter16 = int16(jitter);
       const wakeTime = (now + jitter16) | 0;
-      const wakeValue = wakeTimePtr.setValue(wakeTime).value;
+      const wakeValue = wakeTime >>> 0;
       return this.world.scheduleEvent(this, 5, wakeValue);
     }
 
@@ -128,16 +128,15 @@ export class CMobileObject extends CMapObject {
     // Event 5: while alive, scan the surroundings and reschedule after the base time interval.
     onTimerEvent(eventCode: any) {
       const gameTimePtr = new CPtr();
-      const delayPtr = new CPtr();
       const wakeTimePtr = new CPtr();
       if (uint16(eventCode) === 5) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
           const baseInterval = getBaseTimeInterval();
-          const delay = delayPtr.setValue(baseInterval).field_0x0;
-          const s0b = this.world.copyGameTimeTo(gameTimePtr).field_0x0;
+          const delay = baseInterval >>> 0;
+          const s0b = this.world.getGameTimeValue();
           const wakeTime = addGameTime(s0b, delay);
-          const wakeValue = wakeTimePtr.setValue(wakeTime).field_0x0;
+          const wakeValue = wakeTime >>> 0;
           this.world.scheduleEvent(this, 5, wakeValue);
         }
       }

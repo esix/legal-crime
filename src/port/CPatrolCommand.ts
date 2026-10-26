@@ -39,14 +39,11 @@ export class CPatrolCommand extends CUnitOrderCommand {
       } else {
         this.destination = this.waypointB;
       }
-      const wakePtr = new CPtr();
-      const intervalPtr = new CPtr();
-      const nowPtr = new CPtr();
       const interval = getBaseTimeInterval();
-      const intervalTime = intervalPtr.setValue(interval).value;
-      const nowTime = this.world.copyGameTimeTo(nowPtr).value;
+      const intervalTime = interval >>> 0;
+      const nowTime = this.world.getGameTimeValue();
       const wakeTime = addGameTime(nowTime, intervalTime);
-      const wakeAt = wakePtr.setValue(wakeTime).value;
+      const wakeAt = wakeTime >>> 0;
       return this.world.scheduleEvent(this, 0x3ea, wakeAt);
     }
 

@@ -35,14 +35,13 @@ export class CMovementCommand extends CCommand {
     // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
     onTimerEvent(eventCode: number) {
       const nowBuf = new CPtr();
-      const startBuf = new CPtr();
       const nowBuf2 = new CPtr();
       const wakeBuf = new CPtr();
       if (int16(eventCode) === 1) {
         this.actorStartPos = this.actor.getPosition() | 0;
       }
       const now = this.world.copyGameTimeTo(nowBuf);
-      this.moveStartTime.setValueAndCopyTo(startBuf, now.value);
+      this.moveStartTime.setValue(now.value);
       const curPos = this.actor.getPosition();
       let tmp;
       if (this.isDetouring !== 0) {

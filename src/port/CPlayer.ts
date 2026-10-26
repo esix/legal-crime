@@ -573,14 +573,7 @@ export class CPlayer extends CGameObject {
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects() {
       // stack CPtr temporaries
-      const neverTime = new CPtr();
-      const delayTime = new CPtr();
-      const nowTime = new CPtr();
       const dueTime = new CPtr();
-      const nowTime2 = new CPtr();
-      const storedTime = new CPtr();
-      const nowTime3 = new CPtr();
-      const exposeDelay = new CPtr();
       // char[0x100] stack buffers
       // UNVERIFIED: the original can overflow these 0x100-byte buffers (unbounded sprintf with names).
       let message7 = "";
@@ -595,23 +588,23 @@ export class CPlayer extends CGameObject {
         const slotIdx = slot;
         if (this.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
           let fire;
-          const never = neverTime.setValue(-1).field_0x0;
+          const never = (-1) >>> 0;
           const lastTime = this.skillEffectTimes[slotIdx];
           if (isGameTimeEqual(lastTime.field_0x0, never) !== 0) {
             fire = true;
           } else {
-            const now = this.world.copyGameTimeTo(nowTime).field_0x0;
+            const now = this.world.getGameTimeValue();
             let t = getMinutesPerDay();
             const days = TIMED_EFFECT_DAYS[slotIdx];
             t = Math.imul(t, days) >>> 0;  // low dword of the unsigned product
-            const delay = delayTime.setValue(t).field_0x0;
+            const delay = t >>> 0;
             t = addGameTime(lastTime.field_0x0, delay);
-            const due = dueTime.setValue(t).field_0x0;
+            const due = t >>> 0;
             fire = isUnsignedLess(due, now) !== 0;
           }
           if (fire) {
-            const nowVal = this.world.copyGameTimeTo(nowTime2).field_0x0;
-            this.skillEffectTimes[slotIdx].setValueAndCopyTo(storedTime, nowVal);
+            const nowVal = this.world.getGameTimeValue();
+            this.skillEffectTimes[slotIdx].setValue(nowVal);
             const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - 7) | 0;
             if (ugt(caseIdx, 8)) {
               return;                       // the original returns a stale value here
@@ -823,8 +816,8 @@ export class CPlayer extends CGameObject {
                       if (this.getRelation(item.getOwner()) === 1) {
                         playGameSound(0x15, 0);
                         const delayMin = Math.imul(getBaseTimeInterval(), 0x1e);
-                        const delayVal = exposeDelay.setValue(delayMin).field_0x0;
-                        const nowVal13 = this.world.copyGameTimeTo(nowTime3).field_0x0;
+                        const delayVal = delayMin >>> 0;
+                        const nowVal13 = this.world.getGameTimeValue();
                         const exposeUntil = addGameTime(nowVal13, delayVal);
                         item.setExposedTime(exposeUntil);
                         const unitOwner = item.getOwner();
@@ -1463,10 +1456,9 @@ export class CPlayer extends CGameObject {
       } while (i < 0x10);
       i = 0;
       const initPtr = new CPtr();
-      const outPtr = new CPtr();
       do {
         const minusOne = initPtr.setValue(-1);
-        this.skillEffectTimes[int16(i)].setValueAndCopyTo(outPtr, minusOne.value);
+        this.skillEffectTimes[int16(i)].setValue(minusOne.value);
         i = (i + 1) & 0xffff;
       } while (i < 8);
       const baseInterval = getBaseTimeInterval();

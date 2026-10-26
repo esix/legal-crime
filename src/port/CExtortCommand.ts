@@ -41,11 +41,9 @@ export class CExtortCommand extends CUnitOrderCommand {
       if (!alive) {
         return alive;
       }
-      const nowPtr = new CPtr();
-      const wakePtr = new CPtr();
-      const now = this.world.copyGameTimeTo(nowPtr).getValue();
+      const now = this.world.getGameTimeValue();
       const wakeTime = (now + getBaseTimeInterval()) | 0;
-      const wake = wakePtr.setValue(wakeTime).value;
+      const wake = wakeTime >>> 0;
       return this.world.scheduleEvent(this, 0x3ea, wake);
     }
 

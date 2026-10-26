@@ -63,12 +63,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
             const actor_4 = this.actor;
             const host = actor_4.getHostObject();
             host.removeOccupant(actor_4);
-            const nowPtr1 = new CPtr();
-            const wakePtr1 = new CPtr();
-            const now1 = this.world.copyGameTimeTo(nowPtr1).getValue();
+            const now1 = this.world.getGameTimeValue();
             const interval1 = getBaseTimeInterval();
             const wakeTime1 = (now1 + interval1) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, wakePtr1.setValue(wakeTime1).value);
+            return this.world.scheduleEvent(this, 0x3ea, (wakeTime1 >>> 0));
           }
         }
       }
@@ -84,12 +82,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
                 continue;
               }
             }
-            const nowPtr2 = new CPtr();
-            const wakePtr2 = new CPtr();
-            const now2 = this.world.copyGameTimeTo(nowPtr2).getValue();
+            const now2 = this.world.getGameTimeValue();
             const interval2 = getBaseTimeInterval();
             const wakeTime2 = (now2 + interval2) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, wakePtr2.setValue(wakeTime2).value);
+            return this.world.scheduleEvent(this, 0x3ea, (wakeTime2 >>> 0));
           }
           case 0x428f20:
             this.destination = this.findNextIncomeBusinessInBlock();
@@ -114,12 +110,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
             return this.world.unregisterObject(this.actor);
           }
           case 0x428f90: {
-            const nowPtr3 = new CPtr();
-            const wakePtr3 = new CPtr();
-            const now3 = this.world.copyGameTimeTo(nowPtr3).getValue();
+            const now3 = this.world.getGameTimeValue();
             const interval3 = getBaseTimeInterval();
             const wakeTime3 = (now3 + interval3) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, wakePtr3.setValue(wakeTime3).field_0x0);
+            return this.world.scheduleEvent(this, 0x3ea, (wakeTime3 >>> 0));
           }
           case 0x428fcc:
             this.collectionBlock.onCollectorLost(this.actor);
@@ -143,36 +137,26 @@ export class CCollectorCommand extends CUnitOrderCommand {
             const actor_15 = this.actor;
             const host2 = actor_15.getHostObject();
             host2.removeOccupant(actor_15);
-            const nowPtr4 = new CPtr();
-            const quarterPtr = new CPtr();
-            const roundEndPtr = new CPtr();
-            const now_1 = this.world.copyGameTimeTo(nowPtr4).value;
+            const now_1 = this.world.getGameTimeValue();
             const quarterWeek = getMinutesPerWeek() >>> 2;
-            const q_1 = quarterPtr.setValue(quarterWeek).value;
+            const q_1 = quarterWeek >>> 0;
             // The next round starts a quarter week after the current one, or one base interval from now if
             // that moment has already passed.
             const roundEnd = addGameTime(this.collectionRoundTime.value, q_1);
-            if (isUnsignedGreater(roundEndPtr.setValue(roundEnd).value, now_1) === 0) {
+            if (isUnsignedGreater((roundEnd >>> 0), now_1) === 0) {
               const interval4 = getBaseTimeInterval();
-              const intervalPtr = new CPtr();
-              const nowPtr5 = new CPtr();
-              const nextPtr = new CPtr();
-              const copyPtr2 = new CPtr();
-              const p_1 = intervalPtr.setValue(interval4).value;
-              const p_2 = this.world.copyGameTimeTo(nowPtr5).value;
+              const p_1 = interval4 >>> 0;
+              const p_2 = this.world.getGameTimeValue();
               const nextTime = addGameTime(p_2, p_1);
-              nextRound.setValueAndCopyTo(copyPtr2, nextPtr.setValue(nextTime).value);
+              nextRound.setValue((nextTime >>> 0));
             } else {
               const quarterWeek2 = getMinutesPerWeek() >>> 2;
-              const quarterPtr2 = new CPtr();
-              const roundEndPtr2 = new CPtr();
-              const copyPtr3 = new CPtr();
-              const q_2 = quarterPtr2.setValue(quarterWeek2).value;
+              const q_2 = quarterWeek2 >>> 0;
               const roundEnd2 = addGameTime(this.collectionRoundTime.value, q_2);
-              nextRound.setValueAndCopyTo(copyPtr3, roundEndPtr2.setValue(roundEnd2).value);
+              nextRound.setValue((roundEnd2 >>> 0));
             }
             const copyPtr = new CPtr();
-            this.collectionRoundTime.setValueAndCopyTo(copyPtr, nextRound.value);
+            this.collectionRoundTime.setValue(nextRound.value);
             return this.world.scheduleEvent(this, 0x3ea, nextRound.value);
           }
           default:
@@ -295,9 +279,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.collectionBlock = area;
       this.world = world;
       this.actor = actor;
-      const nowPtr = new CPtr();
       const copyPtr = new CPtr();
-      this.collectionRoundTime.setValueAndCopyTo(copyPtr, this.world.copyGameTimeTo(nowPtr).value);
+      this.collectionRoundTime.setValue(this.world.getGameTimeValue());
       this.isCollectorStarted = 0;
       return this;
     }

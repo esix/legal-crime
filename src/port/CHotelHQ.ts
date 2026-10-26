@@ -27,11 +27,10 @@ const NO_MESSAGE_POS = -1;
 export class CHotelHQ extends CStaticObject {
     // Original: sub_4150d2 at 0x4150d2
     onAddedToWorld() {
-      const timeBuf = new CPtr();   // stack CPtr temporary
       super.onAddedToWorld();
       // HP, stored as u16
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
-      const now = this.world.copyGameTimeTo(timeBuf).value;
+      const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, 1, now);
       this.currentCommand = 0;
       this.world.addToCategoryList(this, 0);
@@ -51,17 +50,14 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415160 at 0x415160
     // Execute. The event code is not read.
     onTimerEvent(eventCode: number) {
-      const nextPtr = new CPtr();   // stack CPtr temporary
-      const intervalPtr = new CPtr();   // stack CPtr temporary
-      const nowPtr = new CPtr();   // stack CPtr temporary
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();
       }
       const interval = getBaseTimeInterval();
-      const intervalVal = intervalPtr.setValue(interval).value;
-      const nowVal = this.world.copyGameTimeTo(nowPtr).value;
+      const intervalVal = interval >>> 0;
+      const nowVal = this.world.getGameTimeValue();
       const sum = addGameTime(nowVal, intervalVal);
-      const nextTime = nextPtr.setValue(sum).value;
+      const nextTime = sum >>> 0;
       this.world.scheduleEvent(this, 1, nextTime);
       return 1;
     }

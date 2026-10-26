@@ -15,21 +15,14 @@ export class CRepairCommand extends CCommand {
     // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
     onTimerEvent(eventCode: any) {
       const nowPtr = new CPtr();
-      const copyPtr = new CPtr();
-      const nowPtr2 = new CPtr();
-      const delayPtr = new CPtr();
-      const endPtr = new CPtr();
-      const copyPtr2 = new CPtr();
-      const nowPtr3 = new CPtr();
-      const wakePtr = new CPtr();
       const building = this.world.getObjectById(this.actorIds[0]);
       const player = this.getIssuingPlayer();
       if (!building || !player) {
         return 1;
       }
       if (((eventCode << 16) >> 16) === 1) {
-        const start = this.world.copyGameTimeTo(nowPtr).field_0x0;
-        this.repairStartTime.setValueAndCopyTo(copyPtr, start);
+        const start = this.world.getGameTimeValue();
+        this.repairStartTime.setValue(start);
         building.setCurrentCommand(this);
       }
       const hp = building.getHitPoints();
@@ -45,18 +38,18 @@ export class CRepairCommand extends CCommand {
       const missingHp = (maxHp2 - hp2) | 0;
       // unsigned multiply, low 32 bits kept
       const delay = ((Math.imul(interval, missingHp) >>> 0) / 5) >>> 0;
-      const delayTime = delayPtr.setValue(delay).field_0x0;
-      const now = this.world.copyGameTimeTo(nowPtr2).field_0x0;
+      const delayTime = delay >>> 0;
+      const now = this.world.getGameTimeValue();
       const endTime = addGameTime(now, delayTime);
-      const end = endPtr.setValue(endTime).field_0x0;
-      this.repairEndTime.setValueAndCopyTo(copyPtr2, end);
+      const end = endTime >>> 0;
+      this.repairEndTime.setValue(end);
       building.adjustHitPoints(5, 0);
       const cost = building.getRepairCost();
       player.spendMoney(cost);
-      const now2 = this.world.copyGameTimeTo(nowPtr3).getValue();
+      const now2 = this.world.getGameTimeValue();
       const interval2 = getBaseTimeInterval();
       const wakeTime = (now2 + interval2) | 0;
-      const wake = wakePtr.setValue(wakeTime).field_0x0;
+      const wake = wakeTime >>> 0;
       this.world.scheduleEvent(this, 0x3eb, wake);
       return 1;
     }
@@ -65,7 +58,7 @@ export class CRepairCommand extends CCommand {
     // *out = (float)((now - start) / (end - start)); returns out.
     getProgress(): number {
       const nowPtr = new CPtr();
-      const now = this.world.copyGameTimeTo(nowPtr).getValue();
+      const now = this.world.getGameTimeValue();
       const start = this.repairStartTime.getValue();
       const elapsed = (now - start) | 0;
       const elapsedFp = fromInt32(elapsed);

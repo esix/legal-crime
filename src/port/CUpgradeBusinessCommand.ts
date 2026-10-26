@@ -35,14 +35,10 @@ export class CUpgradeBusinessCommand extends CCommand {
         }
         this.newBusinessType = this.params[0] | 0;
         const nowPtr = new CPtr();
-        const copyPtr = new CPtr();
-        this.startTime.setValueAndCopyTo(copyPtr, this.world.copyGameTimeTo(nowPtr).field_0x0);
-        const nowPtr2 = new CPtr();
-        const endPtr = new CPtr();
-        const copyPtr2 = new CPtr();
-        const now = this.world.copyGameTimeTo(nowPtr2).getValue();
+        this.startTime.setValue(this.world.getGameTimeValue());
+        const now = this.world.getGameTimeValue();
         const endValue = (now + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.endTime.setValueAndCopyTo(copyPtr2, endPtr.setValue(endValue).field_0x0);
+        this.endTime.setValue((endValue >>> 0));
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
@@ -107,11 +103,9 @@ export class CUpgradeBusinessCommand extends CCommand {
         const price2 = this.targetBuilding.getPriceOfType(this.newBusinessType);
         player.spendMoney(price2);
         this.targetBuilding.setCurrentCommand(this);
-        const nowPtr3 = new CPtr();
-        const wakePtr = new CPtr();
-        const now2 = this.world.copyGameTimeTo(nowPtr3).getValue();
+        const now2 = this.world.getGameTimeValue();
         const wakeTime = (now2 + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.world.scheduleEvent(this, 0x3e8, wakePtr.setValue(wakeTime).field_0x0);
+        this.world.scheduleEvent(this, 0x3e8, (wakeTime >>> 0));
         return 1;
       }
       if ((eventCode & 0xffff) !== 0x3e8) {
@@ -136,7 +130,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Stores (float)((now - start) / (end - start)) in outProgress and returns it.
     getProgress(): number {
       const nowPtr = new CPtr();
-      const now = this.world.copyGameTimeTo(nowPtr).getValue();
+      const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
       const elapsed = (now - start) | 0;
       const elapsedFp = fromInt32(elapsed);

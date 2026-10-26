@@ -43,17 +43,16 @@ export class CBusinessBuilding extends CStaticObject {
       const nowTmp2 = new CPtr();
       const weekTmp = new CPtr();
       const dueTmp = new CPtr();
-      const nowTmp3 = new CPtr();
       super.onAddedToWorld();
-      const now = this.world.copyGameTimeTo(nowTmp).value;
+      const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, 1, now);
       const minutesPerWeek = getMinutesPerWeek();
-      const week = weekTmp.setValue(minutesPerWeek).value;
-      const now2 = this.world.copyGameTimeTo(nowTmp2).value;
+      const week = minutesPerWeek >>> 0;
+      const now2 = this.world.getGameTimeValue();
       const dueTime = addGameTime(now2, week);
-      const due = dueTmp.setValue(dueTime).value;
+      const due = dueTime >>> 0;
       this.world.scheduleEvent(this, 2, due);
-      const now3 = this.world.copyGameTimeTo(nowTmp3).value;
+      const now3 = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, 4, now3);
       let result = this.world.addToCategoryList(this, 0);
       if (this.owner === 0) {
@@ -124,10 +123,10 @@ export class CBusinessBuilding extends CStaticObject {
           }
         }
         const interval = getBaseTimeInterval();
-        const intervalVal = intervalTmp.setValue(interval).value;
-        const now = this.world.copyGameTimeTo(nowTmp).value;
+        const intervalVal = interval >>> 0;
+        const now = this.world.getGameTimeValue();
         const dueTime = addGameTime(now, intervalVal);
-        const due = dueTmp.setValue(dueTime).value;
+        const due = dueTime >>> 0;
         this.world.scheduleEvent(this, 4, due);
         return 1;
       }
@@ -140,7 +139,6 @@ export class CBusinessBuilding extends CStaticObject {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           const nowTmp2 = new CPtr();
           const weekTmp = new CPtr();
-          const dueTmp2 = new CPtr();
           this.incomePercent = 0x64;
           // float32 100.0
           this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
@@ -148,10 +146,10 @@ export class CBusinessBuilding extends CStaticObject {
             this.collectIncome();
           }
           const minutesPerWeek = getMinutesPerWeek();
-          const week = weekTmp.setValue(minutesPerWeek).field_0x0;
-          const now2 = this.world.copyGameTimeTo(nowTmp2).field_0x0;
+          const week = minutesPerWeek >>> 0;
+          const now2 = this.world.getGameTimeValue();
           const dueTime2 = addGameTime(now2, week);
-          const due2 = dueTmp2.setValue(dueTime2).field_0x0;
+          const due2 = dueTime2 >>> 0;
           this.world.scheduleEvent(this, 2, due2);
         }
       }
@@ -1180,7 +1178,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (int16(value) === attempts) {
           let alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, attacker, 0);
           const timeBuf = new CPtr();
-          const tick = this.world.copyGameTimeTo(timeBuf).field_0x0;
+          const tick = this.world.getGameTimeValue();
           this.world.scheduleEvent(alarmCmd, 1, tick);
           chance = int16(chance + -0x64);
           const a = attacker.getOwner();
@@ -1614,10 +1612,6 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420c90 at 0x420c90
     /** Constructor (CBusinessBuilding). */
     initBusinessBuilding(world: CWorld, packedPos: number, owner: number, businessIdx: number): any {
-      const zeroTmp = new CPtr();
-      const unusedCopy = new CPtr();
-      const damageTmp = new CPtr();
-      const damageCopy = new CPtr();
       this.initStaticObject(world, packedPos);
       this.unusedTimeB8.clearValue();
       this.lastDamageTime.clearValue();
@@ -1634,12 +1628,12 @@ export class CBusinessBuilding extends CStaticObject {
       this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;
-      const zeroTime = zeroTmp.setValue(0).value;
-      this.unusedTimeB8.setValueAndCopyTo(unusedCopy, zeroTime);
+      const zeroTime = 0 >>> 0;
+      this.unusedTimeB8.setValue(zeroTime);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
-      const damageTime = damageTmp.setValue(-0xa).value;
-      this.lastDamageTime.setValueAndCopyTo(damageCopy, damageTime);
+      const damageTime = (-0xa) >>> 0;
+      this.lastDamageTime.setValue(damageTime);
       this.displayedBusinessType = businessIdx | 0;
       return this;
     }
@@ -1656,15 +1650,10 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const nowPtr = new CPtr();
   const wakePtr = new CPtr();
   const timeBuf = new CPtr();
-  const nowCopy = new CPtr();
-  const wakeBuf = new CPtr();
-  const wakeCopy = new CPtr();
-  const wakeBufN = new CPtr();
-  const wakeCopyN = new CPtr();
   nowPtr.clearValue();
   wakePtr.clearValue();
-  const gameTime = building.field_0x8.copyGameTimeTo(timeBuf).field_0x0;
-  nowPtr.setValueAndCopyTo(nowCopy, gameTime);
+  const gameTime = building.field_0x8.getGameTimeValue();
+  nowPtr.setValue(gameTime);
   const nowValue = nowPtr.getValue();
   const minutesPerWeek = getMinutesPerWeek();
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
@@ -1694,8 +1683,8 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
     const jitterRange = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
     const jitter = randomBelow(jitterRange);
     const wakeTime = (nextSlotTime + int16(jitter)) | 0;
-    const wakeValue = wakeBuf.setValue(wakeTime).value;
-    wakePtr.setValueAndCopyTo(wakeCopy, wakeValue);
+    const wakeValue = wakeTime >>> 0;
+    wakePtr.setValue(wakeValue);
     building.field_0x8.scheduleEvent(building, 1, wakePtr.value);
     return 1;
   }
@@ -1720,8 +1709,8 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const jitterRangeN = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   const jitterN = randomBelow(jitterRangeN);
   const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
-  const wakeValueN = wakeBufN.setValue(wakeTimeN).field_0x0;
-  wakePtr.setValueAndCopyTo(wakeCopyN, wakeValueN);
+  const wakeValueN = wakeTimeN >>> 0;
+  wakePtr.setValue(wakeValueN);
   building.field_0x8.scheduleEvent(building, 1, wakePtr.field_0x0);
   return 1;
 }

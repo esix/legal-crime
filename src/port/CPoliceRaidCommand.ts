@@ -156,11 +156,11 @@ export class CPoliceRaidCommand extends CMovementCommand {
           const pos = this.raidTarget.getPosition();
           postGameMessage(1, pos, msg);
         }
-        const now = this.world.copyGameTimeTo(nowPtr).getValue();
+        const now = this.world.getGameTimeValue();
         const interval = getBaseTimeInterval();
         const delay = Math.imul(interval, 0xf);
         const wakeTime = (now + delay) | 0;
-        const wake = wakePtr.setValue(wakeTime).field_0x0;
+        const wake = wakeTime >>> 0;
         this.world.scheduleEvent(this, 4, wake);
         return 1;
       }
@@ -180,8 +180,8 @@ export class CPoliceRaidCommand extends CMovementCommand {
       const wakePtr = new CPtr();     // stack CPtr temporary
       if (this.raidPhase === 1) {
         this.raidPhase = 2;
-        const now = this.world.copyGameTimeTo(nowPtr).getValue();
-        const wake = wakePtr.setValue(now).field_0x0;
+        const now = this.world.getGameTimeValue();
+        const wake = now >>> 0;
         return this.world.scheduleEvent(this, 3, wake);
       }
       super.finishCommand();
