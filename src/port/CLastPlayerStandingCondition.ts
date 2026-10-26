@@ -26,7 +26,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
           return 0;
         }
         // the CObList's embedded CList
-        const count = objList.field_0x4.getCount();
+        const count = objList.items.getCount();
         if (int16(count) <= 1) {
           return 0;
         }

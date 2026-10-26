@@ -157,13 +157,13 @@ export class CMessageSendWindow {
         srcRect.top = 0x190;
         srcRect.right = 0x64;
         srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1d4);
+        backBuffer.drawSurface(obj.surface, srcRect, 0xfa, 0x1d4);
       } else if (hovered === 1) {
         srcRect.left = 0x64;
         srcRect.top = 0x190;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1d4);
+        backBuffer.drawSurface(obj.surface, srcRect, 0x1c2, 0x1d4);
       }
       const pruneList = obj.playerItems;
       value = pruneList.moveFirst();
@@ -193,7 +193,7 @@ export class CMessageSendWindow {
             srcRect.right = 0x104;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
-            backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
+            backBuffer.drawSurface(obj.surface, srcRect, x_1, y_1);
             srcRect.left = 0xc8;
             srcRect.right = 0xe6;
           } else {

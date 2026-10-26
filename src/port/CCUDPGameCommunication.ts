@@ -3,8 +3,8 @@
 // WSOCK32 imports are called by ordinal: 2 bind, 3 closesocket, 9 htons, 10 inet_addr, 15 ntohs, 17 recvfrom,
 // 20 sendto, 23 socket, 52 gethostbyname, 57 gethostname, 115 WSAStartup, 116 WSACleanup.
 // SOCKADDR_IN values are struct objects (+0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8]); one passed by value is
-// passed as pack16(family, port), addr and the two sin_zero dwords. A HOSTENT has field_0xa = h_length (int16) and
-// field_0xc = h_addr_list (Array of buffers). Out-params are refs from mem.js.
+// passed as pack16(family, port), addr and the two sin_zero dwords. A HOSTENT has h_length (int16) and h_addr_list
+// (Array of buffers). Out-params are refs from mem.js.
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -74,19 +74,19 @@ export class CCUDPGameCommunication extends CGameCommunication {
       }
       if (!fail) {
         let family = 2;
-        this.localAddress.field_0x0 = family;
+        this.localAddress.sinFamily = family;
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), rc.field_0xc[0], int16(rc.field_0xa));
-        bindAddr.field_0x0 = 2;
-        bindAddr.field_0x4 = 0;
+        memmove(fieldPtr(this.localAddress, 4), rc.h_addr_list[0], int16(rc.h_length));
+        bindAddr.sinFamily = 2;
+        bindAddr.sinAddr = 0;
         // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
-        memmove(addrBytes, hostEnt.field_0xc[0], 4);
+        memmove(addrBytes, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNo = 0x2a08;
         do {
-          bindAddr.field_0x2 = Ordinal_WSOCK32_9(portNo) & 0xffff;
+          bindAddr.sinPort = Ordinal_WSOCK32_9(portNo) & 0xffff;
           rc = Ordinal_WSOCK32_2(this.socket, bindAddr, 0x10);
           if (rc === 0) {
             bound = 1;
@@ -96,14 +96,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
         } while ((portNo & 0xffff) < 0x2a09);
         if ((bound) !== 0) {
           // ntohs
-          rc = Ordinal_WSOCK32_15(bindAddr.field_0x2);
+          rc = Ordinal_WSOCK32_15(bindAddr.sinPort);
           if ((rc & 0xffff) > 0x2a08) {
-            rc = Ordinal_WSOCK32_15(bindAddr.field_0x2) & 0xffff;
+            rc = Ordinal_WSOCK32_15(bindAddr.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
           }
-          const boundPort = bindAddr.field_0x2;
-          this.localAddress.field_0x2 = boundPort & 0xffff;
+          const boundPort = bindAddr.sinPort;
+          this.localAddress.sinPort = boundPort & 0xffff;
           return 0;
         }
       }
@@ -124,8 +124,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
       }
       this.port = port | 0;
       memset(serverAddr, 0, 0x10);
-      serverAddr.field_0x0 = 2;
-      serverAddr.field_0x2 = Ordinal_WSOCK32_9(this.port) & 0xffff;
+      serverAddr.sinFamily = 2;
+      serverAddr.sinPort = Ordinal_WSOCK32_9(this.port) & 0xffff;
       let result: any;
       if (hostName === 0) {
         result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
@@ -139,18 +139,18 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(serverAddr, 4), result.field_0xc[0], int16(result.field_0xa));
+        memmove(fieldPtr(serverAddr, 4), result.h_addr_list[0], int16(result.h_length));
       } else {
         result = Ordinal_WSOCK32_10(this.hostName);
-        serverAddr.field_0x4 = result >>> 0;
+        serverAddr.sinAddr = result >>> 0;
       }
-      if ((serverAddr.field_0x4 | 0) === -1) {
+      if ((serverAddr.sinAddr | 0) === -1) {
         return 3;
       }
       if (hostName === 0) {
         this.localPlayerId = 1;
-        let hostSlot = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(serverAddr.field_0x0, serverAddr.field_0x2), serverAddr.field_0x4 | 0,
-          rd32(serverAddr.field_0x8, 0), rd32(serverAddr.field_0x8, 4), 1);
+        let hostSlot = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(serverAddr.sinFamily, serverAddr.sinPort), serverAddr.sinAddr | 0,
+          rd32(serverAddr.sinZero, 0), rd32(serverAddr.sinZero, 4), 1);
         if (hostSlot === 0) {
           return 4;
         }
@@ -271,8 +271,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
       }
       do {
         const slotAddr = slot.getAddress();
-        if ((address.field_0x4 >>> 0) === (slotAddr.field_0x4 >>> 0)) {
-          if ((address.field_0x2 & 0xffff) === (slotAddr.field_0x2 & 0xffff)) {
+        if ((address.sinAddr >>> 0) === (slotAddr.sinAddr >>> 0)) {
+          if ((address.sinPort & 0xffff) === (slotAddr.sinPort & 0xffff)) {
             return slot;
           }
         }
@@ -344,10 +344,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
             do {
               const fromAddr = packet.copyAddressTo(addrOut);
               // copy the 16-byte SOCKADDR_IN
-              srcAddr.field_0x0 = fromAddr.field_0x0;
-              srcAddr.field_0x2 = fromAddr.field_0x2;
-              srcAddr.field_0x4 = fromAddr.field_0x4;
-              srcAddr.field_0x8.set(fromAddr.field_0x8);
+              srcAddr.sinFamily = fromAddr.sinFamily;
+              srcAddr.sinPort = fromAddr.sinPort;
+              srcAddr.sinAddr = fromAddr.sinAddr;
+              srcAddr.sinZero.set(fromAddr.sinZero);
               slot = this.findSlotByAddress(srcAddr);
               if (slot === 0) {
                 if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === 0xa) {
@@ -647,8 +647,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (recvLen <= 0) {
         return 0;
       }
-      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
-        rd32(fromAddr.field_0x8, 0), rd32(fromAddr.field_0x8, 4));
+      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.sinFamily, fromAddr.sinPort), fromAddr.sinAddr | 0,
+        rd32(fromAddr.sinZero, 0), rd32(fromAddr.sinZero, 4));
       const senderId = recvBuf[4];
       packet.setHeader(rd32(recvBuf, 0), senderId, rd32(recvBuf, 5));
       if (recvLen > 9) {
@@ -720,8 +720,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const peerAddr = zeroInit({}, 'SOCKADDR_IN');
             const addr = packet.copyAddressTo(peerAddr);
             // the SOCKADDR_IN by value (4 dwords)
-            const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.field_0x0, addr.field_0x2),
-              addr.field_0x4 | 0, rd32(addr.field_0x8, 0), rd32(addr.field_0x8, 4), localId);
+            const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
+              addr.sinAddr | 0, rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), localId);
             slots.insertItem(8, newSlot);
             let acceptPkt = new CPacketAck().initPacketAck();
             acceptPkt.buildJoinAccepted(this.nextPlayerId);
@@ -749,8 +749,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const localAddr = zeroInit({}, 'SOCKADDR_IN');
             const addr = this.copyLocalAddress(localAddr);
             // the id byte, then the SOCKADDR_IN by value
-            const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.field_0x0, addr.field_0x2), addr.field_0x4 | 0,
-              rd32(addr.field_0x8, 0), rd32(addr.field_0x8, 4), playerId);
+            const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
+              rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), playerId);
             result = slots2.insertItem(8, ownSlot);
             this.localPlayerId = int8(playerId);
             break;
@@ -910,10 +910,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
           const addrCopy = zeroInit({}, 'SOCKADDR_IN');
           const fromAddr = packet.copyAddressTo(senderAddr);
           // 16-byte copy
-          addrCopy.field_0x0 = fromAddr.field_0x0;
-          addrCopy.field_0x2 = fromAddr.field_0x2;
-          addrCopy.field_0x4 = fromAddr.field_0x4;
-          addrCopy.field_0x8.set(fromAddr.field_0x8);
+          addrCopy.sinFamily = fromAddr.sinFamily;
+          addrCopy.sinPort = fromAddr.sinPort;
+          addrCopy.sinAddr = fromAddr.sinAddr;
+          addrCopy.sinZero.set(fromAddr.sinZero);
           result = this.findSlotByAddress(addrCopy);
           slot = result;
           if (slot !== 0) {
@@ -951,10 +951,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Copies the stored SOCKADDR_IN (+0x2ac) into outAddress and returns it. */
     copyLocalAddress(outAddress: any) {
       const addr = this.localAddress;
-      outAddress.field_0x0 = addr.field_0x0;                      // family
-      outAddress.field_0x2 = addr.field_0x2;                      // port
-      outAddress.field_0x4 = addr.field_0x4;                      // address
-      outAddress.field_0x8.set(addr.field_0x8);                   // sin_zero
+      outAddress.sinFamily = addr.sinFamily;                      // family
+      outAddress.sinPort = addr.sinPort;                      // port
+      outAddress.sinAddr = addr.sinAddr;                      // address
+      outAddress.sinZero.set(addr.sinZero);                   // sin_zero
       return outAddress;
     }
 

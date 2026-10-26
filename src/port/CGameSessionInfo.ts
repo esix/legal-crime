@@ -51,16 +51,16 @@ export class CGameSessionInfo extends CRefItem {
           return this;
         }
       }
-      this.address.field_0x0 = 2;
+      this.address.sinFamily = 2;
       const firstChar2 = csbyte(this.hostName, 0);
       if (firstChar2 < 0x30 || firstChar2 > 0x39) {
         // Copies h_addr_list[0] into sin_addr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+        memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
-        this.address.field_0x4 = Ordinal_WSOCK32_10(this.hostName) >>> 0;
+        this.address.sinAddr = Ordinal_WSOCK32_10(this.hostName) >>> 0;
       }
       // htons reads only the low 16 bits of the port dword.
-      this.address.field_0x2 = Ordinal_WSOCK32_9(this.port) & 0xffff;
+      this.address.sinPort = Ordinal_WSOCK32_9(this.port) & 0xffff;
       if (packet !== 0) {
         packet.destroy(1);
       }

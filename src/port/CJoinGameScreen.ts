@@ -139,7 +139,7 @@ export class CJoinGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // count of the player list's embedded CList
-      const res = (this.playerList.field_0x0.getSignedCount() + -8) | 0;
+      const res = (this.playerList.items.getSignedCount() + -8) | 0;
       let count = res;
       if (res > 0) {
         const scrollBar = this.playerListScrollBar;
@@ -561,7 +561,7 @@ export class CJoinGameScreen {
       res = G.data_477994.getGameList();
       ptr = res;
       if (comm === 0) {
-        if (self.field_0x284 > 5) {
+        if (self.pollAttempts > 5) {
           res = G.data_477994.hasInfoWindow();
           if (res !== 0) {
             return res;
@@ -592,12 +592,12 @@ export class CJoinGameScreen {
           return res;
         }
         res = readTickCount();
-        let deadline = (self.field_0x280 + 0x1388) | 0;
+        let deadline = (self.lastPollTick + 0x1388) | 0;
         if ((res | 0) <= deadline) {
           return res;
         }
         res = readTickCount();
-        self.field_0x280 = res >>> 0;
+        self.lastPollTick = res >>> 0;
         if (listComm === 0) {
           return res;
         }
@@ -637,7 +637,7 @@ export class CJoinGameScreen {
         res = obj.getHostAddress();
         res = ptr.setPeerAddress(res);
         res = listComm.queueOutgoingMessage(ptr);
-        self.field_0x284 = (self.field_0x284 + 1) | 0;
+        self.pollAttempts = (self.pollAttempts + 1) | 0;
         return res;
       }
       res = G.data_477994.hasInfoWindow();
@@ -645,12 +645,12 @@ export class CJoinGameScreen {
         return res;
       }
       res = readTickCount();
-      let deadline = (self.field_0x280 + 0x3e8) | 0;
+      let deadline = (self.lastPollTick + 0x3e8) | 0;
       if ((res | 0) <= deadline) {
         return res;
       }
       res = readTickCount();
-      self.field_0x280 = res >>> 0;
+      self.lastPollTick = res >>> 0;
       res = new CPacket();
       obj = res;
       if (obj) {
@@ -660,29 +660,29 @@ export class CJoinGameScreen {
       if (obj === 0) {
         return res;
       }
-      if (self.field_0xf8 >= 1) {
+      if (self.playerSlotId >= 1) {
         const myClientId = listComm.getClientId();
         // the callee reads only the low word
-        const readyFlag = self.field_0x27c;
-        const inputText = self.field_0xb0.getText();
+        const readyFlag = self.isReady;
+        const inputText = self.nameInput.getText();
         const playerName = config.getPlayerName();
-        // the callee reads only the low word of field_0xf8
-        res = obj.writePlayerInfoMessage(self.field_0xf8, playerName, 0, inputText, readyFlag, myClientId);
+        // the callee reads only the low word of playerSlotId
+        res = obj.writePlayerInfoMessage(self.playerSlotId, playerName, 0, inputText, readyFlag, myClientId);
         res = comm.sendPacket(obj);
         if (res === 0) {
           if (obj !== 0) {
             res = obj.destroy(1);
           }
         }
-        if (self.field_0x10c > 0xf) {
-          res = self.field_0xfc.pruneStaleItems();
-          self.field_0x10c = 0;
+        if (self.pruneCounter > 0xf) {
+          res = self.playerList.pruneStaleItems();
+          self.pruneCounter = 0;
           return res;
         }
-        self.field_0x10c = (self.field_0x10c + 1) | 0;
+        self.pruneCounter = (self.pruneCounter + 1) | 0;
         return res;
       }
-      if (self.field_0x284 > 0x19) {
+      if (self.pollAttempts > 0x19) {
         res = G.data_477994.hasInfoWindow();
         if (res !== 0) {
           return res;
@@ -710,12 +710,12 @@ export class CJoinGameScreen {
         res = G.data_477994.replaceInfoWindow(obj, 2);
         return res;
       }
-      self.field_0x284 = (self.field_0x284 + 1) | 0;
-      if (self.field_0x298 === 0) {
+      self.pollAttempts = (self.pollAttempts + 1) | 0;
+      if (self.joinRequestSent === 0) {
         res = obj.writeJoinRequestMessage();
         res = comm.sendPacket(obj);
         if (res !== 0) {
-          self.field_0x298 = 1;
+          self.joinRequestSent = 1;
           return res;
         }
       }

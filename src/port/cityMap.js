@@ -127,14 +127,14 @@ export function createEmptyLot() {
 // here too, before anything reads the table.)
 /** Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table. */
 export function initMapObjectTagTable() {
-    G.data_485858[0].field_0x4 = codePointer(createResidentialBuilding, 0x42fd50);
-    G.data_485858[1].field_0x4 = codePointer(createRoad, 0x42fd72);
-    G.data_485858[2].field_0x4 = codePointer(createEmptyLot, 0x42fd94);
+    G.data_485858[0].factory = codePointer(createResidentialBuilding, 0x42fd50);
+    G.data_485858[1].factory = codePointer(createRoad, 0x42fd72);
+    G.data_485858[2].factory = codePointer(createEmptyLot, 0x42fd94);
     let ptr = MAP_OBJECT_TAG_BUILDING;
-    G.data_485858[0].field_0x0 = ptr;
+    G.data_485858[0].tag = ptr;
     ptr = MAP_OBJECT_TAG_ROAD;
-    G.data_485858[1].field_0x0 = ptr;
+    G.data_485858[1].tag = ptr;
     ptr = MAP_OBJECT_TAG_FREE_LOT;
-    G.data_485858[2].field_0x0 = ptr;
+    G.data_485858[2].tag = ptr;
     return ptr;
 }

@@ -2,7 +2,7 @@
 // and the peer's SOCKADDR_IN; also builds and parses the text control messages ("-1 ...", "-2 ...") of the
 // network protocol. Base CPacket.
 // The payload is u8[0x100]: [0] is the length byte, the text starts at [1] (payload.subarray(1)).
-// peerAddress is a nested SOCKADDR_IN (field_0x0 family, field_0x2 port, field_0x4 address, field_0x8 u8[8]
+// peerAddress is a nested SOCKADDR_IN (sinFamily, sinPort, sinAddr, sinZero u8[8]
 // zero bytes); the original's four-dword copies of it are field-by-field copies here.
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
@@ -55,11 +55,11 @@ export class CPacketAck extends CPacket {
         this.ackNumber = zero;
         // 16-byte copy into the nested SOCKADDR_IN
         const dstAddr = this.peerAddress;
-        dstAddr.field_0x0 = uint16(familyPort);                               // sin_family
-        dstAddr.field_0x2 = highUint16(familyPort);                               // sin_port
-        dstAddr.field_0x4 = ipAddr >>> 0;                                // sin_addr
-        wr32(dstAddr.field_0x8, 0, sinZeroLo);                              // sin_zero[0..3]
-        wr32(dstAddr.field_0x8, 4, sinZeroHi);                              // sin_zero[4..7]
+        dstAddr.sinFamily = uint16(familyPort);                               // sin_family
+        dstAddr.sinPort = highUint16(familyPort);                               // sin_port
+        dstAddr.sinAddr = ipAddr >>> 0;                                // sin_addr
+        wr32(dstAddr.sinZero, 0, sinZeroLo);                              // sin_zero[0..3]
+        wr32(dstAddr.sinZero, 4, sinZeroHi);                              // sin_zero[4..7]
         this.lastSendTick = readTickCount() | 0;
         this.resendCount = 0;
         this.firstSendTick = 0;
@@ -265,10 +265,10 @@ export class CPacketAck extends CPacket {
     /** Copies the embedded peer SOCKADDR_IN into outAddr and returns outAddr. */
     copyAddressTo(outAddr: any) {
         const srcAddr = this.peerAddress;
-        outAddr.field_0x0 = srcAddr.field_0x0;                            // family
-        outAddr.field_0x2 = srcAddr.field_0x2;                            // port
-        outAddr.field_0x4 = srcAddr.field_0x4;                            // address
-        outAddr.field_0x8.set(srcAddr.field_0x8);                         // zero bytes
+        outAddr.sinFamily = srcAddr.sinFamily;                            // family
+        outAddr.sinPort = srcAddr.sinPort;                            // port
+        outAddr.sinAddr = srcAddr.sinAddr;                            // address
+        outAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
         return outAddr;
     }
 
@@ -291,10 +291,10 @@ export class CPacketAck extends CPacket {
         value = source.copyAddressTo(addrBuf);
         const srcAddr = value;
         const dstAddr = this.peerAddress;
-        dstAddr.field_0x0 = srcAddr.field_0x0;                            // family
-        dstAddr.field_0x2 = srcAddr.field_0x2;                            // port
-        dstAddr.field_0x4 = srcAddr.field_0x4;                            // address
-        dstAddr.field_0x8.set(srcAddr.field_0x8);                         // zero bytes
+        dstAddr.sinFamily = srcAddr.sinFamily;                            // family
+        dstAddr.sinPort = srcAddr.sinPort;                            // port
+        dstAddr.sinAddr = srcAddr.sinAddr;                            // address
+        dstAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
         return value;
     }
 

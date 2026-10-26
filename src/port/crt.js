@@ -1858,9 +1858,9 @@ export function gmtime(timePtr) {
     }
     if (year < 0x46) return 0;
     const tm = CRT_TM;
-    tm.field_0x0 = sec; tm.field_0x4 = min; tm.field_0x8 = hour; tm.field_0xc = rem + 1;
-    tm.field_0x10 = k - 1; tm.field_0x14 = year; tm.field_0x18 = wday; tm.field_0x1c = yday;
-    tm.field_0x20 = 0;
+    tm.tm_sec = sec; tm.tm_min = min; tm.tm_hour = hour; tm.tm_mday = rem + 1;
+    tm.tm_mon = k - 1; tm.tm_year = year; tm.tm_wday = wday; tm.tm_yday = yday;
+    tm.tm_isdst = 0;
     return tm;
 }
 const CRT_TM = zeroInit({}, 'CRT_tm');                       // the main thread's struct tm record

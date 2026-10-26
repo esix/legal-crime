@@ -41,7 +41,7 @@ export class CScheduler {
                 const dayLists = this.pages[this.cursorPage][this.cursorDay];
                 if (dayLists) {
                     const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
-                    result = (result + int16(dayLists[idx].field_0x4.getCount())) | 0;
+                    result = (result + int16(dayLists[idx].items.getCount())) | 0;
                 }
                 minuteIdx = int16(minuteIdx + 1);
             } while (minuteIdx < 0x3c);
@@ -75,7 +75,7 @@ export class CScheduler {
         const dayLists = this.pages[0][this.currentDay];
         if (dayLists) {
             const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-            result = dayLists[idx].field_0x4.getCount();
+            result = dayLists[idx].items.getCount();
             // UNVERIFIED: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
             // modelled here. No caller uses the return value.
             if (int16(result) !== 0) {
@@ -105,7 +105,7 @@ export class CScheduler {
             }
             if (this.pages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-                result = this.pages[0][this.currentDay][idx].field_0x4.getCount();
+                result = this.pages[0][this.currentDay][idx].items.getCount();
                 if (int16(result) !== 0) {
                     break;
                 }
@@ -158,8 +158,8 @@ export class CScheduler {
         if (!tm) {
             crtAssert("r != NULL", "World\\ITERATOR.CPP", 0x149);      // does not return
         }
-        // tm fields: field_0x1c = tm_yday (read as a word), field_0x8 = tm_hour.
-        const yday = int16(tm.field_0x1c);
+        // tm_yday is read as a word.
+        const yday = int16(tm.tm_yday);
         if (!this.pages[0][yday]) {
             // new[] of 0x5a0 CSchedulerBucket, constructed by the vector constructor below.
             const dayLists = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
@@ -168,7 +168,7 @@ export class CScheduler {
             }
             this.pages[0][yday] = dayLists;
         }
-        const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.field_0x8, 0x3c)) | 0;
+        const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.tm_hour, 0x3c)) | 0;
         const list = this.pages[0][yday][idx];
         return list.addEvent(target, code, time);
     }

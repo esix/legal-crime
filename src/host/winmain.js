@@ -115,7 +115,7 @@ export function winMainPump() {
         winMainResult = winMainEnd(F.msg);
         return PUMP_DONE;
     }
-    const message = F.msg.field_0x4;
+    const message = F.msg.message;
     TranslateMessage(F.msg);
     DispatchMessageA(F.msg);
     return message;
@@ -124,7 +124,7 @@ export function winMainPump() {
 // WinMain after the loop.
 export function winMainEnd(msg) {
     destroyGlobalApp();
-    return msg.field_0x8;                               // MSG.wParam
+    return msg.wParam;                               // MSG.wParam
 }
 
 // ---- CRT pieces of the startup that have no JS port ----

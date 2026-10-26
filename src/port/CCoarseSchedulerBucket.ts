@@ -64,7 +64,7 @@ export class CCoarseSchedulerBucket {
         const current = this.seekRecord(3, 0);
         // If the list is empty, the original CList removeCurrent returns without setting a result, so the
         // function still holds the seekRecord result.
-        const listEmpty = this.items.field_0xc === 0;
+        const listEmpty = this.items.itemCount === 0;
         let result = this.items.removeCurrent();
         if (listEmpty) result = current;
         if (current) {

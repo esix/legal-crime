@@ -47,7 +47,7 @@ export class CNetAddress extends CRefItem {
       ch0 = csbyte(host, 0);
       if (ch0 < 0x30 || ch0 > 0x39) {
         // Copies h_addr_list[0] into sinAddr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtr(this, 0xc), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+        memmove(fieldPtr(this, 0xc), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
         this.sinAddr = Ordinal_WSOCK32_10(host) | 0;
       }

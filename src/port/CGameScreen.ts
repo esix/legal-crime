@@ -639,7 +639,7 @@ export class CGameScreen {
     }
 
     // Original: sub_40a160 at 0x40a160
-    // Creates the 0xc8x0xc8 off-screen surface (field_0x8), loads the screen resources, selects the first object
+    // Creates the 0xc8x0xc8 off-screen surface (minimapSurface), loads the screen resources, selects the first object
     // of world list 4 (or list 3), centres the view on it and starts the game. Returns 1, or 0 on failure.
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
     startScreen(display: Display) {
@@ -3798,7 +3798,7 @@ export class CGameScreen {
       object.setSelected(0);
       this.selectionList.removeCurrent();
       // selection count
-      const count = this.selectionList.field_0x4.getCount();
+      const count = this.selectionList.items.getCount();
       if (int16(count) >= 1) {
         return count;
       }
@@ -4681,7 +4681,7 @@ export class CGameScreen {
         }
         case 0x411883: {                                    // 'R' / 'r'
           // selection count
-          if (uint16(this.selectionList.field_0x4.getCount()) !== 1) {
+          if (uint16(this.selectionList.items.getCount()) !== 1) {
             return;
           }
           const obj = this.selectionList.seek(4, 0);
@@ -4778,7 +4778,7 @@ export class CGameScreen {
             return;
           }
           // no Ctrl: select group groupIdx.
-          if (int16(this.unitGroups[groupIdx].field_0x4.getCount()) <= 0) {
+          if (int16(this.unitGroups[groupIdx].items.getCount()) <= 0) {
             return;
           }
           playGameSound(0, 0);

@@ -18,9 +18,9 @@ export class CMapBlockChunkControl extends CControl {
         // clamp; element 20 aliases blockRecordCount itself, later ones lie past the object).
         for (let i = 0; i < this.blockRecordCount; i++) {
             const record = this.blockRecords[i];
-            record.field_0x0 = stream.readInt16();
-            record.field_0x2 = stream.readInt16();
-            record.field_0x4 = stream.readInt16();
+            record.x = stream.readInt16();
+            record.y = stream.readInt16();
+            record.blockType = stream.readInt16();
         }
     }
 
@@ -33,9 +33,9 @@ export class CMapBlockChunkControl extends CControl {
             do {
                 // UNVERIFIED: the original reads past the end of blockRecords when blockRecordCount is over 20.
                 const record = this.blockRecords[idx];
-                stream.writeInt16(record.field_0x0);
-                stream.writeInt16(record.field_0x2);
-                lastResult = stream.writeInt16(record.field_0x4);
+                stream.writeInt16(record.x);
+                stream.writeInt16(record.y);
+                lastResult = stream.writeInt16(record.blockType);
                 idx = int16(idx + 1);
             } while (int16(this.blockRecordCount) > idx);
         }

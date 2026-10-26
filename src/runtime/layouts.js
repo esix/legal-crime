@@ -434,8 +434,8 @@ const INIT = {
     }],
     // CMovementCommand@0x3c[] — vtable None, size 0x4, base None (inline struct of CMovementCommand)
     "CMovementCommand@0x3c[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
+        o.x = 0;
+        o.y = 0;
     }],
     // CCopMoveCommand — vtable 0x480b1c, size 0x5c, base CMovementCommand
     "CCopMoveCommand": ["CMovementCommand", (o) => {
@@ -545,14 +545,14 @@ const INIT = {
     }],
     // CMapSetupControl@0x1e[] — vtable None, size 0x6, base None (inline struct of CMapSetupControl)
     "CMapSetupControl@0x1e[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = 0;
+        o.x = 0;
+        o.y = 0;
+        o.blockType = 0;
     }],
     // CMapSetupControl@0x754e[] — vtable None, size 0x4, base None (inline struct of CMapSetupControl)
     "CMapSetupControl@0x754e[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
+        o.x = 0;
+        o.y = 0;
     }],
     // CAddPlayerControl — vtable 0x4760d0, size 0x78, base CControl
     "CAddPlayerControl": ["CControl", (o) => {
@@ -598,9 +598,9 @@ const INIT = {
     }],
     // CMapBlockChunkControl@0x10[] — vtable None, size 0x6, base None (inline struct of CMapBlockChunkControl)
     "CMapBlockChunkControl@0x10[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = 0;
+        o.x = 0;
+        o.y = 0;
+        o.blockType = 0;
     }],
     // CMapStartPointChunkControl — vtable 0x476064, size 0x8c, base CControl
     "CMapStartPointChunkControl": ["CControl", (o) => {
@@ -609,8 +609,8 @@ const INIT = {
     }],
     // CMapStartPointChunkControl@0x10[] — vtable None, size 0x4, base None (inline struct of CMapStartPointChunkControl)
     "CMapStartPointChunkControl@0x10[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
+        o.x = 0;
+        o.y = 0;
     }],
     // CNoOpControl — vtable 0x4763c8, size 0x10, base CControl
     "CNoOpControl": ["CControl", (o) => {
@@ -1134,8 +1134,8 @@ const INIT = {
     }],
     // CPlayer@0x130[] — vtable None, size 0x8, base None (inline struct of CPlayer)
     "CPlayer@0x130[]": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
+        o.playerId = 0;
+        o.relation = 0;
     }],
     // CPoliceStation — vtable 0x47cc3c, size 0x48, base CStaticObject
     "CPoliceStation": ["CStaticObject", (o) => {
@@ -1161,15 +1161,15 @@ const INIT = {
     }],
     // CRT_tm — vtable None, size 0x24, base None (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
     "CRT_tm": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
+        o.tm_sec = 0;
+        o.tm_min = 0;
+        o.tm_hour = 0;
+        o.tm_mday = 0;
+        o.tm_mon = 0;
+        o.tm_year = 0;
+        o.tm_wday = 0;
+        o.tm_yday = 0;
+        o.tm_isdst = 0;
     }],
     // CRefItem — vtable 0x477800, size 0x8, base None (root; fields end at +0x7)
     "CRefItem": [null, (o) => {
@@ -1562,10 +1562,10 @@ const INIT = {
     }],
     // SOCKADDR_IN — vtable None, size 0x10, base None
     "SOCKADDR_IN": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = new Uint8Array(8);
+        o.sinFamily = 0;
+        o.sinPort = 0;
+        o.sinAddr = 0;
+        o.sinZero = new Uint8Array(8);
     }],
     // ScenarioText — vtable None, size 0x4c, base None
     "ScenarioText": [null, (o) => {
@@ -1687,12 +1687,12 @@ const INIT = {
     }],
     // W32_MSG — vtable None, size 0x1c, base None (Win32 SDK MSG)
     "W32_MSG": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = zeroInit({}, "W32_POINT");
+        o.hwnd = 0;
+        o.message = 0;
+        o.wParam = 0;
+        o.lParam = 0;
+        o.time = 0;
+        o.pt = zeroInit({}, "W32_POINT");
     }],
     // W32_PALETTEENTRY — vtable None, size 0x4, base None (Win32 SDK PALETTEENTRY)
     "W32_PALETTEENTRY": [null, (o) => {
@@ -1727,16 +1727,16 @@ const INIT = {
     }],
     // W32_WNDCLASSA — vtable None, size 0x28, base None (Win32 SDK WNDCLASSA)
     "W32_WNDCLASSA": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
-        o.field_0x24 = 0;
+        o.style = 0;
+        o.lpfnWndProc = 0;
+        o.cbClsExtra = 0;
+        o.cbWndExtra = 0;
+        o.hInstance = 0;
+        o.hIcon = 0;
+        o.hCursor = 0;
+        o.hbrBackground = 0;
+        o.lpszMenuName = 0;
+        o.lpszClassName = 0;
     }],
     // W32_WSADATA — vtable None, size 0x190, base None (WinSock 1.1 SDK WSADATA; WSADESCRIPTION_LEN 256, WSASYS_STATUS_LEN 128, 2 bytes padding at +0x18a)
     "W32_WSADATA": [null, (o) => {
@@ -4416,6 +4416,16 @@ export const LAYOUT_FIELDS = {
 const CLASSES = new Map();
 // Named fields of game classes: storage name of each layout field (INIT above writes these names).
 const FIELD_NAMES = {
+    "CMapStartPointChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y" },
+    "CMapBlockChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y", field_0x4: "blockType" },
+    "CMapSetupControl@0x754e[]": { field_0x0: "x", field_0x2: "y" },
+    "CMapSetupControl@0x1e[]": { field_0x0: "x", field_0x2: "y", field_0x4: "blockType" },
+    "CPlayer@0x130[]": { field_0x0: "playerId", field_0x4: "relation" },
+    "CMovementCommand@0x3c[]": { field_0x0: "x", field_0x2: "y" },
+    "CRT_tm": { field_0x0: "tm_sec", field_0x4: "tm_min", field_0x8: "tm_hour", field_0xc: "tm_mday", field_0x10: "tm_mon", field_0x14: "tm_year", field_0x18: "tm_wday", field_0x1c: "tm_yday", field_0x20: "tm_isdst" },
+    "W32_WNDCLASSA": { field_0x0: "style", field_0x4: "lpfnWndProc", field_0x8: "cbClsExtra", field_0xc: "cbWndExtra", field_0x10: "hInstance", field_0x14: "hIcon", field_0x18: "hCursor", field_0x1c: "hbrBackground", field_0x20: "lpszMenuName", field_0x24: "lpszClassName" },
+    "W32_MSG": { field_0x0: "hwnd", field_0x4: "message", field_0x8: "wParam", field_0xc: "lParam", field_0x10: "time", field_0x14: "pt" },
+    "SOCKADDR_IN": { field_0x0: "sinFamily", field_0x2: "sinPort", field_0x4: "sinAddr", field_0x8: "sinZero" },
     "RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_POINT": { field_0x0: "x", field_0x4: "y" },

@@ -112,8 +112,8 @@ export class CMovementCommand extends CCommand {
       this.isDetouring = 0;
       let i = 0;
       do {
-        this.positionHistory[(i << 16) >> 16].field_0x0 = -1;
-        this.positionHistory[(i << 16) >> 16].field_0x2 = -1;
+        this.positionHistory[(i << 16) >> 16].x = -1;
+        this.positionHistory[(i << 16) >> 16].y = -1;
         i = (i + 1) & 0xffff;
       } while (i < 6);
       return this;
@@ -123,19 +123,19 @@ export class CMovementCommand extends CCommand {
     // Returns the y word of the new point (only the low 16 bits are meaningful in the original).
     /** Shifts the position history down and stores the new packed position at entry 0. */
     pushPositionHistory(packedPos: number) {
-      const h = this.positionHistory;               // 6 entries of {x: field_0x0, y: field_0x2}
-      h[5].field_0x0 = h[4].field_0x0;
-      h[5].field_0x2 = h[4].field_0x2;
-      h[4].field_0x0 = h[3].field_0x0;
-      h[4].field_0x2 = h[3].field_0x2;
-      h[3].field_0x0 = h[2].field_0x0;
-      h[3].field_0x2 = h[2].field_0x2;
-      h[2].field_0x0 = h[1].field_0x0;
-      h[2].field_0x2 = h[1].field_0x2;
-      h[1].field_0x0 = h[0].field_0x0;
-      h[1].field_0x2 = h[0].field_0x2;
-      h[0].field_0x0 = int16(packedPos);
-      h[0].field_0x2 = highInt16(packedPos);
+      const h = this.positionHistory;               // 6 entries of {x, y}
+      h[5].x = h[4].x;
+      h[5].y = h[4].y;
+      h[4].x = h[3].x;
+      h[4].y = h[3].y;
+      h[3].x = h[2].x;
+      h[3].y = h[2].y;
+      h[2].x = h[1].x;
+      h[2].y = h[1].y;
+      h[1].x = h[0].x;
+      h[1].y = h[0].y;
+      h[0].x = int16(packedPos);
+      h[0].y = highInt16(packedPos);
       return highUint16(packedPos);
     }
 
@@ -146,8 +146,8 @@ export class CMovementCommand extends CCommand {
       let i = 0;
       do {
         const e = this.positionHistory[(i << 16) >> 16];
-        if (e.field_0x0 === int16(packedPos)) {
-          if (e.field_0x2 === highInt16(packedPos)) {
+        if (e.x === int16(packedPos)) {
+          if (e.y === highInt16(packedPos)) {
             count = (count & 0xffff0000) | ((count + 1) & 0xffff);
           }
         }

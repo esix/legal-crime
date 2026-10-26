@@ -604,9 +604,9 @@ export class CNetPlayerSlot extends CRefItem {
       this.lastReceiveTick = readTickCount() | 0;
       this.turnEndCount = 0;
       memset(this.peerAddress, 0, 0x10);
-      this.peerAddress.field_0x0 = 2;
-      this.peerAddress.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
-      this.peerAddress.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
+      this.peerAddress.sinFamily = 2;
+      this.peerAddress.sinPort = Ordinal_WSOCK32_9(port) & 0xffff;
+      this.peerAddress.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
       let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;
@@ -645,11 +645,11 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnEndCount = 0;
       // 16-byte copy into the embedded SOCKADDR_IN
       const sockAddr = this.peerAddress;
-      sockAddr.field_0x0 = uint16(familyPort);                        // sin_family (low word)
-      sockAddr.field_0x2 = highUint16(familyPort);                        // sin_port (high word)
-      sockAddr.field_0x4 = addr >>> 0;                         // sin_addr
-      wr32(sockAddr.field_0x8, 0, zero0);                       // sin_zero[0..3]
-      wr32(sockAddr.field_0x8, 4, zero1);                       // sin_zero[4..7]
+      sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)
+      sockAddr.sinPort = highUint16(familyPort);                        // sin_port (high word)
+      sockAddr.sinAddr = addr >>> 0;                         // sin_addr
+      wr32(sockAddr.sinZero, 0, zero0);                       // sin_zero[0..3]
+      wr32(sockAddr.sinZero, 4, zero1);                       // sin_zero[4..7]
       let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;

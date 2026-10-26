@@ -154,7 +154,7 @@ export class CStartNetScreen {
       serverBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.onlinePlayerCount = 0;
       memset(this.hostSockAddr, 0, 0x10);
-      this.hostSockAddr.field_0x2 = htons(0x31df) & 0xffff;
+      this.hostSockAddr.sinPort = htons(0x31df) & 0xffff;
       const lobbyBar = this.lobbyScrollBar;
       lobbyBar.setMaxValue(0);
       lobbyBar.setValue(0);
@@ -289,7 +289,7 @@ export class CStartNetScreen {
         this.joinedSlot = -1;
         memset(this.hostSockAddr, 0, 0x10);
         result = htons(0x31df);
-        this.hostSockAddr.field_0x2 = result & 0xffff;
+        this.hostSockAddr.sinPort = result & 0xffff;
         this.leaveState = -1;
         return result;
       }
@@ -345,9 +345,9 @@ export class CStartNetScreen {
       this.peerScrollBar.autoRepeatPressedButton();
 
       // ---- server scroll bar range from the server list ----
-      // serverList points to a CServerList whose CList sits at offset 0 (field_0x0)
-      if ((this.serverList.field_0x0.getCountSigned() | 0) > 0xd) {
-        const serverMax = (this.serverList.field_0x0.getCountSigned() + -0xd) | 0;
+      // serverList points to a CServerList whose CList is its records
+      if ((this.serverList.records.getCountSigned() | 0) > 0xd) {
+        const serverMax = (this.serverList.records.getCountSigned() + -0xd) | 0;
         const serverBar = this.serverScrollBar;
         serverBar.setMaxValue(serverMax);
         if ((serverBar.getValue() | 0) > serverMax) {
@@ -746,7 +746,7 @@ export class CStartNetScreen {
         if (item !== 0) {
           do {
             const entryAddr = item.getSockAddr();
-            if (serverAddr.field_0x4 === entryAddr.field_0x4) {
+            if (serverAddr.sinAddr === entryAddr.sinAddr) {
               drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
               item = 0;
             } else {
@@ -880,8 +880,8 @@ export class CStartNetScreen {
           let index = this.serverScrollBar.getValue();
           const rowOffset = ((mouseY - SERVER_LIST.y) | 0) / 0xf | 0;
           index = (index + rowOffset) | 0;
-          // serverList points to a CServerList whose CList sits at offset 0 (field_0x0)
-          if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
+          // serverList points to a CServerList whose CList is its records
+          if ((this.serverList.records.getCountSigned() | 0) <= index) {
             return 0;
           }
           let i = 0;
@@ -1190,7 +1190,7 @@ export class CStartNetScreen {
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, entryAddr, 0x10);
       result = htons(0x31df);
-      this.hostSockAddr.field_0x2 = result & 0xffff;
+      this.hostSockAddr.sinPort = result & 0xffff;
       this.joinedSlot = 0;
       const msg = new CDatagram().initDatagram();
       result = msg;

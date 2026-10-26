@@ -432,24 +432,24 @@ export class CPlayer extends CGameObject {
         return; // the original returns a stale value here
       }
       const otherId = otherPlayer.getObjectId();
-      if (uint16(this.relationTable[0].field_0x0) !== 0) {
+      if (uint16(this.relationTable[0].playerId) !== 0) {
         for (;;) {
-          if (uint16(this.relationTable[int16(idx)].field_0x0) === uint16(otherId)) {
-            this.relationTable[int16(idx)].field_0x4 = relation | 0;
+          if (uint16(this.relationTable[int16(idx)].playerId) === uint16(otherId)) {
+            this.relationTable[int16(idx)].relation = relation | 0;
             return otherId;
           }
           idx = (idx + 1) & 0xffff;
           // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
           // skillEffectTimes[0], which follows it. Both outcomes of that compare lead to the same place, so only
           // the read itself is modelled.
-          const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
+          const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
           if (w === 0) break;
           if (!(idx < 0x10)) break;
         }
       }
       if (idx < 0x10) {
-        this.relationTable[int16(idx)].field_0x0 = int16(otherId);
-        this.relationTable[int16(idx)].field_0x4 = relation | 0;
+        this.relationTable[int16(idx)].playerId = int16(otherId);
+        this.relationTable[int16(idx)].relation = relation | 0;
       }
       return otherId;
     }
@@ -466,18 +466,18 @@ export class CPlayer extends CGameObject {
         return 0;
       }
       const otherId = otherPlayer.getObjectId();
-      if (uint16(this.relationTable[0].field_0x0) === 0) {
+      if (uint16(this.relationTable[0].playerId) === 0) {
         return 1;
       }
       for (;;) {
-        if (uint16(this.relationTable[int16(idx)].field_0x0) === uint16(otherId)) {
-          return this.relationTable[int16(idx)].field_0x4;
+        if (uint16(this.relationTable[int16(idx)].playerId) === uint16(otherId)) {
+          return this.relationTable[int16(idx)].relation;
         }
         idx = (idx + 1) & 0xffff;
         // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
         // skillEffectTimes[0], which follows it. Both outcomes of that compare return 1, so only the read itself
         // is modelled.
-        const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
+        const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
         if (w === 0) {
           return 1;
         }
@@ -561,12 +561,12 @@ export class CPlayer extends CGameObject {
           let fire;
           const never = (-1) >>> 0;
           const lastTime = this.skillEffectTimes[slotIdx];
-          if (isGameTimeEqual(lastTime.field_0x0, never) !== 0) {
+          if (isGameTimeEqual(lastTime.value, never) !== 0) {
             fire = true;
           } else {
             const now = this.world.getGameTimeValue();
             const delay = Math.imul(getMinutesPerDay(), TIMED_EFFECT_DAYS[slotIdx]) >>> 0;  // low dword of the unsigned product
-            const due = addGameTime(lastTime.field_0x0, delay) >>> 0;
+            const due = addGameTime(lastTime.value, delay) >>> 0;
             fire = isUnsignedLess(due, now) !== 0;
           }
           if (fire) {
@@ -581,7 +581,7 @@ export class CPlayer extends CGameObject {
               case 0x431652: {
                 // ---- code 7: update the relation of an illegal business of a random rival and report it ----
                 const players = this.world.getCategoryList(2);
-                if (uint16(players.field_0x4.getCount()) === 1) {
+                if (uint16(players.items.getCount()) === 1) {
                   return;                   // the original returns a stale value here
                 }
                 let count = 0;
@@ -751,7 +751,7 @@ export class CPlayer extends CGameObject {
               case 0x431a73: {
                 // ---- code 13: expose a gangster of a random rival ----
                 const players = this.world.getCategoryList(2);
-                if (uint16(players.field_0x4.getCount()) === 1) {
+                if (uint16(players.items.getCount()) === 1) {
                   return;                   // the original returns a stale value here
                 }
                 let count13 = 0;
@@ -1405,7 +1405,7 @@ export class CPlayer extends CGameObject {
       this.bribeShares[0] = toFloat32(fromDouble(PERCENT));
       i = 0;
       do {
-        this.relationTable[int16(i)].field_0x0 = 0;
+        this.relationTable[int16(i)].playerId = 0;
         i = (i + 1) & 0xffff;
       } while (i < 0x10);
       i = 0;

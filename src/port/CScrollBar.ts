@@ -14,17 +14,17 @@ import type { Surface } from "../host/display.js";
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
 function ctorZeroGroup16(obj: CScrollBar, off: number) {
   if (off === 0x30) {
-    obj.field_0x30 = 0;
-    obj.field_0x34 = 0;
-    obj.field_0x38 = 0;
-    obj.field_0x3c = 0;
+    obj.barLeft = 0;
+    obj.barTop = 0;
+    obj.barRight = 0;
+    obj.barBottom = 0;
     return;
   }
   const r = obj['field_0x' + off.toString(16)];   // embedded RECT at this+off
-  r.field_0x0 = 0;
-  r.field_0x4 = 0;
-  r.field_0x8 = 0;
-  r.field_0xc = 0;
+  r.left = 0;
+  r.top = 0;
+  r.right = 0;
+  r.bottom = 0;
 }
 
 // vtable 0x476658

@@ -36,7 +36,7 @@ export class CCoarseScheduler extends CScheduler {
                 const dayLists = this.pages[this.cursorPage][this.cursorDay];
                 if (dayLists) {
                     const idx = (Math.imul(this.cursorHour, 6) + slotIdx) | 0;
-                    result = (result + int16(dayLists[idx].field_0x4.getCount())) | 0;
+                    result = (result + int16(dayLists[idx].items.getCount())) | 0;
                 }
                 slotIdx = int16(slotIdx + 1);
             } while (slotIdx < 6);
@@ -70,7 +70,7 @@ export class CCoarseScheduler extends CScheduler {
         const dayLists = this.slotPages[0][this.currentDay];
         if (dayLists) {
             const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-            result = dayLists[idx].field_0x4.getCount();
+            result = dayLists[idx].items.getCount();
             // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper half is garbage
             // there. No caller uses the return value.
             if (int16(result) !== 0) {
@@ -100,7 +100,7 @@ export class CCoarseScheduler extends CScheduler {
             }
             if (this.slotPages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-                result = this.slotPages[0][this.currentDay][idx].field_0x4.getCount();
+                result = this.slotPages[0][this.currentDay][idx].items.getCount();
                 if (int16(result) !== 0) {
                     break;
                 }
@@ -150,8 +150,8 @@ export class CCoarseScheduler extends CScheduler {
         const seconds = localRef(Math.imul(minutes, 0x3c));
         // The original does not check gmtime's result for NULL here.
         const tm = gmtime(seconds);
-        // struct tm: field_0x1c = tm_yday (read as 16 bits), field_0x8 = tm_hour.
-        const dayOfYear = int16(tm.field_0x1c);
+        // tm_yday is read as 16 bits.
+        const dayOfYear = int16(tm.tm_yday);
         if (!this.slotPages[0][dayOfYear]) {
             // Allocate the day: 0x90 buckets, then run the vector constructor over them.
             const page = [];
@@ -167,7 +167,7 @@ export class CCoarseScheduler extends CScheduler {
         const tenMinSlot = (((minutes >>> 0) % 0x3c) / 10) >>> 0;
         minutes = (minutes - ((minutes >>> 0) % 10)) | 0;
         const timeRef = minutes >>> 0;
-        const idx = (Math.imul(tm.field_0x8, 6) + tenMinSlot) | 0;
+        const idx = (Math.imul(tm.tm_hour, 6) + tenMinSlot) | 0;
         const slotList = this.slotPages[0][dayOfYear][idx];
         return slotList.addEvent(target, code, timeRef);
     }

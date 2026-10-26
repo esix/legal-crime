@@ -130,13 +130,13 @@ export function lastRetrievedMessage() {
 // Fill a W32_MSG struct (zeroInit 'W32_MSG': +0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
 // +0x14 W32_POINT pt).
 function fillMsg(msg, hwnd, message, wParam, lParam, time, x, y) {
-    msg.field_0x0 = hwnd;
-    msg.field_0x4 = message;
-    msg.field_0x8 = wParam;
-    msg.field_0xc = lParam;
-    msg.field_0x10 = time >>> 0;
-    msg.field_0x14.field_0x0 = x | 0;
-    msg.field_0x14.field_0x4 = y | 0;
+    msg.hwnd = hwnd;
+    msg.message = message;
+    msg.wParam = wParam;
+    msg.lParam = lParam;
+    msg.time = time >>> 0;
+    msg.pt.x = x | 0;
+    msg.pt.y = y | 0;
 }
 
 // Non-blocking GetMessageA(msg, 0, 0, 0) (steps 1..6). Returns 1 (message filled), 0 (WM_QUIT

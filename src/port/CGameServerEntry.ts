@@ -1,5 +1,5 @@
 // A game server in the network address book, built from a type-0x7a record; a CRefItem with tag 0.
-// `address` is an embedded SOCKADDR_IN (field_0x2 = sin_port, field_0x4 = sin_addr).
+// `address` is an embedded SOCKADDR_IN (sinPort, sinAddr).
 // WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
@@ -58,20 +58,20 @@ export class CGameServerEntry extends CRefItem {
                 return this;
             }
         }
-        this.address.field_0x0 = 2;
+        this.address.sinFamily = 2;
         firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             // memmove(&address.sin_addr, h_addr_list[0], h_length)
             // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
-            // with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
+            // with h_length (int16) and h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
             // memmove's struct<->bytes rule.
-            memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+            memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         } else {
-            this.address.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
+            this.address.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
         }
         // htons; reads the low word
-        this.address.field_0x2 = Ordinal_WSOCK32_9(hostPort.port) & 0xffff;
+        this.address.sinPort = Ordinal_WSOCK32_9(hostPort.port) & 0xffff;
         this.unknownB4 = 0;
         return this;
     }

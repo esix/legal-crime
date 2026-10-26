@@ -19,7 +19,7 @@ export function initGlobals() {
     G.data_48029c = 0; // ptr -> CBusinessBuilding
     G.data_4802a0 = 0; // scalar int16
     // array struct{char* tag; int(*fn)();}[4] (last = {0,0} terminator); filled in by initMapObjectTagTable
-    G.data_485858 = [{ field_0x0: 0, field_0x4: 0 }, { field_0x0: 0, field_0x4: 0 }, { field_0x0: 0, field_0x4: 0 }, { field_0x0: 0, field_0x4: 0 }];
+    G.data_485858 = [{ tag: 0, factory: 0 }, { tag: 0, factory: 0 }, { tag: 0, factory: 0 }, { tag: 0, factory: 0 }];
     G.data_488c10 = ["Newbie", "Intermediate", "Any", "Professional", "Ranked", "Demo game"]; // game type names (char*[6])
     G.data_488c64 = 0; // scalar int32 cycle counter
     G.data_48d280 = 0; // scalar int32 tick timestamp

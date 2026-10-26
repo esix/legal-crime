@@ -1605,18 +1605,18 @@ export class CBusinessBuilding extends CStaticObject {
 // no command runs and a collector is active); negative income is paid by the owner. Reschedules for the next slot
 // with a random jitter. Returns 1.
 function bizTimerEvent1_42101f(building: CBusinessBuilding) {
-  const nowValue = building.field_0x8.getGameTimeValue() >>> 0;
+  const nowValue = building.world.getGameTimeValue() >>> 0;
   const minutesPerWeek = getMinutesPerWeek();
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
   const slotLen = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
-  if (BUSINESS_TYPES[building.field_0xb4].income > 0) {
-    const blk = building.field_0x40;
+  if (BUSINESS_TYPES[building.businessType].income > 0) {
+    const blk = building.parentBlock;
     if (blk.isBlockTimerExpired() !== 0) {
       if (building.getCurrentCommand() === 0) {
-        if (building.field_0xcc !== 0) {
+        if (building.collectorActive !== 0) {
           const income = building.computeIncome();
-          building.field_0xa8 = (building.field_0xa8 + (((income >>> 0) / 0x1b9) >>> 0)) | 0;
+          building.accumulatedIncome = (building.accumulatedIncome + (((income >>> 0) / 0x1b9) >>> 0)) | 0;
         }
       }
     }
@@ -1635,13 +1635,13 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
     const jitter = randomBelow(jitterRange);
     const wakeTime = (nextSlotTime + int16(jitter)) | 0;
     const wakeValue = wakeTime >>> 0;
-    building.field_0x8.scheduleEvent(building, 1, wakeValue);
+    building.world.scheduleEvent(building, 1, wakeValue);
     return 1;
   }
   const netIncome = building.computeIncome();
   // signed, truncates toward 0
   const upkeep = (((-netIncome) | 0) / 0x1b9) | 0;
-  const owner = building.field_0x14;
+  const owner = building.owner;
   if (owner) {
     owner.spendMoney(upkeep);
   }
@@ -1660,14 +1660,14 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const jitterN = randomBelow(jitterRangeN);
   const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
   const wakeValueN = wakeTimeN >>> 0;
-  building.field_0x8.scheduleEvent(building, 1, wakeValueN);
+  building.world.scheduleEvent(building, 1, wakeValueN);
   return 1;
 }
 
 // Helper (not an original function): the shared tail of draw() used when the block's isBlockTimerExpired returns
 // 0. Draws with frame -1 and returns the drawSprite result.
 function drawDamaged_422aac(building: any, surface: any, x: any, y: any) {
-  const t = BUSINESS_TYPES[building.field_0xd4].category;
+  const t = BUSINESS_TYPES[building.displayedBusinessType].category;
   if (t === 4) {
     return surface.drawSprite(0xd98, x, (y + -0x1e) | 0, -1);
   }
@@ -1677,7 +1677,7 @@ function drawDamaged_422aac(building: any, surface: any, x: any, y: any) {
   if (t === 7) {
     return surface.drawSprite(0xdac, x, (y + -0x1e) | 0, -1);
   }
-  const idx = (BUSINESS_TYPES[building.field_0xd4].illegalKind - 1) | 0;
+  const idx = (BUSINESS_TYPES[building.displayedBusinessType].illegalKind - 1) | 0;
   if (ugt(idx, 3)) {
     return surface.drawSprite(0xd88, x, (y + -0x1e) | 0, -1);
   }

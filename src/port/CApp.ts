@@ -606,16 +606,16 @@ export class CApp {
         }
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = zeroInit({}, 'W32_WNDCLASSA');
-        wndClass.field_0x0 = 3;
-        wndClass.field_0x4 = mainWindowProc;                  // lpfnWndProc
-        wndClass.field_0x8 = 0;
-        wndClass.field_0xc = 0;
-        wndClass.field_0x10 = hInstance;
-        wndClass.field_0x14 = LoadIconA(hInstance, "LCICON");
-        wndClass.field_0x18 = LoadCursorA(0, "ARRORCUR");
-        wndClass.field_0x1c = GetStockObject(4);
-        wndClass.field_0x20 = 0;
-        wndClass.field_0x24 = "Legal Crime";                       // lpszClassName "Legal Crime"
+        wndClass.style = 3;
+        wndClass.lpfnWndProc = mainWindowProc;                  // lpfnWndProc
+        wndClass.cbClsExtra = 0;
+        wndClass.cbWndExtra = 0;
+        wndClass.hInstance = hInstance;
+        wndClass.hIcon = LoadIconA(hInstance, "LCICON");
+        wndClass.hCursor = LoadCursorA(0, "ARRORCUR");
+        wndClass.hbrBackground = GetStockObject(4);
+        wndClass.lpszMenuName = 0;
+        wndClass.lpszClassName = "Legal Crime";                       // lpszClassName "Legal Crime"
         RegisterClassA(wndClass);
         // SM_CYSCREEN (1) is queried before SM_CXSCREEN (0).
         const screenH = GetSystemMetrics(1);
@@ -2583,7 +2583,7 @@ export class CApp {
         }
         const playerEntries = this.newGameScreen.getPlayerEntryList();
         // playerEntries is a CLobbyPlayerList; the count is read from its embedded CList
-        const playerCount = playerEntries.field_0x0.getSignedCount();
+        const playerCount = playerEntries.items.getSignedCount();
         listMsg.buildMsg66(playerCount);
         this.listCommunication.queueOutgoingMessage(listMsg);
         const str = G.data_4a0cc0.getString(9, 0x41);

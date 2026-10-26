@@ -837,7 +837,7 @@ export class CCharacter extends CMobileObject {
       }
       const interval2 = getBaseTimeInterval();
       const delay = (Math.imul(interval2, 0x1e)) >>> 0;
-      const ready = addGameTime(this.lastShotTime.field_0x0, delay);
+      const ready = addGameTime(this.lastShotTime.value, delay);
       const later = this.world.getGameTimeValue();
       if (uge(ready, later)) {
         return 1;
@@ -2911,7 +2911,7 @@ export class CCharacter extends CMobileObject {
       if (now >= disguiseEnd) {
         return 0;
       }
-      const readyTime = addGameTime(this.lastShotTime.field_0x0, Math.imul(getBaseTimeInterval(), 0x1e) >>> 0);
+      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getBaseTimeInterval(), 0x1e) >>> 0);
       return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
     }
 

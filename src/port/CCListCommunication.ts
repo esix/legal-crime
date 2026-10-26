@@ -110,7 +110,7 @@ export class CCListCommunication {
 
     // Original: sub_4401e1 at 0x4401e1
     // Builds a CNetAddress for the (host, port) in the message and appends it unless an item with the same address
-    // (field_0xc) and port (field_0xa) is already there. The message is always deleted. Returns the result of the
+    // (sinAddr) and port (sinPort) is already there. The message is always deleted. Returns the result of the
     // last call (no caller reads it).
     /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
     addServerAddressFromMessage(message: any) {
@@ -146,7 +146,7 @@ export class CCListCommunication {
             if (item !== 0) {
               let found = false;
               do {
-                if ((item.field_0xc | 0) === (addrItem.field_0xc | 0) && (item.field_0xa & 0xffff) === (addrItem.field_0xa & 0xffff)) {
+                if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
                   found = true;
                   break;
                 }
@@ -210,7 +210,7 @@ export class CCListCommunication {
             if (item !== 0) {
               let found = false;
               do {
-                if ((item.field_0xc | 0) === (addrItem.field_0xc | 0) && (item.field_0xa & 0xffff) === (addrItem.field_0xa & 0xffff)) {
+                if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
                   found = true;
                   break;
                 }
@@ -278,7 +278,7 @@ export class CCListCommunication {
           // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
           // UNVERIFIED: in the original those heap bytes are whatever operator new left there.
           result = memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
-          this.licenceServerAddress.field_0x8.fill(0);              // sin_zero
+          this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
         G.data_476970 = setLo16(G.data_476970, 1);
         return result;
@@ -382,7 +382,7 @@ export class CCListCommunication {
             // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
             // UNVERIFIED: in the original those heap bytes are whatever operator new left there.
             memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
-            this.licenceServerAddress.field_0x8.fill(0);            // sin_zero
+            this.licenceServerAddress.sinZero.fill(0);            // sin_zero
             retryCount = 0;
             inQueue3 = this.incomingQueue;
             inQueue2 = this.incomingQueue;
@@ -543,7 +543,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c40 at 0x440c40
-    // Returns the SOCKADDR_IN part (fieldPtr(item, 8)) of the first peer whose field_0x18 is nonzero, else 0.
+    // Returns the SOCKADDR_IN part (fieldPtr(item, 8)) of the first peer whose unknown18 flag is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in the peer list, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
@@ -552,7 +552,7 @@ export class CCListCommunication {
         return 0;
       }
       do {
-        if (item.field_0x18 !== 0) {
+        if (item.unknown18 !== 0) {
           return fieldPtr(item, 8);
         }
         item = list.moveNext();
@@ -590,7 +590,7 @@ export class CCListCommunication {
         Ordinal_WSOCK32_116();
         return 3;
       }
-      localAddr.field_0x0 = 2;
+      localAddr.sinFamily = 2;
       result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
       let fail3 = false;
       if ((result | 0) === -1) {
@@ -605,12 +605,12 @@ export class CCListCommunication {
         Ordinal_WSOCK32_116();
         return 3;
       }
-      localAddr.field_0x4 = 0;                                 // INADDR_ANY
+      localAddr.sinAddr = 0;                                 // INADDR_ANY
       // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
       let port = 0x29fe;
       let isBound = 0;
       do {
-        localAddr.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
+        localAddr.sinPort = Ordinal_WSOCK32_9(port) & 0xffff;
         result = Ordinal_WSOCK32_2(this.socket, localAddr, 0x10);
         if (result === 0) {
           isBound = 1;
@@ -634,15 +634,15 @@ export class CCListCommunication {
               hostEnt = result;
               if (result === 0) { pc = 0x440e37; break; }
             }
-            this.serverAddress.field_0x0 = 2;
+            this.serverAddress.sinFamily = 2;
             firstChar = csbyte(this.serverHostName, 0);
             if (firstChar < 0x30 || firstChar > 0x39) {
               // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
-              memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
             } else {
-              this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+              this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
-            this.serverAddress.field_0x2 = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
+            this.serverAddress.sinPort = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
             secondaryHost = G.data_477994.getConfig().getLocalAddress();
             if (cbyte(secondaryHost, 0) === 0) { pc = 0x440eec; break; }
             let ch = csbyte(secondaryHost, 0);
@@ -659,15 +659,15 @@ export class CCListCommunication {
             this.socket = -1;
             return 4;
           case 0x440e55: {
-            this.secondaryServerAddress.field_0x0 = 2;
+            this.secondaryServerAddress.sinFamily = 2;
             const ch = csbyte(secondaryHost, 0);
             if (ch < 0x30 || ch > 0x39) {
               // h_addr_list[0] into sin_addr, as above
-              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
             } else {
-              this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(secondaryHost) >>> 0;
+              this.secondaryServerAddress.sinAddr = Ordinal_WSOCK32_10(secondaryHost) >>> 0;
             }
-            this.secondaryServerAddress.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
+            this.secondaryServerAddress.sinPort = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
             const peerAddr = new CNetAddress().initNetAddress();
             if (peerAddr === 0) { pc = 0x440eec; break; }
             result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
@@ -800,7 +800,7 @@ export class CCListCommunication {
             if (msg === 0) { pc = 0x4414a0; break; }
             pc = 0x441443; break;
           case 0x441443:
-            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) === 0) { pc = 0x441a7b; break; }
+            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort) & 0xffff) === 0) { pc = 0x441a7b; break; }
             if (this.sendToSecondaryServer(msg, 0) !== 0) { pc = 0x441a8f; break; }
             pc = 0x441467; break;
           case 0x441467:
@@ -833,7 +833,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x441552; break; }
             msg.buildMsg64();
-            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) !== 0) {
+            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
               this.sendToSecondaryServer(msg, 0);
             } else {
               this.sendToPeers(msg, 0);
@@ -915,7 +915,7 @@ export class CCListCommunication {
             pc = 0x441a63; break;
           case 0x44176a:
             do {
-              peer.field_0x18 = 0;
+              peer.unknown18 = 0;
               peer = this.peerList.moveNext();
             } while (peer !== 0);
             pc = 0x4414e8; break;
@@ -954,10 +954,10 @@ export class CCListCommunication {
               const hostEnt: any = Ordinal_WSOCK32_52(this.serverHostName);
               if (hostEnt !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()
-                memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+                memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
               }
             } else {
-              this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+              this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             pc = 0x44189d; break;
           }
@@ -1072,7 +1072,7 @@ export class CCListCommunication {
           case 0x441b20: {
             // the address stored in the message
             message.copyPeerAddressTo(peerAddr);
-            result = Ordinal_WSOCK32_15(peerAddr.field_0x2);
+            result = Ordinal_WSOCK32_15(peerAddr.sinPort);
             if ((result & 0xffff) !== 0) { pc = 0x441b92; break; }
             pc = 0x441b38;
             break;
@@ -1090,7 +1090,7 @@ export class CCListCommunication {
           }
           case 0x441b7a: {
             message.copyPeerAddressTo(peerAddr);
-            result = Ordinal_WSOCK32_15(peerAddr.field_0x2);
+            result = Ordinal_WSOCK32_15(peerAddr.sinPort);
             if ((result & 0xffff) === 0) { pc = 0x441b38; break; }
             pc = 0x441b92;
             break;
@@ -1155,7 +1155,7 @@ export class CCListCommunication {
       for (;;) {
         switch (pc) {
           case 0x441c7c:
-            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
+            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
             if ((result & 0xffff) !== 0) { pc = 0x441d37; break; }
             pc = 0x441c90;
             break;
@@ -1163,7 +1163,7 @@ export class CCListCommunication {
             return 1;
           case 0x441c9d: {
             memmove(addr, this.secondaryServerAddress, 0x10);
-            addr.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
+            addr.sinPort = Ordinal_WSOCK32_9(0x31df) & 0xffff;
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, addr, 0x10);
@@ -1182,7 +1182,7 @@ export class CCListCommunication {
             break;
           }
           case 0x441d23:
-            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
+            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
             if ((result & 0xffff) === 0) { pc = 0x441c90; break; }
             pc = 0x441d37;
             break;
@@ -1299,7 +1299,7 @@ export class CCListCommunication {
         result = outQueue.moveFirst();
         msg = result;
         if (result !== 0) {
-          result = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
+          result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
           if ((result & 0xffff) !== 0) {
             result = this.sendToSecondaryServer(msg, 0);
           } else {
@@ -1391,7 +1391,7 @@ export class CCListCommunication {
     // Original: sub_441040 at 0x441040
     // Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. Message
     // types 0x78..0x7f except 0x7e are acknowledged with a message 0x7e. Type 0x65 updates the matching peer's
-    // field_0x18 flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
+    // unknown18 flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
     // returns 1.)
     /** Receives one UDP datagram as a new CDatagram (acking 0x78-0x7f, updating peers on 0x65); it, or 0. */
     receiveDatagram(): any {
@@ -1429,7 +1429,7 @@ export class CCListCommunication {
       let sender = peers.moveFirst();
       if (sender === 0) return datagram;
       for (;;) {
-        if ((sender.field_0xa & 0xffff) === (fromAddr.field_0x2 & 0xffff) && (sender.field_0xc | 0) === (fromAddr.field_0x4 | 0)) {
+        if ((sender.sinPort & 0xffff) === (fromAddr.sinPort & 0xffff) && (sender.sinAddr | 0) === (fromAddr.sinAddr | 0)) {
           break;
         }
         sender = peers.moveNext();
@@ -1438,18 +1438,18 @@ export class CCListCommunication {
       // The flag and level keep 0 and 0x7530 when the message is too short.
       const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
       if (int16(peerState.level) > highInt16(G.data_476970) || int16(peerState.flag) !== 1) {
-        sender.field_0x18 = 0;
+        sender.unknown18 = 0;
         return datagram;
       }
-      sender.field_0x18 = 1;
+      sender.unknown18 = 1;
       const peers2 = this.peerList;
       peers2.removeCurrent();
       let peer = peers2.moveFirst();
-      if (peer !== 0 && peer.field_0x18 !== 0) {
+      if (peer !== 0 && peer.unknown18 !== 0) {
         do {
           peer = peers2.moveNext();
           if (peer === 0) break;
-        } while (peer.field_0x18 !== 0);
+        } while (peer.unknown18 !== 0);
       }
       if (peer === 0) {
         this.peerList.insertItem(8, sender);

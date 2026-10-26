@@ -840,7 +840,7 @@ export class CWorld {
     issueCommand(command: CFactoryObject) {
         if (this.isRelayMode !== 0) {
             command.onBeforeIssue();
-            this.field_0x4ce.writeCommand(command);
+            this.commandOutput.writeCommand(command);
             command.onAfterIssue();
             // no caller reads the result
             return crtOperatorDelete(command);

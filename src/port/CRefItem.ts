@@ -72,7 +72,7 @@ export class CRefItem {
     /** Returns the 16-bit max player count (+0x24) of this game-session record. */
     getSessionMaxPlayers() {
         // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
-        return this.field_0x24;
+        return this.maxPlayers;
     }
 
     // Original: sub_436ec0 at 0x436ec0
@@ -80,28 +80,28 @@ export class CRefItem {
     /** Returns the 16-bit current player count (+0x22) of this game-session record. */
     getSessionPlayerCount() {
         // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
-        return this.field_0x22;
+        return this.playerCount;
     }
 
     // Original: sub_436f60 at 0x436f60
     // CGameSessionInfo accessor.
     /** Sets the chosen-session flag (+0xf0) of this game-session record; returns it. */
     setSessionChosen(chosen: any) {
-        this.field_0xf0 = chosen | 0;
+        this.chosenFlag = chosen | 0;
         return chosen;
     }
 
     // Original: sub_43c770 at 0x43c770
     /** Returns the packed map location (+0x10c) stored with a message-log entry. */
     getMessageLocation() {
-        return this.field_0x10c;
+        return this.location;
     }
 
     // Original: sub_43dff1 at 0x43dff1
     // CGameSessionInfo method. Returns 0 if the packet does not match (the packet is kept).
     /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
     refreshSessionFromPacket(packet: any) {
-      const matched = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
+      const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       if (matched === 0) {
         return 0;
       }
@@ -120,20 +120,20 @@ export class CRefItem {
     // CGameSessionInfo method.
     /** Returns 1 if the packet's session id, host name and port match this game-session record. */
     matchesSessionPacket(packet: any) {
-      const matched = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
+      const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       return matched !== 0 ? 1 : 0;
     }
 
     // Original: sub_45c2a0 at 0x45c2a0
     /** Returns the player object (+0x8) represented by this alliance-window icon. */
     getAllianceIconPlayer() {
-      return this.field_0x8;
+      return this.player;
     }
 
     // Original: sub_45dd30 at 0x45dd30
     /** Returns the player object (+0x8) of this dragged message-send recipient icon. */
     getDraggedRecipientPlayer() {
-        return this.field_0x8;
+        return this.player;
     }
 
     // Original: sub_45edb6 at 0x45edb6
@@ -153,27 +153,27 @@ export class CRefItem {
                 return 0;
             }
         }
-        addr.field_0x0 = 2;
+        addr.sinFamily = 2;
         firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             // copy h_addr_list[0] into sin_addr
             // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
-            // with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
+            // with h_length (int16) and h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
             // memmove's struct<->bytes rule.
-            memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+            memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         } else {
-            addr.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
+            addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
         }
 
         // htons
         const netPort = Ordinal_WSOCK32_9(hostKey.port);
-        addr.field_0x2 = netPort & 0xffff;
-        if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
+        addr.sinPort = netPort & 0xffff;
+        if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
             return 0;
         }
 
-        if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
+        if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
             return 0;
         }
         return 1;
@@ -198,39 +198,39 @@ export class CRefItem {
           return 0;
         }
       }
-      addr.field_0x0 = 2;
+      addr.sinFamily = 2;
       firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         // copy h_addr_list[0] into sin_addr
         // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct
-        // with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
+        // with h_length (int16) and h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
+        memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
-        addr.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
+        addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
       }
       // htons
       const netPort = Ordinal_WSOCK32_9(hostPort.port);
-      addr.field_0x2 = netPort & 0xffff;
-      if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
+      addr.sinPort = netPort & 0xffff;
+      if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
         return 0;
       }
-      if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
+      if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
         return 0;
       }
       // the fields are CGameServerEntry's
       const texts = packet.readMsg7aTexts();
-      this.field_0xb0 = texts !== null ? 1 : 0;
+      this.flagB0 = texts !== null ? 1 : 0;
       if (texts !== null) {
         this.nameText = texts.name;
         this.commentText = texts.comment;
-        this.field_0xac = int16(texts.port);
+        this.entryNumber = int16(texts.port);
       }
       if (packet !== 0) {
         packet.destroy(1);
       }
-      return this.field_0xb0;
+      return this.flagB0;
     }
 
     // Original: sub_461085 at 0x461085
@@ -240,7 +240,7 @@ export class CRefItem {
     matchesPendingPacketSequence(packet: any) {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
         // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
-        const pendingSeq = this.field_0xc.readMsg78to7fDword() ?? 0;
+        const pendingSeq = this.packet.readMsg78to7fDword() ?? 0;
         const packetSeq = packet.readMsg78to7fDword();
         if (packetSeq !== null) {
             if (pendingSeq === packetSeq) {
@@ -261,7 +261,7 @@ export class CRefItem {
             return rc;
         }
         rc = readTickCount();
-        const lim = (this.field_0x8 + 0x7d0) | 0;
+        const lim = (this.lastSendTick + 0x7d0) | 0;
         if ((rc | 0) <= lim) {
             return rc;
         }
@@ -272,11 +272,11 @@ export class CRefItem {
         if (outMsg === 0) {
             return rc;
         }
-        const a = this.field_0xc.getPayloadLength();
-        const b = this.field_0xc.getPayloadBytes();
+        const a = this.packet.getPayloadLength();
+        const b = this.packet.getPayloadBytes();
         outMsg.loadRawPayload(b, a);
         const peerAddr = new Int8Array(0x10);
-        this.field_0xc.copyPeerAddressTo(peerAddr);
+        this.packet.copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = commList.queueOutgoingMessage(outMsg);
         if (rc === 0) {
@@ -286,8 +286,8 @@ export class CRefItem {
             return rc;
         }
         rc = readTickCount();
-        this.field_0x8 = rc | 0;
-        this.field_0x10 = (this.field_0x10 + 1) | 0;
+        this.lastSendTick = rc | 0;
+        this.sendCount = (this.sendCount + 1) | 0;
         return rc;
     }
 
@@ -295,19 +295,19 @@ export class CRefItem {
     // CPendingServerPacket accessor; the caller compares the count with 5.
     /** Returns how many times this pending packet has been resent (+0x10). */
     getPendingResendCount() {
-        return this.field_0x10;
+        return this.sendCount;
     }
 
     // Original: sub_463570 at 0x463570
     /** Returns the recipient player object (+0x8) of this money-transfer list entry. */
     getRecipientPlayer() {
-        return this.field_0x8;
+        return this.player;
     }
 
     // Original: sub_463590 at 0x463590
     /** Sets the recipient's checked flag (+0xc) in the money-transfer window; returns it. */
     setRecipientChecked(checked: any) {
-        this.field_0xc = checked | 0;
+        this.checked = checked | 0;
         return checked | 0;
     }
 
@@ -317,84 +317,84 @@ export class CRefItem {
     getSessionPort() {
         // UNVERIFIED: the original leaves garbage in the upper 16 bits, and its caller passes on the full 32-bit
         // value. The stored 16-bit value is returned.
-        return this.field_0x118;
+        return this.port;
     }
 
     // Original: sub_4643c0 at 0x4643c0
     // CGameSessionInfo accessor.
     /** Returns the host name buffer (+0x108) of this game-session record. */
     getSessionHostName() {
-        return this.field_0x108;                             // the embedded char[0x10]
+        return this.hostName;                             // the embedded char[0x10]
     }
 
     // Original: sub_4643e0 at 0x4643e0
     /** Returns the session id (+0x8) stored in this message-history record. */
     getHistorySessionId() {
-        return this.field_0x8;
+        return this.sessionId;
     }
 
     // Original: sub_464400 at 0x464400
     // The original leaves garbage in the upper 16 bits; the only caller compares the low 16 bits.
     /** Returns the 16-bit port (+0x1c) stored in this message-history record. */
     getHistorySessionPort() {
-        return this.field_0x1c;
+        return this.port;
     }
 
     // Original: sub_464420 at 0x464420
     // Returns the embedded char[0x10].
     /** Returns the host name buffer (+0xc) stored in this message-history record. */
     getHistoryHostName() {
-        return this.field_0xc;
+        return this.hostName;
     }
 
     // Original: sub_464440 at 0x464440
     // CKickedGameEntry accessor; the caller adds 0x927c0 (10 minutes).
     /** Returns the GetTickCount time (+0x20) when this message-history record was made. */
     getHistoryTimestamp() {
-        return this.field_0x20;
+        return this.timestamp;
     }
 
     // Original: sub_419140 at 0x419140
     /** Returns the game-session record's chosen flag (+0xf0). */
     isSessionChosen() {
-        return this.field_0xf0;
+        return this.chosenFlag;
     }
 
     // Original: sub_426a70 at 0x426a70
     /** Returns the game-session record's comment string buffer (+0x64). */
     getSessionComment() {
-      return this.field_0x64;                            // pointer to the embedded char[0x28]
+      return this.comment;                            // pointer to the embedded char[0x28]
     }
 
     // Original: sub_436e40 at 0x436e40
     /** Returns the game-session record's host player name buffer (+0xe). */
     getHostPlayerName() {
-      return this.field_0xe;                             // pointer to the embedded char[0x14]
+      return this.hostPlayerName;                             // pointer to the embedded char[0x14]
     }
 
     // Original: sub_436e60 at 0x436e60
     /** Returns the game-session record's host location string buffer (+0x58). */
     getHostLocation() {
-      return this.field_0x58;                            // pointer to the embedded char[0xa]
+      return this.hostLocation;                            // pointer to the embedded char[0xa]
     }
 
     // Original: sub_436e80 at 0x436e80
     /** Returns the game-session record's description string buffer (+0x8c). */
     getSessionDescription() {
-      return this.field_0x8c;                            // pointer to the embedded char[0x36]
+      return this.description;                            // pointer to the embedded char[0x36]
     }
 
     // Original: sub_436ee0 at 0x436ee0
     /** Returns the game-session record's int16 game option index (+0x62). */
     getSessionGameOption() {
       // UNVERIFIED: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
-      return this.field_0x62;
+      return this.gameOption;
     }
 
     // Original: sub_436f00 at 0x436f00
     /** Returns the game-session record's short text (+0x4e) shown on version mismatch. */
     getSessionVersionText() {
-      return this.field_0x4e;                            // pointer to the embedded char[0xa]
+      return this.versionText;                            // pointer to the embedded char[0xa]
     }
 
 }

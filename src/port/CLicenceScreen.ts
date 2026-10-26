@@ -208,7 +208,7 @@ export class CLicenceScreen {
         srcRect.top = 0;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x2a;
-        res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x66, 0x217);
+        res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x66, 0x217);
       }
       res = this;
       const hovered = res.hoveredButton;
@@ -223,7 +223,7 @@ export class CLicenceScreen {
         srcRect.top = 0x54;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x7e;
-        res = backBuffer.drawSurface(res.field_0x4, srcRect, 0x1f6, 0x217);
+        res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x1f6, 0x217);
       }
       const str = G.data_4a0cc0.getString(0xa, 0);
       drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, 0x67, 2);

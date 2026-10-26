@@ -77,7 +77,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
-    // Returns the embedded CLobbyPlayerList (the wrapper object; its CList is its field_0x0).
+    // Returns the embedded CLobbyPlayerList (the wrapper object; its CList is its items).
     /** Returns the embedded joined-player list object. */
     getPlayerEntryList() {
       return this.playerEntries;
@@ -285,10 +285,10 @@ export class CNewGameScreen {
     /** Returns the number of entries in the player list, or 1 when it is empty. */
     getPlayerEntryCount() {
       const entries = this.playerEntries;
-      // The count comes from the CList inside the CLobbyPlayerList (its field_0x0).
-      const count = entries.field_0x0.getSignedCount();
+      // The count comes from the CList inside the CLobbyPlayerList (its items).
+      const count = entries.items.getSignedCount();
       if (count !== 0) {
-        return entries.field_0x0.getSignedCount();
+        return entries.items.getSignedCount();
       }
       return 1;
     }
@@ -339,7 +339,7 @@ export class CNewGameScreen {
       let flag_4b0 = false;
       if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
-          const count = entries.field_0x0.getSignedCount();
+          const count = entries.items.getSignedCount();
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
             if (!((playersSpin.getValue() | 0) < count)) {
@@ -368,7 +368,7 @@ export class CNewGameScreen {
         this.hasSelectedPlayer = 1;
       }
 
-      let count = (this.playerEntries.field_0x0.getSignedCount() + -8) | 0;
+      let count = (this.playerEntries.items.getSignedCount() + -8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
         playerBar.setMaxValue(count);
@@ -835,7 +835,7 @@ export class CNewGameScreen {
         const scrollPos = this.playerListScrollBar.getValue();
         const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;
-        if (((entries3.field_0x0.getSignedCount() - 1) | 0) <= index) {
+        if (((entries3.items.getSignedCount() - 1) | 0) <= index) {
           return 0;
         }
         let rowIndex = 0;

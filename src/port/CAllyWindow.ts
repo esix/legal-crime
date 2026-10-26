@@ -181,13 +181,13 @@ export class CAllyWindow {
         srcRect.top = 0x17c;
         srcRect.right = 0x64;
         srcRect.bottom = 0x195;
-        backBuffer.drawSurface(obj.field_0x0, srcRect, 0xfa, 0x1f2);
+        backBuffer.drawSurface(obj.surface, srcRect, 0xfa, 0x1f2);
       } else if (hovered === 1) {
         srcRect.left = 0x64;
         srcRect.top = 0x17c;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x195;
-        backBuffer.drawSurface(obj.field_0x0, srcRect, 0x1c2, 0x1f2);
+        backBuffer.drawSurface(obj.surface, srcRect, 0x1c2, 0x1f2);
       }
       const pruneList = obj.playerItems;
       value = pruneList.moveFirst();
@@ -219,7 +219,7 @@ export class CAllyWindow {
             srcRect.right = 0x10e;
             const y_1 = value.getIconY();
             const x_1 = value.getIconX();
-            backBuffer.drawSurface(obj.field_0x0, srcRect, x_1, y_1);
+            backBuffer.drawSurface(obj.surface, srcRect, x_1, y_1);
             srcRect.left = 0xd2;
             srcRect.right = 0xf0;
           } else {

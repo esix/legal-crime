@@ -71,16 +71,16 @@ export class CCUDPGameServerComm {
         if (rc === 0) fail = true;
       }
       if (!fail) {
-        this.localAddress.field_0x0 = 2;
+        this.localAddress.sinFamily = 2;
         // Copies h_addr_list[0] into the address field.
         // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
         // deserializes the bytes into the struct.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
-        memmove(hostAddr, hostEnt.field_0xc[0], 4);
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(hostAddr, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNum = 0x2a08;
         do {
-          this.localAddress.field_0x2 = Ordinal_WSOCK32_9(portNum) & 0xffff;
+          this.localAddress.sinPort = Ordinal_WSOCK32_9(portNum) & 0xffff;
           rc = Ordinal_WSOCK32_2(this.socket, this.localAddress, 0x10);
           if (rc === 0) {
             bound = 1;
@@ -92,9 +92,9 @@ export class CCUDPGameServerComm {
           fail = true;
         } else {
           // ntohs reads only the low 16 bits, so the port word is passed.
-          rc = Ordinal_WSOCK32_15(this.localAddress.field_0x2);
+          rc = Ordinal_WSOCK32_15(this.localAddress.sinPort);
           if ((rc & 0xffff) > 0x2a08) {
-            rc = Ordinal_WSOCK32_15(this.localAddress.field_0x2) & 0xffff;
+            rc = Ordinal_WSOCK32_15(this.localAddress.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
           }
@@ -120,11 +120,11 @@ export class CCUDPGameServerComm {
       }
       this.serverPort = port | 0;
       memset(this.serverAddress, 0, 0x10);
-      this.serverAddress.field_0x0 = 2;
-      this.serverAddress.field_0x2 = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
+      this.serverAddress.sinFamily = 2;
+      this.serverAddress.sinPort = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
       let result: any;
       if (hostName !== 0) {
-        this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+        this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
       } else {
         result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
         if ((result | 0) === -1) {
@@ -137,9 +137,9 @@ export class CCUDPGameServerComm {
         // Copies h_addr_list[0] into the address field.
         // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
         // deserializes the bytes into the struct.
-        memmove(fieldPtr(this.serverAddress, 4), result.field_0xc[0], int16(result.field_0xa));
+        memmove(fieldPtr(this.serverAddress, 4), result.h_addr_list[0], int16(result.h_length));
       }
-      if ((this.serverAddress.field_0x4 | 0) === -1) {
+      if ((this.serverAddress.sinAddr | 0) === -1) {
         return 3;
       }
       result = new CPacketAck();
@@ -494,8 +494,8 @@ export class CCUDPGameServerComm {
       if (bytesRead <= 0) {
         return 0;
       }
-      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
-        rd32(fromAddr.field_0x8, 0), rd32(fromAddr.field_0x8, 4));
+      const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.sinFamily, fromAddr.sinPort), fromAddr.sinAddr | 0,
+        rd32(fromAddr.sinZero, 0), rd32(fromAddr.sinZero, 4));
       const sequence = Ordinal_WSOCK32_14(rd32(recvBuf, 0));
       playerId = recvBuf[4];
       const ackNumber = Ordinal_WSOCK32_14(rd32(recvBuf, 5));
@@ -578,7 +578,7 @@ export class CCUDPGameServerComm {
       let result: any = packet.isTurnSequenceMessage();
       if ((result & 0xffff) !== 0) {
         result = this;
-        result.field_0x13c = (result.field_0x13c + 1) | 0;
+        result.queuedGamePacketCount = (result.queuedGamePacketCount + 1) | 0;
       }
       result = this.gamePacketInbox.insertItem(8, packet);
       if ((result & 0xffff) !== 1 && packet !== 0) {

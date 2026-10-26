@@ -31,15 +31,15 @@ export function hostRegisterChildWindow(parent, child) {
 // +0x24 lpszClassName "Legal Crime". The game ignores the result.
 export function RegisterClassA(wc) {
     H.wndClass = {
-        name: cstrToJs(wc.field_0x24),
-        style: wc.field_0x0,
-        wndProc: wc.field_0x4,
-        hInstance: wc.field_0x10,
-        hIcon: wc.field_0x14,
-        hCursor: wc.field_0x18,
-        hbrBackground: wc.field_0x1c,
+        name: cstrToJs(wc.lpszClassName),
+        style: wc.style,
+        wndProc: wc.lpfnWndProc,
+        hInstance: wc.hInstance,
+        hIcon: wc.hIcon,
+        hCursor: wc.hCursor,
+        hbrBackground: wc.hbrBackground,
     };
-    H.wndProc = wc.field_0x4;                              // called by hostSend
+    H.wndProc = wc.lpfnWndProc;                              // called by hostSend
     // UNVERIFIED: ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
     return 0xc000;
 }
@@ -138,11 +138,11 @@ export function GetMessageA(lpMsg, hWnd, wMsgFilterMin, wMsgFilterMax) {
 // Enter 0x0D, Esc 0x1B, Backspace 0x08, Tab 0x09; Ctrl+letter → 0x01..0x1A; unmappable → none. No WM_DEADCHAR,
 // no WM_SYSCHAR. Returns 1 if posted else 0.
 export function TranslateMessage(lpMsg) {
-    if (lpMsg.field_0x4 !== WM_KEYDOWN) return 0;
+    if (lpMsg.message !== WM_KEYDOWN) return 0;
     const r = lastRetrievedMessage();
     // The record just returned by hostGetMessage is the one WinMain passes here.
-    if (!r || r.message !== WM_KEYDOWN || r.wParam !== lpMsg.field_0x8) return 0;
-    const vk = lpMsg.field_0x8 & 0xff;
+    if (!r || r.message !== WM_KEYDOWN || r.wParam !== lpMsg.wParam) return 0;
+    const vk = lpMsg.wParam & 0xff;
     let ch = -1;
     if (r.ctrl && !r.alt) {
         // Ctrl+letter → 0x01..0x1A, by virtual key (layout-independent, as Win32 ToAscii with Ctrl down).
@@ -160,7 +160,7 @@ export function TranslateMessage(lpMsg) {
         ch = cp1251Byte(r.key);
     }
     if (ch < 0) return 0;
-    enqueuePosted(lpMsg.field_0x0, WM_CHAR, ch, lpMsg.field_0xc);
+    enqueuePosted(lpMsg.hwnd, WM_CHAR, ch, lpMsg.lParam);
     return 1;
 }
 
@@ -168,12 +168,12 @@ export function TranslateMessage(lpMsg) {
 // hwnd 0 → 0. WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
 // NULL).
 export function DispatchMessageA(lpMsg) {
-    const hwnd = lpMsg.field_0x0;
-    if (lpMsg.field_0x4 === WM_TIMER && lpMsg.field_0xc !== 0) {
-        return lpMsg.field_0xc(hwnd, WM_TIMER, lpMsg.field_0x8, lpMsg.field_0x10);
+    const hwnd = lpMsg.hwnd;
+    if (lpMsg.message === WM_TIMER && lpMsg.lParam !== 0) {
+        return lpMsg.lParam(hwnd, WM_TIMER, lpMsg.wParam, lpMsg.time);
     }
     if (hwnd === 0) return 0;
-    return hostSend(hwnd, lpMsg.field_0x4, lpMsg.field_0x8, lpMsg.field_0xc);
+    return hostSend(hwnd, lpMsg.message, lpMsg.wParam, lpMsg.lParam);
 }
 
 // PostMessageA — the game posts WM_CLOSE (0x10) to the main window from many places, and 0x3e9 from one.

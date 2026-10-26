@@ -104,15 +104,15 @@ export class CMapSetupControl extends CControl {
         do {
           if ((i & 0xffff) <= 0x7f) {
             const rec = this.blockRecords[i];
-            const packedPos = pack16(rec.field_0x0, rec.field_0x2);
+            const packedPos = pack16(rec.x, rec.y);
             let block = new CCityBlock();
-            block = initCityBlock(block, this.world, packedPos, rec.field_0x4);
+            block = initCityBlock(block, this.world, packedPos, rec.blockType);
             this.world.registerObject(block);
           } else {
             const rec = this.blockRecords[i];
-            const packedPos = pack16(rec.field_0x0, rec.field_0x2);
+            const packedPos = pack16(rec.x, rec.y);
             let cityBlock = new CCityBlock();
-            cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.field_0x4);
+            cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.blockType);
             this.world.registerObject(cityBlock);
           }
           i = ((i + 1) << 16) >> 16;
@@ -177,9 +177,9 @@ export class CMapSetupControl extends CControl {
           return 0;
         }
         const record = this.blockRecords[this.blockRecordCount];
-        record.field_0x0 = x;
-        record.field_0x2 = y;
-        record.field_0x4 = blockType;
+        record.x = x;
+        record.y = y;
+        record.blockType = blockType;
         this.blockRecordCount = int16(this.blockRecordCount + 1);
         if (this.blockRecordCount >= 0x1388) {
           return 0;
@@ -208,8 +208,8 @@ export class CMapSetupControl extends CControl {
           return 0;
         }
         const point = this.startPoints[this.startPointCount];
-        point.field_0x0 = x;
-        point.field_0x2 = y;
+        point.x = x;
+        point.y = y;
         this.startPointCount = int16(this.startPointCount + 1);
         if (this.startPointCount >= 0xc8) {
           return 0;

@@ -440,7 +440,7 @@ export class CStaticObject extends CMapObject {
     initStaticObjectDefault(): any {
       this.initMapObjectDefault();
       // CList init
-      this.occupants.field_0x4.initList();
+      this.occupants.items.initList();
       setClass(this.occupants, CObList);
       setClass(this, CStaticObject);
       this.lastSeenTime = -1000;

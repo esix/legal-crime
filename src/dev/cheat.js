@@ -315,8 +315,9 @@ function buildPass(quiet) {
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
-        const when = head.getEventTime(new CPtr()).field_0x0 >>> 0;    // its time
-        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.field_0x34.setValueAndCopyTo(new CPtr(), when);   // end stamp
+        const time = head.getEventTime(new CPtr());                         // a number here; a CPtr in the reference tree
+        const when = (typeof time === 'number' ? time : time.field_0x0) >>> 0;  // its time
+        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.field_0x34.setValue(when);   // end stamp
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;

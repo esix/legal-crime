@@ -1,4 +1,4 @@
-// Control carrying one chunk of up to 30 map start points ({field_0x0, field_0x2}, int16 each) from the map setup
+// Control carrying one chunk of up to 30 map start points ({x, y}, int16 each) from the map setup
 // control; executing it appends them back to that control. Extends CControl.
 // The startPoints array is copied as a raw block through fieldPtr(this, 0x10).
 // Original: vtable 0x476064, size 0x8c.
@@ -20,8 +20,8 @@ export class CMapStartPointChunkControl extends CControl {
         // object).
         for (let i = 0; i < this.startPointCount; i++) {
             const point = this.startPoints[i];
-            point.field_0x0 = stream.readInt16();
-            point.field_0x2 = stream.readInt16();
+            point.x = stream.readInt16();
+            point.y = stream.readInt16();
         }
     }
 
@@ -34,8 +34,8 @@ export class CMapStartPointChunkControl extends CControl {
             do {
                 // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30.
                 const point = this.startPoints[idx];
-                stream.writeInt16(point.field_0x0);
-                lastResult = stream.writeInt16(point.field_0x2);
+                stream.writeInt16(point.x);
+                lastResult = stream.writeInt16(point.y);
                 idx = int16(idx + 1);
             } while (int16(this.startPointCount) > idx);
         }

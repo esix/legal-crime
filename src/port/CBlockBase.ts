@@ -186,7 +186,7 @@ export class CBlockBase extends CStaticObject {
               const t1 = this.world.getGameTimeValue();
               const minutesPerWeek = getMinutesPerWeek();
               const u1 = minutesPerWeek >>> 0;
-              const u0 = record.timeStamp.field_0x0;
+              const u0 = record.timeStamp.value;
               const dueTime = addGameTime(u0, u1);
               const t0 = dueTime >>> 0;
               // unsigned t0 < t1
