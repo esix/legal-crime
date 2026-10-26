@@ -1,27 +1,10 @@
 // Reading episode (.epi) files: named sections and the map name.
 // <imports>
-import { int16, rd32, wr32 } from "../runtime/mem.js";
-import { cString, strcmp } from "./crt.js";
+import { int16 } from "../runtime/mem.js";
+import { cString } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
-
-export const EPISODE_FRAME_SIZE = 0x48c;
-
-export function stackDwordRef(frame, off) {
-    return {
-        get: () => rd32(frame, off),
-        set: (v) => { wr32(frame, off, v | 0); },
-    };
-}
-
-export function stackFloatRef(frame, off) {
-    const dv = new DataView(frame.buffer, frame.byteOffset, frame.byteLength);
-    return {
-        get: () => dv.getFloat32(off, true),
-        set: (v) => { dv.setFloat32(off, v, true); },   // fscanf %f stores a float32
-    };
-}
 
 // Original: sub_468006 at 0x468006
 // Finds the token sectionName in the file, skips " {", and returns the following characters up to '}' or EOF,
@@ -35,18 +18,18 @@ export function readEpisodeSection(sectionName, fileName, maxLength) {
         appendErrorLog("Couldn't open episode file.", 0x152);
         return "";
     }
-    const token = new Uint8Array(0x104);
+    // UNVERIFIED: the original reads tokens into a 0x104-byte buffer, which a longer token overflows.
+    let token = "";
     for (;;) {
-        // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        file.scan(" %s ", token);
-        if (strcmp(token, sectionName) === 0) break;
+        token = file.scanValues(" %s ").values[0] ?? token;
+        if (token === sectionName) break;
         if (file.eof) break;
     }
     if (file.eof) {
         file.close();
         return "";
     }
-    file.scan(" {");
+    file.scanValues(" {");
     const bytes = [];
     let ch = file.getc();
     while (ch !== -1 && ch !== 0x7d && bytes.length < int16(maxLength) - 1) {
@@ -66,18 +49,18 @@ export function readEpisodeMapName(fileName) {
         appendErrorLog("Couldn't open episode file.", 0x179);
         return "";
     }
-    const token = new Uint8Array(0x100);                           // token buffer
+    // UNVERIFIED: the original reads tokens into a 0x100-byte buffer, which a longer token overflows.
+    let token = "";
     for (;;) {
-        // UNVERIFIED: the original can overflow the token buffer here (unbounded %s)
-        file.scan(" %s ", token);
-        if (strcmp(token, "MAP") === 0) break;
+        token = file.scanValues(" %s ").values[0] ?? token;
+        if (token === "MAP") break;
         if (file.eof) break;
     }
     if (file.eof) {
         file.close();
         return "";
     }
-    file.scan(" %s ", token);
+    token = file.scanValues(" %s ").values[0] ?? token;
     file.close();
-    return cString(token);
+    return token;
 }

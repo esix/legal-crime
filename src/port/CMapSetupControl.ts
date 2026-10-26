@@ -4,23 +4,13 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { elemPtr, int16, localRef, pack16, rd16s, rd32, ref, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { elemPtr, int16, localRef, pack16, ref, uint16 } from "../runtime/mem.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
-import { clock, crtOperatorDelete, memmove, srand, strcmp } from "./crt.js";
+import { clock, memmove, srand } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
-
-// A pointer to a 4-byte slot inside a stack-local byte area, used as an fscanf "%d" out-param. The original
-// passes word locals that sit 2 bytes apart, and "%d" stores a full dword, so each store overwrites the
-// following word. A raw byte view of the frame reproduces that overlap.
-function stackDwordRef(frame: Uint8Array, off: number) {
-  return {
-    get: () => rd32(frame, off),
-    set: (v: any) => { wr32(frame, off, v | 0); },
-  };
-}
 
 // vtable 0x475e3c
 export class CMapSetupControl extends CControl {
@@ -137,187 +127,98 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_4037b6 at 0x4037b6
-    // Returns 1 on success, 0 on any failure (failure paths leave the file open, as the original).
+    // A map file: a title line, "XDIM <n>", "YDIM <n>" (equal, 32..200), "BLOCKS" with "<x> <y> <block type>" lines
+    // up to one starting with -1, then "STARTPOINTS" with "<x> <y>" lines up to one starting with -1. The blocks
+    // must cover every cell, and a start point may not be on an R, F, S or G cell. Start points add to those
+    // already loaded. Failure paths leave the file open, as the original does.
+    // x, y and the block type are 16-bit values; a field a scan leaves unassigned keeps its value.
+    // UNVERIFIED: the original's "%d" stores 32 bits into each 16-bit variable, so in a partial scan the high half
+    // of x or y would land in the next variable; every scan of every shipped map assigns all its fields.
     /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
     loadMapFile(fileName: string) {
-      const keyword = new Int8Array(0x18); // char[24]
-      const keyword2 = new Int8Array(0x16); // char[22]
-      // Words x (off 0), y (off 2), type (off 4), and the low half of the next dword local (off 6), which
-      // "%d" into type overwrites.
-      // UNVERIFIED: initial stack contents are unknown (taken as 0); they matter only if a "%d" conversion fails.
-      const frame = new Uint8Array(8);  // stack bytes; words read with rd16s
-      const xRef = stackDwordRef(frame, 0);
-      const yRef = stackDwordRef(frame, 2);
-      const typeRef = stackDwordRef(frame, 4);
-
       const file = TextFile.open(fileName);
       this.blockRecordCount = 0;
       if (!file) {
         return 0;
       }
-      file.scan("%*[^\n]\n");
-      file.scan("%20s %d\n", keyword, xRef);
-      file.scan("%20s %d\n", keyword2, yRef);
-      if (strcmp(keyword, "XDIM") !== 0) {
+      file.scanValues("%*[^\n]\n");
+      const [xLabel = "", width = 0] = file.scanValues("%20s %d\n").values;
+      const [yLabel = "", height = 0] = file.scanValues("%20s %d\n").values;
+      let x = int16(width);
+      let y = int16(height);
+      if (xLabel !== "XDIM" || yLabel !== "YDIM" || x !== y || x < 0x20 || x > 0xc8) {
         return 0;
       }
-      if (strcmp(keyword2, "YDIM") !== 0) {
+      this.mapWidth = x;
+      this.mapHeight = y;
+      if (file.scanValues("%20s\n").values[0] !== "BLOCKS") {
         return 0;
       }
-      const yDim = rd16s(frame, 2);
-      if (rd16s(frame, 0) !== yDim) {
-        return 0;
-      }
-      if (rd16s(frame, 0) < 0x20) {
-        return 0;
-      }
-      if (yDim < 0x20) {
-        return 0;
-      }
-      if (rd16s(frame, 0) > 0xc8) {
-        return 0;
-      }
-      if (yDim > 0xc8) {
-        return 0;
-      }
-      this.mapWidth = rd16s(frame, 0);
-      this.mapHeight = rd16s(frame, 2);
-      file.scan("%20s\n", keyword);
-      if (strcmp(keyword, "BLOCKS") !== 0) {
-        return 0;
-      }
-      // The original has no NULL check after allocating this buffer.
+      // The block type code of each cell, 0 where no block is.
       const cells = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
-      let i = 0;
-      if (Math.imul(this.mapWidth, this.mapHeight) > i) {
-        let pos = 0;                  // index into the buffer
-        do {
-          cells[pos] = 0;
-          pos++;
-          i++;
-        } while (Math.imul(this.mapWidth, this.mapHeight) > i);
-      }
-      wr16(frame, 0, 0);
 
-      // ---- BLOCKS loop ----
-      for (;;) {
-        if (rd16s(frame, 0) === -1) {
+      let blockType = 0;
+      x = 0;
+      while (x !== -1 && !file.eof) {
+        const fields = file.scanValues("%d %d %d\n").values;
+        x = fields[0] === undefined ? x : int16(fields[0]);
+        y = fields[1] === undefined ? y : int16(fields[1]);
+        blockType = fields[2] === undefined ? blockType : int16(fields[2]);
+        if (x === -1) {
           break;
         }
-        if (file.eof) {
-          break;
-        }
-        file.scan("%d %d %d\n", xRef, yRef, typeRef);
-        if (rd16s(frame, 0) === -1) {
-          break;
-        }
-        if (int16(getBlockTypeCount()) <= rd16s(frame, 4)) {
+        if (blockType >= int16(getBlockTypeCount()) || x < 0 || y < 0) {
           return 0;
         }
-        const cellX = rd16s(frame, 0);
-        if (cellX < 0) {
+        if (x + int16(getBlockTypeWidth(blockType)) > this.mapWidth || y + int16(getBlockTypeHeight(blockType)) > this.mapHeight) {
           return 0;
         }
-        if (rd16s(frame, 2) < 0) {
+        if (uint16(stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y)) === 0) {
           return 0;
         }
-        let value = cellX + int16(getBlockTypeWidth(rd16s(frame, 4)));
-        if (value > this.mapWidth) {
+        const record = this.blockRecords[this.blockRecordCount];
+        record.field_0x0 = x;
+        record.field_0x2 = y;
+        record.field_0x4 = blockType;
+        this.blockRecordCount = int16(this.blockRecordCount + 1);
+        if (this.blockRecordCount >= 0x1388) {
           return 0;
         }
-        const ecx2 = rd16s(frame, 2) + int16(getBlockTypeHeight(rd16s(frame, 4)));
-        if (ecx2 > this.mapHeight) {
-          return 0;
-        }
-        if (uint16(stampBlockTypeGrid(rd16s(frame, 4), cells, this.mapWidth, this.mapHeight, rd16s(frame, 0), rd16s(frame, 2))) === 0) {
-          return 0;
-        }
-        this.blockRecords[this.blockRecordCount].field_0x0 = rd16s(frame, 0);
-        this.blockRecords[this.blockRecordCount].field_0x2 = rd16s(frame, 2);
-        this.blockRecords[this.blockRecordCount].field_0x4 = rd16s(frame, 4);
-        this.blockRecordCount = ((this.blockRecordCount + 1) << 16) >> 16;
-        if (this.blockRecordCount < 0x1388) {
-          continue;
-        }
+      }
+
+      if (cells.includes(0)) {
+        return 0;
+      }
+      if (file.scanValues("%20s\n").values[0] !== "STARTPOINTS") {
         return 0;
       }
 
-      // ---- every grid cell must be covered ----
-      i = 0;
-      if (this.mapWidth > i) {
-        do {
-          let value = 0;
-          if (this.mapHeight > value) {
-            do {
-              if (cells[(Math.imul(this.mapWidth, value) + i) | 0] === 0) {
-                return 0;
-              }
-              value++;
-            } while (this.mapHeight > value);
-          }
-          i++;
-        } while (this.mapWidth > i);
-      }
-      file.scan("%20s\n", keyword);
-      if (strcmp(keyword, "STARTPOINTS") !== 0) {
-        return 0;
-      }
-      wr16(frame, 0, 0);
-
-      // ---- STARTPOINTS loop ----
-      for (;;) {
-        if (rd16s(frame, 0) === -1) {
+      x = 0;
+      while (x !== -1 && !file.eof) {
+        const fields = file.scanValues("%d %d\n").values;
+        x = fields[0] === undefined ? x : int16(fields[0]);
+        y = fields[1] === undefined ? y : int16(fields[1]);
+        if (x === -1) {
           break;
         }
-        if (file.eof) {
-          break;
-        }
-        file.scan("%d %d\n", xRef, yRef);
-        const cellX = rd16s(frame, 0);
-        if (cellX === -1) {
-          break;
-        }
-        if (cellX < 0) {
+        if (x < 0 || y < 0 || x >= this.mapWidth || y >= this.mapHeight) {
           return 0;
         }
-        const ax2 = rd16s(frame, 2);
-        if (ax2 < 0) {
+        if ("RFSG".includes(String.fromCharCode(cells[y * this.mapWidth + x]))) {
           return 0;
         }
-        if (this.mapWidth <= cellX) {
+        const point = this.startPoints[this.startPointCount];
+        point.field_0x0 = x;
+        point.field_0x2 = y;
+        this.startPointCount = int16(this.startPointCount + 1);
+        if (this.startPointCount >= 0xc8) {
           return 0;
         }
-        if (this.mapHeight <= ax2) {
-          return 0;
-        }
-        const cellY = rd16s(frame, 2);
-        if (cells[(Math.imul(cellY, this.mapWidth) + cellX) | 0] === 0x52) {
-          return 0;
-        }
-        const cellCode = cells[(Math.imul(cellY, this.mapWidth) + cellX) | 0];
-        if (cellCode === 0x46) {
-          return 0;
-        }
-        if (cellCode === 0x53) {
-          return 0;
-        }
-        if (cellCode === 0x47) {
-          return 0;
-        }
-        this.startPoints[this.startPointCount].field_0x0 = cellX;
-        this.startPoints[this.startPointCount].field_0x2 = rd16s(frame, 2);
-        this.startPointCount = ((this.startPointCount + 1) << 16) >> 16;
-        if (this.startPointCount < 0xc8) {
-          continue;
-        }
-        return 0;
       }
 
-      // ---- success check ----
       if (this.startPointCount < 1) {
         return 0;
       }
-      crtOperatorDelete(cells);
       file.close();
       return 1;
     }

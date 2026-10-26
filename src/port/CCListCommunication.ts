@@ -277,8 +277,15 @@ export class CCListCommunication {
         G.data_476970 = setLo16(G.data_476970, 1);
         return result;
       }
-      licenceFile.scan("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu", ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1),
-        ref(licenceWords, 2), ref(licenceWords, 3), ref(licenceWords, 4), ref(licenceWords, 5));
+      const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
+      if (licenceId !== undefined) {
+        this.licenceId = licenceId;
+      }
+      words.forEach((word, i) => {
+        if (word !== undefined) {
+          licenceWords[i] = word;
+        }
+      });
       licenceFile.close();
       let pc;
       if ((this.licenceId | 0) < 0x9c4) {

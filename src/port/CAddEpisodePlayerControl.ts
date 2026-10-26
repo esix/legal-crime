@@ -100,12 +100,12 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
 
     // Original: sub_404390 at 0x404390
     /** Constructor (CAddEpisodePlayerControl). */
-    initAddEpisodePlayerControl(id: number, kind: number, name: Uint8Array, a5: number, a6: number, a7: number): any {
+    initAddEpisodePlayerControl(id: number, kind: number, name: string, startsWithHq: number, aiLevel: number, episodeId: number): any {
       this.initAddPlayerControl(id, kind, name);
       setClass(this, CAddEpisodePlayerControl);
-      this.spawnsStartingHq = a5 | 0;
-      this.aiDifficulty = (a6 << 16) >> 16;
-      this.episodeFileId = (a7 << 16) >> 16;
+      this.spawnsStartingHq = startsWithHq | 0;
+      this.aiDifficulty = (aiLevel << 16) >> 16;
+      this.episodeFileId = (episodeId << 16) >> 16;
       return this;
     }
 }

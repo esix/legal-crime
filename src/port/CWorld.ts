@@ -12,9 +12,9 @@ import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pa
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
-import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand, strcmp } from "./crt.js";
+import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
-import { EPISODE_FRAME_SIZE, readEpisodeSection, stackDwordRef, stackFloatRef } from "./episode.js";
+import { readEpisodeSection } from "./episode.js";
 import { EPISODE_FILE_NAMES } from "./gameData.js";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount } from "./gameTime.js";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.js";
@@ -6877,311 +6877,224 @@ export class CWorld {
     }
 
     // Original: sub_4670a5 at 0x4670a5
-    // Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*.
-    // Errors are written to the error log. The locals live in one byte buffer addressed by their original frame
-    // offsets.
+    // Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*. Errors are written
+    // to the error log; "Add player failed!" leaves the file open, as the original does.
+    // The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
+    // variable; the values its callees see are the low words, and point arguments are two of them packed.
+    // UNVERIFIED: a field a scan leaves unassigned reads as 0 here (stack garbage in the original); every scan of
+    // every shipped episode file assigns all its fields.
     /** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
     parseEpisodeFile(fileName: string) {
-        // UNVERIFIED: the original locals are uninitialised stack garbage; zero-filled here. They matter only where a
-        // value is used that no fscanf assigned in this call (VCOND cases 1..4 and the FUNDS / RANDOM reads do not
-        // check the count; only the low word of the RANDOM value is preset to 0).
-        const frame = new Uint8Array(EPISODE_FRAME_SIZE);
-        let obj: any = 0;
-        let obj2: any = 0;
-        let res: any = 0;
-        let lastUnit: any = 0;                                                  // last unit created
-        wr16(frame, EPISODE_FRAME_SIZE - 0x284, 0);
         const epFile = TextFile.open(fileName);
         if (epFile === null) {
             appendErrorLog("Couldn't open episode file.", 0x26);
             return 0;
         }
-        const buf = frame.subarray(EPISODE_FRAME_SIZE - 0x488);                          // token buffer (0x100 bytes)
-        epFile.scan(" %s \n ", buf);
-        if (strcmp(buf, "EPI_VER10") !== 0) {
-            appendErrorLog("Unknown episode file version.", 0x2e);
+        const fail = (message: string, lineNumber: number) => {
+            appendErrorLog(message, lineNumber);
             epFile.close();
             return 0;
-        }
-        epFile.scan(" %s %ld \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x288));
-        if (strcmp(buf, "FUNDS") !== 0) {
-            appendErrorLog("Funds label missing.", 0x37);
-            epFile.close();
-            return 0;
-        }
-        const map388 = frame.subarray(EPISODE_FRAME_SIZE - 0x388);                       // map name (0x100 bytes)
-        // " %s %s \n "
-        // UNVERIFIED: the original can overflow buf / map388 here (unbounded %s)
-        epFile.scan(" %s %s \n ", buf, map388);
-        if (strcmp(buf, "MAP") !== 0) {
-            appendErrorLog("Map label missing.", 0x40);
-            epFile.close();
-            return 0;
-        }
-        // (The original builds the path in the token buffer, which the next read overwrites.)
-        const mapPath = format("Maps\\%s", map388);
-        obj = new CMapSetupControl().initMapSetupControl(this, rd32(frame, EPISODE_FRAME_SIZE - 0x288), 0);
-        if (obj === 0 || obj.loadMapFile(mapPath) === 0) {
-            appendErrorLog("World creation failed! Episode map!", 0x49);
-            epFile.close();
-            return 0;
-        }
-        this.issueCommand(obj);
-        epFile.scan(" %s %d \n ", buf, stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x284));
-        if (strcmp(buf, "RANDOM") !== 0) {
-            appendErrorLog("Random label missing.", 0x53);
-            epFile.close();
-            return 0;
-        }
-        this.setRandomStartPositions(rd32(frame, EPISODE_FRAME_SIZE - 0x284));
-        epFile.scan(" %s ", buf);
+        };
+        // The section label last read (kept when a read finds none: that only happens at the end of the file).
+        let word = "";
+        const readWord = (format: string): string => epFile.scanValues(format).values[0] ?? word;
 
-        // ---- PLAYER section ----
-        if (strcmp(buf, "PLAYER") === 0 && !epFile.eof) {
-            do {
-                // " %d %d %d %[^\n] \n"
-                // UNVERIFIED: the original can overflow the 0x100-byte name here (unbounded %[)
-                res = epFile.scan(" %d %d %d %[^\n] \n", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x280), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27e),
-                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x27c), frame.subarray(EPISODE_FRAME_SIZE - 0x278));
-                if (res !== 4) {
-                    appendErrorLog("Syntax error in player desc.", 0x61);
-                    epFile.close();
-                    return 0;
-                }
-                if (rd16s(frame, EPISODE_FRAME_SIZE - 0x27e) === 0) {
-                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 0, frame.subarray(EPISODE_FRAME_SIZE - 0x278), rd16s(frame, EPISODE_FRAME_SIZE - 0x27c),
-                        rd32(frame, EPISODE_FRAME_SIZE - 0x27e), rd32(frame, EPISODE_FRAME_SIZE - 0x280));
-                    obj = obj2;
-                } else {
-                    obj2 = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, 1, frame.subarray(EPISODE_FRAME_SIZE - 0x278), rd16s(frame, EPISODE_FRAME_SIZE - 0x27c),
-                        rd32(frame, EPISODE_FRAME_SIZE - 0x27e), rd32(frame, EPISODE_FRAME_SIZE - 0x280));
-                    obj = obj2;
-                }
-                if (obj === 0) {
-                    appendErrorLog("Add player failed!", 0x6d);   // the file is left open, as in the original
-                    return 0;
-                }
-                this.issueCommand(obj);
-                epFile.scan("%s ", buf);
-            } while (strcmp(buf, "PLAYER") === 0 && !epFile.eof);
+        word = readWord(" %s \n ");
+        if (word !== "EPI_VER10") {
+            return fail("Unknown episode file version.", 0x2e);
+        }
+        let fields = epFile.scanValues(" %s %ld \n ").values;
+        word = fields[0] ?? word;
+        const funds = fields[1] ?? 0;
+        if (word !== "FUNDS") {
+            return fail("Funds label missing.", 0x37);
+        }
+        fields = epFile.scanValues(" %s %s \n ").values;
+        word = fields[0] ?? word;
+        const mapName = fields[1] ?? "";
+        if (word !== "MAP") {
+            return fail("Map label missing.", 0x40);
+        }
+        const mapControl = new CMapSetupControl().initMapSetupControl(this, funds, 0);
+        if (mapControl === 0 || mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
+            return fail("World creation failed! Episode map!", 0x49);
+        }
+        this.issueCommand(mapControl);
+        fields = epFile.scanValues(" %s %d \n ").values;
+        word = fields[0] ?? word;
+        const randomStart = fields[1] ?? 0;
+        if (word !== "RANDOM") {
+            return fail("Random label missing.", 0x53);
+        }
+        this.setRandomStartPositions(randomStart);
+        word = readWord(" %s ");
+
+        // PLAYER <episode id> <AI level, 0 = human> <starts with an HQ> <name>
+        while (word === "PLAYER" && !epFile.eof) {
+            const player = epFile.scanValues(" %d %d %d %[^\n] \n");
+            if (player.count !== 4) {
+                return fail("Syntax error in player desc.", 0x61);
+            }
+            const [episodeId, aiLevel, startsWithHq, name] = player.values;
+            const kind = int16(aiLevel) === 0 ? 0 : 1;
+            const control = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, kind, name, int16(startsWithHq), aiLevel, episodeId);
+            if (control === 0) {
+                appendErrorLog("Add player failed!", 0x6d);
+                return 0;
+            }
+            this.issueCommand(control);
+            word = readWord("%s ");
         }
 
-        // ---- VCOND section ----
-        if (strcmp(buf, "VCOND") === 0 && !epFile.eof) {
-            do {
-                epFile.scan(" %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x178));
-                const condType = rd16s(frame, EPISODE_FRAME_SIZE - 0x178);
-                if (condType === 1) {
-                    epFile.scan(" %d %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x176), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x174));
-                    obj = new CNetIncomeCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x176));
-                    obj = obj.initNetIncomeCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x174));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 2) {
-                    epFile.scan(" %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x170), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16e),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x16c));
-                    obj = new CBusinessCountCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x170));
-                    obj = obj.initBusinessCountCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x16e), rd16s(frame, EPISODE_FRAME_SIZE - 0x16c));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 3) {
-                    epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x168), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x166));
-                    obj = new CUnitTypeEliminatedCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x168));
-                    obj = obj.initUnitTypeEliminatedCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x166));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 4) {
-                    epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x164), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x162));
-                    obj = new CRecruitUnitTypeCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x164));
-                    obj = obj.initRecruitUnitTypeCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x162));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 5) {
-                    res = epFile.scan(" %d %f %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15c), stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x15a));
-                    if (res !== 3) {
-                        appendErrorLog("Syntax error in vcond 5", 0x99);
-                        epFile.close();
-                        return 0;
-                    }
-                    obj = new CMarketShareCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x15c));
-                    obj = obj.initMarketShareCondition(res, stackFloatRef(frame, EPISODE_FRAME_SIZE - 0x160).get(), rd16s(frame, EPISODE_FRAME_SIZE - 0x15a));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 6) {
-                    res = epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x158), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x156));
-                    if (res !== 2) {
-                        appendErrorLog("Syntax error in vcond 6", 0xa5);
-                        epFile.close();
-                        return 0;
-                    }
-                    obj = new CCaptureInDistrictCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x158));
-                    obj = obj.initCaptureInDistrictCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x156));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 7) {
-                    res = epFile.scan(" %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x154), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x152),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x150), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x14c));
-                    if (res !== 5) {
-                        appendErrorLog("Syntax error in vcond 7", 0xb0);
-                        epFile.close();
-                        return 0;
-                    }
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x148, rd16s(frame, EPISODE_FRAME_SIZE - 0x152));
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x146, rd16s(frame, EPISODE_FRAME_SIZE - 0x150));
-                    obj = new CReachLocationCondition();
-                    const wordArg = rd16s(frame, EPISODE_FRAME_SIZE - 0x14c);
-                    const floatArg = toFloat32(fromInt32(rd16s(frame, EPISODE_FRAME_SIZE - 0x14e)));
-                    const s1v = rd32(frame, EPISODE_FRAME_SIZE - 0x148);
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x154));
-                    obj = obj.initReachLocationCondition(res, s1v, floatArg, wordArg);
-                    this.addVictoryCondition(obj);
-                } else if (condType === 8) {
-                    res = epFile.scan(" %d %d %d %d %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x144), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x142),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x140), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13c),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x13a), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x138));
-                    if (res !== 7) {
-                        appendErrorLog("Syntax error in vcond 8", 0xbf);
-                        epFile.close();
-                        return 0;
-                    }
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x134, rd16s(frame, EPISODE_FRAME_SIZE - 0x142));
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x132, rd16s(frame, EPISODE_FRAME_SIZE - 0x140));
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x130, rd16s(frame, EPISODE_FRAME_SIZE - 0x13e));
-                    wr16(frame, EPISODE_FRAME_SIZE - 0x12e, rd16s(frame, EPISODE_FRAME_SIZE - 0x13c));
-                    obj = new CBusinessesInAreaCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x144));
-                    obj = obj.initBusinessesInAreaCondition(res, rd32(frame, EPISODE_FRAME_SIZE - 0x134), rd32(frame, EPISODE_FRAME_SIZE - 0x130), rd16s(frame, EPISODE_FRAME_SIZE - 0x13a),
-                        rd32(frame, EPISODE_FRAME_SIZE - 0x138));
-                    this.addVictoryCondition(obj);
-                } else if (condType === 9) {
-                    res = epFile.scan(" %d %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12c), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x12a),
-                        stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x128));
-                    if (res !== 3) {
-                        appendErrorLog("Syntax error in vcond 9", 0xcf);
-                        epFile.close();
-                        return 0;
-                    }
-                    obj = new CUnitTypeBelowCountCondition();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x12c));
-                    obj = obj.initUnitTypeBelowCountCondition(res, rd16s(frame, EPISODE_FRAME_SIZE - 0x12a), rd32(frame, EPISODE_FRAME_SIZE - 0x128));
-                    this.addVictoryCondition(obj);
+        // VCOND <type> <player id> <type-specific fields>
+        while (word === "VCOND" && !epFile.eof) {
+            const condType = int16(epFile.scanValues(" %d ").values[0] ?? 0);
+            if (condType === 1) {
+                const [playerId = 0, income = 0] = epFile.scanValues(" %d %ld ").values;
+                const condition = new CNetIncomeCondition();
+                this.addVictoryCondition(condition.initNetIncomeCondition(this.findPlayerByEpisodeId(playerId), income));
+            } else if (condType === 2) {
+                const [playerId = 0, count = 0, kind = 0] = epFile.scanValues(" %d %d %d ").values;
+                const condition = new CBusinessCountCondition();
+                this.addVictoryCondition(condition.initBusinessCountCondition(this.findPlayerByEpisodeId(playerId), count, int16(kind)));
+            } else if (condType === 3) {
+                const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
+                const condition = new CUnitTypeEliminatedCondition();
+                this.addVictoryCondition(condition.initUnitTypeEliminatedCondition(this.findPlayerByEpisodeId(playerId), int16(unitType)));
+            } else if (condType === 4) {
+                const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
+                const condition = new CRecruitUnitTypeCondition();
+                this.addVictoryCondition(condition.initRecruitUnitTypeCondition(this.findPlayerByEpisodeId(playerId), int16(unitType)));
+            } else if (condType === 5) {
+                const vcond = epFile.scanValues(" %d %f %d ");
+                if (vcond.count !== 3) {
+                    return fail("Syntax error in vcond 5", 0x99);
                 }
-                epFile.scan(" %s ", buf);
-            } while (strcmp(buf, "VCOND") === 0 && !epFile.eof);
+                const [playerId, share, kind] = vcond.values;
+                const condition = new CMarketShareCondition();
+                this.addVictoryCondition(condition.initMarketShareCondition(this.findPlayerByEpisodeId(playerId), share, int16(kind)));
+            } else if (condType === 6) {
+                const vcond = epFile.scanValues(" %d %d ");
+                if (vcond.count !== 2) {
+                    return fail("Syntax error in vcond 6", 0xa5);
+                }
+                const [playerId, district] = vcond.values;
+                const condition = new CCaptureInDistrictCondition();
+                this.addVictoryCondition(condition.initCaptureInDistrictCondition(this.findPlayerByEpisodeId(playerId), int16(district)));
+            } else if (condType === 7) {
+                const vcond = epFile.scanValues(" %d %d %d %d %d ");
+                if (vcond.count !== 5) {
+                    return fail("Syntax error in vcond 7", 0xb0);
+                }
+                const [playerId, x, y, maxDistance, unitType] = vcond.values;
+                const condition = new CReachLocationCondition();
+                this.addVictoryCondition(condition.initReachLocationCondition(this.findPlayerByEpisodeId(playerId), pack16(x, y),
+                    toFloat32(fromInt32(int16(maxDistance))), int16(unitType)));
+            } else if (condType === 8) {
+                const vcond = epFile.scanValues(" %d %d %d %d %d %d %d ");
+                if (vcond.count !== 7) {
+                    return fail("Syntax error in vcond 8", 0xbf);
+                }
+                const [playerId, minX, minY, maxX, maxY, kind, count] = vcond.values;
+                const condition = new CBusinessesInAreaCondition();
+                this.addVictoryCondition(condition.initBusinessesInAreaCondition(this.findPlayerByEpisodeId(playerId), pack16(minX, minY),
+                    pack16(maxX, maxY), int16(kind), count));
+            } else if (condType === 9) {
+                const vcond = epFile.scanValues(" %d %d %d ");
+                if (vcond.count !== 3) {
+                    return fail("Syntax error in vcond 9", 0xcf);
+                }
+                const [playerId, unitType, count] = vcond.values;
+                const condition = new CUnitTypeBelowCountCondition();
+                this.addVictoryCondition(condition.initUnitTypeBelowCountCondition(this.findPlayerByEpisodeId(playerId), int16(unitType), count));
+            }
+            word = readWord(" %s ");
         }
 
-        // ---- UNIT section ----
-        if (strcmp(buf, "UNIT") === 0 && !epFile.eof) {
-            do {
-                res = epFile.scan(" %d %d %d %d %d %d", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x124), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x122),
-                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x120), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11e), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11c),
-                    stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x11a));
-                if (res !== 6) {
-                    appendErrorLog("Syntax error in unit desc.", 0xe1);
-                    epFile.close();
-                    return 0;
+        // UNIT <type> <player id> <x> <y> <paid> <AI control disabled> [name]; a Cadillac (type 5) comes with four
+        // passengers of type 2.
+        while (word === "UNIT" && !epFile.eof) {
+            const unit = epFile.scanValues(" %d %d %d %d %d %d");
+            if (unit.count !== 6) {
+                return fail("Syntax error in unit desc.", 0xe1);
+            }
+            const [unitType, playerId, x, y, paid, aiControlDisabled] = unit.values;
+            let created;
+            if (int16(unitType) === 5) {
+                const car = new CCadillac();
+                const owner = this.findPlayerByEpisodeId(playerId);
+                car.initCadillac(this, this.findFreeRoadCellNearXY(x, y), owner);
+                if (int16(paid) === 0) {
+                    car.setSalary(0);
                 }
-                if (rd16s(frame, EPISODE_FRAME_SIZE - 0x124) === 5) {
-                    obj2 = new CCadillac();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
-                    const owner = res;
-                    res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
-                    obj2 = obj2.initCadillac(this, res, owner);
-                    lastUnit = obj2;
-                    if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
-                        obj2.setSalary(0);
+                car.setAiControlDisabled(aiControlDisabled);
+                this.registerObject(car);
+                for (let i = 0; i < 4; i++) {
+                    const passenger = new CCharacter();
+                    const owner = this.findPlayerByEpisodeId(playerId);
+                    passenger.initCharacter(this, this.findFreeRoadCellNearXY(x, y), 2, owner);
+                    if (int16(paid) === 0) {
+                        passenger.setSalary(0);
                     }
-                    obj2.setAiControlDisabled(rd32(frame, EPISODE_FRAME_SIZE - 0x11a));
-                    this.registerObject(obj2);
-                    let passengerIdx = 0;
-                    do {
-                        obj = new CCharacter();
-                        res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
-                        const owner = res;
-                        res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
-                        obj = obj.initCharacter(this, res, 2, owner);
-                        if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
-                            obj.setSalary(0);
-                        }
-                        obj.setAiControlDisabled(1);
-                        this.registerObject(obj);
-                        obj2.boardPassenger(obj);
-                        passengerIdx = (passengerIdx + 1) & 0xffff;
-                    } while (!(passengerIdx >= 4));
-                } else {
-                    obj = new CCharacter();
-                    res = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x122));
-                    const owner = res;
-                    const unitType = rd16s(frame, EPISODE_FRAME_SIZE - 0x124);
-                    res = this.findFreeRoadCellNearXY(rd32(frame, EPISODE_FRAME_SIZE - 0x120), rd32(frame, EPISODE_FRAME_SIZE - 0x11e));
-                    obj = obj.initCharacter(this, res, unitType, owner);
-                    lastUnit = obj;
-                    if (rd16s(frame, EPISODE_FRAME_SIZE - 0x11c) === 0) {
-                        obj.setSalary(0);
-                    }
-                    obj.setAiControlDisabled(rd32(frame, EPISODE_FRAME_SIZE - 0x11a));
-                    this.registerObject(obj);
+                    passenger.setAiControlDisabled(1);
+                    this.registerObject(passenger);
+                    car.boardPassenger(passenger);
                 }
-                // "%*[ ]%[^\n] \n"
-                // UNVERIFIED: the original can overflow the 0x100-byte name into lastUnit here (unbounded %[)
-                res = epFile.scan("%*[ ]%[^\n] \n", frame.subarray(EPISODE_FRAME_SIZE - 0x118));
-                if (res > 0) {
-                    lastUnit.setUnitName(frame.subarray(EPISODE_FRAME_SIZE - 0x118));
+                created = car;
+            } else {
+                const character = new CCharacter();
+                const owner = this.findPlayerByEpisodeId(playerId);
+                character.initCharacter(this, this.findFreeRoadCellNearXY(x, y), int16(unitType), owner);
+                if (int16(paid) === 0) {
+                    character.setSalary(0);
                 }
-                epFile.scan(" %s ", buf);
-            } while (strcmp(buf, "UNIT") === 0 && !epFile.eof);
+                character.setAiControlDisabled(aiControlDisabled);
+                this.registerObject(character);
+                created = character;
+            }
+            // UNVERIFIED: the original reads the name into a 0x100-byte buffer, which a longer name overflows.
+            const name = epFile.scanValues("%*[ ]%[^\n] \n");
+            if (name.count > 0) {
+                created.setUnitName(name.values[0]);
+            }
+            word = readWord(" %s ");
         }
 
-        // ---- ALLIANCE section ----
-        if (strcmp(buf, "ALLIANCE") === 0 && !epFile.eof) {
-            do {
-                res = epFile.scan(" %d %d ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0x10), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xe));
-                if (res !== 2) {
-                    appendErrorLog("Syntax error in alliance desc.", 0x10b);
-                    epFile.close();
-                    return 0;
-                }
-                obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0x10));
-                obj2 = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xe));
-                if (obj === 0 || obj2 === 0) {
-                    appendErrorLog("Syntax error in alliance desc.", 0x116);
-                    epFile.close();
-                    return 0;
-                }
-                obj.setRelation(obj2, 2);
-                obj2.setRelation(obj, 2);
-                epFile.scan(" %s ", buf);
-            } while (strcmp(buf, "ALLIANCE") === 0 && !epFile.eof);
+        // ALLIANCE <player id> <player id>
+        while (word === "ALLIANCE" && !epFile.eof) {
+            const alliance = epFile.scanValues(" %d %d ");
+            if (alliance.count !== 2) {
+                return fail("Syntax error in alliance desc.", 0x10b);
+            }
+            const first = this.findPlayerByEpisodeId(alliance.values[0]);
+            const second = this.findPlayerByEpisodeId(alliance.values[1]);
+            if (first === 0 || second === 0) {
+                return fail("Syntax error in alliance desc.", 0x116);
+            }
+            first.setRelation(second, 2);
+            second.setRelation(first, 2);
+            word = readWord(" %s ");
         }
 
-        // ---- BRIBEADVANCE section ----
-        if (strcmp(buf, "BRIBEADVANCE") === 0 && !epFile.eof) {
-            do {
-                res = epFile.scan(" %d %d %f %ld ", stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xc), stackDwordRef(frame, EPISODE_FRAME_SIZE - 0xa),
-                    stackFloatRef(frame, EPISODE_FRAME_SIZE - 4), stackDwordRef(frame, EPISODE_FRAME_SIZE - 8));
-                if (res !== 4) {
-                    appendErrorLog("Syntax error in bribeadvance desc.", 0x128);
-                    epFile.close();
-                    return 0;
-                }
-                obj = this.findPlayerByEpisodeId(rd32(frame, EPISODE_FRAME_SIZE - 0xc));
-                if (obj === 0) {
-                    appendErrorLog("Invalid player id in bribeadvance desc.", 0x132);
-                    epFile.close();
-                    return 0;
-                }
-                obj.setFavourPoints(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), stackFloatRef(frame, EPISODE_FRAME_SIZE - 4).get());
-                obj.setBribeTotal(rd16s(frame, EPISODE_FRAME_SIZE - 0xa), rd32(frame, EPISODE_FRAME_SIZE - 8));
-                epFile.scan(" %s ", buf);
-            } while (strcmp(buf, "BRIBEADVANCE") === 0 && !epFile.eof);
+        // BRIBEADVANCE <player id> <level> <favour points> <bribe total>
+        while (word === "BRIBEADVANCE" && !epFile.eof) {
+            const bribe = epFile.scanValues(" %d %d %f %ld ");
+            if (bribe.count !== 4) {
+                return fail("Syntax error in bribeadvance desc.", 0x128);
+            }
+            const [playerId, level, favourPoints, bribeTotal] = bribe.values;
+            const player = this.findPlayerByEpisodeId(playerId);
+            if (player === 0) {
+                return fail("Invalid player id in bribeadvance desc.", 0x132);
+            }
+            player.setFavourPoints(int16(level), favourPoints);
+            player.setBribeTotal(int16(level), bribeTotal);
+            word = readWord(" %s ");
         }
 
         epFile.close();
-        obj = new CLastPlayerStandingCondition().initLastPlayerStandingCondition();
-        this.addVictoryCondition(obj);
-        obj2 = new CLocalPlayerDeadCondition().initLocalPlayerDeadCondition();
-        this.addVictoryCondition(obj2);
+        this.addVictoryCondition(new CLastPlayerStandingCondition().initLastPlayerStandingCondition());
+        this.addVictoryCondition(new CLocalPlayerDeadCondition().initLocalPlayerDeadCondition());
         this.markEpisodeLoaded();
         return 1;
     }
