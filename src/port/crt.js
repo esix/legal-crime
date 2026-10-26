@@ -966,7 +966,7 @@ function crtDoprnt(putc, fmt, args) {
         let base = 0, val = 0, isInt = false;
         if (c === 0x73) {                                     // 's' 0x469818
             let p = args[ai++];
-            if (!p) p = "(null)";
+            if (p === 0 || p === null || p === undefined) p = "(null)";   // a NULL pointer (an empty JS string is not)
             content = crtB(p);
             clen = crtStrlenB(content);
             if (flags & 0x80) {
