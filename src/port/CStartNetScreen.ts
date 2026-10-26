@@ -5,8 +5,8 @@
 // AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
-import { fillRect, textWidth } from "../host/draw.js";
+import { loadPictureSurface } from "../host/display.ts";
+import { fillRect, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cadd, cbyte, highInt16, highUint16, int16, ugt, uint16, ult } from "../runtime/mem.js";
@@ -18,6 +18,7 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, co
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
@@ -65,6 +66,8 @@ const CHAT_LIST = AREAS[23];
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
     [key: string]: any;   // fields are not declared yet
+    declare backgroundSurface: Surface | 0;
+    declare buttonsSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

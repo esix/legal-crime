@@ -3,7 +3,7 @@
 // The two buttons' rectangles are PREFS_BUTTONS below.
 // Original: size 0x288, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
@@ -11,6 +11,7 @@ import { Sleep } from "../runtime/win32.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // The settings file.
@@ -26,6 +27,8 @@ const PREFS_BUTTONS = [
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
     [key: string]: any;   // fields are not declared yet
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

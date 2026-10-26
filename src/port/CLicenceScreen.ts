@@ -2,7 +2,7 @@
 // OK button writes them to LCData.bin; Cancel sets the low word of G.versionAndUnlicensedFlag instead.
 // Original: size 0x228, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.js";
@@ -13,11 +13,14 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 import { Rect } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
     [key: string]: any;   // fields are not declared yet
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

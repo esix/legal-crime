@@ -1,13 +1,13 @@
 // One loaded sound effect: the game's name for it (wavePath, "Sound\<name>.wav"), its wave format (waveFormat, as
-// the original's loader kept it) and the playable Sound (soundBuffer, from host/audio.js). The application holds an
+// the original's loader kept it) and the playable Sound (soundBuffer, from host/audio.ts). The application holds an
 // array of 205 (0xcd) of them.
 // Original: size 0x108, no vtable.
 // <imports>
-import { loadSound } from "../host/audio.js";
+import { loadSound } from "../host/audio.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { crtOperatorDelete, crtVecDtor, format } from "./crt.js";
 // </imports>
-import type { Sound } from "../host/audio.js";
+import type { Sound } from "../host/audio.ts";
 
 // Volume levels 0..14 (the sound volume setting) in hundredths of a dB.
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
@@ -15,6 +15,7 @@ const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, 
 export class CSoundSlot {
     [key: string]: any;   // fields are not declared yet
     declare wavePath: string;
+    declare soundBuffer: Sound | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

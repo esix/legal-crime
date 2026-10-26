@@ -3,7 +3,7 @@
 // The screen geometry is JOIN_LAYOUT below.
 // Original: size 0x29c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.js";
@@ -13,6 +13,7 @@ import { crtOperatorDelete, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -33,6 +34,8 @@ export class CJoinGameScreen {
     [key: string]: any;   // fields are not declared yet
     declare gameDescription: string;
     declare mapName: string;
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

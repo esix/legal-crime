@@ -3,7 +3,7 @@
 // char[0x100] text, so the character at a line break is dropped; lines does the same.)
 // Original: vtable 0x48e4bc, size 0x138.
 // <imports>
-import { textWidth } from "../host/draw.js";
+import { textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";

@@ -3,7 +3,7 @@
 // placeholders that throw when called.
 import { unported } from './mem.js';
 
-export { Beep } from '../host/audio.js';
+export { Beep } from '../host/audio.ts';
 export { GetStockObject } from '../host/gdi.js';
 export { CreateMutexA } from '../host/kernel32.js';
 export { GetCurrentThread } from '../host/kernel32.js';

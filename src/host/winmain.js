@@ -19,7 +19,7 @@ import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js'
 import { G, initGlobals } from '../runtime/globals.js';
 import { HostExit } from '../runtime/hostexit.ts';
 import { csbyte } from '../runtime/mem.js';
-import { preloadSounds } from './audio.js';
+import { preloadSounds } from './audio.ts';
 import { preloadAssets } from './files.js';
 import { installInput } from './input.js';
 import { WM_TIMER, hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.js';

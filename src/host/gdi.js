@@ -1,5 +1,5 @@
 // The GDI32 call the game still makes: GetStockObject (the window class brush). Text and shapes are drawn with
-// ./draw.js, pictures are loaded with loadPictureSurface (./display.js).
+// ./draw.ts, pictures are loaded with loadPictureSurface (./display.ts).
 import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH } from './dc.js';
 
 // GetStockObject — the game only asks for BLACK_BRUSH (4), for the window class background.

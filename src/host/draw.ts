@@ -6,10 +6,27 @@
 import { cbyte } from '../runtime/mem.js';
 import { cssFromColorref } from './colors.js';
 import { makeFont } from './dc.js';
+import type { Surface } from './display.ts';
+
+/** A font object (dc.js makeFont): CSS font, ascent and lazily measured advance widths. */
+export interface Font {
+    gdi: 'font';
+    cellH: number;
+    weight: number;
+    italic: number;
+    face: string;
+    emPx: number;
+    ascent: number;
+    css: string;
+    adv: Int32Array | null;
+}
+
+/** A C string: a JS string or a cp1251 byte view (read with runtime/mem.js cbyte). */
+export type CText = string | Uint8Array | Int8Array;
 
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).
-export function createFont(height, weight) {
-    return makeFont(height, weight, 0, 'Arial');
+export function createFont(height: number, weight: number): Font {
+    return makeFont(height, weight, 0, 'Arial') as Font;
 }
 
 // cp1251 decoding, done only here. One character per byte (single-byte charset).
@@ -17,28 +34,28 @@ export const CP1251 = (() => {
     const all = new Uint8Array(256);
     for (let i = 0; i < 256; i++) all[i] = i;
     const s = new TextDecoder('windows-1251').decode(all);
-    const t = [];
+    const t: string[] = [];
     for (let i = 0; i < 256; i++) t.push(s[i]);
     return t;
 })();
 
-export function textBytes(p, count) {
-    const out = new Array(count);
+export function textBytes(p: CText, count: number) {
+    const out: number[] = new Array(count);
     for (let i = 0; i < count; i++) out[i] = cbyte(p, i);
     return out;
 }
 
 // Canvas used only for measuring glyphs.
-let measureCtx = null;
+let measureCtx: CanvasRenderingContext2D | null = null;
 
 // Advance width of one cp1251 byte in `font`: the canvas width rounded to whole pixels (GDI sums whole-pixel
 // advances without kerning).
 // UNVERIFIED: canvas widths differ from Windows GDI Arial widths.
-export function advance(font, b) {
+export function advance(font: Font, b: number) {
     if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
     let a = font.adv[b];
     if (a < 0) {
-        if (measureCtx === null) measureCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        if (measureCtx === null) measureCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
         measureCtx.font = font.css;
         a = Math.round(measureCtx.measureText(CP1251[b]).width);
         font.adv[b] = a;
@@ -47,7 +64,7 @@ export function advance(font, b) {
 }
 
 // Width in pixels of the first `count` characters of `text`.
-export function textWidth(font, text, count) {
+export function textWidth(font: Font, text: CText, count: number) {
     let w = 0;
     for (let i = 0; i < count; i++) w += advance(font, cbyte(text, i));
     return w;
@@ -55,7 +72,8 @@ export function textWidth(font, text, count) {
 
 // Draws `count` characters of `text` with the top of the character cell at y. align: 'left' (x is the left edge),
 // 'center' or 'right'.
-export function drawText(surface, text, count, x, y, font, color, align = 'left') {
+export function drawText(surface: Surface, text: CText, count: number, x: number, y: number, font: Font, color: number,
+    align: 'left' | 'center' | 'right' = 'left') {
     if (count <= 0) return;
     const bytes = textBytes(text, count);
     let x0 = x | 0;
@@ -78,14 +96,14 @@ export function drawText(surface, text, count, x, y, font, color, align = 'left'
 }
 
 // Fills [left, right) x [top, bottom).
-export function fillRect(surface, left, top, right, bottom, color) {
+export function fillRect(surface: Surface, left: number, top: number, right: number, bottom: number, color: number) {
     if (right <= left || bottom <= top) return;
     surface.ctx.fillStyle = cssFromColorref(color);
     surface.ctx.fillRect(left, top, right - left, bottom - top);
 }
 
 // The 1-pixel border of [left, right) x [top, bottom).
-export function frameRect(surface, left, top, right, bottom, color) {
+export function frameRect(surface: Surface, left: number, top: number, right: number, bottom: number, color: number) {
     if (right <= left || bottom <= top) return;
     const ctx = surface.ctx;
     ctx.fillStyle = cssFromColorref(color);
@@ -98,11 +116,12 @@ export function frameRect(surface, left, top, right, bottom, color) {
 // Line dash patterns (on, off, ... in pixels), as Windows draws cosmetic dashed and dotted pens.
 // UNVERIFIED: Windows cosmetic PS_DASH 18 on / 6 off and PS_DOT 3 on / 3 off are assumed.
 const DASHES = { dash: [18, 6], dot: [3, 3] };
+export type LineStyle = 'solid' | keyof typeof DASHES;
 
 // A 1-pixel line from (x0, y0) to (x1, y1), excluding the end pixel. style: 'solid', 'dash' or 'dot'; the gaps of
 // a styled line are filled with gapColor unless it is null.
-/** @param {number | null} [gapColor] */
-export function drawLine(surface, x0, y0, x1, y1, color, style = 'solid', gapColor = null) {
+export function drawLine(surface: Surface, x0: number, y0: number, x1: number, y1: number, color: number,
+    style: LineStyle = 'solid', gapColor: number | null = null) {
     const ctx = surface.ctx;
     const fg = cssFromColorref(color), bg = gapColor === null ? null : cssFromColorref(gapColor);
     const pattern = style === 'solid' ? null : DASHES[style];
@@ -114,7 +133,7 @@ export function drawLine(surface, x0, y0, x1, y1, color, style = 'solid', gapCol
     for (let n = 0; x0 !== x1 || y0 !== y1; n++) {
         const on = pattern === null || n % period < pattern[0];
         if (on || bg !== null) {
-            ctx.fillStyle = on ? fg : bg;
+            ctx.fillStyle = on ? fg : bg!;
             ctx.fillRect(x0, y0, 1, 1);
         }
         const e2 = 2 * err;

@@ -29,19 +29,21 @@
 //               call it through msgqueue.wakeHost() so the inverted WinMain pump runs.
 //   lastError   value returned by GetLastError (kernel32.js); nothing sets it.
 //
-// Owner: display.js
-//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.js, read by display.js/input).
-//   ctx2d       canvas 2D context (display.js).
-//   primary     primary (front) surface (display.js).
+// Owner: display.ts
+//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.js, read by display.ts/input).
+//   ctx2d       canvas 2D context (display.ts).
+//   primary     primary (front) surface (display.ts).
 //
-// Owner: audio (audio.js) and MCI / MCIWnd (mm.js)
-//   audioCtx    WebAudio AudioContext (audio.js; created on the first user gesture).
+// Owner: audio (audio.ts) and MCI / MCIWnd (mm.js)
+//   audioCtx    WebAudio AudioContext (audio.ts; created on the first user gesture).
 //
 // Owner: files (file store / registry: files.js, registry.js)
 //   files       the game directory's file store (plain object: key = path relative to the game directory
 //               with '\' separators and on-disk case, value = Uint8Array; lookups are case-insensitive with
 //               '/' == '\'). Owned by files.js, filled by preloadAssets().
 //   registry    host registry: static table, empty, set by registry.js.
+/** @type {{ [key: string]: any, canvas: HTMLCanvasElement | null, ctx2d: CanvasRenderingContext2D | null,
+ *            primary: import('./display.ts').Surface | null, audioCtx: AudioContext | null }} */
 export const H = {
   // core
   hInstance: 0,

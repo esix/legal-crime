@@ -2,7 +2,7 @@
 // The game screen embeds an array of 18 of them.
 // Original: size 0x78, no vtable.
 // <imports>
-import { drawText, textWidth } from "../host/draw.js";
+import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { ugt } from "../runtime/mem.js";

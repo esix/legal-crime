@@ -4,7 +4,7 @@
 // (byte offset r*0x48 + j*4 in the original).
 // Original: size 0x6c4, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { uge, uint16, ult } from "../runtime/mem.js";
@@ -14,7 +14,7 @@ import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
 // </imports>
-import type { Display } from "../host/display.js";
+import type { Display, Surface } from "../host/display.ts";
 
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.
@@ -28,6 +28,7 @@ export class CInfoWindow {
     [key: string]: any;   // fields are not declared yet
     declare bodyLines: string[];
     declare title: string;
+    declare surface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

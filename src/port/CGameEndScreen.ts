@@ -2,8 +2,8 @@
 // and the per-player history graphs (income, cash, unit count) with a tab to switch between them.
 // Original: size 0x80, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
-import { drawLine } from "../host/draw.js";
+import { loadPictureSurface } from "../host/display.ts";
+import { drawLine } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, ugt, uint16 } from "../runtime/mem.js";
@@ -15,6 +15,8 @@ import { crtFtol, format } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { LineStyle } from "../host/draw.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // The settings file.
@@ -57,6 +59,9 @@ const LINE_COLOR_JUMP_TABLE = [
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen {
     [key: string]: any;   // fields are not declared yet
+    declare animSurface: Surface | 0;
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -439,7 +444,7 @@ export class CGameEndScreen {
         let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
         // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
         // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
-        let lineStyle;
+        let lineStyle: LineStyle;
         let lineColor = 0;
         const gapColor = 0xffffff;
         do {

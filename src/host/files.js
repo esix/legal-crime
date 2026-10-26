@@ -3,7 +3,7 @@
 //
 // Keys are paths relative to the game directory with '\' separators, in their on-disk case. Lookup is
 // case-insensitive with '/' == '\', like the Windows file system. Game pictures and sounds are not in this store:
-// see pictures.ts and audio.js. Port code reads and writes files through port/gameFiles.ts.
+// see pictures.ts and audio.ts. Port code reads and writes files through port/gameFiles.ts.
 import { H } from './state.js';
 import { ASSET_MANIFEST } from './asset_manifest.js';
 

@@ -3,7 +3,7 @@
 // stepped by byte offsets in the original index them with `offset >> 2`.
 // Original: size 0x2c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { idiv32, irem32 } from "../runtime/mem.js";
@@ -12,11 +12,13 @@ import { atoi, atol, crtOperatorDelete, format } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { nextToken } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
 export class CTileSet {
     [key: string]: any;   // fields are not declared yet
+    declare imageSurfaces: (Surface | 0)[] | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -105,7 +107,7 @@ export class CTileSet {
       const rect = new Rect();               // every field is written before drawSurface reads it
       const backBuffer = G.app.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
-      const srcSurface = this.imageSurfaces[tileObj.getImageIndex()];
+      const srcSurface = (this.imageSurfaces as (Surface | 0)[])[tileObj.getImageIndex()];
       if (frameIndex === -1) {
         rect.left = tileObj.getFrameX(this.globalFrame);
         rect.right = (tileObj.getWidth() + rect.left) | 0;
@@ -294,7 +296,7 @@ export class CTileSet {
         if (!surface) {
           return fail(8, format("Image load failed (%s)!", path), lineNo);
         }
-        this.imageSurfaces[i] = surface;
+        (this.imageSurfaces as (Surface | 0)[])[i] = surface;   // the array of the first load
         lineNo++;
       }
       file.close();

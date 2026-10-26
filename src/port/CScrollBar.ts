@@ -8,7 +8,7 @@ import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
-import type { Surface } from "../host/display.js";
+import type { Surface } from "../host/display.ts";
 
 // Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
@@ -29,6 +29,7 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
+    declare sourceSurface: Surface | 0;
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     // Returns the back buffer on the early exits, otherwise the last drawSurface result.

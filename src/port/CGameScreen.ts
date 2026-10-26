@@ -10,8 +10,8 @@
 // Original: size 0xaf4, no vtable.
 // <imports>
 import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
-import { loadPictureSurface } from "../host/display.js";
-import { fillRect, frameRect } from "../host/draw.js";
+import { loadPictureSurface } from "../host/display.ts";
+import { fillRect, frameRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.js";
@@ -25,7 +25,7 @@ import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
-import type { Display, PixelRect } from "../host/display.js";
+import type { Display, PixelRect, Surface } from "../host/display.ts";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
 
@@ -144,6 +144,12 @@ export class CGameScreen {
     [key: string]: any;   // fields are not declared yet
     declare syncWindowText: string;
     declare bannerText: string;
+    declare backSurface: Surface | 0;
+    declare bloodSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
+    declare menuSurface: Surface | 0;
+    declare minimapSurface: Surface | 0;
+    declare syncSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -1997,7 +2003,7 @@ export class CGameScreen {
       const mapSpan = mapWidth + mapHeight;
       const halfMapSpan = Math.trunc(mapSpan / 2);
       if (this.isMinimapTerrainReady === 0) {
-        const terrain = this.minimapSurface.readPixels(0, 0, 0xc8, 0xc8);
+        const terrain = (this.minimapSurface as Surface).readPixels(0, 0, 0xc8, 0xc8);
         if (mapSpan > terrain.width || mapSpan > terrain.height) {
           if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
             this.renderMinimapTerrainHalfScale(terrain);
@@ -2375,7 +2381,7 @@ export class CGameScreen {
             return 0;
         }
         // The minimap terrain is drawn opaque over a transparent background.
-        this.minimapSurface.clear();
+        (this.minimapSurface as Surface).clear();
         if (this.sprites === 0) {
             let tileSet = new CTileSet().initTileSet();
             this.sprites = tileSet;

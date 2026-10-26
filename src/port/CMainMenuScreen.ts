@@ -1,6 +1,6 @@
 // The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
 // button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { ugt, uint16, ult } from "../runtime/mem.js";
@@ -8,6 +8,7 @@ import { Sleep } from "../runtime/win32.js";
 import { readTickCount } from "./gameTime.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // Main menu button geometry (table at 0x47698c): the five buttons share one left/right x (exclusive bounds) and each
@@ -26,6 +27,8 @@ const MENU_BUTTONS = {
 
 export class CMainMenuScreen {
     [key: string]: any;   // fields are not declared yet
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

@@ -3,7 +3,7 @@
 // the original).
 // Original: vtable 0x476650, size 0x48.
 // <imports>
-import { drawText, fillRect, textWidth } from "../host/draw.js";
+import { drawText, fillRect, textWidth } from "../host/draw.ts";
 import { decodeCp1251 } from "../runtime/cp1251.js";
 import { G } from "../runtime/globals.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";

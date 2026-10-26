@@ -3,13 +3,14 @@
 // The icon start positions (ICON_SLOTS) and the drop-zone bounds (ZONES) are the constant tables below.
 // Original: size 0x20, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -48,6 +49,7 @@ const ICON_SLOTS = [
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow {
     [key: string]: any;   // fields are not declared yet
+    declare surface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

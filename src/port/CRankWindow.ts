@@ -2,7 +2,7 @@
 // net income, units, legal businesses and illegal businesses, plus a close box with hover highlight.
 // Original: size 0x1c, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
@@ -10,6 +10,7 @@ import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.j
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -28,6 +29,7 @@ const RANK_BARS = [
 
 export class CRankWindow {
     [key: string]: any;   // fields are not declared yet
+    declare surface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

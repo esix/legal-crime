@@ -2,8 +2,8 @@
 // game description inputs; announces the hosted game on the network and keeps the player list current.
 // Original: size 0x510, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
-import { fillRect } from "../host/draw.js";
+import { loadPictureSurface } from "../host/display.ts";
+import { fillRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { cbyte, uint16, ult } from "../runtime/mem.js";
@@ -13,6 +13,7 @@ import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // The settings file.
@@ -61,6 +62,8 @@ const NG_LAYOUT = {
 export class CNewGameScreen {
     [key: string]: any;   // fields are not declared yet
     declare titleText: string;
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

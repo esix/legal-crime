@@ -2,18 +2,20 @@
 // columns, with OK and Cancel buttons. Drawn from Pics\MoneyWin.bmp.
 // Original: size 0xbc, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { int16, uge, uint16, ult } from "../runtime/mem.js";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
 export class CMoneyWindow {
     [key: string]: any;   // fields are not declared yet
+    declare surface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

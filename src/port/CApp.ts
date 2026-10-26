@@ -3,9 +3,9 @@
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
 // <imports>
-import { AudioSystem } from "../host/audio.js";
-import { createDisplay } from "../host/display.js";
-import { createFont, textWidth } from "../host/draw.js";
+import { AudioSystem } from "../host/audio.ts";
+import { createDisplay } from "../host/display.ts";
+import { createFont, textWidth } from "../host/draw.ts";
 import { codePointer } from "../runtime/codePointer.js";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -19,9 +19,10 @@ import { readTickCount } from "./gameTime.js";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
-import type { GameCommunication } from "./classes.ts";
+import type { CText, Font } from "../host/draw.ts";
+import type { Display, Surface } from "../host/display.ts";
 // </imports>
-import type { CGameObject, CTextWidget } from "./classes.ts";
+import type { CGameObject, CTextWidget, GameCommunication } from "./classes.ts";
 
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
@@ -82,6 +83,14 @@ export class CApp {
     declare hostAddress: string;
     declare gameComm: GameCommunication | 0;
     declare gameEndMessage: string;
+    declare display: Display | 0;
+    declare audio: AudioSystem | 0;
+    declare primarySurface: Surface | 0;
+    declare font14: Font | 0;
+    declare font16: Font | 0;
+    declare font16Bold: Font | 0;
+    declare font24Bold: Font | 0;
+    declare font28Bold: Font | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -480,7 +489,7 @@ export class CApp {
     // Clears the back buffer to black; if present, optionally draws message centred, flips, clears
     // again and optionally sleeps 1 s.
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
-    clearScreen(present: number, message: number, pause: number) {
+    clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
         let res = surface.fill(0, 0);
         if (present === 0) {
@@ -667,7 +676,7 @@ export class CApp {
     // No null test.
     /** Shuts the sound system down. */
     shutdownAudio() {
-        this.audio.shutdown();
+        (this.audio as AudioSystem).shutdown();
         this.audio = 0;
         return 0;
     }
@@ -2778,7 +2787,7 @@ export class CApp {
             return this;
         }
         let hr;
-        hr = this.primarySurface.flip(0, 0);
+        hr = (this.primarySurface as Surface).flip(0, 0);
         return hr;
     }
 
@@ -2960,7 +2969,7 @@ export class CApp {
                 if (this.isJoinPending !== 0) {
                     const win = newInfoWindow(0x27);             // string 9/0x27
                     infoWin = win;
-                    if (win && win.openInfoWindow(this.display) !== 0) {
+                    if (win && win.openInfoWindow(this.display as Display) !== 0) {
                         win.setBodyLine(0, G.stringTable.getString(9, 0x28));
                         win.setBodyLine(2, G.stringTable.getString(9, 0x29));
                         this.replaceInfoWindow(win, 3);
@@ -2971,7 +2980,7 @@ export class CApp {
             } else if (msgType === 9) {
                 if (this.infoWindow === 0) {
                     const win = newInfoWindow(0x2a);             // string 9/0x2a
-                    if (win && win.openInfoWindow(this.display) !== 0) {
+                    if (win && win.openInfoWindow(this.display as Display) !== 0) {
                         win.setBodyLine(0, G.stringTable.getString(9, 0x2b));
                         const fmt = G.stringTable.getString(9, 0x2c);
                         textBuf = format(fmt, MSG9_NAME_STRING);
@@ -2994,7 +3003,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x30);             // string 9/0x30
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display) !== 0) {
+                if (win && win.openInfoWindow(this.display as Display) !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x31));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x32));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x33));
@@ -3006,7 +3015,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x34);             // string 9/0x34
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display) !== 0) {
+                if (win && win.openInfoWindow(this.display as Display) !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x35));
                     win.setBodyLine(3, G.stringTable.getString(9, 0x36));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x37));
@@ -3018,7 +3027,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x38);             // string 9/0x38
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display) !== 0) {
+                if (win && win.openInfoWindow(this.display as Display) !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x39));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x3a));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x3b));
@@ -3030,7 +3039,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x3c);             // string 9/0x3c
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display) !== 0) {
+                if (win && win.openInfoWindow(this.display as Display) !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x3d));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x3e));
                     win.setBodyLine(2, G.stringTable.getString(9, 0x3f));

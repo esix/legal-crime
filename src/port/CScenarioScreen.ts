@@ -6,7 +6,7 @@
 // index-up and index-down click areas.
 // Original: size 0xc8, no vtable.
 // <imports>
-import { loadPictureSurface } from "../host/display.js";
+import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
 import { uint16, ult } from "../runtime/mem.js";
@@ -16,6 +16,7 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 // The settings file.
@@ -39,6 +40,8 @@ const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
 export class CScenarioScreen {
     [key: string]: any;   // fields are not declared yet
+    declare backgroundSurface: Surface | 0;
+    declare buttonSurface: Surface | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
