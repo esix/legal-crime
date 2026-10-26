@@ -1109,7 +1109,7 @@ function crtStrtod(s) {
     while (ctypeFlags(at(p)) & 8) p++;
     let isNeg = 0;
     if (at(p) === 0x2d) { isNeg = 1; p++; } else if (at(p) === 0x2b) p++;
-    let value = 0.0, dot = 0, hex = 0, seen = 0, decExp = 0, mant = 0, ebp = 0, extraScale = 1;
+    let value = 0.0, dot = 0, hex = 0, seen = 0, decExp = 0, mant = 0, extraMant = 0, extraScale = 1;
     let c = at(p), regular = true;
     if (c === 0x69 || c === 0x49) {                           // "infinity" / "inf"
         if (nicmp(p, "infinity", 8) === 0 || nicmp(p, "infinity", 3) === 0) {
@@ -1129,7 +1129,7 @@ function crtStrtod(s) {
                     seen = 1;
                     const d = (ctypeFlags(c) & 3) ? (((c & ~0x20) - 0x37) | 0) : (c - 0x30);
                     if ((mant >>> 0) < 0x0ffffffe) mant = ((mant << 4) + d) | 0;
-                    else if ((extraScale >>> 0) < 0x0ffffffe) { ebp = ((ebp << 4) + d) | 0; extraScale = extraScale << 4; }
+                    else if ((extraScale >>> 0) < 0x0ffffffe) { extraMant = ((extraMant << 4) + d) | 0; extraScale = extraScale << 4; }
                     else decExp++;
                     decExp -= dot;
                     p++; c = at(p);
@@ -1148,7 +1148,7 @@ function crtStrtod(s) {
                 while (ctypeFlags(c) & 4) {
                     seen = 1;
                     if ((mant >>> 0) < 0x0ccccccb) mant = (Math.imul(mant, 10) + c - 0x30) | 0;
-                    else if ((extraScale >>> 0) < 0x0ccccccb) { ebp = (Math.imul(ebp, 10) + c - 0x30) | 0; extraScale = Math.imul(extraScale, 10); }
+                    else if ((extraScale >>> 0) < 0x0ccccccb) { extraMant = (Math.imul(extraMant, 10) + c - 0x30) | 0; extraScale = Math.imul(extraScale, 10); }
                     else decExp++;
                     decExp -= dot;
                     p++; c = at(p);
@@ -1175,10 +1175,10 @@ function crtStrtod(s) {
         if (compute === 'now') {
             value = toDouble(crtLoadDouble(crtUint32ToDouble(mant)));    // (double)(uint32)mant
             if (extraScale !== 1) {
-                // (double)extraScale * value + (double)ebp
+                // (double)extraScale * value + (double)extraMant
                 // (the product and the sum are exact in the 64-bit significand; the fstp rounds once)
                 const st = mul(crtLoadDouble(crtUint32ToDouble(extraScale)), fromDouble(value));
-                value = toDouble(add(st, crtLoadDouble(crtUint32ToDouble(ebp))));
+                value = toDouble(add(st, crtLoadDouble(crtUint32ToDouble(extraMant))));
             }
             if (value !== 0) {
                 if (hex) {                                    // sub_472b50: fild word; fscale

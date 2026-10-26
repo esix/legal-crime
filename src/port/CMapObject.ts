@@ -387,9 +387,9 @@ export class CMapObject extends CGameObject {
                   if (victim.getFirstOccupant()) {
                     victim = victim.getFirstOccupant();
                   }
-                  const t_1 = randomBelow(0x64);
-                  const r_1 = this.getScatterChance();
-                  if (int16(t_1) < int16(r_1)) {
+                  const scatterRoll = randomBelow(0x64);
+                  const scatterChance = this.getScatterChance();
+                  if (int16(scatterRoll) < int16(scatterChance)) {
                     const aimPos = cellPos;
                     let found = 0;
                     let scatterX = 0;                   // x of the candidate cell
@@ -420,9 +420,9 @@ export class CMapObject extends CGameObject {
                   }
                   const dist = this.getDistanceTo(victim);
                   if (victim !== this) {
-                    const t_2 = randomBelow(0x64);
-                    const r_2 = this.getHitChance(dist);
-                    if (!(int16(t_2) > int16(r_2))) {
+                    const hitRoll = randomBelow(0x64);
+                    const hitChance = this.getHitChance(dist);
+                    if (!(int16(hitRoll) > int16(hitChance))) {
                       const a = this.getMinDamage(victim);
                       const negA = (-a) | 0;
                       const b = this.getMaxDamage(victim);

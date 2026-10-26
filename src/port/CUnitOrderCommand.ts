@@ -25,28 +25,27 @@ export class CUnitOrderCommand extends CMovementCommand {
           return 1;
         }
         if (this.world.isCommandRelayEnabled() === 0) {
-          const ebx = this.actor.getHostObject();
-          if (ebx) {
-            if (ebx.getKind() === 0xc) {
+          const host = this.actor.getHostObject();
+          if (host) {
+            if (host.getKind() === 0xc) {
               return 1;
             }
-            if (ebx.getKind() === 5) {
+            if (host.getKind() === 5) {
               return 1;
             }
           }
         }
         if (this.actor.getCurrentCommand()) {
-          let ebx = this.actor.getCurrentCommand();
-          if ((ebx.getFactoryId() & 0xff) === 0x22) {
+          const previous = this.actor.getCurrentCommand();
+          if ((previous.getFactoryId() & 0xff) === 0x22) {
             if ((this.getFactoryId() & 0xff) === 0x22) {
-              if (ebx.getTargetObject() === this.destination) {
-                const attempts = ebx.getAttemptCount();
+              if (previous.getTargetObject() === this.destination) {
+                const attempts = previous.getAttemptCount();
                 this.setAttemptCount(attempts);
               }
             }
           }
-          ebx = this.actor.getCurrentCommand();
-          ebx.cancelCommand();
+          this.actor.getCurrentCommand().cancelCommand();
           this.resumeStepPending = 1;
         }
         this.actor.setCurrentCommand(this);

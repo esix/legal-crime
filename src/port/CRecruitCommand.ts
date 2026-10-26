@@ -59,8 +59,8 @@ export class CRecruitCommand extends CCommand {
       if (code !== 0x3e8) {
         return 1;
       }
-      let ebx = this.getIssuingPlayer();
-      if (ebx.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
+      const player = this.getIssuingPlayer();
+      if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
         // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; 0x36 = none
         const favourTable = new Int32Array(12);
         for (let i = 0; i < 12; i++) {
@@ -70,20 +70,20 @@ export class CRecruitCommand extends CCommand {
         const favourId = favourTable[this.recruitUnitType];
         let ok = true;
         if (favourId !== 0x36) {
-          if (!ebx.spendFavoursFor(favourId)) {
+          if (!player.spendFavoursFor(favourId)) {
             ok = false;
           }
         }
         if (ok) {
-          ebx.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
+          player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
           let unit;
           if (this.recruitUnitType !== 5) {
             let newUnit = new CCharacter();
             const owner = this.getIssuingPlayer();
             // type, read before the cell search
-            const type_1 = this.recruitUnitType;
+            const type = this.recruitUnitType;
             const cell = this.world.findFreeRoadCellNearObject(this.recruitSite);
-            newUnit = newUnit.initCharacter(this.world, cell, type_1, owner);
+            newUnit = newUnit.initCharacter(this.world, cell, type, owner);
             unit = newUnit;
           } else {
             let newUnit = new CCadillac();
@@ -93,10 +93,10 @@ export class CRecruitCommand extends CCommand {
             unit = newUnit;
           }
           this.world.registerObject(unit);
-          if (this.world.getLocalPlayer() === ebx) {
-            ebx = this.recruitUnitType;
+          if (this.world.getLocalPlayer() === player) {
+            const type = this.recruitUnitType;
             // Recruit sound per unit type, through the original's jump table
-            const target = (ebx >>> 0) > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[ebx];
+            const target = (type >>> 0) > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[type];
             switch (target) {
               case 0x42767d:
                 playGameSound(0xc1, 0);

@@ -117,9 +117,9 @@ export class CPoliceStation extends CStaticObject {
         let destY = 0;
         let i;
         do {
-          const ebx = int16(randomBelow(4));
-          if (!ugt(ebx, 3)) {
-            const target = PATROL_DIRECTION_JUMP_TABLE[ebx];
+          const direction = int16(randomBelow(4));
+          if (!ugt(direction, 3)) {
+            const target = PATROL_DIRECTION_JUMP_TABLE[direction];
             switch (target) {
               case 0x429e63:
                 destX = int16(int16(this.cellPos) + -0x19);
@@ -169,8 +169,7 @@ export class CPoliceStation extends CStaticObject {
       if (code === 2) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
-          const ebx = cop.getCurrentCommand();
-          ebx.cancelCommand();
+          cop.getCurrentCommand().cancelCommand();
         }
         this.isCancellingOrder = 0;
         let cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);
@@ -187,8 +186,7 @@ export class CPoliceStation extends CStaticObject {
       if (code === 5) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
-          const ebx = cop.getCurrentCommand();
-          ebx.cancelCommand();
+          cop.getCurrentCommand().cancelCommand();
         }
         this.isCancellingOrder = 0;
         let cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);

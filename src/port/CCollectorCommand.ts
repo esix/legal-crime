@@ -59,9 +59,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
               this.destination = this.findNearestCashDepot();
             }
             // Detach the actor from the map object hosting it.
-            const actor_4 = this.actor;
-            const host = actor_4.getHostObject();
-            host.removeOccupant(actor_4);
+            const actor = this.actor;
+            actor.getHostObject().removeOccupant(actor);
             const now1 = this.world.getGameTimeValue();
             const interval1 = getBaseTimeInterval();
             const wakeTime1 = (now1 + interval1) | 0;
@@ -132,26 +131,19 @@ export class CCollectorCommand extends CUnitOrderCommand {
             }
             let nextRound = 0;
             // Detach the actor from the map object hosting it.
-            const actor_15 = this.actor;
-            const host2 = actor_15.getHostObject();
-            host2.removeOccupant(actor_15);
-            const now_1 = this.world.getGameTimeValue();
+            const actor = this.actor;
+            actor.getHostObject().removeOccupant(actor);
+            const now = this.world.getGameTimeValue();
             const quarterWeek = getMinutesPerWeek() >>> 2;
-            const q_1 = quarterWeek >>> 0;
             // The next round starts a quarter week after the current one, or one base interval from now if
             // that moment has already passed.
-            const roundEnd = addGameTime(this.collectionRoundTime.value, q_1);
-            if (isUnsignedGreater((roundEnd >>> 0), now_1) === 0) {
-              const interval4 = getBaseTimeInterval();
-              const p_1 = interval4 >>> 0;
-              const p_2 = this.world.getGameTimeValue();
-              const nextTime = addGameTime(p_2, p_1);
-              nextRound = nextTime >>> 0;
+            const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
+            if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
+              const interval = getBaseTimeInterval() >>> 0;
+              nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
             } else {
-              const quarterWeek2 = getMinutesPerWeek() >>> 2;
-              const q_2 = quarterWeek2 >>> 0;
-              const roundEnd2 = addGameTime(this.collectionRoundTime.value, q_2);
-              nextRound = roundEnd2 >>> 0;
+              const quarterWeekAgain = getMinutesPerWeek() >>> 2;
+              nextRound = addGameTime(this.collectionRoundTime.value, quarterWeekAgain >>> 0) >>> 0;
             }
             this.collectionRoundTime.setValue(nextRound);
             return this.world.scheduleEvent(this, 0x3ea, nextRound);

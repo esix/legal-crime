@@ -15,9 +15,8 @@ import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.js";
 /** Constructs a city block and creates a static object for every cell of its grid. */
 export function initCityBlock(block: any, world: any, packedPos: any, blockType: any) {
     block.initBlockBase(world, packedPos);
-    let eax = block;
-    setClass(eax, CCityBlock);
-    eax.field_0x64 = int16(blockType);
+    setClass(block, CCityBlock);
+    block.field_0x64 = int16(blockType);
     block.field_0x60.setValue(0);
     // only the low 16 bits of the following sums are stored
     const posX = int16(packedPos);
@@ -29,12 +28,12 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     let rowIdx = 0;
     let colIdx = 0;
     // low 16 = w + x - 1
-    let newObj: any = blockDef.width + posX + 0xffff;
-    blk.field_0x44 = setHi16(blk.field_0x44, newObj);  // last x
+    const lastX = blockDef.width + posX + 0xffff;
+    blk.field_0x44 = setHi16(blk.field_0x44, lastX);  // last x
     // low 16 = h + y - 1
-    eax = blockDef.height + posY + 0xffff;
-    blk.field_0x48 = setHi16(blk.field_0x48, eax);  // last y
-    eax = 0;
+    const lastY = blockDef.height + posY + 0xffff;
+    blk.field_0x48 = setHi16(blk.field_0x48, lastY);  // last y
+    let newObj: any;
     blk.field_0x66 = 0;
     blk.field_0x14 = 0;
     let col = 0;                     // int16 column counter

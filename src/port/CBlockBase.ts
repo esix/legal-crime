@@ -40,24 +40,20 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fc15 at 0x41fc15
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
     ensureCollectorFor(building: CBusinessBuilding) {
-      let rc = building.getOwner();
-      if (rc === 0) {
-        return rc;
+      if (building.getOwner() === 0) {
+        return 0;
       }
-      rc = building.getOwner();
-      rc = this.findHeadquartersOfOwner(rc);
-      if (rc === 0) {
-        return rc;
+      if (this.findHeadquartersOfOwner(building.getOwner()) === 0) {
+        return 0;
       }
-      let edi = building.getOwner();
-      rc = edi.getObjectId();
-      const ownerId = int16(rc);
+      const ownerObjectId = building.getOwner().getObjectId();
+      const ownerId = int16(ownerObjectId);
       const records = this.collectorRecords;
-      rc = records.containsObjectId(rc);
-      if (rc !== 0) {
-        return rc;
+      const existing = records.containsObjectId(ownerObjectId);
+      if (existing !== 0) {
+        return existing;
       }
-      edi = new CCollectorRecord().initCollectorRecord();
+      const record = new CCollectorRecord().initCollectorRecord();
       let collector = new CCharacter();
       const owner = building.getOwner();
       const hqOwner = building.getOwner();
@@ -68,14 +64,12 @@ export class CBlockBase extends CStaticObject {
       let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const gameTime = this.world.getGameTimeValue();
       this.world.scheduleEvent(command, 1, gameTime);
-      edi.ownerId = ownerId;
-      rc = collector.getObjectId();
-      edi.collectorId = int16(rc);
-      edi.collectorActive = 1;
-      edi.unknown14 = 0;
-      const zeroTime = 0;
-      edi.timeStamp.setValue(zeroTime);
-      return records.insert(8, edi);
+      record.ownerId = ownerId;
+      record.collectorId = int16(collector.getObjectId());
+      record.collectorActive = 1;
+      record.unknown14 = 0;
+      record.timeStamp.setValue(0);
+      return records.insert(8, record);
     }
 
     // Original: sub_41fd70 at 0x41fd70
@@ -253,8 +247,7 @@ export class CBlockBase extends CStaticObject {
         minutes = (minutes + minutes) | 0;
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const eax_2 = addGameTime(now, duration);
-        const v = eax_2 >>> 0;
+        const v = addGameTime(now, duration) >>> 0;
         this.favourCooldownUntil.setValue(v);
         return;
       }
@@ -262,8 +255,7 @@ export class CBlockBase extends CStaticObject {
         const minutes = getMinutesPerWeek();
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const eax_2 = addGameTime(now, duration);
-        const v = eax_2 >>> 0;
+        const v = addGameTime(now, duration) >>> 0;
         this.favourCooldownUntil.setValue(v);
         return;
       }
@@ -273,8 +265,7 @@ export class CBlockBase extends CStaticObject {
         const st0 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
         const scaled = toDouble(mul(st0, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
         const [lo, hi] = qwordHalves(scaled);
-        const eax_2 = crtDoubleToUint32(hi, lo);
-        const duration = eax_2 >>> 0;
+        const duration = crtDoubleToUint32(hi, lo) >>> 0;
         const now = this.world.getGameTimeValue();
         const endTime = addGameTime(now, duration);
         const v = endTime >>> 0;
@@ -318,10 +309,7 @@ export class CBlockBase extends CStaticObject {
     // Returns [cellRangeX, cellRangeY] (a 64-bit return in the original); every caller reads both halves.
     /** Returns the block's cell rectangle {x0,x1,y0,y1} as two packed dwords. */
     getBlockRect() {
-      let eax = this;
-      const rangeY = eax.cellRangeY;
-      eax = eax.cellRangeX;
-      return [eax, rangeY];
+      return [this.cellRangeX, this.cellRangeY];
     }
 
     // Original: sub_4209f0 at 0x4209f0

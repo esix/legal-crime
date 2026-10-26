@@ -221,13 +221,10 @@ export class CCharacter extends CMobileObject {
     // local player's list).
     onAddedToWorld() {
       super.onAddedToWorld();
-      const t_1 = this.world.getGameTimeValue();
-      const tickTime = (t_1 + 1) >>> 0;
+      const tickTime = (this.world.getGameTimeValue() + 1) >>> 0;
       this.world.scheduleEvent(this, 1, tickTime);
-      const t_2 = this.world.getGameTimeValue();
-      const weekLen = getMinutesPerWeek();
-      const monthAt = (t_2 + 4 * weekLen) | 0;
-      const monthTime = monthAt >>> 0;
+      const now = this.world.getGameTimeValue();
+      const monthTime = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
       this.world.scheduleEvent(this, 2, monthTime);
       this.world.addToCategoryList(this, 1);
       if (this.owner.isPlayer()) {
@@ -259,8 +256,7 @@ export class CCharacter extends CMobileObject {
           if (!this.isAlive()) {
             break;
           }
-          const q_1 = (this.salary / 7) | 0;
-          const canPay = this.owner.canAfford(q_1);
+          const canPay = this.owner.canAfford((this.salary / 7) | 0);
           if (canPay === 0) {
             if (this.unitType !== 7) {
               const localPlayer = this.world.getLocalPlayer();
@@ -302,20 +298,17 @@ export class CCharacter extends CMobileObject {
               this.setOwner(0);
             } else {
               // type 7: try again later
-              const t_5d9 = this.world.getGameTimeValue();
-              const r_5ed = getMinutesPerWeekIndirect();
-              const unpaidNext = (t_5d9 + (((r_5ed >>> 0) / 7) >>> 0)) | 0;
-              const unpaidNextVal = unpaidNext >>> 0;
-              this.world.scheduleEvent(this, 1, unpaidNextVal);
+              const now = this.world.getGameTimeValue();
+              const weekLen = getMinutesPerWeekIndirect();
+              const unpaidNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
+              this.world.scheduleEvent(this, 1, unpaidNext);
             }
           } else {
-            const q_2 = (this.salary / 7) | 0;
-            this.owner.spendMoney(q_2);
-            const t_78e = this.world.getGameTimeValue();
-            const r_7b9 = getMinutesPerWeekIndirect();
-            const payNext = (t_78e + (((r_7b9 >>> 0) / 7) >>> 0)) | 0;
-            const payNextVal = payNext >>> 0;
-            this.world.scheduleEvent(this, 1, payNextVal);
+            this.owner.spendMoney((this.salary / 7) | 0);
+            const now = this.world.getGameTimeValue();
+            const weekLen = getMinutesPerWeekIndirect();
+            const payNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
+            this.world.scheduleEvent(this, 1, payNext);
           }
           const maxHp = this.getMaxHitPoints();
           if (ule(maxHp, uint16(this.hitPoints))) {
@@ -339,11 +332,9 @@ export class CCharacter extends CMobileObject {
         }
         case 1: {
           this.monthsServed = ((this.monthsServed + 1) << 16) >> 16;
-          const t_69d = this.world.getGameTimeValue();
-          const weekLen = getMinutesPerWeek();
-          const monthNext = (t_69d + 4 * weekLen) | 0;
-          const monthNextVal = monthNext >>> 0;
-          this.world.scheduleEvent(this, 2, monthNextVal);
+          const now = this.world.getGameTimeValue();
+          const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
+          this.world.scheduleEvent(this, 2, monthNext);
           break;
         }
         case 5: {
@@ -353,11 +344,9 @@ export class CCharacter extends CMobileObject {
             this.notifyChange(8);
             break;
           }
-          const t_6de = this.world.getGameTimeValue();
-          const interval = getBaseTimeInterval();
-          const dieNext = (t_6de + interval) | 0;
-          const dieNextVal = dieNext >>> 0;
-          this.world.scheduleEvent(this, 6, dieNextVal);
+          const now = this.world.getGameTimeValue();
+          const dieNext = ((now + getBaseTimeInterval()) | 0) >>> 0;
+          this.world.scheduleEvent(this, 6, dieNext);
           break;
         }
         case 4: {
@@ -406,32 +395,26 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a8e1 at 0x42a8e1
     /** If target in range, schedules a CUnitOrderCommand attack (mode 3) order on it. */
     issueAttackOrder(target: any) {
-      let obj = this.getHostObject();
-      let res = obj.getKind();
-      if (res === 5) {
-        return res;
+      const hostKind = this.getHostObject().getKind();
+      if (hostKind === 5) {
+        return hostKind;
       }
-      const host = this.getHostObject();
-      res = host.getKind();
-      if (res === 0xc) {
-        return res;
+      const hostKind2 = this.getHostObject().getKind();
+      if (hostKind2 === 0xc) {
+        return hostKind2;
       }
-      res = this.getMaxDamage(target);
-      if (uint16(res) === 0) {
-        return res;
+      const maxDamage = this.getMaxDamage(target);
+      if (uint16(maxDamage) === 0) {
+        return maxDamage;
       }
-      let command = 0;
+      let command;
       if (target.isMobileObject()) {
-        obj = new CUnitOrderCommand();
-        const targetHost = target.getHostObject();
-        obj = obj.initUnitOrderCommand(this.world, targetHost, this, 3);
-        command = obj;
+        command = new CUnitOrderCommand();
+        command = command.initUnitOrderCommand(this.world, target.getHostObject(), this, 3);
       } else {
-        obj = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 3);
-        command = obj;
+        command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 3);
       }
-      const t_1 = this.world.getGameTimeValue();
-      const when = t_1 >>> 0;
+      const when = this.world.getGameTimeValue() >>> 0;
       return this.world.scheduleEvent(command, 1, when);
     }
 
@@ -518,15 +501,15 @@ export class CCharacter extends CMobileObject {
       let cellObjDist = FAR_DISTANCE;
       // The original keeps the radius in a dword with garbage upper bits; every use keeps only the low 16 bits.
       const radius = int16(this.getVisionRadius());
-      const x_0 = int16(this.mobileCellPos);
-      const maxX = x_0 + radius;
-      let cellX = ((x_0 - radius) << 16) >> 16;
+      const centerX = int16(this.mobileCellPos);
+      const maxX = centerX + radius;
+      let cellX = ((centerX - radius) << 16) >> 16;
       if (!(maxX < cellX)) {
         do {
           // outer loop (column x)
-          const y_1 = highInt16(this.mobileCellPos);
-          const maxY = y_1 + radius;
-          let cellY = ((y_1 - radius) << 16) >> 16;
+          const centerY = highInt16(this.mobileCellPos);
+          const maxY = centerY + radius;
+          let cellY = ((centerY - radius) << 16) >> 16;
           if (!(maxY < cellY)) {
             const maskStride = 2 * radius + 1;
             do {
@@ -929,8 +912,7 @@ export class CCharacter extends CMobileObject {
         res = this.world.isCellInMapBounds(newPos);
         if (res !== 0) {
           const objId = this.world.getCellObjectId(newPos);
-          const w_1 = this.world;
-          const neighbor = w_1.getObjectById(objId);
+          const neighbor = this.world.getObjectById(objId);
           res = neighbor.getStructureKind();
           if (res === 1) {
             res = this.isCellFreeOfIdleUnits(neighbor);
@@ -956,8 +938,7 @@ export class CCharacter extends CMobileObject {
           res = this.world.isCellInMapBounds(newPos);
           if (res !== 0) {
             const objId = this.world.getCellObjectId(newPos);
-            const w_2 = this.world;
-            const cell = w_2.getObjectById(objId);
+            const cell = this.world.getObjectById(objId);
             res = cell.getStructureKind();
             if (res === 1) {
               found = true;
@@ -2028,15 +2009,12 @@ export class CCharacter extends CMobileObject {
     // mirrored as a block dispatcher: `L` holds the address of the next basic block (jump-table targets are
     // looked up in SPRITE_JUMP_TABLES), each `case` is one block.
     getSpriteId() {
-      let res = 0;
       let sprite = 0;
       let altSet = 0;
       let isAlly = 0;
       let rectLo = 0;                         // packed x0 | x1 << 16; written before every read
       let rectHi = 0;                         // packed y0 | y1 << 16; written before every read
       let idx;
-      let ecx;
-      let edx;
       let L;
       idx = (this.actionState - 1) | 0;
       L = ugt(idx, 7) ? 0x42e249 : SPRITE_JUMP_TABLES.byActionState[idx];
@@ -2052,13 +2030,13 @@ export class CCharacter extends CMobileObject {
           case 0x42d901:
             sprite = 2;
             L = 0x42d907; continue;
+          // The original computes the next two from a register that is still 0 on these paths.
           case 0x42e22c:
-            res = (res + 1) | 0;
-            sprite = (res << 16) >> 16;
-            altSet = (res << 16) >> 16;
+            sprite = 1;
+            altSet = 1;
             L = 0x42d907; continue;
           case 0x42e23a:
-            sprite = (res << 16) >> 16;
+            sprite = 0;
             altSet = 1;
             L = 0x42d907; continue;
           case 0x42e21b:
@@ -2070,13 +2048,10 @@ export class CCharacter extends CMobileObject {
             altSet = 1;
             L = 0x42d907; continue;
           case 0x42e249:
-            res = this.actionState;
-            if (res < 0xc) { L = 0x42d907; continue; }
-            if (res >= 0x1b) { L = 0x42d907; continue; }
-            res = this.world.getLocalPlayer();
-            if (res === this.owner) { L = 0x42e280; continue; }
-            res = this.isDisguised();
-            if (res === 0) { L = 0x42dd5a; continue; }
+            if (this.actionState < 0xc) { L = 0x42d907; continue; }
+            if (this.actionState >= 0x1b) { L = 0x42d907; continue; }
+            if (this.world.getLocalPlayer() === this.owner) { L = 0x42e280; continue; }
+            if (this.isDisguised() === 0) { L = 0x42dd5a; continue; }
             L = 0x42e280; continue;
           case 0x42e280:
             idx = this.unitType;
@@ -2093,15 +2068,11 @@ export class CCharacter extends CMobileObject {
             [rectLo, rectHi] = obj.getBlockRect();
             // obj is always a CCityBlock (the parent block is only ever set to one). A null parent crashes the
             // original and throws here.
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_54 = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42dab2; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_54 - int16(rectLo)) | 0;
-            if (ecx < res) { L = 0x42d9da; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42dab2; continue; }
+            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42d9da; continue; }
             L = 0x42e327; continue;
           }
           case 0x42e327: return 0xaee;
@@ -2114,9 +2085,8 @@ export class CCharacter extends CMobileObject {
             L = 0x42dd4f; continue;
           case 0x42dd4f: return 0x9fd;
           case 0x42dd5a: {
-            const lp = this.world.getLocalPlayer();
-            res = lp.getRelation(this.owner);
-            if (res !== 2) { L = 0x42dfcd; continue; }
+            const relation = this.world.getLocalPlayer().getRelation(this.owner);
+            if (relation !== 2) { L = 0x42dfcd; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xb) ? 0x42dfc2 : SPRITE_JUMP_TABLES.at42dd5a[idx];
             continue;
@@ -2129,15 +2099,11 @@ export class CCharacter extends CMobileObject {
           case 0x42ddc7: {
             const obj = this.hostObject.getParentBlock();
             [rectLo, rectHi] = obj.getBlockRect();
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_48 = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42df65; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_48 - int16(rectLo)) | 0;
-            if (ecx < res) { L = 0x42de1d; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42df65; continue; }
+            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42de1d; continue; }
             L = 0x42de12; continue;
           }
           case 0x42de12: return 0xaf6;
@@ -2153,15 +2119,11 @@ export class CCharacter extends CMobileObject {
           case 0x42de80: {
             const obj = this.hostObject.getParentBlock();
             [rectLo, rectHi] = obj.getBlockRect();
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_10 = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42e075; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_10 - int16(rectLo)) | 0;
-            if (ecx < res) { L = 0x42ded6; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42e075; continue; }
+            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42ded6; continue; }
             L = 0x42decb; continue;
           }
           case 0x42decb: return 0xaf2;
@@ -2171,17 +2133,11 @@ export class CCharacter extends CMobileObject {
           case 0x42def7: return 0xd8f;
           case 0x42df02: return 0xdd0;
           case 0x42df65: {
-            res = highInt16(rectLo);
-            ecx = int16(this.mobileCellPos);
-            const var_14 = res;
-            res = (res - ecx) | 0;
-            ecx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            res = (res + ecx) | 0;
-            ecx = (((var_14 - int16(rectLo)) | 0) + 1) | 0;
-            const cmpLess = res < ecx;
-            res = 0xaf4;
-            if (!cmpLess) res = (res + 1) | 0;
-            return res;
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
+            return ((toRight + toBottom) | 0) < width ? 0xaf4 : 0xaf5;
           }
           case 0x42df98: return 0xaae;
           case 0x42dfa3: return 0xab1;
@@ -2206,29 +2162,19 @@ export class CCharacter extends CMobileObject {
           case 0x42e025: {
             const obj = this.hostObject.getParentBlock();
             [rectLo, rectHi] = obj.getBlockRect();
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_3c = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42e075; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_3c - int16(rectLo)) | 0;
-            if (ecx >= res) { L = 0x42decb; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42e075; continue; }
+            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42decb; continue; }
             L = 0x42ded6; continue;
           }
           case 0x42e075: {
-            res = highInt16(rectLo);
-            ecx = int16(this.mobileCellPos);
-            const var_4 = res;
-            res = (res - ecx) | 0;
-            ecx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            res = (res + ecx) | 0;
-            ecx = (((var_4 - int16(rectLo)) | 0) + 1) | 0;
-            const cmpLess = res < ecx;
-            res = 0xaf0;
-            if (!cmpLess) res = (res + 1) | 0;
-            return res;
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
+            return ((toRight + toBottom) | 0) < width ? 0xaf0 : 0xaf1;
           }
           case 0x42e0a8: return 0xaad;
           case 0x42e0b3: return 0xab0;
@@ -2245,10 +2191,8 @@ export class CCharacter extends CMobileObject {
           case 0x42d907:
             if (this.currentCommand !== 0) { L = 0x42da67; continue; }
             if (altSet !== 0) { L = 0x42da67; continue; }
-            res = this.world.getLocalPlayer();
-            if (res === this.owner) { L = 0x42d93e; continue; }
-            res = this.isDisguised();
-            if (res === 0) { L = 0x42da11; continue; }
+            if (this.world.getLocalPlayer() === this.owner) { L = 0x42d93e; continue; }
+            if (this.isDisguised() === 0) { L = 0x42da11; continue; }
             L = 0x42d93e; continue;
           case 0x42d93e:
             idx = this.unitType;
@@ -2262,15 +2206,11 @@ export class CCharacter extends CMobileObject {
           case 0x42d98b: {
             const obj = this.hostObject.getParentBlock();
             [rectLo, rectHi] = obj.getBlockRect();
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_30 = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42dab2; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_30 - int16(rectLo)) | 0;
-            if (ecx >= res) { L = 0x42e327; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42dab2; continue; }
+            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42e327; continue; }
             L = 0x42d9da; continue;
           }
           case 0x42d9da: return 0xaeb;
@@ -2279,9 +2219,8 @@ export class CCharacter extends CMobileObject {
           case 0x42d9fb: return 0xd8e;
           case 0x42da06: return 0xa2e;
           case 0x42da11: {
-            const lp = this.world.getLocalPlayer();
-            res = lp.getRelation(this.owner);
-            if (res !== 2) { L = 0x42da4a; continue; }
+            const relation = this.world.getLocalPlayer().getRelation(this.owner);
+            if (relation !== 2) { L = 0x42da4a; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xc) ? 0x42da3f : SPRITE_JUMP_TABLES.at42da11[idx];
             continue;
@@ -2299,39 +2238,27 @@ export class CCharacter extends CMobileObject {
           case 0x42e109: {
             const obj = this.hostObject.getParentBlock();
             [rectLo, rectHi] = obj.getBlockRect();
-            ecx = highInt16(rectLo);
-            edx = int16(this.mobileCellPos);
-            const var_20 = ecx;
-            ecx = (ecx - edx) | 0;
-            edx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (ecx <= edx) { L = 0x42df65; continue; }
-            ecx = (ecx + edx) | 0;
-            res = (var_20 - int16(rectLo)) | 0;
-            if (ecx >= res) { L = 0x42de12; continue; }
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            if (toRight <= toBottom) { L = 0x42df65; continue; }
+            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42de12; continue; }
             L = 0x42de1d; continue;
           }
           case 0x42dab2: {
-            res = highInt16(rectLo);
-            ecx = int16(this.mobileCellPos);
-            const var_24 = res;
-            res = (res - ecx) | 0;
-            ecx = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            res = (res + ecx) | 0;
-            ecx = (((var_24 - int16(rectLo)) | 0) + 1) | 0;
-            const cmpLess = res < ecx;
-            res = 0xaec;
-            if (!cmpLess) res = (res + 1) | 0;
-            return res;
+            const x1 = highInt16(rectLo);
+            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
+            return ((toRight + toBottom) | 0) < width ? 0xaec : 0xaed;
           }
           case 0x42dae5: return 0xaac;
           case 0x42daf0: return 0xaaf;
 
           // ---- 0x42da67: has a current command or altSet ----
           case 0x42da67:
-            res = this.world.getLocalPlayer();
-            if (res === this.owner) { L = 0x42da86; continue; }
-            res = this.isDisguised();
-            if (res === 0) { L = 0x42e332; continue; }
+            if (this.world.getLocalPlayer() === this.owner) { L = 0x42da86; continue; }
+            if (this.isDisguised() === 0) { L = 0x42e332; continue; }
             L = 0x42da86; continue;
           case 0x42da86:
             if (altSet !== 0) { L = 0x42df0d; continue; }
@@ -2406,9 +2333,7 @@ export class CCharacter extends CMobileObject {
 
           // ---- 0x42e332: not the local player's unit and not disguised ----
           case 0x42e332: {
-            const lp = this.world.getLocalPlayer();
-            res = lp.getRelation(this.owner);
-            if (res === 2) {
+            if (this.world.getLocalPlayer().getRelation(this.owner) === 2) {
               isAlly = 1;
             }
             if (altSet !== 0) { L = 0x42db66; continue; }
@@ -2615,8 +2540,7 @@ export class CCharacter extends CMobileObject {
       if (state === 5 || state === 6 || state === 7 || state === 8) {
         return 1;
       }
-      const p_8 = (getBaseTimeInterval()) >>> 0;
-      const expireTime = addGameTime(this.lastHitTime.value, p_8);
+      const expireTime = addGameTime(this.lastHitTime.value, getBaseTimeInterval() >>> 0);
       const now = this.world.getGameTimeValue();
       if (ult(expireTime, now)) {
         return 0;
@@ -2982,24 +2906,13 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42ec08 at 0x42ec08
     /** 1 if disguised within the last 60 hours and not fired in last 30. */
     isDisguised() {
-      const p_c = this.world.getGameTimeValue();
-      let res = p_c;
-      let value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
-      if (res >= value) {
-        res = 0;
-      } else {
-        const p_8 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
-        const readyTime = addGameTime(this.lastShotTime.field_0x0, p_8);
-        const p_4 = this.world.getGameTimeValue();
-        value = p_4;
-        if (ult(readyTime, value)) {
-          res = 1;
-        } else {
-          res = 0;
-        }
+      const now = this.world.getGameTimeValue();
+      const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
+      if (now >= disguiseEnd) {
+        return 0;
       }
-      res = ult(res, 1) ? 0 : 1;
-      return res;
+      const readyTime = addGameTime(this.lastShotTime.field_0x0, Math.imul(getBaseTimeInterval(), 0x1e) >>> 0);
+      return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
     }
 
     // Original: sub_42ec88 at 0x42ec88

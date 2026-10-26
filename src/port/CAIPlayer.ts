@@ -37,8 +37,7 @@ export class CAIPlayer extends CPlayer {
         return 0;
       }
       const objId = this.world.getCellObjectId(cell);
-      const world_1 = this.world;
-      const building = world_1.getObjectById(objId);
+      const building = this.world.getObjectById(objId);
       if (building.getKind() !== 0) {
         return 0;
       }
@@ -162,8 +161,7 @@ export class CAIPlayer extends CPlayer {
         }
         if (this.isAttackingRival !== 0) {
           if (this.getRelation(this.rivalTarget) !== 2) {
-            const p_1f0 = this.rivalTarget;
-            const rivalHq = p_1f0.findHeadquarters();
+            const rivalHq = this.rivalTarget.findHeadquarters();
             if (rivalHq === 0) {
               return rivalHq;
             }
@@ -442,69 +440,62 @@ export class CAIPlayer extends CPlayer {
       const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
       let incomeGap = 0x540be400;
       const objList = this.world.getCategoryList(2);
-      let esi = objList.seek(4, 0);
-      if (esi !== 0) {
+      let player = objList.seek(4, 0);
+      if (player !== 0) {
         const halfStrength = ((strength | 0) / 2) | 0;
         do {
-          if (esi !== this && esi.isAlive() !== 0 && this.world.getLocalPlayer() === esi) {
-            const rivalStrength = this.measureArmyStrength(esi).strength;
+          if (player !== this && player.isAlive() !== 0 && this.world.getLocalPlayer() === player) {
+            const rivalStrength = this.measureArmyStrength(player).strength;
             if (((rivalStrength + 5) | 0) > (strength | 0)) {
               this.isOutgunned = 1;
             } else if ((halfStrength) > (rivalStrength | 0)) {
-              this.rivalTarget = esi;
+              this.rivalTarget = player;
             }
             const myIncome = this.getNetIncome();
-            if (((myIncome - esi.getNetIncome()) | 0) < incomeGap) {
+            if (((myIncome - player.getNetIncome()) | 0) < incomeGap) {
               incomeGap = this.getNetIncome();
-              incomeGap = (incomeGap - esi.getNetIncome()) | 0;
+              incomeGap = (incomeGap - player.getNetIncome()) | 0;
             }
           }
-          esi = objList.seek(5, 0);
-        } while (esi !== 0);
+          player = objList.seek(5, 0);
+        } while (player !== 0);
       }
       this.intruderTarget = this.findIntruderNearHq();
-      esi = this.getCash();
-      let res = this.chooseRecruitType();
-      if (res !== 0) {
+      // cash left after the planned recruits
+      let budget = this.getCash();
+      if (this.chooseRecruitType() !== 0) {
         if ((this.isOutgunned !== 0 && this.aiParams[2] !== 0) || this.aiParams[10] !== 0) {
           const minCash = this.aiParams[11];
-          if ((minCash | 0) < (esi | 0) || ((esi | 0) > -60000 && this.intruderTarget !== 0)) {
+          if ((minCash | 0) < (budget | 0) || ((budget | 0) > -60000 && this.intruderTarget !== 0)) {
             this.wantsRecruitBest = 1;
-            res = this.chooseRecruitType();
-            esi = (esi - UNIT_TYPES[res].cost) | 0;
+            budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
         }
       }
-      if (thugCount < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
+      if (thugCount < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (budget | 0) && this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
-        esi = (esi - UNIT_TYPES[0].cost) | 0;
+        budget = (budget - UNIT_TYPES[0].cost) | 0;
       }
-      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (esi | 0)) {
+      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (budget | 0)) {
         const st1 = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
         const st0p = mul(st1, fromInt32(this.grossIncome));
         // salaryTotal vs product
         const sw = fcomSW(fromInt32(salaryTotal | 0), st0p);
-        // This value of res is dead: both outcomes overwrite it before the return.
-        res =(res & 0xffff0000) | (sw & 0xffff);
         // C0 set (less than) and C2 clear (ordered)
         if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
           this.wantsRecruitBest = 1;
-          res = this.chooseRecruitType();
-          esi = (esi - UNIT_TYPES[res].cost) | 0;
+          budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
-        res = this.getNetIncome();
-        if ((res | 0) > 0x1e8480 && (this.aiParams[11] | 0) < (esi | 0)) {
-          res = (incomeGap / 2) | 0;
-          if (res > (salaryTotal | 0)) {
+        if ((this.getNetIncome() | 0) > 0x1e8480 && (this.aiParams[11] | 0) < (budget | 0)) {
+          if (((incomeGap / 2) | 0) > (salaryTotal | 0)) {
             this.wantsRecruitBest = 1;
-            res = this.chooseRecruitType();
-            esi = (esi - UNIT_TYPES[res].cost) | 0;
+            budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
         }
       }
-      if ((this.aiParams[11] | 0) < (esi | 0) && this.aiParams[0] !== 0) {
+      if ((this.aiParams[11] | 0) < (budget | 0) && this.aiParams[0] !== 0) {
         this.wantsOpenBusiness = 1;
       }
       if (this.intruderTarget !== 0) {
@@ -512,24 +503,15 @@ export class CAIPlayer extends CPlayer {
       } else if (this.rivalTarget !== 0) {
         this.isAttackingRival = 1;
       }
-      let took = false;
       if (this.aiParams[10] !== 0) {
-        res = (strength - thugCount) | 0;
-        if (res >= 0xc) {
+        const strengthWithoutThugs = (strength - thugCount) | 0;
+        if (strengthWithoutThugs >= 0xc) {
           this.isAttackingLocalPlayer = 1;
-          took = true;
+        } else if (strengthWithoutThugs < 7) {
+          this.isAttackingLocalPlayer = 0;
         }
       }
-      if (!took) {
-        if (this.aiParams[10] !== 0) {
-          res = (strength - thugCount) | 0;
-          if (res < 7) {
-            this.isAttackingLocalPlayer = 0;
-          }
-        }
-      }
-      // the only caller ignores the result
-      return res;
+      // The original returns a leftover register value; the only caller ignores it.
     }
 
     // Original: sub_4623e4 at 0x4623e4

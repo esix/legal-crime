@@ -241,8 +241,8 @@ export class CBusinessBuilding extends CStaticObject {
               }
               bizType = (bizType + 1) & 0xffff;
             } while ((bizType) < 0xa1);
-            const eax_c = G.data_4a0cc0.getString(0x1e, 0xc);
-            setGameHudButton(8, 5, 0xade, eax_c, 0x72);
+            const label = G.data_4a0cc0.getString(0x1e, 0xc);
+            setGameHudButton(8, 5, 0xade, label, 0x72);
             break tail;
           }
           if (this.getIllegalKind() === 0) {
@@ -331,8 +331,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 0, value tier 2, favours for 0x2f
               if (this.getDistrictClass() === 0) {
                 if (getBusinessValueTier(this.businessType) === 2) {
-                  const p_2f = this.world.getLocalPlayer();
-                  if (p_2f.hasFavoursFor(0x2f) !== 0) {
+                  if (this.world.getLocalPlayer().hasFavoursFor(0x2f) !== 0) {
                     break L421532;
                   }
                 }
@@ -340,8 +339,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 1, value tier 0, favours for 0x32
               if (this.getDistrictClass() === 1) {
                 if (getBusinessValueTier(this.businessType) === 0) {
-                  const p_32 = this.world.getLocalPlayer();
-                  if (p_32.hasFavoursFor(0x32) !== 0) {
+                  if (this.world.getLocalPlayer().hasFavoursFor(0x32) !== 0) {
                     break L421532;
                   }
                 }
@@ -353,14 +351,13 @@ export class CBusinessBuilding extends CStaticObject {
               if (getBusinessValueTier(this.businessType) !== 1) {
                 break L42160e;
               }
-              const p_35 = this.world.getLocalPlayer();
-              if (p_35.hasFavoursFor(0x35) === 0) {
+              if (this.world.getLocalPlayer().hasFavoursFor(0x35) === 0) {
                 break L42160e;
               }
             }
             let favourPrice;
-            const eax_c = getBusinessValueTier(this.businessType);
-            if (eax_c === 0) {
+            const valueTier = getBusinessValueTier(this.businessType);
+            if (valueTier === 0) {
               if (this.getDistrictClass() === 0) {
                 // float32 18.0
                 favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x26].points));
@@ -368,7 +365,7 @@ export class CBusinessBuilding extends CStaticObject {
                 // float32 100.0
                 favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x32].points));
               }
-            } else if (eax_c === 1) {
+            } else if (valueTier === 1) {
               if (this.getDistrictClass() === 0) {
                 // float32 30.0
                 favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x2b].points));
@@ -414,8 +411,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (getBusinessValueTier(this.businessType) !== 2) {
               break L42176e;
             }
-            const p_1d = this.world.getLocalPlayer();
-            if (p_1d.hasFavoursFor(0x1d) === 0) {
+            if (this.world.getLocalPlayer().hasFavoursFor(0x1d) === 0) {
               break L42176e;
             }
           }

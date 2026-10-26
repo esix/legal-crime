@@ -224,14 +224,10 @@ export class CWorld {
             return 2;
         }
         if ((command.getFactoryId() & 0xff) === 0x17) {
-            const gameTime = this.getGameTimeValue();
-            const push_d90 = roundUpToNextPeriod(gameTime);
-            const baseInterval = getBaseTimeInterval();
-            const push_da0 = baseInterval >>> 0;
-            const timestamp = command.getTimestamp();
-            const deadlineValue = addGameTime(timestamp, push_da0);
-            const deadline = deadlineValue >>> 0;
-            if (isUnsignedLess(deadline, push_d90) !== 0) {
+            const nextPeriod = roundUpToNextPeriod(this.getGameTimeValue());
+            const interval = getBaseTimeInterval() >>> 0;
+            const deadline = addGameTime(command.getTimestamp(), interval) >>> 0;
+            if (isUnsignedLess(deadline, nextPeriod) !== 0) {
                 return 4;
             }
         }
@@ -842,29 +838,28 @@ export class CWorld {
     // A scheduled command gets event code 1.
     /** Relays the command to the output channel or executes it now / schedules it next hour */
     issueCommand(command: CFactoryObject) {
-        let esi: any = this;
-        if (esi.isRelayMode !== 0) {
+        if (this.isRelayMode !== 0) {
             command.onBeforeIssue();
-            esi.field_0x4ce.writeCommand(command);
+            this.field_0x4ce.writeCommand(command);
             command.onAfterIssue();
             // no caller reads the result
             return crtOperatorDelete(command);
         }
-        command.setWorld(esi);
+        command.setWorld(this);
         command.onBeforeIssue();
         if (command.executesImmediately() !== 0) {
-            esi = command.onTimerEvent(1);
+            const eventResult = command.onTimerEvent(1);
             // onAfterIssue returns nothing, so the result is onTimerEvent's
             command.onAfterIssue();
-            if (esi !== 0) {
+            if (eventResult !== 0) {
                 return crtOperatorDelete(command);
             }
-            return esi;
+            return eventResult;
         }
-        const gameTime = esi.getGameTimeValue();
+        const gameTime = this.getGameTimeValue();
         // next whole hour
         const nextPeriod = roundUpToNextPeriod(gameTime);
-        const result = esi.scheduleEvent(command, 1, nextPeriod);
+        const result = this.scheduleEvent(command, 1, nextPeriod);
         command.onAfterIssue();
         return result;
     }
