@@ -130,18 +130,34 @@ async function runChild(name, { shots, every, dist }) {
 // Digest of the game state: a walk from the globals over game objects (those with a layout, __cls) and arrays, in
 // property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio) and Windows SDK
 // structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
-// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer) and the
-// constant string table are left out, so the port can drop them.
+// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer), the
+// constant string table and the globals no game code uses are left out, so the port can drop them. The name sets
+// list both the reference's address names (data_XXXXXX) and the port's names.
 // A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array, or a Uint8Array in one of
 // the text globals) hashes as its C string (cp1251, up to the NUL), the same as the equal JS string; in the
 // string-pointer globals a number is an address of a string in the exe image and hashes as that string.
 function stateDigest(G) {
-    const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0']);
-    const TEXT_GLOBALS = new Set(['data_4a0bbc', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e4dcc', 'data_4e4dea', 'data_4e4068',
-        'data_4e341c', 'data_4e3a2c']);
-    const STRING_POINTER_GLOBALS = new Set(['data_476744', 'data_488c10', 'data_4a139c', 'data_4e3a08',
-        ...Array.from({ length: 13 }, (_, i) => 'data_' + (0x4a1368 + 4 * i).toString(16))]);
+    const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0', 'stringTable']);
+    // Globals the port dropped because no game code uses them (the reference still has them).
+    const UNUSED_GLOBALS = new Set(['data_47ca94', 'data_48d6f8', 'data_48d8cc', 'data_491738', 'data_4919f0', 'data_49f11c', 'data_49f560',
+        'data_49f564', 'data_49f9f8', 'data_49f9fc', 'data_49fa00', 'data_49fa04', 'data_49fa58', 'data_4a03fc',
+        'data_4a0400', 'data_4a0404', 'data_4a042c', 'data_4a0434', 'data_4a0478', 'data_4a0488', 'data_4a048c',
+        'data_4a0492', 'data_4a0496', 'data_4a049a', 'data_4a04c9', 'data_4a04cd', 'data_4a04d1', 'data_4a04f7',
+        'data_4a0527', 'data_4a0570', 'data_4a062c', 'data_4a0660', 'data_4a0664', 'data_4a0ab0', 'data_4a0ab4',
+        'data_4a0ab8', 'data_4a0bbc', 'data_4e46e0', 'data_4e48ac', 'data_4e48b4', 'data_4e48b8', 'data_4e48bc',
+        'data_4e48c0', 'data_4e49d4', 'data_4e49d8', 'data_4e49dc', 'data_4e49e0', 'data_4e4a6c', 'data_4e4b84',
+        'data_4e4c9c', 'data_4e4db5', 'data_4e4db8', 'data_4e4dbc', 'data_4e4dc0', 'data_4e4dc4', 'data_4e4dea']);
+    const TEXT_GLOBALS = new Set(['commandLinePlayerName', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e341c', 'data_4e3a2c',
+        'data_4e4068', 'data_4e4dcc', 'helpTipLines', 'infoTipLines', 'lastFormattedNumber', 'netTickerText',
+        'scenarioTexts', 'selectedMapPath']);
+    const STRING_POINTER_GLOBALS = new Set(['businessCategoryNames', 'commandLabelAskCopsToArrest', 'commandLabelAttack', 'commandLabelDisguise',
+        'commandLabelEmpty', 'commandLabelExtort', 'commandLabelForceAttack', 'commandLabelForceGoTo',
+        'commandLabelFrenzy', 'commandLabelGoTo', 'commandLabelPatrol', 'commandLabelPaySnitch',
+        'commandLabelStandGround', 'commandLabelUnload', 'creditLines', 'data_476744', 'data_488c10', 'data_4a1368',
+        'data_4a136c', 'data_4a1370', 'data_4a1374', 'data_4a1378', 'data_4a137c', 'data_4a1380', 'data_4a1384',
+        'data_4a1388', 'data_4a138c', 'data_4a1390', 'data_4a1394', 'data_4a1398', 'data_4a139c', 'data_4e3a08',
+        'gameTypeNames', 'tickerNames']);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
     const seen = new Map();
@@ -164,7 +180,7 @@ function stateDigest(G) {
         if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x, text, pointers); return; }
         for (const k of Object.keys(v)) { if (k === 'vtable') continue; visit(v[k], text, pointers); }
     };
-    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k], TEXT_GLOBALS.has(k), STRING_POINTER_GLOBALS.has(k));
+    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k) && !UNUSED_GLOBALS.has(k)) visit(G[k], TEXT_GLOBALS.has(k), STRING_POINTER_GLOBALS.has(k));
     return (h >>> 0).toString(16);
 }
 

@@ -1,7 +1,7 @@
 // The "start network game" screen: the game sessions and servers lists, the joined game's player list and chat,
 // a scrolling ticker text, and the reliable message queue to the joined host.
-// serverStatus and joinedSlot are int16 fields. The ticker text is the global G.data_4a13b4;
-// G.data_488c10 holds 6 strings of string group 0xe.
+// serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
+// G.gameTypeNames holds 6 strings of string group 0xe.
 // AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
@@ -76,7 +76,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_433db0 at 0x433db0
-    // Returns this. Also fills G.data_488c10[0..5] with strings 0..5 of string group 0xe.
+    // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of string group 0xe.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
     initStartNetScreen(): any {
       this.peerScrollBar.initScrollBar();
@@ -87,13 +87,13 @@ export class CStartNetScreen {
       initChatLineList(this.chatLines);
       initPlayerList(this.lobbyPlayers);
       initReliableMessageList(this.pendingMessages);
-      const gameList = G.data_477994.getGameList();
-      G.data_488c10[0] = G.data_4a0cc0.getString(0xe, 0);
-      G.data_488c10[1] = G.data_4a0cc0.getString(0xe, 1);
-      G.data_488c10[2] = G.data_4a0cc0.getString(0xe, 2);
-      G.data_488c10[3] = G.data_4a0cc0.getString(0xe, 3);
-      G.data_488c10[4] = G.data_4a0cc0.getString(0xe, 4);
-      G.data_488c10[5] = G.data_4a0cc0.getString(0xe, 5);
+      const gameList = G.app.getGameList();
+      G.gameTypeNames[0] = G.stringTable.getString(0xe, 0);
+      G.gameTypeNames[1] = G.stringTable.getString(0xe, 1);
+      G.gameTypeNames[2] = G.stringTable.getString(0xe, 2);
+      G.gameTypeNames[3] = G.stringTable.getString(0xe, 3);
+      G.gameTypeNames[4] = G.stringTable.getString(0xe, 4);
+      G.gameTypeNames[5] = G.stringTable.getString(0xe, 5);
       this.backgroundSurface = 0;
       this.buttonsSurface = 0;
       this.palette = 0;
@@ -114,8 +114,8 @@ export class CStartNetScreen {
           if (this.hasChosenSession !== 0) break;
         }
       }
-      this.serverList = G.data_477994.getServerList();
-      if (G.data_477994.hasServerReply() !== 0) {
+      this.serverList = G.app.getServerList();
+      if (G.app.hasServerReply() !== 0) {
         this.hasServerReply = 1;
       } else {
         this.hasServerReply = 0;
@@ -134,11 +134,11 @@ export class CStartNetScreen {
       peerBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.tickerX = TICKER_STRIP.x2;
       this.tickerCharIndex = 0;
-      const localAddress = G.data_477994.getConfig().getLocalAddress();
+      const localAddress = G.app.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
-        G.data_4a13b4 = cString(G.data_4a0cc0.getString(0xe, 6));
+        G.netTickerText = cString(G.stringTable.getString(0xe, 6));
       } else {
-        G.data_4a13b4 = cString(this.tickerNames.getCurrentName());
+        G.netTickerText = cString(this.tickerNames.getCurrentName());
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -184,7 +184,7 @@ export class CStartNetScreen {
     // Returns the last scroll bar destructor's result.
     /** Dtor: clears the surface fields, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonsSurface = 0;
       destroyReliableMessageList(this.pendingMessages);
@@ -210,8 +210,8 @@ export class CStartNetScreen {
     /** Queues the typed chat text as a reliable msg 0x3f to the joined host, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
-      const config = G.data_477994.getConfig();
-      G.data_477994.getListCommunication();
+      const config = G.app.getConfig();
+      G.app.getListCommunication();
       if (cbyte(text, 0) !== 0) {
         let msg = new CDatagram().initDatagram();
         if (msg !== 0) {
@@ -325,9 +325,9 @@ export class CStartNetScreen {
     // when leaveState < 0 after stepLeaveGameHandshake, else 0.
     /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
     updateAndDraw() {
-      const backBuffer = G.data_477994.getBackBuffer();
-      const gameList = G.data_477994.getGameList();
-      const packetQueue = G.data_477994.getPacketQueue();
+      const backBuffer = G.app.getBackBuffer();
+      const gameList = G.app.getGameList();
+      const packetQueue = G.app.getPacketQueue();
 
       // ---- peer scroll bar range from the game list ----
       if ((gameList.getItemCount() | 0) > 8) {
@@ -375,17 +375,17 @@ export class CStartNetScreen {
       }
       this.lobbyScrollBar.autoRepeatPressedButton();
 
-      // ---- blink cycle counter G.data_488c64 ----
+      // ---- blink cycle counter G.serverStatusBlinkCounter ----
       if ((readTickCount() | 0) < ((this.serverSelectTick + 0x2710) | 0)) {
         if ((countLobbyPlayers(this.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((this.serverSelectTick + 0x3e8) | 0)) {
-          G.data_488c64 = 0;
+          G.serverStatusBlinkCounter = 0;
           this.serverSelectTick = 0xffffd8f0;
         } else {
-          G.data_488c64 = (G.data_488c64 + 1) | 0;
-          G.data_488c64 = (G.data_488c64 % 6) | 0;
+          G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter + 1) | 0;
+          G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter % 6) | 0;
         }
       } else {
-        G.data_488c64 = 0;
+        G.serverStatusBlinkCounter = 0;
       }
 
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
@@ -550,7 +550,7 @@ export class CStartNetScreen {
       if (item !== 0) {
         do {
           if (item.isSelected() !== 0) {
-            if (G.data_488c64 < 3) {
+            if (G.serverStatusBlinkCounter < 3) {
               textBuf = format("%s", item.getEntryName());
               drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
                 (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 3, 5);
@@ -656,10 +656,10 @@ export class CStartNetScreen {
           }
           // text colour/style for this row
           let textStyle;
-          if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
+          if (uint16(item.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
             textStyle = 0;
           } else {
-            const nextVersion = highInt16(G.data_476970) + 1;
+            const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion === int16(item.getVersionCode())) {
               // zero iff the value is even
               const v = int16(item.getVersionCode());
@@ -688,23 +688,23 @@ export class CStartNetScreen {
           const playerCount = int16(item.getSessionPlayerCount());
           textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, description);
           drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, 1, textStyle);
-          if (uint16(item.getVersionCode()) === highUint16(G.data_476970)) {
+          if (uint16(item.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
             if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
-              textBuf = format("%s", G.data_488c10[int16(item.getSessionGameOption())]);
+              textBuf = format("%s", G.gameTypeNames[int16(item.getSessionGameOption())]);
             } else {
-              textBuf = format("%s", G.data_488c10[5]);
+              textBuf = format("%s", G.gameTypeNames[5]);
             }
           } else {
             let isEven = false;
-            const nextVersion2 = highInt16(G.data_476970) + 1;
+            const nextVersion2 = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion2 === int16(item.getVersionCode())) {
               const v = int16(item.getVersionCode());
               const signMask = v >> 31;
               isEven = (signMask + ((v ^ signMask) & 1)) === 0;
             }
             if (isEven) {
-              // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.data_488c10[6].
-              textBuf = format("%s (S)", G.data_488c10[int16(item.getSessionGameOption())]);
+              // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.gameTypeNames[6].
+              textBuf = format("%s (S)", G.gameTypeNames[int16(item.getSessionGameOption())]);
             } else {
               textBuf = format("%s", item.getSessionVersionText());
             }
@@ -719,22 +719,22 @@ export class CStartNetScreen {
         }
       }
 
-      // ---- scrolling ticker text (G.data_4a13b4 from tickerCharIndex, at tickerX) ----
+      // ---- scrolling ticker text (G.netTickerText from tickerCharIndex, at tickerX) ----
       const startX = this.tickerX;
-      drawShadowedTextAligned(backBuffer, cadd(G.data_4a13b4, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, 0,
+      drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, 0,
         0);
       this.tickerX = (this.tickerX + -3) | 0;
       if (this.tickerX < 0) {
         // advance by the width (in font 0) of the character that scrolled out
-        const charWidth = textWidth(G.data_477994.getFont(0), cadd(G.data_4a13b4, this.tickerCharIndex), 1);
+        const charWidth = textWidth(G.app.getFont(0), cadd(G.netTickerText, this.tickerCharIndex), 1);
         this.tickerX = (this.tickerX + charWidth) | 0;
         this.tickerCharIndex = (this.tickerCharIndex + 1) >>> 0;
-        if (!ugt(strlen(G.data_4a13b4), this.tickerCharIndex)) {
+        if (!ugt(strlen(G.netTickerText), this.tickerCharIndex)) {
           this.tickerX = TICKER_STRIP.x2;
           this.tickerCharIndex = 0;
-          if (cbyte(G.data_477994.getConfig().getLocalAddress(), 0) === 0) {
+          if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {
             this.tickerNames.advanceSelection();
-            G.data_4a13b4 = cString(this.tickerNames.getCurrentName());
+            G.netTickerText = cString(this.tickerNames.getCurrentName());
           }
         }
       }
@@ -759,9 +759,9 @@ export class CStartNetScreen {
       // ---- online player count text ----
       const onlineCount = this.onlinePlayerCount;
       if (onlineCount > 1) {
-        textBuf = format(G.data_4a0cc0.getString(0xe, 7), onlineCount);
+        textBuf = format(G.stringTable.getString(0xe, 7), onlineCount);
       } else {
-        textBuf = format(G.data_4a0cc0.getString(0xe, 8), this.onlinePlayerCount);
+        textBuf = format(G.stringTable.getString(0xe, 8), this.onlinePlayerCount);
       }
       if (this.onlinePlayerCount > 0) {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
@@ -811,9 +811,9 @@ export class CStartNetScreen {
       }
 
       // ---- bottom message panel while there is no server reply ----
-      if (G.data_477994.hasServerReply() === 0) {
-        if (G.data_477994.getFocusedWidget() !== 0) {
-          G.data_477994.setFocusedWidget(0);
+      if (G.app.hasServerReply() === 0) {
+        if (G.app.getFocusedWidget() !== 0) {
+          G.app.setFocusedWidget(0);
           this.chatInput.setFocused(0);
         }
         rect.left = 0;
@@ -832,12 +832,12 @@ export class CStartNetScreen {
         } else {
           idx = 0xc;
         }
-        drawShadowedTextAligned(backBuffer, G.data_4a0cc0.getString(0xe, idx), 0x190, 0x118, 0x244, 0x68, 0);
+        drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, idx), 0x190, 0x118, 0x244, 0x68, 0);
       }
 
       if (this.leaveState >= 0) {
-        if (G.data_477994.getFocusedWidget() !== 0) {
-          G.data_477994.setFocusedWidget(0);
+        if (G.app.getFocusedWidget() !== 0) {
+          G.app.setFocusedWidget(0);
           this.chatInput.setFocused(0);
         }
         rect.left = 0;
@@ -846,13 +846,13 @@ export class CStartNetScreen {
         rect.bottom = 0x2b6;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (this.chosenButton < 0) {
-          drawShadowedTextAligned(backBuffer, G.data_4a0cc0.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
         } else {
-          drawShadowedTextAligned(backBuffer, G.data_4a0cc0.getString(0xe, 0xe), 0x190, 0x118, 0x244, 0x68, 0);
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, 0xe), 0x190, 0x118, 0x244, 0x68, 0);
         }
       } else {
-        if ((countLobbyPlayers(this.lobbyPlayers) | 0) > 0 && G.data_477994.getFocusedWidget() === 0) {
-          G.data_477994.setFocusedWidget(this.chatInput);
+        if ((countLobbyPlayers(this.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {
+          G.app.setFocusedWidget(this.chatInput);
           this.chatInput.setFocused(1);
         }
       }
@@ -869,8 +869,8 @@ export class CStartNetScreen {
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
     handleMouseDown(x: any, y: any) {
       const mouseY = uint16(y);
-      const gameList = G.data_477994.getGameList();
-      const primary = G.data_477994.getPrimarySurface();
+      const gameList = G.app.getGameList();
+      const primary = G.app.getPrimarySurface();
       if ((this.chosenButton | 0) >= 0) {
         return 0;
       }
@@ -891,7 +891,7 @@ export class CStartNetScreen {
           }
           for (;;) {
             if (i === index) {
-              G.data_477994.playSound(0, 0);
+              G.app.playSound(0, 0);
               // sign of the 16-bit value
               if (entry.isSelected() === 0 && int16(this.joinedSlot) >= 0) {
                 this.serverSelectTick = readTickCount() >>> 0;
@@ -923,7 +923,7 @@ export class CStartNetScreen {
           }
         }
         this.isServerListOpen = (1 - this.isServerListOpen) | 0;
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       this.isServerListOpen = 0;
@@ -950,7 +950,7 @@ export class CStartNetScreen {
             if (entry === 0) break;
           }
         }
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
@@ -981,7 +981,7 @@ export class CStartNetScreen {
             } else if (i === 2) {
               spriteRow = 9;
             }
-            G.data_477994.playSound(0, 0);
+            G.app.playSound(0, 0);
             const srcRect = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
             srcRect.left = AREAS[spriteRow].x;
             srcRect.top = AREAS[spriteRow].y;
@@ -999,7 +999,7 @@ export class CStartNetScreen {
       const headerX = uint16(x);
       // sort mode buttons
       if (headerX >= SORT_HOST_HEADER.x && headerX <= SORT_HOST_HEADER.x2 && mouseY >= SORT_HOST_HEADER.y && mouseY <= SORT_HOST_HEADER.y2) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         if (gameList.getSortMode() !== 0) {
           gameList.setSortMode(0);
         } else {
@@ -1008,19 +1008,19 @@ export class CStartNetScreen {
         return 0;
       }
       if (headerX >= SORT_PLAYERS_HEADER.x && headerX <= SORT_PLAYERS_HEADER.x2 && mouseY >= SORT_PLAYERS_HEADER.y && mouseY <= SORT_PLAYERS_HEADER.y2) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         gameList.setSortMode(3);
         return 0;
       }
       if (headerX >= SORT_OPTION_HEADER.x && headerX <= SORT_OPTION_HEADER.x2 && mouseY >= SORT_OPTION_HEADER.y && mouseY <= SORT_OPTION_HEADER.y2) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         gameList.setSortMode(5);
         return 0;
       }
       if (headerX < SORT_COMMENT_HEADER.x || headerX > SORT_COMMENT_HEADER.x2 || mouseY < SORT_COMMENT_HEADER.y || mouseY > SORT_COMMENT_HEADER.y2) {
         return 0;
       }
-      G.data_477994.playSound(0, 0);
+      G.app.playSound(0, 0);
       gameList.setSortMode(4);
       return 0;
     }
@@ -1065,7 +1065,7 @@ export class CStartNetScreen {
       }
       const newHover = hovered;
       if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hovered;
       this.peerScrollBar.dragThumb(mouseX, mouseY, 0);
@@ -1078,7 +1078,7 @@ export class CStartNetScreen {
     // packet is a CDatagram. Returns the result of the last call on the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: any) {
-      const listComm = G.data_477994.getListCommunication();
+      const listComm = G.app.getListCommunication();
       // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');
@@ -1133,8 +1133,8 @@ export class CStartNetScreen {
     // Periodic connect/retry step. Returns the result of the last call on the path taken.
     /** Joins the chosen session (msg 0x3c) or every 5 s sends keepalive 0x3e and prunes players. */
     updateGameConnection() {
-      const config = G.data_477994.getConfig();
-      G.data_477994.getListCommunication();
+      const config = G.app.getConfig();
+      G.app.getListCommunication();
       if ((this.leaveState | 0) >= 0) {
         return pruneAbsentPlayers(this.lobbyPlayers);
       }
@@ -1211,9 +1211,9 @@ export class CStartNetScreen {
     // Periodic state check. Returns the result of the last call on the path taken.
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
     checkServerReachable() {
-      G.data_477994.getListCommunication();
-      G.data_477994.getGameList();
-      if (G.data_477994.hasServerReply() !== 0) {
+      G.app.getListCommunication();
+      G.app.getGameList();
+      if (G.app.hasServerReply() !== 0) {
         this.silentTickCount = 0;
         this.hasServerReply = 1;
       } else {
@@ -1222,9 +1222,9 @@ export class CStartNetScreen {
       this.silentTickCount = (this.silentTickCount + 1) | 0;
       let result = this.silentTickCount;
       if (!((result | 0) > 5 && this.hasServerReply === 0 && this.isUnreachableWindowShown === 0)) {
-        result = G.data_477994.hasInfoWindow();
+        result = G.app.hasInfoWindow();
         if (result !== 0 && this.hasServerReply !== 0 && this.isUnreachableWindowShown === 1) {
-          result = G.data_477994.replaceInfoWindow(0, 0);
+          result = G.app.replaceInfoWindow(0, 0);
           this.isUnreachableWindowShown = 0;
         }
         return result;
@@ -1232,13 +1232,13 @@ export class CStartNetScreen {
       this.isUnreachableWindowShown = 1;
       let infoWindow: any = new CInfoWindow();
       result = infoWindow;
-      const s_f = G.data_4a0cc0.getString(0xe, 0xf);
+      const s_f = G.stringTable.getString(0xe, 0xf);
       result = infoWindow.initInfoWindow(s_f, 1);
       infoWindow = result;
       if (infoWindow === 0) {
         return result;
       }
-      result = infoWindow.openInfoWindow(G.data_477994.getDisplay());
+      result = infoWindow.openInfoWindow(G.app.getDisplay());
       if (result === 0) {
         if (infoWindow === 0) {
           return result;
@@ -1247,13 +1247,13 @@ export class CStartNetScreen {
         result = crtOperatorDelete(infoWindow);
         return result;
       }
-      const s_10 = G.data_4a0cc0.getString(0xe, 0x10);
+      const s_10 = G.stringTable.getString(0xe, 0x10);
       const message = format(s_10);
       // sprintf with no extra arguments
       infoWindow.setBodyLine(0, message);
-      const s_11 = G.data_4a0cc0.getString(0xe, 0x11);
+      const s_11 = G.stringTable.getString(0xe, 0x11);
       infoWindow.setBodyLine(2, s_11);
-      result = G.data_477994.replaceInfoWindow(infoWindow, 1);
+      result = G.app.replaceInfoWindow(infoWindow, 1);
       return result;
     }
 

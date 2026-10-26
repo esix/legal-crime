@@ -21,11 +21,11 @@ export class CTextWidget extends CTextWidgetBase {
                 return;                                     // the original returns a stale value here
             }
         }
-        if (G.data_477994 === 0) {
+        if (G.app === 0) {
             return;                                         // the original returns a stale value here
         }
-        const backBuffer = G.data_477994.getBackBuffer();
-        const font = G.data_477994.getFont(this.fontIndex);
+        const backBuffer = G.app.getBackBuffer();
+        const font = G.app.getFont(this.fontIndex);
         const caretColor = 0x808080;
         // text vertically centred in the box
         let offsetY = (this.height - font.cellH) | 0;
@@ -95,10 +95,10 @@ export class CTextWidget extends CTextWidgetBase {
     // Key input. keyFlags bit 0x1000000 marks an extended key (left/right arrow). Returns 1 after an extended
     // key, else 0.
     handleKey(keyCode: number, keyFlags: number) {
-        if (G.data_477994 === 0) {
+        if (G.app === 0) {
             return 0;
         }
-        const font = G.data_477994.getFont(this.fontIndex);
+        const font = G.app.getFont(this.fontIndex);
         let text = this.text || "";
         if ((keyFlags & 0x1000000) !== 0) {
             const key = keyCode & 0xffff;
@@ -140,11 +140,11 @@ export class CTextWidget extends CTextWidgetBase {
             }
             this.scrollToCaret(font);
         } else if (key === 9) {
-            G.data_477994.setFocusedWidget(this.nextWidget);
+            G.app.setFocusedWidget(this.nextWidget);
             this.setFocused(0);
             this.nextWidget.setFocused(1);
         } else if (key === 0xb) {
-            G.data_477994.setFocusedWidget(this.prevWidget);
+            G.app.setFocusedWidget(this.prevWidget);
             this.setFocused(0);
             this.prevWidget.setFocused(1);
         }

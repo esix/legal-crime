@@ -185,7 +185,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423fe0 at 0x423fe0
     getTypeName() {
-      return G.data_4a0cc0.getString(0x20, 0);
+      return G.stringTable.getString(0x20, 0);
     }
 
     // Original: sub_424000 at 0x424000

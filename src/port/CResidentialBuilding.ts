@@ -147,7 +147,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_402880 at 0x402880
     getTypeName() {
       // string table
-      return G.data_4a0cc0.getString(0x15, 0);
+      return G.stringTable.getString(0x15, 0);
     }
 
     // Original: sub_402c40 at 0x402c40

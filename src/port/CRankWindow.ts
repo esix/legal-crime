@@ -241,7 +241,7 @@ export class CRankWindow {
     // Returns the result of the last call made (see return sites).
     /** Blits the rank panel and the five rank bars. */
     drawScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       // Win32 RECT {left, top, right, bottom} at field_0x0/0x4/0x8/0xc, passed by reference to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.left = 0;
@@ -292,7 +292,7 @@ export class CRankWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.data_477994.playSound(9, 0);
+        return G.app.playSound(9, 0);
       }
       return hover;
     }

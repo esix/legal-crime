@@ -1,5 +1,5 @@
 // The licence-number screen: seven numeric input fields in a focus ring; when the numbers pass the checksum the
-// OK button writes them to LCData.bin; Cancel sets the low word of G.data_476970 instead.
+// OK button writes them to LCData.bin; Cancel sets the low word of G.versionAndUnlicensedFlag instead.
 // Original: size 0x228, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.js";
@@ -89,7 +89,7 @@ export class CLicenceScreen {
       input6.setFocused(0);
       input6.setNextWidget(input0);
       input6.setPrevWidget(input5);
-      G.data_477994.setFocusedWidget(input0);
+      G.app.setFocusedWidget(input0);
       return this;
     }
 
@@ -134,7 +134,7 @@ export class CLicenceScreen {
     // missing) or 0 once drawn; the only caller ignores it.
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
     drawLicenceScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       let res: any = 0;
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.left = 0;
@@ -225,7 +225,7 @@ export class CLicenceScreen {
         srcRect.bottom = 0x7e;
         res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x1f6, 0x217);
       }
-      const str = G.data_4a0cc0.getString(0xa, 0);
+      const str = G.stringTable.getString(0xa, 0);
       drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, 0x67, 2);
       return 0;
     }
@@ -244,23 +244,23 @@ export class CLicenceScreen {
     // x and y are used as unsigned 16-bit values.
     // A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
     // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
-    // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.data_476970 to 1 and returns 2. Anything else returns 0.
+    // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and returns 2. Anything else returns 0.
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
     handleClick(x: any, y: any) {
-      const primary = G.data_477994.getPrimarySurface();
+      const primary = G.app.getPrimarySurface();
       const my = uint16(y);
       const mx = uint16(x);
       let i = 0;
       do {
         if (this.numberInputs[i].containsPoint(mx, my) !== 0) {
-          const focused = G.data_477994.getFocusedWidget();
+          const focused = G.app.getFocusedWidget();
           if (focused !== 0) {
             focused.setFocused(0);
           }
           const input = this.numberInputs[i];
-          G.data_477994.setFocusedWidget(input);
+          G.app.setFocusedWidget(input);
           input.setFocused(1);
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 0;
         }
 
@@ -276,7 +276,7 @@ export class CLicenceScreen {
       if (this.isLicenceValid !== 0) {
         coord = uint16(x);
         if (coord > 0x66 && coord < 0x12c) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           const srcRect = zeroInit({}, 'W32_RECT');
           srcRect.left = 0;
           srcRect.top = 0x7e;
@@ -299,8 +299,8 @@ export class CLicenceScreen {
       if (coord >= 0x2bc) {
         return 0;
       }
-      G.data_476970 = setLo16(G.data_476970, 1);
-      G.data_477994.playSound(0, 0);
+      G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
+      G.app.playSound(0, 0);
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.left = 0;
       srcRect.top = 0xa8;
@@ -330,7 +330,7 @@ export class CLicenceScreen {
         }
       }
       if (hover !== -1 && this.hoveredButton !== hover) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hover;
       return; // the original returns no value

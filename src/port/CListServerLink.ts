@@ -138,7 +138,7 @@ export class CListServerLink {
     // Every return path returns 0 (the last list navigation result, tested zero before returning).
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
     updateQueue() {
-      let rc = G.data_477994.getListCommunication();
+      let rc = G.app.getListCommunication();
       let entry;
       if (rc === 0) {
         entry = this.pendingPackets.moveFirst();

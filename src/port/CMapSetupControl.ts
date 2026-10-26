@@ -23,7 +23,7 @@ export class CMapSetupControl extends CControl {
     // Execute. The event code is never read.
     onTimerEvent(eventCode: number) {
       srand(this.randomSeed);
-      G.data_4a0cbc = this;           // global current map setup control
+      G.currentMapSetupControl = this;           // global current map setup control
       return 0;
     }
 
@@ -75,7 +75,7 @@ export class CMapSetupControl extends CControl {
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, int16(count) * 6);
       this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
       // UNVERIFIED: the original returns a pointer that has no JS equivalent; not returned. The known caller
-      // (via G.data_4a0cbc) discards it.
+      // (via G.currentMapSetupControl) discards it.
       return;
     }
 

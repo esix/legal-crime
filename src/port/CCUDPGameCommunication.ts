@@ -1092,7 +1092,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       this.maxPlayers = 2;
       this.isPingEnabled = 1;
       this.lastPingTick = -1000;
-      G.data_4e3a04 = this;
+      G.udpGameComm = this;
       // UNVERIFIED: playerTableParam is never written in the original (operator new does not zero memory, so the
       // original reads heap garbage there); it stays 0 from zeroInit.
       return this;

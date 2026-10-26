@@ -70,7 +70,7 @@ export class CMapListEntry extends CRefItem {
       const a2 = int16(mapCtl.getMapHeight());
       const a1 = int16(mapCtl.getMapWidth());
       // string table, group 0x24, index 0
-      const fmt = G.data_4a0cc0.getString(0x24, 0);
+      const fmt = G.stringTable.getString(0x24, 0);
       this.displayText = format(fmt, this.mapName, a1, a2, a3);
       this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);

@@ -64,7 +64,7 @@ export class CJoinGameScreen {
       input.setFocused(1);
       input.setNextWidget(input);
       input.setPrevWidget(input);
-      G.data_477994.setFocusedWidget(input);
+      G.app.setFocusedWidget(input);
       this.pruneCounter = 0;
       // empty string
       this.mapName = "?";
@@ -86,7 +86,7 @@ export class CJoinGameScreen {
     // Returns the scroll bar destructor's result.
     /** Dtor: clears the surface fields, destroys the player list and both widgets. */
     destroyJoinGameScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.playerList.destroyObjList();
@@ -98,7 +98,7 @@ export class CJoinGameScreen {
     // Returns the focused widget, or setText's result when the text is cleared.
     /** Clears the chat input if it currently has keyboard focus. */
     clearFocusedChatInput() {
-      const focused = G.data_477994.getFocusedWidget();
+      const focused = G.app.getFocusedWidget();
       const input = this.nameInput;
       if (focused === input) {
         return input.setText("");
@@ -136,8 +136,8 @@ export class CJoinGameScreen {
     // Always returns 0.
     /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
     drawFrame() {
-      const backBuffer = G.data_477994.getBackBuffer();
-      const comm = G.data_477994.getCommObject();
+      const backBuffer = G.app.getBackBuffer();
+      const comm = G.app.getCommObject();
       // count of the player list's embedded CList
       const res = (this.playerList.items.getSignedCount() + -8) | 0;
       let count = res;
@@ -193,7 +193,7 @@ export class CJoinGameScreen {
       w_10.draw();
       // 0x54-byte stack buffer in the original
       let text = "";
-      drawShadowedTextAligned(backBuffer, G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
+      drawShadowedTextAligned(backBuffer, G.gameTypeNames[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
       drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, 2, 2);
       // "%ld"
       text = format("%ld", this.maxPlayers);
@@ -202,13 +202,13 @@ export class CJoinGameScreen {
       drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
       if (this.hostOptionFlag !== 0) {
         // sprintf with the table string as format, no further arguments
-        text = format(G.data_4a0cc0.getString(8, 0));
+        text = format(G.stringTable.getString(8, 0));
       } else {
-        text = format(G.data_4a0cc0.getString(8, 1));
+        text = format(G.stringTable.getString(8, 1));
       }
       drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, 2, 2);
       drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
-      const playerName = G.data_477994.getConfig().getPlayerName();
+      const playerName = G.app.getConfig().getPlayerName();
       drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, 2, 2);
       let rowY = JOIN_LAYOUT.playerList.top;
       count = 0;
@@ -225,7 +225,7 @@ export class CJoinGameScreen {
         const rowList = this.playerList;
         for (;;) {
           if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
-            text = format(G.data_4a0cc0.getString(8, 5));
+            text = format(G.stringTable.getString(8, 5));
             drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, 2, 2);
           } else {
             let nameColor;
@@ -239,19 +239,19 @@ export class CJoinGameScreen {
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
                 // packet string)
                 const entryName = entry.getPlayerName();
-                text = format(G.data_4a0cc0.getString(8, 2), entryName);
+                text = format(G.stringTable.getString(8, 2), entryName);
               } else {
                 // "%s"
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
                 text = format("%s", entry.getPlayerName());
               }
             } else {
-              text = format(G.data_4a0cc0.getString(8, 3));
+              text = format(G.stringTable.getString(8, 3));
             }
             drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, 1, nameColor);
             let ping = 0;
             if (comm === 0) {
-              text = format(G.data_4a0cc0.getString(8, 4));
+              text = format(G.stringTable.getString(8, 4));
             } else {
               const playerId = entry.getPlayerId();
               ping = comm.getPlayerPing(playerId);
@@ -335,24 +335,24 @@ export class CJoinGameScreen {
     handleMouseDown(x: any, y: any) {
       const mx = uint16(x);
       const my = uint16(y);
-      const primary = G.data_477994.getPrimarySurface();
-      const comm = G.data_477994.getCommObject();
+      const primary = G.app.getPrimarySurface();
+      const comm = G.app.getCommObject();
       if (this.nameInput.containsPoint(mx, my) !== 0) {
-        const focused = G.data_477994.getFocusedWidget();
+        const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
         }
         const input = this.nameInput;
-        G.data_477994.setFocusedWidget(input);
+        G.app.setFocusedWidget(input);
         input.setFocused(1);
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       if (this.playerListScrollBar.handleMouseDown(mx, my) !== 0) {
         return 0;
       }
       if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && my >= JOIN_LAYOUT.leaveButton.top && my <= JOIN_LAYOUT.leaveButton.bottom) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');          // left, top, right, bottom
         srcRect.left = 0;
         srcRect.top = 0x2a;
@@ -364,12 +364,12 @@ export class CJoinGameScreen {
           if (packet !== 0) {
             const slotId = int16(this.playerSlotId);             // signed 16-bit test below
             if (slotId > 0) {
-              const str = G.data_4a0cc0.getString(8, 6);
-              const playerName = G.data_477994.getConfig().getPlayerName();
+              const str = G.stringTable.getString(8, 6);
+              const playerName = G.app.getConfig().getPlayerName();
               packet.writeNoticeMessage(playerName, str, slotId);
             } else {
-              const str = G.data_4a0cc0.getString(8, 7);
-              const playerName = G.data_477994.getConfig().getPlayerName();
+              const str = G.stringTable.getString(8, 7);
+              const playerName = G.app.getConfig().getPlayerName();
               packet.writeNoticeMessage(playerName, str, 0);
             }
             if (comm.sendPacket(packet) === 0) {
@@ -383,7 +383,7 @@ export class CJoinGameScreen {
         return 1;
       }
       if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         // only the low word of the result is stored
         this.isReady = ((1 - this.isReady) << 16) >> 16;
         return 0;
@@ -408,7 +408,7 @@ export class CJoinGameScreen {
         hover = 0;
       }
       if (hover !== -1 && (this.hoveredButton | 0) !== hover) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hover;
       return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
@@ -419,9 +419,9 @@ export class CJoinGameScreen {
     // index = type - 2). Except for types 4 and 7 (handed to the player list), the packet is deleted at the end.
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: any) {
-      const comm = G.data_477994.getCommObject();
-      const kickedGames = G.data_477994.getKickedGames();
-      const peers = G.data_477994.getGameList();
+      const comm = G.app.getCommObject();
+      const kickedGames = G.app.getKickedGames();
+      const peers = G.app.getGameList();
       let res: any = packet.getControlMessageType();
       let obj: any = (res - 2) | 0;
       let infoWin = 0;                                     // written before every read
@@ -465,19 +465,19 @@ export class CJoinGameScreen {
           if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
           obj = new CInfoWindow();
           res = obj;
-          const str = G.data_4a0cc0.getString(8, 8);
+          const str = G.stringTable.getString(8, 8);
           obj = obj.initInfoWindow(str, 1);
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.data_477994.getDisplay());
+          res = obj.openInfoWindow(G.app.getDisplay());
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.data_4a0cc0.getString(8, 9));
-          obj.setBodyLine(2, G.data_4a0cc0.getString(8, 0xa));
-          res = G.data_477994.replaceInfoWindow(obj, 2);
+          obj.setBodyLine(0, G.stringTable.getString(8, 9));
+          obj.setBodyLine(2, G.stringTable.getString(8, 0xa));
+          res = G.app.replaceInfoWindow(obj, 2);
           if (comm !== 0) {
             obj = new CPacket();
             res = obj;
@@ -486,12 +486,12 @@ export class CJoinGameScreen {
             if (obj !== 0) {
               const slotId = int16(this.playerSlotId);           // signed 16-bit test below
               if (slotId > 0) {
-                const str = G.data_4a0cc0.getString(8, 0xb);
-                const playerName = G.data_477994.getConfig().getPlayerName();
+                const str = G.stringTable.getString(8, 0xb);
+                const playerName = G.app.getConfig().getPlayerName();
                 res = obj.writeNoticeMessage(playerName, str, slotId);
               } else {
-                const str = G.data_4a0cc0.getString(8, 0xc);
-                const playerName = G.data_477994.getConfig().getPlayerName();
+                const str = G.stringTable.getString(8, 0xc);
+                const playerName = G.app.getConfig().getPlayerName();
                 res = obj.writeNoticeMessage(playerName, str, 0);
               }
               res = comm.sendPacket(obj);
@@ -522,20 +522,20 @@ export class CJoinGameScreen {
         case 0x418a57: {                                  // type 10
           obj = new CInfoWindow();
           res = obj;
-          const str = G.data_4a0cc0.getString(8, 0xd);
+          const str = G.stringTable.getString(8, 0xd);
           obj = obj.initInfoWindow(str, 1);
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.data_477994.getDisplay());
+          res = obj.openInfoWindow(G.app.getDisplay());
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.data_4a0cc0.getString(8, 0xe));
-          obj.setBodyLine(1, G.data_4a0cc0.getString(8, 0xf));
-          obj.setBodyLine(3, G.data_4a0cc0.getString(8, 0x10));
-          res = G.data_477994.replaceInfoWindow(obj, 2);
+          obj.setBodyLine(0, G.stringTable.getString(8, 0xe));
+          obj.setBodyLine(1, G.stringTable.getString(8, 0xf));
+          obj.setBodyLine(3, G.stringTable.getString(8, 0x10));
+          res = G.app.replaceInfoWindow(obj, 2);
           break;
         }
         default:                                          // types 5, 8, 9 and out-of-range
@@ -555,21 +555,21 @@ export class CJoinGameScreen {
       let res;
       let obj;
       let ptr;
-      const comm = G.data_477994.getCommObject();
-      const config = G.data_477994.getConfig();
-      const listComm = G.data_477994.getListCommunication();
-      res = G.data_477994.getGameList();
+      const comm = G.app.getCommObject();
+      const config = G.app.getConfig();
+      const listComm = G.app.getListCommunication();
+      res = G.app.getGameList();
       ptr = res;
       if (comm === 0) {
         if (self.pollAttempts > 5) {
-          res = G.data_477994.hasInfoWindow();
+          res = G.app.hasInfoWindow();
           if (res !== 0) {
             return res;
           }
           res = new CInfoWindow();
           obj = res;
           if (obj) {
-            res = G.data_4a0cc0.getString(8, 0x11);
+            res = G.stringTable.getString(8, 0x11);
             res = obj.initInfoWindow(res, 1);
             obj = res;
           }
@@ -577,18 +577,18 @@ export class CJoinGameScreen {
           if (obj === 0) {
             return res;
           }
-          res = G.data_477994.getDisplay();
+          res = G.app.getDisplay();
           res = obj.openInfoWindow(res);
           if (res === 0) {
             return cleanupInfoWindow_418eec(self, res);
           }
-          res = G.data_4a0cc0.getString(8, 0x12);
+          res = G.stringTable.getString(8, 0x12);
           res = obj.setBodyLine(0, res);
-          res = G.data_4a0cc0.getString(8, 0x13);
+          res = G.stringTable.getString(8, 0x13);
           res = obj.setBodyLine(1, res);
-          res = G.data_4a0cc0.getString(8, 0x14);
+          res = G.stringTable.getString(8, 0x14);
           res = obj.setBodyLine(3, res);
-          res = G.data_477994.replaceInfoWindow(obj, 2);
+          res = G.app.replaceInfoWindow(obj, 2);
           return res;
         }
         res = readTickCount();
@@ -640,7 +640,7 @@ export class CJoinGameScreen {
         self.pollAttempts = (self.pollAttempts + 1) | 0;
         return res;
       }
-      res = G.data_477994.hasInfoWindow();
+      res = G.app.hasInfoWindow();
       if (res !== 0) {
         return res;
       }
@@ -683,14 +683,14 @@ export class CJoinGameScreen {
         return res;
       }
       if (self.pollAttempts > 0x19) {
-        res = G.data_477994.hasInfoWindow();
+        res = G.app.hasInfoWindow();
         if (res !== 0) {
           return res;
         }
         res = new CInfoWindow();
         obj = res;
         if (obj) {
-          res = G.data_4a0cc0.getString(8, 0x15);
+          res = G.stringTable.getString(8, 0x15);
           res = obj.initInfoWindow(res, 1);
           obj = res;
         }
@@ -698,16 +698,16 @@ export class CJoinGameScreen {
         if (obj === 0) {
           return res;
         }
-        res = G.data_477994.getDisplay();
+        res = G.app.getDisplay();
         res = obj.openInfoWindow(res);
         if (res === 0) {
           return cleanupInfoWindow_418eec(self, res);
         }
-        res = G.data_4a0cc0.getString(8, 0x16);
+        res = G.stringTable.getString(8, 0x16);
         res = obj.setBodyLine(0, res);
-        res = G.data_4a0cc0.getString(8, 0x17);
+        res = G.stringTable.getString(8, 0x17);
         res = obj.setBodyLine(2, res);
-        res = G.data_477994.replaceInfoWindow(obj, 2);
+        res = G.app.replaceInfoWindow(obj, 2);
         return res;
       }
       self.pollAttempts = (self.pollAttempts + 1) | 0;

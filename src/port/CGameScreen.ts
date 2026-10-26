@@ -6,7 +6,7 @@
 // seek(5, 0) = next. colorTable is the u16[10] colour table.
 // The minimap is drawn pixel by pixel into an RGBA copy of the surface rectangle (PixelRect) with x/y coordinates.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
-// G.data_477994 is the application object, G.data_4a0cc0 the string table.
+// G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
 import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
@@ -197,7 +197,7 @@ export class CGameScreen {
       this.activeSlider = -1;
       this.scrollX = 0;
       this.scrollY = 0;
-      this.world = G.data_477994.getWorld();
+      this.world = G.app.getWorld();
       this.rubberBandState = 0;
       this.armedButtonIndex = -1;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -212,7 +212,7 @@ export class CGameScreen {
       this.colorTable[8] = 0xfb;
       this.colorTable[9] = 0xfd;
       this.isMinimapTerrainReady = 0;
-      let value = G.data_477994.getConfig().getViewInset();
+      let value = G.app.getConfig().getViewInset();
       this.mapViewLeft = value | 0;
       this.mapViewTop = ((value | 0) / 2) | 0;
       this.mapViewWidth = (0x320 - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
@@ -243,16 +243,16 @@ export class CGameScreen {
       this.rankWindow = 0;
       this.markerAnimFrame = 0;
       this.markedObject = 0;
-      G.data_477994.resetStats();
+      G.app.resetStats();
       this.recruitOrderTick = 0;
       this.bloodAnimFrame = 0;
       this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
       this.syncWaitStartTick = readTickCount() >>> 0;
       this.isSyncWindowShown = 1;
-      value = G.data_4a0cc0.getString(5, 0);
+      value = G.stringTable.getString(5, 0);
       this.syncWindowText = cString(value);
       this.isBannerShown = 0;
-      G.data_477994.loadSoundSlots(1);
+      G.app.loadSoundSlots(1);
       this.moneyWindow = 0;
       this.lastEdgeScrollTick = -350;
       this.edgeScrollSpeed = 0x32;
@@ -276,14 +276,14 @@ export class CGameScreen {
         }
         k = k + 1;
       } while (k < 10);
-      G.data_477994.setCursor(0);
-      G.data_477994.loadSoundSlots(0);
+      G.app.setCursor(0);
+      G.app.loadSoundSlots(0);
       let soundId = 0;
       do {
-        G.data_477994.stopSound(soundId);
+        G.app.stopSound(soundId);
         soundId = soundId + 1;
       } while (ult(soundId, 0xcd));
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       let obj = this.infoWindow;
       if (obj !== 0) {
         if (obj !== 0) {
@@ -659,7 +659,7 @@ export class CGameScreen {
       retVal = first.getPosition();
       this.centerViewOnCell(retVal);
       setCdMusicMode(2, 1);
-      retVal = G.data_477994.getCommObject();
+      retVal = G.app.getCommObject();
       if (retVal === 0) {
         this.openInfoWindow(1);
       }
@@ -671,7 +671,7 @@ export class CGameScreen {
     // bars whose length comes from the player's favour points (sqrt(v)/40 × width, or 20 + sqrt(sqrt(v − 1600))).
     /** Draws the five slider bars, local player's income and cash, and the four green stat bars. */
     drawBudgetPanel() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       const localPlayer = this.world.getLocalPlayer();
       const netIncome = localPlayer.getNetIncome();
       let tmp = localPlayer.getCash();
@@ -778,7 +778,7 @@ export class CGameScreen {
     // large buttons and their tooltip.
     /** Draws player report, blood meter, small buttons, and with a selection the frame and large buttons. */
     drawCommandPanel() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       let shiftHeld = 0;
       let tmp = this.world.getLocalPlayer();
       let res = GetKeyState(0x10);
@@ -895,7 +895,7 @@ export class CGameScreen {
     // are the original block addresses; jump-table targets come from the INFO_* tables.
     /** Draws the info panel (portrait, name, status, health, details) of the first selected object. */
     drawSelectionInfo() {
-      const backBuf = G.data_477994.getBackBuffer();
+      const backBuf = G.app.getBackBuffer();
       const localPlayer = this.world.getLocalPlayer();
       if (uint16(this.selectionList.items.getCount()) === 0) {
         return;
@@ -954,28 +954,28 @@ export class CGameScreen {
               pc = 0x40acc8;
               continue;
             }
-            drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);
+            drawShadowedText(backBuf, G.stringTable.getString(5, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);
             sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(1)), fromDouble(PERCENT_SCALE)));
             // sprintf(buf, fmt, double)
-            textBuf = format(G.data_4a0cc0.getString(5, 0x1b), sharePercent);
+            textBuf = format(G.stringTable.getString(5, 0x1b), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
             sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(2)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.data_4a0cc0.getString(5, 0x1c), sharePercent);
+            textBuf = format(G.stringTable.getString(5, 0x1c), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
             sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(3)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.data_4a0cc0.getString(5, 0x1d), sharePercent);
+            textBuf = format(G.stringTable.getString(5, 0x1d), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
             sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(4)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.data_4a0cc0.getString(5, 0x1e), sharePercent);
+            textBuf = format(G.stringTable.getString(5, 0x1e), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
           case 0x40acc8: {
             const relation = obj.getRelation();
             if (relation === 1) {
-              drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);
+              drawShadowedText(backBuf, G.stringTable.getString(5, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);
             } else if (relation === 2) {
-              drawShadowedText(backBuf, G.data_4a0cc0.getString(5, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);
+              drawShadowedText(backBuf, G.stringTable.getString(5, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);
             }
             pc = 0x40ad3e;
             continue;
@@ -1019,7 +1019,7 @@ export class CGameScreen {
               continue;
             }
             const ownerName = owner.getName();
-            textBuf = format(G.data_4a0cc0.getString(5, 0x27), ownerName);
+            textBuf = format(G.stringTable.getString(5, 0x27), ownerName);
             if (this.world.getLocalPlayer().getRelation(owner) === 2) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
@@ -1075,65 +1075,65 @@ export class CGameScreen {
           }
           case 0x40b138:
             // sprintf with the string as format, no arguments
-            textBuf = format(G.data_4a0cc0.getString(5, 1));
+            textBuf = format(G.stringTable.getString(5, 1));
             pc = 0x40b2cb;
             continue;
           case 0x40b15b:
-            textBuf = format(G.data_4a0cc0.getString(5, 2));
+            textBuf = format(G.stringTable.getString(5, 2));
             pc = 0x40b2cb;
             continue;
           case 0x40b17e:
-            textBuf = format(G.data_4a0cc0.getString(5, 3));
+            textBuf = format(G.stringTable.getString(5, 3));
             pc = 0x40b2cb;
             continue;
           case 0x40b1a1:
-            textBuf = format(G.data_4a0cc0.getString(5, 4));
+            textBuf = format(G.stringTable.getString(5, 4));
             pc = 0x40b2cb;
             continue;
           case 0x40b1c4:
-            textBuf = format(G.data_4a0cc0.getString(5, 5));
+            textBuf = format(G.stringTable.getString(5, 5));
             pc = 0x40b2cb;
             continue;
           case 0x40b1e7:
-            textBuf = format(G.data_4a0cc0.getString(5, 6));
+            textBuf = format(G.stringTable.getString(5, 6));
             pc = 0x40b2cb;
             continue;
           case 0x40b20a:
-            textBuf = format(G.data_4a0cc0.getString(5, 7));
+            textBuf = format(G.stringTable.getString(5, 7));
             pc = 0x40b2cb;
             continue;
           case 0x40b22d:
-            textBuf = format(G.data_4a0cc0.getString(5, 8));
+            textBuf = format(G.stringTable.getString(5, 8));
             pc = 0x40b2cb;
             continue;
           case 0x40b24d:
-            textBuf = format(G.data_4a0cc0.getString(5, 9));
+            textBuf = format(G.stringTable.getString(5, 9));
             pc = 0x40b2cb;
             continue;
           case 0x40b26d:
-            textBuf = format(G.data_4a0cc0.getString(5, 0xa));
+            textBuf = format(G.stringTable.getString(5, 0xa));
             pc = 0x40b2cb;
             continue;
           case 0x40b28d:
-            textBuf = format(G.data_4a0cc0.getString(5, 0x57));
+            textBuf = format(G.stringTable.getString(5, 0x57));
             pc = 0x40b2cb;
             continue;
           case 0x40b2ad:
-            textBuf = format(G.data_4a0cc0.getString(5, 0xb));
+            textBuf = format(G.stringTable.getString(5, 0xb));
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
             if (obj.isDisguised() !== 0) {
-              textBuf += cString(G.data_4a0cc0.getString(5, 0xc));
+              textBuf += cString(G.stringTable.getString(5, 0xc));
             }
             pc = 0x40b337;
             continue;
           case 0x40b2f9:
-            textBuf = format(G.data_4a0cc0.getString(5, 0xd));
+            textBuf = format(G.stringTable.getString(5, 0xd));
             pc = 0x40b337;
             continue;
           case 0x40b319:
-            textBuf = format(G.data_4a0cc0.getString(5, 0xe));
+            textBuf = format(G.stringTable.getString(5, 0xe));
             pc = 0x40b337;
             continue;
           case 0x40b337:
@@ -1151,7 +1151,7 @@ export class CGameScreen {
             }
             if (obj.getKind() !== 9) {
               const income = formatNumberWithSpaces(obj.computeIncome());
-              textBuf = format(G.data_4a0cc0.getString(5, 0x22), income);
+              textBuf = format(G.stringTable.getString(5, 0x22), income);
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
@@ -1162,7 +1162,7 @@ export class CGameScreen {
               continue;
             }
             const accumulated = formatNumberWithSpaces(obj.getAccumulatedIncome());
-            textBuf = format(G.data_4a0cc0.getString(5, 0x23), accumulated);
+            textBuf = format(G.stringTable.getString(5, 0x23), accumulated);
             if (obj.getIllegalKind() !== 5) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
@@ -1176,7 +1176,7 @@ export class CGameScreen {
           }
           case 0x40b482:
             sharePercent = toDouble(mul(fromDouble(localPlayer.getMarketShare(obj.getIllegalKind())), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.data_4a0cc0.getString(5, 0x24), sharePercent);
+            textBuf = format(G.stringTable.getString(5, 0x24), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
@@ -1184,7 +1184,7 @@ export class CGameScreen {
             if (obj.getKind() === 5) {
               if (obj.getUnitType() === 7) {
                 const carried = formatNumberWithSpaces(obj.getCarriedMoney());
-                textBuf = format(G.data_4a0cc0.getString(5, 0x25), carried);
+                textBuf = format(G.stringTable.getString(5, 0x25), carried);
                 drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
             }
@@ -1204,7 +1204,7 @@ export class CGameScreen {
               continue;
             }
             const carried = formatNumberWithSpaces(obj.getCarriedMoney());
-            textBuf = format(G.data_4a0cc0.getString(5, 0x26), carried);
+            textBuf = format(G.stringTable.getString(5, 0x26), carried);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
@@ -1247,7 +1247,7 @@ export class CGameScreen {
               continue;
             }
             const salary = formatNumberWithSpaces(obj.getSalary());
-            textBuf = format(G.data_4a0cc0.getString(5, 0x21), salary);
+            textBuf = format(G.stringTable.getString(5, 0x21), salary);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
@@ -1259,39 +1259,39 @@ export class CGameScreen {
           case 0x40b764: {
             const districtClass = obj.getParentBlock().getDistrictClass();
             if (districtClass === 0) {
-              textBuf = cString(G.data_4a0cc0.getString(5, 0xf));
+              textBuf = cString(G.stringTable.getString(5, 0xf));
             } else if (districtClass === 1) {
-              textBuf = cString(G.data_4a0cc0.getString(5, 0x10));
+              textBuf = cString(G.stringTable.getString(5, 0x10));
             } else if (districtClass === 2) {
-              textBuf = cString(G.data_4a0cc0.getString(5, 0x11));
+              textBuf = cString(G.stringTable.getString(5, 0x11));
             } else {
-              textBuf = cString(G.data_4a0cc0.getString(5, 0x12));
+              textBuf = cString(G.stringTable.getString(5, 0x12));
             }
             pc = 0x40b664;
             continue;
           }
           case 0x40b816:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x13));
+            textBuf = cString(G.stringTable.getString(5, 0x13));
             pc = 0x40b664;
             continue;
           case 0x40b839:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x14));
+            textBuf = cString(G.stringTable.getString(5, 0x14));
             pc = 0x40b664;
             continue;
           case 0x40b85c:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x15));
+            textBuf = cString(G.stringTable.getString(5, 0x15));
             pc = 0x40b664;
             continue;
           case 0x40b87f:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x16));
+            textBuf = cString(G.stringTable.getString(5, 0x16));
             pc = 0x40b664;
             continue;
           case 0x40b8a2:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x17));
+            textBuf = cString(G.stringTable.getString(5, 0x17));
             pc = 0x40b664;
             continue;
           case 0x40b8c5:
-            textBuf = cString(G.data_4a0cc0.getString(5, 0x18));
+            textBuf = cString(G.stringTable.getString(5, 0x18));
             pc = 0x40b664;
             continue;
           case 0x40b8e8:
@@ -1311,7 +1311,7 @@ export class CGameScreen {
     // 0xad3 marker animation, the group number above selected units and the rubber-band rectangle.
     /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
     drawMapView() {
-      const backBuf = G.data_477994.getBackBuffer();
+      const backBuf = G.app.getBackBuffer();
       const clipTop = this.mapViewTop;
       const clipBottom = (clipTop + this.mapViewHeight) | 0;
       const clipLeft = this.mapViewLeft;
@@ -1466,7 +1466,7 @@ export class CGameScreen {
     // its highlight cell from Menu.bmp.
     /** Blits the menu button strip and the highlight of the hovered menu button. */
     drawMenuStrip() {
-      const backBuf = G.data_477994.getBackBuffer();
+      const backBuf = G.app.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');
       if (this.hoveredMenuButton < 0) {
         srcRect.left = 0x9e;
@@ -1542,7 +1542,7 @@ export class CGameScreen {
     // map object under the cursor, the text-entry prompt, then blits one icon per message.
     /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
     drawMessagesAndTooltips() {
-      const backBuf = G.data_477994.getBackBuffer();
+      const backBuf = G.app.getBackBuffer();
       let lineY = HUD.menuButton.bottom;
       let textBuf = "";
       const msgLog = this.messageLog;
@@ -1612,28 +1612,28 @@ export class CGameScreen {
                     case 0: case 5:
                       if (hovered.getKind() === 9) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x28), name);
+                        textBuf = format(G.stringTable.getString(5, 0x28), name);
                       } else {
                         // same with string (5, 0x29)
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x29), name);
+                        textBuf = format(G.stringTable.getString(5, 0x29), name);
                       }
                       break;
                     case 1: case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x2a), name);
+                      textBuf = format(G.stringTable.getString(5, 0x2a), name);
                       break;
                     }
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x2b), name);
+                      textBuf = format(G.stringTable.getString(5, 0x2b), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x2c), name);
+                      textBuf = format(G.stringTable.getString(5, 0x2c), name);
                       break;
                     }
                   }
@@ -1654,27 +1654,27 @@ export class CGameScreen {
                     case 0: case 5:
                       if (hovered.getKind() === 9) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x2d), name);
+                        textBuf = format(G.stringTable.getString(5, 0x2d), name);
                       } else {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x2e), name);
+                        textBuf = format(G.stringTable.getString(5, 0x2e), name);
                       }
                       break;
                     case 1: case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x2f), name);
+                      textBuf = format(G.stringTable.getString(5, 0x2f), name);
                       break;
                     }
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x30), name);
+                      textBuf = format(G.stringTable.getString(5, 0x30), name);
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x31), name);
+                      textBuf = format(G.stringTable.getString(5, 0x31), name);
                       break;
                     }
                   }
@@ -1695,27 +1695,27 @@ export class CGameScreen {
                     case 0: case 5:
                       if (hovered.getKind() === 9) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x32), name);
+                        textBuf = format(G.stringTable.getString(5, 0x32), name);
                       } else {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.data_4a0cc0.getString(5, 0x33), name);
+                        textBuf = format(G.stringTable.getString(5, 0x33), name);
                       }
                       break;
                     case 1: case 3:
                       break;
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x35), name);
+                      textBuf = format(G.stringTable.getString(5, 0x35), name);
                       break;
                     }
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x36), name);
+                      textBuf = format(G.stringTable.getString(5, 0x36), name);
                       break;
                     }
                     case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.data_4a0cc0.getString(5, 0x34), name);
+                      textBuf = format(G.stringTable.getString(5, 0x34), name);
                       break;
                     }
                   }
@@ -1766,24 +1766,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x37), name);
+                          textBuf = format(G.stringTable.getString(5, 0x37), name);
                           break;
                         }
                         case 1: case 6: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x38), name);
+                          textBuf = format(G.stringTable.getString(5, 0x38), name);
                           break;
                         }
                         case 2: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x39), name);
+                          textBuf = format(G.stringTable.getString(5, 0x39), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x3a), name);
+                          textBuf = format(G.stringTable.getString(5, 0x3a), name);
                           break;
                         }
                       }
@@ -1805,24 +1805,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x3b), name);
+                          textBuf = format(G.stringTable.getString(5, 0x3b), name);
                           break;
                         }
                         case 1: case 6: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x3c), name);
+                          textBuf = format(G.stringTable.getString(5, 0x3c), name);
                           break;
                         }
                         case 2: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x3d), name);
+                          textBuf = format(G.stringTable.getString(5, 0x3d), name);
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.data_4a0cc0.getString(5, 0x3e), name);
+                          textBuf = format(G.stringTable.getString(5, 0x3e), name);
                           break;
                         }
                       }
@@ -1862,14 +1862,14 @@ export class CGameScreen {
                 case 0: {
                   const p = this.world.getCategoryFactor(0);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.data_4a0cc0.getString(5, 0x3f), d);
+                  textBuf = format(G.stringTable.getString(5, 0x3f), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   break;
                 }
                 case 1: {
                   const p = this.world.getCategoryFactor(1);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.data_4a0cc0.getString(5, 0x40), d);
+                  textBuf = format(G.stringTable.getString(5, 0x40), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = localPlayer.getFavourPoints(1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
@@ -1877,10 +1877,10 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x41), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x41), favour);
                   } else {
                     // same with string (5, 0x42)
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x42), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x42), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1888,7 +1888,7 @@ export class CGameScreen {
                 case 2: {
                   const p = this.world.getCategoryFactor(2);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.data_4a0cc0.getString(5, 0x43), d);
+                  textBuf = format(G.stringTable.getString(5, 0x43), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = localPlayer.getFavourPoints(2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
@@ -1896,9 +1896,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x44), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x44), favour);
                   } else {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x45), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x45), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1906,7 +1906,7 @@ export class CGameScreen {
                 case 3: {
                   const p = this.world.getCategoryFactor(3);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.data_4a0cc0.getString(5, 0x46), d);
+                  textBuf = format(G.stringTable.getString(5, 0x46), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = localPlayer.getFavourPoints(3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
@@ -1914,9 +1914,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x47), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x47), favour);
                   } else {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x48), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x48), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1924,7 +1924,7 @@ export class CGameScreen {
                 case 4: {
                   const p = this.world.getCategoryFactor(4);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.data_4a0cc0.getString(5, 0x49), d);
+                  textBuf = format(G.stringTable.getString(5, 0x49), d);
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = localPlayer.getFavourPoints(4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
@@ -1932,9 +1932,9 @@ export class CGameScreen {
                   favour = toDouble(st0);
                   sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
                   if ((sw & 0x4100) === 0) {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x4a), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x4a), favour);
                   } else {
-                    textBuf = format(G.data_4a0cc0.getString(5, 0x4b), favour);
+                    textBuf = format(G.stringTable.getString(5, 0x4b), favour);
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1946,16 +1946,16 @@ export class CGameScreen {
         } while (ult(category, 0xa));
       }
       if (this.textEntryWidget !== 0) {
-        textBuf = format(G.data_4a0cc0.getString(5, 0x4c));
+        textBuf = format(G.stringTable.getString(5, 0x4c));
         const mode = this.textEntryMode;
         if (mode === 0) {
-          textBuf = format(G.data_4a0cc0.getString(5, 0x4d));
+          textBuf = format(G.stringTable.getString(5, 0x4d));
         } else if (mode === 9) {
-          textBuf = format(G.data_4a0cc0.getString(5, 0x4e));
+          textBuf = format(G.stringTable.getString(5, 0x4e));
         } else if (mode === 0xb) {
-          textBuf = format(G.data_4a0cc0.getString(5, 0x4f));
+          textBuf = format(G.stringTable.getString(5, 0x4f));
         } else if (mode === 0xc) {
-          textBuf = format(G.data_4a0cc0.getString(5, 0x50));
+          textBuf = format(G.stringTable.getString(5, 0x50));
         }
         drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
@@ -1983,14 +1983,14 @@ export class CGameScreen {
     }
 
     // Original: sub_40dd60 at 0x40dd60
-    // Returns the new value of data_476f50 (toggled each call; it makes flashing objects blink).
+    // Returns the new value of G.blinkPhase (toggled each call; it makes flashing objects blink).
     // Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
     // minimap layer (objects and the viewport frame) straight into the back buffer.
     // A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
     // or not at all when even the half-scale diamond does not fit.
     /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
     drawMinimap() {
-      const backBuf = G.data_477994.getBackBuffer();
+      const backBuf = G.app.getBackBuffer();
       this.sprites.setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
@@ -2026,21 +2026,21 @@ export class CGameScreen {
         this.plotMinimapObjects(live);
       }
       live.commit();
-      const value = (1 - G.data_476f50) | 0;
-      G.data_476f50 = value;
+      const value = (1 - G.blinkPhase) | 0;
+      G.blinkPhase = value;
       return value;
     }
 
     // Original: sub_40df43 at 0x40df43
     // Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
     // (cellX, cellY) and (cellX + 1, cellY). Grey = kind 2, blue = kind 0xb, silver = everything else; a cell that
-    // is not visible (fogged) gets every other pixel of its row in the fog colour G.data_4e4dc8.
+    // is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor.
     // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal
     // starting at cell (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
     /** Draws map cells into the minimap pixels at half scale (two cells per pixel). */
     renderMinimapTerrainHalfScale(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const fogColor = rgbaFromRgb565(G.data_4e4dc8);
+      const fogColor = rgbaFromRgb565(G.fogColor);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
       const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
@@ -2112,13 +2112,13 @@ export class CGameScreen {
     // Original: sub_40e378 at 0x40e378
     // Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
     // Grey = kind 2, blue = kind 0xb, silver = everything else; the right pixel of a cell that is not visible (fogged)
-    // is the fog colour G.data_4e4dc8 (kind 0xb cells are never fogged).
+    // is the fog colour G.fogColor (kind 0xb cells are never fogged).
     // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal
     // starting at cell (0, row); the lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
     /** Draws map cells into the minimap pixels at full scale (map fits the rect). */
     renderMinimapTerrain(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const fogColor = rgbaFromRgb565(G.data_4e4dc8);
+      const fogColor = rgbaFromRgb565(G.fogColor);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
       const mapSpan = mapWidth + mapHeight;
@@ -2169,7 +2169,7 @@ export class CGameScreen {
     // Original: sub_40e665 at 0x40e665
     // Plots one pixel per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at half scale,
     // then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
-    // in colour G.data_4e4dca.
+    // in colour G.minimapFrameColor.
     /** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
     plotMinimapObjectsHalfScale(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
@@ -2196,13 +2196,13 @@ export class CGameScreen {
       const top = (idiv32(this.scrollY, TILE.height, 0x40e732) + originY) | 0;
       const right = (idiv32(this.mapViewWidth, TILE.stepX, 0x40e74a) + left) | 0;
       const bottom = (idiv32(this.mapViewHeight, TILE.height, 0x40e762) + top) | 0;
-      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
+      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
     }
 
     // Original: sub_40ebd0 at 0x40ebd0
     // Plots two horizontal pixels per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at
     // full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
-    // TILE.halfHeight; the horizontal ones doubled) in colour G.data_4e4dca.
+    // TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
     /** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
     plotMinimapObjects(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
@@ -2232,7 +2232,7 @@ export class CGameScreen {
       const top = (idiv32(this.scrollY, TILE.halfHeight, 0x40ec9b) + originY) | 0;
       const right = (left + 2 * idiv32(this.mapViewWidth, TILE.stepX, 0x40ecb3)) | 0;
       const bottom = (idiv32(this.mapViewHeight, TILE.halfHeight, 0x40ecce) + top) | 0;
-      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.data_4e4dca));
+      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
     }
 
     // Original: sub_40f290 at 0x40f290
@@ -2347,7 +2347,7 @@ export class CGameScreen {
 
     // Original: sub_40fa16 at 0x40fa16
     // Game-screen loader: loads the GameBack/GameButt/Blood/Menu surfaces, clears the minimap surface, loads
-    // Chicago.tile and builds colorTable and data_4e4dca/data_4e4dc8. Returns 1, or 0.
+    // Chicago.tile and builds colorTable and G.minimapFrameColor/G.fogColor. Returns 1, or 0.
     /** Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0. */
     loadScreenResources() {
         let loadedSurf = loadPictureSurface("Pics\\GameBack.bmp");
@@ -2405,8 +2405,8 @@ export class CGameScreen {
         this.colorTable[7] = rgb565(0);
         this.colorTable[8] = rgb565(0xffff);
         this.colorTable[9] = rgb565(0x8000);
-        G.data_4e4dca = int16(rgb565(0xffffff));
-        G.data_4e4dc8 = int16(rgb565(0));
+        G.minimapFrameColor = int16(rgb565(0xffffff));
+        G.fogColor = int16(rgb565(0));
         return 1;
     }
 
@@ -2459,7 +2459,7 @@ export class CGameScreen {
     // windows and handles the sync-timeout banner. Called once per frame.
     /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
     runFrame(clearFlag: number) {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       if (clearFlag !== 0) {
         this.isMinimapTerrainReady = 0;
       }
@@ -2546,16 +2546,16 @@ export class CGameScreen {
       // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
       // always >= 3.
       if (!((now | 0) <= ((this.lastEdgeScrollTick + 0x15e) | 0))) {
-        const d0 = G.data_477994.getTicksPerSecond();
+        const d0 = G.app.getTicksPerSecond();
         this.edgeScrollSpeed = idiv32(0xc8, d0, 0x4103db);
       } else {
-        const d1 = G.data_477994.getTicksPerSecond();
+        const d1 = G.app.getTicksPerSecond();
         const speedStep = idiv32(0xc8, d1, 0x4103fa);
         this.edgeScrollSpeed = (this.edgeScrollSpeed + speedStep) | 0;
-        const d2 = G.data_477994.getTicksPerSecond();
+        const d2 = G.app.getTicksPerSecond();
         const maxSpeed = idiv32(0x3e8, d2, 0x410422);
         if (!(maxSpeed >= this.edgeScrollSpeed)) {
-          const d3 = G.data_477994.getTicksPerSecond();
+          const d3 = G.app.getTicksPerSecond();
           this.edgeScrollSpeed = idiv32(0x3e8, d3, 0x410440);
         }
       }
@@ -2606,10 +2606,10 @@ export class CGameScreen {
           character = chars.seek(5, 0);
         } while (character !== 0);
       }
-      G.data_477994.getStats().recordSamples(this.world);
+      G.app.getStats().recordSamples(this.world);
       L_410981: {
         if (this.isSyncWindowShown !== 0) {
-          if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.data_477994.hasInfoWindow() !== 0) {
+          if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
             if (this.syncSurface === 0) {
               this.isSyncWindowShown = 0;
             } else {
@@ -2672,14 +2672,14 @@ export class CGameScreen {
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
           drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
         }
-        if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.data_477994.hasInfoWindow() !== 0) {
+        if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
           break L_410981;
         }
         if ((readTickCount() | 0) <= ((this.syncWaitStartTick + 0x1388) | 0)) {
           return;
         }
         this.isSyncWindowShown = 1;
-        this.syncWindowText = cString(G.data_4a0cc0.getString(5, 0x51));
+        this.syncWindowText = cString(G.stringTable.getString(5, 0x51));
         return;
       }
       this.syncWaitStartTick = readTickCount() >>> 0;
@@ -2800,7 +2800,7 @@ export class CGameScreen {
         if (!this.allyWindow) {
           return 0;
         }
-        if (this.allyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+        if (this.allyWindow.openWindow(G.app.getDisplay()) !== 0) {
           return 0;
         }
         if (this.allyWindow) {
@@ -2824,7 +2824,7 @@ export class CGameScreen {
         if (!this.rankWindow) {
           return 0;
         }
-        if (this.rankWindow.openScreen(G.data_477994.getDisplay()) !== 0) {
+        if (this.rankWindow.openScreen(G.app.getDisplay()) !== 0) {
           return 0;
         }
         if (this.rankWindow) {
@@ -2848,7 +2848,7 @@ export class CGameScreen {
         if (!this.messageSendWindow) {
           return 0;
         }
-        if (this.messageSendWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+        if (this.messageSendWindow.openWindow(G.app.getDisplay()) !== 0) {
           return 0;
         }
         if (this.messageSendWindow) {
@@ -2872,7 +2872,7 @@ export class CGameScreen {
         if (!this.moneyWindow) {
           return 0;
         }
-        if (this.moneyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+        if (this.moneyWindow.openWindow(G.app.getDisplay()) !== 0) {
           return 0;
         }
         if (this.moneyWindow) {
@@ -2892,32 +2892,32 @@ export class CGameScreen {
       if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
         if (this.world.isCommandRelayEnabled() === 0) {
           this.hoveredMenuButton = noButton;
-          const confirmWindow = new CInfoWindow().initInfoWindow(G.data_4a0cc0.getString(5, 0x52), 2);
+          const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
           if (!confirmWindow) {
             return tail_412421(confirmWindow);
           }
-          if (confirmWindow.openInfoWindow(G.data_477994.getDisplay()) === 0) {
+          if (confirmWindow.openInfoWindow(G.app.getDisplay()) === 0) {
             return tail_412421(confirmWindow);
           }
-          confirmWindow.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
-          confirmWindow.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
-          G.data_477994.replaceInfoWindow(confirmWindow, 8);
+          confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
+          confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
+          G.app.replaceInfoWindow(confirmWindow, 8);
           return 0;
         }
       }
       // menu item: quit
       if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
         this.hoveredMenuButton = noButton;
-        const confirmWindow = new CInfoWindow().initInfoWindow(G.data_4a0cc0.getString(5, 0x52), 2);
+        const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
         if (!confirmWindow) {
           return tail_412421(confirmWindow);
         }
-        if (confirmWindow.openInfoWindow(G.data_477994.getDisplay()) === 0) {
+        if (confirmWindow.openInfoWindow(G.app.getDisplay()) === 0) {
           return tail_412421(confirmWindow);
         }
-        confirmWindow.setBodyLine(0, G.data_4a0cc0.getString(5, 0x53));
-        confirmWindow.setBodyLine(4, G.data_4a0cc0.getString(5, 0x54));
-        G.data_477994.replaceInfoWindow(confirmWindow, 5);
+        confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
+        confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
+        G.app.replaceInfoWindow(confirmWindow, 5);
         return 0;
       }
       if (this.isSyncWindowShown !== 0) {
@@ -3020,13 +3020,13 @@ export class CGameScreen {
                 const target = ugt(cursorIndex, 5) ? 0x412a7d : CURSOR_BY_COMMAND[cursorIndex];
                 switch (target) {
                   case 0x412a7d:                                          // ids 3, 5 and default
-                    G.data_477994.setCursor(1);
+                    G.app.setCursor(1);
                     break;
                   case 0x412acd:                                          // ids 1, 4, 6
-                    G.data_477994.setCursor(2);
+                    G.app.setCursor(2);
                     break;
                   case 0x412adc:                                          // id 2
-                    G.data_477994.setCursor(3);
+                    G.app.setCursor(3);
                     break;
                   default:
                     throw new Error('sub_411f84: unexpected jump-table target 0x' + target.toString(16) + ' (CURSOR_BY_COMMAND)');
@@ -3043,7 +3043,7 @@ export class CGameScreen {
                   } while (unit);
                 }
                 this.armedButtonIndex = -1;
-                G.data_477994.setCursor(0);
+                G.app.setCursor(0);
                 this.hudButtons[k].setPressed(1);
               }
             } else {
@@ -3056,7 +3056,7 @@ export class CGameScreen {
             return 0;
           }
           this.armedButtonIndex = -1;
-          G.data_477994.setCursor(0);
+          G.app.setCursor(0);
           return 0;
         }
         // the minimap
@@ -3136,7 +3136,7 @@ export class CGameScreen {
           if (this.armedButtonIndex === -1) {
             return tail_412884(clickCell);
           }
-          G.data_477994.setCursor(0);
+          G.app.setCursor(0);
           const selList = this.selectionList;
           let unit = selList.seek(4, 0);
           while (unit) {
@@ -3206,7 +3206,7 @@ export class CGameScreen {
         if (this.armedButtonIndex === -1) {
           return tail_412884(clickCell);
         }
-        G.data_477994.setCursor(0);
+        G.app.setCursor(0);
         const selList = this.selectionList;
         let unit = selList.seek(4, 0);
         if (!unit) {
@@ -3259,7 +3259,7 @@ export class CGameScreen {
       if (!target) {
         return 0;
       }
-      G.data_477994.setCursor(0);
+      G.app.setCursor(0);
       const clickCell = target.getPosition();
       const selList = this.selectionList;
       let unit = selList.seek(4, 0);
@@ -3772,7 +3772,7 @@ export class CGameScreen {
       }
       if ((byteN(flags, 1) & 0x10) !== 0) {
         this.notifyFlag910 = 1;
-        retVal = G.data_477994.getCommObject();
+        retVal = G.app.getCommObject();
         const obj = retVal;
         if (obj !== 0) {
           const r = object.getPlayerNumber();
@@ -3803,7 +3803,7 @@ export class CGameScreen {
         return count;
       }
       this.armedButtonIndex = -1;
-      return G.data_477994.setCursor(0);
+      return G.app.setCursor(0);
     }
 
     // Original: sub_414683 at 0x414683
@@ -3855,20 +3855,20 @@ export class CGameScreen {
       }
       if (mode !== 0) {
         let wnd = new CInfoWindow();
-        const t = G.data_477994.getConfig();
+        const t = G.app.getConfig();
         const episode = t.getCurrentEpisode();
         const s_a0 = EPISODE_TIP_INDEX[episode];
-        const str = G.data_4a0cc0.getString(5, 0x55);
+        const str = G.stringTable.getString(5, 0x55);
         wnd = wnd.initTipWindow(str, 1, s_a0);
         this.infoWindow = wnd;
       } else {
         let wnd = new CInfoWindow();
-        const str = G.data_4a0cc0.getString(5, 0x55);
+        const str = G.stringTable.getString(5, 0x55);
         wnd = wnd.initInfoWindow(str, 1);
         this.infoWindow = wnd;
       }
       if (this.infoWindow !== 0) {
-        const s = G.data_477994.getDisplay();
+        const s = G.app.getDisplay();
         if (this.infoWindow.openInfoWindow(s) !== 0) {
           return; // the original returns a stale value here
         }
@@ -3946,7 +3946,7 @@ export class CGameScreen {
     // object. textEntryMode selects the recipients.
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
     toggleChatEntry(cancel: any) {
-        const comm = G.data_477994.getCommObject();
+        const comm = G.app.getCommObject();
         if (comm === 0) {
             return 0;
         }
@@ -3962,12 +3962,12 @@ export class CGameScreen {
             }
             widget.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
             this.textEntryWidget.setFocused(1);
-            G.data_477994.setFocusedWidget(this.textEntryWidget);
+            G.app.setFocusedWidget(this.textEntryWidget);
             this.textEntryMode = 0;
             return this;
         }
 
-        G.data_477994.setFocusedWidget(0);
+        G.app.setFocusedWidget(0);
         const text = this.textEntryWidget.getText();
         // char buffer for sprintf (0x78 bytes in the original stack frame)
         let message = "";
@@ -3976,7 +3976,7 @@ export class CGameScreen {
             if (!(int16(this.textEntryMode) > 0)) {
                 packet = new CPacket().initPacket();
                 if (packet !== 0) {
-                    packet.writeChatMessage(G.data_477994.getConfig().getPlayerName(), text);
+                    packet.writeChatMessage(G.app.getConfig().getPlayerName(), text);
                     if (comm.sendPacket(packet) === 0) {
                         if (packet !== 0) {
                             packet.destroy(1);
@@ -3988,7 +3988,7 @@ export class CGameScreen {
                 let chatPacket = new CPacket().initPacket();
                 packet = chatPacket;
                 if (chatPacket !== 0) {
-                    chatPacket.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
+                    chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                     const players = this.world.getCategoryList(2);
                     let player: any = players.seek(4, 0);
                     if (player !== 0) {
@@ -4030,7 +4030,7 @@ export class CGameScreen {
                                         this.textEntryMode = -1;
                                         return this;
                                     }
-                                    packet.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), message);
+                                    packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                                     if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
                                         cont = 1;
                                     }
@@ -4099,7 +4099,7 @@ export class CGameScreen {
     // the key in textEntryMode.
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
     openPrivateChatEntry(keyCode: any) {
-      let retVal = G.data_477994.getCommObject();
+      let retVal = G.app.getCommObject();
       if (retVal === 0) {
         return retVal;
       }
@@ -4163,7 +4163,7 @@ export class CGameScreen {
 
         obj.initLayout(0x5f, 0x64, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
-        retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
+        retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 9;
         return retVal;
       } else if (retVal === 0xb) {
@@ -4222,7 +4222,7 @@ export class CGameScreen {
 
         obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
-        retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
+        retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xb;
         return retVal;
       } else if (retVal === 0xc) {
@@ -4281,7 +4281,7 @@ export class CGameScreen {
 
         obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
-        retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
+        retVal = G.app.setFocusedWidget(this.textEntryWidget);
         this.textEntryMode = 0xc;
         return retVal;                                         // the setFocusedWidget result
       }
@@ -4385,7 +4385,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.messageSendWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+            if (this.messageSendWindow.openWindow(G.app.getDisplay()) !== 0) {
               return;
             }
             const oldMsgWin = this.messageSendWindow;
@@ -4507,7 +4507,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.rankWindow.openScreen(G.data_477994.getDisplay()) !== 0) {
+            if (this.rankWindow.openScreen(G.app.getDisplay()) !== 0) {
               return;
             }
             const oldRankWin = this.rankWindow;
@@ -4544,7 +4544,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.moneyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+            if (this.moneyWindow.openWindow(G.app.getDisplay()) !== 0) {
               return;
             }
             const oldMoneyWin = this.moneyWindow;
@@ -4572,7 +4572,7 @@ export class CGameScreen {
           playGameSound(0, 0);
           btnG.setPressed(1);
           this.armedButtonIndex = (btnG.getCommandCode() << 16) >> 16;
-          G.data_477994.setCursor(1);
+          G.app.setCursor(1);
           return;
         }
         case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
@@ -4585,7 +4585,7 @@ export class CGameScreen {
             if (newWin === 0) {
               return;
             }
-            if (this.allyWindow.openWindow(G.data_477994.getDisplay()) !== 0) {
+            if (this.allyWindow.openWindow(G.app.getDisplay()) !== 0) {
               return;
             }
             const oldAllyWin = this.allyWindow;
@@ -4613,7 +4613,7 @@ export class CGameScreen {
           playGameSound(0, 0);
           btnA.setPressed(1);
           this.armedButtonIndex = (btnA.getCommandCode() << 16) >> 16;
-          G.data_477994.setCursor(2);
+          G.app.setCursor(2);
           return;
         }
         case 0x411660: {                                    // 'E' / 'e': large button 2
@@ -4634,7 +4634,7 @@ export class CGameScreen {
           playGameSound(0, 0);
           btnE.setPressed(1);
           this.armedButtonIndex = (btnE.getCommandCode() << 16) >> 16;
-          G.data_477994.setCursor(3);
+          G.app.setCursor(3);
           return;
         }
         case 0x411717: {                                    // 'O' / 'o': large button 5
@@ -4655,7 +4655,7 @@ export class CGameScreen {
           playGameSound(0, 0);
           btnO.setPressed(1);
           this.armedButtonIndex = (btnO.getCommandCode() << 16) >> 16;
-          G.data_477994.setCursor(1);
+          G.app.setCursor(1);
           return;
         }
         case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
@@ -4676,7 +4676,7 @@ export class CGameScreen {
           playGameSound(0, 0);
           btnD.setPressed(1);
           obj.issueCommand(btnD.getCommandCode());
-          G.data_477994.setCursor(0);
+          G.app.setCursor(0);
           return;
         }
         case 0x411883: {                                    // 'R' / 'r'
@@ -5027,13 +5027,13 @@ export class CGameScreen {
 }
 
 // Minimap colour of a building (world list 0) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
-// buildings are black on alternate frames (G.data_476f50). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
+// buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
 function minimapBuildingColor(building: any, colors: number[]) {
     const relation = building.getRelation();
     if ((relation >>> 0) > 4) {
         return null;
     }
-    if (G.data_476f50 !== 0 && building.shouldFlashOnMinimap() !== 0) {
+    if (G.blinkPhase !== 0 && building.shouldFlashOnMinimap() !== 0) {
         return colors[7];
     }
     switch (relation) {
@@ -5050,10 +5050,10 @@ function minimapBuildingColor(building: any, colors: number[]) {
 
 // Minimap colour of a unit (world list 1): visible units are coloured by owner (local player: green, or dark green
 // for unit type 7; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is drawn
-// only when it is kind 0xc (cyan). Flashing units are black on alternate frames (G.data_476f50). null = not
+// only when it is kind 0xc (cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
 // drawn. Shared by sub_40e665 and sub_40ebd0.
 function minimapUnitColor(unit: any, world: any, colors: number[]) {
-    const flashing = () => G.data_476f50 !== 0 && unit.shouldFlashOnMinimap() !== 0;
+    const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
     if (unit.isVisible() !== 0) {
         if (unit.getOwner() === world.getLocalPlayer()) {
             if (flashing()) {

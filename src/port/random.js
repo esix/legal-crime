@@ -8,10 +8,10 @@ import { readTickCount } from "./gameTime.js";
 // Original: sub_408bb2 at 0x408bb2
 /** Decrements the global countdown; on expiry reloads it from tick count % 100 and returns 1. */
 export function tickRandomCountdown() {
-    G.data_4a0e4c = (G.data_4a0e4c - 1) | 0;
-    if (G.data_4a0e4c < 1) {
+    G.randomCountdown = (G.randomCountdown - 1) | 0;
+    if (G.randomCountdown < 1) {
         const ticks = readTickCount() | 0;
-        G.data_4a0e4c = (ticks % 0x64) | 0;
+        G.randomCountdown = (ticks % 0x64) | 0;
         return 1;
     }
     return 0;
@@ -21,9 +21,9 @@ export function tickRandomCountdown() {
 // No direct call site. Returns the tick count divided by 100.
 /** Initializes the string table and seeds the global countdown from the tick count. */
 export function initStringTableAndCountdown() {
-    G.data_4a0cc0.initStringTable(2);
+    G.stringTable.initStringTable(2);
     const ticks = readTickCount() | 0;
-    G.data_4a0e4c = (ticks % 0x64) | 0;
+    G.randomCountdown = (ticks % 0x64) | 0;
     return (ticks / 0x64) | 0;
 }
 
@@ -31,9 +31,9 @@ export function initStringTableAndCountdown() {
 // AI LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
 /** Advances the AI linear congruential generator and returns a 15-bit random value. */
 export function aiRand() {
-    const state = Math.imul(G.data_491178, 0x41c64e6d);
-    G.data_491178 = state;
-    G.data_491178 = (G.data_491178 + 0x3039) | 0;
+    const state = Math.imul(G.aiRandomState, 0x41c64e6d);
+    G.aiRandomState = state;
+    G.aiRandomState = (G.aiRandomState + 0x3039) | 0;
     // high word of the state
-    return highUint16(G.data_491178) & 0x7fff;
+    return highUint16(G.aiRandomState) & 0x7fff;
 }

@@ -1,6 +1,6 @@
 // Modal message box drawn from Pics\InfoWin.bmp: a title, up to 10 body lines or one of the TIPTEXT tips, and
 // an OK button (buttonMode 1) or two buttons (buttonMode 2).
-// The shared TIPTEXT table G.data_4e341c is char*[21][18]; row r, column j is G.data_4e341c[r][j]
+// The shared TIPTEXT table G.infoTipLines is char*[21][18]; row r, column j is G.infoTipLines[r][j]
 // (byte offset r*0x48 + j*4 in the original).
 // Original: size 0x6c4, no vtable.
 // <imports>
@@ -43,8 +43,8 @@ export class CInfoWindow {
     }
 
     // Original: sub_447a97 at 0x447a97
-    // Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.data_48dd4c)
-    // it builds the TIPTEXT table G.data_4e341c: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),
+    // Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.tipTableLoaded)
+    // it builds the TIPTEXT table G.infoTipLines: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),
     // 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" episode section; empty lines are freed and set
     // to NULL.
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
@@ -55,13 +55,13 @@ export class CInfoWindow {
       this.hoveredButton = 0;
       this.title = cString(title);
       this.tipIndex = tipIndex | 0;
-      if (G.data_48dd4c === 0) {
+      if (G.tipTableLoaded === 0) {
         // 18 lines per file; an empty line is 0 (the original frees it)
         EPISODE_FILE_NAME_PTRS.forEach((fileName, row) => {
           const lines = textLines(readEpisodeSection("TIPTEXT", fileName, 0x1000), 18);
-          G.data_4e341c[row] = lines.map((line) => line || 0);
+          G.infoTipLines[row] = lines.map((line) => line || 0);
         });
-        G.data_48dd4c = 1;
+        G.tipTableLoaded = 1;
       }
       return this;
     }
@@ -102,7 +102,7 @@ export class CInfoWindow {
     // of TIPTEXT row tipIndex.
     /** Draws the window, buttons, title and either the body lines or the selected tip text. */
     drawInfoWindow() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       srcRect.left = 0;
@@ -158,13 +158,13 @@ export class CInfoWindow {
       }
       drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, 2, 2);
       if (this.buttonMode === 1) {
-        const okLabel = G.data_4a0cc0.getString(7, 0);
+        const okLabel = G.stringTable.getString(7, 0);
         drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, 2, 2);
       }
       if (this.buttonMode === 2) {
-        const leftLabel = G.data_4a0cc0.getString(7, 1);
+        const leftLabel = G.stringTable.getString(7, 1);
         drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, 1, 2);
-        const rightLabel = G.data_4a0cc0.getString(7, 2);
+        const rightLabel = G.stringTable.getString(7, 2);
         drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, 1, 2);
       }
       if (this.tipIndex === -1) {
@@ -183,7 +183,7 @@ export class CInfoWindow {
         let tipY = 0xb4;
         do {
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
-          const tipLine = G.data_4e341c[this.tipIndex][colOff >> 2];
+          const tipLine = G.infoTipLines[this.tipIndex][colOff >> 2];
           if (tipLine !== 0 && tipLine !== "") {
             drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, 3, 0);
           }
@@ -204,18 +204,18 @@ export class CInfoWindow {
       const mode = this.buttonMode;
       if (mode === 1) {
         if (mx > 0x15e && mx < 0x1c2 && my > 0x1a2 && my < 0x1bb) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 1;
         }
         return 0;
       }
       if (mode === 2) {
         if (mx > 0xfa && mx < 0x15e && my > 0x1a2 && my < 0x1bb) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 1;
         }
         if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 2;
         }
         return 0;
@@ -247,7 +247,7 @@ export class CInfoWindow {
       }
       const hover = this.hoveredButton;
       if (hover > 0 && hover !== prevHover) {
-        return G.data_477994.playSound(9, 0);
+        return G.app.playSound(9, 0);
       }
       return hover;
     }

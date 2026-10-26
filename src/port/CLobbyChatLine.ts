@@ -39,7 +39,7 @@ export class CLobbyChatLine extends CRefItem {
         this.lineOffsets.fill(0);
         this.lines = [];
         this.lineCount = 0;
-        const font = G.data_477994.getFont(1);
+        const font = G.app.getFont(1);
         let maxWidth = 0x209;
         let lineEnd = -1;
         for (;;) {

@@ -63,7 +63,7 @@ export class CPendingLobbyMessage extends CRefItem {
     resendIfDue() {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.
         const peerAddr = new Int8Array(0x10);
-        const commList = G.data_477994.getListCommunication();
+        const commList = G.app.getListCommunication();
         let rc = readTickCount();
         const dueTick = (this.lastSendTick + 0x1388) | 0;
         if ((rc | 0) <= dueTick) {

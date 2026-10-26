@@ -45,7 +45,7 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403f00 at 0x403f00
     // Appends the records to the map setup control. Returns 1.
     onTimerEvent(eventCode: number) {
-        const control01 = G.data_4a0cbc;                      // stored by CMapSetupControl.onTimerEvent
+        const control01 = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
         control01.appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
         return 1;
     }

@@ -52,7 +52,7 @@ export class CMainMenuScreen {
     // Returns 0 if a surface field was cleared, otherwise the primary surface.
     /** Clears the main menu and button surface fields. */
     releaseSurfaces() {
-      let res = G.data_477994.getPrimarySurface();
+      let res = G.app.getPrimarySurface();
       if (this.backgroundSurface !== 0) {
         res = 0;
         this.backgroundSurface = 0;
@@ -96,7 +96,7 @@ export class CMainMenuScreen {
     // back buffer's DC with nothing drawn in between.)
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
     drawScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');
       blitRect.left = 0;
@@ -160,7 +160,7 @@ export class CMainMenuScreen {
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
     handleClick(x: number, y: number) {
       const my = uint16(y);
-      const primarySurf = G.data_477994.getPrimarySurface();
+      const primarySurf = G.app.getPrimarySurface();
       const mx = uint16(x);
       if (mx <= MENU_BUTTONS.left) {
         return 0;
@@ -179,7 +179,7 @@ export class CMainMenuScreen {
             blitRect.right = 0x11b;
             blitRect.bottom = (blitRect.top + 0x2a) | 0;
             primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
-            G.data_477994.playSound(0, 0);
+            G.app.playSound(0, 0);
             Sleep(0xfa);
             return btnIndex + 1;
           }
@@ -207,7 +207,7 @@ export class CMainMenuScreen {
         } while (ult(i, 5));
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hovered;
       return this;

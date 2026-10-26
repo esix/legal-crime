@@ -4,7 +4,7 @@
 // type and copy the fields out through refs and byte buffers.
 // Offsets in the comments (+0xa, ...) are object offsets: the payload starts at +0x8, so +N is payload[N - 8].
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
-// The version word is the high half of the int32 global G.data_476970.
+// The version word is the high half of the int32 global G.versionAndUnlicensedFlag.
 // strcpy into the payload or into the caller's buffers is unbounded in the original; an overflow past the end of a
 // JS byte array cannot reproduce the corruption of neighbouring memory.
 // Original: vtable 0x48d6b8, size 0x11c.
@@ -141,7 +141,7 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x80));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
       // version word
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.data_476970)));
+      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.versionAndUnlicensedFlag)));
       wr32(this.payload, 6, Ordinal_WSOCK32_8(value0));
       wr32(this.payload, 0xa, Ordinal_WSOCK32_8(value1));
       wr32(this.payload, 0xe, Ordinal_WSOCK32_8(value2));
@@ -247,7 +247,7 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x85));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
       // version word
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.data_476970)));
+      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.versionAndUnlicensedFlag)));
       wr32(this.payload, 6, Ordinal_WSOCK32_8(value));
       this.payloadLength = 0xa;
       // the original returns no value
@@ -337,8 +337,8 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 0xc, htonl(value0));
       wr32(this.payload, 0x10, htonl(value1));
       // version word
-      wr16(this.payload, 0x14, htons(highUint16(G.data_476970)));
-      const title = G.data_4a0cc0.getString(0xb, 0);
+      wr16(this.payload, 0x14, htons(highUint16(G.versionAndUnlicensedFlag)));
+      const title = G.stringTable.getString(0xb, 0);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
@@ -399,12 +399,12 @@ export class CDatagram extends CRefItem {
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
       // UNVERIFIED: the stale upper bits are not reproduced.
-      const cx = (highUint16(G.data_476970) + 1) & 0xffff;
+      const cx = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
       wr16(this.payload, 0x14, htons(cx));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), extraText);
       wr16(this.payload, 0x26, htons(extraWord));
-      const title = G.data_4a0cc0.getString(0xb, 0);
+      const title = G.stringTable.getString(0xb, 0);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x28), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
@@ -469,7 +469,7 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, htons(0x78));
       wr32(this.payload, 2, htonl(0));
       // version word
-      wr16(this.payload, 6, htons(highUint16(G.data_476970)));
+      wr16(this.payload, 6, htons(highUint16(G.versionAndUnlicensedFlag)));
       wr32(this.payload, 8, htonl(value0));
       wr32(this.payload, 0xc, htonl(value1));
       wr16(this.payload, 0x10, htons(0));
@@ -505,21 +505,21 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f4f0 at 0x43f4f0
-    // Layout: htons 0, version word, the four config usage counters, and the low word of G.data_476970.
+    // Layout: htons 0, version word, the four config usage counters, and the low word of G.versionAndUnlicensedFlag.
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
     buildMsg28() {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x28));
       wr16(this.payload, 2, htons(0));
       // version word
-      wr16(this.payload, 4, htons(highUint16(G.data_476970)));
-      const config = G.data_477994.getConfig();
+      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
+      const config = G.app.getConfig();
       wr16(this.payload, 6, htons(config.getUsageCounter(0)));
       wr16(this.payload, 8, htons(config.getUsageCounter(1)));
       wr16(this.payload, 0xa, htons(config.getUsageCounter(2)));
       wr16(this.payload, 0xc, htons(config.getUsageCounter(3)));
       // the whole int32 is passed; htons uses its low 16 bits.
-      wr16(this.payload, 0xe, htons(G.data_476970));
+      wr16(this.payload, 0xe, htons(G.versionAndUnlicensedFlag));
       this.payloadLength = 0x10;
       return; // the original returns no value
     }

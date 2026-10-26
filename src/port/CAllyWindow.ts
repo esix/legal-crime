@@ -161,7 +161,7 @@ export class CAllyWindow {
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       let obj: any = this;
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
@@ -259,7 +259,7 @@ export class CAllyWindow {
       const splitX = (((t / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
       if (clickY > 0x1f2 && clickY < 0x20b) {
         if (clickX > 0xfa && clickX < 0x15e) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           const okList = this.playerItems;
           let item = okList.moveFirst();
           if (item === 0) {
@@ -286,7 +286,7 @@ export class CAllyWindow {
           return 1;
         }
         if (clickX > 0x1c2 && clickX < 0x226) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 2;
         }
       }
@@ -428,7 +428,7 @@ export class CAllyWindow {
       }
       let retVal = this.hoveredButton;
       if ((retVal | 0) > -1 && retVal !== oldHover) {
-        retVal = G.data_477994.playSound(9, 0);
+        retVal = G.app.playSound(9, 0);
       }
       return retVal;
     }

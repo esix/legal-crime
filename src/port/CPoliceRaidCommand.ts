@@ -135,7 +135,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const localPlayer = this.world.getLocalPlayer();
         if (owner === localPlayer) {
           playGameSound(0x1a, 0);
-          const msg = G.data_4a0cc0.getString(0x1c, 0);
+          const msg = G.stringTable.getString(0x1c, 0);
           const pos = this.raidTarget.getPosition();
           postGameMessage(1, pos, msg);
         }

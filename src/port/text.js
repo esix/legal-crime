@@ -36,7 +36,7 @@ export function measureNextToken(text) {
 // Original: sub_408ad0 at 0x408ad0
 // Formats value with "%ld" and, for 4+ characters, puts a space before every group of three digits counted from
 // the end (never before the first digit; a leading minus stays). The result is also kept in the global
-// G.data_4a0dec (the original's static buffer).
+// G.lastFormattedNumber (the original's static buffer).
 /** Formats an integer with spaces between 3-digit groups. */
 export function formatNumberWithSpaces(value) {
     const digits = format("%ld", value);
@@ -49,7 +49,7 @@ export function formatNumberWithSpaces(value) {
             text += digits[i];
         }
     }
-    G.data_4a0dec = text;
+    G.lastFormattedNumber = text;
     return text;
 }
 
@@ -66,7 +66,7 @@ export function drawShadowedText(surface, text, x, y, maxWidth, fontIndex, color
         colorIndex -= 100;
         align = 'center';
     }
-    const font = G.data_477994.getFont(fontIndex);
+    const font = G.app.getFont(fontIndex);
     const len = fittingLength(font, text, maxWidth);
     drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);
     const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];
@@ -125,7 +125,7 @@ export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex
         fontIndex -= 100;
         align = 'center';
     }
-    const font = G.data_477994.getFont(fontIndex);
+    const font = G.app.getFont(fontIndex);
     const len = fittingLength(font, text, maxWidth);
     if (colorIndex !== 5) {
         drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);

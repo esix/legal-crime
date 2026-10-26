@@ -76,9 +76,9 @@ export class CGameEndScreen {
       this.lastAnimTick = readTickCount() >>> 0;
       const input = this.chatInput;
       input.initLayout(0x65, 0x5b, 0x23f, 0x2bc, 3, 0xa);
-      if (G.data_477994.getCommObject() !== 0) {
+      if (G.app.getCommObject() !== 0) {
         input.setFocused(1);
-        G.data_477994.setFocusedWidget(input);
+        G.app.setFocusedWidget(input);
       } else {
         this.chatInput.setFocused(0);
       }
@@ -93,7 +93,7 @@ export class CGameEndScreen {
     // Returns the text widget destructor's result.
     /** Clears surface fields, switches music, clears the message log and destroys the text box. */
     destroyGameEndScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.animSurface = 0;
@@ -109,10 +109,10 @@ export class CGameEndScreen {
     // Then loads the bitmaps. Returns 1 after playing sound 0x18 or 0x19, or 0 when loadSurfaces returned 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
     openScreen() {
-      if (G.data_477994.isGameWon() !== 0) {
+      if (G.app.isGameWon() !== 0) {
         setCdMusicMode(0, 1);
-        if (G.data_477994.getCommObject() === 0) {
-          const config = G.data_477994.getConfig();
+        if (G.app.getCommObject() === 0) {
+          const config = G.app.getConfig();
           config.setCurrentEpisode((config.getCurrentEpisode() + 1) | 0);
           const highest = config.getHighestEpisode();
           const current = config.getCurrentEpisode();
@@ -129,7 +129,7 @@ export class CGameEndScreen {
       if (this.loadSurfaces() === 0) {
         return 0;
       }
-      if (G.data_477994.isGameWon() !== 0) {
+      if (G.app.isGameWon() !== 0) {
         playGameSound(0x18, 0);
       } else {
         playGameSound(0x19, 0);
@@ -141,20 +141,20 @@ export class CGameEndScreen {
     // Loads the win or loss bitmaps into backgroundSurface / buttonSurface / animSurface.
     /** Loads the win or loss background, button and animation bitmaps. */
     loadSurfaces() {
-      if (G.data_477994.isGameWon() !== 0) {
+      if (G.app.isGameWon() !== 0) {
         this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
       } else {
         this.backgroundSurface = loadPictureSurface("Pics\\GameOver.bmp");
       }
       if (this.backgroundSurface !== 0) {
-        if (G.data_477994.isGameWon() !== 0) {
+        if (G.app.isGameWon() !== 0) {
           this.buttonSurface = loadPictureSurface("Pics\\GameWinB.bmp");
         } else {
           this.buttonSurface = loadPictureSurface("Pics\\GameOvBu.bmp");
         }
         const btnSurf = this.buttonSurface;
         if (btnSurf !== 0) {
-          if (G.data_477994.isGameWon() !== 0) {
+          if (G.app.isGameWon() !== 0) {
             this.animSurface = loadPictureSurface("Pics\\GameWinA.bmp");
           } else {
             this.animSurface = loadPictureSurface("Pics\\GameOvAn.bmp");
@@ -180,13 +180,13 @@ export class CGameEndScreen {
     // Returns 0 (no back buffer or done) or this (a surface missing).
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       let logY = 5;                                     // message log y
       let graphMin = 0;
       let graphMax = 0xa;
       let playerListY = 0;                                     // player list y
-      const commObj = G.data_477994.getCommObject();
-      const stats = G.data_477994.getStats();
+      const commObj = G.app.getCommObject();
+      const stats = G.app.getStats();
       if (commObj !== 0) {
         // Drop the game packets that are still queued.
         for (let packet = commObj.receiveGamePacket(); packet !== 0; packet = commObj.receiveGamePacket()) {
@@ -216,7 +216,7 @@ export class CGameEndScreen {
         backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
       }
       if (this.animId === -1) {
-        if (G.data_477994.isGameWon() !== 0) {
+        if (G.app.isGameWon() !== 0) {
           const tickMod = (readTickCount() | 0) % 0xa;
           if (tickMod > 3) {
             this.animId = (readTickCount() | 0) % 3;
@@ -244,7 +244,7 @@ export class CGameEndScreen {
         if ((tick | 0) > ((this.lastAnimTick + 0xfa) | 0)) {
           this.animFrame = (this.animFrame + 1) | 0;
           if (this.animFrame > 5) {
-            if (G.data_477994.isGameWon() !== 0) {
+            if (G.app.isGameWon() !== 0) {
               this.animId = -1;
             } else {
               this.animFrame = 0;
@@ -253,7 +253,7 @@ export class CGameEndScreen {
           this.lastAnimTick = readTickCount() >>> 0;
         }
         if (this.animId > -1) {
-          if (G.data_477994.isGameWon() !== 0) {
+          if (G.app.isGameWon() !== 0) {
             if (this.animFrame === 3) {
               srcRect.left = 0x190;
             } else {
@@ -324,10 +324,10 @@ export class CGameEndScreen {
         } while (msg !== null);
       }
       if (commObj !== 0) {
-        const commLabel = G.data_4a0cc0.getString(6, 0);
+        const commLabel = G.stringTable.getString(6, 0);
         drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, 3, 2);
       }
-      const endText = G.data_477994.getGameEndText();
+      const endText = G.app.getGameEndText();
       drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, 0x66, 2);
       // switch 0 / 1 / 2 (else min/max unchanged)
       {
@@ -557,10 +557,10 @@ export class CGameEndScreen {
     handleClick(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
-      const primarySurf = G.data_477994.getPrimarySurface();
+      const primarySurf = G.app.getPrimarySurface();
       const oldMode = this.graphMode;
       if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         const srcRect = zeroInit({}, 'W32_RECT');
         srcRect.left = 0;
         srcRect.top = 0x2a;
@@ -602,7 +602,7 @@ export class CGameEndScreen {
         }
       }
       if (this.graphMode !== oldMode) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
       }
       return 0;
     }
@@ -625,7 +625,7 @@ export class CGameEndScreen {
         }
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hovered;
       return this;
@@ -637,7 +637,7 @@ export class CGameEndScreen {
     // box to "". Returns setText()'s result.
     /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
     submitChatText(cancel: any) {
-      const commObj = G.data_477994.getCommObject();
+      const commObj = G.app.getCommObject();
       if (cancel === 0) {
         const input = this.chatInput;
         if (cbyte(input.getText(), 0) !== 0) {
@@ -645,7 +645,7 @@ export class CGameEndScreen {
             let packet = new CPacket().initPacket();
             if (packet !== 0) {
               const chatText = input.getText();
-              const playerName = G.data_477994.getConfig().getPlayerName();
+              const playerName = G.app.getConfig().getPlayerName();
               packet.writeChatMessage(playerName, chatText);
               if (commObj.sendPacket(packet) === 0) {
                 if (packet !== 0) {

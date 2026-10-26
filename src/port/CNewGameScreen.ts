@@ -112,14 +112,14 @@ export class CNewGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
-      if (uint16(G.data_476970) !== 0) {
+      if (uint16(G.versionAndUnlicensedFlag) !== 0) {
         const optSpinOff = this.newGameOptionSpinner;
         optSpinOff.setMaxValue(0);
         optSpinOff.setValue(0);
       } else {
         const optSpinOn = this.newGameOptionSpinner;
         optSpinOn.setMaxValue(4);
-        const config = G.data_477994.getConfig();
+        const config = G.app.getConfig();
         const option = config.getNewGameOption();
         optSpinOn.setValue(option);
       }
@@ -175,12 +175,12 @@ export class CNewGameScreen {
       const descInput = this.gameDescriptionInput;
       infoInput.setNextWidget(descInput);
       infoInput.setPrevWidget(descInput);
-      G.data_477994.setFocusedWidget(infoInput);
-      if (G.data_4779b0 !== 0) {
-        const title0 = G.data_4a0cc0.getString(0xc, 0);
+      G.app.setFocusedWidget(infoInput);
+      if (G.networkFromCommandLine !== 0) {
+        const title0 = G.stringTable.getString(0xc, 0);
         this.titleText = format(title0);
       } else {
-        const title1 = G.data_4a0cc0.getString(0xc, 1);
+        const title1 = G.stringTable.getString(0xc, 1);
         this.titleText = format(title1);
       }
       this.hoveredButton = -1;
@@ -211,7 +211,7 @@ export class CNewGameScreen {
     // Returns the result of the last scroll bar's destructor.
     /** Destructor: clears focus and the surface fields, destroys widgets and lists. */
     destroyNewGameScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.gameDescriptionInput.destructTextBox();
@@ -244,12 +244,12 @@ export class CNewGameScreen {
     // Returns the last getFocusedWidget() result, or setText()'s result when the description input is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput() {
-      let focused = G.data_477994.getFocusedWidget();
+      let focused = G.app.getFocusedWidget();
       let input = this.playerInfoTextInput;
       if (focused === input) {
         input.setText("");
       }
-      focused = G.data_477994.getFocusedWidget();
+      focused = G.app.getFocusedWidget();
       input = this.gameDescriptionInput;
       if (focused === input) {
         focused = input.setText("");
@@ -332,13 +332,13 @@ export class CNewGameScreen {
     // rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick box, and finally removes every player entry (other than the local player) whose ping is 0. Every exit returns 0.
     /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
     drawScreen() {
-      const backBuf = G.data_477994.getBackBuffer();
-      const config = G.data_477994.getConfig();
-      const comm = G.data_477994.getCommObject();
+      const backBuf = G.app.getBackBuffer();
+      const config = G.app.getConfig();
+      const comm = G.app.getCommObject();
       const entries = this.playerEntries;
       let flag_4b0 = false;
       if (uint16(entries.areAllItemsReady()) !== 0) {
-        if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
+        if ((this.registeredPeerId | 0) !== -1 || G.networkFromCommandLine !== 0) {
           const count = entries.items.getSignedCount();
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
@@ -487,11 +487,11 @@ export class CNewGameScreen {
         // config file name pointer
         config.saveConfigFile(CONFIG_FILE_PATH);
       }
-      if (uint16(G.data_476970) !== 0) {
-        drawShadowedTextAligned(backBuf, G.data_488c10[5], 0xa9, 0x142, 0xd2, 2, 2);
+      if (uint16(G.versionAndUnlicensedFlag) !== 0) {
+        drawShadowedTextAligned(backBuf, G.gameTypeNames[5], 0xa9, 0x142, 0xd2, 2, 2);
       } else {
         const optIdx = this.newGameOptionSpinner.getValue();
-        drawShadowedTextAligned(backBuf, G.data_488c10[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
+        drawShadowedTextAligned(backBuf, G.gameTypeNames[optIdx], 0xa9, 0x142, 0xd2, 2, 2);
       }
       text = format("%ld", this.maxPlayersSpinner.getValue());
       drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, 2, 2);
@@ -514,7 +514,7 @@ export class CNewGameScreen {
         const rowEntries2 = this.playerEntries;
         for (;;) {
           if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-            text = format(G.data_4a0cc0.getString(0xc, 5));
+            text = format(G.stringTable.getString(0xc, 5));
             drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
           } else {
             let textColor;
@@ -531,18 +531,18 @@ export class CNewGameScreen {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
                 // entry string)
                 const entryName = item.getPlayerName();
-                text = format(G.data_4a0cc0.getString(0xc, 2), entryName);
+                text = format(G.stringTable.getString(0xc, 2), entryName);
               } else {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
                 text = format("%s", item.getPlayerName());
               }
             } else {
-              text = format(G.data_4a0cc0.getString(0xc, 3));
+              text = format(G.stringTable.getString(0xc, 3));
             }
             drawShadowedTextAligned(backBuf, text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, 1, textColor);
             let ping = 0;
             if (comm === 0) {
-              text = format(G.data_4a0cc0.getString(0xc, 4));
+              text = format(G.stringTable.getString(0xc, 4));
             } else {
               const peerId = item.getPlayerId();
               ping = comm.getPlayerPing(peerId);
@@ -660,8 +660,8 @@ export class CNewGameScreen {
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
     handleClick(x: any, y: any) {
       const clickY = uint16(y);
-      const comm = G.data_477994.getCommObject();
-      const primary = G.data_477994.getPrimarySurface();
+      const comm = G.app.getCommObject();
+      const primary = G.app.getPrimarySurface();
       const xPos = uint16(x);
       if (this.newGameOptionSpinner.handleMouseDown(xPos, clickY) !== 0) {
         return 0;
@@ -679,25 +679,25 @@ export class CNewGameScreen {
         return 0;
       }
       if (this.playerInfoTextInput.containsPoint(xPos, clickY) !== 0) {
-        const focused = G.data_477994.getFocusedWidget();
+        const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
         }
         const infoInput = this.playerInfoTextInput;
-        G.data_477994.setFocusedWidget(infoInput);
+        G.app.setFocusedWidget(infoInput);
         infoInput.setFocused(1);
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       if (this.gameDescriptionInput.containsPoint(xPos, clickY) !== 0) {
-        const focused = G.data_477994.getFocusedWidget();
+        const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
         }
         const descInput = this.gameDescriptionInput;
-        G.data_477994.setFocusedWidget(descInput);
+        G.app.setFocusedWidget(descInput);
         descInput.setFocused(1);
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       let index = 0;
@@ -718,7 +718,7 @@ export class CNewGameScreen {
               return 0;
             }
           }
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           const srcRect = zeroInit({}, 'W32_RECT');
           if ((index) <= 0) {
             const entryList = this.playerEntries;
@@ -751,7 +751,7 @@ export class CNewGameScreen {
             Sleep(0xfa);
             return 0;
           }
-          G.data_477994.setFocusedWidget(0);
+          G.app.setFocusedWidget(0);
           if (index === 2) {
             const entries2 = this.playerEntries;
             let item = entries2.getFirstOrNextItem(1);
@@ -774,8 +774,8 @@ export class CNewGameScreen {
             }
             const notice = new CPacket().initPacket();
             if (notice !== 0) {
-              const noticeText = G.data_4a0cc0.getString(0xc, 6);
-              const playerName = G.data_477994.getConfig().getPlayerName();
+              const noticeText = G.stringTable.getString(0xc, 6);
+              const playerName = G.app.getConfig().getPlayerName();
               notice.writeNoticeMessage(playerName, noticeText, 0);
               if (comm.sendPacket(notice) === 0) {
                 if (notice !== 0) {
@@ -813,7 +813,7 @@ export class CNewGameScreen {
         for (;;) {
           if (index === mapIndex) {
             if (item.isSelected() === 0) {
-              G.data_477994.playSound(0, 0);
+              G.app.playSound(0, 0);
               this.isAnnounceDirty = 1;
               item.setSelected(1);
               const mapPlayers = item.getMapPlayerCount();
@@ -846,7 +846,7 @@ export class CNewGameScreen {
         for (;;) {
           if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
             if (index === rowIndex) {
-              G.data_477994.playSound(0, 0);
+              G.app.playSound(0, 0);
               if (item.isSelected() !== 0) {
                 item.setSelected(0);
               } else {
@@ -870,7 +870,7 @@ export class CNewGameScreen {
         return 0;
       }
       this.tickBoxState = (1 - this.tickBoxState) | 0;
-      G.data_477994.playSound(0, 0);
+      G.app.playSound(0, 0);
       return 0;
     }
 
@@ -921,7 +921,7 @@ export class CNewGameScreen {
       } while (ult(i, 3));
       if (hit !== -1) {
         if (this.hoveredButton !== hit) {
-          G.data_477994.playSound(9, 0);
+          G.app.playSound(9, 0);
         }
       }
       this.hoveredButton = hit;
@@ -953,7 +953,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426325 at 0x426325
-    // Periodic update. Without a server reply and data_4779b0 == 0: unless an info window is already open, opens a
+    // Periodic update. Without a server reply and G.networkFromCommandLine == 0: unless an info window is already open, opens a
     // CInfoWindow (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
     // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
@@ -961,24 +961,24 @@ export class CNewGameScreen {
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
     updateNetworkAnnouncements() {
       let result;
-      const comm = G.data_477994.getCommObject();
-      const config = G.data_477994.getConfig();
-      const packetQueue = G.data_477994.getPacketQueue();
-      const listComm = G.data_477994.getListCommunication();
-      const announceConfig = G.data_477994.getConfig();  // a second getConfig() call
-      result = G.data_477994.hasServerReply();
-      if (result === 0 && G.data_4779b0 === 0) {
-        result = G.data_477994.hasInfoWindow();
+      const comm = G.app.getCommObject();
+      const config = G.app.getConfig();
+      const packetQueue = G.app.getPacketQueue();
+      const listComm = G.app.getListCommunication();
+      const announceConfig = G.app.getConfig();  // a second getConfig() call
+      result = G.app.hasServerReply();
+      if (result === 0 && G.networkFromCommandLine === 0) {
+        result = G.app.hasInfoWindow();
         if (result !== 0) {
           return result;
         }
         let infoWin: any = new CInfoWindow(); // new memory is zero-filled
-        const msgText = G.data_4a0cc0.getString(0xc, 7);
+        const msgText = G.stringTable.getString(0xc, 7);
         infoWin = infoWin.initInfoWindow(msgText, 1);
         if (infoWin === 0) {
           return 0;                                       // allocation or initInfoWindow failed
         }
-        result = G.data_477994.getDisplay();
+        result = G.app.getDisplay();
         result = infoWin.openInfoWindow(result);
         if (result === 0) {
           if (infoWin === 0) {
@@ -988,12 +988,12 @@ export class CNewGameScreen {
           result = crtOperatorDelete(infoWin);
           return result;
         }
-        result = G.data_4a0cc0.getString(0xc, 8);
+        result = G.stringTable.getString(0xc, 8);
         infoWin.setBodyLine(0, result);
-        result = G.data_4a0cc0.getString(0xc, 9);
+        result = G.stringTable.getString(0xc, 9);
         infoWin.setBodyLine(2, result);
-        G.data_477994.replaceInfoWindow(infoWin, 2);
-        result = G.data_477994.setFocusedWidget(0);
+        G.app.replaceInfoWindow(infoWin, 2);
+        result = G.app.setFocusedWidget(0);
         return result;
       }
 
@@ -1012,7 +1012,7 @@ export class CNewGameScreen {
         if (announce === 0) {
           return 0;
         }
-        if (uint16(G.data_476970) !== 0) {
+        if (uint16(G.versionAndUnlicensedFlag) !== 0) {
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
           const a6 = announceConfig.getLocationName();
@@ -1023,7 +1023,7 @@ export class CNewGameScreen {
           const a1 = this.registeredPeerId;
           const a0 = listComm.getClientId();
           announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
-        } else if (G.data_477994.shouldUseServerComm() !== 0) {
+        } else if (G.app.shouldUseServerComm() !== 0) {
           const a11 = announceConfig.getServerPort();
           const a10 = announceConfig.getHostAddress();
           const a9 = this.gameDescriptionInput.getText();
@@ -1093,7 +1093,7 @@ export class CNewGameScreen {
         if (settingsPacket === 0) {
           return 0;
         }
-        if (uint16(G.data_476970) !== 0) {
+        if (uint16(G.versionAndUnlicensedFlag) !== 0) {
           const c5 = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
           const c4 = Math.imul(result, 0xc350);
@@ -1124,7 +1124,7 @@ export class CNewGameScreen {
           this.pruneCounter = (this.pruneCounter + 1) | 0;
         }
       }
-      const peers = G.data_477994.getGameList();
+      const peers = G.app.getGameList();
       if (peers === 0) {
         return 0;
       }

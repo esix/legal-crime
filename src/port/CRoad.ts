@@ -10,7 +10,7 @@ import type { CCharacter, CWorld } from "./classes.ts";
 export class CRoad extends CStaticObject {
     // Original: sub_420c10 at 0x420c10
     getTypeName() {
-      return G.data_4a0cc0.getString(0x17, 0);
+      return G.stringTable.getString(0x17, 0);
     }
 
     // Original: sub_420c30 at 0x420c30

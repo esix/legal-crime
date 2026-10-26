@@ -45,7 +45,7 @@ export function hasNonZeroByte(buffer, count) {
 
 // Original: sub_440462 at 0x440462
 // The 160-bit exponent (five int32 words) is copied big-endian into a 20-byte buffer, its bits are recorded LSB
-// first into the operation buffer G.data_4a1878 (1 = multiply, 2 = square), then replayed from the last entry
+// first into the operation buffer G.bigNumberOpBuffer (1 = multiply, 2 = square), then replayed from the last entry
 // with 64-bit multiply and signed 64-bit modulo. Returns the low dword.
 /** Square-and-multiply modular exponentiation with a 160-bit exponent. */
 export function modularExponentiate(base, exponentWords, modulus) {
@@ -66,11 +66,11 @@ export function modularExponentiate(base, exponentWords, modulus) {
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
     if ((expBytes[0x13] & 1) !== 0) {
-      G.data_4a1878[opCount] = 1;
+      G.bigNumberOpBuffer[opCount] = 1;
       opCount = ((opCount + 1) << 16) >> 16;
       expBytes[0x13] = expBytes[0x13] & 0xfe;
     } else {
-      G.data_4a1878[opCount] = 2;
+      G.bigNumberOpBuffer[opCount] = 2;
       opCount = ((opCount + 1) << 16) >> 16;
       shiftBytesRightOneBit(expBytes, 0x14);
     }
@@ -90,7 +90,7 @@ export function modularExponentiate(base, exponentWords, modulus) {
   i = ((opCount - 1) << 16) >> 16;
   if (i >= 0) {
     do {
-      if (G.data_4a1878[i] === 1) {
+      if (G.bigNumberOpBuffer[i] === 1) {
         const m = crtLmul(baseHi, resultHi, resultLo, baseLo);
         resultLo = m[0];
         resultHi = m[1];

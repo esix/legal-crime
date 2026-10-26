@@ -33,7 +33,7 @@ export class CScrollBar extends CTextWidgetBase {
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     // Returns the back buffer on the early exits, otherwise the last drawSurface result.
     draw() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       let result = backBuffer;
       if (((this.maxValue - this.minValue) | 0) === 0) {
         return result;

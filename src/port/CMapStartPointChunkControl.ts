@@ -45,7 +45,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_404067 at 0x404067
     // Execute: appends this chunk's start points to the map setup control. The event code is never read.
     onTimerEvent(eventCode: number) {
-        const control01 = G.data_4a0cbc;                      // CMapSetupControl stored by sub_403457
+        const control01 = G.currentMapSetupControl;                      // CMapSetupControl stored by sub_403457
         control01.appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
         return 1;
     }

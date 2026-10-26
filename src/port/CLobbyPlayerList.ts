@@ -162,7 +162,7 @@ export class CLobbyPlayerList {
             }
             res = this.items.getCount();
             if (int16(res) > 0) {
-              res = G.data_477994.isAppActive();
+              res = G.app.isAppActive();
               if (res !== 0) {
                 playGameSound(0x17, 0);
                 // playGameSound returns nothing: res keeps the isAppActive result.

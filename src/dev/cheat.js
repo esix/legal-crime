@@ -31,6 +31,11 @@ import { G } from '../runtime/globals.js';
 import { int16, pack16 } from '../runtime/mem.js';
 // </imports>
 
+// The CApp and the string table under the port's global names, or under the reference tree's address names, so the
+// cheats run in both trees.
+const appObj = () => G.app ?? G.data_477994;
+const strings = () => G.stringTable ?? G.data_4a0cc0;
+
 const TAG = '[cheat]';
 const log = (...a) => console.log(TAG, ...a);
 const err = (...a) => { console.error(TAG, ...a); return false; };
@@ -39,10 +44,10 @@ const err = (...a) => { console.error(TAG, ...a); return false; };
 // State access
 // ---------------------------------------------------------------------------------------------------------------
 
-// G.data_477994 is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
+// appObj() is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
 // running.
 function game(needAliveLocal = true) {
-    const app = G.data_477994;
+    const app = appObj();
     if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
     const world = app.world;
     if (!world || typeof world !== 'object') { err('no mission is running (CApp +0xd878 world is NULL)'); return null; }
@@ -86,7 +91,7 @@ const UNIT_NAME_JUMP_TABLE = [
 function unitTypeName(t) {
     const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
     const idx = NAME_CASE_TO_INDEX[target];
-    return G.data_4a0cc0.getString(5, idx);
+    return strings().getString(5, idx);
 }
 
 function parseType(type) {
@@ -123,7 +128,7 @@ function addMoney(amount) {
 }
 
 function troopTypes() {
-    if (!G.data_4a0cc0) return err('the string table is not loaded yet');
+    if (!strings()) return err('the string table is not loaded yet');
     const rows = [];
     for (let t = 0; t <= UNIT_TYPE_MAX; t++) {
         rows.push({ type: t, name: unitTypeName(t), cost: unitCost(t), hp: UNIT_TYPES[t].maxHitPoints });
@@ -259,7 +264,7 @@ function heal() {
 // cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
 let revealTimer = 0;
 function revealPass(quiet) {
-    const app = G.data_477994;
+    const app = appObj();
     const world = app && app.field_0xd878;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
@@ -300,7 +305,7 @@ let buildTimer = 0;
 const rushed = new WeakMap();   // command -> time it was moved to
 const TIMED = new Map([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
 function buildPass(quiet) {
-    const app = G.data_477994;
+    const app = appObj();
     const world = app && app.field_0xd878;
     const local = world && world.getLocalPlayer();
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
@@ -391,7 +396,7 @@ function parseFaction(f) {
 function favourLine(fac, points) {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
-    return G.data_4a0cc0.getString(5, id).replace('%1.0f', String(shown)).replace('%%', '%');
+    return strings().getString(5, id).replace('%1.0f', String(shown)).replace('%%', '%');
 }
 
 function influence() {
@@ -468,7 +473,7 @@ function help() {
 // Fields only: each selection list item is a wrapper whose field_0x8 is the object; world.field_0x162 is the local
 // player.
 function ownSelected() {
-    const app = G.data_477994, world = app && app.field_0xd878, local = world && world.field_0x162;
+    const app = appObj(), world = app && app.field_0xd878, local = world && world.field_0x162;
     if (!local || !app.field_0x4c) return err('no mission is running');
     let n = 0;
     for (let node = app.field_0x4c.field_0x8b8.field_0x4.field_0x0; node; node = node.field_0x8) { node.field_0x10.field_0x8.field_0x14 = local; n++; }
@@ -479,7 +484,7 @@ function ownSelected() {
 // Raw field keys (field_0xNN) so the same cheat also runs in the reference tree: app.field_0xd450 is the config,
 // config.field_0x3bc the highest episode reached (0-based), which caps the campaign screen's episode selection.
 function unlockEpisodes(highest = 20) {
-    const app = G.data_477994, config = app && app.field_0xd450;
+    const app = appObj(), config = app && app.field_0xd450;
     if (!config) return err('no app config');
     config.field_0x3bc = highest | 0;
     log('episodes up to ' + ((highest | 0) + 1) + ' can be selected');

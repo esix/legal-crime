@@ -43,8 +43,8 @@ export class CPreferencesScreen {
       this.hoveredButton = -1;
       const nameInput = this.playerNameInput;
       nameInput.initLayout(0x13, 0x12e, 0x8b, 0x1d4, 2, 0x18);
-      nameInput.setText(G.data_477994.getConfig().getPlayerName());
-      if (G.data_4779b4 !== 0) {
+      nameInput.setText(G.app.getConfig().getPlayerName());
+      if (G.playerNameFromCommandLine !== 0) {
         nameInput.setFocused(0);
         nameInput.setNextWidget(nameInput);
         nameInput.setPrevWidget(nameInput);
@@ -57,25 +57,25 @@ export class CPreferencesScreen {
       }
       const locInput = this.locationNameInput;
       locInput.initLayout(9, 0x12e, 0xd4, 0x1d4, 2, 0x18);
-      locInput.setText(G.data_477994.getConfig().getLocationName());
-      if (G.data_4779b4 !== 0) {
+      locInput.setText(G.app.getConfig().getLocationName());
+      if (G.playerNameFromCommandLine !== 0) {
         locInput.setFocused(1);
         locInput.setNextWidget(locInput);
         locInput.setPrevWidget(locInput);
-        G.data_477994.setFocusedWidget(locInput);
+        G.app.setFocusedWidget(locInput);
       } else {
         const locInput3 = this.locationNameInput;
         locInput3.setFocused(0);
         const nameInput3 = this.playerNameInput;
         locInput3.setNextWidget(nameInput3);
         locInput3.setPrevWidget(nameInput3);
-        G.data_477994.setFocusedWidget(nameInput3);
+        G.app.setFocusedWidget(nameInput3);
       }
       // Slider #1
       const insetSlider = this.viewInsetSlider;
       insetSlider.setMaxValue(0xc8);
       insetSlider.setStep(0x28);
-      insetSlider.setValue((0xc8 - G.data_477994.getConfig().getViewInset()) | 0);
+      insetSlider.setValue((0xc8 - G.app.getConfig().getViewInset()) | 0);
       insetSlider.setBarRect(0x190, 0x1b7, 0x2b2, 0x1cb, 0);
       insetSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       insetSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
@@ -83,7 +83,7 @@ export class CPreferencesScreen {
       // Slider #2
       const soundSlider = this.soundVolumeSlider;
       soundSlider.setMaxValue(0xf);
-      soundSlider.setValue(G.data_477994.getConfig().getSoundVolume());
+      soundSlider.setValue(G.app.getConfig().getSoundVolume());
       soundSlider.setBarRect(0x190, 0x122, 0x2b2, 0x136, 0);
       soundSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       soundSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
@@ -91,7 +91,7 @@ export class CPreferencesScreen {
       // Slider #3
       const musicSlider = this.musicVolumeSlider;
       musicSlider.setMaxValue(0xf);
-      musicSlider.setValue(G.data_477994.getConfig().getMusicVolume());
+      musicSlider.setValue(G.app.getConfig().getMusicVolume());
       musicSlider.setBarRect(0x190, 0x16c, 0x2b2, 0x180, 0);
       musicSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       musicSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
@@ -105,7 +105,7 @@ export class CPreferencesScreen {
     // Returns the result of the last text box destructor.
     /** Clears app focus and the surface fields, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.musicVolumeSlider.destructSlider();                        // CScrollBar dtor
@@ -154,11 +154,11 @@ export class CPreferencesScreen {
     // Original: sub_4334b7 at 0x4334b7
     // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
     // sound / music values to the app (plus sound 9) and the CD audio, and with the "-name" command-line flag
-    // (G.data_4779b4) draws string-table text 0xd/0 (and returns 0). Returns the result of the last call (tracked in
+    // (G.playerNameFromCommandLine) draws string-table text 0xd/0 (and returns 0). Returns the result of the last call (tracked in
     // `result`; callers ignore it).
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
     drawScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
       let result = this.musicVolumeSlider.autoRepeatPressedButton();
@@ -176,7 +176,7 @@ export class CPreferencesScreen {
       if (this.buttonSurface === 0) {
         return result;
       }
-      G.data_477994.clearScreen(0, 0, 0);
+      G.app.clearScreen(0, 0, 0);
       let hr;
       hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       const hovered = this.hoveredButton;
@@ -218,17 +218,17 @@ export class CPreferencesScreen {
       if ((result | 0) !== this.lastSoundVolume) {
         result = soundSlider.getValue();
         this.lastSoundVolume = result | 0;
-        G.data_477994.setSoundVolume(result);
-        result = G.data_477994.playSound(9, 0);
+        G.app.setSoundVolume(result);
+        result = G.app.playSound(9, 0);
       }
       result = this.musicVolumeSlider.getValue();
       if ((result | 0) !== this.lastMusicVolume) {
         result = this.musicVolumeSlider.getValue();
         this.lastMusicVolume = result | 0;
-        result = G.data_4a0e54.setMusicLevel(result);
+        result = G.cdAudio.setMusicLevel(result);
       }
-      if (G.data_4779b4 !== 0) {
-        const str = G.data_4a0cc0.getString(0xd, 0);
+      if (G.playerNameFromCommandLine !== 0) {
+        const str = G.stringTable.getString(0xd, 0);
         drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, 3, 2);
         result = 0;                                          // the original returns ReleaseDC's DD_OK here
       }
@@ -243,36 +243,36 @@ export class CPreferencesScreen {
     handleMouseDown(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
-      const primary = G.data_477994.getPrimarySurface();
-      if (this.playerNameInput.containsPoint(px, py) !== 0 && G.data_4779b4 === 0) {
-        const focused = G.data_477994.getFocusedWidget();
+      const primary = G.app.getPrimarySurface();
+      if (this.playerNameInput.containsPoint(px, py) !== 0 && G.playerNameFromCommandLine === 0) {
+        const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
         }
         const nameInput = this.playerNameInput;
-        G.data_477994.setFocusedWidget(nameInput);
+        G.app.setFocusedWidget(nameInput);
         nameInput.setFocused(1);
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       if (this.locationNameInput.containsPoint(px, py) !== 0) {
-        const focused2 = G.data_477994.getFocusedWidget();
+        const focused2 = G.app.getFocusedWidget();
         if (focused2 !== 0) {
           focused2.setFocused(0);
         }
         const locInput = this.locationNameInput;
-        G.data_477994.setFocusedWidget(locInput);
+        G.app.setFocusedWidget(locInput);
         locInput.setFocused(1);
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 0;
       }
       let button = 0;
       do {
         const r = PREFS_BUTTONS[button];
         if (!(r.left > px) && !(px > r.right) && !(py < r.top) && !(py > r.bottom)) {
-          G.data_477994.setFocusedWidget(0);
+          G.app.setFocusedWidget(0);
           if (button === 0) {
-            const cfg = G.data_477994.getConfig();
+            const cfg = G.app.getConfig();
             cfg.setPlayerName(this.playerNameInput.getText());
             cfg.setViewInset((0xc8 - this.viewInsetSlider.getValue()) | 0);
             cfg.setSoundVolume(this.soundVolumeSlider.getValue());
@@ -328,7 +328,7 @@ export class CPreferencesScreen {
         i = (i + 1) | 0;
       } while (ult(i, 2));
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hovered;
       this.viewInsetSlider.dragThumb(px, py, 0);

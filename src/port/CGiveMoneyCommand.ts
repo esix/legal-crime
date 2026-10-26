@@ -41,7 +41,7 @@ export class CGiveMoneyCommand extends CCommand {
         const msgPos = NO_MESSAGE_POS;
         const s_408ad0 = formatNumberWithSpaces(amount);
         const s_name = payee.getName();
-        const fmt = G.data_4a0cc0.getString(0x19, 3);
+        const fmt = G.stringTable.getString(0x19, 3);
         // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
         const message = format(fmt, s_name, s_408ad0);
         postGameMessage(0, msgPos, message);
@@ -51,7 +51,7 @@ export class CGiveMoneyCommand extends CCommand {
           const msgPos2 = NO_MESSAGE_POS;
           const s_408ad0 = formatNumberWithSpaces(amount);
           const s_name = payer.getName();
-          const fmt = G.data_4a0cc0.getString(0x19, 4);
+          const fmt = G.stringTable.getString(0x19, 4);
           // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
           const message2 = format(fmt, s_name, s_408ad0);
           postGameMessage(0, msgPos2, message2);

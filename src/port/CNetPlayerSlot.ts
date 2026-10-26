@@ -24,7 +24,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45ac57 at 0x45ac57
     // Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
     // queue, advances the send sequence modulo 0xffffffff, and for message types 0xb / 0xc (ping / ping reply)
-    // hands it straight to the communication object G.data_4e3a04.
+    // hands it straight to the communication object G.udpGameComm.
     /** Stamp seq/sender/ack, queue in outgoing list; send types 0xb/0xc immediately. */
     sendPacket(packet: any) {
       // setHeader reads only the low byte of the player id.
@@ -39,7 +39,7 @@ export class CNetPlayerSlot extends CRefItem {
           return msgType;
         }
       }
-      return G.data_4e3a04.transmitPacketToSlot(packet, this);
+      return G.udpGameComm.transmitPacketToSlot(packet, this);
     }
 
     // Original: sub_45acc6 at 0x45acc6

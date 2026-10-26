@@ -152,7 +152,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (own.isAlive() !== 0) {
               this.world.removeFromCategoryList(this, 4);
               const typeName = this.getTypeName();
-              const fmt = G.data_4a0cc0.getString(0x1e, changed);
+              const fmt = G.stringTable.getString(0x1e, changed);
               // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
               const message = format(fmt, typeName);
               postGameMessage(1, this.cellPos, message);
@@ -188,11 +188,11 @@ export class CBusinessBuilding extends CStaticObject {
       }
       tail: {
         if (this.world.getLocalPlayer() === this.owner && this.currentCommand === 0) {
-          if (G.data_48029c !== 0 && int16(G.data_4802a0) !== 0) {
-            if (G.data_48029c !== this) {
+          if (G.businessMenuBuilding !== 0 && int16(G.businessMenuKind) !== 0) {
+            if (G.businessMenuBuilding !== this) {
               break tail;
             }
-            if (int16(G.data_4802a0) === 0) {
+            if (int16(G.businessMenuKind) === 0) {
               break tail;
             }
             let row = 0;                 // 16-bit counter
@@ -210,7 +210,7 @@ export class CBusinessBuilding extends CStaticObject {
                 if (bizEntry.tier !== BUSINESS_TYPES[this.businessType].tier) {
                   break next;
                 }
-                if (bizEntry.illegalKind !== int16(G.data_4802a0)) {
+                if (bizEntry.illegalKind !== int16(G.businessMenuKind)) {
                   break next;
                 }
                 const own = this.owner;
@@ -222,17 +222,17 @@ export class CBusinessBuilding extends CStaticObject {
                   const policePoints = own2.getBusinessPolicePoints(int16(bizType));
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
-                    const fmt = G.data_4a0cc0.getString(0x1e, 9);
+                    const fmt = G.stringTable.getString(0x1e, 9);
                     message = format(fmt, bizEntry.name, numStr);
                   } else if (policePoints === 1) {
                     const bizEntry2 = BUSINESS_TYPES[int16(bizType)];
                     const numStr = formatNumberWithSpaces(bizEntry2.price);
-                    const fmt = G.data_4a0cc0.getString(0x1e, 0xa);
+                    const fmt = G.stringTable.getString(0x1e, 0xa);
                     message = format(fmt, bizEntry2.name, numStr);
                   } else {
                     const bizEntry3 = BUSINESS_TYPES[int16(bizType)];
                     const numStr = formatNumberWithSpaces(bizEntry3.price);
-                    const fmt = G.data_4a0cc0.getString(0x1e, 0xb);
+                    const fmt = G.stringTable.getString(0x1e, 0xb);
                     message = format(fmt, bizEntry3.name, numStr, policePoints);
                   }
                   setGameHudButton((bizType + 0x1e) & 0xffff, int16(row), 0xad4, message, 0x75);
@@ -241,16 +241,16 @@ export class CBusinessBuilding extends CStaticObject {
               }
               bizType = (bizType + 1) & 0xffff;
             } while ((bizType) < 0xa1);
-            const label = G.data_4a0cc0.getString(0x1e, 0xc);
+            const label = G.stringTable.getString(0x1e, 0xc);
             setGameHudButton(8, 5, 0xade, label, 0x72);
             break tail;
           }
           if (this.getIllegalKind() === 0) {
-            setGameHudButton(3, 0, 0xadc, G.data_4a0cc0.getString(0x1e, 1), 0x72);
-            setGameHudButton(4, 1, 0xae2, G.data_4a0cc0.getString(0x1e, 2), 0x72);
-            setGameHudButton(5, 2, 0xae0, G.data_4a0cc0.getString(0x1e, 3), 0x72);
-            setGameHudButton(6, 3, 0xada, G.data_4a0cc0.getString(0x1e, 4), 0x72);
-            setGameHudButton(7, 4, 0xae4, G.data_4a0cc0.getString(0x1e, 5), 0x72);
+            setGameHudButton(3, 0, 0xadc, G.stringTable.getString(0x1e, 1), 0x72);
+            setGameHudButton(4, 1, 0xae2, G.stringTable.getString(0x1e, 2), 0x72);
+            setGameHudButton(5, 2, 0xae0, G.stringTable.getString(0x1e, 3), 0x72);
+            setGameHudButton(6, 3, 0xada, G.stringTable.getString(0x1e, 4), 0x72);
+            setGameHudButton(7, 4, 0xae4, G.stringTable.getString(0x1e, 5), 0x72);
           }
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
@@ -261,7 +261,7 @@ export class CBusinessBuilding extends CStaticObject {
               const hp3 = this.getHitPoints();
               const missingHp = (maxHp3 - hp3) | 0;
               const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
-              const fmt = G.data_4a0cc0.getString(0x1e, 6);
+              const fmt = G.stringTable.getString(0x1e, 6);
               message = format(fmt, repairTotal);
               setGameHudButton(1, 5, 0xad6, message, 0x72);
             }
@@ -273,7 +273,7 @@ export class CBusinessBuilding extends CStaticObject {
               const st0 = fromInt32(BUSINESS_TYPES[this.businessType].price);
               // float64 0.5; truncated to int32
               const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
-              const fmt = G.data_4a0cc0.getString(0x1e, 7);
+              const fmt = G.stringTable.getString(0x1e, 7);
               message = format(fmt, salePrice);
               setGameHudButton(0xb, 5, 0xd47, message, 0x73);
             }
@@ -291,7 +291,7 @@ export class CBusinessBuilding extends CStaticObject {
               break tail;
             }
           }
-          const label = G.data_4a0cc0.getString(0x1e, 8);
+          const label = G.stringTable.getString(0x1e, 8);
           setGameHudButton(0xc, 4, 0xd45, label, 0x70);
           break tail;
         }
@@ -377,10 +377,10 @@ export class CBusinessBuilding extends CStaticObject {
               favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[0x2f].points));
             }
             if (favourPrice > 1) {
-              const fmt = G.data_4a0cc0.getString(0x1e, 0xd);
+              const fmt = G.stringTable.getString(0x1e, 0xd);
               message = format(fmt, favourPrice);
             } else {
-              const fmt = G.data_4a0cc0.getString(0x1e, 0xe);
+              const fmt = G.stringTable.getString(0x1e, 0xe);
               message = format(fmt);
             }
             setGameHudButton(2, 5, 0xad8, message, 0x75);
@@ -427,10 +427,10 @@ export class CBusinessBuilding extends CStaticObject {
             favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1d].points));
           }
           if (favourPrice2 > 1) {
-            const fmt = G.data_4a0cc0.getString(0x1e, 0xf);
+            const fmt = G.stringTable.getString(0x1e, 0xf);
             message = format(fmt, favourPrice2);
           } else {
-            const fmt = G.data_4a0cc0.getString(0x1e, 0x10);
+            const fmt = G.stringTable.getString(0x1e, 0x10);
             message = format(fmt);
           }
           setGameHudButton(0xe, 4, 0xdb3, message, 0x75);
@@ -446,10 +446,10 @@ export class CBusinessBuilding extends CStaticObject {
         // float32 60.0
         const favourPrice3 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x15].points));
         if (favourPrice3 > 1) {
-          const fmt = G.data_4a0cc0.getString(0x1e, 0x11);
+          const fmt = G.stringTable.getString(0x1e, 0x11);
           message = format(fmt, favourPrice3);
         } else {
-          const fmt = G.data_4a0cc0.getString(0x1e, 0x12);
+          const fmt = G.stringTable.getString(0x1e, 0x12);
           message = format(fmt);
         }
         setGameHudButton(9, 3, 0xd43, message, 0x75);
@@ -482,7 +482,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.localRelation !== 5) {
         return BUSINESS_TYPES[this.displayedBusinessType].name;
       }
-      return G.data_4a0cc0.getString(0x1e, 0x13);
+      return G.stringTable.getString(0x1e, 0x13);
     }
 
     // Original: sub_421cf5
@@ -505,13 +505,13 @@ export class CBusinessBuilding extends CStaticObject {
           return this.world.issueCommand(command);
         }
         case 2: case 3: case 4: case 5: case 6: {
-          G.data_48029c = this;
-          G.data_4802a0 = ((cmd + -2) << 16) >> 16;
+          G.businessMenuBuilding = this;
+          G.businessMenuKind = ((cmd + -2) << 16) >> 16;
           return; // the original returns a stale value here
         }
         case 7: {
-          G.data_48029c = this;
-          G.data_4802a0 = 0;
+          G.businessMenuBuilding = this;
+          G.businessMenuKind = 0;
           return; // the original returns a stale value here
         }
         case 8: {
@@ -531,7 +531,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           let command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this, cmd + -0x1e);
           const result = this.world.issueCommand(command);
-          G.data_4802a0 = 0;
+          G.businessMenuKind = 0;
           return result;
         }
       }
@@ -626,11 +626,11 @@ export class CBusinessBuilding extends CStaticObject {
             }
           }
           if (this.world.getLocalPlayer() === sender) {
-            const msg = G.data_4a0cc0.getString(0x1e, 0x14);
+            const msg = G.stringTable.getString(0x1e, 0x14);
             postGameMessage(0, this.cellPos, msg);
           } else {
             if (this.world.getLocalPlayer() === this.owner) {
-              const msg = G.data_4a0cc0.getString(0x1e, 0x15);
+              const msg = G.stringTable.getString(0x1e, 0x15);
               postGameMessage(1, this.cellPos, msg);
             }
           }
@@ -672,7 +672,7 @@ export class CBusinessBuilding extends CStaticObject {
           const name = this.getTypeName();
           const owner = this.owner;
           const ownerName = owner.getName();
-          const fmt = G.data_4a0cc0.getString(0x1e, 0x16);
+          const fmt = G.stringTable.getString(0x1e, 0x16);
           // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
           const message = format(fmt, ownerName, name);
           const pos = this.getPosition();
@@ -1000,8 +1000,8 @@ export class CBusinessBuilding extends CStaticObject {
         playGameSound(9, 0);
       }
       this.selectionMarkerFrame = 0;
-      if (selected === 0 && this === G.data_48029c) {
-        G.data_48029c = 0;
+      if (selected === 0 && this === G.businessMenuBuilding) {
+        G.businessMenuBuilding = 0;
       }
       return; // the original returns a stale value here
     }
@@ -1148,7 +1148,7 @@ export class CBusinessBuilding extends CStaticObject {
           const a = attacker.getOwner();
           if (a === this.world.getLocalPlayer()) {
             const name = this.getTypeName();
-            const fmt = G.data_4a0cc0.getString(0x1e, 0x17);
+            const fmt = G.stringTable.getString(0x1e, 0x17);
             // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
             const message = format(fmt, name);
             const pos = this.getPosition();
@@ -1319,7 +1319,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423500 at 0x423500
-    // Category 7 buildings (which can shoot) scan the visibility grid G.data_4a0fa4 for a visible hostile or
+    // Category 7 buildings (which can shoot) scan the visibility grid G.businessVisionGrid for a visible hostile or
     // unowned character and attack the last one found; they also reveal the area for their local owner. Other
     // buildings of the local player use the base scan.
     scanSurroundings() {
@@ -1337,7 +1337,7 @@ export class CBusinessBuilding extends CStaticObject {
       let target: any = 0;
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
-      this.world.computeVisibilityArea(G.data_4a0fa4, this.cellPos, visionRadius);
+      this.world.computeVisibilityArea(G.businessVisionGrid, this.cellPos, visionRadius);
       const cellX = int16(this.cellPos);
       // only the low 16 bits
       let x = int16(cellX - radius);
@@ -1354,7 +1354,7 @@ export class CBusinessBuilding extends CStaticObject {
               if (this.world.isCellInMapBounds(pack16(x, y)) !== 0) {
                 // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
                 const idx = ((2 * radius + 1) * gridY) + gridX;
-                if (cbyte(G.data_4a0fa4, idx) !== 0) {
+                if (cbyte(G.businessVisionGrid, idx) !== 0) {
                   const w = this.world;
                   const objectId = w.getCellObjectId(pack16(x, y));
                   const w2 = this.world;

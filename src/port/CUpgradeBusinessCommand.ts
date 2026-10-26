@@ -40,7 +40,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
-            const str_1 = G.data_4a0cc0.getString(0x19, 1);
+            const str_1 = G.stringTable.getString(0x19, 1);
             postGameMessage(1, this.targetBuilding.getPosition(), str_1);
           }
           return 1;
@@ -92,7 +92,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (!take) {
           if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== 5) {
             if (this.world.getLocalPlayer() === player) {
-              const str_0 = G.data_4a0cc0.getString(0x19, 0);
+              const str_0 = G.stringTable.getString(0x19, 0);
               postGameMessage(1, this.targetBuilding.getPosition(), str_0);
             }
             return 1;

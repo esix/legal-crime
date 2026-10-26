@@ -11,8 +11,8 @@ import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";
 // Callers pass up to 9 arguments; only the first three are read.
 /** Forwards a message of the given kind to the app's game-message display, if the app exists. */
 export function postGameMessage(kind, position, text, unused1, unused2, unused3, unused4, unused5, unused6) {
-    if (G.data_477994 !== 0) {
-        G.data_477994.showGameMessage(kind, text, position);
+    if (G.app !== 0) {
+        G.app.showGameMessage(kind, text, position);
     }
     return; // the original returns no value
 }
@@ -21,9 +21,9 @@ export function postGameMessage(kind, position, text, unused1, unused2, unused3,
 // loop is read as a signed 16-bit value.
 /** Plays the app sound slot (loop read as int16), if the app exists. */
 export function playGameSound(slotIndex, loop) {
-    if (G.data_477994 !== 0) {
+    if (G.app !== 0) {
         const loopFlag = int16(loop);
-        G.data_477994.playSound(slotIndex, loopFlag);
+        G.app.playSound(slotIndex, loopFlag);
     }
     return; // the original returns no value
 }
@@ -31,8 +31,8 @@ export function playGameSound(slotIndex, loop) {
 // Original: sub_408ab3 at 0x408ab3
 /** Stops the app sound slot, if the app exists. */
 export function stopGameSound(slotIndex) {
-    if (G.data_477994 !== 0) {
-        G.data_477994.stopSound(slotIndex);
+    if (G.app !== 0) {
+        G.app.stopSound(slotIndex);
     }
     return; // the original returns no value
 }
@@ -42,15 +42,15 @@ export function stopGameSound(slotIndex) {
 /** Sets the CD audio music mode (restart read as int16). */
 export function setCdMusicMode(mode, restart) {
     const restartFlag = int16(restart);
-    return G.data_4a0e54.setMusicMode(mode, restartFlag);
+    return G.cdAudio.setMusicMode(mode, restartFlag);
 }
 
 // Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
 export function showBannerText(text) {
-    if (G.data_477994 !== 0) {
-        if (G.data_477994.getGameScreen() !== 0) {
-            const screen = G.data_477994.getGameScreen();
+    if (G.app !== 0) {
+        if (G.app.getGameScreen() !== 0) {
+            const screen = G.app.getGameScreen();
             screen.setBannerText(text);
         }
     }
@@ -60,9 +60,9 @@ export function showBannerText(text) {
 // Original: sub_408c42 at 0x408c42
 /** Hides the game screen's banner, if the app and game screen exist. */
 export function hideBannerText() {
-    if (G.data_477994 !== 0) {
-        if (G.data_477994.getGameScreen() !== 0) {
-            const screen = G.data_477994.getGameScreen();
+    if (G.app !== 0) {
+        if (G.app.getGameScreen() !== 0) {
+            const screen = G.app.getGameScreen();
             screen.hideBanner();
         }
     }
@@ -72,8 +72,8 @@ export function hideBannerText() {
 // Original: sub_408ca0 at 0x408ca0
 /** Returns 1 if the network player slot with this id has a negative status. */
 export function isNetPlayerStatusNegative(playerId) {
-    if (G.data_477994 !== 0) {
-        const player = G.data_477994.findPlayerById(playerId);
+    if (G.app !== 0) {
+        const player = G.app.findPlayerById(playerId);
         if (player !== 0) {
             if (player.isStatusNegative() !== 0) {
                 return 1;
@@ -87,9 +87,9 @@ export function isNetPlayerStatusNegative(playerId) {
 /** Returns the app comm object's vtable +0x40 result, or 0 without app/comm. */
 export function queryCommStatus() {
     let result = 0;
-    if (G.data_477994 !== result) {
-        if (G.data_477994.getCommObject() !== 0) {
-            const comm = G.data_477994.getCommObject();
+    if (G.app !== result) {
+        if (G.app.getCommObject() !== 0) {
+            const comm = G.app.getCommObject();
             result = comm.vt40();
         }
     }
@@ -100,9 +100,9 @@ export function queryCommStatus() {
 /** Returns the app comm object's vtable +0x44 result, or 0 without app/comm. */
 export function queryCommError() {
     let result = 0;
-    if (G.data_477994 !== result) {
-        if (G.data_477994.getCommObject() !== 0) {
-            const comm = G.data_477994.getCommObject();
+    if (G.app !== result) {
+        if (G.app.getCommObject() !== 0) {
+            const comm = G.app.getCommObject();
             result = comm.vt44();
         }
     }
@@ -112,12 +112,12 @@ export function queryCommError() {
 // Original: sub_419251 at 0x419251
 /** Destroys and frees the global app object and clears its pointer. */
 export function destroyGlobalApp() {
-    if (G.data_477994 !== 0) {
-        if (G.data_477994 !== 0) {
-            G.data_477994.destroyApp();
-            crtOperatorDelete(G.data_477994);
+    if (G.app !== 0) {
+        if (G.app !== 0) {
+            G.app.destroyApp();
+            crtOperatorDelete(G.app);
         }
-        G.data_477994 = 0;
+        G.app = 0;
     }
     return; // the original returns no value
 }
@@ -127,8 +127,8 @@ export function destroyGlobalApp() {
 /** Main window procedure: forwards messages to the global app, else returns 0. */
 export function mainWindowProc(hwnd, msg, wParam, lParam) {
     let result = 0;
-    if (G.data_477994 !== result) {
-        result = G.data_477994.windowProc(hwnd, msg, wParam, lParam);
+    if (G.app !== result) {
+        result = G.app.windowProc(hwnd, msg, wParam, lParam);
     }
     return result;
 }
@@ -218,7 +218,7 @@ export function parseCommandLineOption(cmdLine, optionName, maxLength) {
 // Registered by constructCDAudioGlobal.
 /** atexit callback that destroys the static CD audio object. */
 export function destroyCdAudioAtExit() {
-    G.data_4a0e54.destroy();
+    G.cdAudio.destroy();
     return; // the original returns no value
 }
 
@@ -226,14 +226,14 @@ export function destroyCdAudioAtExit() {
 // Returns the atexit result.
 /** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
 export function constructCDAudioGlobal() {
-    G.data_4a0e54.initCDAudio();
+    G.cdAudio.initCDAudio();
     return atexit(destroyCdAudioAtExit);
 }
 
 // Original: sub_437760 at 0x437760
 /** Clears a HUD command button on the game screen. */
 export function clearGameHudButton(buttonIndex) {
-    const screen = G.data_477994.getGameScreen();
+    const screen = G.app.getGameScreen();
     screen.clearHudButton(buttonIndex);
     return; // the original returns no value
 }
@@ -241,7 +241,7 @@ export function clearGameHudButton(buttonIndex) {
 // Original: sub_4383b0 at 0x4383b0
 /** Configures a HUD command button on the game screen. */
 export function setGameHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey) {
-    const screen = G.data_477994.getGameScreen();
+    const screen = G.app.getGameScreen();
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);
     return; // the original returns no value
 }
@@ -260,6 +260,6 @@ export function handleRankWindowCloseClick(x, y) {
     coord = x & 0xffff;
     if (coord <= RANK_CLOSE_BOX.left) return 0;
     if (coord >= RANK_CLOSE_BOX.right) return 0;
-    G.data_477994.playSound(0, 0);
+    G.app.playSound(0, 0);
     return 1;
 }

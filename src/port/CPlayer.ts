@@ -103,7 +103,7 @@ export class CPlayer extends CGameObject {
       } else {
         if (this.world.getLocalPlayer() === this) {
           playGameSound(0x18, 0);
-          const msg = G.data_4a0cc0.getString(0x14, 0);
+          const msg = G.stringTable.getString(0x14, 0);
           postGameMessage(1, msgPos, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
@@ -197,7 +197,7 @@ export class CPlayer extends CGameObject {
         this.recomputeEconomy();
         if (this.world.getLocalPlayer() === this) {
           if (this.isFbiRaidActive() !== 0) {
-            showBannerText(G.data_4a0cc0.getString(0x14, 2));
+            showBannerText(G.stringTable.getString(0x14, 2));
           } else {
             hideBannerText();
           }
@@ -614,7 +614,7 @@ export class CPlayer extends CGameObject {
                         item.updateRelation();
                         const owner = item.getOwner();
                         const name = owner.getName();
-                        const fmt = G.data_4a0cc0.getString(0x14, 9);
+                        const fmt = G.stringTable.getString(0x14, 9);
                         message7 = format(fmt, name);
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
@@ -644,7 +644,7 @@ export class CPlayer extends CGameObject {
                     const noPos8 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getCash());
                     const name = item.getName();
-                    const fmt = G.data_4a0cc0.getString(0x14, 0xa);
+                    const fmt = G.stringTable.getString(0x14, 0xa);
                     message8 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos8, message8, message8, fmt, name, numStr);
@@ -669,7 +669,7 @@ export class CPlayer extends CGameObject {
                     const noPos9 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getNetIncome());
                     const name = item.getName();
-                    const fmt = G.data_4a0cc0.getString(0x14, 0xb);
+                    const fmt = G.stringTable.getString(0x14, 0xb);
                     message9 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos9, message9, message9, fmt, name, numStr);
@@ -707,7 +707,7 @@ export class CPlayer extends CGameObject {
                     const noPos10 = NO_MESSAGE_POS;
                     const gangCount = gangSize;
                     const name = rival.getName();
-                    const fmt = G.data_4a0cc0.getString(0x14, 0xc);
+                    const fmt = G.stringTable.getString(0x14, 0xc);
                     message10 = format(fmt, name, gangCount);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos10, message10, message10, fmt, name, gangCount);
@@ -735,8 +735,8 @@ export class CPlayer extends CGameObject {
                     const p = item.getMarketShare(category);
                     const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
                     const name = item.getName();
-                    const str = G.data_4a139c[catNameIdx];
-                    const fmt = G.data_4a0cc0.getString(0x14, 0xd);
+                    const str = G.businessCategoryNames[catNameIdx];
+                    const fmt = G.stringTable.getString(0x14, 0xd);
                     message11 = format(fmt, str, name, dbl);
                     // the extra arguments are stale stack slots left by sprintf (the double is one argument);
                     // postGameMessage reads only the first three
@@ -789,7 +789,7 @@ export class CPlayer extends CGameObject {
                         item.setExposedTime(exposeUntil);
                         const unitOwner = item.getOwner();
                         const name = unitOwner.getName();
-                        const fmt = G.data_4a0cc0.getString(0x14, 0xe);
+                        const fmt = G.stringTable.getString(0x14, 0xe);
                         message13 = format(fmt, name);
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
@@ -814,7 +814,7 @@ export class CPlayer extends CGameObject {
                       this.getRelation(item.getOwner()) === 1) {
                     playGameSound(0x15, 0);
                     item.updateRelation();
-                    const fmt = G.data_4a0cc0.getString(0x14, 0x10);
+                    const fmt = G.stringTable.getString(0x14, 0x10);
                     const pos = item.getPosition();
                     // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
                     // first three
@@ -929,62 +929,62 @@ export class CPlayer extends CGameObject {
         return;                             // the original returns a stale value here
       }
       let priceText = formatNumberWithSpaces(UNIT_TYPES[0].cost);
-      let fmt = G.data_4a0cc0.getString(0x14, 0x11);
+      let fmt = G.stringTable.getString(0x14, 0x11);
       message = format(fmt, priceText);
       setGameHudButton(0, 6, 0x3a, message, 0x62);
       if (this.hasFavoursFor(0) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[1].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x12);
+        fmt = G.stringTable.getString(0x14, 0x12);
         message = format(fmt, priceText, dbl);
         setGameHudButton(1, 7, 0x3c, message, 0x67);
       }
       if (this.hasFavoursFor(6) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[6].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[2].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x13);
+        fmt = G.stringTable.getString(0x14, 0x13);
         message = format(fmt, priceText, dbl);
         setGameHudButton(2, 8, 0x3e, message, 0x74);
       }
       if (this.hasFavoursFor(4) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[4].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[3].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x14);
+        fmt = G.stringTable.getString(0x14, 0x14);
         message = format(fmt, priceText, dbl);
         setGameHudButton(3, 9, 0x34, message, 0x72);
       }
       if (this.hasFavoursFor(1) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[1].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[4].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x15);
+        fmt = G.stringTable.getString(0x14, 0x15);
         message = format(fmt, priceText, dbl);
         setGameHudButton(4, 0xa, 0x40, message, 0x73);
       }
       if (this.hasFavoursFor(2) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[2].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[8].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x16);
+        fmt = G.stringTable.getString(0x14, 0x16);
         message = format(fmt, priceText, dbl);
         setGameHudButton(5, 0xb, 0x9b6, message, 0x6c);
       }
       if (this.hasFavoursFor(3) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[3].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[9].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x17);
+        fmt = G.stringTable.getString(0x14, 0x17);
         message = format(fmt, priceText, dbl);
         setGameHudButton(6, 0xc, 0xab2, message, 0x6b);
       }
       if (this.hasFavoursFor(5) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[5].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[5].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x18);
+        fmt = G.stringTable.getString(0x14, 0x18);
         message = format(fmt, priceText, dbl);
         setGameHudButton(7, 0xd, 0xae7, message, 0x63);
       }
       if (this.hasFavoursFor(0x13) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0x13].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[0xb].cost);
-        fmt = G.data_4a0cc0.getString(0x14, 0x19);
+        fmt = G.stringTable.getString(0x14, 0x19);
         message = format(fmt, priceText, dbl);
         setGameHudButton(8, 0xe, 0xd8b, message, 0x69);
       }
@@ -1106,7 +1106,7 @@ export class CPlayer extends CGameObject {
       playGameSound(0x15, 0);
       const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
-      const fmt = G.data_4a0cc0.getString(0x14, 0x1a);
+      const fmt = G.stringTable.getString(0x14, 0x1a);
       message = format(fmt, name);
       // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
       // the first three
@@ -1123,7 +1123,7 @@ export class CPlayer extends CGameObject {
       const msgPos = NO_MESSAGE_POS_U32;
       let message = "";
       const name = this.getName();
-      const fmt = G.data_4a0cc0.getString(0x14, 0x1b);
+      const fmt = G.stringTable.getString(0x14, 0x1b);
       message = format(fmt, name);
       postGameMessage(0, msgPos, message);
       const now = this.world.getGameTimeValue();
@@ -1139,7 +1139,7 @@ export class CPlayer extends CGameObject {
       const msgParam = NO_MESSAGE_POS_U32;
       let message = "";
       const name = this.getName();
-      const fmt = G.data_4a0cc0.getString(0x14, 0x1c);
+      const fmt = G.stringTable.getString(0x14, 0x1c);
       message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       const list = this.world.getCategoryList(1);
@@ -1168,7 +1168,7 @@ export class CPlayer extends CGameObject {
       const msgParam = NO_MESSAGE_POS_U32;
       let message = "";
       const name = this.getName();
-      const fmt = G.data_4a0cc0.getString(0x14, 0x1d);
+      const fmt = G.stringTable.getString(0x14, 0x1d);
       message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       let list = this.world.getCategoryList(1);
@@ -1384,12 +1384,12 @@ export class CPlayer extends CGameObject {
       crtVecCtor(this.skillEffectTimes, 4, 8, (time: any) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
-      G.data_4a139c[0] = G.data_4a0cc0.getString(0x14, 3);
-      G.data_4a139c[1] = G.data_4a0cc0.getString(0x14, 4);
-      G.data_4a139c[2] = G.data_4a0cc0.getString(0x14, 5);
-      G.data_4a139c[3] = G.data_4a0cc0.getString(0x14, 6);
-      G.data_4a139c[4] = G.data_4a0cc0.getString(0x14, 7);
-      G.data_4a139c[5] = G.data_4a0cc0.getString(0x14, 8);
+      G.businessCategoryNames[0] = G.stringTable.getString(0x14, 3);
+      G.businessCategoryNames[1] = G.stringTable.getString(0x14, 4);
+      G.businessCategoryNames[2] = G.stringTable.getString(0x14, 5);
+      G.businessCategoryNames[3] = G.stringTable.getString(0x14, 6);
+      G.businessCategoryNames[4] = G.stringTable.getString(0x14, 7);
+      G.businessCategoryNames[5] = G.stringTable.getString(0x14, 8);
       this.playerName = "Unknown";
       this.world = CWorld;
       this.auxFlag = 1;

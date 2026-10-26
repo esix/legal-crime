@@ -2,7 +2,7 @@
 // The MCI parameter blocks (MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are stack-local raw byte
 // buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to mciSendCommandA as dwParam;
 // MCI_OPEN_PARMS is an object { deviceId, deviceType }.
-// Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.data_4a0e54).
+// Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -39,7 +39,7 @@ export class CCDAudio {
       wr32(playParms, 4, value);
       value = (byteN(this.currentTrack, 0) + 1) & 0xff;
       wr32(playParms, 8, value);
-      wr32(playParms, 0, G.data_477998); // dwCallback = main HWND
+      wr32(playParms, 0, G.mainWindow); // dwCallback = main HWND
       value = mciSendCommandA(this.deviceId, 0x806, 0xd, playParms);
       if (value === 0) {
         return 1;

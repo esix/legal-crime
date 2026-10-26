@@ -70,8 +70,8 @@ export class CHudButton {
     drawTooltipText() {
       let line2Len = 0;
       let firstPass = 1;
-      const backSurf = G.data_477994.getBackBuffer();
-      const font = G.data_477994.getFont(1);
+      const backSurf = G.app.getBackBuffer();
+      const font = G.app.getFont(1);
       const text = this.tooltipText;
       let line1Len = text.length;
       let lineWidth = 0x122;

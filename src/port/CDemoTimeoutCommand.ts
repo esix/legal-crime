@@ -21,18 +21,18 @@ export class CDemoTimeoutCommand extends CCommand {
         const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, 0x1000);
         if (this.world.getLocalPlayer() === loser) {
-          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 5));
-          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 6));
-          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 7));
+          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 5));
+          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 6));
+          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 7));
         } else {
           const name1 = loser.getName();
-          const fmt1 = G.data_4a0cc0.getString(0x19, 8);
+          const fmt1 = G.stringTable.getString(0x19, 8);
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           let message = "";
           message = format(fmt1, name1);
           postGameMessage(5, msgPos, message);
           const name2 = loser.getName();
-          const fmt2 = G.data_4a0cc0.getString(0x19, 9);
+          const fmt2 = G.stringTable.getString(0x19, 9);
           // same buffer
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           message = format(fmt2, name2);

@@ -136,7 +136,7 @@ export class CMessageSendWindow {
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       let obj: any = this;
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
       const srcRect = zeroInit({}, 'W32_RECT');
       srcRect.left = 0;
@@ -234,12 +234,12 @@ export class CMessageSendWindow {
         if (coord > OK_BUTTON.x && coord < OK_BUTTON.x2) {
           box1 = true;
         } else if (coord > CANCEL_BUTTON.x && coord < CANCEL_BUTTON.x2) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           return 2;
         }
       }
       if (box1) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         const okList = this.playerItems;
         let item = okList.moveFirst();
         if (item !== 0) {
@@ -442,7 +442,7 @@ export class CMessageSendWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.data_477994.playSound(9, 0);
+        return G.app.playSound(9, 0);
       }
       return hover;
     }

@@ -632,7 +632,7 @@ export class CWorld {
         do {
             const deadline = (readTickCount() + timeBudget) | 0;
             let handled = 1;
-            G.data_48d284 = readTickCount() | 0;
+            G.eventProcessingStart = readTickCount() | 0;
             if ((readTickCount() | 0) < deadline) {
                 for (;;) {
                     const curEvent = this.scheduler.getCurrentEvent();
@@ -662,11 +662,11 @@ export class CWorld {
                     }
                 }
             }
-            G.data_48d288 = (G.data_48d288 + ((readTickCount() - G.data_48d284) | 0)) | 0;
+            G.eventProcessingTime = (G.eventProcessingTime + ((readTickCount() - G.eventProcessingStart) | 0)) | 0;
             const now = readTickCount() | 0;
-            if (now > ((G.data_48d280 + 0x44c) | 0)) {
-                G.data_48d288 = 0;
-                G.data_48d280 = readTickCount() | 0;
+            if (now > ((G.eventTimingWindowStart + 0x44c) | 0)) {
+                G.eventProcessingTime = 0;
+                G.eventTimingWindowStart = readTickCount() | 0;
             }
             if (((this.scheduler.countPendingEventsInHour() | 0) < 1) || handled === 0) {
                 keepGoing = 0;
@@ -949,10 +949,10 @@ export class CWorld {
         this.invokeNotifyCallback(player, 0x1000);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
-                postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x13, 1));
+                postGameMessage(2, msgPos, G.stringTable.getString(0x13, 1));
             } else {
                 const playerName = player.getName();
-                const fmt = G.data_4a0cc0.getString(0x13, 2);
+                const fmt = G.stringTable.getString(0x13, 2);
                 message = format(fmt, playerName);
                 postGameMessage(5, msgPos, message);
             }
@@ -993,7 +993,7 @@ export class CWorld {
                     }
                 }
                 if (print) {
-                    postGameMessage(3, msgPos, G.data_4a0cc0.getString(0x13, 3));
+                    postGameMessage(3, msgPos, G.stringTable.getString(0x13, 3));
                 }
             }
             this.gameRunning = 0;
@@ -1053,7 +1053,7 @@ export class CWorld {
             return 0;
         }
         if (this.localPlayer.isAlive() !== 0) {
-            postGameMessage(3, msgPos, G.data_4a0cc0.getString(0x13, 4));
+            postGameMessage(3, msgPos, G.stringTable.getString(0x13, 4));
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -1273,7 +1273,7 @@ export class CWorld {
         }
         const localPlayer = this.getLocalPlayer();
         const playerName = localPlayer.getName();
-        const fmt = G.data_4a0cc0.getString(0x13, 5);
+        const fmt = G.stringTable.getString(0x13, 5);
         message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(0, hqPos, message);
         return; // the original returns a stale value here
@@ -1587,14 +1587,14 @@ export class CWorld {
     }
 
     // Original: sub_447870 at 0x447870
-    // The shape routines work on the scratch grid G.data_4e3058 (uint8[31*31]); any other radius uses
+    // The shape routines work on the scratch grid G.visibilityShapeGrid (uint8[31*31]); any other radius uses
     // computeVisibilityByRings.
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9. */
     computeVisibilityArea(visBuffer: Uint8Array, packedCenter: number, radius: number) {
       const r = int16(radius);
       if (r === 8 || r === 4 || r === 3 || r === 9) {
-        this.computeVisibilityShape(G.data_4e3058, packedCenter, r);
-        spreadVisibility(visBuffer, G.data_4e3058, r);
+        this.computeVisibilityShape(G.visibilityShapeGrid, packedCenter, r);
+        spreadVisibility(visBuffer, G.visibilityShapeGrid, r);
         return;                                       // (the original returns a value nobody reads)
       }
       return this.computeVisibilityByRings(visBuffer, packedCenter, r);
@@ -2172,12 +2172,12 @@ export class CWorld {
 
         if (uint16(reasonFlag) !== 0) {
             const name = player.getName();
-            const fmt = G.data_4a0cc0.getString(0x13, 6);
+            const fmt = G.stringTable.getString(0x13, 6);
             kickMsg = format(fmt, name);
             postGameMessage(1, msgParam, kickMsg);
         } else {
             const name = player.getName();
-            const fmt = G.data_4a0cc0.getString(0x13, 7);
+            const fmt = G.stringTable.getString(0x13, 7);
             leaveMsg = format(fmt, name);
             postGameMessage(1, msgParam, leaveMsg);
         }

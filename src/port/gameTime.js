@@ -33,8 +33,8 @@ export function readTickCount() {
 // Original: sub_408b92 at 0x408b92
 /** Returns the app's ticks-per-second value, or 10 when there is no app. */
 export function getAppTicksPerSecond() {
-    if (G.data_477994 !== 0) {
-        return G.data_477994.getTicksPerSecond();
+    if (G.app !== 0) {
+        return G.app.getTicksPerSecond();
     }
     return 0xa;
 }

@@ -69,7 +69,7 @@ export class CStealCommand extends CUnitOrderCommand {
           }
           // format: string group 0x1d entry 0x16 ("%s ... $%ld")
           const typeName = this.actor.getTypeName();
-          const fmtStr = G.data_4a0cc0.getString(0x1d, 0x16);
+          const fmtStr = G.stringTable.getString(0x1d, 0x16);
           const message = format(fmtStr, typeName, carried);
           const pos = this.destination.getPosition();
           postGameMessage(0, pos, message);
@@ -104,7 +104,7 @@ export class CStealCommand extends CUnitOrderCommand {
           const amountStr = formatNumberWithSpaces(amount);
           const owner4 = this.actor.getOwner();
           const ownerName = owner4.getName();
-          const fmtStr2 = G.data_4a0cc0.getString(0x1d, 0x15);
+          const fmtStr2 = G.stringTable.getString(0x1d, 0x15);
           const message2 = format(fmtStr2, ownerName, amountStr);
           playGameSound(0x35, 0);
           const pos2 = this.destination.getPosition();
@@ -114,7 +114,7 @@ export class CStealCommand extends CUnitOrderCommand {
         const amountStr2 = formatNumberWithSpaces(amount);
         const destOwner4 = this.destination.getOwner();
         const ownerName2 = destOwner4.getName();
-        const fmtStr3 = G.data_4a0cc0.getString(0x1d, 0x14);
+        const fmtStr3 = G.stringTable.getString(0x1d, 0x14);
         const message3 = format(fmtStr3, ownerName2, amountStr2);
         playGameSound(0x35, 0);
         const pos3 = this.destination.getPosition();

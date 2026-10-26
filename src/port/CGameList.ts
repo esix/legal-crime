@@ -122,8 +122,8 @@ export class CGameList {
                 break;
               }
               case 0x43e2a0: {
-                const itemKey = G.data_488c10[int16(item.getSessionGameOption())];
-                const curKey = G.data_488c10[int16(cur.getSessionGameOption())];
+                const itemKey = G.gameTypeNames[int16(item.getSessionGameOption())];
+                const curKey = G.gameTypeNames[int16(cur.getSessionGameOption())];
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
@@ -213,8 +213,8 @@ export class CGameList {
           return result;
         }
 
-        if (G.data_477994.isGameScreenActive() === 0) {
-          if (G.data_477994.isAppActive() !== 0) {
+        if (G.app.isGameScreenActive() === 0) {
+          if (G.app.isAppActive() !== 0) {
             playGameSound(0x16, 0);
           } else {
             Beep(0x3e8, 0xfa);

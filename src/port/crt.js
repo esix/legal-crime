@@ -5,7 +5,7 @@
 // Callers zero-initialise objects after operator new; delete / free are no-ops; unbounded string copies are
 // ported literally (see crtStrSink). Network threads (_beginthread/_endthread) are not ported.
 // Library state (atexit stack, malloc bins) lives in this module, not in G — except the
-// rand seed G.data_49f424, which game-visible ctype reads alias.
+// rand seed G.crtRandomState, which game-visible ctype reads alias.
 // ===================================================================================
 // Byte operands. A char[] / raw buffer is a typed array; a constant string is a JS string
 // (read-only). Any typed array is accessed through a Uint8Array view of its bytes, so
@@ -543,7 +543,7 @@ CTYPE.set([
 // A negative c (a signed char >= 0x80) reads the 128 bytes before the table in the original: library
 // jump-table addresses and the texts "Floating point not loaded", "%s%d", "\\" and
 // "Assertion failure: '%s' on line %u in file '%s'\n". Bytes -57..-54 are the live rand seed
-// G.data_49f424, the only mutable bytes there.
+// G.crtRandomState, the only mutable bytes there.
 const CTYPE_BELOW = Uint8Array.from(
     ("a346002ca34600b6a24600f9a246001aa0460025a346001aa046002ca3460058a34600466c6f6174696e6720706f696e" +
      "74206e6f74206c6f6164656400000025732564005c000001000000417373657274696f6e206661696c7572653a202725" +
@@ -551,7 +551,7 @@ const CTYPE_BELOW = Uint8Array.from(
 /** CRT ctype flags of an int c in [-128, 255] (the original's table read, including the bytes before it). */
 export function ctypeFlags(c) {
     if (c >= 0) return c < 256 ? CTYPE[c] : 0;      // the host never produces codes above 0xff
-    if (c >= -57 && c <= -54) return (G.data_49f424 >>> ((c + 57) * 8)) & 0xff;
+    if (c >= -57 && c <= -54) return (G.crtRandomState >>> ((c + 57) * 8)) & 0xff;
     return CTYPE_BELOW[c + 128];
 }
 
@@ -1818,10 +1818,10 @@ export function crtVecDtor(array, elemSize, count, dtor) {
 // ===================================================================================
 
 // Original: sub_46a388 at 0x46a388
-// GetTickCount() - [0x4e469c] (tick at startup; the host clock starts at 0, G.data_4e469c = 0).
+// GetTickCount() - [0x4e469c] (tick at startup; the host clock starts at 0, G.crtClockBase = 0).
 /** CRT clock: milliseconds elapsed since program start. */
 export function clock() {
-    return (hostTickMs() - G.data_4e469c) | 0;
+    return (hostTickMs() - G.crtClockBase) | 0;
 }
 
 // Days per month (index 1..12) in a common and a leap year.
@@ -1866,21 +1866,21 @@ export function gmtime(timePtr) {
 const CRT_TM = zeroInit({}, 'CRT_tm');                       // the main thread's struct tm record
 
 // ===================================================================================
-// rand / srand — global LCG state G.data_49f424 (initial 1).
+// rand / srand — global LCG state G.crtRandomState (initial 1).
 // ===================================================================================
 
 // Original: sub_46afb4 at 0x46afb4
 /** CRT rand: advances the global LCG and returns a 15-bit value. */
 export function rand() {
-    G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d);
-    G.data_49f424 = (G.data_49f424 + 0x3039) | 0;
-    return (G.data_49f424 >>> 16) & 0x7fff;
+    G.crtRandomState = Math.imul(G.crtRandomState, 0x41c64e6d);
+    G.crtRandomState = (G.crtRandomState + 0x3039) | 0;
+    return (G.crtRandomState >>> 16) & 0x7fff;
 }
 
 // Original: sub_46afdc at 0x46afdc
 /** CRT srand: sets the global LCG seed. */
 export function srand(seed) {
-    G.data_49f424 = seed | 0;
+    G.crtRandomState = seed | 0;
     return seed | 0;
 }
 

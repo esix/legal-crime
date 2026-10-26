@@ -64,12 +64,12 @@ export class CCadillac extends CCharacter {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
+          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.data_4a138c, COMMAND_HOTKEYS[9]);
+          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[9]);
         } else {
           clearGameHudButton(1);
         }
@@ -90,12 +90,12 @@ export class CCadillac extends CCharacter {
     drawGroupPanel(surface: any, shiftHeld: any) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
+          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.data_4a138c, COMMAND_HOTKEYS[9]);
+          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[9]);
         } else {
           clearGameHudButton(1);
         }
@@ -434,7 +434,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42fd30 at 0x42fd30..0x42fd42
     // Returns the string-table entry (0x23, 0).
     getTypeName() {
-      return G.data_4a0cc0.getString(0x23, 0);
+      return G.stringTable.getString(0x23, 0);
     }
 
     // Original: sub_42edf0 at 0x42edf0..0x42ee2c

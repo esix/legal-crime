@@ -31,7 +31,7 @@ export class CLobbyPlayer extends CRefItem {
         setClass(this, CLobbyPlayer);
         this.presentMark = 1;
         // string table group 2, index 0
-        const defaultName = G.data_4a0cc0.getString(2, 0);
+        const defaultName = G.stringTable.getString(2, 0);
         this.nameText = cString(defaultName);
         // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
         // overwrites the following fields.

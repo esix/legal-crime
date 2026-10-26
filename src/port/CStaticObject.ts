@@ -332,12 +332,12 @@ export class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4393c6 at 0x4393c6
-    // Fills the 31*31 visibility grid G.data_4a14b4 around this object's cell, then for every visible map cell in
+    // Fills the 31*31 visibility grid G.staticObjectVisionGrid around this object's cell, then for every visible map cell in
     // the square marks the cell object and its first occupant as seen and updates their relation.
     scanSurroundings() {
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
-      this.world.computeVisibilityArea(G.data_4a14b4, this.cellPos, visionRadius);
+      this.world.computeVisibilityArea(G.staticObjectVisionGrid, this.cellPos, visionRadius);
       const cellX = int16(this.cellPos);
       // only the low 16 bits
       let scanX = int16(cellX - radius);
@@ -358,7 +358,7 @@ export class CStaticObject extends CMapObject {
             if (this.world.isCellInMapBounds(pack16(scanX, scanY)) !== 0) {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
               const idx = ((2 * radius + 1) * gridY) + gridX;
-              if (cbyte(G.data_4a14b4, idx) !== 0) {
+              if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
                 const w = this.world;
                 const objectId = w.getCellObjectId(pack16(scanX, scanY));
                 const w2 = this.world;

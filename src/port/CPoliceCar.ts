@@ -183,7 +183,7 @@ export class CPoliceCar extends CMobileObject {
 
     // Original: sub_446660 at 0x446660
     getTypeName() {
-      return G.data_4a0cc0.getString(0x22, 0);
+      return G.stringTable.getString(0x22, 0);
     }
 
     // Original: sub_446680 at 0x446680

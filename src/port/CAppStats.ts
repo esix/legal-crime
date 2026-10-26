@@ -81,7 +81,7 @@ export class CAppStats {
         } while ((colOff >>> 0) < 0x7c);
         // sentinel -1 in a pointer slot (not NULL)
         this.players[playerIdx] = -1;
-        const emptyName = G.data_4a0cc0.getString(0xf, 0);
+        const emptyName = G.stringTable.getString(0xf, 0);
         this.playerNames[nameIdx] = cString(emptyName);
         nameIdx = (nameIdx + 1) | 0;
         playerIdx = (playerIdx + 1) | 0;

@@ -28,7 +28,7 @@ export class CMoneyWindow {
       this.world = world;
       const slider = this.amountSlider;
       slider.setMaxValue(0x13);
-      slider.setValue(G.data_477994.getConfig().getSoundVolume());
+      slider.setValue(G.app.getConfig().getSoundVolume());
       slider.setBarRect(0x130, 0x182, 0x1f0, 0x196, 0);
       slider.setThumbSrcRect(0xf0, 0x12c, 0x104, 0x140);
       slider.setDecButtonSrcRects(0xc8, 0x12c, 0xdc, 0x140, 0x14);
@@ -93,7 +93,7 @@ export class CMoneyWindow {
     // Returns the back buffer (0 when there is none, or the window has no surface) or 0 once drawn.
     /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
     drawWindow() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
@@ -249,12 +249,12 @@ export class CMoneyWindow {
             recipItem = okList.moveNext();
           } while (recipItem !== 0);
         }
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 1;
       }
       // Cancel button
       if (x > 0x1c2 && x < 0x226 && my > 0x1a2 && my < 0x1bb) {
-        G.data_477994.playSound(0, 0);
+        G.app.playSound(0, 0);
         return 2;
       }
       let recipItem;                                            // used by the common tail below
@@ -371,7 +371,7 @@ export class CMoneyWindow {
       }
       let res = this.hoveredButton;
       if (res > 0 && res !== prevHovered) {
-        res = G.data_477994.playSound(9, 0);
+        res = G.app.playSound(9, 0);
       }
       return res;
     }

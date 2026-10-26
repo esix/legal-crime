@@ -43,7 +43,7 @@ let winMainResult = 0;
 export function winMainBegin(s0, s1, s2, s3) {
     F.msg = zeroInit({}, 'W32_MSG');
     F.clientHost = 0;
-    G.data_4e49d0 = s0;                                 // hInstance
+    G.hInstance = s0;                                 // hInstance
     // "-host"
     if (parseCommandLineOption(s2, "-host", null).status !== 0) {
         // "-client" and its argument
@@ -52,11 +52,11 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 0: {
                 const firstChar = csbyte(client.value, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // the argument must start with a digit
-                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
+                    MessageBoxA(0, G.stringTable.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
                     return { done: true, ret: 1 };
                 }
                 F.clientHost = client.value;
-                G.data_4779b0 = 1;
+                G.networkFromCommandLine = 1;
                 break;
             }
             case 1:
@@ -64,27 +64,27 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 2:
             case 3:
             case 4:
-                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
+                MessageBoxA(0, G.stringTable.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
                 return { done: true, ret: 1 };
             default:                                    // result > 4 (unsigned)
                 break;
         }
     } else {
-        G.data_4779b0 = 1;
+        G.networkFromCommandLine = 1;
     }
     // "-name" and its argument
     const name = parseCommandLineOption(s2, "-name", 0x13);
     switch (name.status) {
         case 0:
-            G.data_4e4dcc = name.value;
-            G.data_4779b4 = 1;
+            G.commandLinePlayerName = name.value;
+            G.playerNameFromCommandLine = 1;
             break;
         case 1:
             break;
         case 2:
         case 3:
         case 4:
-            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
+            MessageBoxA(0, G.stringTable.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
             return { done: true, ret: 1 };
         default:                                        // result > 4 (unsigned)
             break;
@@ -94,12 +94,12 @@ export function winMainBegin(s0, s1, s2, s3) {
         zeroInit(app, 'CApp');                          // new memory is zero-filled
         app = app.initApp();
     }
-    G.data_477994 = app;                                // the global app object
+    G.app = app;                                // the global app object
     if (app === 0) {
         return { done: true, ret: 0 };
     }
-    if (app.initWindowAndDisplay(s0, s3, G.data_4779b0, F.clientHost) === 0) {
-        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
+    if (app.initWindowAndDisplay(s0, s3, G.networkFromCommandLine, F.clientHost) === 0) {
+        MessageBoxA(0, G.stringTable.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };
     }
     return { done: false };                             // the message loop follows (winMainPump)
@@ -130,12 +130,12 @@ export function winMainEnd(msg) {
 // ---- CRT pieces of the startup that have no JS port ----
 
 // Original: sub_46a398 at 0x46a398
-// Stores clock() into the clock base G.data_4e469c (0 from initGlobals at this point), i.e. the tick at startup,
+// Stores clock() into the clock base G.crtClockBase (0 from initGlobals at this point), i.e. the tick at startup,
 // so that clock() counts from the CRT start.
 // UNVERIFIED: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
 // the tick after the preload rather than 0.
 function sub_46a398() {
-    G.data_4e469c = clock();
+    G.crtClockBase = clock();
 }
 
 // ---- scheduler ----

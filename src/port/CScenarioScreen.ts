@@ -1,7 +1,7 @@
 // The scenario (episode) selection screen: background and button bitmaps, map list, scroll bar, and the story and
 // objective texts of the 21 episodes.
-// The texts live in the global table G.data_4e3a2c: 21 records { name, 14 story lines, 3 objective lines, map name },
-// filled from the episode files by the first constructor (guard G.data_49169c).
+// The texts live in the global table G.scenarioTexts: 21 records { name, 14 story lines, 3 objective lines, map name },
+// filled from the episode files by the first constructor (guard G.scenarioTextsLoaded).
 // SCEN_BUTTONS holds the 2 buttons as { left, top, right, bottom }; SCEN_INDEX_UP / SCEN_INDEX_DOWN are the
 // index-up and index-down click areas.
 // Original: size 0xc8, no vtable.
@@ -49,30 +49,30 @@ export class CScenarioScreen {
 
     // Original: sub_4644a1 at 0x4644a1
     // Returns this.
-    // On the first construction (G.data_49169c == 0) it fills the 21 episode text records from the episode files
+    // On the first construction (G.scenarioTextsLoaded == 0) it fills the 21 episode text records from the episode files
     // (sections SCENARIONAME / STORYTEXT / OBJECTIVETEXT, and the map name).
     /** Constructor: builds map list and scroll bar, and loads scenario texts from episode files once. */
     initScenarioScreen(): any {
       crtChkstk();
       this.mapList.initMapList();
       this.scrollBar.initScrollBar();
-      if (G.data_49169c === 0) {
+      if (G.scenarioTextsLoaded === 0) {
         // Empty story and objective lines are 0 (the original frees them).
         EPISODE_FILE_NAMES.forEach((fileName, episode) => {
-          const rec = G.data_4e3a2c[episode];
+          const rec = G.scenarioTexts[episode];
           rec.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
           rec.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
           rec.objectiveLines = textLines(readEpisodeSection("OBJECTIVETEXT", fileName, 0x1000), 3).map((line) => line || 0);
           rec.mapName = readEpisodeMapName(fileName);
         });
-        G.data_49169c = 1;
+        G.scenarioTextsLoaded = 1;
       }
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
       this.hoveredButton = -1;
       this.unknown24 = 0;
-      const episode = G.data_477994.getConfig().getCurrentEpisode();
+      const episode = G.app.getConfig().getCurrentEpisode();
       this.selectedScenario = episode | 0;
       const bar = this.scrollBar;
       bar.setMaxValue(0);
@@ -90,7 +90,7 @@ export class CScenarioScreen {
     // Clears the app's focused widget and both surface fields, then destroys the embedded scroll bar and map list.
     /** Clears the surface fields, then destroys the scroll bar and map list. */
     destroyScenarioScreen() {
-      G.data_477994.setFocusedWidget(0);
+      G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.scrollBar.destructSlider();
@@ -167,7 +167,7 @@ export class CScenarioScreen {
     // and objective lines, and finally its map name. Returns 0.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
     drawScenarioScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       const maps = this.mapList;
       if ((maps.getMapCount() | 0) > 0xd) {
         const maxValue = (maps.getMapCount() - 0xd) | 0;
@@ -228,11 +228,11 @@ export class CScenarioScreen {
           stepY = (stepY + 7) | 0;
         } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
-      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].name, 0x19a, 0x46, 0x2bc, 0x68, 2);
+      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].name, 0x19a, 0x46, 0x2bc, 0x68, 2);
       let lineOff = 0;                                    // byte offset into the story lines
       let textY = 0x6d;
       do {
-        const storyLine = G.data_4e3a2c[this.selectedScenario].storyLines[lineOff >> 2];
+        const storyLine = G.scenarioTexts[this.selectedScenario].storyLines[lineOff >> 2];
         if (storyLine !== 0) {
           drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, 3, 0);
         }
@@ -242,14 +242,14 @@ export class CScenarioScreen {
       lineOff = 0;                                        // byte offset into the objective lines
       textY = 0x165;
       do {
-        const objLine = G.data_4e3a2c[this.selectedScenario].objectiveLines[lineOff >> 2];
+        const objLine = G.scenarioTexts[this.selectedScenario].objectiveLines[lineOff >> 2];
         if (objLine !== 0) {
           drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, 3, 0);
         }
         lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
       } while (ult(lineOff, 0xc));
-      drawShadowedTextAligned(backBuffer, G.data_4e3a2c[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d, 2, 0);
+      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d, 2, 0);
       return 0;
     }
 
@@ -262,15 +262,15 @@ export class CScenarioScreen {
     handleClick(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
-      const primarySurf = G.data_477994.getPrimarySurface();
+      const primarySurf = G.app.getPrimarySurface();
       // index-up area (signed compares)
       if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right)) {
         if (!(my < SCEN_INDEX_UP.top) && !(my > SCEN_INDEX_UP.bottom)) {
           if ((this.selectedScenario | 0) < 0x14) {
-            const highestEpisode = G.data_477994.getConfig().getHighestEpisode();
+            const highestEpisode = G.app.getConfig().getHighestEpisode();
             if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
               this.selectedScenario = (this.selectedScenario + 1) | 0;
-              G.data_477994.playSound(0, 0);
+              G.app.playSound(0, 0);
             }
           }
           return 0;
@@ -281,7 +281,7 @@ export class CScenarioScreen {
         if (!(my < SCEN_INDEX_DOWN.top) && my <= SCEN_INDEX_DOWN.bottom) {
           if ((this.selectedScenario | 0) > 0) {
             this.selectedScenario = (this.selectedScenario - 1) | 0;
-            G.data_477994.playSound(0, 0);
+            G.app.playSound(0, 0);
           }
           return 0;
         }
@@ -291,7 +291,7 @@ export class CScenarioScreen {
         // left <= x <= right, top <= y <= bottom (signed)
         const r = SCEN_BUTTONS[btnIndex];
         if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
-          G.data_477994.playSound(0, 0);
+          G.app.playSound(0, 0);
           // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
           const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           blitRect.left = 0;
@@ -300,8 +300,8 @@ export class CScenarioScreen {
           blitRect.bottom = (blitRect.top + 0x2a) | 0;
           primarySurf.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[btnIndex].left, SCEN_BUTTONS[btnIndex].top);
           if (btnIndex === 0) {
-            G.data_477994.getConfig().setCurrentEpisode(this.selectedScenario);
-            G.data_477994.getConfig().saveConfigFile(CONFIG_FILE_PATH);
+            G.app.getConfig().setCurrentEpisode(this.selectedScenario);
+            G.app.getConfig().saveConfigFile(CONFIG_FILE_PATH);
           }
           Sleep(0xfa);
           return btnIndex + 1;
@@ -342,7 +342,7 @@ export class CScenarioScreen {
       const newHover = hovered;
       if (newHover !== -1) {
         if (this.hoveredButton !== newHover) {
-          G.data_477994.playSound(9, 0);
+          G.app.playSound(9, 0);
         }
       }
       this.hoveredButton = hovered;

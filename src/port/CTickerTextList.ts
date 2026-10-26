@@ -19,14 +19,14 @@ export class CTickerTextList {
       const zero = 0;
       this.selectedIndex = zero;
       // The 8 default names are strings 0..7 of string group 0
-      G.data_4e3a08[0] = G.data_4a0cc0.getString(0, 0);
-      G.data_4e3a08[1] = G.data_4a0cc0.getString(0, 1);
-      G.data_4e3a08[2] = G.data_4a0cc0.getString(0, 2);
-      G.data_4e3a08[3] = G.data_4a0cc0.getString(0, 3);
-      G.data_4e3a08[4] = G.data_4a0cc0.getString(0, 4);
-      G.data_4e3a08[5] = G.data_4a0cc0.getString(0, 5);
-      G.data_4e3a08[6] = G.data_4a0cc0.getString(0, 6);
-      G.data_4e3a08[7] = G.data_4a0cc0.getString(0, 7);
+      G.tickerNames[0] = G.stringTable.getString(0, 0);
+      G.tickerNames[1] = G.stringTable.getString(0, 1);
+      G.tickerNames[2] = G.stringTable.getString(0, 2);
+      G.tickerNames[3] = G.stringTable.getString(0, 3);
+      G.tickerNames[4] = G.stringTable.getString(0, 4);
+      G.tickerNames[5] = G.stringTable.getString(0, 5);
+      G.tickerNames[6] = G.stringTable.getString(0, 6);
+      G.tickerNames[7] = G.stringTable.getString(0, 7);
       return this;
     }
 
@@ -62,10 +62,10 @@ export class CTickerTextList {
       if (nameItem !== 0) {
         return nameItem.getName();
       }
-      index = G.data_48e230;
-      G.data_48e230 = (G.data_48e230 + 1) | 0;
-      G.data_48e230 = (G.data_48e230 % 8) | 0;
-      return G.data_4e3a08[index];
+      index = G.tickerNameIndex;
+      G.tickerNameIndex = (G.tickerNameIndex + 1) | 0;
+      G.tickerNameIndex = (G.tickerNameIndex % 8) | 0;
+      return G.tickerNames[index];
     }
 
     // Original: sub_45c4e4 at 0x45c4e4

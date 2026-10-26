@@ -180,7 +180,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           const carPos = this.policeCar.getPosition();
           this.suspect.setCellPosition(carPos);
           if (this.world.getLocalPlayer() === owner) {
-            const msg = G.data_4a0cc0.getString(0x1c, 1);
+            const msg = G.stringTable.getString(0x1c, 1);
             const pos = this.suspect.getPosition();
             postGameMessage(0, pos, msg);
           }

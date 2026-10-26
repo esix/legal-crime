@@ -67,7 +67,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d40 at 0x429d40
     getTypeName() {
-      return G.data_4a0cc0.getString(0x1a, 0);
+      return G.stringTable.getString(0x1a, 0);
     }
 
     // Original: sub_429d53 at 0x429d53

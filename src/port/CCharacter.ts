@@ -1088,7 +1088,7 @@ export class CCharacter extends CMobileObject {
             const moneyStr = formatNumberWithSpaces(this.carriedMoney);
             const p14 = this.owner;
             const nameStr = p14.getName();
-            const fmt = G.data_4a0cc0.getString(0x1d, 0x10);
+            const fmt = G.stringTable.getString(0x1d, 0x10);
             message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
             postGameMessage(0, pos, message);
@@ -1100,13 +1100,13 @@ export class CCharacter extends CMobileObject {
               if (killer.getOwner() === 0) {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const nameStr = killer.getTypeName();
-                const fmt = G.data_4a0cc0.getString(0x1d, 0x11);
+                const fmt = G.stringTable.getString(0x1d, 0x11);
                 message2 = format(fmt, nameStr, moneyStr);
               } else {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const rival = killer.getOwner();
                 const nameStr = rival.getName();
-                const fmt = G.data_4a0cc0.getString(0x1d, 0x12);
+                const fmt = G.stringTable.getString(0x1d, 0x12);
                 message2 = format(fmt, nameStr, moneyStr);
               }
               const pos = this.getPosition();
@@ -1544,7 +1544,7 @@ export class CCharacter extends CMobileObject {
       }
       if (show) {
         const name = this.getTypeName();
-        const fmt = G.data_4a0cc0.getString(0x1d, 0x13);
+        const fmt = G.stringTable.getString(0x1d, 0x13);
         message = format(fmt, name);
         const pos = this.getPosition();
         // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
@@ -1872,50 +1872,50 @@ export class CCharacter extends CMobileObject {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
+            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
           } else {
-            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
+            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
           }
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.data_4a1380, COMMAND_HOTKEYS[6]);
+            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[6]);
           } else {
-            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.data_4a136c, COMMAND_HOTKEYS[1]);
+            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[1]);
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.data_4a1370, COMMAND_HOTKEYS[2]);
+          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[2]);
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.data_4a1374, COMMAND_HOTKEYS[3]);
+          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[3]);
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1390, COMMAND_HOTKEYS[10]);
+          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[10]);
         } else {
           clearGameHudButton(4);
         }
         if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.data_4a1388, COMMAND_HOTKEYS[8]);
+          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[8]);
         } else {
           clearGameHudButton(5);
         }
       } else {
         if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, 0xad8, G.data_4a1394, COMMAND_HOTKEYS[5]);
+          setGameHudButton(0xb, 0, 0xad8, G.commandLabelAskCopsToArrest, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(0xc) !== 0) {
-          setGameHudButton(0xc, 1, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1398, COMMAND_HOTKEYS[5]);
+          setGameHudButton(0xc, 1, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelPaySnitch, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(1);
         }
@@ -1940,45 +1940,45 @@ export class CCharacter extends CMobileObject {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
+            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
           } else {
-            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.data_4a1368, COMMAND_HOTKEYS[0]);
+            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
           }
         } else {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.data_4a1380, COMMAND_HOTKEYS[6]);
+            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[6]);
           } else {
-            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.data_4a136c, COMMAND_HOTKEYS[1]);
+            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[1]);
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.data_4a1370, COMMAND_HOTKEYS[2]);
+          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[2]);
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.data_4a1374, COMMAND_HOTKEYS[3]);
+          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[3]);
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.data_4a1390, COMMAND_HOTKEYS[10]);
+          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[10]);
         } else {
           clearGameHudButton(4);
         }
         if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.data_4a1388, COMMAND_HOTKEYS[8]);
+          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[8]);
         } else {
           clearGameHudButton(5);
         }
       } else {
         if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.data_4a137c, COMMAND_HOTKEYS[5]);
+          setGameHudButton(0xb, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
         } else {
           clearGameHudButton(0);
         }
@@ -3066,24 +3066,24 @@ export class CCharacter extends CMobileObject {
       this.lastShotTime.clearValue();           // CPtr init
       setClass(this, CCharacter);
       // command button labels from the string table
-      G.data_4a1368 = G.data_4a0cc0.getString(0x1d, 0);
-      G.data_4a136c = G.data_4a0cc0.getString(0x1d, 1);
-      G.data_4a1370 = G.data_4a0cc0.getString(0x1d, 3);
-      G.data_4a1374 = G.data_4a0cc0.getString(0x1d, 4);
-      G.data_4a1378 = G.data_4a0cc0.getString(0x1d, 5);
-      G.data_4a137c = G.data_4a0cc0.getString(0x1d, 6);
-      G.data_4a1380 = G.data_4a0cc0.getString(0x1d, 7);
-      G.data_4a1384 = "";
-      G.data_4a1388 = G.data_4a0cc0.getString(0x1d, 8);
-      G.data_4a138c = G.data_4a0cc0.getString(0x1d, 9);
-      G.data_4a1390 = G.data_4a0cc0.getString(0x1d, 0xa);
-      G.data_4a1394 = G.data_4a0cc0.getString(0x1d, 0xb);
-      G.data_4a1398 = G.data_4a0cc0.getString(0x1d, 0xc);
+      G.commandLabelGoTo = G.stringTable.getString(0x1d, 0);
+      G.commandLabelAttack = G.stringTable.getString(0x1d, 1);
+      G.commandLabelExtort = G.stringTable.getString(0x1d, 3);
+      G.commandLabelStandGround = G.stringTable.getString(0x1d, 4);
+      G.commandLabelFrenzy = G.stringTable.getString(0x1d, 5);
+      G.commandLabelForceGoTo = G.stringTable.getString(0x1d, 6);
+      G.commandLabelForceAttack = G.stringTable.getString(0x1d, 7);
+      G.commandLabelEmpty = "";
+      G.commandLabelPatrol = G.stringTable.getString(0x1d, 8);
+      G.commandLabelUnload = G.stringTable.getString(0x1d, 9);
+      G.commandLabelDisguise = G.stringTable.getString(0x1d, 0xa);
+      G.commandLabelAskCopsToArrest = G.stringTable.getString(0x1d, 0xb);
+      G.commandLabelPaySnitch = G.stringTable.getString(0x1d, 0xc);
       if (type !== 7) {
         const name = world.pickUniqueRandomName(1, player);
         CCharacter.prototype.setUnitName.call(this, name);
       } else {
-        const name = G.data_4a0cc0.getString(0x1d, 0xd);
+        const name = G.stringTable.getString(0x1d, 0xd);
         CCharacter.prototype.setUnitName.call(this, name);
       }
       this.unitType = type | 0;

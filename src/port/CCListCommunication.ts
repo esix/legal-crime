@@ -45,11 +45,11 @@ export class CCListCommunication {
       this.peerList.initList();
       this.serverAddressList.initList();
       const tick = readTickCount();
-      const cnt = G.data_477994.getConfig().getServerAddressCount();
+      const cnt = G.app.getConfig().getServerAddressCount();
       // signed remainder of the tick count
       const addrIdx = irem32(tick, cnt, 0x440050);
       this.socket = -1;
-      const hostName = G.data_477994.getConfig().getServerAddress(addrIdx);
+      const hostName = G.app.getConfig().getServerAddress(addrIdx);
       this.serverHostName = cString(hostName);
       this.serverPort = port | 0;
       this.queueMutex = 0;
@@ -280,7 +280,7 @@ export class CCListCommunication {
           result = memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
           this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
-        G.data_476970 = setLo16(G.data_476970, 1);
+        G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
         return result;
       }
       const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
@@ -643,7 +643,7 @@ export class CCListCommunication {
               this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             this.serverAddress.sinPort = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
-            secondaryHost = G.data_477994.getConfig().getLocalAddress();
+            secondaryHost = G.app.getConfig().getLocalAddress();
             if (cbyte(secondaryHost, 0) === 0) { pc = 0x440eec; break; }
             let ch = csbyte(secondaryHost, 0);
             if (ch < 0x30 || ch > 0x39) {
@@ -767,7 +767,7 @@ export class CCListCommunication {
       let result;
       let peer: any = 0;                                       // peer list iterator, from 0x4414ba into 0x44176a
       const tick = readTickCount();
-      let cnt = G.data_477994.getConfig().getServerAddressCount();
+      let cnt = G.app.getConfig().getServerAddressCount();
       let hostIdx = irem32(tick, cnt, 0x441329);
       this.isRunning = 1;
       let pc = 0x44156b;
@@ -945,11 +945,11 @@ export class CCListCommunication {
             const serverIdx = hostIdx;
             {
               const nextIdx = (hostIdx + 1) | 0;
-              cnt = G.data_477994.getConfig().getServerAddressCount();
+              cnt = G.app.getConfig().getServerAddressCount();
               hostIdx = irem32(nextIdx, cnt, 0x44183b);
             }
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
-            this.serverHostName = G.data_477994.getConfig().getServerAddress(serverIdx);
+            this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
             if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
               const hostEnt: any = Ordinal_WSOCK32_52(this.serverHostName);
               if (hostEnt !== 0) {
@@ -1268,7 +1268,7 @@ export class CCListCommunication {
         return 1;
       };
       let waiting = 0;
-      let result: any = G.data_477994.getPacketQueue();
+      let result: any = G.app.getPacketQueue();
       const packetQueue = result;
       if (this.isRunning === 0) {
         return result;
@@ -1437,7 +1437,7 @@ export class CCListCommunication {
       }
       // The flag and level keep 0 and 0x7530 when the message is too short.
       const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
-      if (int16(peerState.level) > highInt16(G.data_476970) || int16(peerState.flag) !== 1) {
+      if (int16(peerState.level) > highInt16(G.versionAndUnlicensedFlag) || int16(peerState.flag) !== 1) {
         sender.unknown18 = 0;
         return datagram;
       }

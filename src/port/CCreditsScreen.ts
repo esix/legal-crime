@@ -14,7 +14,7 @@ export class CCreditsScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_407300 at 0x407300
-    // Returns this. Also fills six entries of the string-pointer list G.data_476744 from string-table section 3.
+    // Returns this. Also fills six entries of the string-pointer list G.creditLines from string-table section 3.
     /** Clears fields and fills six credits string pointers from string-table section 3. */
     initCreditsScreen(): any {
       this.backgroundSurface = 0;
@@ -23,12 +23,12 @@ export class CCreditsScreen {
       this.hoveredButton = -1;
       this.unknown10 = -10;
       this.unknown14 = 0;
-      G.data_476744[0] = G.data_4a0cc0.getString(3, 0);
-      G.data_476744[5] = G.data_4a0cc0.getString(3, 1);
-      G.data_476744[12] = G.data_4a0cc0.getString(3, 2);
-      G.data_476744[17] = G.data_4a0cc0.getString(3, 3);
-      G.data_476744[22] = G.data_4a0cc0.getString(3, 4);
-      G.data_476744[29] = G.data_4a0cc0.getString(3, 5);
+      G.creditLines[0] = G.stringTable.getString(3, 0);
+      G.creditLines[5] = G.stringTable.getString(3, 1);
+      G.creditLines[12] = G.stringTable.getString(3, 2);
+      G.creditLines[17] = G.stringTable.getString(3, 3);
+      G.creditLines[22] = G.stringTable.getString(3, 4);
+      G.creditLines[29] = G.stringTable.getString(3, 5);
       return this;
     }
 
@@ -36,7 +36,7 @@ export class CCreditsScreen {
     // Returns 0 if a surface field was cleared, otherwise the primary surface.
     /** Clears the credits and button surface fields. */
     releaseSurfaces() {
-      let res = G.data_477994.getPrimarySurface();
+      let res = G.app.getPrimarySurface();
       if (this.backgroundSurface !== 0) {
         res = 0;
         this.backgroundSurface = 0;
@@ -79,7 +79,7 @@ export class CCreditsScreen {
     // Original: sub_407573 at 0x407573
     /** Blits the credits background, the button when hovered, and two credit text strips. */
     drawScreen() {
-      const backBuffer = G.data_477994.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer();
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       blitRect.left = 0;
@@ -121,7 +121,7 @@ export class CCreditsScreen {
     // 0x21c < y < 0x246): plays sound 0, blits the pressed button, sleeps 250 ms and returns 1. Otherwise returns 0.
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
     handleClick(x: number, y: number) {
-      const primarySurf = G.data_477994.getPrimarySurface();
+      const primarySurf = G.app.getPrimarySurface();
       let coord = uint16(y);
       if (coord <= 0x21c) {
         return 0;
@@ -136,7 +136,7 @@ export class CCreditsScreen {
       if (coord >= 0x1f4) {
         return 0;
       }
-      G.data_477994.playSound(0, 0);
+      G.app.playSound(0, 0);
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       blitRect.left = 0;
@@ -162,7 +162,7 @@ export class CCreditsScreen {
         }
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.data_477994.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
       this.hoveredButton = hovered;
       return this;
