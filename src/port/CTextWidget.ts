@@ -10,6 +10,7 @@ import { CTextWidgetBase, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import type { CApp } from "./classes.ts";
+import type { Surface } from "../host/display.ts";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
@@ -25,7 +26,7 @@ export class CTextWidget extends CTextWidgetBase {
         if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
             return;                                         // the original returns a stale value here
         }
-        const backBuffer = G.app.getBackBuffer();
+        const backBuffer = G.app.getBackBuffer() as Surface;
         const font = G.app.getFont(this.fontIndex);
         const caretColor = 0x808080;
         // text vertically centred in the box

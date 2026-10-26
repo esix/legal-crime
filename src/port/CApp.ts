@@ -22,7 +22,7 @@ import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
 import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
 // </imports>
-import type { CGameObject, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
@@ -31,7 +31,7 @@ const MSG9_NAME_STRING = ": Дон Капоне»";
 
 // Sound file names (0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
 // 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
-const GAME_SOUND_FILES = [
+const GAME_SOUND_FILES: (string | 0)[] = [
     "Click.wav", "Crash.wav", 0, "Bang.wav", "Business.wav", "Gun.wav", "Hit.wav", "Machgun.wav",
     "Police_s.wav", "select.wav", "Message7.wav", "Message1.wav", "Message2.wav", "Message3.wav", "Message4.wav", "Message5.wav",
     "Message6.wav", 0, 0, 0, 0, "FBIInforms.wav", "Message8.wav", 0,
@@ -79,18 +79,70 @@ const forwardWorldNotify = codePointer((app: CApp, value: any, code: number) => 
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
-    [key: string]: any;   // fields are not declared yet
-    declare hostAddress: string;
-    declare gameComm: GameCommunication | 0;
-    declare gameEndMessage: string;
+    // Fields in layout order (runtime/layouts.js "CApp", 0x10844 bytes in the original).
     declare display: Display | 0;
-    declare audio: AudioSystem | 0;
     declare primarySurface: Surface | 0;
+    declare backBuffer: Surface | 0;
+    declare isActive: number;
+    declare arrowCursor: any;                      // cursor handles (LoadCursorA)
+    declare gotoCursor: any;
+    declare attackCursor: any;
+    declare protectCursor: any;
+    declare cursorIndex: number;
+    declare mainMenu: CMainMenuScreen | 0;
+    declare creditsScreen: CCreditsScreen | 0;
+    declare preferencesScreen: CPreferencesScreen | 0;
+    declare newGameScreen: CNewGameScreen | 0;
+    declare joinGameScreen: CJoinGameScreen | 0;
+    declare startNetScreen: CStartNetScreen | 0;
+    declare gameEndScreen: CGameEndScreen | 0;
+    declare scenarioScreen: CScenarioScreen | 0;
+    declare videoPlayer: CVideoPlayer | 0;
+    declare isInGame: number;
+    declare gameScreen: CGameScreen | 0;
     declare font14: Font | 0;
     declare font16: Font | 0;
-    declare font16Bold: Font | 0;
     declare font24Bold: Font | 0;
+    declare font16Bold: Font | 0;
     declare font28Bold: Font | 0;
+    declare listCommunication: CCListCommunication | 0;
+    declare gameList: CGameList;
+    declare lastHousekeepingTick: number;
+    declare hostAddress: string;
+    declare hostPort: number;
+    declare isJoinPending: number;
+    declare joinViaServer: number;
+    declare joinRetryCount: number;
+    declare gameComm: GameCommunication | 0;
+    declare audio: AudioSystem | 0;
+    declare soundSlots: CSoundSlot[];
+    declare config: CAppConfig;
+    declare focusedWidget: CTextWidget | 0;
+    declare world: CWorld | 0;
+    declare isHost: number;
+    declare hasGameStarted: number;
+    declare infoWindow: CInfoWindow | 0;
+    declare infoWindowMode: number;
+    declare gameEndMessage: string;
+    declare hasWon: number;
+    declare schedulerStepMs: number;
+    declare avgFrameMs: number;
+    declare timerPeriodMs: number;
+    declare schedulerTimeSum: number;
+    declare frameTimeSum: number;
+    declare lastSyncPhase: number;
+    declare syncPhaseSamples: number;
+    declare frameSamples: number;
+    declare licenceScreen: CLicenceScreen | 0;
+    declare stats: CAppStats;
+    declare soundVolume: number;
+    declare musicVolume: number;
+    declare packetQueue: CListServerLink;
+    declare lastAnnounceTick: number;
+    declare isCharTranslationOn: number;
+    declare serverList: CServerList;
+    declare playerList: CLobbyPlayerList;
+    declare kickedGames: CKickedGameList;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -463,7 +515,7 @@ export class CApp {
     /** Forwards a click to the credits screen; on exit returns to the main menu. */
     handleCreditsClick(hwnd: any, x: number, y: number) {
         // No null test of creditsScreen before the call.
-        let res = this.creditsScreen.handleClick(x, y);
+        let res = (this.creditsScreen as CCreditsScreen).handleClick(x, y);
         if (res !== 1) {
             return res;
         }
@@ -491,7 +543,7 @@ export class CApp {
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
-        let res = surface.fill(0, 0);
+        let res = (surface as Surface).fill(0, 0);
         if (present === 0) {
             return res;
         }
@@ -504,7 +556,7 @@ export class CApp {
             drawShadowedTextAligned(surface, message, textX, 0x122, boxW, 2, 2);
         }
         this.flipPrimarySurface();
-        res = this.backBuffer.fill(0, 0);
+        res = (this.backBuffer as Surface).fill(0, 0);
         if (pause === 0) {
             return res;
         }
@@ -695,7 +747,7 @@ export class CApp {
     // Acts on the menu's choice 1..5. Each return keeps the original's return value; the caller ignores it.
     /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
     handleMainMenuClick(hwnd: any, x: number, y: number) {
-        let res: any = this.mainMenu.handleClick(x, y);
+        let res: any = (this.mainMenu as CMainMenuScreen).handleClick(x, y);
         const choice = (res - 1) | 0;
         if (ugt(choice, 4)) {
             return res;
@@ -826,7 +878,7 @@ export class CApp {
     // Original: sub_41ab30 at 0x41ab30
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
     handleGameScreenClick(hwnd: any, x: number, y: number) {
-        let res = this.gameScreen.onLeftButtonDown(x, y);
+        let res = (this.gameScreen as CGameScreen).onLeftButtonDown(x, y);
         if (res === 1) {
             res = PostMessageA(hwnd, 0x10, 0, 0);
         }
@@ -854,7 +906,7 @@ export class CApp {
     // WM_CLOSE to hwnd when the new screen fails.
     /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
     handleGameEndScreenClick(hwnd: any, x: number, y: number) {
-        let res: any = this.gameEndScreen.handleClick(x, y);
+        let res: any = (this.gameEndScreen as CGameEndScreen).handleClick(x, y);
         if (res !== 1) {
             return res;
         }
@@ -1064,7 +1116,7 @@ export class CApp {
                 const netScreen = this.startNetScreen;
                 if (netScreen) {
                     netScreen.resendPendingMessages();
-                    this.startNetScreen.updateGameConnection();
+                    (this.startNetScreen as CStartNetScreen).updateGameConnection();
                 }
                 if (this.isActive === 0) {
                     this.retuneFrameTimer();
@@ -1083,8 +1135,8 @@ export class CApp {
                         loc_41b174();
                         break dflt;
                     }
-                    if (this.hasGameStarted !== 0 && this.world.isGameRunning() === 0 && this.infoWindow === 0) {
-                        const startingMoney = this.world.getStartingMoney();
+                    if (this.hasGameStarted !== 0 && (this.world as CWorld).isGameRunning() === 0 && this.infoWindow === 0) {
+                        const startingMoney = (this.world as CWorld).getStartingMoney();
                         const str = G.stringTable.getString(9, 1);
                         this.gameEndMessage = cString(str);
                         if (this.gameComm !== 0) {
@@ -1112,44 +1164,35 @@ export class CApp {
                     break dflt;
                 }
                 // no game running; tick the menu screens
-                let c = this.scenarioScreen;
-                if (c) {
-                    c.drawScenarioScreen();
+                if (this.scenarioScreen) {
+                    this.scenarioScreen.drawScenarioScreen();
                 }
-                c = this.licenceScreen;
-                if (c) {
-                    c.drawLicenceScreen();
+                if (this.licenceScreen) {
+                    this.licenceScreen.drawLicenceScreen();
                 }
-                c = this.mainMenu;
-                if (c) {
-                    c.drawScreen();
+                if (this.mainMenu) {
+                    this.mainMenu.drawScreen();
                 }
-                c = this.creditsScreen;
-                if (c) {
-                    c.drawScreen();
+                if (this.creditsScreen) {
+                    this.creditsScreen.drawScreen();
                 }
-                c = this.preferencesScreen;
-                if (c) {
-                    c.drawScreen();
+                if (this.preferencesScreen) {
+                    this.preferencesScreen.drawScreen();
                 }
-                c = this.newGameScreen;
-                if (c) {
-                    c.drawScreen();
+                if (this.newGameScreen) {
+                    this.newGameScreen.drawScreen();
                 }
-                c = this.joinGameScreen;
-                if (c) {
-                    c.drawFrame();
+                if (this.joinGameScreen) {
+                    this.joinGameScreen.drawFrame();
                 }
-                c = this.videoPlayer;
-                if (c) {
+                if (this.videoPlayer) {
                     emptyProcedure();
                 }
                 if (this.startNetScreen !== 0) {
                     this.pollStartNetScreen();
                 }
-                c = this.gameEndScreen;
-                if (c) {
-                    c.drawScreen();
+                if (this.gameEndScreen) {
+                    this.gameEndScreen.drawScreen();
                 }
                 loc_41b174();
                 break dflt;
@@ -1160,7 +1203,7 @@ export class CApp {
                 }
                 const c = this.focusedWidget;
                 if (c && c.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
-                    this.focusedWidget.handleKey(keyCode, lParam);
+                    (this.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
                     break dflt;
                 }
                 if (keyCode !== 9) {
@@ -1192,23 +1235,20 @@ export class CApp {
                     break dflt;
                 }
                 if (keyCode === 0xd) {
-                    let c = this.gameScreen;
-                    if (c) {
-                        c.toggleChatEntry(0);
+                    if (this.gameScreen) {
+                        this.gameScreen.toggleChatEntry(0);
                     }
-                    c = this.startNetScreen;
-                    if (c) {
-                        c.sendChatInput();
+                    if (this.startNetScreen) {
+                        this.startNetScreen.sendChatInput();
                     }
-                    c = this.gameEndScreen;
-                    if (c) {
-                        c.submitChatText(0);
+                    if (this.gameEndScreen) {
+                        this.gameEndScreen.submitChatText(0);
                     }
                 }
                 const focused = this.focusedWidget;
                 if (focused && focused.getWidgetKind() === 0 &&
                     ((ctypeFlags(keyCode) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
-                    const keyHandled = this.focusedWidget.handleKey(keyCode, lParam);
+                    const keyHandled = (this.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
                     if (keyHandled !== 0) {
                         break dflt;
                     }
@@ -1312,25 +1352,20 @@ export class CApp {
                     if (this.mainMenu !== 0) {
                         PostMessageA(hwnd, 0x10, 0, 0);
                     }
-                    let c = this.gameScreen;
-                    if (c) {
-                        c.toggleChatEntry(1);
+                    if (this.gameScreen) {
+                        this.gameScreen.toggleChatEntry(1);
                     }
-                    c = this.gameEndScreen;
-                    if (c) {
-                        c.submitChatText(1);
+                    if (this.gameEndScreen) {
+                        this.gameEndScreen.submitChatText(1);
                     }
-                    c = this.newGameScreen;
-                    if (c) {
-                        c.clearFocusedTextInput();
+                    if (this.newGameScreen) {
+                        this.newGameScreen.clearFocusedTextInput();
                     }
-                    c = this.joinGameScreen;
-                    if (c) {
-                        c.clearFocusedChatInput();
+                    if (this.joinGameScreen) {
+                        this.joinGameScreen.clearFocusedChatInput();
                     }
-                    c = this.startNetScreen;
-                    if (c) {
-                        c.clearChatInput();
+                    if (this.startNetScreen) {
+                        this.startNetScreen.clearChatInput();
                     }
                     break dflt;
                 }
@@ -1454,7 +1489,7 @@ export class CApp {
                             break dflt;
                         }
                         case 5: {
-                            const startingMoney = this.world.getStartingMoney();
+                            const startingMoney = (this.world as CWorld).getStartingMoney();
                             this.teardownGameSession(1);
                             const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
                             this.gameEndScreen = newEndScreen;
@@ -1518,9 +1553,9 @@ export class CApp {
                             this.playerList.clearItems();
                             if (G.selectedScenario === 0xa) {
                                 // G.selectedMapPath is the map path
-                                clickResult = this.world.loadEpisode(G.selectedScenario, G.selectedMapPath);
+                                clickResult = (this.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
                             } else {
-                                clickResult = this.world.loadEpisode(G.selectedScenario, 0);
+                                clickResult = (this.world as CWorld).loadEpisode(G.selectedScenario, 0);
                             }
                             if (clickResult === 0) {
                                 // "Episode initialization failed!"
@@ -1536,7 +1571,7 @@ export class CApp {
                         case 10:
                             break dflt;
                         case 11: {
-                            this.world.getStartingMoney();
+                            (this.world as CWorld).getStartingMoney();
                             this.teardownGameSession(1);
                             this.shutdownAudio();
                             Sleep(0x3e8);
@@ -1631,25 +1666,20 @@ export class CApp {
                     }
                     break dflt;
                 }
-                let c = this.scenarioScreen;
-                if (c) {
-                    c.handleMouseRelease(lParam, mouseY);
+                if (this.scenarioScreen) {
+                    this.scenarioScreen.handleMouseRelease(lParam, mouseY);
                 }
-                c = this.preferencesScreen;
-                if (c) {
-                    c.handleMouseUp(lParam, mouseY);
+                if (this.preferencesScreen) {
+                    this.preferencesScreen.handleMouseUp(lParam, mouseY);
                 }
-                c = this.newGameScreen;
-                if (c) {
-                    c.handleMouseUp(lParam, mouseY);
+                if (this.newGameScreen) {
+                    this.newGameScreen.handleMouseUp(lParam, mouseY);
                 }
-                c = this.joinGameScreen;
-                if (c) {
-                    c.handleMouseUp(lParam, mouseY);
+                if (this.joinGameScreen) {
+                    this.joinGameScreen.handleMouseUp(lParam, mouseY);
                 }
-                c = this.startNetScreen;
-                if (c) {
-                    c.handleMouseUp(lParam, mouseY);
+                if (this.startNetScreen) {
+                    this.startNetScreen.handleMouseUp(lParam, mouseY);
                 }
                 break dflt;
             }
@@ -1678,41 +1708,32 @@ export class CApp {
                     }
                     break dflt;
                 }
-                let c = this.scenarioScreen;
-                if (c) {
-                    c.updateHoveredButton(lParam, mouseY);
+                if (this.scenarioScreen) {
+                    this.scenarioScreen.updateHoveredButton(lParam, mouseY);
                 }
-                c = this.licenceScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.licenceScreen) {
+                    this.licenceScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.mainMenu;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.mainMenu) {
+                    this.mainMenu.handleMouseMove(lParam, mouseY);
                 }
-                c = this.preferencesScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.preferencesScreen) {
+                    this.preferencesScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.startNetScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.startNetScreen) {
+                    this.startNetScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.newGameScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.newGameScreen) {
+                    this.newGameScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.joinGameScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.joinGameScreen) {
+                    this.joinGameScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.gameEndScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.gameEndScreen) {
+                    this.gameEndScreen.handleMouseMove(lParam, mouseY);
                 }
-                c = this.creditsScreen;
-                if (c) {
-                    c.handleMouseMove(lParam, mouseY);
+                if (this.creditsScreen) {
+                    this.creditsScreen.handleMouseMove(lParam, mouseY);
                 }
                 break dflt;
             }
@@ -1866,7 +1887,7 @@ export class CApp {
             infoWin.setBodyLine(2, G.stringTable.getString(9, 0xc));
             infoWin.setBodyLine(4, G.stringTable.getString(9, 0xd));
             this.replaceInfoWindow(infoWin, 0);
-            this.startNetScreen.clearChosenButton();
+            (this.startNetScreen as CStartNetScreen).clearChosenButton();
             return 0;
         }
         // Shared block (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
@@ -1884,7 +1905,7 @@ export class CApp {
             infoWin.setBodyLine(5, G.stringTable.getString(9, 0x13));
             infoWin.setBodyLine(6, G.stringTable.getString(9, 0x14));
             this.replaceInfoWindow(infoWin, 0);
-            this.startNetScreen.clearChosenButton();
+            (this.startNetScreen as CStartNetScreen).clearChosenButton();
             return 0;
         };
         if (uint16(session.getVersionCode()) !== highUint16(G.versionAndUnlicensedFlag)) {
@@ -1908,12 +1929,12 @@ export class CApp {
         if (!datagram) {
             return 1;
         }
-        const clientId = this.listCommunication.getClientId();
+        const clientId = (this.listCommunication as CCListCommunication).getClientId();
         const sessionId = session.getSessionId();
         datagram.buildMsg01(sessionId, clientId);
         const sessionHost = session.getHostAddress();
         datagram.setPeerAddress(sessionHost);
-        this.listCommunication.queueOutgoingMessage(datagram);
+        (this.listCommunication as CCListCommunication).queueOutgoingMessage(datagram);
         this.hostAddress = "";
         this.clearScreen(1, 0, 0);
         if (this.startNetScreen) {
@@ -1937,12 +1958,12 @@ export class CApp {
     // posts WM_CLOSE. Returns the result of the last call (the caller ignores it).
     /** Sets the player name, installs the world callback and creates the CGameScreen. */
     createGameScreen() {
-        const localPlayer = this.world.getLocalPlayer();
+        const localPlayer = (this.world as CWorld).getLocalPlayer();
         const name = this.config.getPlayerName();
         localPlayer.setName(name);
         this.clearScreen(1, 0, 0);
         // forwardWorldNotify, as a code address
-        this.world.setNotifyCallback(forwardWorldNotify, this);
+        (this.world as CWorld).setNotifyCallback(forwardWorldNotify, this);
         let obj = new CGameScreen().initGameScreen();
         this.gameScreen = obj;
         let res = obj;
@@ -1950,7 +1971,7 @@ export class CApp {
             res = obj.startScreen(this.display);
             if (res !== 0) {
                 if (this.isHost !== 0) {
-                    res = this.world.issueCommand(new CStartGameControl().initStartGameControl());
+                    res = (this.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
                 }
                 this.isInGame = 1;
                 return res;
@@ -1963,7 +1984,7 @@ export class CApp {
     // On failure posts WM_CLOSE to hwnd. Returns the result of the last call.
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
     handleJoinScreenClick(hwnd: any, x: any, y: any) {
-        let res = this.joinGameScreen.handleMouseDown(x, y);
+        let res = (this.joinGameScreen as CJoinGameScreen).handleMouseDown(x, y);
         if (res !== 1) {
             return res;
         }
@@ -2183,7 +2204,7 @@ export class CApp {
     // Original: sub_41d170 at 0x41d170
     /** Forwards a click to the licence screen; on accept opens the start-net screen. */
     handleLicenceScreenClick(hwnd: any, x: any, y: any) {
-        let res = this.licenceScreen.handleClick(x, y);
+        let res = (this.licenceScreen as CLicenceScreen).handleClick(x, y);
         if (res <= 0) {
             return res;
         }
@@ -2323,7 +2344,7 @@ export class CApp {
                                 textOff = (textOff + 1) | 0;
                             }
                             if (strlen(lineBuf) !== 0) {
-                                this.infoWindow.setBodyLine(int16(lineNo), lineBuf);
+                                (this.infoWindow as CInfoWindow).setBodyLine(int16(lineNo), lineBuf);
                             }
                             lineNo = (lineNo + 1) & 0xffff;
                             if (lineNo >= 0xa) {
@@ -2334,7 +2355,7 @@ export class CApp {
                             }
                         }
                     }
-                    if (this.hasWon !== 0 && G.selectedScenario === 0x14 && this.world.isCommandRelayEnabled() === 0) {
+                    if (this.hasWon !== 0 && G.selectedScenario === 0x14 && (this.world as CWorld).isCommandRelayEnabled() === 0) {
                         this.infoWindowMode = 0xc;
                     } else {
                         this.infoWindowMode = 6;
@@ -2352,7 +2373,7 @@ export class CApp {
     // Original: sub_41d5c0 at 0x41d5c0
     /** Forwards a click to the new-game screen; starts the net game or goes back. */
     handleNewGameScreenClick(hwnd: any, x: any, y: any) {
-        let res = this.newGameScreen.handleClick(x, y);
+        let res = (this.newGameScreen as CNewGameScreen).handleClick(x, y);
         if (res === 1) {
             return res;
         }
@@ -2487,8 +2508,8 @@ export class CApp {
             if (world.getInitError() !== 0) {
                 return 6;
             }
-            this.world.setNotifyCallback(onWorldLoadNotify, this);
-            const slotList = this.joinGameScreen.getPlayerSlotList();
+            (this.world as CWorld).setNotifyCallback(onWorldLoadNotify, this);
+            const slotList = (this.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
             this.playerList.clearItems();
             let entry = slotList.popFirstItem();
             if (entry) {
@@ -2506,10 +2527,10 @@ export class CApp {
             this.isInGame = 1;
             return 0;
         }
-        const map = this.newGameScreen.getSelectedMapName(0);
+        const map = (this.newGameScreen as CNewGameScreen).getSelectedMapName(0);
         const mapPath = format("Maps\\%s.map", map);
-        const peerId = this.newGameScreen.getRegisteredPeerId();
-        const gameKey = this.newGameScreen.getRegisteredGameKey();
+        const peerId = (this.newGameScreen as CNewGameScreen).getRegisteredPeerId();
+        const gameKey = (this.newGameScreen as CNewGameScreen).getRegisteredGameKey();
         if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && this.hasServerReply() !== 0) {
             const serverMsg = new CDatagram().initDatagram();
             if (!serverMsg) {
@@ -2522,11 +2543,11 @@ export class CApp {
         if (!listMsg) {
             return 1;
         }
-        const playerEntries = this.newGameScreen.getPlayerEntryList();
+        const playerEntries = (this.newGameScreen as CNewGameScreen).getPlayerEntryList();
         // playerEntries is a CLobbyPlayerList; the count is read from its embedded CList
         const playerCount = playerEntries.items.getSignedCount();
         listMsg.buildMsg66(playerCount);
-        this.listCommunication.queueOutgoingMessage(listMsg);
+        (this.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
         const str = G.stringTable.getString(9, 0x41);
         this.clearScreen(1, str, 1);
         const quitPacket = new CPacket().initPacket();
@@ -2548,22 +2569,22 @@ export class CApp {
         }
         world.setNotifyCallback(onWorldLoadNotify, this);
         let setupControl;
-        if (this.newGameScreen.isTickBoxChecked() !== 0) {
+        if ((this.newGameScreen as CNewGameScreen).isTickBoxChecked() !== 0) {
             const control = new CMapSetupControl();
-            const startingMoney = this.newGameScreen.getStartingMoney();
-            setupControl = control.initMapSetupControl(this.world, startingMoney, 1);
+            const startingMoney = (this.newGameScreen as CNewGameScreen).getStartingMoney();
+            setupControl = control.initMapSetupControl((this.world as CWorld), startingMoney, 1);
         } else {
             const control = new CMapSetupControl();
-            const startingMoney = this.newGameScreen.getStartingMoney();
-            setupControl = control.initMapSetupControl(this.world, startingMoney, 0);
+            const startingMoney = (this.newGameScreen as CNewGameScreen).getStartingMoney();
+            setupControl = control.initMapSetupControl((this.world as CWorld), startingMoney, 0);
         }
         if (!setupControl || setupControl.loadMapFile(mapPath) === 0) {
             appendErrorLog("World creation failed!", 1);
             return 3;
         }
-        this.world.issueCommand(setupControl);
+        (this.world as CWorld).issueCommand(setupControl);
         crtSleep(1);
-        const entryList = this.newGameScreen.getPlayerEntryList();
+        const entryList = (this.newGameScreen as CNewGameScreen).getPlayerEntryList();
         this.playerList.clearItems();
         let entry = entryList.popFirstItem();
         if (entry) {
@@ -2572,7 +2593,7 @@ export class CApp {
                 const playerName = entry.getPlayerName();
                 const playerId = entry.getPlayerId();
                 const addPlayer = control.initAddPlayerControl(playerId, 0, playerName);
-                this.world.issueCommand(addPlayer);
+                (this.world as CWorld).issueCommand(addPlayer);
                 this.playerList.appendItem(entry);
                 entry = entryList.popFirstItem();
             } while (entry);
@@ -2589,10 +2610,10 @@ export class CApp {
     // Original: sub_41e590 at 0x41e590
     /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
     handleScenarioScreenClick(hwnd: any, x: number, y: number) {
-        let res: any = this.scenarioScreen.handleClick(x, y);
+        let res: any = (this.scenarioScreen as CScenarioScreen).handleClick(x, y);
         if (res === 1) {
-            G.selectedScenario = this.scenarioScreen.getSelectedScenario();
-            const name = this.scenarioScreen.getSelectedMapText(0);
+            G.selectedScenario = (this.scenarioScreen as CScenarioScreen).getSelectedScenario();
+            const name = (this.scenarioScreen as CScenarioScreen).getSelectedMapText(0);
             G.selectedMapPath = format("Maps\\%s.map", name);
             const screen = this.scenarioScreen;
             if (screen) {
@@ -2616,9 +2637,9 @@ export class CApp {
             let loaded;
             if (G.selectedScenario === 0xa) {
                 // G.selectedMapPath is the map path
-                loaded = this.world.loadEpisode(G.selectedScenario, G.selectedMapPath);
+                loaded = (this.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
             } else {
-                loaded = this.world.loadEpisode(G.selectedScenario, 0);
+                loaded = (this.world as CWorld).loadEpisode(G.selectedScenario, 0);
             }
             if (loaded === 0) {
                 // "Episode initialization failed!"
@@ -2654,7 +2675,7 @@ export class CApp {
     // Original: sub_41e790 at 0x41e790
     /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
     handlePreferencesScreenClick(hwnd: any, x: number, y: number) {
-        let res = this.preferencesScreen.handleMouseDown(x, y);
+        let res: any = (this.preferencesScreen as CPreferencesScreen).handleMouseDown(x, y);
         if (res !== 1) {
             return res;
         }
@@ -2686,7 +2707,7 @@ export class CApp {
     // Original: sub_41e893 at 0x41e893
     /** Polls the start-net screen: joins, hosts or returns to the main menu. */
     pollStartNetScreen() {
-        let res = this.startNetScreen.updateAndDraw();
+        let res = (this.startNetScreen as CStartNetScreen).updateAndDraw();
         if (res === 1) {
             res = this.startNetSession(0);
             if (res === 0) {
@@ -2914,7 +2935,7 @@ export class CApp {
         let message: any = 0;                              // the current incoming message
         let infoWin: any = 0;                                          // info window under construction
         let textBuf = "";
-        let more = (message = this.listCommunication.popIncomingMessage()) !== 0;
+        let more = (message = (this.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
 
         // delete infoWin if it exists
         const loc_41dee7 = () => {
@@ -2931,7 +2952,7 @@ export class CApp {
             const c = this.infoWindow;
             if (c) {
                 if (c) {
-                    this.infoWindow.releaseSurface();
+                    (this.infoWindow as CInfoWindow).releaseSurface();
                     crtOperatorDelete(this.infoWindow);
                 }
             }
@@ -3096,7 +3117,7 @@ export class CApp {
                     pkt.destroy(1);
                 }
             }
-            more = (message = this.listCommunication.popIncomingMessage()) !== 0;
+            more = (message = (this.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
         }
 
         return this.tickMenusAndNetwork();

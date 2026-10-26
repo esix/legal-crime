@@ -66,7 +66,7 @@ export class CPendingServerPacket extends CRefItem {
     // more than 2000 ms have passed: builds a CDatagram copy and queues it on the app's communication object.
     /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
     resendPendingPacketIfDue() {
-        let rc = G.app.getListCommunication();
+        let rc: any = G.app.getListCommunication();
         const commList = rc;
         if (commList === 0) {
             return rc;

@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
+import type { CCListCommunication } from "./classes.ts";
 // </imports>
 
 // vtable 0x48e4a4
@@ -79,7 +80,7 @@ export class CPendingLobbyMessage extends CRefItem {
         outMsg.loadRawPayload(r_f0, r_d0);
         this.packet.copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
-        rc = commList.queueOutgoingMessage(outMsg);
+        rc = (commList as CCListCommunication).queueOutgoingMessage(outMsg);
         if (rc === 0) {
             if (outMsg !== 0) {
                 rc = outMsg.destroy(1);

@@ -14,7 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
-import type { GameCommunication } from "./classes.ts";
+import type { CCListCommunication, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -665,7 +665,7 @@ export class CJoinGameScreen {
         return res;
       }
       if (self.playerSlotId >= 1) {
-        const myClientId = listComm.getClientId();
+        const myClientId = (listComm as CCListCommunication).getClientId();
         // the callee reads only the low word
         const readyFlag = self.isReady;
         const inputText = self.nameInput.getText();

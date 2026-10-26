@@ -19,6 +19,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
 import type { Surface } from "../host/display.ts";
+import type { CCListCommunication } from "./classes.ts";
 // </imports>
 
 // Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
@@ -743,20 +744,19 @@ export class CStartNetScreen {
       }
 
       // ---- comment of the server list entry whose address matches the packet queue's server address ----
-      if (packetQueue !== 0) {
-        const serverAddr = packetQueue.getServerAddress();
-        item = this.serverList.iterateEntries(1);
-        if (item !== 0) {
-          do {
-            const entryAddr = item.getSockAddr();
-            if (serverAddr.sinAddr === entryAddr.sinAddr) {
-              drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
-              item = 0;
-            } else {
-              item = this.serverList.iterateEntries(0);
-            }
-          } while (item !== 0);
-        }
+      // (the original tests packetQueue for NULL: never, it is a CApp member)
+      const serverAddr = packetQueue.getServerAddress();
+      item = this.serverList.iterateEntries(1);
+      if (item !== 0) {
+        do {
+          const entryAddr = item.getSockAddr();
+          if (serverAddr.sinAddr === entryAddr.sinAddr) {
+            drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
+            item = 0;
+          } else {
+            item = this.serverList.iterateEntries(0);
+          }
+        } while (item !== 0);
       }
 
       // ---- online player count text ----
@@ -1092,7 +1092,7 @@ export class CStartNetScreen {
           packet.copyPeerAddressTo(peerAddr);
           reply.buildMsg40(senderId ?? 0);
           reply.setPeerAddress(peerAddr);
-          if (listComm.queueOutgoingMessage(reply) === 0) {
+          if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
               reply.destroy(1);
             }

@@ -91,7 +91,7 @@ export class CWorld {
     // Original: sub_43c2b1 at 0x43c2b1
     // The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
     /** Store episode index and load its episode\epN.epi file */
-    loadEpisode(episode: number, unused: number) {
+    loadEpisode(episode: number, unused: string | 0) {
         this.isRandomStart = 0;
         const epIndex = int16(episode);
         this.episodeIndex = epIndex;

@@ -105,7 +105,7 @@ export class CTileSet {
       let frameIndex = frame | 0;
       // source RECT: left, top, right, bottom
       const rect = new Rect();               // every field is written before drawSurface reads it
-      const backBuffer = G.app.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer() as Surface;
       const tileObj = this.tiles[tileIndex];
       const srcSurface = (this.imageSurfaces as (Surface | 0)[])[tileObj.getImageIndex()];
       if (frameIndex === -1) {

@@ -14,7 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
-import type { GameCommunication } from "./classes.ts";
+import type { CCListCommunication, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -1025,7 +1025,7 @@ export class CNewGameScreen {
           const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
-          const a0 = listComm.getClientId();
+          const a0 = (listComm as CCListCommunication).getClientId();
           announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
         } else if (G.app.shouldUseServerComm() !== 0) {
           const a11 = announceConfig.getServerPort();
@@ -1039,7 +1039,7 @@ export class CNewGameScreen {
           const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
-          const a0 = listComm.getClientId();
+          const a0 = (listComm as CCListCommunication).getClientId();
           announce.buildMsg7fGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
         } else {
           const a9 = this.gameDescriptionInput.getText();
@@ -1051,7 +1051,7 @@ export class CNewGameScreen {
           const a3 = announceConfig.getPlayerName();
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
-          const a0 = listComm.getClientId();
+          const a0 = (listComm as CCListCommunication).getClientId();
           announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
         }
         packetQueue.enqueuePacket(announce);
@@ -1082,7 +1082,7 @@ export class CNewGameScreen {
           }
         }
       } else {
-        const b5 = listComm.getClientId();
+        const b5 = (listComm as CCListCommunication).getClientId();
         const b3 = this.playerInfoTextInput.getText();
         const b1 = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
@@ -1128,10 +1128,7 @@ export class CNewGameScreen {
           this.pruneCounter = (this.pruneCounter + 1) | 0;
         }
       }
-      const peers = G.app.getGameList();
-      if (peers === 0) {
-        return 0;
-      }
+      const peers = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
       let peer = peers.getFirstOrNextItem(1);
       if (peer === 0) {
         return 0;

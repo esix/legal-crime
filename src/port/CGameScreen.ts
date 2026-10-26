@@ -677,7 +677,7 @@ export class CGameScreen {
     // bars whose length comes from the player's favour points (sqrt(v)/40 × width, or 20 + sqrt(sqrt(v − 1600))).
     /** Draws the five slider bars, local player's income and cash, and the four green stat bars. */
     drawBudgetPanel() {
-      const backBuffer = G.app.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer() as Surface;
       const localPlayer = this.world.getLocalPlayer();
       const netIncome = localPlayer.getNetIncome();
       let tmp = localPlayer.getCash();
@@ -784,7 +784,7 @@ export class CGameScreen {
     // large buttons and their tooltip.
     /** Draws player report, blood meter, small buttons, and with a selection the frame and large buttons. */
     drawCommandPanel() {
-      const backBuffer = G.app.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer() as Surface;
       let shiftHeld = 0;
       let tmp = this.world.getLocalPlayer();
       let res = GetKeyState(0x10);
@@ -901,7 +901,7 @@ export class CGameScreen {
     // are the original block addresses; jump-table targets come from the INFO_* tables.
     /** Draws the info panel (portrait, name, status, health, details) of the first selected object. */
     drawSelectionInfo() {
-      const backBuf = G.app.getBackBuffer();
+      const backBuf = G.app.getBackBuffer() as Surface;
       const localPlayer = this.world.getLocalPlayer();
       if (uint16(this.selectionList.items.getCount()) === 0) {
         return;
@@ -1317,7 +1317,7 @@ export class CGameScreen {
     // 0xad3 marker animation, the group number above selected units and the rubber-band rectangle.
     /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
     drawMapView() {
-      const backBuf = G.app.getBackBuffer();
+      const backBuf = G.app.getBackBuffer() as Surface;
       const clipTop = this.mapViewTop;
       const clipBottom = (clipTop + this.mapViewHeight) | 0;
       const clipLeft = this.mapViewLeft;
@@ -1472,7 +1472,7 @@ export class CGameScreen {
     // its highlight cell from Menu.bmp.
     /** Blits the menu button strip and the highlight of the hovered menu button. */
     drawMenuStrip() {
-      const backBuf = G.app.getBackBuffer();
+      const backBuf = G.app.getBackBuffer() as Surface;
       const srcRect = new Rect();
       if (this.hoveredMenuButton < 0) {
         srcRect.left = 0x9e;
@@ -1548,7 +1548,7 @@ export class CGameScreen {
     // map object under the cursor, the text-entry prompt, then blits one icon per message.
     /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
     drawMessagesAndTooltips() {
-      const backBuf = G.app.getBackBuffer();
+      const backBuf = G.app.getBackBuffer() as Surface;
       let lineY = HUD.menuButton.bottom;
       let textBuf = "";
       const msgLog = this.messageLog;
@@ -1996,7 +1996,7 @@ export class CGameScreen {
     // or not at all when even the half-scale diamond does not fit.
     /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
     drawMinimap() {
-      const backBuf = G.app.getBackBuffer();
+      const backBuf = G.app.getBackBuffer() as Surface;
       this.sprites.setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
       const mapWidth = int16(this.world.getMapWidth());
       const mapHeight = int16(this.world.getMapHeight());
@@ -2465,7 +2465,7 @@ export class CGameScreen {
     // windows and handles the sync-timeout banner. Called once per frame.
     /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
     runFrame(clearFlag: number) {
-      const backBuffer = G.app.getBackBuffer();
+      const backBuffer = G.app.getBackBuffer() as Surface;
       if (clearFlag !== 0) {
         this.isMinimapTerrainReady = 0;
       }

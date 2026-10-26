@@ -8,6 +8,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { ugt } from "../runtime/mem.js";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.js";
 import { emptyHudButtonBaseDtor } from "./trivial.js";
+import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CTileSet } from "./classes.ts";
 
@@ -70,7 +71,7 @@ export class CHudButton {
     drawTooltipText() {
       let line2Len = 0;
       let firstPass = 1;
-      const backSurf = G.app.getBackBuffer();
+      const backSurf = G.app.getBackBuffer() as Surface;
       const font = G.app.getFont(1);
       const text = this.tooltipText;
       let line1Len = text.length;
