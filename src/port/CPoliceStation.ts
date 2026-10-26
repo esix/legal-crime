@@ -6,13 +6,15 @@ import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { clearGameHudButton } from "./app.js";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
-import type { CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CTileSet, CWorld } from "./classes.ts";
 
 // Jump table of the patrol destination switch (code addresses of the case blocks), indexed by direction 0..3.
 const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_420a10 at 0x420a10
     getKind() {
       return 0xb;
@@ -99,9 +101,9 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429dd2 at 0x429dd2
     // animate is unused.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      const p = this.parentBlock;
-      const spriteId = p.getCellSpriteIndex(blockSpriteArg, x, y, -1);
       // The parent block of a live police station is always a CCityBlock.
+      const p = this.parentBlock as CCityBlock;
+      const spriteId = p.getCellSpriteIndex(blockSpriteArg);
       return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 

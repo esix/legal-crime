@@ -24,6 +24,8 @@ function qwordHalves(x: any) {
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {

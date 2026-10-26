@@ -10,6 +10,8 @@ import type { CWorld } from "./classes.ts";
 
 // vtable 0x47cdb0
 export class CEmptyLot extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_409430 at 0x409430
     getKind() {
       return 3;

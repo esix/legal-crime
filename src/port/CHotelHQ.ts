@@ -11,7 +11,7 @@ import { crtFtol, format } from "./crt.js";
 import { FAVOUR_ACTIONS } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
-import type { CTileSet, CRecruitCommand, CPlayer, CWorld } from "./classes.ts";
+import type { CCityBlock, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [
@@ -25,6 +25,8 @@ const NO_MESSAGE_POS = -1;
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_4150d2 at 0x4150d2
     onAddedToWorld() {
       super.onAddedToWorld();
@@ -388,24 +390,24 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415e07 at 0x415e07
     // animate is not read.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      const p = this.parentBlock;
+      const p = this.parentBlock as CCityBlock;
       const cellSprite = p.getCellSpriteIndex(blockSpriteArg);
       const result = tileDrawer.drawSprite((cellSprite << 16) >> 16, x, y, -1);
       if (this.localRelation === 0) {
-        if (this.parentBlock.isBlockTimerExpired()) {
+        if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
           return tileDrawer.drawSprite(0xdc9, x, (y + -0x1e) | 0, -1);
         }
       } else {
         const relation = this.localRelation;
         if (relation === 1) {
-          if (this.parentBlock.isBlockTimerExpired()) {
+          if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
             return tileDrawer.drawSprite(0xdca, x, (y + -0x1e) | 0, -1);
           }
         } else {
           if (relation !== 2) {
             return result;
           }
-          if (this.parentBlock.isBlockTimerExpired()) {
+          if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
             return tileDrawer.drawSprite(0xdcb, x, (y + -0x1e) | 0, -1);
           }
         }

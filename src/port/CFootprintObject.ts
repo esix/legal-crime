@@ -7,6 +7,8 @@ import { CStaticObject } from "./classes.ts";
 // </imports>
 
 export class CFootprintObject extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     getKind(..._args: any[]) { return deadCode('sub_403340'); }   // not ported (dead code)
 
     getPlacementKind(..._args: any[]) { return deadCode('sub_403350'); }   // not ported (dead code)

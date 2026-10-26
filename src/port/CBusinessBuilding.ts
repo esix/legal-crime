@@ -14,7 +14,7 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CCharacter, CPlayer, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -35,6 +35,8 @@ const CAPTURE_HP_RATIO = 0.15;
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
 export class CBusinessBuilding extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     declare businessName: string;
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events 1 (income), 2 (weekly) and 4 (periodic scan and repair).
@@ -74,7 +76,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420e70 at 0x420e70
     /** Returns the district multiplier (1.0, 1.25, 1.875). */
     getDistrictIncomeFactor(): number {
-      const blk = this.parentBlock;
+      const blk = this.parentBlock as CCityBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === 0) {
         return toFloat32(fromInt32(1));
@@ -93,7 +95,7 @@ export class CBusinessBuilding extends CStaticObject {
     onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
       if (code === 4) {
-        const blk = this.parentBlock;
+        const blk = this.parentBlock as CCityBlock;
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;
         this.scanSurroundings();
         let skip = false;
@@ -172,7 +174,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.updateRelation();
         }
       }
-      const blk = this.parentBlock;
+      const blk = this.parentBlock as CCityBlock;
       return blk.ensureCollectorFor(this);
     }
 
@@ -202,7 +204,7 @@ export class CBusinessBuilding extends CStaticObject {
               const districtClass = bizEntry.districtClass;   // 3 = any
               next: {
                 if (districtClass !== 3) {
-                  const blk = this.parentBlock;
+                  const blk = this.parentBlock as CCityBlock;
                   if (blk.getDistrictClass() !== districtClass) {
                     break next;
                   }
@@ -439,7 +441,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (localPlayer3.hasFavoursFor(0x15) === 0) {
           break tail;
         }
-        const blk2 = this.parentBlock;
+        const blk2 = this.parentBlock as CCityBlock;
         if (blk2.isBlockTimerExpired() === 0) {
           break tail;
         }
@@ -558,9 +560,9 @@ export class CBusinessBuilding extends CStaticObject {
           const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
           ownerPlayer.addIncome(salePrice);
           const bizClass = BUSINESS_TYPES[this.businessType].tier;
-          const blk = this.parentBlock;
+          const blk = this.parentBlock as CCityBlock;
           const districtClass = blk.getDistrictClass();
-          const newType = this.parentBlock.pickRandomBusinessType(districtClass, bizClass);
+          const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, bizClass);
           this.setBusinessType(newType);
           this.collectIncome();
           this.setOwner(0);
@@ -739,7 +741,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
     // when animate is set. Returns the result of the last drawSprite call.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      const blk0 = this.parentBlock;
+      const blk0 = this.parentBlock as CCityBlock;
       let baseResult = blk0.getCellSpriteIndex(blockSpriteArg);
       baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
 
@@ -748,7 +750,7 @@ export class CBusinessBuilding extends CStaticObject {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70a), 0x4222c5);
         }
-        const blk = this.parentBlock;
+        const blk = this.parentBlock as CCityBlock;
         blk.isBlockTimerExpired();
         return tileDrawer.drawSprite(0xdc8, x, (y + -0xf) | 0, this.buildingAnimFrame);
       }
@@ -760,7 +762,7 @@ export class CBusinessBuilding extends CStaticObject {
             const n = (this.buildingAnimFrame + 1) | 0;
             this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70e), 0x42245f);
           }
-          const blk = this.parentBlock;
+          const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
             return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
           }
@@ -774,7 +776,7 @@ export class CBusinessBuilding extends CStaticObject {
             const n = (this.buildingAnimFrame + 1) | 0;
             this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70f), 0x4224da);
           }
-          const blk = this.parentBlock;
+          const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
             return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
           }
@@ -787,7 +789,7 @@ export class CBusinessBuilding extends CStaticObject {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70d), 0x42234c);
         }
-        const blk = this.parentBlock;
+        const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() !== 0) {
           return tileDrawer.drawSprite(0x70d, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
@@ -800,7 +802,7 @@ export class CBusinessBuilding extends CStaticObject {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x710), 0x422532);
         }
-        const blk = this.parentBlock;
+        const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
           return drawDamaged_422aac(this, tileDrawer, x, y);
         }
@@ -852,7 +854,7 @@ export class CBusinessBuilding extends CStaticObject {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x711), 0x422808);
         }
-        const blk = this.parentBlock;
+        const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
           return drawDamaged_422aac(this, tileDrawer, x, y);
         }
@@ -884,7 +886,7 @@ export class CBusinessBuilding extends CStaticObject {
         const n = (this.buildingAnimFrame + 1) | 0;
         this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x9d3), 0x4223da);
       }
-      const blk = this.parentBlock;
+      const blk = this.parentBlock as CCityBlock;
       if (blk.isBlockTimerExpired() === 0) {
         return drawDamaged_422aac(this, tileDrawer, x, y);
       }
@@ -1013,9 +1015,9 @@ export class CBusinessBuilding extends CStaticObject {
         this.localRelation = 5;
       }
       const t = BUSINESS_TYPES[this.businessType].tier;
-      const blk = this.parentBlock;
+      const blk = this.parentBlock as CCityBlock;
       const r = blk.getDistrictClass();
-      const newType = this.parentBlock.pickRandomBusinessType(r, t);
+      const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(r, t);
       this.setBusinessType(newType);
       this.collectIncome();
       return this.setOwner(0);
@@ -1089,7 +1091,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Base by district class (0 → 10, 1 → 5, else 0) plus a bonus by unit type; negative (as int16) → 0.
     /** Attempt count (by district and unit type) at which a capture raises an alarm. */
     getAttemptsBeforeAlarm(unitType: number) {
-      const blk = this.parentBlock;
+      const blk = this.parentBlock as CCityBlock;
       const ebx0 = blk.getDistrictClass();
       let attempts;
       if (ebx0 === 0) {
@@ -1611,7 +1613,7 @@ function bizTimerEvent1_42101f(building: CBusinessBuilding) {
   const slotLen = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
   if (BUSINESS_TYPES[building.businessType].income > 0) {
-    const blk = building.parentBlock;
+    const blk = building.parentBlock as CCityBlock;
     if (blk.isBlockTimerExpired() !== 0) {
       if (building.getCurrentCommand() === 0) {
         if (building.collectorActive !== 0) {

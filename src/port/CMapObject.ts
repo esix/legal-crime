@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
-import type { CCharacter, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {
@@ -173,7 +173,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_424070 at 0x424070
     /** Returns the embedded list of occupants (static objects), else null. */
-    getOccupantList() {
+    getOccupantList(): CObList | 0 {
       return 0;
     }
 
@@ -508,7 +508,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_439810 at 0x439810
     /** Returns the city block containing this object (mobiles ask their host). */
-    getParentBlock() {
+    getParentBlock(): CCityBlock | 0 {
       return 0;
     }
 

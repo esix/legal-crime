@@ -16,7 +16,7 @@ import { isUnsignedGreater, isUnsignedLess } from "./math.js";
 import { tickRandomCountdown } from "./random.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CTileSet, CMapObject, CPlayer, CRoad, CStaticObject, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
@@ -1565,7 +1565,7 @@ export class CCharacter extends CMobileObject {
       let order = 1;                          // 1 = move/attack, 0 = extort (command 2)
       if (target.getKind() !== 0) {
       } else if (target.getOwner() === this.owner) {
-      } else if (target.getBusinessCategory() === 7) {
+      } else if ((target as CBusinessBuilding).getBusinessCategory() === 7) {   // kind 0: a business
       } else {
         const player = this.owner;
         if (!player) {

@@ -10,8 +10,13 @@ import { CMapObject, CObList, setClass } from "./classes.ts";
 import type { CTileSet, CCharacter, CCityBlock, CWorld } from "./classes.ts";
 
 export abstract class CStaticObject extends CMapObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare cellPos: number;            // packed x | y << 16
+    declare occupants: CObList;         // the mobiles in the cell
+    declare parentBlock: CCityBlock | 0;
+
+    // Pure virtual in the original (null vtable slot 25).
+    abstract getFootprintSize(): number;
+
     // Original: sub_402910 at 0x402910
     getPosition() {
       return this.cellPos;
@@ -105,7 +110,7 @@ export abstract class CStaticObject extends CMapObject {
       let occupant = list.seek(8, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
-      const parent = this.parentBlock;
+      const parent = this.parentBlock as CCityBlock;
       result = parent.getCellSpriteIndex(blockSpriteArg);
       tileDrawer.drawSprite(int16(result), x, y, -1);
       result = this.getKind();
@@ -407,7 +412,7 @@ export abstract class CStaticObject extends CMapObject {
     // Forwards to the parent block.
     /** District class of the containing block (block table +8); statics forward to parent. */
     getDistrictClass() {
-      const parent = this.parentBlock;
+      const parent = this.parentBlock as CCityBlock;
       return parent.getDistrictClass();
     }
 

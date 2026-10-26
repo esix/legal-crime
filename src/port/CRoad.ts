@@ -8,6 +8,8 @@ import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_420c10 at 0x420c10
     getTypeName() {
       return G.stringTable.getString(0x17, 0);
