@@ -15,20 +15,15 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream. Returns the result of the last stream call.
     readFromStream(stream: any) {
-        let lastResult = stream.readInt16(ref(this, 'field_0x88'));
-        let idx = 0;
-        if (int16(this.startPointCount) > idx) {
-            do {
-                // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30 (the count
-                // comes from the stream, unclamped; element 30 aliases startPointCount itself, later ones lie past the
-                // 0x8c-byte object).
-                const point = this.startPoints[idx];
-                stream.readInt16(ref(point, 'field_0x0'));
-                lastResult = stream.readInt16(ref(point, 'field_0x2'));
-                idx = int16(idx + 1);
-            } while (int16(this.startPointCount) > idx);
+        this.startPointCount = stream.readInt16();
+        // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30 (the count comes
+        // from the stream, unclamped; element 30 aliases startPointCount itself, later ones lie past the 0x8c-byte
+        // object).
+        for (let i = 0; i < this.startPointCount; i++) {
+            const point = this.startPoints[i];
+            point.field_0x0 = stream.readInt16();
+            point.field_0x2 = stream.readInt16();
         }
-        return lastResult;
     }
 
     // Original: sub_404004 at 0x404004

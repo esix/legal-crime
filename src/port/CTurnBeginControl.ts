@@ -1,7 +1,6 @@
 // Network control that starts a lockstep turn; extends CControl. Factory id 5.
 // Original: vtable 0x476284, size 0x14.
 // <imports>
-import { ref } from "../runtime/mem.js";
 import { CControl, randomBelow, setClass } from "./classes.ts";
 // </imports>
 
@@ -30,7 +29,7 @@ export class CTurnBeginControl extends CControl {
     // Original: sub_4047a3 at 0x4047a3
     // Read.
     readFromStream(stream: any) {
-      return stream.readInt8(ref(this, 'field_0x10'));
+      this.lockstepTurn = stream.readInt8();
     }
 
     // Original: sub_4047c0 at 0x4047c0

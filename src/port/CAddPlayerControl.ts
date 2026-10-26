@@ -3,7 +3,7 @@
 // NUL-terminated char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
-import { localRef, ref } from "../runtime/mem.js";
+import { localRef } from "../runtime/mem.js";
 import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { cString } from "./crt.js";
@@ -101,10 +101,9 @@ export class CAddPlayerControl extends CControl {
     // Original: sub_4042f5 at 0x4042f5
     // Deserializes the control (see writeToStream).
     readFromStream(stream: any) {
-      stream.readInt16(ref(this, 'field_0x10'));
-      stream.readInt8(ref(this, 'field_0x12'));
+      this.createdPlayerId = stream.readInt16();
+      this.createdPlayerKind = stream.readInt8();
       this.createdPlayerName = stream.readString();
-      return this.createdPlayerName.length;
     }
 
     // Original: sub_404326 at 0x404326

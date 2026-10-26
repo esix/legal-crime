@@ -4,7 +4,7 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { elemPtr, int16, localRef, pack16, ref, uint16 } from "../runtime/mem.js";
+import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
 import { clock, memmove, srand } from "./crt.js";
@@ -240,19 +240,13 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403c80 at 0x403c80
     // Read.
     readFromStream(stream: any) {
-      stream.readInt16(ref(this, 'field_0x14'));
-      stream.readInt16(ref(this, 'field_0x12'));
-      stream.readInt16(ref(this, 'field_0x10'));
-      stream.readInt16(ref(this, 'field_0x16'));
-      stream.readInt16(ref(this, 'field_0x1a'));
-      // UNVERIFIED: this stack slot starts with an unknown value in the original (taken as 0); only its low word
-      // is read back after the int16 read.
-      const modeRef = localRef(0);
-      stream.readInt16(modeRef);
-      this.alliedVictoryMode = (modeRef.get() << 16) >> 16;
-      stream.readInt32(ref(this, 'field_0x7874'));
-      // the original returns a stale value here (last call's result)
-      return;
+      this.randomSeed = stream.readInt16();
+      this.mapWidth = stream.readInt16();
+      this.mapHeight = stream.readInt16();
+      this.blockRecordCount = stream.readInt16();
+      this.startPointCount = stream.readInt16();
+      this.alliedVictoryMode = stream.readInt16();
+      this.startingMoney = stream.readInt32();
     }
 
     // Original: sub_404af0 at 0x404af0

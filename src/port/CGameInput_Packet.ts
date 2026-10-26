@@ -3,7 +3,7 @@
 // scalar out-params are refs (`.set`).
 // Original: vtable 0x476514, size 0x114.
 // <imports>
-import { localRef } from "../runtime/mem.js";
+import { int16, int8, localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";
@@ -49,37 +49,29 @@ export class CGameInput_Packet extends CGameInput {
         return; // the original returns no value here
     }
 
+    // Parses the number at the cursor with format and moves the cursor past its token.
+    // UNVERIFIED: when there is no number the original leaves the caller's variable unchanged (an uninitialised
+    // local in most callers); 0 here.
+    private readNumber(format: string): number {
+        const value = scanText(this.packetData.subarray(this.readCursor), format).values[0] ?? 0;
+        this.readCursor = (this.readCursor + measureNextToken(this.packetData.subarray(this.readCursor))) | 0;
+        return value;
+    }
+
     // Original: sub_405012 at 0x405012
-    // Returns the token length.
-    readInt8(out: any) {
-        // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %d ").values[0] ?? 0) & 0xff;
-        out.set((parsed << 24) >> 24);
-        const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
-        this.readCursor = (this.readCursor + consumed) | 0;
-        return consumed;
+    // (The original stores the value through a pointer and returns the token length.)
+    readInt8(): number {
+        return int8(this.readNumber(" %d "));
     }
 
     // Original: sub_405061 at 0x405061
-    // Returns the token length.
-    readInt16(out: any) {
-        // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %d ").values[0] ?? 0) & 0xffff;
-        out.set((parsed << 16) >> 16);
-        const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
-        this.readCursor = (this.readCursor + consumed) | 0;
-        return consumed;
+    readInt16(): number {
+        return int16(this.readNumber(" %d "));
     }
 
     // Original: sub_4050b2 at 0x4050b2
-    // Returns the token length.
-    readInt32(out: any) {
-        // UNVERIFIED: uninitialised in the original (a stale value is kept if sscanf assigns nothing); 0 here.
-        const parsed = (scanText(this.packetData.subarray(this.readCursor), " %ld ").values[0] ?? 0) | 0;
-        out.set(parsed);
-        const consumed = measureNextToken(this.packetData.subarray(this.readCursor));
-        this.readCursor = (this.readCursor + consumed) | 0;
-        return consumed;
+    readInt32(): number {
+        return this.readNumber(" %ld ") | 0;
     }
 
     // Original: sub_405101 at 0x405101
@@ -126,31 +118,21 @@ export class CGameInput_Packet extends CGameInput {
 
     // Original: sub_414fd0 at 0x414fd0
     // Reads a command type byte, creates the command, loads it from the stream, and deletes it again if it fails
-    // validation. commandOut is a ref receiving the command (or 0). Returns this.
-    /** Reads a command from the packet stream, creating and loading it; deletes it if rejected. */
-    readCommand(commandOut: any) {
-        // Uninitialised in the original, but never observed: readInt8 always stores the byte that is then read.
-        const typeIdRef = localRef(0);
-        commandOut.set(0);
-        let res = this.beginRead();
-        if ((res & 0xffff) !== 0) {
-            this.readInt8(typeIdRef);
-            res = createObjectByTypeId(typeIdRef.get());
-            commandOut.set(res);
-            res = this.getWorld();
-            let command = commandOut.get();
-            command.setWorld(res);
-            command = commandOut.get();
-            command.readFromStream(this);
-            this.endRead();
-            command = commandOut.get();
-            res = command.validateCommand();
-            if (res === 0) {
-                crtOperatorDelete(commandOut.get());
-                commandOut.set(0);
-            }
+    // validation. (The original stores the command through a pointer and returns this.)
+    /** Reads a command from the next packet: the command, or 0 when there is none or it is rejected. */
+    readCommand(): any {
+        if ((this.beginRead() & 0xffff) === 0) {
+            return 0;
         }
-        return this;
+        const command: any = createObjectByTypeId(this.readInt8());
+        command.setWorld(this.getWorld());
+        command.readFromStream(this);
+        this.endRead();
+        if (command.validateCommand() === 0) {
+            crtOperatorDelete(command);
+            return 0;
+        }
+        return command;
     }
 }
 

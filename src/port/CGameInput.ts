@@ -13,21 +13,24 @@ export class CGameInput {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_404cb7 at 0x404cb7
-    /** Parses the next integer token and stores it as int16. */
-    readInt16(out: any) {
-      return; // the original returns a stale value
+    // The base reads (and the original stores) nothing; only CGameInput_Packet is ever created.
+    /** Reads the next number as int16. */
+    readInt16(): number {
+      return 0;
     }
 
     // Original: sub_404cc0 at 0x404cc0
-    /** Parses the next long integer token and stores it as int32. */
-    readInt32(out: any) {
-      return; // the original returns a stale value
+    // The base reads (and the original stores) nothing.
+    /** Reads the next number as int32. */
+    readInt32(): number {
+      return 0;
     }
 
     // Original: sub_404cc7 at 0x404cc7
-    /** Parses the next integer token and stores it as int8. */
-    readInt8(out: any) {
-      return; // the original returns a stale value
+    // The base reads (and the original stores) nothing.
+    /** Reads the next number as int8. */
+    readInt8(): number {
+      return 0;
     }
 
     // Original: sub_404cd0 at 0x404cd0

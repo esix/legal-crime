@@ -1,7 +1,6 @@
 // Network control message asking the world to add a joining player (base CControl).
 // Original: vtable 0x4762f0, size 0x18, factory id 6.
 // <imports>
-import { ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 // </imports>
 
@@ -29,8 +28,8 @@ export class CJoinRequestControl extends CControl {
     // Original: sub_404860 at 0x404860
     // Read.
     readFromStream(stream: any) {
-      stream.readInt16(ref(this, 'field_0x10'));
-      return stream.readInt32(ref(this, 'field_0x14'));
+      this.unused10 = stream.readInt16();
+      this.sessionId = stream.readInt32();
     }
 
     // Original: sub_404890 at 0x404890

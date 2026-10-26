@@ -2,7 +2,6 @@
 // number (int16) and the phase (int8).
 // Original: vtable 0x476218, size 0x14, factory id 4.
 // <imports>
-import { ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 // </imports>
 
@@ -33,10 +32,8 @@ export class CTurnAckControl extends CControl {
     // Original: sub_4046d1 at 0x4046d1
     // vtable slot +0x48 (Read).
     readFromStream(stream: any) {
-      // stream reads int16*
-      stream.readInt16(ref(this, 'field_0x10'));
-      // stream reads int8*
-      return stream.readInt8(ref(this, 'field_0x12'));
+      this.senderPlayerNumber = stream.readInt16();
+      this.syncPhase = stream.readInt8();
     }
 
     // Original: sub_404700 at 0x404700

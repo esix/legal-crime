@@ -8,7 +8,7 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
-import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CPtr, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
@@ -935,24 +935,20 @@ export class CWorld {
         if (this.isRelayMode === 0) {
             return 0;
         }
-        let gotCommand = 0;
-        const cmdRef = localRef(gotCommand);        // CCommand* out-param
-        this.commandInput.readCommand(cmdRef);
-        if (cmdRef.get() !== gotCommand) {
-            gotCommand = 1;
-            let cmd = cmdRef.get();
-            if (cmd.executesImmediately() !== 0) {
-                cmd = cmdRef.get();
-                if (cmd.onTimerEvent(gotCommand) !== 0) {
-                    crtOperatorDelete(cmdRef.get());
-                }
-            } else {
-                const gameTime = this.copyGameTimeTo(nowTime);
-                const nextPeriod = gameTime.roundUpToNextPeriod(nextHour);
-                this.scheduleEvent(cmdRef.get(), gotCommand, nextPeriod.field_0x0);
-            }
+        const cmd = this.commandInput.readCommand();
+        if (cmd === 0) {
+            return 0;
         }
-        return gotCommand;
+        if (cmd.executesImmediately() !== 0) {
+            if (cmd.onTimerEvent(1) !== 0) {
+                crtOperatorDelete(cmd);
+            }
+        } else {
+            const gameTime = this.copyGameTimeTo(nowTime);
+            const nextPeriod = gameTime.roundUpToNextPeriod(nextHour);
+            this.scheduleEvent(cmd, 1, nextPeriod.field_0x0);
+        }
+        return 1;
     }
 
     // Original: sub_43b3e1 at 0x43b3e1

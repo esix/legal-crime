@@ -3,7 +3,6 @@
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
 // Original: vtable 0x483830, size 0x28.
 // <imports>
-import { localRef, ref, setLo16 } from "../runtime/mem.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -118,71 +117,34 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426c60 at 0x426c60
+    // The issuing player, the actors, the targets and the parameters; each list is a 16-bit count and that many
+    // 32-bit numbers (actor and target ids keep their low words).
+    // UNVERIFIED: a negative count makes the original request a huge size. Its operator new returns NULL on failure
+    // instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a small block; the
+    // fill loop is skipped either way. `new Int16Array(negative)` throws RangeError here.
     readFromStream(stream: any) {
-      let rv;
-      let idx;
-      const playerIdRef = localRef(0);              // int32 (uninitialised in the original until the stream writes it)
-      const countRef = localRef(0);             // int16
-      const actorIdRef = localRef(0);              // int32
-      const targetIdRef = localRef(0);              // int32
-      rv = stream.readInt32(playerIdRef);
-      this.issuingPlayerId = playerIdRef.get() & 0xffff;
-      rv = stream.readInt16(countRef);
-      this.actorCount = (countRef.get() << 16) >> 16;
-      if (((countRef.get() << 16) >> 16) !== 0) {
-        // UNVERIFIED: a negative count makes the original request a huge size. Its operator new returns NULL on
-        // failure instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a
-        // small block; the fill loop is skipped either way. `new Int16Array(negative)` throws RangeError here.
-        rv = new Int16Array((countRef.get() << 16) >> 16);
-        this.actorIds = rv;
-        idx = 0;
-        if (((countRef.get() << 16) >> 16) > idx) {
-          // buffer pointer re-read every iteration
-          do {
-            rv = stream.readInt32(actorIdRef);
-            const id = (actorIdRef.get() << 16) >> 16;
-            rv = this.actorIds;
-            rv[idx] = id;
-            idx = ((idx + 1) << 16) >> 16;
-          } while (idx < ((countRef.get() << 16) >> 16));
+      this.issuingPlayerId = stream.readInt32() & 0xffff;
+      this.actorCount = stream.readInt16();
+      if (this.actorCount !== 0) {
+        this.actorIds = new Int16Array(this.actorCount);
+        for (let i = 0; i < this.actorCount; i++) {
+          this.actorIds[i] = stream.readInt32();
         }
       }
-      rv = stream.readInt16(countRef);
-      this.targetCount = (countRef.get() << 16) >> 16;
-      if (((countRef.get() << 16) >> 16) !== 0) {
-        // UNVERIFIED: negative count, as above.
-        rv = new Int16Array((countRef.get() << 16) >> 16);
-        this.targetIds = rv;
-        idx = 0;
-        if (((countRef.get() << 16) >> 16) > idx) {
-          do {
-            rv = stream.readInt32(targetIdRef);
-            const id = (targetIdRef.get() << 16) >> 16;
-            rv = this.targetIds;
-            rv[idx] = id;
-            idx = ((idx + 1) << 16) >> 16;
-          } while (idx < ((countRef.get() << 16) >> 16));
+      this.targetCount = stream.readInt16();
+      if (this.targetCount !== 0) {
+        this.targetIds = new Int16Array(this.targetCount);
+        for (let i = 0; i < this.targetCount; i++) {
+          this.targetIds[i] = stream.readInt32();
         }
       }
-      rv = stream.readInt16(countRef);
-      const numParams = (countRef.get() << 16) >> 16;
-      this.paramCount = numParams;
-      if (numParams === 0) {
-        // the original sets only the low 16 bits of the return value
-        return setLo16(rv, numParams);
+      this.paramCount = stream.readInt16();
+      if (this.paramCount !== 0) {
+        this.params = new Int32Array(this.paramCount);
+        for (let i = 0; i < this.paramCount; i++) {
+          this.params[i] = stream.readInt32();
+        }
       }
-      // UNVERIFIED: negative count, as above (`new Int32Array(negative)` throws RangeError).
-      rv = new Int32Array(numParams);
-      this.params = rv;
-      idx = 0;
-      if (((countRef.get() << 16) >> 16) > idx) {
-        do {
-          // out-param: element i of params
-          rv = stream.readInt32(ref(this.params, idx));
-          idx = ((idx + 1) << 16) >> 16;
-        } while (idx < ((countRef.get() << 16) >> 16));
-      }
-      return rv;
     }
 
     // Original: sub_426da4 at 0x426da4

@@ -3,7 +3,7 @@
 // Original: vtable 0x475ff8, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { fieldPtr, int16, ref } from "../runtime/mem.js";
+import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
 // </imports>
@@ -13,20 +13,15 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403e10 at 0x403e10
     // Returns the result of the last stream call.
     readFromStream(stream: any) {
-        let lastResult = stream.readInt16(ref(this, 'field_0x88'));
-        let idx = 0;
-        if (int16(this.blockRecordCount) > idx) {
-            do {
-                // UNVERIFIED: the original reads past the end of blockRecords when the stream-supplied count is over
-                // 20 (no clamp; element 20 aliases blockRecordCount itself, later ones lie past the object).
-                const record = this.blockRecords[idx];
-                stream.readInt16(ref(record, 'field_0x0'));
-                stream.readInt16(ref(record, 'field_0x2'));
-                lastResult = stream.readInt16(ref(record, 'field_0x4'));
-                idx = int16(idx + 1);
-            } while (int16(this.blockRecordCount) > idx);
+        this.blockRecordCount = stream.readInt16();
+        // UNVERIFIED: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
+        // clamp; element 20 aliases blockRecordCount itself, later ones lie past the object).
+        for (let i = 0; i < this.blockRecordCount; i++) {
+            const record = this.blockRecords[i];
+            record.field_0x0 = stream.readInt16();
+            record.field_0x2 = stream.readInt16();
+            record.field_0x4 = stream.readInt16();
         }
-        return lastResult;
     }
 
     // Original: sub_403e86 at 0x403e86

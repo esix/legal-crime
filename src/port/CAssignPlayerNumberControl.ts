@@ -1,7 +1,6 @@
 // Network control that assigns the local player number for a session. Extends CControl. Factory id 7.
 // Original: vtable 0x47635c, size 0x18.
 // <imports>
-import { ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 // </imports>
 
@@ -29,8 +28,8 @@ export class CAssignPlayerNumberControl extends CControl {
     // Original: sub_404980 at 0x404980
     // Deserializes the control.
     readFromStream(stream: any) {
-      stream.readInt32(ref(this, 'field_0x10'));
-      return stream.readInt16(ref(this, 'field_0x14'));
+      this.sessionId = stream.readInt32();
+      this.playerNumber = stream.readInt16();
     }
 
     // Original: sub_4049b0 at 0x4049b0
