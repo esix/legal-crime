@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.js";
 import { spreadVisibility } from "./visibility.js";
 // </imports>
-import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CVictoryCondition, CPlayer } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CHotelHQ, CLocalPlayer, CMapObject, CObList, CPlayer, CPtr, CVictoryCondition } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -74,16 +74,61 @@ const CATEGORY0_FACTOR = 100;
 
 // vtable 0x48d2f0
 export class CWorld {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CWorld").
+    declare mapWidth: number;
+    declare mapHeight: number;
+    declare halfMapWidth: number;
+    declare halfMapHeight: number;
+    declare cellGridRows: (Uint16Array | 0)[] | 0;  // per map row: the object id in each cell
+    declare objectTable: (CGameObject | 0)[] | 0;   // by object id
+    declare objectCount: number;
+    declare categoryLists: CObList[];
+    // scheduler, timerObject, commandOutput, commandInput: set by every constructor (initWorld*), never cleared
+    declare scheduler: CScheduler;
+    declare unknown15e: number;
+    declare localPlayer: CLocalPlayer | 0;
+    declare gameTime: CPtr;
+    declare syncIntervalMs: number;
+    declare gameRunning: number;
+    declare timerObject: CTurnSyncTimer;
+    declare notifyCallback: ((context: CApp, value: any, code: number) => any) | 0;
+    declare notifyContext: CApp | 0;
+    declare isHost: number;
+    declare isRelayMode: number;
+    declare localPlayerNumber: number;
+    declare playerCount: number;
+    declare phaseAckCount: number;
+    declare isLocalTurnDone: number;
+    declare localSessionId: number;
+    declare isEpisodeLoaded: number;
+    declare isLocalPlayerJoined: number;
+    declare isMapLoaded: number;
+    declare syncPhase: number;
+    declare startPositions: Uint32Array;
+    declare startPositionCount: number;
+    declare isRandomStart: number;
+    declare commandOutput: CGameOutput;
+    declare commandInput: CGameInput;
+    declare categoryFactorTable: Float32Array;
+    declare isAlliedVictory: number;
+    declare initError: number;
+    declare categoryLevels: Int16Array;
+    declare startingMoney: number;
+    declare lastAppliedSyncPhase: number;
+    declare eventsPerTickBudget: number;
+    declare episodeIndex: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_43ab22 at 0x43ab22
     // The id is read as an unsigned 16-bit value.
-    /** Return world object for id from the object table, or 0 if out of range */
-    getObjectById(id: number) {
+    /**
+     * Return world object for id from the object table, or 0 if out of range. Untyped: the table holds objects of
+     * every class, and callers know which kind they look up (the original casts).
+     */
+    getObjectById(id: number): any {
         if (uint16(this.objectCount) > uint16(id)) {
-            return this.objectTable[uint16(id)];
+            return (this.objectTable as (CGameObject | 0)[])[uint16(id)];
         }
         return 0;
     }
@@ -442,7 +487,7 @@ export class CWorld {
         if (uint16(this.objectCount) !== 0) {
             do {
                 // raw operator delete, no virtual destructor call
-                crtOperatorDelete(this.objectTable[uint16(i)]);
+                crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[uint16(i)]);
                 i = int16(i + 1);
             } while (uint16(this.objectCount) > uint16(i));
         }
@@ -519,7 +564,7 @@ export class CWorld {
         const id = uint16(objectId);
         const x = int16(packedPos);
         const y = highInt16(packedPos);
-        this.cellGridRows[y][x] = id;
+        (this.cellGridRows as Uint16Array[])[y][x] = id;
         return id;
     }
 
@@ -535,7 +580,7 @@ export class CWorld {
         let newId = this.objectCount;
         this.objectCount = uint16(this.objectCount + 1);
         newId = newId & 0xffff;
-        this.objectTable[newId] = object;
+        (this.objectTable as (CGameObject | 0)[])[newId] = object;
         object.onAddedToWorld();
         if (uint16(object.getPlacementKind()) === 1) {
             let block: any = 0;
@@ -580,7 +625,7 @@ export class CWorld {
     getCellObjectId(packedPos: number) {
         const cellX = int16(packedPos);
         const cellY = highInt16(packedPos);
-        return this.cellGridRows[cellY][cellX];
+        return (this.cellGridRows as Uint16Array[])[cellY][cellX];
     }
 
     // Original: sub_43ab50 at 0x43ab50
@@ -588,7 +633,7 @@ export class CWorld {
     unregisterObject(object: CGameObject) {
         if (uint16(object.getObjectId()) !== 0) {
             const id = object.getObjectId() & 0xffff;
-            this.objectTable[id] = 0;
+            (this.objectTable as (CGameObject | 0)[])[id] = 0;
         }
         object.onRemovedFromWorld();
         const placement = int16(object.getPlacementKind());
@@ -827,9 +872,9 @@ export class CWorld {
     // Original: sub_43b271 at 0x43b271
     /** Calls the notification callback fn(context, param, code) if one is set */
     invokeNotifyCallback(param: CGameObject | 0, eventCode: number) {
-        let result = this.notifyCallback;
+        let result: any = this.notifyCallback;
         if (result !== 0) {
-            result = result(this.notifyContext, param, eventCode);
+            result = result(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
         }
         return result;
     }
@@ -943,7 +988,7 @@ export class CWorld {
     // Original: sub_43b677 at 0x43b677
     // The callback gets code 0x1000; messages are posted only in relay mode.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
-    eliminatePlayerWithMessage(player: CAIPlayer) {
+    eliminatePlayerWithMessage(player: CPlayer) {
         let message = "";
         const msgPos = NO_MESSAGE_POS;
         this.invokeNotifyCallback(player, 0x1000);
@@ -964,7 +1009,7 @@ export class CWorld {
     // In relay mode it then checks the remaining players (list 2) for the end of the game (messages 0x13/3 and
     // 0x13/4).
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
-    removePlayerAndCheckVictory(player: CAIPlayer) {
+    removePlayerAndCheckVictory(player: CPlayer) {
         const msgPos = NO_MESSAGE_POS;
         this.unregisterObject(player);
         if (this.isRelayMode === 0) {
@@ -982,8 +1027,8 @@ export class CWorld {
             } while (cand !== 0);
         }
         if (uint16(n) < 2) {
-            if (this.localPlayer.isAlive() !== 0) {
-                const playerNum = this.localPlayer.getPlayerNumber();
+            if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
+                const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let print = 1;
                 if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.getGameTimeValue();
@@ -1052,7 +1097,7 @@ export class CWorld {
             // the original returns the 0 left by the last list call
             return 0;
         }
-        if (this.localPlayer.isAlive() !== 0) {
+        if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
             postGameMessage(3, msgPos, G.stringTable.getString(0x13, 4));
         }
         this.gameRunning = 0;
@@ -1272,7 +1317,7 @@ export class CWorld {
             }
         }
         const localPlayer = this.getLocalPlayer();
-        const playerName = localPlayer.getName();
+        const playerName = (localPlayer as CLocalPlayer).getName();
         const fmt = G.stringTable.getString(0x13, 5);
         message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(0, hqPos, message);

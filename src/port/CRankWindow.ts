@@ -12,7 +12,7 @@ import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CLocalPlayer, CWorld } from "./classes.ts";
 
 // Close box rectangle (exclusive bounds for the hover test).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
@@ -131,14 +131,14 @@ export class CRankWindow {
         if (range > 0 && ule(n, 4)) {
           switch (n) {
             case 0: {
-              const stat = localPlayer.getCash() | 0;
+              const stat = (localPlayer as CLocalPlayer).getCash() | 0;
               // float result truncated to int32
               tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[0] = (barMax - tmp) | 0;
               break;
             }
             case 1: {
-              const stat = localPlayer.getNetIncome() | 0;
+              const stat = (localPlayer as CLocalPlayer).getNetIncome() | 0;
               // float result truncated to int32
               tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[1] = (barMax - tmp) | 0;

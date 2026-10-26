@@ -22,7 +22,7 @@ import { emptyAppConfigDtor, emptyProcedure } from "./trivial.js";
 import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
 // </imports>
-import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CLocalPlayer, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
@@ -1960,7 +1960,7 @@ export class CApp {
     createGameScreen() {
         const localPlayer = (this.world as CWorld).getLocalPlayer();
         const name = this.config.getPlayerName();
-        localPlayer.setName(name);
+        (localPlayer as CLocalPlayer).setName(name);
         this.clearScreen(1, 0, 0);
         // forwardWorldNotify, as a code address
         (this.world as CWorld).setNotifyCallback(forwardWorldNotify, this);
