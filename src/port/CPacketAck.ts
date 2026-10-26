@@ -7,10 +7,11 @@
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { highUint16, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { CNetPlayerSlot, CPacket, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove, memset, scanText, sprintf, strlen } from "./crt.js";
+import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
+import { storeText } from "./packets.js";
 // </imports>
 
 // vtable 0x48df48
@@ -77,30 +78,14 @@ export class CPacketAck extends CPacket {
     // Builds "-1 %ld %d %ld\n" with type 0xb, (short)playerId, sendTick. A CPacket builder.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
     buildPingRequest(playerId: any, sendTick: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        // "-1 %ld %d %ld\n"
-        sprintf(body, "-1 %ld %d %ld\n", 0xb, (playerId << 16) >> 16, sendTick);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d %ld\n", 0xb, (playerId << 16) >> 16, sendTick));
     }
 
     // Original: sub_442e25 at 0x442e25
     // Builds "-1 %ld %d %ld\n" with type 0xc, (short)playerId, echoedTick. A CPacket builder.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
     buildPingReply(playerId: any, echoedTick: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        // "-1 %ld %d %ld\n"
-        sprintf(body, "-1 %ld %d %ld\n", 0xc, (playerId << 16) >> 16, echoedTick);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d %ld\n", 0xc, (playerId << 16) >> 16, echoedTick));
     }
 
     // Original: sub_45a0d0 at 0x45a0d0
@@ -140,43 +125,21 @@ export class CPacketAck extends CPacket {
     // Builds "-2 %ld\n" with type 0xa.
     /** Formats a "-2" type-10 join request control message into the payload. */
     buildJoinRequest() {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-2 %ld\n", 0xa);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-2 %ld\n", 0xa));
     }
 
     // Original: sub_45a180 at 0x45a180
     // Builds "-2 %ld %u\n" with type 0xb, (unsigned char)assignedPlayerId.
     /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
     buildJoinAccepted(assignedPlayerId: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-2 %ld %u\n", 0xb, assignedPlayerId & 0xff);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-2 %ld %u\n", 0xb, assignedPlayerId & 0xff));
     }
 
     // Original: sub_45a1d0 at 0x45a1d0
     // Builds "-2 %ld %u %u %d\n" with type 0xe, (uchar)droppedPlayerId, (schar)turnSequence, (short)reason.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        // "-2 %ld %u %u %d\n"
-        sprintf(body, "-2 %ld %u %u %d\n", 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16));
     }
 
     // Original: sub_45a280 at 0x45a280
@@ -184,83 +147,46 @@ export class CPacketAck extends CPacket {
     // a length byte and the payload of innerPacket.
     /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
     buildRelayedPacket(senderId: any, targetId: any, innerPacket: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        // "-2 %ld %u %u\n"
-        sprintf(body, "-2 %ld %u %u\n", 0xf, senderId & 0xff, targetId & 0xff);
-        const headerLen = strlen(body);
-        let value = innerPacket.getPayloadLength();
-        const headerOff = (headerLen << 16) >> 16;
-        this.payload[headerOff + 2] = value & 0xff;
-        value = innerPacket.getPayloadLength();
-        const innerLen = value;
-        value = innerPacket.getPayloadBuffer();
+        this.payload.fill(0);
+        const headerLength = storeText(this.payload, 1, format("-2 %ld %u %u\n", 0xf, senderId & 0xff, targetId & 0xff));
+        const innerLength = innerPacket.getPayloadLength();
+        this.payload[headerLength + 2] = innerLength & 0xff;
         // UNVERIFIED: the original can overflow payload here (the inner length is not checked against the space left)
-        memmove(this.payload.subarray(headerOff + 3), value, innerLen);
-        value = innerPacket.getPayloadLength();
-        const bodyLen = strlen(body);
-        let lenByte = (value + bodyLen) & 0xff;
-        lenByte = (lenByte + 2) & 0xff;
-        this.payload[0] = lenByte;
-        value = ((lenByte << 24) >> 24) + 1;
-        this.payloadLength = value;
-        return value;
+        memmove(this.payload.subarray(headerLength + 3), innerPacket.getPayloadBuffer(), innerLength);
+        // The length byte counts the header text, its NUL, the inner length byte and the inner payload; the payload
+        // length is read back from it as a signed byte.
+        const lengthByte = (innerLength + headerLength + 2) & 0xff;
+        this.payload[0] = lengthByte;
+        this.payloadLength = int8(lengthByte) + 1;
+        return this.payloadLength;
     }
 
     // Original: sub_45a3a4 at 0x45a3a4
     // Builds "-2 %ld\n" with type 0xd.
     /** Formats a "-2" type-13 reply telling a joining client the game is full. */
     buildGameFullReply() {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-2 %ld\n", 0xd);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-2 %ld\n", 0xd));
     }
 
     // Original: sub_45a3f0 at 0x45a3f0
     // Builds "%d 0 %d\n" with 7, (short)playerId.
     /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
     buildHostPlayerQuitMessage(playerId: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "%d 0 %d\n", 7, (playerId << 16) >> 16);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("%d 0 %d\n", 7, (playerId << 16) >> 16));
     }
 
     // Original: sub_45a490 at 0x45a490
     // Builds "%d 0 %d\n" with 0x13, (short)playerId.
     /** Formats a host "%d 0 %d" type-19 message for the given player id. */
     buildHostType19Message(playerId: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "%d 0 %d\n", 0x13, (playerId << 16) >> 16);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("%d 0 %d\n", 0x13, (playerId << 16) >> 16));
     }
 
     // Original: sub_45a4e0 at 0x45a4e0
     // The first argument is never read. Builds "%d %d\n" with 5, (signed char)nextSequence.
     /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
     buildTurnSequenceMessage(unused1: any, nextSequence: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "%d %d\n", 5, (nextSequence << 24) >> 24);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("%d %d\n", 5, (nextSequence << 24) >> 24));
     }
 
     // Original: sub_45a600 at 0x45a600
@@ -268,10 +194,8 @@ export class CPacketAck extends CPacket {
     // 0xc, then after the text's NUL the item count (word) and for each item its id byte and its 16-byte SOCKADDR_IN.
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
     buildPlayerTable(unused1: any, slotList: any) {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-2 %ld\n", 0xc);
-        let value: any = strlen(body);
+        this.payload.fill(0);
+        let value: any = storeText(this.payload, 1, format("-2 %ld\n", 0xc));
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
         value = slotList.getCount();

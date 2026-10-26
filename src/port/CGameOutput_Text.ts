@@ -4,56 +4,45 @@
 // Original: vtable 0x476564, size 0x110.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
+import { int16, int8 } from "../runtime/mem.js";
 import { CGameOutput, setClass } from "./classes.ts";
-import { crtOperatorNew, sprintf, strlen } from "./crt.js";
+import { cString, crtOperatorNew, format, strlen } from "./crt.js";
+import { storeText } from "./packets.js";
 // </imports>
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
+    // Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor.
+    appendText(text: string) {
+        this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;
+        return this.writeCursor;
+    }
+
     // Original: sub_405400 at 0x405400
     // Writes a signed byte as text. Returns the new cursor.
     writeInt8(value: any) {
-        const num = (value << 24) >> 24;
-        sprintf(this.packetText.subarray(this.writeCursor), "%d ", num);
-        const written = strlen(this.packetText.subarray(this.writeCursor));
-        const newCursor = (written + this.writeCursor) | 0;
-        this.writeCursor = newCursor;
-        return newCursor;
+        return this.appendText(format("%d ", int8(value)));
     }
 
     // Original: sub_405450 at 0x405450
     // Writes an int16 as text. Returns the new cursor.
     writeInt16(value: any) {
-        const num = (value << 16) >> 16;
-        sprintf(this.packetText.subarray(this.writeCursor), "%d ", num);
-        const written = strlen(this.packetText.subarray(this.writeCursor));
-        const newCursor = (written + this.writeCursor) | 0;
-        this.writeCursor = newCursor;
-        return newCursor;
+        return this.appendText(format("%d ", int16(value)));
     }
 
     // Original: sub_405498 at 0x405498
     // Writes an int32 as text. Returns the new cursor.
     writeInt32(value: any) {
-        sprintf(this.packetText.subarray(this.writeCursor), "%ld ", value | 0);
-        const written = strlen(this.packetText.subarray(this.writeCursor));
-        const newCursor = (written + this.writeCursor) | 0;
-        this.writeCursor = newCursor;
-        return newCursor;
+        return this.appendText(format("%ld ", value | 0));
     }
 
     // Original: sub_4054e0 at 0x4054e0
     // Writes a length-prefixed string: the length byte at the cursor, then the text. Returns the new cursor.
     writeString(text: any) {
-        const textLen = strlen(text);
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
-        this.packetText[this.writeCursor] = (textLen << 24) >> 24;
+        this.packetText[this.writeCursor] = int8(strlen(text));
         this.writeCursor = (this.writeCursor + 1) | 0;
-        sprintf(this.packetText.subarray(this.writeCursor), "%s", text);
-        const written = strlen(this.packetText.subarray(this.writeCursor));
-        const newCursor = (written + this.writeCursor) | 0;
-        this.writeCursor = newCursor;
-        return newCursor;
+        return this.appendText(cString(text));
     }
 
     // Original: sub_405536 at 0x405536

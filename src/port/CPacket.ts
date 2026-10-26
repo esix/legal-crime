@@ -1,11 +1,12 @@
 // Network packet: a 256-byte payload and its length; extends CRefItem. Pointers into the payload are
-// payload.subarray(k). Control messages are text "-1 <type> ..." written with sprintf at payload[1], with
-// payload[0] = text length and payloadLength = text length + 1.
+// payload.subarray(k). Control messages are text "-1 <type> ..." at payload[1], with payload[0] = text length
+// and payloadLength = text length + 1 (setPayloadMessage). Strings in them are length-prefixed: "<length> <text>".
 // Original: vtable 0x48d81c, size 0x10c.
 // <imports>
 import { cadd, cbyte, int16, uge } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { atoi, atol, cString, crtOperatorDelete, memmove, memset, scanText, sprintf, strlen } from "./crt.js";
+import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.js";
+import { lengthPrefixed, storeMessage, storeText } from "./packets.js";
 // </imports>
 
 // vtable 0x48d81c
@@ -49,6 +50,16 @@ export class CPacket extends CRefItem {
         return this.payload;
     }
 
+    // Clears the payload and stores a message in it: its length byte, then the text (see storeMessage). Returns the
+    // new payloadLength, the text length + 1. (Some of the original writers read the length back from the signed
+    // length byte, which differs only for texts of 128 bytes or more; their messages are all shorter.)
+    /** Sets the payload to a text message; returns the new payload length. */
+    setPayloadMessage(text: string) {
+        this.payload.fill(0);
+        this.payloadLength = storeMessage(this.payload, text) + 1;
+        return this.payloadLength;
+    }
+
     // Original: sub_442bc0 at 0x442bc0
     // Only the low 16 bits of the recipient id are used.
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
@@ -68,175 +79,82 @@ export class CPacket extends CRefItem {
             throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
         }
 
-        sprintf(this.payload.subarray(len), " %d", int16(recipientId));
-        const body = this.payload.subarray(1);
-        this.payload[0] = strlen(body) & 0xff;
-        this.payloadLength = (strlen(body) + 1) | 0;
+        storeText(this.payload, len, format(" %d", int16(recipientId)));
+        const textLength = strlen(this.payload.subarray(1));
+        this.payload[0] = textLength & 0xff;
+        this.payloadLength = textLength + 1;
         return 1;
     }
 
     // Original: sub_442c91 at 0x442c91
     /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
     writePlayerIdMessage(playerId: any) {
-        memset(this.payload, 0, 0x100);
-        // "-1 %ld %d \n"
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld %d \n", 2, int16(playerId));
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d \n", 2, int16(playerId)));
     }
 
     // Original: sub_442ce0 at 0x442ce0
     // playerSlot and shortValue are used as int16.
     /** Fills the payload with type-4 player-info control message; returns the new length. */
     writePlayerInfoMessage(playerSlot: any, playerName: any, reservedValue: any, extraText: any, shortValue: any, longValue: any) {
-        memset(this.payload, 0, 0x100);
-        const len3 = strlen(extraText);
-        const len1 = strlen(playerName);
-        // "-1 %ld %d %d %lu %s %ld %lu %s %ld \n"
-        const body = this.payload.subarray(1);
-        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, "-1 %ld %d %d %lu %s %ld %lu %s %ld \n", 4, int16(playerSlot), int16(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
-        this.payload[0] = strlen(body) & 0xff;
-        const totalLen = (strlen(body) + 1) | 0;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", 4, int16(playerSlot), int16(shortValue),
+            lengthPrefixed(playerName), reservedValue, lengthPrefixed(extraText), longValue));
     }
 
     // Original: sub_442d60 at 0x442d60
     // value is used as int16.
     /** Fills the payload with type-7 control message (name, text, value); returns new length. */
     writeNoticeMessage(senderName: any, text: any, value: any) {
-        memset(this.payload, 0, 0x100);
-        const len1 = strlen(text);
-        const len0 = strlen(senderName);
-        // "-1 %ld %lu %s %lu %s %d\n"
-        const body = this.payload.subarray(1);
-        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, "-1 %ld %lu %s %lu %s %d\n", 7, len0, senderName, len1, text, int16(value));
-        this.payload[0] = strlen(body) & 0xff;
-        const totalLen = (strlen(body) + 1) | 0;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %s %s %d\n", 7, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
     }
 
     // Original: sub_442e77 at 0x442e77
     /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
     writeKickPlayerMessage(playerId: any) {
-        memset(this.payload, 0, 0x100);
-        // "-1 %ld %d \n"
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld %d \n", 6, int16(playerId));
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d \n", 6, int16(playerId)));
     }
 
     // Original: sub_442ec6 at 0x442ec6
     /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
     writeChatMessage(senderName: any, text: any) {
-        memset(this.payload, 0, 0x100);
-        const len1 = strlen(text);
-        const len0 = strlen(senderName);
-        // "-1 %ld %lu %s %lu %s \n"
-        const body = this.payload.subarray(1);
-        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, "-1 %ld %lu %s %lu %s \n", 5, len0, senderName, len1, text);
-        this.payload[0] = strlen(body) & 0xff;
-        const totalLen = (strlen(body) + 1) | 0;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %s %s \n", 5, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_442f34 at 0x442f34
     /** Fills the payload with type-3 game-settings control message; returns the new length. */
     writeGameSettingsMessage(settingsMode: any, firstValue: any, firstText: any, secondText: any, cashAmount: any, lastValue: any) {
-        memset(this.payload, 0, 0x100);
-        const len3 = strlen(secondText);
-        const len2 = strlen(firstText);
-        // "-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n"
-        const body = this.payload.subarray(1);
-        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, "-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n", 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue);
-        this.payload[0] = strlen(body) & 0xff;
-        const totalLen = (strlen(body) + 1) | 0;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", 3, settingsMode, firstValue, lengthPrefixed(firstText),
+            lengthPrefixed(secondText), cashAmount, lastValue));
     }
 
     // Original: sub_442fb0 at 0x442fb0
     /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
     writeTargetedChatMessage(senderName: any, text: any) {
-        memset(this.payload, 0, 0x100);
-        const len1 = strlen(text);
-        const len0 = strlen(senderName);
-        // "-1 %ld %lu %s %lu %s "
-        const body = this.payload.subarray(1);
-        // UNVERIFIED: the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, "-1 %ld %lu %s %lu %s ", 9, len0, senderName, len1, text);
-        this.payload[0] = strlen(body) & 0xff;
-        const totalLen = (strlen(body) + 1) | 0;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %s %s ", 9, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_443020 at 0x443020
     /** Fills the payload with argument-less control message "-1 10 \n"; returns new length. */
     writeControlMessage10() {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld \n", 0xa);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld \n", 0xa));
     }
 
     // Original: sub_443068 at 0x443068
     /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
     writeJoinRequestMessage() {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld \n", 1);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld \n", 1));
     }
 
     // Original: sub_4430b0 at 0x4430b0
     /** Fills the payload with control message "-1 0 \n" (leave game); returns new length. */
     writeQuitMessage() {
-        memset(this.payload, 0, 0x100);
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld \n", 0);
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld \n", 0));
     }
 
     // Original: sub_4430f8 at 0x4430f8
     // Both values are used as int16.
     /** Fills the payload with control message "-1 8 <a> <b>\n"; returns the new length. */
     writeValuePairMessage(firstValue: any, secondValue: any) {
-        memset(this.payload, 0, 0x100);
-        // "-1 %ld %d %d\n"
-        const body = this.payload.subarray(1);
-        sprintf(body, "-1 %ld %d %d\n", 8, int16(firstValue), int16(secondValue));
-        const bodyLen = strlen(body) & 0xff;
-        this.payload[0] = bodyLen;
-        const totalLen = ((bodyLen << 24) >> 24) + 1;
-        this.payloadLength = totalLen;
-        return totalLen;
+        return this.setPayloadMessage(format("-1 %ld %d %d\n", 8, int16(firstValue), int16(secondValue)));
     }
 
     // Original: sub_443150 at 0x443150
@@ -1222,14 +1140,7 @@ export class CPacket extends CRefItem {
     // No direct call site. Format "%d %d 0 \n" with type 2 and value as int16.
     /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
     writeType2Message(value: any) {
-      memset(this.payload, 0, 0x100);
-      const text = this.payload.subarray(1);
-      sprintf(text, "%d %d 0 \n", 2, int16(value));
-      let len = strlen(text);
-      this.payload[0] = len & 0xff;
-      len = ((len << 24) >> 24) + 1;
-      this.payloadLength = len;
-      return len;
+      return this.setPayloadMessage(format("%d %d 0 \n", 2, int16(value)));
     }
 
     // Original: sub_45a530 at 0x45a530
