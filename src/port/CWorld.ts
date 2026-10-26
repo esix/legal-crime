@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.js";
 import { spreadVisibility } from "./visibility.js";
 // </imports>
-import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CHotelHQ, CLocalPlayer, CMapObject, CObList, CPlayer, CPtr, CVictoryCondition } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CStaticObject, CVictoryCondition } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -583,9 +583,10 @@ export class CWorld {
         (this.objectTable as (CGameObject | 0)[])[newId] = object;
         object.onAddedToWorld();
         if (uint16(object.getPlacementKind()) === 1) {
+            const placed = object as CStaticObject;     // placement kind 1: a static object
             let block: any = 0;
-            const footSize = int16(object.getFootprintSize());
-            const pos = object.getPosition();
+            const footSize = int16(placed.getFootprintSize());
+            const pos = placed.getPosition();
             let cellX = int16(pos);
             const originY = highInt16(pos);
             const originX = cellX;
@@ -612,7 +613,7 @@ export class CWorld {
                     cellX = int16(cellX - 1);
                 } while (cellX > minX);
             }
-            object.setParentBlock(block);
+            placed.setParentBlock(block);
             if (block) {
                 block.addOccupant(object);
             }
@@ -641,9 +642,10 @@ export class CWorld {
             case 1:
                 break;
             case 2: {
-                object.getHostObject();
+                const mobile = object as CMobileObject;
+                mobile.getHostObject();
                 // the first getHostObject result is discarded
-                const host = object.getHostObject();
+                const host = mobile.getHostObject();
                 host.removeOccupant(object);
                 break;
             }

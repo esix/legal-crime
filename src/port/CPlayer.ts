@@ -52,9 +52,45 @@ const RECRUIT_SLOT_JUMP_TABLE = [
     0x432439, 0x432466, 0x432493, 0x4324c0, 0x4324ed, 0x43251a, 0x432544, 0x43256e, 0x432598,
 ];
 
+/** One entry of a player's relation table: another player's id and the relation to them. */
+export interface PlayerRelation {
+    playerId: number;
+    relation: number;
+}
+
 // vtable 0x488858
 export class CPlayer extends CGameObject {
+    declare world: CWorld;              // set by the constructor, never cleared
+    declare cash: number;
+    declare netIncome: number;
+    declare grossIncome: number;
+    declare salaryExpenses: number;
     declare playerName: string;
+    declare alive: number;
+    declare totalPropertyValue: number;
+    declare bribeShares: Float32Array;  // per body, percent
+    declare bribeTotals: Int32Array;
+    declare favourPoints: Float32Array;
+    declare playerIndex: number;
+    declare cachedHqId: number;
+    declare categoryIncome: Int32Array;
+    declare categoryBuildingCount: Int32Array;
+    declare categoryMarketShare: Float32Array;
+    declare categoryIncomeMultiplier: Float32Array;
+    declare fbiRaidStartTime: number;
+    declare investigationStartTime: number;
+    declare rumourStartTime: number;
+    declare episodePlayerId: number;
+    declare relationTable: PlayerRelation[];
+    declare skillEffectTimes: CPtr[];
+    declare messageGroup: number;
+    declare bribePanelEnabled: number;
+    // The original compares the world's local player with this inline.
+    /** True if this is the world's local player. */
+    private isLocalPlayer(): boolean {
+      return this.world.getLocalPlayer() === (this as CPlayer);
+    }
+
     // Original: sub_430790 at 0x430790
     // Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
@@ -101,7 +137,7 @@ export class CPlayer extends CGameObject {
       } else if (this.hasGangsters() !== 0) {
         doSub = 1;
       } else {
-        if (this.world.getLocalPlayer() === this) {
+        if (this.isLocalPlayer()) {
           playGameSound(0x18, 0);
           const msg = G.stringTable.getString(0x14, 0);
           postGameMessage(1, msgPos, msg);
@@ -195,7 +231,7 @@ export class CPlayer extends CGameObject {
       }
       if (code === 0x64) {
         this.recomputeEconomy();
-        if (this.world.getLocalPlayer() === this) {
+        if (this.isLocalPlayer()) {
           if (this.isFbiRaidActive() !== 0) {
             showBannerText(G.stringTable.getString(0x14, 2));
           } else {
@@ -211,7 +247,7 @@ export class CPlayer extends CGameObject {
         return 1;
       }
       if (code === 0x67) {
-        if (this.world.getLocalPlayer() === this) {
+        if (this.isLocalPlayer()) {
           this.runTimedSkillEffects();                          // timed tech events
           const minutesPerDay = getMinutesPerDay();
           const interval = minutesPerDay >>> 0;
@@ -1148,7 +1184,7 @@ export class CPlayer extends CGameObject {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x1e) {
-              if (this.world.getLocalPlayer() === this) {
+              if (this.isLocalPlayer()) {
                 playGameSound(0x2c, 0);
               }
               entry.setOwner(0);
@@ -1177,7 +1213,7 @@ export class CPlayer extends CGameObject {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x32) {
-              if (this.world.getLocalPlayer() === this) {
+              if (this.isLocalPlayer()) {
                 playGameSound(0x2d, 0);
               }
               entry.setOwner(0);
@@ -1373,7 +1409,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4305a0 at 0x4305a0
     // index is read as int16.
     /** Constructor (CPlayer). */
-    initPlayer(cash: number, CWorld: CWorld, index: number): any {
+    initPlayer(cash: number, world: CWorld, index: number): any {
       this.initGameObjectDefault();                                    // CGameObject ctor
       this.cash = cash | 0;
       this.netIncome = 0;
@@ -1391,7 +1427,7 @@ export class CPlayer extends CGameObject {
       G.businessCategoryNames[4] = G.stringTable.getString(0x14, 7);
       G.businessCategoryNames[5] = G.stringTable.getString(0x14, 8);
       this.playerName = "Unknown";
-      this.world = CWorld;
+      this.world = world;
       this.auxFlag = 1;
       this.alive = 1;
       this.playerIndex = int16(index);

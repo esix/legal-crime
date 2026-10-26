@@ -27,6 +27,7 @@ const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_461690 at 0x461690
     // cell is packed (x | y<<16). If the cell holds a business (kind 0) owned by another player who is not an ally
     // (relation != 2), a 50% AI roll passes and the building's district class != 2: posts a CExtortCommand and
@@ -129,7 +130,7 @@ export class CAIPlayer extends CPlayer {
     // (searchBusinessTargetNear) or a CUnitOrderCommand mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
-      let cmd;
+      let cmd: any;
       let res = unit.isAiControlDisabled();
       if (uint16(res) !== 0) {
         return res;

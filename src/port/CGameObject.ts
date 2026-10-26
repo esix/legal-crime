@@ -10,7 +10,9 @@ import { setClass } from "./classes.ts";
 import type { CWorld } from "./classes.ts";
 
 export class CGameObject {
-    [key: string]: any;   // fields are not declared yet
+    declare objectId: number;
+    declare world: CWorld | 0;          // 0 until set (the default constructor leaves it as allocated)
+    declare auxFlag: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -115,7 +117,7 @@ export class CGameObject {
         let res;
         do {
             const category = int16(i);
-            res = this.world.removeFromCategoryList(this, category);
+            res = (this.world as CWorld).removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
         } while (i < 0xf);
         return res;
@@ -124,7 +126,7 @@ export class CGameObject {
     // Original: sub_414f80 at 0x414f80
     /** Forwards a change notification with flags to the world's UI callback. */
     notifyChange(changeFlags: number) {
-        return this.world.invokeNotifyCallback(this, changeFlags);
+        return (this.world as CWorld).invokeNotifyCallback(this, changeFlags);
     }
 
     // Original: sub_414fa0 at 0x414fa0

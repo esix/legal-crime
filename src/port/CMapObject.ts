@@ -13,6 +13,8 @@ import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export class CMapObject extends CGameObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_402930 at 0x402930
     /** Returns the selection flag. */
     isSelected() {
