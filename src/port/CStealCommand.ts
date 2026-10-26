@@ -4,7 +4,6 @@
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CMovementCommand, CUnitOrderCommand, setClass } from "./classes.ts";
@@ -27,9 +26,8 @@ export class CStealCommand extends CUnitOrderCommand {
           break end;
         }
         // out-param for the distance
-        const distRef = localRef(0);
-        const distPtr = this.actor.getDistanceTo(distRef, dest);
-        const st1 = fromDouble(distPtr.get());  // float32 value, exact
+        const distance = this.actor.getDistanceTo(dest);
+        const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);
         // compare 1.0 with the distance
         const sw = fcomSW(st0, st1);

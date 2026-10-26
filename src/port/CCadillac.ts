@@ -344,8 +344,10 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f540 at 0x42f540..0x42f6dd
-    // outDx / outDy are refs. The return value differs per path, as in the original.
-    getDrawOffset(outDx: any, outDy: any, flag: number) {
+    // (The original stores the offsets through pointers.)
+    getDrawOffset(flag: number): { dx: number; dy: number } {
+      let dx = 0;
+      let dy = 0;
       const t1 = Math.imul(this.stepCountdown, 0x14);
       const d1 = getAppTicksPerSecond();
       // The divisor is never 0: getAppTicksPerSecond returns 3..10.
@@ -359,42 +361,42 @@ export class CCadillac extends CCharacter {
         const tgt = DRAW_OFFSET_JUMP_TABLE[stateIdx];
         switch (tgt) {
           case 0x42f595: {                    // actionState 4
-            outDx.set((offX + -0xc) | 0);
-            outDy.set(offY);
+            dx = (offX + -0xc) | 0;
+            dy = offY;
             if (flag === 0 && offX > 0xa) {
-              outDx.set((outDx.get() + -0x14) | 0);
-              outDy.set((outDy.get() + -0xa) | 0);
+              dx = (dx + -0x14) | 0;
+              dy = (dy + -0xa) | 0;
             }
-            return;
+            return { dx, dy };
           }
           case 0x42f5c4: {                    // actionState 3
-            outDx.set((offX + 0xb) | 0);
+            dx = (offX + 0xb) | 0;
             const negY = (-offY) | 0;
-            outDy.set(negY);
+            dy = negY;
             if (flag === 0 && offX > 0xa) {
-              outDx.set((outDx.get() + -0x14) | 0);
-              outDy.set((outDy.get() + 0xa) | 0);
+              dx = (dx + -0x14) | 0;
+              dy = (dy + 0xa) | 0;
             }
-            return;
+            return { dx, dy };
           }
           case 0x42f5f5: {                    // actionState 2
-            outDx.set((-((offX + 0xc) | 0)) | 0);
+            dx = (-((offX + 0xc) | 0)) | 0;
             const negY = (-offY) | 0;
-            outDy.set(negY);
+            dy = negY;
             if (flag === 0 && offX > 0xa) {
-              outDx.set((outDx.get() + 0x14) | 0);
-              outDy.set((outDy.get() + 0xa) | 0);
+              dx = (dx + 0x14) | 0;
+              dy = (dy + 0xa) | 0;
             }
-            return;
+            return { dx, dy };
           }
           case 0x42f625: {                    // actionState 1
-            outDx.set((0xb - offX) | 0);
-            outDy.set(offY);
+            dx = (0xb - offX) | 0;
+            dy = offY;
             if (flag === 0 && offX > 0xa) {
-              outDx.set((outDx.get() + 0x14) | 0);
-              outDy.set((outDy.get() + -0xa) | 0);
+              dx = (dx + 0x14) | 0;
+              dy = (dy + -0xa) | 0;
             }
-            return;
+            return { dx, dy };
           }
           default:
             throw new Error('sub_42f540: unexpected jump-table target 0x' + tgt.toString(16));
@@ -422,12 +424,13 @@ export class CCadillac extends CCharacter {
         toCe = !(lhs >= rhs);
       }
       if (toCe) {
-        outDx.set(0xb);
-        outDy.set(0);
-        return;
+        dx = 0xb;
+        dy = 0;
+        return { dx, dy };
       }
-      outDx.set(-0xc);
-      outDy.set(0);
+      dx = -0xc;
+      dy = 0;
+      return { dx, dy };
     }
 
     // Original: sub_42fd30 at 0x42fd30..0x42fd42

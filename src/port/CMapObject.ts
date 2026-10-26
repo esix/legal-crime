@@ -3,14 +3,13 @@
 // Most methods here are default implementations that subclasses override.
 // Original: vtable 0x48b768, size 0x28.
 // <imports>
-import { fieldPtr, highInt16, int16, localRef, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
+import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x48b768
 export class CMapObject extends CGameObject {
@@ -356,10 +355,10 @@ export class CMapObject extends CGameObject {
     }
 
     // Original: sub_4387f6 at 0x4387f6
-    // Writes sqrt(pow(dx, 2) + pow(dy, 2)) as float32 to outDistance (a localRef the caller reads back with
-    // .get()) and returns outDistance. Positions are packed int16 {x, y}.
-    /** Writes the float cell distance to another object; returns the out pointer. */
-    getDistanceTo(outDistance: Ref, other: CMapObject) {
+    // sqrt(pow(dx, 2) + pow(dy, 2)) rounded to float32. Positions are packed int16 {x, y}. (The original stores the
+    // distance through a pointer and returns the pointer.)
+    /** Returns the cell distance to another object. */
+    getDistanceTo(other: CMapObject): number {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       const deltaX = int16(otherPos) - int16(ownPos);
@@ -369,8 +368,7 @@ export class CMapObject extends CGameObject {
       // x87 add: one rounding
       const r = sqrt(add(st0_2, st0_1));
       // one rounding to float32
-      outDistance.set(toFloat32(r));
-      return outDistance;
+      return toFloat32(r);
     }
 
     // Original: sub_438873 at 0x438873
@@ -441,9 +439,8 @@ export class CMapObject extends CGameObject {
                       }
                     }
                   }
-                  const distanceRef = localRef(0);    // UNVERIFIED: uninitialised in the original; getDistanceTo writes it before any read
-                  const distanceOut = this.getDistanceTo(distanceRef, victim);
-                  const dist = distanceOut.get();
+                  const distance = this.getDistanceTo(victim);
+                  const dist = distance;
                   if (victim !== this) {
                     const t_2 = randomBelow(0x64);
                     const r_2 = this.getHitChance(dist);

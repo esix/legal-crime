@@ -192,9 +192,8 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       // Float local written by the callee, which returns the same reference
-      const distOut = localRef(0);
-      const distPtr = hq.getDistanceTo(distOut, unit);
-      const st0 = fromDouble(distPtr.get());
+      const distance = hq.getDistanceTo(unit);
+      const st0 = fromDouble(distance);
       const sw = fcomSW(st0, fromDouble(HQ_ALERT_DISTANCE));
       if ((sw & 0x400) === 0) {                 // PF = C2, unordered → create
         if ((sw & 0x100) !== 0) {               // CF = C0: value < 10.0
@@ -342,13 +341,12 @@ export class CAIPlayer extends CPlayer {
       const objList = this.world.getCategoryList(0);
       let building = objList.seek(4, 0);
       // Float local written by getDistanceTo, which returns the same reference
-      const distOut = localRef(0);
       let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === 0 && building.getIllegalKind() === 0 &&
             building.getCurrentCommand() === 0) {
-          const distPtr = building.getDistanceTo(distOut, hq);
-          const st0 = fromDouble(distPtr.get());
+          const distance = building.getDistanceTo(hq);
+          const st0 = fromDouble(distance);
           dist = toFloat32(st0);
           const sw = fcomSW(st0, fromDouble(bestDist));
           // C0 set (less than) and C2 clear (ordered)
@@ -431,11 +429,10 @@ export class CAIPlayer extends CPlayer {
       }
       let intruder = 0;
       // Float local written by getDistanceTo, which returns the same reference
-      const distOut = localRef(0);
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
-          const distPtr = hq.getDistanceTo(distOut, unit);
-          const st0 = fromDouble(distPtr.get());
+          const distance = hq.getDistanceTo(unit);
+          const st0 = fromDouble(distance);
           const sw = fcomSW(st0, fromDouble(INTRUDER_DISTANCE));
           // C0 set (less than) and C2 clear (ordered)
           if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {

@@ -3,7 +3,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { highInt16, idiv32, int16, irem32, localRef, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
 import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
@@ -82,12 +82,10 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4241f0 at 0x4241f0
-    // The base class writes 0 to both; flag is not read.
-    /** Writes the pixel offset of the in-progress step into outDx/outDy. */
-    getDrawOffset(outDx: any, outDy: any, flag: any) {
-      const zero = 0;
-      outDx.set(zero);
-      outDy.set(zero);
+    // The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
+    /** Returns the pixel offset of the in-progress step. */
+    getDrawOffset(flag: any): { dx: number; dy: number } {
+      return { dx: 0, dy: 0 };
     }
 
     // Original: sub_424210 at 0x424210
@@ -211,18 +209,15 @@ export class CMobileObject extends CMapObject {
     // Original: sub_4397b4 at 0x4397b4
     /** Draws the mobile's sprite at screen x,y with its movement offset. */
     drawMobile(tileSet: any, x: any, y: any, animate: any) {
-      // Out-params; every getDrawOffset override writes both before they are read.
-      const offsetX = localRef(0);
-      const offsetY = localRef(0);
       const arg_y = (y + -8) | 0;
-      this.getDrawOffset(offsetX, offsetY, 0);
+      const offset = this.getDrawOffset(0);
       const visible = this.isVisible();
       if (visible === 0) {
         return visible;
       }
       const p3 = this.animFrame;
-      const p2 = (arg_y + offsetY.get()) | 0;
-      const p1 = (x + offsetX.get()) | 0;
+      const p2 = (arg_y + offset.dy) | 0;
+      const p1 = (x + offset.dx) | 0;
       const p0 = int16(this.getSpriteId());
       return tileSet.drawSprite(p0, p1, p2, p3);
     }

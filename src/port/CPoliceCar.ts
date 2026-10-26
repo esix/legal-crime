@@ -16,8 +16,10 @@ const STEP_JUMP_TABLE = [0x445c0d, 0x445c1f, 0x445c31, 0x445c43];
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
     // Original: sub_445a10 at 0x445a10..0x445bb2
-    // Draw offset for the facing direction. outDx/outDy are refs written through .set.
-    getDrawOffset(outDx: any, outDy: any, flag: any) {
+    // Draw offset for the facing direction.
+    getDrawOffset(flag: any): { dx: number; dy: number } {
+      let dx = 0;
+      let dy = 0;
       this.animFrame = (1 - this.animFrame) | 0;
       let result: any = Math.imul(this.stepCountdown, 0x14);
       let tmp = getAppTicksPerSecond();
@@ -33,83 +35,78 @@ export class CPoliceCar extends CMobileObject {
       const tgt = ugt(dir, 3) ? 0x445b1d : DRAW_OFFSET_JUMP_TABLE[dir];
       switch (tgt) {
         case 0x445a6a:
-          outDx.set((stepX + -0xc) | 0);
+          dx = (stepX + -0xc) | 0;
           result = stepY;
-          tmp = outDy;
-          tmp.set(result);
-          if (flag !== 0) return;
-          if (stepX <= 0xa) return;
-          outDx.set((outDx.get() + -0x14) | 0);
-          tmp.set((tmp.get() + -0xa) | 0);
-          return;
+          dy = result;
+          if (flag !== 0) return { dx, dy };
+          if (stepX <= 0xa) return { dx, dy };
+          dx = (dx + -0x14) | 0;
+          dy = (dy + -0xa) | 0;
+          return { dx, dy };
         case 0x445a99:
-          outDx.set((stepX + 0xb) | 0);
+          dx = (stepX + 0xb) | 0;
           result = (-stepY) | 0;
-          tmp = outDy;
-          tmp.set(result);
-          if (flag !== 0) return;
-          if (stepX <= 0xa) return;
-          outDx.set((outDx.get() + -0x14) | 0);
-          tmp.set((tmp.get() + 0xa) | 0);
-          return;
+          dy = result;
+          if (flag !== 0) return { dx, dy };
+          if (stepX <= 0xa) return { dx, dy };
+          dx = (dx + -0x14) | 0;
+          dy = (dy + 0xa) | 0;
+          return { dx, dy };
         case 0x445aca:
-          outDx.set((-((stepX + 0xc) | 0)) | 0);
+          dx = (-((stepX + 0xc) | 0)) | 0;
           result = (-stepY) | 0;
-          tmp = outDy;
-          tmp.set(result);
-          if (flag !== 0) return;
-          if (stepX <= 0xa) return;
-          outDx.set((outDx.get() + 0x14) | 0);
-          tmp.set((tmp.get() + 0xa) | 0);
-          return;
+          dy = result;
+          if (flag !== 0) return { dx, dy };
+          if (stepX <= 0xa) return { dx, dy };
+          dx = (dx + 0x14) | 0;
+          dy = (dy + 0xa) | 0;
+          return { dx, dy };
         case 0x445afa:
-          outDx.set((0xb - stepX) | 0);
-          tmp = outDy;
-          tmp.set(result);
-          if (flag !== 0) return;
-          if (stepX <= 0xa) return;
-          outDx.set((outDx.get() + 0x14) | 0);
-          tmp.set((tmp.get() + -0xa) | 0);
-          return;
+          dx = (0xb - stepX) | 0;
+          dy = result;
+          if (flag !== 0) return { dx, dy };
+          if (stepX <= 0xa) return { dx, dy };
+          dx = (dx + 0x14) | 0;
+          dy = (dy + -0xa) | 0;
+          return { dx, dy };
         case 0x445b1d: {
           const parentBlock = this.hostObject.getParentBlock();
           // The block rect comes back as two packed dwords: [x0 lo16 / x1 hi16, y0 lo16 / y1 hi16].
           const [rectX, rectY] = parentBlock.getBlockRect();
           // The parent block is always a CCityBlock or 0. A null parent crashes the original; here it throws.
-          let dx = highInt16(rectX);
-          let dy = int16(this.mobileCellPos);
-          const rightX = dx;
-          dx = (dx - dy) | 0;
-          dy = highInt16(rectY) - highInt16(this.mobileCellPos);
+          let rx = highInt16(rectX);
+          let ry = int16(this.mobileCellPos);
+          const rightX = rx;
+          rx = (rx - ry) | 0;
+          ry = highInt16(rectY) - highInt16(this.mobileCellPos);
           let to_b64;
-          if (dx > dy) {
-            dx = (dx + dy) | 0;
-            dy = (rightX - int16(rectX)) | 0;
-            to_b64 = !(dx >= dy);
+          if (rx > ry) {
+            rx = (rx + ry) | 0;
+            ry = (rightX - int16(rectX)) | 0;
+            to_b64 = !(rx >= ry);
           } else {
-            dx = highInt16(rectX);
-            dy = int16(this.mobileCellPos);
-            const rightX2 = dx;
-            dx = (dx - dy) | 0;
-            dy = highInt16(rectY) - highInt16(this.mobileCellPos);
-            dx = (dx + dy) | 0;
-            dy = (((rightX2 - int16(rectX)) | 0) + 1) | 0;
-            to_b64 = dx >= dy;
+            rx = highInt16(rectX);
+            ry = int16(this.mobileCellPos);
+            const rightX2 = rx;
+            rx = (rx - ry) | 0;
+            ry = highInt16(rectY) - highInt16(this.mobileCellPos);
+            rx = (rx + ry) | 0;
+            ry = (((rightX2 - int16(rectX)) | 0) + 1) | 0;
+            to_b64 = rx >= ry;
           }
           if (to_b64) {
-            outDx.set(-0xc);
-            result = outDy;
-            result.set(0);
-            return;
+            dx = -0xc;
+            dy = 0;
+            return { dx, dy };
           }
-          outDx.set(0xb);
-          result = outDy;
-          result.set(0);
-          return;
+          dx = 0xb;
+          dy = 0;
+          return { dx, dy };
         }
         default:
           throw new Error('sub_445a10: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
       }
+      return { dx, dy };
     }
 
     // Original: sub_445bb4 at 0x445bb4

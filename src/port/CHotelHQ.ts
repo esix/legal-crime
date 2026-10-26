@@ -3,7 +3,7 @@
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { localRef, uint16, ult } from "../runtime/mem.js";
+import { uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CObjectActionCommand, CPtr, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
@@ -421,12 +421,11 @@ export class CHotelHQ extends CStaticObject {
     // Returns 1 when the object at the cell is closer than 2.1, else 0 (also for NaN).
     isInRangeOfCell(cellPos: any) {
       // float out-parameter; getDistanceTo writes it before it is read
-      const distOut = localRef(0);   // UNVERIFIED: holds a stale value in the original; never read before the callee writes it
       // map cell object id
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId);
-      const distPtr = this.getDistanceTo(distOut, target);
-      const st0 = fromDouble(distPtr.get());  // float32 value, exact
+      const distance = this.getDistanceTo(target);
+      const st0 = fromDouble(distance);  // float32 value, exact
       const sw = fcomSW(st0, fromDouble(ACTION_RANGE));
       let inRange = 1;
       if ((sw & 0x400) !== 0) {             // C2: unordered

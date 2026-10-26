@@ -3,7 +3,7 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { highInt16, idiv32, int16, irem32, localRef, pack16 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -29,10 +29,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
       } else if (this.destination === 0) {
         pc = 0x428f20;
       } else {
-        // getDistanceTo writes the float32 distance into distBuf and returns it.
-        const distBuf = localRef(0);
-        const distPtr = this.actor.getDistanceTo(distBuf, this.destination);
-        const st1 = fromDouble(distPtr.get());  // float32 value, exact
+        const distance = this.actor.getDistanceTo(this.destination);
+        const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);
         // compare 1.0 with the distance
         const sw = fcomSW(st0, st1);
@@ -269,10 +267,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
             }
           }
           if (match) {
-            // getDistanceTo writes the float32 distance into distRef and returns it.
-            const distRef = localRef(0);
-            const distPtr = this.actor.getDistanceTo(distRef, obj);
-            const st0 = fromDouble(distPtr.get());
+            const distance = this.actor.getDistanceTo(obj);
+            const st0 = fromDouble(distance);
             const dist = toFloat32(st0);
             const sw = fcomSW(st0, fromDouble(bestDist));
             // dist < bestDist and not unordered

@@ -2,7 +2,6 @@
 // capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
-import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CMovementCommand, CPtr, CUnitOrderCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -24,9 +23,8 @@ export class CExtortCommand extends CUnitOrderCommand {
         return super.finishCommand();
       }
       // getDistanceTo writes the float distance into this out-buffer and returns it.
-      const distBuf = localRef(0);
-      const distPtr = this.actor.getDistanceTo(distBuf, target);
-      const st1 = fromDouble(distPtr.get());    // float32 value, exact
+      const distance = this.actor.getDistanceTo(target);
+      const st1 = fromDouble(distance);    // float32 value, exact
       const st0 = fromInt32(1);
       // compare 1.0 with the distance
       const sw = fcomSW(st0, st1);

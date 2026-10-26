@@ -25,7 +25,6 @@ import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
-import type { Ref } from "../runtime/types.ts";
 import type { Display, PixelRect } from "../host/display.js";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
@@ -584,43 +583,41 @@ export class CGameScreen {
     // new scroll Y.
     /** Scrolls the view so the packed map cell is centred, clamped to the map; returns new scroll Y. */
     centerViewOnCell(cell: number) {
-      const screenY = localRef(0);                         // written by cellToScreen
-      const screenX = localRef(0);                         // written by cellToScreen
-      this.cellToScreen(cell, screenX, screenY);
-      screenX.set((screenX.get() - ((this.mapViewWidth / 2) | 0)) | 0);
-      screenY.set((screenY.get() - ((this.mapViewHeight / 2) | 0)) | 0);
-      if (screenX.get() < 0) {
-        screenX.set(0);
+      let { x: screenX, y: screenY } = this.cellToScreen(cell);
+      screenX = (screenX - ((this.mapViewWidth / 2) | 0)) | 0;
+      screenY = (screenY - ((this.mapViewHeight / 2) | 0)) | 0;
+      if (screenX < 0) {
+        screenX = 0;
       }
       let limit = int16(this.world.getMapWidth());
       limit = (limit + int16(this.world.getMapHeight())) | 0;
       limit = Math.imul(limit, TILE.halfWidth);
       limit = (limit - this.mapViewWidth) | 0;
-      if (limit < screenX.get()) {
+      if (limit < screenX) {
         // the same expression is recomputed (both getters called again)
         limit = int16(this.world.getMapWidth());
         limit = (limit + int16(this.world.getMapHeight())) | 0;
         limit = Math.imul(limit, TILE.halfWidth);
         limit = (limit - this.mapViewWidth) | 0;
-        screenX.set(limit);
+        screenX = limit;
       }
       limit = (-TILE.overhang) | 0;
-      if (limit > screenY.get()) {
-        screenY.set(limit);
+      if (limit > screenY) {
+        screenY = limit;
       }
       limit = int16(this.world.getMapWidth());
       limit = (limit + int16(this.world.getMapHeight())) | 0;
       limit = Math.imul(limit, TILE.halfHeight);
       limit = (limit - this.mapViewHeight) | 0;
-      if (limit < screenY.get()) {
+      if (limit < screenY) {
         limit = int16(this.world.getMapWidth());
         limit = (limit + int16(this.world.getMapHeight())) | 0;
         limit = Math.imul(limit, TILE.halfHeight);
         limit = (limit - this.mapViewHeight) | 0;
-        screenY.set(limit);
+        screenY = limit;
       }
-      this.scrollX = screenX.get() | 0;
-      limit = screenY.get() | 0;
+      this.scrollX = screenX | 0;
+      limit = screenY | 0;
       this.scrollY = limit;
       return limit;
     }
@@ -1443,25 +1440,25 @@ export class CGameScreen {
       let edi = viewTopY;
       edi = (edi - irem32(edi, TILE.halfHeight, 0x40b9fc)) | 0;
       edi = (edi - TILE.height) | 0;
-      const posY = localRef(edi);
-      const posX = localRef(0);   // always written by cellToScreen before it is read
-      // packed map cell (x | y<<16); both halves are written by screenToCell before any read.
-      const rowCell = localRef(0);
-      this.screenToCell(esi, edi, rowCell);
-      if (posY.get() <= endY) {
+      let posY = edi;
+      let posX = 0;
+      // packed map cell (x | y<<16)
+      let rowCell = 0;
+      rowCell = this.screenToCell(esi, edi);
+      if (posY <= endY) {
         do {
-          let cell = rowCell.get();
+          let cell = rowCell;
           if (stepX === 0) {
-            rowCell.set(setLo16(rowCell.get(), uint16(rowCell.get()) + 1));
+            rowCell = setLo16(rowCell, uint16(rowCell) + 1);
           } else {
-            rowCell.set(setHi16(rowCell.get(), highUint16(rowCell.get()) + 1));
+            rowCell = setHi16(rowCell, highUint16(rowCell) + 1);
           }
           // the dword only ever holds 0/1, so the low-byte xor is the dword xor
           stepX = setByteN(stepX, 0, byteN(stepX, 0) ^ 1);
-          this.cellToScreen(cell, posX, posY);
-          let drawY = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
-          edi = (((posX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0;
-          if (posX.get() >= endX) {
+          ({ x: posX, y: posY } = this.cellToScreen(cell));
+          let drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
+          edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+          if (posX >= endX) {
             do {
               eax = this.world.isCellInMapBounds(cell);
               if (eax !== 0) {
@@ -1471,14 +1468,14 @@ export class CGameScreen {
                 obj.draw(this.sprites, edi, drawY, cell, this.isAnimFrameDue);
               }
               const tileStepX = TILE.stepX;
-              posX.set((posX.get() - tileStepX) | 0);
+              posX = (posX - tileStepX) | 0;
               edi = (edi - tileStepX) | 0;
               cell = setLo16(cell, uint16(cell) - 1);
               cell = setHi16(cell, highUint16(cell) + 1);
-            } while (posX.get() >= endX);
+            } while (posX >= endX);
           }
-          posY.set((posY.get() + TILE.halfHeight) | 0);
-        } while (posY.get() <= endY);
+          posY = (posY + TILE.halfHeight) | 0;
+        } while (posY <= endY);
       }
       // seek: 4 = first
       const selList = this.selectionList;
@@ -1486,18 +1483,18 @@ export class CGameScreen {
       if (obj !== 0) {
         do {
           eax = obj.getPosition();
-          this.cellToScreen(eax, posX, posY);
-          const drawY = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
-          edi = (((posX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0;
-          posX.set(0);
-          posY.set(0);
+          ({ x: posX, y: posY } = this.cellToScreen(eax));
+          const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
+          edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+          posX = 0;
+          posY = 0;
           if (obj.isMobileObject() !== 0) {
-            obj.getDrawOffset(posX, posY, 1);
-            posY.set((posY.get() - 1) | 0);
+            ({ dx: posX, dy: posY } = obj.getDrawOffset(1));
+            posY = (posY - 1) | 0;
           } else {
-            posY.set((posY.get() + 2) | 0);
+            posY = (posY + 2) | 0;
           }
-          obj.drawSelectionMarker(this.sprites, (edi + posX.get()) | 0, (drawY + posY.get()) | 0,
+          obj.drawSelectionMarker(this.sprites, (edi + posX) | 0, (drawY + posY) | 0,
             this.isAnimFrameDue);
           // seek: 5 = next
           obj = selList.seek(5, 0);
@@ -1506,20 +1503,20 @@ export class CGameScreen {
       const marked = this.markedObject;
       if (marked !== 0) {
         eax = marked.getPosition();
-        this.cellToScreen(eax, posX, posY);
-        const drawY = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
-        edi = (((posX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0;
-        posX.set(0);
-        posY.set(0);
+        ({ x: posX, y: posY } = this.cellToScreen(eax));
+        const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
+        edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+        posX = 0;
+        posY = 0;
         const a28 = this.markedObject;
         if (a28.isMobileObject() !== 0) {
           const a28b = this.markedObject;
-          a28b.getDrawOffset(posX, posY, 1);
-          posY.set((posY.get() + -2) | 0);
+          ({ dx: posX, dy: posY } = a28b.getDrawOffset(1));
+          posY = (posY + -2) | 0;
         } else {
-          posY.set((posY.get() + 1) | 0);
+          posY = (posY + 1) | 0;
         }
-        this.sprites.drawSprite(0xad3, (edi + posX.get()) | 0, (drawY + posY.get()) | 0, this.markerAnimFrame);
+        this.sprites.drawSprite(0xad3, (edi + posX) | 0, (drawY + posY) | 0, this.markerAnimFrame);
         this.markerAnimFrame = (this.markerAnimFrame + 1) | 0;
         eax = this.sprites.getTileFrameCount(0xad3);
         if (!(eax > this.markerAnimFrame)) {
@@ -1537,22 +1534,22 @@ export class CGameScreen {
         if (obj !== 0) {
           do {
             eax = obj.getPosition();
-            this.cellToScreen(eax, posX, posY);
-            const drawY = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
-            edi = (((posX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0;
-            posX.set(0);
-            posY.set(0);
+            ({ x: posX, y: posY } = this.cellToScreen(eax));
+            const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
+            edi = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+            posX = 0;
+            posY = 0;
             if (obj.isMobileObject() !== 0) {
-              obj.getDrawOffset(posX, posY, 1);
-              posY.set((posY.get() + -8) | 0);
+              ({ dx: posX, dy: posY } = obj.getDrawOffset(1));
+              posY = (posY + -8) | 0;
             }
-            const labelX = (edi + posX.get()) | 0;
+            const labelX = (edi + posX) | 0;
             if (((labelX + -0xf) | 0) > this.mapViewLeft &&
                 ((labelX + 0xf) | 0) < ((this.mapViewLeft + this.mapViewWidth) | 0)) {
-              const labelY = (drawY + posY.get()) | 0;
+              const labelY = (drawY + posY) | 0;
               const viewTop = this.mapViewTop;
               if (((labelY + -0x1e) | 0) > viewTop && labelY < ((viewTop + this.mapViewHeight) | 0)) {
-                drawShadowedText(backBuf, numText, labelX, (((drawY + posY.get()) | 0) + -0x14) | 0, 0x19, 3, 0x64);
+                drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19, 3, 0x64);
               }
             }
             obj = groupList.seek(5, 0);
@@ -1694,8 +1691,8 @@ export class CGameScreen {
       }
       const cursor = zeroInit({}, 'W32_POINT');
       GetCursorPos(cursor);
-      const labelX = localRef(0);   // written by cellToScreen before it is read
-      const labelY = localRef(0);   // written by cellToScreen before it is read
+      let labelX = 0;
+      let labelY = 0;
       L_c7e5: {
         if (cursor.y < 0x17c) {
           edi = this.findObjectAtScreen(cursor.x, cursor.y, 0);
@@ -1706,15 +1703,15 @@ export class CGameScreen {
           L_tail: {
             if (edi.getKind() === 0 || edi.getKind() === 9) {
               eax = edi.getPosition();
-              this.cellToScreen(eax, labelX, labelY);
-              labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
-              labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
+              ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+              labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+              labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
               textBuf = format("%s", edi.getTypeName());
-              if (this.mapViewLeft >= labelX.get()) break L_tail;
-              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
-              if (this.mapViewTop >= labelY.get()) break L_tail;
-              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+              if (this.mapViewLeft >= labelX) break L_tail;
+              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
+              if (this.mapViewTop >= labelY) break L_tail;
+              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
               const ebx = edi.getRelation();
               if (ugt(ebx, 4)) break L_tail;
               switch (ebx) {
@@ -1849,29 +1846,29 @@ export class CGameScreen {
             } else {
               if (edi.getKind() === 0xb) {
                 eax = edi.getPosition();
-                this.cellToScreen(eax, labelX, labelY);
-                labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
-                labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
+                ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+                labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+                labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
                 // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
                 textBuf = format("%s", edi.getTypeName());
-                if (this.mapViewLeft >= labelX.get()) break L_tail;
-                if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
-                if (this.mapViewTop >= labelY.get()) break L_tail;
-                if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+                if (this.mapViewLeft >= labelX) break L_tail;
+                if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
+                if (this.mapViewTop >= labelY) break L_tail;
+                if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
                 tail = 0x67;
                 break L_tail;
               }
               if (edi.isMobileObject() === 0) break L_tail;
               eax = edi.getPosition();
-              this.cellToScreen(eax, labelX, labelY);
-              labelX.set((((labelX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0);
-              labelY.set((((labelY.get() - this.scrollY) | 0) + this.mapViewTop) | 0);
+              ({ x: labelX, y: labelY } = this.cellToScreen(eax));
+              labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
+              labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
               // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
               textBuf = format("%s", edi.getTypeName());
-              if (this.mapViewLeft >= labelX.get()) break L_tail;
-              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX.get()) break L_tail;
-              if (this.mapViewTop >= labelY.get()) break L_tail;
-              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY.get()) break L_tail;
+              if (this.mapViewLeft >= labelX) break L_tail;
+              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
+              if (this.mapViewTop >= labelY) break L_tail;
+              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
               const ebx = edi.getRelation();
               if (ugt(ebx, 4)) break L_tail;
               switch (ebx) {
@@ -1963,7 +1960,7 @@ export class CGameScreen {
             }
           }
           if (tail !== -1) {
-            drawShadowedText(backBuf, textBuf, labelX.get(), labelY.get(), 0x96, 3, tail);
+            drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, 3, tail);
           }
           break L_c7e5;
         }
@@ -2382,25 +2379,22 @@ export class CGameScreen {
         let cellObj = 0;
         let candidate = 0;
         let step = 0;
-        // The original leaves the cell uninitialised, but screenToCell overwrites both halves before any read, so the
-        // 0 here is never observed.
-        const cell = localRef(0);
         const worldY = (screenY - this.mapViewTop + this.scrollY) | 0;
         const worldX = (screenX - this.mapViewLeft + this.scrollX) | 0;
-        this.screenToCell(worldX, worldY, cell);
-        if (int16(cell.get()) < 0) {
+        let cell = this.screenToCell(worldX, worldY);
+        if (int16(cell) < 0) {
             return cellObj;
         }
-        if (highInt16(cell.get()) < 0) {
+        if (highInt16(cell) < 0) {
             return cellObj;
         }
-        if (int16(this.world.getMapWidth()) <= int16(cell.get())) {
+        if (int16(this.world.getMapWidth()) <= int16(cell)) {
             return cellObj;
         }
-        if (int16(this.world.getMapHeight()) <= highInt16(cell.get())) {
+        if (int16(this.world.getMapHeight()) <= highInt16(cell)) {
             return cellObj;
         }
-        let obj = this.world.getObjectById(this.world.getCellObjectId(cell.get()));
+        let obj = this.world.getObjectById(this.world.getCellObjectId(cell));
         if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5) {
             candidate = obj;
         }
@@ -2423,13 +2417,10 @@ export class CGameScreen {
                 obj = occupants.seek(5, 0);
             }
         }
-        // Uninitialised in the original, but cellToScreen writes both before any read, so the 0 here is never observed.
-        const cellScreenX = localRef(0);
-        const cellScreenY = localRef(0);
-        this.cellToScreen(cell.get(), cellScreenX, cellScreenY);
-        const yOffset = (cellScreenY.get() - worldY) | 0;
+        let { x: cellScreenX, y: cellScreenY } = this.cellToScreen(cell);
+        const yOffset = (cellScreenY - worldY) | 0;
         let stepX;
-        if (worldX >= cellScreenX.get()) {
+        if (worldX >= cellScreenX) {
             stepX = 1;
         } else {
             stepX = 0;
@@ -2437,14 +2428,14 @@ export class CGameScreen {
         let edi2;
         do {
             if (stepX !== 0) {
-                cell.set(setLo16(cell.get(), int16(cell.get()) + 1));
+                cell = setLo16(cell, int16(cell) + 1);
             } else {
-                cell.set(setHi16(cell.get(), highInt16(cell.get()) + 1));
+                cell = setHi16(cell, highInt16(cell) + 1);
             }
             stepX = (1 - stepX) | 0;
-            if (this.world.isCellInMapBounds(cell.get()) !== 0) {
-                obj = this.world.getObjectById(this.world.getCellObjectId(cell.get()));
-                this.cellToScreen(cell.get(), cellScreenX, cellScreenY);
+            if (this.world.isCellInMapBounds(cell) !== 0) {
+                obj = this.world.getObjectById(this.world.getCellObjectId(cell));
+                ({ x: cellScreenX, y: cellScreenY } = this.cellToScreen(cell));
                 if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
                     if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5 && candidate === 0) {
                         candidate = obj;
@@ -3609,15 +3600,12 @@ export class CGameScreen {
       const edi = this.world.getCategoryList(3);
       let ebx = edi.seek(4, 0);
       if (ebx !== 0) {
-        const screenY = localRef(0);                       // written by cellToScreen before it is read
-        const screenX = localRef(0);                       // written by cellToScreen before it is read
         do {
-          const eax = ebx.getPosition();
-          this.cellToScreen(eax, screenX, screenY);
-          if (this.rubberBandStartX < screenX.get()
-              && this.rubberBandEndX > screenX.get()
-              && this.rubberBandStartY < screenY.get()
-              && ((ebx.getPickHeight() + this.rubberBandEndY) | 0) > screenY.get()
+          const { x: screenX, y: screenY } = this.cellToScreen(ebx.getPosition());
+          if (this.rubberBandStartX < screenX
+              && this.rubberBandEndX > screenX
+              && this.rubberBandStartY < screenY
+              && ((ebx.getPickHeight() + this.rubberBandEndY) | 0) > screenY
               && ebx.getUnitType() !== 7) {
             if (selectedAny !== 0) {
               this.toggleObjectSelection(ebx);
@@ -4099,9 +4087,9 @@ export class CGameScreen {
     }
 
     // Original: sub_414a30 at 0x414a30
-    // cell is packed (x low 16 bits, y high 16 bits). Cell -> screen projection.
-    /** Projects a packed map cell to screen coordinates written into outX/outY. */
-    cellToScreen(cell: number, outX: Ref, outY: Ref) {
+    // cell is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
+    /** Projects a packed map cell to map-space screen coordinates. */
+    cellToScreen(cell: number): { x: number; y: number } {
       let coord = int16(this.world.getHalfMapWidth());
       coord = Math.imul(coord, TILE.stepX);
       const cellX = int16(cell);
@@ -4109,19 +4097,17 @@ export class CGameScreen {
       coord = (coord + term) | 0;
       const cellY = highInt16(cell);
       term = Math.imul(cellY, TILE.halfWidth);
-      coord = (coord - term) | 0;
-      outX.set(coord);
-      coord = cellX + cellY;
-      coord = Math.imul(coord, TILE.halfHeight);
-      coord = (coord + TILE.height) | 0;
-      outY.set(coord);
-      return coord;
+      const x = (coord - term) | 0;
+      let y = cellX + cellY;
+      y = Math.imul(y, TILE.halfHeight);
+      y = (y + TILE.height) | 0;
+      return { x, y };
     }
 
     // Original: sub_414a94 at 0x414a94
-    // Screen -> cell projection. outCell receives a packed cell (x low 16 bits, y high 16 bits).
-    /** Projects a screen point to a packed map cell written into outCell. */
-    screenToCell(screenX: number, screenY: number, outCell: Ref) {
+    // (The original stores the cell through a pointer and returns the x quotient.)
+    /** Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits). */
+    screenToCell(screenX: number, screenY: number): number {
       let acc = int16(this.world.getHalfMapWidth());
       acc = Math.imul(acc, TILE.height);
       const push1 = acc;
@@ -4133,7 +4119,7 @@ export class CGameScreen {
       acc = push1;
       acc = (acc + diff) | 0;
       acc = idiv32(acc, TILE.height, 0x414ac7);
-      outCell.set(setHi16(outCell.get(), acc));
+      const cellY = acc;
       acc = int16(acc);
       acc = Math.imul(acc, TILE.height);
       const push2 = acc;
@@ -4144,9 +4130,8 @@ export class CGameScreen {
       acc = push2;
       acc = (acc + diff) | 0;
       acc = (acc + TILE.halfHeight) | 0;
-      acc = idiv32(acc, TILE.height, 0x414b01);
-      outCell.set(setLo16(outCell.get(), acc));
-      return acc;
+      const cellX = idiv32(acc, TILE.height, 0x414b01);
+      return pack16(cellX, cellY);
     }
 
     // Original: sub_408df0 at 0x408df0
@@ -5520,9 +5505,9 @@ export class CGameScreen {
         let colLimit;                                            // column loop limit
         let cell;                                            // packed cell (x low 16 bits, y high 16 bits)
         let drawY;                                            // screen y of the current row
-        const cellScreenX = localRef(0);                            // screen x out-param of cellToScreen; written before read
-        const cellScreenY = localRef(0);                            // row coordinate / screen y out-param of cellToScreen
-        const nextCell = localRef(0);                            // packed cell out-param of screenToCell (both halves written)
+        let cellScreenX = 0;                            // screen x of the current cell
+        let cellScreenY = 0;                            // screen y of the current row
+        let nextCell = 0;                            // packed cell
 
         // ---- horizontal strip (column) redraw ----
         if (!(this.edgeScrollDirX < 0)) {
@@ -5558,35 +5543,35 @@ export class CGameScreen {
                 edi = (edi + ((lHalfW - irem32(eax, lHalfW, 0x40d897)) | 0)) | 0;
                 colLimit = ((lScrollX - irem32(lScrollX, TILE.stepX, 0x40d8a4)) | 0) - TILE.stepX | 0;
             }
-            cellScreenY.set(esi);
-            this.screenToCell(edi, esi, nextCell);
-            if (!(cellScreenY.get() > rowLimit)) {
+            cellScreenY = esi;
+            nextCell = this.screenToCell(edi, esi);
+            if (!(cellScreenY > rowLimit)) {
                 for (;;) {
-                    cell = nextCell.get();
+                    cell = nextCell;
                     if (toggle === 0) {
-                        nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
+                        nextCell = setLo16(nextCell, int16(nextCell) + 1);
                     } else {
-                        nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
+                        nextCell = setHi16(nextCell, highInt16(nextCell) + 1);
                     }
                     toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
-                    this.cellToScreen(cell, cellScreenX, cellScreenY);
-                    drawY = ((cellScreenY.get() - this.scrollY) | 0) + this.mapViewTop | 0;
-                    esi = ((cellScreenX.get() - this.scrollX) | 0) + this.mapViewLeft | 0;
-                    if (cellScreenX.get() >= colLimit) {
+                    ({ x: cellScreenX, y: cellScreenY } = this.cellToScreen(cell));
+                    drawY = ((cellScreenY - this.scrollY) | 0) + this.mapViewTop | 0;
+                    esi = ((cellScreenX - this.scrollX) | 0) + this.mapViewLeft | 0;
+                    if (cellScreenX >= colLimit) {
                         do {
                             if (this.world.isCellInMapBounds(cell) !== 0) {
                                 eax = this.world.getCellObjectId(cell);
                                 const obj = this.world.getObjectById(eax);
                                 obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
                             }
-                            cellScreenX.set((cellScreenX.get() - TILE.stepX) | 0);
+                            cellScreenX = (cellScreenX - TILE.stepX) | 0;
                             esi = (esi - TILE.stepX) | 0;
                             cell = setLo16(cell, int16(cell) - 1);
                             cell = setHi16(cell, highInt16(cell) + 1);
-                        } while (cellScreenX.get() >= colLimit);
+                        } while (cellScreenX >= colLimit);
                     }
-                    cellScreenY.set((cellScreenY.get() + TILE.halfHeight) | 0);
-                    if (!(cellScreenY.get() <= rowLimit)) break;
+                    cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
+                    if (!(cellScreenY <= rowLimit)) break;
                 }
             }
         }
@@ -5624,35 +5609,35 @@ export class CGameScreen {
             const rowHalfW = (TILE.width - (TILE.width < 0 ? -1 : 0)) >> 1;
             edi = (edi + ((rowHalfW - irem32(edi, rowHalfW, 0x40dae6)) | 0)) | 0;
             colLimit = ((rowScrollX - irem32(rowScrollX, TILE.stepX, 0x40daf4)) | 0) - TILE.stepX | 0;
-            cellScreenY.set(esi);
-            this.screenToCell(edi, esi, nextCell);
-            if (!(cellScreenY.get() > rowLimit)) {
+            cellScreenY = esi;
+            nextCell = this.screenToCell(edi, esi);
+            if (!(cellScreenY > rowLimit)) {
                 for (;;) {
-                    cell = nextCell.get();
+                    cell = nextCell;
                     if (toggle === 0) {
-                        nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
+                        nextCell = setLo16(nextCell, int16(nextCell) + 1);
                     } else {
-                        nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
+                        nextCell = setHi16(nextCell, highInt16(nextCell) + 1);
                     }
                     toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
-                    this.cellToScreen(cell, cellScreenX, cellScreenY);
-                    drawY = ((cellScreenY.get() - this.scrollY) | 0) + this.mapViewTop | 0;
-                    esi = ((cellScreenX.get() - this.scrollX) | 0) + this.mapViewLeft | 0;
-                    if (cellScreenX.get() >= colLimit) {
+                    ({ x: cellScreenX, y: cellScreenY } = this.cellToScreen(cell));
+                    drawY = ((cellScreenY - this.scrollY) | 0) + this.mapViewTop | 0;
+                    esi = ((cellScreenX - this.scrollX) | 0) + this.mapViewLeft | 0;
+                    if (cellScreenX >= colLimit) {
                         do {
                             if (this.world.isCellInMapBounds(cell) !== 0) {
                                 eax = this.world.getCellObjectId(cell);
                                 const obj = this.world.getObjectById(eax);
                                 obj.draw(this.sprites, esi, drawY, cell, this.isAnimFrameDue);
                             }
-                            cellScreenX.set((cellScreenX.get() - TILE.stepX) | 0);
+                            cellScreenX = (cellScreenX - TILE.stepX) | 0;
                             esi = (esi - TILE.stepX) | 0;
                             cell = setLo16(cell, int16(cell) - 1);
                             cell = setHi16(cell, highInt16(cell) + 1);
-                        } while (cellScreenX.get() >= colLimit);
+                        } while (cellScreenX >= colLimit);
                     }
-                    cellScreenY.set((cellScreenY.get() + TILE.halfHeight) | 0);
-                    if (!(cellScreenY.get() <= rowLimit)) break;
+                    cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
+                    if (!(cellScreenY <= rowLimit)) break;
                 }
             }
         }

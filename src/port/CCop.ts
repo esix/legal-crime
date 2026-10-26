@@ -3,7 +3,7 @@
 // Original: vtable 0x480858, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
+import { highInt16, int16, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
@@ -49,9 +49,8 @@ export class CCop extends CMobileObject {
             }
             const target = this.assignedCommand.getTargetObject();
             // float local written by getDistanceTo before it is read; it returns that reference.
-            const distRef = localRef(0);          // UNVERIFIED: starts with a stale value in the original; never read before the callee writes it
-            const distPtr = this.getDistanceTo(distRef, target);
-            const st1 = fromDouble(distPtr.get()); // float32 value, exact
+            const distance = this.getDistanceTo(target);
+            const st1 = fromDouble(distance); // float32 value, exact
             const st0 = fromInt32(1);
             // compare ST0 = 1.0 with ST1 = value, pop both
             const sw = fcomSW(st0, st1);

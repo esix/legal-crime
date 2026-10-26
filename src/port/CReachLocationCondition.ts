@@ -3,7 +3,6 @@
 // (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.
 // <imports>
-import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
@@ -25,9 +24,8 @@ export class CReachLocationCondition extends CVictoryCondition {
         if (unit.getOwner() === this.player) {
           if (unit.isAlive() !== 0) {
             // Float out-parameter written by getDistanceTo, which also returns it.
-            const distanceRef = localRef(0);
-            const distanceOut = unit.getDistanceTo(distanceRef, target);
-            const st1 = fromDouble(distanceOut.get());
+            const distance = unit.getDistanceTo(target);
+            const st1 = fromDouble(distance);
             const st0 = fromDouble(this.maxDistance);
             const sw = fcomSW(st0, st1);                  // st0 vs st1
             if ((sw & 0x100) === 0) {                     // CF = C0: less or unordered

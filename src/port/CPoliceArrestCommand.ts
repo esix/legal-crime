@@ -4,7 +4,7 @@
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { int16, localRef, ule } from "../runtime/mem.js";
+import { int16, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { CMovementCommand, CPoliceCar, CPtr, randomBelow, setClass } from "./classes.ts";
@@ -24,7 +24,6 @@ export class CPoliceArrestCommand extends CMovementCommand {
       let nearest = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       // Float out-param; getDistanceTo always writes it before it is read.
-      const distRef = localRef(0);
       let dist = 0;                          // float32
       const stations = this.world.getCategoryList(0xd);
       let station = stations.seek(4, 0);
@@ -32,8 +31,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
         return nearest;
       }
       do {
-        const distPtr = this.destination.getDistanceTo(distRef, station);
-        const st0 = fromDouble(distPtr.get());
+        const distance = this.destination.getDistanceTo(station);
+        const st0 = fromDouble(distance);
         dist = toFloat32(st0);
         const sw = fcomSW(st0, fromDouble(bestDist));
         // dist < bestDist (C0 set) and not unordered (C2 clear)
@@ -48,7 +47,6 @@ export class CPoliceArrestCommand extends CMovementCommand {
 
     // Original: sub_4461a4 at 0x4461a4
     onTimerEvent(eventCode: any) {
-      const distRef = localRef(0);              // float out-param, written by getDistanceTo before it is read
       // Only the low 16 bits of the event are used, also when passed on to the base class.
       const evt = int16(eventCode);
       if (evt === 1) {
@@ -67,8 +65,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
         return 1;
       }
       if (this.arrestPhase === 0xb) {
-        const distPtr = this.policeCar.getDistanceTo(distRef, this.suspect);
-        const st1 = fromDouble(distPtr.get());
+        const distance = this.policeCar.getDistanceTo(this.suspect);
+        const st1 = fromDouble(distance);
         const st0 = fromInt32(1);
         // compare 1.0 with the distance
         const sw = fcomSW(st0, st1);
@@ -94,18 +92,16 @@ export class CPoliceArrestCommand extends CMovementCommand {
     // State machine on arrestPhase. 0xa: head for the suspect (or give up if they are more than 5.0 away);
     // 0xb: load the suspect into the police car; otherwise: arrest (or release) the suspect and remove the car.
     finishCommand() {
-      const distRef = localRef(0);             // float out-params, written by getDistanceTo before they are read
       const gameTimeBuf = new CPtr();
       const wakeBuf = new CPtr();
       const gameTimeBuf2 = new CPtr();
       const wakeBuf2 = new CPtr();
-      const distRef2 = localRef(0);
       const gameTimeBuf3 = new CPtr();
       const wakeBuf3 = new CPtr();
       this.resetPositionHistory();
       if (this.arrestPhase === 0xa) {
-        const distPtr = this.policeCar.getDistanceTo(distRef, this.suspect);
-        const st0 = fromDouble(distPtr.get());
+        const distance = this.policeCar.getDistanceTo(this.suspect);
+        const st0 = fromDouble(distance);
         const sw = fcomSW(st0, fromDouble(ARREST_DISTANCE));
         // distance > 5.0 (C0 and C3 clear) or unordered (C2 set)
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
@@ -127,8 +123,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       if (this.arrestPhase === 0xb) {
         stopGameSound(8);
-        const distPtr2 = this.policeCar.getDistanceTo(distRef2, this.suspect);
-        const st1 = fromDouble(distPtr2.get());
+        const distance2 = this.policeCar.getDistanceTo(this.suspect);
+        const st1 = fromDouble(distance2);
         const st0b = fromInt32(1);
         // compare 1.0 with the distance
         const sw2 = fcomSW(st0b, st1);

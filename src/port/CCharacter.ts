@@ -5,7 +5,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { highInt16, idiv32, int16, irem32, localRef, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
@@ -590,9 +590,8 @@ export class CCharacter extends CMobileObject {
                   const objOwner = obj.getOwner();
                   if (this.owner.getRelation(objOwner) === 1) {
                     // float out-parameter written by getDistanceTo
-                    const distRef = localRef(0);
-                    const distPtr = this.getDistanceTo(distRef, obj);
-                    const st_d = fromDouble(distPtr.get());
+                    const distance = this.getDistanceTo(obj);
+                    const st_d = fromDouble(distance);
                     const dist = toFloat32(st_d);
                     const sw_1 = fcomSW(st_d, fromDouble(cellObjDist));
                     // below and ordered (C0 set, C2 clear)
@@ -644,9 +643,8 @@ export class CCharacter extends CMobileObject {
                   }
                 }
                 // float out-parameter written by getDistanceTo
-                const distRef2 = localRef(0);
-                const distPtr2 = this.getDistanceTo(distRef2, unit);
-                const unitDist = distPtr2.get();
+                const distance2 = this.getDistanceTo(unit);
+                const unitDist = distance2;
                 if (unit.isUnderAttack()) {
                   const sw_2 = fcomSW(fromDouble(unitDist), fromDouble(fighterDist));
                   if ((sw_2 & 0x100) !== 0 && (sw_2 & 0x400) === 0) {
@@ -836,9 +834,8 @@ export class CCharacter extends CMobileObject {
         }
         if (!attack && mode === 1) {
           // float out-parameter written by getDistanceTo
-          const distRef3 = localRef(0);
-          const distPtr3 = this.getDistanceTo(distRef3, obj);
-          const sw_5 = fcomSW(fromDouble(distPtr3.get()), fromDouble(CLOSE_ATTACK_DISTANCE));
+          const distance3 = this.getDistanceTo(obj);
+          const sw_5 = fcomSW(fromDouble(distance3), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
           if ((sw_5 & 0x400) === 0 && (sw_5 & 0x4100) !== 0) {
             attack = true;
@@ -855,9 +852,8 @@ export class CCharacter extends CMobileObject {
             break L_b2ca;
           }
           // float out-parameter written by getDistanceTo
-          const distRef4 = localRef(0);
-          const distPtr4 = this.getDistanceTo(distRef4, obj);
-          const sw_6 = fcomSW(fromDouble(distPtr4.get()), fromDouble(CLOSE_ATTACK_DISTANCE));
+          const distance4 = this.getDistanceTo(obj);
+          const sw_6 = fcomSW(fromDouble(distance4), fromDouble(CLOSE_ATTACK_DISTANCE));
           // below or equal and ordered (C0 or C3 set, C2 clear)
           if (!((sw_6 & 0x400) === 0 && (sw_6 & 0x4100) !== 0)) {
             break L_b2ca;
@@ -1079,9 +1075,8 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       // float out-parameter written by getDistanceTo, which also returns it
-      const distRef = localRef(0);
-      const distPtr = this.getDistanceTo(distRef, target);
-      const st_a = fromDouble(distPtr.get());
+      const distance = this.getDistanceTo(target);
+      const st_a = fromDouble(distance);
       const st_b = fromDouble(UNIT_TYPES[this.unitType].range);
       const sw = fcomSW(st_b, st_a);
       if ((sw & 0x100) !== 0) {               // range < distance
@@ -2773,9 +2768,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e511 at 0x42e511
-    // Draw offset for the walk direction. outDx / outDy are refs written through .set. Returns the dy
-    // quotient on every path.
-    getDrawOffset(outDx: any, outDy: any, flag: number) {
+    // Draw offset for the walk direction. (The original stores the offsets through pointers.)
+    getDrawOffset(flag: number): { dx: number; dy: number } {
+      let dx = 0;
+      let dy = 0;
       let value = Math.imul(this.stepCountdown, 0x14);
       let tmp = getAppTicksPerSecond();
       const offX = idiv32(value, tmp, 0x42e537);
@@ -2788,46 +2784,47 @@ export class CCharacter extends CMobileObject {
       switch (tgt) {
         case 0x42e573:
           tmp = offX;
-          outDx.set(tmp);
-          outDy.set(offY);
+          dx = tmp;
+          dy = offY;
           if (flag !== 0) break;
           if (tmp <= 0xa) break;
-          outDx.set((outDx.get() + -0x14) | 0);
-          outDy.set((outDy.get() + -0xa) | 0);
+          dx = (dx + -0x14) | 0;
+          dy = (dy + -0xa) | 0;
           break;
         case 0x42e590:
           tmp = offX;
-          outDx.set(tmp);
-          outDy.set((-offY) | 0);
+          dx = tmp;
+          dy = (-offY) | 0;
           if (flag !== 0) break;
           if (tmp <= 0xa) break;
-          outDx.set((outDx.get() + -0x14) | 0);
-          outDy.set((outDy.get() + 0xa) | 0);
+          dx = (dx + -0x14) | 0;
+          dy = (dy + 0xa) | 0;
           break;
         case 0x42e5af:
-          outDx.set((-offX) | 0);
-          outDy.set((-offY) | 0);
+          dx = (-offX) | 0;
+          dy = (-offY) | 0;
           if (flag !== 0) break;
           if (offX <= 0xa) break;
-          outDx.set((outDx.get() + 0x14) | 0);
-          outDy.set((outDy.get() + 0xa) | 0);
+          dx = (dx + 0x14) | 0;
+          dy = (dy + 0xa) | 0;
           break;
         case 0x42e5d1:
-          outDx.set((-offX) | 0);
-          outDy.set(value);
+          dx = (-offX) | 0;
+          dy = value;
           if (flag !== 0) break;
           if (offX <= 0xa) break;
-          outDx.set((outDx.get() + 0x14) | 0);
-          outDy.set((outDy.get() + -0xa) | 0);
+          dx = (dx + 0x14) | 0;
+          dy = (dy + -0xa) | 0;
           break;
         case 0x42e5ee:
           tmp = 0;
-          outDx.set(tmp);
-          outDy.set(tmp);
+          dx = tmp;
+          dy = tmp;
           break;
         default:
           throw new Error('sub_42e511: no block at 0x' + (tgt >>> 0).toString(16));
       }
+      return { dx, dy };
     }
 
     // Original: sub_42e600 at 0x42e600
@@ -2982,9 +2979,7 @@ export class CCharacter extends CMobileObject {
       } else {
         baseY = (baseY + -8) | 0;
       }
-      const offY = localRef(0);              // written by getDrawOffset on every path
-      const offX = localRef(0);
-      this.getDrawOffset(offX, offY, 0);
+      const offset = this.getDrawOffset(0);
       result = this.isVisible();
       if (result === 0) {
         return result;
@@ -3053,8 +3048,8 @@ export class CCharacter extends CMobileObject {
             L = 0x42eb06; continue;
           case 0x42eb06: {
             // every draw block ends here
-            const y = (baseY + offY.get()) | 0;
-            const x = (x_ + offX.get()) | 0;
+            const y = (baseY + offset.dy) | 0;
+            const x = (x_ + offset.dx) | 0;
             const spr = this.getSpriteId();
             result = tileSet.drawSprite(int16(spr), x, y, frame);
             return result;
@@ -3070,8 +3065,8 @@ export class CCharacter extends CMobileObject {
             L = 0x42eb41; continue;
           case 0x42eb41: {
             frame = this.shotEffectFrame;
-            const y = (baseY + offY.get()) | 0;
-            const x = (x_ + offX.get()) | 0;
+            const y = (baseY + offset.dy) | 0;
+            const x = (x_ + offset.dx) | 0;
             const spr = this.getSpriteId();
             result = tileSet.drawSprite(int16(spr), x, y, frame);
             this.shotEffectFrame = (this.shotEffectFrame + 1) | 0;

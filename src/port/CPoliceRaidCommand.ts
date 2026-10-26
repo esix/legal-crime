@@ -4,7 +4,7 @@
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { localRef, ult } from "../runtime/mem.js";
+import { ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
@@ -45,15 +45,14 @@ export class CPoliceRaidCommand extends CMovementCommand {
       let best = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       // float out-parameter; getDistanceTo stores into it and returns it
-      const distBuf = localRef(0);
       const list = this.world.getCategoryList(0xd);
       let station = list.seek(4, 0);
       if (station === 0) {
         return best;
       }
       do {
-        const distPtr = this.raidTarget.getDistanceTo(distBuf, station);
-        const st0 = fromDouble(distPtr.get());  // float32 value, exact
+        const distance = this.raidTarget.getDistanceTo(station);
+        const st0 = fromDouble(distance);  // float32 value, exact
         const dist = toFloat32(st0);
         const sw = fcomSW(st0, fromDouble(bestDist));
         // dist < bestDist (C0 set, not unordered)

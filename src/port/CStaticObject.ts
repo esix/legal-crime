@@ -4,7 +4,7 @@
 // Original: vtable 0x475920, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cbyte, fieldPtr, highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
 import type { CTileSet, CCharacter, CCityBlock, CWorld } from "./classes.ts";
@@ -132,13 +132,7 @@ export class CStaticObject extends CMapObject {
     // Draws the cell: the block's ground sprite, fog-of-war sprites for kind-2 cells, then the mobiles of this
     // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      // Out-params of the occupants' getDrawOffset: (v38, v34) = offset 0, (v30, v2c) = offset 1.
-      // UNVERIFIED: the original never initialises them; if an occupant's getDrawOffset does not write them, it
-      // compares stale stack contents. 0 is used here as the initial value.
-      const v38 = localRef(0);
-      const v34 = localRef(0);
-      const v30 = localRef(0);
-      const v2c = localRef(0);
+      // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
       let v3c;                               // packed neighbour cell position
       let result, occList, obj, idx, list;
       list = this.occupants;
@@ -234,16 +228,16 @@ export class CStaticObject extends CMapObject {
         // --- own occupants: draw those whose two draw offsets coincide ---
         occList = this.occupants;
         do {
-          occupant.getDrawOffset(v38, v34, 0);
-          occupant.getDrawOffset(v30, v2c, 1);
-          if (v38.get() === v30.get() && v34.get() === v2c.get()) {
+          const a = occupant.getDrawOffset(0);
+          const b = occupant.getDrawOffset(1);
+          if (a.dx === b.dx && a.dy === b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
           result = occList.seek(6, 0);
           occupant = result;
         } while (occupant !== 0);
       }
-      // --- neighbour cell (x-1, y): children whose v38 < v30 and v34 < v2c ---
+      // --- neighbour cell (x-1, y): children whose a.dx < b.dx and a.dy < b.dy ---
       v3c = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
       if (int16(v3c) >= 0) {
         idx = this.world.getCellObjectId(v3c);
@@ -253,9 +247,9 @@ export class CStaticObject extends CMapObject {
         occupant = result;
         if (occupant !== 0) {
           do {
-            occupant.getDrawOffset(v38, v34, 0);
-            occupant.getDrawOffset(v30, v2c, 1);
-            if (v38.get() < v30.get() && v34.get() < v2c.get()) {
+            const a = occupant.getDrawOffset(0);
+            const b = occupant.getDrawOffset(1);
+            if (a.dx < b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
             result = occList.seek(6, 0);
@@ -263,7 +257,7 @@ export class CStaticObject extends CMapObject {
           } while (occupant !== 0);
         }
       }
-      // --- neighbour cell (x, y-1): children whose v38 > v30 and v34 < v2c ---
+      // --- neighbour cell (x, y-1): children whose a.dx > b.dx and a.dy < b.dy ---
       v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
       if (highInt16(v3c) >= 0) {
         idx = this.world.getCellObjectId(v3c);
@@ -273,9 +267,9 @@ export class CStaticObject extends CMapObject {
         occupant = result;
         if (occupant !== 0) {
           do {
-            occupant.getDrawOffset(v38, v34, 0);
-            occupant.getDrawOffset(v30, v2c, 1);
-            if (v38.get() > v30.get() && v34.get() < v2c.get()) {
+            const a = occupant.getDrawOffset(0);
+            const b = occupant.getDrawOffset(1);
+            if (a.dx > b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
             result = occList.seek(6, 0);
@@ -283,7 +277,7 @@ export class CStaticObject extends CMapObject {
           } while (occupant !== 0);
         }
       }
-      // --- neighbour cell (x+1, y): children whose v38 > v30 and v34 > v2c ---
+      // --- neighbour cell (x+1, y): children whose a.dx > b.dx and a.dy > b.dy ---
       v3c = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
       result = this.world.getMapWidth();
       if (int16(result) > int16(v3c)) {
@@ -294,9 +288,9 @@ export class CStaticObject extends CMapObject {
         occupant = result;
         if (occupant !== 0) {
           do {
-            occupant.getDrawOffset(v38, v34, 0);
-            occupant.getDrawOffset(v30, v2c, 1);
-            if (v38.get() > v30.get() && v34.get() > v2c.get()) {
+            const a = occupant.getDrawOffset(0);
+            const b = occupant.getDrawOffset(1);
+            if (a.dx > b.dx && a.dy > b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
             result = occList.seek(6, 0);
@@ -304,7 +298,7 @@ export class CStaticObject extends CMapObject {
           } while (occupant !== 0);
         }
       }
-      // --- neighbour cell (x, y+1): children whose v38 < v30 and v34 > v2c ---
+      // --- neighbour cell (x, y+1): children whose a.dx < b.dx and a.dy > b.dy ---
       v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
       result = this.world.getMapHeight();
       if (!(int16(result) > highInt16(v3c))) {
@@ -319,9 +313,9 @@ export class CStaticObject extends CMapObject {
       occupant = result;
       if (occupant !== 0) {
         do {
-          occupant.getDrawOffset(v38, v34, 0);
-          occupant.getDrawOffset(v30, v2c, 1);
-          if (v38.get() < v30.get() && v34.get() > v2c.get()) {
+          const a = occupant.getDrawOffset(0);
+          const b = occupant.getDrawOffset(1);
+          if (a.dx < b.dx && a.dy > b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
           result = occList.seek(6, 0);
