@@ -29,21 +29,30 @@
 // One WM_TIMER is one frame (CApp.windowProc):
 //   1. if a CWorld exists, CWorld.runSchedulerTick: the simulation step (below);
 //   2. network packets and pending joins;
-//   3. only while the app is active, drawing into the back buffer: in a game CGameScreen.runFrame (or, once the
-//      world reports the game over, the switch to CGameEndScreen), otherwise the draw method of each open menu
-//      screen (CApp has one field per screen, 0 = not open; this is how "the active screen" is represented);
-//   4. the info window, flipPrimarySurface (shows the frame on the page canvas) and retuneFrameTimer (adapts the
-//      timer period and the scheduler's time budget to the measured durations).
-// Input messages take the same route: CApp.windowProc hands clicks and keys to the open screen (in a game, to
-// CGameScreen).
-// Game tick: the game logic runs as scheduled events. CWorld owns a scheduler (CScheduler: one event list per game
-// minute); objects schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code).
-// runSchedulerTick fires due events in time order, setting the game time to each event's time, until its time
-// budget or its per-tick event quota is used up. Player orders are CCommand objects passed to CWorld.issueCommand,
-// which runs them at once or schedules them for the next game hour (in a network game it sends them out instead,
-// and CTurnSyncTimer feeds the received ones back in).
-// World → UI: CWorld calls a notify callback in CApp; code 0x400 (map and episode loaded, local player joined)
-// creates the CGameScreen, and later notifications reach it as window message 0x3e9.
+//   3. while the app is active, drawing into the back buffer. In a game: CGameScreen.runFrame, unless the game has
+//      started and the world no longer reports it running (polled with isGameRunning, while no info window is
+//      open); then the session is torn down and CGameEndScreen opens. Otherwise each open menu screen draws itself
+//      (CApp has one field per screen, 0 = not open; this is how "the active screen" is represented), except the
+//      start-net screen, which is polled (pollStartNetScreen), and the video player, which does nothing here;
+//   4. while active: the info window and flipPrimarySurface (shows the frame on the page canvas); in every case
+//      retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations).
+// Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc hands clicks and keys to
+// the open screen (in a game, to CGameScreen), except the keys CApp handles itself: F1..F8 (CVoiceMessageCommand;
+// F1 without a comm object opens an info window instead), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music
+// volume), Esc and Scroll Lock.
+// Game tick: the game logic runs as scheduled events. CWorld owns a scheduler: a CScheduler (one event list per game
+// minute), or a CCoarseScheduler (10-minute buckets) when queryCommError() is non-zero at world creation. Objects
+// schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code). runSchedulerTick fires
+// events from the scheduler cursor in time order, setting gameTime to each event's time. It works in passes of at
+// most timeBudget ms each, until the current game hour has no pending events, a handler returns 0, or the per-tick
+// quota is reached. The quota is the hour's events spread over one second of ticks, recomputed when the sync phase
+// changes, which also advances the scheduler one hour. Player orders are CCommand objects passed to
+// CWorld.issueCommand, which runs them at once or schedules them for the next game hour (in a network game it sends
+// them out instead, and CTurnSyncTimer feeds the received ones back in).
+// World → UI: CWorld calls a notify callback in CApp. Code 0x400 (map and episode loaded, local player joined)
+// creates the CGameScreen; after that, every code except 0x800 is posted as window message 0x3e9, which reaches
+// CGameScreen.handleObjectNotification while isInGame is set. The world clears the callback when the episode ends
+// (checkVictoryConditionsAndEndEpisode) or the game is decided (removePlayerAndCheckVictory).
 //
 // ---- Where to look ----
 //   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc)

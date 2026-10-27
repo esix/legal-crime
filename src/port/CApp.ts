@@ -6,17 +6,24 @@
 // The one instance is G.app, created by WinMain (host/winmain.ts) with new CApp().initApp(); initWindowAndDisplay
 // then makes the window, fonts and display, starts the intro video (or a network game from the command line) and
 // sets window timer 1. From then on everything happens in windowProc, which mainWindowProc (app.ts) forwards to:
-//   WM_TIMER (one frame): CWorld.runSchedulerTick when a world exists, network packets, then, while the app is active,
-//     either CGameScreen.runFrame or the draw method of each open menu screen, then the info window, the flip
-//     (flipPrimarySurface) and retuneFrameTimer, which adapts the timer period and the scheduler's time budget.
-//   Mouse and keyboard: given to the open screen (handle*Click for clicks); in a game, to CGameScreen.
-//   0x3e9: a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification.
+//   WM_TIMER (one frame): CWorld.runSchedulerTick when a world exists, network packets; then, while the app is
+//     active, CGameScreen.runFrame (or the switch to the game-end screen, below) or, outside a game, each open menu
+//     screen's draw method (the start-net screen is polled instead), followed by the info window and the flip
+//     (flipPrimarySurface); in every case retuneFrameTimer, which adapts the timer period and the scheduler's time
+//     budget.
+//   Mouse and keyboard: an open info window gets clicks and mouse moves first; otherwise they go to the open screen
+//     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: F1..F8
+//     (CVoiceMessageCommand), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music volume), Esc, Scroll Lock.
+//   0x3e9: a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification
+//     while isInGame is set.
 // Screens: one field per screen, 0 = not open. The handle*Click and poll methods open the next screen and delete
-// the old one; teardownGameSession deletes the game screen, the world and (unless kept) the comm object.
+// the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
+// the comm object.
 // Game start: CApp creates the CWorld (initWorldC for a single-player episode, initWorld / initWorldB for a network
-// game) and registers onWorldLoadNotify; when the world signals 0x400 (loaded), createGameScreen creates the
-// CGameScreen and switches the callback to forwardWorldNotify. When a started game stops running, the WM_TIMER
-// handler tears the session down and opens the CGameEndScreen.
+// game) and registers onWorldLoadNotify. When the world signals 0x400 (loaded), createGameScreen switches the
+// callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The
+// WM_TIMER handler polls for the game's end (started, isGameRunning() 0, no info window open); it then tears the
+// session down and opens the CGameEndScreen.
 // <imports>
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";

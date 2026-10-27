@@ -12,10 +12,12 @@
 // How it fits in: CApp.createGameScreen creates it (new CGameScreen().initGameScreen(), then startScreen) once the
 // world reports it is loaded; it keeps a pointer to the world but does not own it. The constructor switches the
 // app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc drives it: runFrame on
-// every WM_TIMER (draws the whole frame into the back buffer; CApp flips it), the mouse and key handlers
-// (onLeftButtonDown, onMouseMove, onKeyDown, ...), and handleObjectNotification for world notifications (message
-// 0x3e9). Orders from the HUD go to the selected map objects (issueCommand, issueCommandAtCell), which build
-// commands for CWorld.issueCommand; the screen issues a few commands itself.
+// each WM_TIMER while the app is active and the game has not ended (draws the whole frame into the back buffer;
+// CApp flips it), the mouse and key handlers (onLeftButtonDown, onMouseMove, onKeyDown, ...), and
+// handleObjectNotification for world notifications (message 0x3e9). Orders from the HUD go to the selected map
+// objects (issueCommand, issueCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues
+// only the recruit command (a CObjectActionCommand to the HQ, code 0xd); CAllyWindow and CMoneyWindow issue their
+// own.
 // <imports>
 import { rgb565, rgbaFromRgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";

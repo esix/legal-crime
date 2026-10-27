@@ -5,7 +5,8 @@
 // (src/port_main.ts gives the overall architecture and the frame / tick flow.)
 //
 // ---- Class map (indentation = extends) ----
-// CGameObject: anything the world tracks: an id in CWorld's object table, onTimerEvent for scheduled events.
+// CGameObject: anything the world tracks: onTimerEvent for scheduled events, and an id in CWorld's object table once
+//   registered (registerObject; map objects and players are, commands, controls and CTurnSyncTimer never are).
 //   CMapObject: on the map: owner, hit points, selection, attack.
 //     CStaticObject: fixed to a cell: CRoad (CRoad_S), CEmptyLot (_G, _I, Sprite), CBusinessBuilding, CHotelHQ (a
 //       player's HQ), CPoliceStation, CResidentialBuilding (2), CFootprintObject (dead code), CBlockBase →
@@ -17,11 +18,13 @@
 //     CCommand: player orders (C*Command), e.g. CMovementCommand → CUnitOrderCommand → CExtortCommand, ...
 //     CControl: game setup and turn sync (C*Control): map setup and chunks, add / join player, start game, turns.
 //   CTurnSyncTimer: the world's per-period timer: turn sync, relaying received commands, victory checks.
+// CWorld (root class): the game world: map grid, object table, category lists, scheduler, players, episodes.
 // CVictoryCondition: episode goals (C*Condition), checked by CWorld.checkVictoryConditionsAndEndEpisode.
 // Screens (each a CApp field, 0 = not open): CMainMenuScreen, CCreditsScreen, CPreferencesScreen, CLicenceScreen,
 //   CScenarioScreen, CNewGameScreen, CJoinGameScreen, CStartNetScreen, CGameEndScreen, CVideoPlayer and the
-//   in-game CGameScreen. In-game windows: CInfoWindow, CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow
-//   (and helpWindow.ts). Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
+//   in-game CGameScreen. Windows: CInfoWindow (message box, also used by the menu and network screens); in-game
+//   CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow (and helpWindow.ts). Widgets: CTextWidgetBase →
+//   CTextWidget, CScrollBar; CHudButton; CMsgLog.
 // App and resources: CApp (the application object, G.app), CAppConfig, CAppStats, CTileSet / CTile (sprites of
 //   Chicago.tile), CStringTable (game text), CSoundSlot, CCDAudio.
 // Infrastructure:
@@ -32,8 +35,9 @@
 //              CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
-//   comm       CGameCommunication → CCUDPGameCommunication (game traffic, with CNetPlayerSlot per peer),
-//              CCUDPGameServerComm, CCListCommunication + CListServerLink (list server), CRelayGame / CRelayPlayer
+//   comm       the GameCommunication interface (CGameCommunication.ts), implemented by CGameCommunication →
+//              CCUDPGameCommunication (game traffic, with CNetPlayerSlot per peer) and by the separate root class
+//              CCUDPGameServerComm; CCListCommunication + CListServerLink (list server), CRelayGame / CRelayPlayer
 //              / CTcpClientConnection (relay server). Real sockets are not ported (winsock.ts), so network play
 //              does not run in the browser.
 // Structs (structs.ts): Rect, Point, WinMsg, WndClass, SockAddrIn. Files: TextFile, BinaryFile (gameFiles.ts).
@@ -52,11 +56,13 @@
 // Fields: src/runtime/layouts.ts is the source of truth for which fields a class has and in which order. A class
 //   declares its own layout's fields with `declare` (`declare foo: number;`), in layout order. Never write a plain
 //   `foo: number;` or `foo = 0;`: it creates an own property, which changes the layout and the replay digest.
-// NULL is 0: a pointer that can be NULL is typed `X | 0` and tested with `!== 0`. A field set by every constructor
+// NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness
+//   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor
 //   and never cleared has a non-zero type and a comment saying so. Where the original uses a pointer without a NULL
 //   test, the port casts at the point of use: `(this.foo as Foo).bar()`.
 // "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
-//   header gives the original vtable and size. Keep these lines; code without one is a helper of the port.
+//   header gives the original vtable and size. Keep these lines. Most code without one is a helper of the port; the
+//   exceptions are pieces of an original function split up for the host (winMainBegin / winMainPump / winMainEnd).
 // UNVERIFIED notes mark the places where the port cannot reproduce the original exactly or its behaviour could not
 //   be confirmed (stale register bits, uninitialised stack values, host behaviour). Keep them.
 // Integer semantics: values are int32 (`| 0`). runtime/mem.ts has the C-width helpers: int16 / uint16 / int8 /
@@ -70,8 +76,9 @@
 //   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code belongs
 //   to the class that handles it (FACTORY_EVENT, CHARACTER_EVENT, ...). A constant only names the original number.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
-//   game-state checkpoints with test/golden, recorded from the reference implementation, so a FAIL means the game
-//   now behaves differently (--logic leaves out the frame pictures, for rendering changes). Before committing run
+//   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation
+//   (some goldens were re-recorded from the port after equivalence was checked; frame pictures may differ, and
+//   --logic leaves them out), so a FAIL means the game now behaves differently. Before committing run
 //   `npx tsc -p .`, `node test/replay.mjs`, and `npm run build && node test/replay.mjs --dist`.
 import * as classes from './classes.ts';
 import { registerClasses } from '../runtime/layouts.ts';
