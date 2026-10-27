@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.js";
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
 export class CPtr {
-    [key: string]: any;   // fields are not declared yet
+    declare value: number;   // uint32
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

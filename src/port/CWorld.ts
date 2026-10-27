@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.js";
 import { spreadVisibility } from "./visibility.js";
 // </imports>
-import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CStaticObject, CVictoryCondition } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -682,7 +682,7 @@ export class CWorld {
             G.eventProcessingStart = readTickCount() | 0;
             if ((readTickCount() | 0) < deadline) {
                 for (;;) {
-                    const curEvent = this.scheduler.getCurrentEvent();
+                    const curEvent = this.scheduler.getCurrentEvent() as CScheduledEvent;
                     const eventTime = curEvent.getEventTime();
                     // gameTime = event time
                     this.gameTime.setValue(eventTime);

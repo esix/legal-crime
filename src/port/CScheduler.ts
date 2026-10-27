@@ -14,7 +14,15 @@ import type { CGameObject } from "./classes.ts";
 
 // vtable 0x477808
 export class CScheduler {
-    [key: string]: any;   // fields are not declared yet
+    declare pages: (CSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
+    declare yearOverflowCount: number;
+    declare currentDay: number;
+    declare currentHour: number;
+    declare currentMinute: number;
+    declare cursorPage: number;
+    declare cursorDay: number;
+    declare cursorHour: number;
+    declare cursorMinute: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -22,7 +30,7 @@ export class CScheduler {
     /** Return the first event record of the current bucket */
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        const list = this.pages[0][this.currentDay][idx];
+        const list = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
         return list.seekRecord(4, 0);
     }
 
@@ -91,7 +99,7 @@ export class CScheduler {
                     // UNVERIFIED: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
-                        destroySchedulerDayLists(this.pages[0][this.currentDay]);
+                        destroySchedulerDayLists(this.pages[0][this.currentDay] as CSchedulerBucket[]);
                         crtOperatorDelete(this.pages[0][this.currentDay]);
                     }
                     this.pages[0][this.currentDay] = 0;
@@ -105,7 +113,7 @@ export class CScheduler {
             }
             if (this.pages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-                result = this.pages[0][this.currentDay][idx].items.getCount();
+                result = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount();
                 if (int16(result) !== 0) {
                     break;
                 }
@@ -118,7 +126,7 @@ export class CScheduler {
     /** Delete the current bucket's first event, then advance to the next event */
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        const list = this.pages[0][this.currentDay][idx];
+        const list = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
         if (list.seek(4, 0)) {
             list.removeCurrent();
         }
@@ -136,7 +144,7 @@ export class CScheduler {
                     let k = 0;
                     do {
                         // re-read every iteration
-                        const list = this.pages[i][j][k];
+                        const list = (this.pages[i][j] as CSchedulerBucket[])[k];
                         list.removeAll(target);
                         k = int16(k + 1);
                     } while (uint16(k) < 0x5a0);
@@ -164,7 +172,7 @@ export class CScheduler {
             // new[] of 0x5a0 CSchedulerBucket, constructed by the vector constructor below.
             const dayLists = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
             if (dayLists) {                                // always true; kept as in the original
-                crtVecCtor(dayLists, 0x14, 0x5a0, (bucket: any) => bucket.initSchedulerBucket(), 0);
+                crtVecCtor(dayLists, 0x14, 0x5a0, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
             }
             this.pages[0][yday] = dayLists;
         }
@@ -212,6 +220,6 @@ export class CScheduler {
 
 // Original: sub_417760 at 0x417760
 /** Destroys the scheduler's 0x5a0 per-slot event lists. */
-export function destroySchedulerDayLists(dayLists: any) {
-    return crtVecDtor(dayLists, 0x14, 0x5a0, (bucket: any, flags: number) => bucket.destroySchedList(flags));
+export function destroySchedulerDayLists(dayLists: CSchedulerBucket[]) {
+    return crtVecDtor(dayLists, 0x14, 0x5a0, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
 }

@@ -1035,7 +1035,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422de0 at 0x422de0
-    onDestroyed(killer: any) {
+    onDestroyed(killer: any): any {
       playGameSound(1, 0);
       this.notifyChange(0x40);
       return this.world.replaceBuildingWithEmptyLots(this);

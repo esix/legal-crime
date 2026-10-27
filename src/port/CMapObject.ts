@@ -494,7 +494,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438b80 at 0x438b80
     /** True if seen within the last 0x3d ticks or owned by the local player. */
     isVisible() {
-      let value = this.world.getGameTimeValue();
+      let value: any = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + 0x3d) | 0;
       if ((value | 0) < visibleUntil) {
         return 1;

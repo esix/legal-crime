@@ -8,13 +8,16 @@ import { CCoarseSchedulerBucket, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 // </imports>
+import type { CGameObject } from "./classes.ts";
 
 export class CCoarseScheduler extends CScheduler {
+    declare slotPages: (CCoarseSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
+    declare currentSlot: number;
     // Original: sub_416fc8 at 0x416fc8
     // Returns the first event of the current bucket.
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-        const list = this.slotPages[0][this.currentDay][idx];
+        const list = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
         return list.seekRecord(4, 0);
     }
 
@@ -86,7 +89,7 @@ export class CCoarseScheduler extends CScheduler {
                     // UNVERIFIED: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.slotPages[0][this.currentDay]) {
-                        destroyCoarseSchedulerDayLists(this.slotPages[0][this.currentDay]);
+                        destroyCoarseSchedulerDayLists(this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[]);
                         crtOperatorDelete(this.slotPages[0][this.currentDay]);
                     }
                     this.slotPages[0][this.currentDay] = 0;
@@ -100,7 +103,7 @@ export class CCoarseScheduler extends CScheduler {
             }
             if (this.slotPages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-                result = this.slotPages[0][this.currentDay][idx].items.getCount();
+                result = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx].items.getCount();
                 if (int16(result) !== 0) {
                     break;
                 }
@@ -113,7 +116,7 @@ export class CCoarseScheduler extends CScheduler {
     // Deletes the current event of the current bucket, then advances to the next event.
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-        const list = this.slotPages[0][this.currentDay][idx];
+        const list = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
         if (list.seek(4, 0)) {
             list.removeCurrent();
         }
@@ -122,7 +125,7 @@ export class CCoarseScheduler extends CScheduler {
 
     // Original: sub_417242 at 0x417242
     // Removes every event of target from every bucket of every page, then advances to the next event.
-    removeEventsFor(target: any) {
+    removeEventsFor(target: CGameObject) {
         let i = 0;
         do {
             let j = 0;
@@ -131,7 +134,7 @@ export class CCoarseScheduler extends CScheduler {
                     let k = 0;
                     do {
                         // re-read every iteration
-                        const list = this.slotPages[i][j][k];
+                        const list = (this.slotPages[i][j] as CCoarseSchedulerBucket[])[k];
                         list.removeAll(target);
                         k = int16(k + 1);
                     } while (uint16(k) < 0x90);
@@ -145,7 +148,7 @@ export class CCoarseScheduler extends CScheduler {
 
     // Original: sub_4172d7 at 0x4172d7
     // Schedules an event at time (in minutes); the stored time is rounded down to a multiple of 10.
-    scheduleEvent(target: any, code: any, time: any) {
+    scheduleEvent(target: CGameObject, code: number, time: number) {
         let minutes = time;
         const seconds = localRef(Math.imul(minutes, 0x3c));
         // The original does not check gmtime's result for NULL here.
@@ -159,7 +162,7 @@ export class CCoarseScheduler extends CScheduler {
                 page[n] = new CCoarseSchedulerBucket();
             }
             if (page) {
-                crtVecCtor(page, 0x14, 0x90, (bucket: any) => bucket.initCoarseSchedulerBucket(), 0);
+                crtVecCtor(page, 0x14, 0x90, (bucket: CCoarseSchedulerBucket) => bucket.initCoarseSchedulerBucket(), 0);
             }
             this.slotPages[0][dayOfYear] = page;
         }
@@ -211,6 +214,6 @@ export class CCoarseScheduler extends CScheduler {
 // Original: sub_4177e0 at 0x4177e0
 // Runs the vector destructor over a day's 0x90 CCoarseSchedulerBucket entries.
 /** Destroys the 0x90 per-slot event lists of the coarse scheduler. */
-export function destroyCoarseSchedulerDayLists(dayLists: any) {
-    return crtVecDtor(dayLists, 0x14, 0x90, (bucket: any, flags: number) => bucket.destructCoarseSchedulerBucket(flags));
+export function destroyCoarseSchedulerDayLists(dayLists: CCoarseSchedulerBucket[]) {
+    return crtVecDtor(dayLists, 0x14, 0x90, (bucket: CCoarseSchedulerBucket, flags: number) => bucket.destructCoarseSchedulerBucket(flags));
 }
