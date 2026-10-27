@@ -13,13 +13,10 @@ export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
   let i = int16(length);
   i = ((i - 1) << 16) >> 16;
   while (i >= 0) {
-    const idx = i;
-    let b = cbyte(bytes, idx);
-    b = b >> 1;
-    bytes[idx] = b & 0xff;
+    bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
     if (i > 0) {
-      if ((cbyte(bytes, idx - 1) & 1) !== 0) {
-        bytes[idx] = (cbyte(bytes, idx) | 0x80) & 0xff;
+      if ((cbyte(bytes, i - 1) & 1) !== 0) {
+        bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
       }
     }
     i = ((i - 1) << 16) >> 16;
@@ -51,17 +48,16 @@ export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
 export function modularExponentiate(base: number, exponentWords: ArrayLike<number>, modulus: number): number {
   let opCount = 0;
   const expBytes = new Uint8Array(0x14);
-  let i = opCount;
+  let word = 0;
   do {
-    const wordIdx = i;
-    const byteOffs = wordIdx << 2;
-    const dw = exponentWords[wordIdx] | 0;
-    expBytes[(wordIdx << 2) + 3] = dw & 0xff;
-    expBytes[(wordIdx << 2) + 2] = (dw & 0xff00) >>> 8;
-    expBytes[(wordIdx << 2) + 1] = (dw & 0xff0000) >>> 16;
-    expBytes[byteOffs] = (dw & 0xff000000) >>> 24;
-    i = ((i + 1) << 16) >> 16;
-  } while ((i & 0xffff) < 5);
+    const dw = exponentWords[word] | 0;
+    const at = word << 2;
+    expBytes[at + 3] = dw & 0xff;
+    expBytes[at + 2] = (dw & 0xff00) >>> 8;
+    expBytes[at + 1] = (dw & 0xff0000) >>> 16;
+    expBytes[at] = (dw & 0xff000000) >>> 24;
+    word = ((word + 1) << 16) >> 16;
+  } while ((word & 0xffff) < 5);
   let nonZero = hasNonZeroByte(expBytes, 0x14);
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
@@ -87,10 +83,11 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
   const baseHi = 0;
   const modLo = modulus | 0;
   const modHi = 0;
-  i = ((opCount - 1) << 16) >> 16;
-  if (i >= 0) {
+  // replay the recorded operations from the last one (the exponent's most significant bit) down
+  let op = ((opCount - 1) << 16) >> 16;
+  if (op >= 0) {
     do {
-      if (G.bigNumberOpBuffer[i] === 1) {
+      if (G.bigNumberOpBuffer[op] === 1) {
         const m = crtLmul(baseHi, resultHi, resultLo, baseLo);
         resultLo = m[0];
         resultHi = m[1];
@@ -105,8 +102,8 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
         resultLo = d[2];
         resultHi = d[3];
       }
-      i = ((i - 1) << 16) >> 16;
-    } while (i >= 0);
+      op = ((op - 1) << 16) >> 16;
+    } while (op >= 0);
   }
   return resultLo;
 }
