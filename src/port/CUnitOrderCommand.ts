@@ -1,13 +1,30 @@
-// Player order sending a unit to a target object, in one of several action modes; extends CMovementCommand.
+// Player order sending a unit to a target object, in one of several action modes (ORDER_ACTION); extends
+// CMovementCommand.
 // Factory id 0x17. actorIds[0], targetIds[0] and params[0] hold the actor id, target id and mode; on the first
 // Execute the mode is copied into actionMode.
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
 import { ugt } from "../runtime/mem.ts";
-import { CCommand, CMovementCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCommand, CMovementCommand, FACTORY_EVENT, ORDER_MODE, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
+
+// Source of truth: the switch in onTimerEvent (orderTarget and orderMode per action) and CCharacter.scanSurroundings,
+// which steers the unit by getActionMode() while the order runs.
+/** Action modes of a unit order (params[0], actionMode): what the unit does on the way and at the target. */
+export const ORDER_ACTION = {
+    /** Move only: no order target; the scan does not engage (Force Go To, the terrorist's Go To, steal, collect). */
+    MOVE: 0,
+    /** Attack the order target only (Force Attack, the terrorist's Attack). */
+    ATTACK_TARGET: 1,
+    /** Move, attacking an enemy unit that comes in range on the way (Go To, extort, board a car). */
+    MOVE_ENGAGE: 2,
+    /** Attack the order target, or a nearer enemy unit in range; the unit then pursues (Attack, patrol, the AI). */
+    ATTACK: 3,
+    /** Frenzy: on the way, attack the nearest enemy unit, or else the nearest enemy building. */
+    FRENZY: 4,
+} as const;
 
 // vtable 0x483a60
 export class CUnitOrderCommand extends CMovementCommand {
@@ -56,22 +73,22 @@ export class CUnitOrderCommand extends CMovementCommand {
         const mode = this.actionMode;
         if (!ugt(mode, 4)) {
           switch (mode) {
-            case 1:
+            case ORDER_ACTION.ATTACK_TARGET:
               this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(1);
+              this.actor.setOrderMode(ORDER_MODE.DEFAULT);
               break;
-            case 0:
-            case 2:
+            case ORDER_ACTION.MOVE:
+            case ORDER_ACTION.MOVE_ENGAGE:
               this.actor.setOrderTarget(0);
-              this.actor.setOrderMode(1);
+              this.actor.setOrderMode(ORDER_MODE.DEFAULT);
               break;
-            case 3:
+            case ORDER_ACTION.ATTACK:
               this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(2);
+              this.actor.setOrderMode(ORDER_MODE.PURSUE);
               break;
-            case 4:
+            case ORDER_ACTION.FRENZY:
               this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(4);
+              this.actor.setOrderMode(ORDER_MODE.FRENZY);
               break;
           }
         }

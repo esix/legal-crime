@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
-import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
+import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
@@ -148,8 +148,8 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4618d0 at 0x4618d0
     // Gives an idle AI unit an order: attack intruderTarget, attack the local player's HQ, attack rivalTarget's HQ
-    // (all CUnitOrderCommand mode 3), or else, by net income vs aiParams[4], either a business search
-    // (searchBusinessTargetNear) or a CUnitOrderCommand mode 2 on its own HQ when the HQ distance >= 10.0f.
+    // (all ORDER_ACTION.ATTACK), or else, by net income vs aiParams[4], either a business search
+    // (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
       let res = unit.isAiControlDisabled();
@@ -162,7 +162,7 @@ export class CAIPlayer extends CPlayer {
         toBusinessSearch = true;
       } else {
         if (this.isAttackingIntruder !== 0) {
-          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, 3);
+          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
           const issuerId = this.getObjectId();
           cmd.setIssuingPlayerId(issuerId);
           return this.world.issueCommand(cmd);
@@ -175,7 +175,7 @@ export class CAIPlayer extends CPlayer {
             if (localHq === 0) {
               return localHq;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, 3);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, ORDER_ACTION.ATTACK);
             const issuerId2 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId2);
             return this.world.issueCommand(cmd);
@@ -187,7 +187,7 @@ export class CAIPlayer extends CPlayer {
             if (rivalHq === 0) {
               return rivalHq;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, 3);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, ORDER_ACTION.ATTACK);
             const issuerId3 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId3);
             return this.world.issueCommand(cmd);
@@ -219,7 +219,7 @@ export class CAIPlayer extends CPlayer {
           return sw;
         }
       }
-      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, 2);
+      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, ORDER_ACTION.MOVE_ENGAGE);
       const issuerId4 = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId4);
       return this.world.issueCommand(cmd);

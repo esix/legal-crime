@@ -2,7 +2,7 @@
 // waypointA/waypointB are resolved from targetIds[1]/[2] when the command starts; neither constructor sets them.
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
-import { CCommand, CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
+import { CCommand, CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -64,7 +64,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     /** Constructor (CPatrolCommand). */
     initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CMapObject): this {
       const host = unit.getHostObject();
-      this.initUnitOrderCommand(world, host, unit, 3);
+      this.initUnitOrderCommand(world, host, unit, ORDER_ACTION.ATTACK);
       setClass(this, CPatrolCommand);
       CCommand.prototype.freeArgLists.call(this);                       // free the base class's argument lists
       CCommand.prototype.allocArgLists.call(this, 1, 3, 1);              // 1 actor, 3 targets, 1 param

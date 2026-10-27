@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
+import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, randomBelow, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
@@ -152,7 +152,7 @@ export class CCadillac extends CCharacter {
       if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
         return result;
       }
-      const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 0);
+      const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, ORDER_ACTION.MOVE);
       return this.world.issueCommand(command);
     }
 
@@ -234,7 +234,7 @@ export class CCadillac extends CCharacter {
       const now = this.world.getGameTimeValue();
       const due = (now + 1) >>> 0;
       this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, due);
-      this.actionState = 0xc;
+      this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       let randomDamage = true;                // false: killed by a UNIT_TYPE.TERRORIST, passengers take 1000
       if (killer) {

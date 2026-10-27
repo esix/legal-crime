@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, toFloat32, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, MOVEMENT_EVENT, setClass } from "./classes.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -249,7 +249,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     initCollectorCommand(world: CWorld, area: CBlockBase, actor: CCharacter): this {
       // The order's initial target is the map object hosting the actor; mode 0.
       const host = actor.getHostObject();
-      this.initUnitOrderCommand(world, host, actor, 0);
+      this.initUnitOrderCommand(world, host, actor, ORDER_ACTION.MOVE);
       this.collectionRoundTime.clearValue();
       setClass(this, CCollectorCommand);
       this.blockScanIndex = 0;

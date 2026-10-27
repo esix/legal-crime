@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
-import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, randomBelow, setClass } from "./classes.ts";
+import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, ORDER_ACTION, randomBelow, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -32,11 +32,55 @@ export const CHARACTER_EVENT = {
     DEATH_ANIMATION: 6,
 } as const;
 
+// Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
+// readers (getSpriteId, getVisionRadius, isUnderAttack, getAnimationKind). Directions are map axes: stepInDirection's
+// directions 0..3 move by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
+// States 9..0xb are never set.
+/** Values of CCharacter.actionState: standing, walking or attacking (with the facing), dying or gone. */
+export const ACTION_STATE = {
+    /** Standing: set by the constructor and when a scan finds nothing to do. */
+    STANDING: 0,
+    /** Walking towards y - 1 (direction 3). */
+    WALK_Y_MINUS: 1,
+    /** Walking towards x + 1 (direction 2). */
+    WALK_X_PLUS: 2,
+    /** Walking towards y + 1 (direction 1, and any direction outside 0..3). */
+    WALK_Y_PLUS: 3,
+    /** Walking towards x - 1 (direction 0). */
+    WALK_X_MINUS: 4,
+    /** Attacking a target at smaller y (also a target in the same cell). */
+    ATTACK_Y_MINUS: 5,
+    /** Attacking a target at larger x. */
+    ATTACK_X_PLUS: 6,
+    /** Attacking a target at larger y. */
+    ATTACK_Y_PLUS: 7,
+    /** Attacking a target at smaller x. */
+    ATTACK_X_MINUS: 8,
+    /** First state of the death animation (onDestroyed); it advances one state per base time interval. */
+    DYING_FIRST: 0xc,
+    /** The death animation is over and the unit has been unregistered. */
+    GONE: 0x1b,
+} as const;
+
+// Source of truth: the orderMode stores (getDefaultOrderMode, CUnitOrderCommand's execute, scanSurroundings) and its
+// readers in scanSurroundings.
+/** Values of CCharacter.orderMode: how the unit picks fights on its own when it has no order to follow. */
+export const ORDER_MODE = {
+    /** Every unit but the terrorist: attacks enemy units in range, goes after one within CLOSE_ATTACK_DISTANCE. */
+    DEFAULT: 1,
+    /** Goes after the nearest enemy unit: set when an ORDER_ACTION.ATTACK order engages. */
+    PURSUE: 2,
+    /** The terrorist's default: does not attack enemy units in range on its own. */
+    PASSIVE: 3,
+    /** As PURSUE: set when an ORDER_ACTION.FRENZY order engages. */
+    FRENZY: 4,
+} as const;
+
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
 // Initial "nearest so far" distance of the target searches (float32).
 const FAR_DISTANCE = 10000;
-// Distance up to which a unit in order mode 1 (and a terrorist against a cadillac) attacks (float32).
+// Distance up to which a unit in ORDER_MODE.DEFAULT (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;
 // Hit chance factor when shooting from a car (float32 0.2).
 const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
@@ -272,10 +316,10 @@ export class CCharacter extends CMobileObject {
     declare aiControlDisabled: number;
 
     // Original: sub_42a438 at 0x42a438
-    /** Returns default order mode: 3 for a UNIT_TYPE.TERRORIST, else 1. */
+    /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */
     getDefaultOrderMode() {
-      const matchType = 3;
-      let mode = 1;
+      const matchType = 3;                    // UNIT_TYPE.TERRORIST, and also the returned ORDER_MODE.PASSIVE
+      let mode: number = ORDER_MODE.DEFAULT;
       if (this.unitType === matchType) {
         mode = matchType;
       }
@@ -404,7 +448,7 @@ export class CCharacter extends CMobileObject {
         }
         case 5: {                   // DEATH_ANIMATION: advance the death animation
           this.actionState = (this.actionState + 1) | 0;
-          if (this.actionState >= 0x1b) {
+          if (this.actionState >= ACTION_STATE.GONE) {
             this.world.unregisterObject(this);
             this.notifyChange(8);
             break;
@@ -415,7 +459,7 @@ export class CCharacter extends CMobileObject {
           break;
         }
         case 4: {                   // MOBILE_EVENT.SCAN: scan the surroundings
-          if (this.actionState >= 0x1b) {
+          if (this.actionState >= ACTION_STATE.GONE) {
             break;
           }
           this.scanSurroundings();
@@ -458,7 +502,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a8e1 at 0x42a8e1
-    /** If target in range, schedules a CUnitOrderCommand attack (mode 3) order on it. */
+    /** If target in range, schedules a CUnitOrderCommand ORDER_ACTION.ATTACK order on it. */
     issueAttackOrder(target: CMapObject) {
       const hostKind = this.getHostObject().getKind();
       if (hostKind === KIND.CHARACTER) {
@@ -475,9 +519,9 @@ export class CCharacter extends CMobileObject {
       let command;
       if (target.isMobileObject()) {
         command = new CUnitOrderCommand();
-        command = command.initUnitOrderCommand(this.world, (target as CMobileObject).getHostObject(), this, 3);
+        command = command.initUnitOrderCommand(this.world, (target as CMobileObject).getHostObject(), this, ORDER_ACTION.ATTACK);
       } else {
-        command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 3);
+        command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, ORDER_ACTION.ATTACK);
       }
       const when = this.world.getGameTimeValue() >>> 0;
       return this.world.scheduleEvent(command, 1, when);
@@ -489,23 +533,23 @@ export class CCharacter extends CMobileObject {
       const dir = int16(direction);
       switch (ugt(dir, 3) ? -1 : dir) {
         case 0:
-          this.actionState = 4;
+          this.actionState = ACTION_STATE.WALK_X_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case 1:
-          this.actionState = 3;
+          this.actionState = ACTION_STATE.WALK_Y_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case 2:
-          this.actionState = 2;
+          this.actionState = ACTION_STATE.WALK_X_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case 3:
-          this.actionState = 1;
+          this.actionState = ACTION_STATE.WALK_Y_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         default:
-          this.actionState = 3;
+          this.actionState = ACTION_STATE.WALK_Y_PLUS;
           this.stepCountdown = 0;
           break;
       }
@@ -717,12 +761,12 @@ export class CCharacter extends CMobileObject {
           break commandSteering;
         }
         switch (actionMode) {
-          case 0: {
+          case ORDER_ACTION.MOVE: {
             const defaultMode = this.getDefaultOrderMode();
             this.orderMode = defaultMode | 0;
             return defaultMode;
           }
-          case 1: {
+          case ORDER_ACTION.ATTACK_TARGET: {
             // (isTargetInRange is 0 for a 0 target, so orderTarget is set wherever it is attacked below.)
             if (!this.isTargetInRange(this.orderTarget)) {
               return 0;
@@ -732,9 +776,9 @@ export class CCharacter extends CMobileObject {
             (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(this.orderTarget as CMapObject);
           }
-          case 2: {
+          case ORDER_ACTION.MOVE_ENGAGE: {
             if (!nearestUnit) {
-              return actionMode;                 // 2, the getActionMode result
+              return actionMode;                 // MOVE_ENGAGE, the getActionMode result
             }
             if (!this.isTargetInRange(nearestUnit)) {
               return 0;
@@ -744,7 +788,7 @@ export class CCharacter extends CMobileObject {
             (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(nearestUnit);
           }
-          case 3: {
+          case ORDER_ACTION.ATTACK: {
             attackOrderTarget: {
               const orderTgt1 = this.orderTarget;
               if (orderTgt1) {
@@ -757,7 +801,7 @@ export class CCharacter extends CMobileObject {
               if (nearestUnit) {
                 if (this.isTargetInRange(nearestUnit)) {
                   this.isAutoTargeting = 1;
-                  this.orderMode = 2;
+                  this.orderMode = ORDER_MODE.PURSUE;
                   (this.currentCommand as CUnitOrderCommand).cancelCommand();
                   return this.attack(nearestUnit);
                 }
@@ -774,34 +818,34 @@ export class CCharacter extends CMobileObject {
               }
             }
             this.isAutoTargeting = 1;
-            this.orderMode = 2;
+            this.orderMode = ORDER_MODE.PURSUE;
             (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(this.orderTarget as CMapObject);
           }
-          case 4: {
+          case ORDER_ACTION.FRENZY: {
             if (nearestUnit) {
               if (this.isTargetInRange(nearestUnit)) {
                 this.isAutoTargeting = 1;
-                this.orderMode = 4;
+                this.orderMode = ORDER_MODE.FRENZY;
                 (this.currentCommand as CUnitOrderCommand).cancelCommand();
                 return this.attack(nearestUnit);
               }
               this.isAutoTargeting = 1;
-              this.orderMode = 4;
+              this.orderMode = ORDER_MODE.FRENZY;
               (this.currentCommand as CUnitOrderCommand).cancelCommand();
               return this.issueAttackOrder(nearestUnit);
             }
             if (nearestCellObj === 0) {
-              return actionMode;                 // 4, the getActionMode result
+              return actionMode;                 // FRENZY, the getActionMode result
             }
             if (this.isTargetInRange(nearestCellObj)) {
               this.isAutoTargeting = 1;
-              this.orderMode = 4;
+              this.orderMode = ORDER_MODE.FRENZY;
               (this.currentCommand as CUnitOrderCommand).cancelCommand();
               return this.attack(nearestCellObj);
             }
             this.isAutoTargeting = 1;
-            this.orderMode = 4;
+            this.orderMode = ORDER_MODE.FRENZY;
             (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.issueAttackOrder(nearestCellObj);
           }
@@ -821,7 +865,7 @@ export class CCharacter extends CMobileObject {
       }
       if (nearestUnit) {
         if (this.isTargetInRange(nearestUnit)) {
-          if (this.orderMode !== 3) {
+          if (this.orderMode !== ORDER_MODE.PASSIVE) {
             return this.attack(nearestUnit);
           }
         }
@@ -840,11 +884,11 @@ export class CCharacter extends CMobileObject {
           break orderAttackOnNearest;
         }
         const mode = this.orderMode;
-        let shouldAttack = mode === 2;
+        let shouldAttack = mode === ORDER_MODE.PURSUE;
         if (!shouldAttack) {
-          shouldAttack = mode === 4;
+          shouldAttack = mode === ORDER_MODE.FRENZY;
         }
-        if (!shouldAttack && mode === 1) {
+        if (!shouldAttack && mode === ORDER_MODE.DEFAULT) {
           const distance = this.getDistanceTo(nearestUnit);
           if (x87Le(fromDouble(distance), fromDouble(CLOSE_ATTACK_DISTANCE))) {
             shouldAttack = true;
@@ -867,11 +911,11 @@ export class CCharacter extends CMobileObject {
         }
         return this.issueAttackOrder(nearestUnit);
       }
-      if (nearestFighter !== 0 && this.orderMode === 1) {
+      if (nearestFighter !== 0 && this.orderMode === ORDER_MODE.DEFAULT) {
         return this.issueAttackOrder(nearestFighter);
       }
       const result = this.moveOffCrowdedCell();
-      this.actionState = 0;
+      this.actionState = ACTION_STATE.STANDING;
       return result;
     }
 
@@ -1179,7 +1223,7 @@ export class CCharacter extends CMobileObject {
       const now = this.world.getGameTimeValue();
       const tickTime = (now + 1) >>> 0;
       this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, tickTime);
-      this.actionState = 0xc;
+      this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       const host = this.hostObject;
       let result = host.getKind();
@@ -1346,22 +1390,22 @@ export class CCharacter extends CMobileObject {
       // face the target: actionState 5..8
       let facingState;
       if (deltaX === 0) {
-        facingState = (deltaY < 0) ? 7 : 5;
+        facingState = (deltaY < 0) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
       } else if (deltaY === 0) {
-        facingState = (deltaX < 0) ? 6 : 8;
+        facingState = (deltaX < 0) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_X_MINUS;
       } else if (deltaX > 0) {
         if (deltaY >= deltaX) {
-          facingState = 5;
+          facingState = ACTION_STATE.ATTACK_Y_MINUS;
         } else {
           result = (-deltaY) | 0;
-          facingState = (result >= deltaX) ? 7 : 8;
+          facingState = (result >= deltaX) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_X_MINUS;
         }
       } else {
         result = setLo16(result, deltaX);
         if (deltaY > deltaX) {
-          facingState = (((-deltaY) | 0) > deltaX) ? 6 : 5;
+          facingState = (((-deltaY) | 0) > deltaX) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
         } else {
-          facingState = 7;
+          facingState = ACTION_STATE.ATTACK_Y_PLUS;
         }
       }
       this.actionState = facingState;
@@ -1463,7 +1507,7 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (boardCar) {
-            const command = new CBoardCarCommand().initBoardCarCommand(this.world, targetObj, this, 2);
+            const command = new CBoardCarCommand().initBoardCarCommand(this.world, targetObj, this, ORDER_ACTION.MOVE_ENGAGE);
             return this.world.issueCommand(command);
           }
           if (this.getUnitType() === UNIT_TYPE.THIEF) {
@@ -1482,31 +1526,31 @@ export class CCharacter extends CMobileObject {
           }
           let orderCommand;
           if (this.unitType !== UNIT_TYPE.TERRORIST) {
-            orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 2);
+            orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.MOVE_ENGAGE);
           } else {
-            orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);
+            orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.MOVE);
           }
           return this.world.issueCommand(orderCommand);
         }
         case 0x42c357: {                      // ATTACK
           let command;
           if (this.unitType !== UNIT_TYPE.TERRORIST) {
-            command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 3);
+            command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.ATTACK);
           } else {
-            command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);
+            command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.ATTACK_TARGET);
           }
           return this.world.issueCommand(command);
         }
         case 0x42c3be: {                      // FORCE_GO_TO
-          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);
+          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.MOVE);
           return this.world.issueCommand(command);
         }
         case 0x42c3ec: {                      // FORCE_ATTACK
-          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);
+          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.ATTACK_TARGET);
           return this.world.issueCommand(command);
         }
         case 0x42c41a: {                      // FRENZY
-          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 4);
+          const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.FRENZY);
           return this.world.issueCommand(command);
         }
         case 0x42c445: {                      // EXTORT
@@ -1959,7 +2003,7 @@ export class CCharacter extends CMobileObject {
         clearGameHudButton(5);
       }
       const state = this.actionState;
-      if (state >= 0xc && state <= 0x1b) {
+      if (state >= ACTION_STATE.DYING_FIRST && state <= ACTION_STATE.GONE) {
         const sprite = this.getSpriteId();
         return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, 0);
       }
@@ -2055,7 +2099,7 @@ export class CCharacter extends CMobileObject {
         case 6: direction = 3; attacking = 1; break;        // 7
         case 7: direction = 2; attacking = 1; break;        // 8
         default:                                            // actionState 2 and states outside 1..8 (0x42e249)
-          if (this.actionState >= 0xc && this.actionState < 0x1b) {
+          if (this.actionState >= ACTION_STATE.DYING_FIRST && this.actionState < ACTION_STATE.GONE) {
             return this.spriteFromTable(DEATH_SPRITES, this.getSpriteView());
           }
       }
@@ -2120,12 +2164,13 @@ export class CCharacter extends CMobileObject {
     // radius shrinks with the death animation (never below 1).
     getVisionRadius() {
       const state = this.actionState;
-      if (state === 1 || state === 3 || state === 4 || state === 2) {
+      if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
+          state === ACTION_STATE.WALK_X_PLUS) {
         const row = Math.imul(this.unitType, 0x34);
         // the original keeps the upper 16 bits of type * 0x34
         return (row & 0xffff0000) | UNIT_TYPES[this.unitType].walkVisionRadius;
       }
-      if (this.actionState < 0xc) {
+      if (this.actionState < ACTION_STATE.DYING_FIRST) {
         const row = Math.imul(this.unitType, 0x34);
         // the original keeps the upper 16 bits of type * 0x34
         return (row & 0xffff0000) | UNIT_TYPES[this.unitType].visionRadius;
@@ -2160,7 +2205,8 @@ export class CCharacter extends CMobileObject {
     // else 0.
     isUnderAttack() {
       const state = this.actionState;
-      if (state === 5 || state === 6 || state === 7 || state === 8) {
+      if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
+          state === ACTION_STATE.ATTACK_X_MINUS) {
         return 1;
       }
       const expireTime = addGameTime(this.lastHitTime.value, getBaseTimeInterval() >>> 0);
@@ -2256,7 +2302,7 @@ export class CCharacter extends CMobileObject {
       let tgt = ugt(state, 8) ? 0x42e633 : ANIMATION_KIND_JUMP_TABLE[state];
       if (tgt === 0x42e633) {
         const stateVal = this.actionState;
-        if (stateVal >= 0xc && stateVal < 0x1b) {
+        if (stateVal >= ACTION_STATE.DYING_FIRST && stateVal < ACTION_STATE.GONE) {
           return 3;
         }
         if (this.currentCommand !== 0) {
@@ -2421,7 +2467,7 @@ export class CCharacter extends CMobileObject {
       } else {
         // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
         const state = this.actionState;
-        if (state < 0xc || state > 0x1b) {
+        if (state < ACTION_STATE.DYING_FIRST || state > ACTION_STATE.GONE) {
           frame = this.animFrame;
         } else {
           frame = DEATH_FRAMES[getAppTicksPerSecond()][this.animFrame];
@@ -2665,7 +2711,7 @@ export class CCharacter extends CMobileObject {
       this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
       this.commandFlagB4 = 0;
       this.orderTarget = 0;
-      this.actionState = 0;
+      this.actionState = ACTION_STATE.STANDING;
       this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
       this.isAutoTargeting = 1;
       this.attackTickCount = 0;

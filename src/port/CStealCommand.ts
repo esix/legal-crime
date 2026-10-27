@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
-import { CUnitOrderCommand, setClass } from "./classes.ts";
+import { CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -133,7 +133,7 @@ export class CStealCommand extends CUnitOrderCommand {
     /** Constructor (CStealCommand). */
     initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
       // mode 0
-      this.initUnitOrderCommand(world, target, actor, 0);
+      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
       setClass(this, CStealCommand);
       return this;
     }

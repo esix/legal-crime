@@ -3,7 +3,7 @@
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
 import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, MOVEMENT_EVENT, setClass } from "./classes.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -72,7 +72,7 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Original: sub_428bc8 at 0x428bc8
     /** Constructor (CExtortCommand). */
     initExtortCommand(world: CWorld, target: CBusinessBuilding, actor: CCharacter): this {
-      this.initUnitOrderCommand(world, target, actor, 2);
+      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE_ENGAGE);
       setClass(this, CExtortCommand);
       this.attemptCount = 0;
       return this;
