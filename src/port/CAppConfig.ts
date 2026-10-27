@@ -5,7 +5,7 @@
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { int16, ugt } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { atol, cString, format, scanText } from "./crt.ts";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
@@ -33,7 +33,7 @@ export class CAppConfig {
 
     // Original: sub_405610 at 0x405610
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
-    initAppConfig(): any {
+    initAppConfig(): this {
       this.playerName = "Mobster";
       this.newGameOption = 1;
       this.viewInset = 0;
@@ -56,15 +56,12 @@ export class CAppConfig {
       this.highestEpisode = 0;
       this.hostAddress = "";
       this.serverPort = 0x31d9;
-      let ebx2 = 0x41a;                     // byte offset of the current word in usageFlags
-      const edi2 = 0x41a;
-      const counterEnd = 0x422;
-      do {
-        const wordOff = (ebx2 - edi2) | 0;
-        this.usageCounters[wordOff >> 1] = 0;
-        this.usageFlags[(ebx2 - 0x41a) >> 1] = 0;
-        ebx2 = (ebx2 + 2) | 0;
-      } while (ugt(counterEnd, ebx2));
+      // The original's loop steps a byte offset over usageFlags (+0x41a..+0x422) and clears the counter 8 bytes
+      // before each flag.
+      for (let i = 0; i < 4; i++) {
+        this.usageCounters[i] = 0;
+        this.usageFlags[i] = 0;
+      }
       return this;
     }
 
@@ -272,7 +269,7 @@ export class CAppConfig {
 
     // Original: sub_405f12 at 0x405f12
     /** Sets a non-empty location name (default "Earth"), cut to 9 chars; returns it. */
-    setLocationName(name: any) {
+    setLocationName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
         return;                             // the original returns no value here
@@ -283,7 +280,7 @@ export class CAppConfig {
 
     // Original: sub_405fc7 at 0x405fc7
     /** Sets a non-empty player name, cut to 19 chars; returns it. */
-    setPlayerName(name: any) {
+    setPlayerName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
         return;                             // the original returns no value here
@@ -354,7 +351,7 @@ export class CAppConfig {
 
     // Original: sub_405ef0 at 0x405ef0
     /** Sets the sound volume if it is within 0..15. */
-    setSoundVolume(volume: any) {
+    setSoundVolume(volume: number) {
       if (volume < 0 || volume >= 0x10) {
         return;                             // the original returns no value here
       }
@@ -364,7 +361,7 @@ export class CAppConfig {
 
     // Original: sub_405f64 at 0x405f64
     /** Sets the view inset value if it is within 0..200. */
-    setViewInset(inset: any) {
+    setViewInset(inset: number) {
       if (inset < 0 || inset > 0xc8) {
         return;                             // the original returns no value here
       }
@@ -374,7 +371,7 @@ export class CAppConfig {
 
     // Original: sub_405f86 at 0x405f86
     /** Sets the music volume if it is within 0..15. */
-    setMusicVolume(volume: any) {
+    setMusicVolume(volume: number) {
       if (volume < 0 || volume >= 0x10) {
         return;                             // the original returns no value here
       }
@@ -384,7 +381,7 @@ export class CAppConfig {
 
     // Original: sub_405fa8 at 0x405fa8
     /** Sets the saved new-game slider option if it is within 1..4. */
-    setNewGameOption(value: any) {
+    setNewGameOption(value: number) {
       if (value <= 0 || value >= 5) {
         return;                             // the original returns no value here
       }
@@ -406,7 +403,7 @@ export class CAppConfig {
 
     // Original: sub_41f010 at 0x41f010
     /** Returns comm tuning value index (0..5, >5 -> 0) from commSettings. */
-    getCommSetting(index: any) {
+    getCommSetting(index: number) {
       let slot = index;
       if (!(slot <= 5)) {
         slot = 0;
@@ -435,7 +432,7 @@ export class CAppConfig {
 
     // Original: sub_442170 at 0x442170
     /** Returns the 16-bit usage counter for the given index (no bound check). */
-    getUsageCounter(index: any) {
+    getUsageCounter(index: number) {
       // UNVERIFIED: no bound check in the original; i >= 4 would read usageFlags / beyond, i < 0 before the
       // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
       return this.usageCounters[index];
@@ -449,7 +446,7 @@ export class CAppConfig {
 
     // Original: sub_4421b0 at 0x4421b0
     /** Returns the server address at the given index. */
-    getServerAddress(index: any) {
+    getServerAddress(index: number) {
       // UNVERIFIED: the original performs no bound check; an index outside 0..9 yields a pointer outside
       // serverAddresses, which cannot be represented here, so it throws instead of yielding undefined.
       if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside serverAddresses (UNVERIFIED)');

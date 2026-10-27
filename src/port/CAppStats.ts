@@ -8,7 +8,7 @@ import { idiv32 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
-import type { CPlayer } from "./classes.ts";
+import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
 export class CAppStats {
     declare playerNames: string[];
@@ -67,7 +67,7 @@ export class CAppStats {
 
     // Original: sub_460b20 at 0x460b20
     /** Constructor: resets all history tables; returns this. */
-    initStats(): any {
+    initStats(): this {
       this.resetStats();
       return this;
     }
@@ -76,26 +76,18 @@ export class CAppStats {
     // Returns the tick count it stored.
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats() {
-      let nameIdx = 0;                          // row index of the char[0x15] name table
-      let playerIdx = 0;
-      let rowOff = 0;                          // row byte offset, step 0x7c
-      for (;;) {
-        const r = (rowOff / 0x7c) | 0;         // row of the int32[20][31] tables
-        let colOff = 0;
-        do {
-          this.cashHistory[r][colOff >>> 2] = 0;
-          this.unitCountHistory[r][colOff >>> 2] = 0;
-          this.incomeHistory[r][colOff >>> 2] = 0;
-          colOff = (colOff + 4) | 0;
-        } while ((colOff >>> 0) < 0x7c);
+      // The original steps byte offsets (0x7c per row, 4 per column) through the three int32[20][31] tables, with
+      // separate indices for players and the char[0x15] names; all of them advance one row per pass.
+      for (let row = 0; row < 20; row++) {
+        for (let col = 0; col < 31; col++) {
+          this.cashHistory[row][col] = 0;
+          this.unitCountHistory[row][col] = 0;
+          this.incomeHistory[row][col] = 0;
+        }
         // sentinel -1 in a pointer slot (not NULL)
-        this.players[playerIdx] = -1;
+        this.players[row] = -1;
         const emptyName = G.stringTable.getString(0xf, 0);
-        this.playerNames[nameIdx] = cString(emptyName);
-        nameIdx = (nameIdx + 1) | 0;
-        playerIdx = (playerIdx + 1) | 0;
-        rowOff = (rowOff + 0x7c) | 0;
-        if ((rowOff >>> 0) >= 0x9b0) break;
+        this.playerNames[row] = cString(emptyName);
       }
       this.playerCount = 0;
       this.sampleColumn = 0;
@@ -108,7 +100,7 @@ export class CAppStats {
 
     // Original: sub_460be4 at 0x460be4
     /** Registers players once, then every 30 s samples cash, income and units, compacting when full. */
-    recordSamples(world: any) {
+    recordSamples(world: CWorld | 0) {
       if (world === 0) {
         return; // the original returns a stale value here
       }
@@ -116,7 +108,7 @@ export class CAppStats {
         return;
       }
       const playerList = world.getCategoryList(2);
-      let playerObj;
+      let playerObj: CPlayer | 0;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
         if (((phase << 24) >> 24) < 2) {
@@ -124,7 +116,7 @@ export class CAppStats {
         }
         this.playerCount = 1;
         this.players[0] = world.getLocalPlayer();
-        const localPlayer = world.getLocalPlayer();
+        const localPlayer = world.getLocalPlayer() as CLocalPlayer;
         const name0 = localPlayer.getName();
         this.playerNames[0] = cString(name0);
         playerObj = playerList.seek(4, 0);
@@ -146,53 +138,49 @@ export class CAppStats {
       }
       this.lastSampleTick = readTickCount() | 0;
       if (this.sampleColumn > 0x1e) {
+        // All 31 columns are used: average each pair of columns into the first 15, move column 30 to 15 and clear
+        // the rest. (The original steps byte offsets; the row loop tests playerCount * 0x7c > row * 0x7c.)
         if (this.playerCount > 0) {
-          let rowOff = 0;                   // row byte offset, step 0x7c
+          let row = 0;
           do {
-            const r = (rowOff / 0x7c) | 0;  // row
-            let srcOff = 0;                 // source column byte offset, step 8
-            let dstOff = 0;                    // destination column byte offset, step 4
-            do {
-              let value = (this.cashHistory[r][srcOff >>> 2] + this.cashHistory[r][(srcOff >>> 2) + 1]) | 0;
+            for (let dst = 0; dst < 15; dst++) {
+              const src = dst * 2;
+              let value = (this.cashHistory[row][src] + this.cashHistory[row][src + 1]) | 0;
+              value = ((value - (value >> 31)) | 0) >> 1;   // / 2, toward zero
+              this.cashHistory[row][dst] = value;
+              value = (this.unitCountHistory[row][src] + this.unitCountHistory[row][src + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
-              this.cashHistory[r][dstOff >>> 2] = value;
-              value = (this.unitCountHistory[r][srcOff >>> 2] + this.unitCountHistory[r][(srcOff >>> 2) + 1]) | 0;
+              this.unitCountHistory[row][dst] = value;
+              value = (this.incomeHistory[row][src] + this.incomeHistory[row][src + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
-              this.unitCountHistory[r][dstOff >>> 2] = value;
-              value = (this.incomeHistory[r][srcOff >>> 2] + this.incomeHistory[r][(srcOff >>> 2) + 1]) | 0;
-              value = ((value - (value >> 31)) | 0) >> 1;
-              this.incomeHistory[r][dstOff >>> 2] = value;
-              srcOff = (srcOff + 8) | 0;
-              dstOff = (dstOff + 4) | 0;
-            } while ((dstOff >>> 0) < 0x3c);
-            this.cashHistory[r][15] = this.cashHistory[r][30];
-            this.unitCountHistory[r][15] = this.unitCountHistory[r][30];
-            this.incomeHistory[r][15] = this.incomeHistory[r][30];
-            let colOff = 0x40;
-            do {
-              this.cashHistory[r][colOff >>> 2] = 0;
-              this.unitCountHistory[r][colOff >>> 2] = 0;
-              this.incomeHistory[r][colOff >>> 2] = 0;
-              colOff = (colOff + 4) | 0;
-            } while ((colOff >>> 0) < 0x7c);
-            rowOff = (rowOff + 0x7c) | 0;
-          } while (Math.imul(this.playerCount, 0x7c) > rowOff);
+              this.incomeHistory[row][dst] = value;
+            }
+            this.cashHistory[row][15] = this.cashHistory[row][30];
+            this.unitCountHistory[row][15] = this.unitCountHistory[row][30];
+            this.incomeHistory[row][15] = this.incomeHistory[row][30];
+            for (let col = 16; col < 31; col++) {
+              this.cashHistory[row][col] = 0;
+              this.unitCountHistory[row][col] = 0;
+              this.incomeHistory[row][col] = 0;
+            }
+            row = (row + 1) | 0;
+          } while (this.playerCount > row);
         }
         this.columnSamples = this.samplesPerColumn;
         this.samplesPerColumn = this.samplesPerColumn << 1;
         this.sampleColumn = 0xf;
       }
+      // Sample each tracked player (row = index into players; the original steps a row byte offset and the index
+      // together).
       if (this.playerCount > 0) {
-        let rowOff = 0;                     // row byte offset, step 0x7c
-        let playerIdx = 0;                     // index into players
+        let row = 0;
         do {
-          const r = (rowOff / 0x7c) | 0;    // row
           playerObj = playerList.seek(4, 0);
-          if (playerObj !== 0 && this.players[playerIdx] !== playerObj) {
+          if (playerObj !== 0 && this.players[row] !== playerObj) {
             for (;;) {
               playerObj = playerList.seek(5, 0);
               if (playerObj === 0) break;
-              if (this.players[playerIdx] === playerObj) break;
+              if (this.players[row] === playerObj) break;
             }
           }
           let unitCount = 0;
@@ -208,31 +196,32 @@ export class CAppStats {
           }
           // UNVERIFIED: if the player search above ended with playerObj = 0, the original calls through a NULL
           // object below; ported literally (the JS access throws).
+          const player = playerObj as CPlayer;
           if (this.columnSamples === 0) {
-            let value = playerObj.getCash();
-            this.cashHistory[r][this.sampleColumn] = value | 0;
-            value = playerObj.getNetIncome();
-            this.incomeHistory[r][this.sampleColumn] = value | 0;
-            this.unitCountHistory[r][this.sampleColumn] = unitCount;
+            let value = player.getCash();
+            this.cashHistory[row][this.sampleColumn] = value | 0;
+            value = player.getNetIncome();
+            this.incomeHistory[row][this.sampleColumn] = value | 0;
+            this.unitCountHistory[row][this.sampleColumn] = unitCount;
           } else {
-            let value = playerObj.getCash();
+            // running average: (sample + samples * stored) / (samples + 1)
+            let value = player.getCash();
             let samples = this.columnSamples;
             let col = this.sampleColumn;
-            value = (value + Math.imul(samples, this.cashHistory[r][col])) | 0;
-            this.cashHistory[r][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
-            value = playerObj.getNetIncome();
+            value = (value + Math.imul(samples, this.cashHistory[row][col])) | 0;
+            this.cashHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
+            value = player.getNetIncome();
             samples = this.columnSamples;
             col = this.sampleColumn;
-            value = (value + Math.imul(samples, this.incomeHistory[r][col])) | 0;
-            this.incomeHistory[r][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
+            value = (value + Math.imul(samples, this.incomeHistory[row][col])) | 0;
+            this.incomeHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
             const prevSamples = this.columnSamples;
             col = this.sampleColumn;
-            value = (Math.imul(prevSamples, this.unitCountHistory[r][col]) + unitCount) | 0;
-            this.unitCountHistory[r][col] = idiv32(value, (prevSamples + 1) | 0, 0x460fab);
+            value = (Math.imul(prevSamples, this.unitCountHistory[row][col]) + unitCount) | 0;
+            this.unitCountHistory[row][col] = idiv32(value, (prevSamples + 1) | 0, 0x460fab);
           }
-          rowOff = (rowOff + 0x7c) | 0;
-          playerIdx = (playerIdx + 1) | 0;
-        } while (Math.imul(this.playerCount, 0x7c) > rowOff);
+          row = (row + 1) | 0;
+        } while (this.playerCount > row);
       }
       this.columnSamples = (this.columnSamples + 1) | 0;
       if (this.columnSamples >= this.samplesPerColumn) {
