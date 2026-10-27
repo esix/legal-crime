@@ -1,4 +1,4 @@
-// Empty functions and constant-returning stubs. The address registry still references them.
+// Small functions of the original that do nothing or return a constant; game code still calls them.
 // <imports>
 // </imports>
 

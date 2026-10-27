@@ -6,8 +6,8 @@
   <title>Legal Crime</title>
   <link rel="icon" type="image/png" href="assets/icon.png">
   <style>
-    /* docs/specs/host-layer.md §3.6 Q-UI-1: 800x600 canvas, integer scale to fit, no fullscreen API; nothing else
-       on the page (Q-AUD-4: no added start screen). The CSS size is set by src/port_main.ts. */
+    /* An 800x600 canvas scaled by a whole factor to fit the window, with no fullscreen API and nothing else on the
+       page (no added start screen). The CSS size is set by src/port_main.ts. */
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     body { display: flex; align-items: center; justify-content: center; }
     canvas { display: block; width: 800px; height: 600px; image-rendering: pixelated; }
