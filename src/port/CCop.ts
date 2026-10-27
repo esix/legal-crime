@@ -33,15 +33,16 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b22 at 0x423b22
-    /** Plays PoliceArrest1.wav and calls the target's arrest slot (vt1a0). */
+    /** Plays PoliceArrest1.wav and calls the target's arrest slot (vtable +0x1a0, arrestSlot). */
     arrestTarget(target: any) {
       playGameSound(SOUND.POLICE_ARREST1, 0);
-      // The original calls vt1a0 with the sound id (0x1b) still on the stack as its argument.
+      // The original calls the slot with the sound id (0x1b) still on the stack as its argument.
       // UNVERIFIED: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
       // CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument. CBusinessBuilding
       // takes it as a float* out-param and stores through it: an access violation at address 0x1b, an original
-      // crash path (CBusinessBuilding.vt1a0 throws there). Which one occurs depends on the assigned command's target.
-      return target.vt1a0(SOUND.POLICE_ARREST1);
+      // crash path (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the assigned command's
+      // target.
+      return target.arrestSlot(SOUND.POLICE_ARREST1);
     }
 
     // Original: sub_423b40 at 0x423b40

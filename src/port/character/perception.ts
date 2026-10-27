@@ -131,7 +131,7 @@ export function scanSurroundings(character: CCharacter) {
             if (!unit.isAlive()) {
               break scanCell;
             }
-            if (!unit.isVisibleTo(character)) {
+            if (!unit.isRevealed()) {
               break scanCell;
             }
             // A unit counts as a target if it is an enemy or ownerless, or, for an ownerless scanner, if it

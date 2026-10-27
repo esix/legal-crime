@@ -1238,7 +1238,7 @@ export class CBusinessBuilding extends CStaticObject {
                   if (occupant !== 0) {
                     if (occupant.getKind() === KIND.CHARACTER) {
                       if (occupant.isAlive() !== 0) {
-                        if (occupant.isVisibleTo(0) !== 0) {   // isVisibleTo does not read its argument
+                        if (occupant.isRevealed() !== 0) {
                           let take = false;
                           if (this.owner !== 0) {
                             const occupantOwner = occupant.getOwner();
@@ -1462,11 +1462,11 @@ export class CBusinessBuilding extends CStaticObject {
       return this;
     }
 
-    // The vtable slot (+0x1a0) that CCharacter fills with arrest; CCop.arrestTarget calls it through that slot.
+    // The vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through it.
     // Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
     // CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to
     // address 0x1b: an access violation. The port throws at the same point, as the reference port did.
-    vt1a0(outFactor: number): never {
+    arrestSlot(outFactor: number): never {
       this.getDistrictIncomeFactor();   // the district class lookup runs before the store, as in the original
       throw new Error('sub_420e70: store through the float* argument 0x' + outFactor.toString(16) +
         ' (an access violation in the original)');

@@ -161,7 +161,7 @@ export class CCharacter extends CMobileObject {
     declare currentCommand: CUnitOrderCommand | 0;
     declare monthsServed: number;
     declare unitType: number;           // index into UNIT_TYPES
-    declare commandFlagB4: number;      // only ever set to 0, never read
+    declare unusedB4: number;           // only ever set to 0, never read
     declare orderTarget: CMapObject | 0;
     declare actionState: number;
     declare orderMode: number;
@@ -351,7 +351,7 @@ export class CCharacter extends CMobileObject {
     // Returns command.
     setCurrentCommand(command: CUnitOrderCommand | 0) {
       this.currentCommand = command;
-      this.commandFlagB4 = 0;
+      this.unusedB4 = 0;
       if (this.currentCommand !== 0) {
         this.orderTarget = 0;
       }
@@ -414,9 +414,9 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b3c0 at 0x42b3c0
     // A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
-    // treated that way. observer is unused.
-    /** Returns 1 if the unit can be seen. */
-    isVisibleTo(observer: CCharacter) {
+    // treated that way. (The original takes an observer argument that it never reads.)
+    /** Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently. */
+    isRevealed() {
       if (this.unitType === UNIT_TYPE.HITMAN) {
         const now1 = this.world.getGameTimeValue();
         const interval1 = getBaseTimeInterval();
@@ -967,7 +967,7 @@ export class CCharacter extends CMobileObject {
         if (result) {
           result = result.cancelCommand();
         }
-        this.commandFlagB4 = 0;
+        this.unusedB4 = 0;
         return result;
       }
       if (code === UNIT_COMMAND.DISGUISE) {
@@ -1858,7 +1858,7 @@ export class CCharacter extends CMobileObject {
       this.hostObject.addOccupant(this);
       this.monthsServed = 0;
       this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
-      this.commandFlagB4 = 0;
+      this.unusedB4 = 0;
       this.orderTarget = 0;
       this.actionState = ACTION_STATE.STANDING;
       this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
@@ -1887,9 +1887,9 @@ export class CCharacter extends CMobileObject {
       return this;
     }
 
-    // Vtable slot 0x1a0 (arrest). CCop.arrestTarget calls it through the slot with a stray argument, which arrest
-    // never reads.
-    vt1a0(unusedArg: number) {
+    // Vtable slot +0x1a0, which CCharacter fills with arrest. CCop.arrestTarget calls it through the slot with a stray
+    // argument, which arrest never reads.
+    arrestSlot(unusedArg: number) {
       return this.arrest();
     }
 
