@@ -2334,8 +2334,9 @@ export class CCharacter extends CMobileObject {
     }
 
     /**
-     * Idle unit on frame 0 (advanceAnimation, 0x42e755): now and then starts a fidget; every 16th fidget of a local
-     * player's unit plays one of its five idle voices.
+     * Idle unit on frame 0 (advanceAnimation, 0x42e755): now and then starts a fidget. The fidget counter (reset by
+     * the walking, attacking and dying animations) makes every 16th fidget in a row of a local player's unit play
+     * one of its five idle voices.
      */
     startIdleFidget() {
       if ((tickRandomCountdown() & 0xffff) === 0) {
