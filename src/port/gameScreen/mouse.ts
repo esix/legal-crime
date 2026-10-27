@@ -4,13 +4,13 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
-import { GetKeyState } from "../../runtime/win32.ts";
 import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { BUILDING_COMMAND } from "../hudIds.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { rebalanceSliders } from "./budget.ts";
@@ -923,7 +923,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
 /** Right-click: orders the selected units to the clicked map object or minimap cell. */
 export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   let shiftHeld = 0;
-  if (uint16(int16(GetKeyState(0x10)) >>> 16) !== 0) {
+  if (isKeyDown(VK_SHIFT)) {
     shiftHeld = 1;
   }
   // any sub-window open: return

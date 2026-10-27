@@ -3,11 +3,11 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
-import { GetKeyState } from "../../runtime/win32.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { centerViewOnCell } from "./mapView.ts";
 import { toggleObjectSelection } from "./selection.ts";
@@ -129,7 +129,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case 0x4110e9: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
-      if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
+      if (isKeyDown(VK_CONTROL)) {
         if (screen.messageSendWindow !== 0) {
           return;
         }
@@ -173,7 +173,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case 0x41142e: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
-      if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
+      if (isKeyDown(VK_CONTROL)) {
         if (screen.rankWindow !== 0) {
           return;
         }
@@ -197,7 +197,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case 0x4114cb: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
-      if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
+      if (isKeyDown(VK_CONTROL)) {
         if (screen.moneyWindow !== 0) {
           return;
         }
@@ -221,7 +221,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
-      if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
+      if (isKeyDown(VK_CONTROL)) {
         if (screen.allyWindow !== 0) {
           return;
         }
@@ -301,7 +301,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case 0x41194a: {                                    // '0'..'9': unit groups
       const groupIdx = (keyCode & 0xffff) + -0x30;
-      if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
+      if (isKeyDown(VK_CONTROL)) {
         // Ctrl held: assign the selection to group groupIdx.
         let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
         if (entry === 0) {
@@ -394,7 +394,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         screen.selectedGroupNumber = -1;
         return;
       }
-      if (uint16(int16(GetKeyState(0x10)) >>> 16) !== 0) {
+      if (isKeyDown(VK_SHIFT)) {
         centerViewOnCell(screen, entry.getPosition());
       }
       if (entry !== 0) {

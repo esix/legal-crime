@@ -2,12 +2,12 @@
 // selection, the large command buttons) and the menu button strip with its hover highlight.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, ugt, uint16 } from "../../runtime/mem.ts";
-import { GetKeyState } from "../../runtime/win32.ts";
+import { ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, fromInt32, mul, toFloat32, x87Ge } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
+import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { HUD, SMALL_BUTTONS } from "./layout.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
@@ -24,9 +24,8 @@ export function drawCommandPanel(screen: CGameScreen) {
   const backBuffer = G.app.getBackBuffer() as Surface;
   let shiftHeld = 0;
   const localPlayer = screen.world.getLocalPlayer();
-  let res = GetKeyState(0x10);
-  res = int16(res) >>> 16;
-  if (uint16(res) !== 0) {
+  let res: number;
+  if (isKeyDown(VK_SHIFT)) {
     shiftHeld = 1;
   }
   (screen.sprites as CTileSet).setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);

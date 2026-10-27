@@ -3,12 +3,12 @@
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { int16, udiv32, ugt, uint16 } from "../../runtime/mem.ts";
-import { GetKeyState } from "../../runtime/win32.ts";
 import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
 import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
+import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
@@ -51,7 +51,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
   if (uint16(screen.selectionList.items.getCount()) === 0) {
     return;
   }
-  const shiftHeld = uint16(int16(GetKeyState(0x10)) >>> 16) !== 0 ? 1 : 0;
+  const shiftHeld = isKeyDown(VK_SHIFT) ? 1 : 0;
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   if (int16(screen.selectionList.items.getCount()) > 1) {

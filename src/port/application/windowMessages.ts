@@ -4,12 +4,13 @@
 import { MCI_MODE_STOP } from "../../host/mm.ts";
 import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
-import { byteN, idiv32, int16, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
-import { GetKeyState, KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
+import { byteN, idiv32, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
+import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
+import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
@@ -219,7 +220,7 @@ export function onCharMessage(app: CApp, keyCode: number, lParam: any) {
     if (app.gameScreen === 0) {
         return;
     }
-    if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
+    if (isKeyDown(VK_CONTROL)) {
         return;
     }
     app.gameScreen.selectNextObject();
@@ -360,7 +361,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
         }
     }
     // entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME
-    if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
+    if (isKeyDown(VK_CONTROL)) {
         if (!ugt(navKey, 3)) {
             switch (navKey) {
                 case 0:
@@ -386,7 +387,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
         applySoundVolume(app);
         return;
     }
-    if ((int16(GetKeyState(0x10)) >>> 16) !== 0) {
+    if (isKeyDown(VK_SHIFT)) {
         if (!ugt(navKey, 3)) {
             switch (navKey) {
                 case 0:
