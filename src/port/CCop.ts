@@ -8,11 +8,14 @@ import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>
+import type { CCopMoveCommand, CMapObject, CPoliceStation, CWorld } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare assignedCommand: CCopMoveCommand | 0;
+    declare policeStation: CPoliceStation;  // set by the constructor, never cleared
+    declare pursuitState: number;
+
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {
       return super.onAddedToWorld();
@@ -38,7 +41,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b40 at 0x423b40
-    setCurrentCommand(command: any) {
+    setCurrentCommand(command: CCopMoveCommand | 0) {
       if (command === 0) {
         L_423c0a: {
           L_423bf3: {
@@ -49,7 +52,7 @@ export class CCop extends CMobileObject {
             if ((current.getFactoryId() & 0xff) !== 0x1c) {
               break L_423bf3;
             }
-            const target = this.assignedCommand.getTargetObject();
+            const target = (this.assignedCommand as CCopMoveCommand).getTargetObject();
             // float local written by getDistanceTo before it is read; it returns that reference.
             const distance = this.getDistanceTo(target);
             const st1 = fromDouble(distance); // float32 value, exact
@@ -223,7 +226,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423aa0 at 0x423aa0
     /** Constructor (CCop). */
-    initCop(world: any, host: any, station: any): any {
+    initCop(world: CWorld, host: CMapObject, station: CPoliceStation): any {
       // CMobileObject ctor
       this.initMobileObject(world, host);
       setClass(this, CCop);

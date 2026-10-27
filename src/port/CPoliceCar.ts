@@ -16,8 +16,9 @@ const STEP_JUMP_TABLE = [0x445c0d, 0x445c1f, 0x445c31, 0x445c43];
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare isMinimapFlashing: number;
+    declare facing: number;             // 0..3
+
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.
     getDrawOffset(flag: any): { dx: number; dy: number } {
