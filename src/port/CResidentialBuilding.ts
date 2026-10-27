@@ -68,7 +68,8 @@ export class CResidentialBuilding extends CStaticObject {
       let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0
       let price = 0;                            // uninitialised in the original
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let business = list.seek(4, 0);
+      // any: the calls below use vtable slots whose names do not match what they do here (see above)
+      let business: any = list.seek(4, 0);
       if (business !== 0) {
         do {
           if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {

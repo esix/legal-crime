@@ -7,7 +7,7 @@ import { highInt16, int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
 // The illegalKind value that matches any illegal business (it is not an ILLEGAL_KIND).
 const ANY_ILLEGAL_KIND = 6;
@@ -36,10 +36,10 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
         if (obj.getKind() === KIND.BUSINESS) {
           if (obj.getOwner() === this.player) {
             let pass = 0;
-            if (obj.getIllegalKind() === this.illegalKind) {
+            if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
               pass = 1;
             } else {
-              if (obj.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+              if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
                 if (this.illegalKind === ANY_ILLEGAL_KIND) {
                   pass = 1;
                 }

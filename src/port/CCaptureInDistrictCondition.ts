@@ -5,7 +5,7 @@
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
 export class CCaptureInDistrictCondition extends CVictoryCondition {
     declare player: CPlayer | 0;        // 0 when the episode file names no such player
@@ -23,8 +23,8 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
       do {
         if (obj.getKind() === KIND.BUSINESS) {
           if (obj.getOwner() === this.player) {
-            if (obj.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-              if ((obj.getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT) {
+            if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+              if (((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT) {
                 if ((obj.getDistrictClass() | 0) === this.districtClass) {
                   return 1;
                 }

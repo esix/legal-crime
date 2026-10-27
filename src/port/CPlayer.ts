@@ -18,7 +18,7 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CHotelHQ, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCityBlock, CHotelHQ, CMapObject, CTileSet, CWorld } from "./classes.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 const PERCENT = 100;
@@ -293,42 +293,43 @@ export class CPlayer extends CGameObject {
       } while (idx < 5);
       this.salaryExpenses = 0;
       this.grossIncome = 0;
-      let list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let item = list.seek(4, 0);
-      if (item !== 0) {
+      const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+      let character = characters.seek(4, 0);
+      if (character !== 0) {
         do {
-          if (item.getOwner() === this) {
-            net = (net - item.getSalary()) | 0;
-            this.salaryExpenses = (this.salaryExpenses + item.getSalary()) | 0;
+          if (character.getOwner() === this) {
+            net = (net - character.getSalary()) | 0;
+            this.salaryExpenses = (this.salaryExpenses + character.getSalary()) | 0;
           }
-          item = list.seek(5, 0);
-        } while (item !== 0);
+          character = characters.seek(5, 0);
+        } while (character !== 0);
       }
       this.totalPropertyValue = 0;
-      list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      item = list.seek(4, 0);
-      if (item !== 0) {
+      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+      let building = buildings.seek(4, 0);
+      if (building !== 0) {
         do {
-          if (item.getOwner() === this && item.getKind() === KIND.BUSINESS) {
-            if (item.getCollectorStatus() !== 0) {
-              const block = item.getParentBlock();
+          if (building.getOwner() === this && building.getKind() === KIND.BUSINESS) {
+            const business = building as CBusinessBuilding;
+            if (business.getCollectorStatus() !== 0) {
+              const block = business.getParentBlock() as CCityBlock;
               if (block.isBlockTimerExpired() !== 0) {
-                if (item.getCurrentCommand() === 0) {
-                  net = (net + item.computeIncome()) | 0;
-                  this.grossIncome = (this.grossIncome + item.computeIncome()) | 0;
-                  const baseIncome = item.computeIncomeWithoutOwnerBonus();
-                  const cat = item.getIllegalKind();
+                if (business.getCurrentCommand() === 0) {
+                  net = (net + business.computeIncome()) | 0;
+                  this.grossIncome = (this.grossIncome + business.computeIncome()) | 0;
+                  const baseIncome = business.computeIncomeWithoutOwnerBonus();
+                  const cat = business.getIllegalKind();
                   // UNVERIFIED: the index comes from getIllegalKind(); no range check in the original
                   this.categoryIncome[cat] = (this.categoryIncome[cat] + baseIncome) | 0;
-                  const kind = item.getIllegalKind();
+                  const kind = business.getIllegalKind();
                   this.categoryBuildingCount[kind] = (this.categoryBuildingCount[kind] + 1) | 0;
                 }
               }
             }
-            this.totalPropertyValue = (this.totalPropertyValue + item.getPropertyValue()) | 0;
+            this.totalPropertyValue = (this.totalPropertyValue + business.getPropertyValue()) | 0;
           }
-          item = list.seek(5, 0);
-        } while (item !== 0);
+          building = buildings.seek(5, 0);
+        } while (building !== 0);
       }
       const curCash = this.cash;
       if (curCash < 0) {
@@ -344,17 +345,17 @@ export class CPlayer extends CGameObject {
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      item = players.seek(4, 0);
-      if (item !== 0) {
+      let player = players.seek(4, 0);
+      if (player !== 0) {
         do {
           idx = 0;
           do {
             const cat = int16(idx);
-            totals[cat] = (totals[cat] + item.getCategoryIncome(cat)) | 0;
+            totals[cat] = (totals[cat] + player.getCategoryIncome(cat)) | 0;
             idx = (idx + 1) & 0xffff;
           } while (idx < 5);
-          item = players.seek(5, 0);
-        } while (item !== 0);
+          player = players.seek(5, 0);
+        } while (player !== 0);
       }
       idx = 0;
       do {
@@ -650,13 +651,13 @@ export class CPlayer extends CGameObject {
                   return;                   // the original returns a stale value here
                 }
                 for (;;) {
-                  if (item.getKind() === KIND.BUSINESS && item.getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
-                    const o = item.getOwner();
+                  if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
+                    const o = item.getOwner() as CPlayer;     // the rival, never 0 here
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
                         playGameSound(SOUND.FBI_INFORMS, 0);
                         item.updateRelation();
-                        const owner = item.getOwner();
+                        const owner = item.getOwner() as CPlayer;
                         const name = owner.getName();
                         const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
                         message7 = format(fmt, name);
@@ -821,8 +822,8 @@ export class CPlayer extends CGameObject {
                 }
                 for (;;) {
                   if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
-                      item.getHostObject() !== 0 && item.getOwner() === rival) {
-                    const o = item.getOwner();
+                      (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
+                    const o = item.getOwner() as CPlayer;     // the rival, never 0 here
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
                         playGameSound(SOUND.FBI_INFORMS, 0);
@@ -831,7 +832,7 @@ export class CPlayer extends CGameObject {
                         const nowVal13 = this.world.getGameTimeValue();
                         const exposeUntil = addGameTime(nowVal13, delayVal);
                         item.setExposedTime(exposeUntil);
-                        const unitOwner = item.getOwner();
+                        const unitOwner = item.getOwner() as CPlayer;
                         const name = unitOwner.getName();
                         const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
                         message13 = format(fmt, name);
@@ -889,7 +890,7 @@ export class CPlayer extends CGameObject {
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let entry = list.seek(4, 0);
       while (entry !== 0) {
-        if (entry.getKind() === KIND.BUSINESS && entry.getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
+        if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
           count = setLo16(count, count + 1);      // 16-bit; upper half kept
         }
         entry = list.seek(5, 0);
@@ -1208,34 +1209,34 @@ export class CPlayer extends CGameObject {
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
       const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
-      let list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let entry = list.seek(4, 0);
-      if (entry !== 0) {
+      const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+      let character = characters.seek(4, 0);
+      if (character !== 0) {
         do {
-          if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
+          if (character.isAlive() !== 0 && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x32) {
               if (this.isLocalPlayer()) {
                 playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
               }
-              entry.setOwner(0);
+              character.setOwner(0);
             }
           }
-          entry = list.seek(5, 0);
-        } while (entry !== 0);
+          character = characters.seek(5, 0);
+        } while (character !== 0);
       }
-      list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      entry = list.seek(4, 0);
-      if (entry !== 0) {
+      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+      let building = buildings.seek(4, 0);
+      if (building !== 0) {
         do {
-          if (entry.getKind() === KIND.BUSINESS && entry.getOwner() === this) {
+          if (building.getKind() === KIND.BUSINESS && building.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x19) {
-              entry.setOwner(0);
+              building.setOwner(0);
             }
           }
-          entry = list.seek(5, 0);
-        } while (entry !== 0);
+          building = buildings.seek(5, 0);
+        } while (building !== 0);
       }
-      return entry;
+      return building;                      // 0: the last list result
     }
 
     // Original: sub_432a35 at 0x432a35

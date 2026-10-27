@@ -19,8 +19,8 @@ export class CMarketShareCondition extends CVictoryCondition {
     // marketShareThreshold < share (ordered), else 0.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      const playerObj = objList.seek(4, 0);
       // The original does not test for NULL here; an empty player list dereferences NULL, ported literally.
+      const playerObj = objList.seek(4, 0) as CPlayer;
       const shareOut = playerObj.getMarketShare(this.marketIndex);
       const shareFp = fromDouble(shareOut);
       const thresholdFp = fromDouble(this.marketShareThreshold);

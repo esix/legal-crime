@@ -22,7 +22,23 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
-import type { CApp, CCityBlock, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+
+/**
+ * The element type of each category list, by WORLD_LIST index (from the addToCategoryList calls: the buildings lists
+ * are filled by CBusinessBuilding and CHotelHQ, the character lists by CCharacter, the delete queue by commands,
+ * controls, characters and police cars). Lists 5..0xc are never filled.
+ */
+export interface WorldListItems {
+    [WORLD_LIST.BUILDINGS]: CBusinessBuilding | CHotelHQ;
+    [WORLD_LIST.CHARACTERS]: CCharacter;
+    [WORLD_LIST.PLAYERS]: CPlayer;
+    [WORLD_LIST.LOCAL_CHARACTERS]: CCharacter;
+    [WORLD_LIST.LOCAL_BUILDINGS]: CBusinessBuilding | CHotelHQ;
+    [WORLD_LIST.POLICE_STATIONS]: CPoliceStation;
+    [WORLD_LIST.VICTORY_CONDITIONS]: CVictoryCondition;
+    [WORLD_LIST.DELETE_QUEUE]: CGameObject;
+}
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -84,7 +100,7 @@ export class CWorld {
     declare cellGridRows: (Uint16Array | 0)[] | 0;  // per map row: the object id in each cell
     declare objectTable: (CGameObject | 0)[] | 0;   // by object id
     declare objectCount: number;
-    declare categoryLists: CObList[];
+    declare categoryLists: CObList<CGameObject | CVictoryCondition>[];   // by WORLD_LIST index, see WorldListItems
     // scheduler, timerObject: set by every constructor (initWorld*), never cleared
     declare scheduler: CScheduler;
     declare unknown15e: number;
@@ -754,8 +770,13 @@ export class CWorld {
     }
 
     // Original: sub_43aef0 at 0x43aef0
-    /** Returns the per-category object list (a CObList) at listIndex */
-    getCategoryList(listIndex: number) {
+    /**
+     * Returns the per-category object list (a CObList) at listIndex. With a WORLD_LIST constant the list is typed by
+     * WorldListItems; with a computed index it is untyped.
+     */
+    getCategoryList<K extends keyof WorldListItems>(listIndex: K): CObList<WorldListItems[K]>;
+    getCategoryList(listIndex: number): CObList;
+    getCategoryList(listIndex: number): CObList {
         return this.categoryLists[listIndex];
     }
 
@@ -1826,7 +1847,7 @@ export class CWorld {
             let created;
             if (int16(unitType) === UNIT_TYPE.CADILLAC) {
                 const car = new CCadillac();
-                const owner = this.findPlayerByEpisodeId(playerId);
+                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
                 car.initCadillac(this, this.findFreeRoadCellNearXY(x, y), owner);
                 if (int16(paid) === 0) {
                     car.setSalary(0);
@@ -1835,7 +1856,7 @@ export class CWorld {
                 this.registerObject(car);
                 for (let i = 0; i < 4; i++) {
                     const passenger = new CCharacter();
-                    const owner = this.findPlayerByEpisodeId(playerId);
+                    const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
                     passenger.initCharacter(this, this.findFreeRoadCellNearXY(x, y), UNIT_TYPE.THOMPSON_MAN, owner);
                     if (int16(paid) === 0) {
                         passenger.setSalary(0);
@@ -1847,7 +1868,7 @@ export class CWorld {
                 created = car;
             } else {
                 const character = new CCharacter();
-                const owner = this.findPlayerByEpisodeId(playerId);
+                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
                 character.initCharacter(this, this.findFreeRoadCellNearXY(x, y), int16(unitType), owner);
                 if (int16(paid) === 0) {
                     character.setSalary(0);

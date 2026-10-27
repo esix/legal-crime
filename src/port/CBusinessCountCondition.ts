@@ -5,7 +5,7 @@ import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913c4
 export class CBusinessCountCondition extends CVictoryCondition {
@@ -24,7 +24,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
         do {
           if (obj.getKind() === KIND.BUSINESS) {
             if (obj.getOwner() === this.player) {   // owner object identity compare
-              if ((obj.getIllegalKind() | 0) === this.illegalKind) {
+              if (((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
                 count = ((count + 1) << 16) >> 16;
               }
             }

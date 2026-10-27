@@ -11,7 +11,7 @@ import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts"
 import { DISTRICT_CLASS, FAVOUR, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
-import type { CBusinessBuilding, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
 
 // Timer event of the weekly collector check (onTimerEvent does not read the code).
 const COLLECTOR_CHECK_EVENT = 1;
@@ -66,7 +66,7 @@ export class CBlockBase extends CStaticObject {
       let collector = new CCharacter();
       const owner = building.getOwner() as CPlayer;
       const hqOwner = building.getOwner();
-      const hq = this.findHeadquartersOfOwner(hqOwner);
+      const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
       collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
       this.world.registerObject(collector);
@@ -202,7 +202,7 @@ export class CBlockBase extends CStaticObject {
               // unsigned due < now
               if (isUnsignedLess(due, now)) {
                 collector = new CCharacter();
-                const hq = this.findHeadquartersOfOwner(owner);
+                const hq = this.findHeadquartersOfOwner(owner) as CHotelHQ;
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
                 collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
                 this.world.registerObject(collector);
@@ -331,7 +331,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_41fef0 at 0x41fef0
     /** Returns the first world object of KIND.HQ owned by owner, else 0. */
-    findHeadquartersOfOwner(owner: CPlayer | 0) {
+    findHeadquartersOfOwner(owner: CPlayer | 0): CHotelHQ | 0 {
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let candidate = list.seek(4, 0);   // op 4 = first
       if (candidate === 0) {
@@ -340,7 +340,7 @@ export class CBlockBase extends CStaticObject {
       for (;;) {
         if (candidate.getKind() === KIND.HQ) {
           if (candidate.getOwner() === owner) {
-            return candidate;
+            return candidate as CHotelHQ;
           }
         }
         // op 5 = next

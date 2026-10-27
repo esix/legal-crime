@@ -224,7 +224,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
           if (obj.getKind() === KIND.HQ) {
             match = true;
           } else if (obj.getKind() === KIND.BUSINESS) {
-            if (obj.getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+            if ((obj as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
               match = true;
             }
           }

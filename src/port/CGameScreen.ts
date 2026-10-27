@@ -685,14 +685,14 @@ export class CGameScreen {
       if (retVal === 0) {
         return 0;
       }
-      let list = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
+      let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
       let first = list.seek(4, 0);
       if (first === 0) {
         list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
         first = list.seek(4, 0);
       }
       this.selectOnly(first);
-      retVal = first.getPosition();
+      retVal = (first as CMapObject).getPosition();     // the original assumes one of the lists is not empty
       this.centerViewOnCell(retVal);
       setCdMusicMode(2, 1);
       retVal = G.app.getCommObject();
@@ -2184,7 +2184,7 @@ export class CGameScreen {
           const pos = mapObject.getPosition();
           const halfCellY = Math.trunc(highInt16(pos) / 2);
           const halfCellX = Math.trunc(int16(pos) / 2);
-          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
+          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, this.world, colors);
           if (color !== null) {
             pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
           }
@@ -2217,7 +2217,7 @@ export class CGameScreen {
           const pos = mapObject.getPosition();
           const cellX = int16(pos);
           const cellY = highInt16(pos);
-          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
+          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, this.world, colors);
           if (color !== null) {
             const x = originX + halfSpan - cellY + cellX;
             const y = originY + cellX + cellY;
@@ -2602,7 +2602,7 @@ export class CGameScreen {
         do {
           // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
           // flag).
-          character.advanceAnimation(this.sprites, this.isAnimFrameDue);
+          character.advanceAnimation(this.sprites as CTileSet, this.isAnimFrameDue);
           character = chars.seek(5, 0);
         } while (character !== 0);
       }

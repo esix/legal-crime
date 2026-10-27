@@ -14,7 +14,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CLocalPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CLocalPlayer, CWorld } from "./classes.ts";
 
 // Close box rectangle (exclusive bounds for the hover test).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
@@ -98,7 +98,7 @@ export class CRankWindow {
             if (building !== 0) {
               do {
                 if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
-                  if (building.isIllegal() !== 0) {
+                  if ((building as CBusinessBuilding).isIllegal() !== 0) {
                     illegalCount = (illegalCount + 1) | 0;
                   } else {
                     legalCount = (legalCount + 1) | 0;
@@ -171,7 +171,7 @@ export class CRankWindow {
               let building = buildings.seek(4, 0);
               if (building !== 0) {
                 do {
-                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && building.isIllegal() === 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() === 0) {
                     tally = (tally + 1) | 0;
                   }
                   building = buildings.seek(5, 0);
@@ -187,7 +187,7 @@ export class CRankWindow {
               let building = buildings.seek(4, 0);
               if (building !== 0) {
                 do {
-                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && building.isIllegal() !== 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() !== 0) {
                     tally = (tally + 1) | 0;
                   }
                   building = buildings.seek(5, 0);

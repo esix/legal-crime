@@ -342,17 +342,17 @@ export class CAIPlayer extends CPlayer {
       let building = objList.seek(4, 0);
       let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
-        if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && building.getIllegalKind() === ILLEGAL_KIND.LEGAL &&
+        if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
             building.getCurrentCommand() === 0) {
           const distance = building.getDistanceTo(hq);
           const distanceFp = fromDouble(distance);
           dist = toFloat32(distanceFp);
           if (x87Lt(distanceFp, fromDouble(bestDist))) {
-            const bizType = this.chooseBusinessType(building);
+            const bizType = this.chooseBusinessType(building as CBusinessBuilding);
             if (bizType !== 0) {
               bestType = bizType;
               bestDist = toFloat32(fromDouble(dist));
-              bestBuilding = building;
+              bestBuilding = building as CBusinessBuilding;
             }
           }
         }
