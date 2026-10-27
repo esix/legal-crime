@@ -15,7 +15,7 @@ export const KIND = {
     RESIDENTIAL: 1,
     /** CRoad and CRoad_S. */
     ROAD: 2,
-    /** CEmptyLot and its subclasses; CBlockBase (city blocks) returns it too. */
+    /** CEmptyLot and its subclasses. CBlockBase (city blocks) returns it too; no code tests a block's kind for 3. */
     EMPTY_LOT: 3,
     /** CCharacter and CCadillac: a gang unit. */
     CHARACTER: 5,
@@ -29,7 +29,7 @@ export const KIND = {
     HQ: 9,
     /** CPoliceStation. */
     POLICE_STATION: 0xb,
-    /** CCop and CPoliceCar. */
+    /** CCop and CPoliceCar (a host of this kind is a police car the unit rides in). */
     COP: 0xc,
 } as const;
 

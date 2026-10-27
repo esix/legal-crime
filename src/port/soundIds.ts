@@ -247,6 +247,8 @@ export const SOUND = {
 export const MENU_SOUND = {
     /** ButtonClick.wav. */
     BUTTON_CLICK: 0,
+    /** OverButton.wav: the mouse moves onto a button. */
+    OVER_BUTTON: 9,
     /** Welcome.wav. */
     WELCOME: 0xa,
     /** NewGame.wav: a game is added to or updated in the game list. */

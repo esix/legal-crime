@@ -15,7 +15,7 @@ export const TEXT_GROUP = {
     CREDITS: 0x03,
     /** "This version is expired!", "This is a beta version!". No reader. */
     VERSION_NOTICE: 0x04,
-    /** Game screen HUD: unit names (1..11, 0x57), business categories (18..23), info panel lines, attack and extort
+    /** Game screen HUD: unit names (1..11, 0x57), illegal kind names (18..23), info panel lines, attack and extort
      *  hints, bribe summaries, message prompts, exit dialog: CGameScreen. */
     GAME_SCREEN: 0x05,
     /** "Message:": CGameEndScreen. */
@@ -46,7 +46,7 @@ export const TEXT_GROUP = {
     ROAD_NAME_ALT: 0x12,
     /** Game over, victory, welcome, quit and drop messages: CWorld. */
     WORLD: 0x13,
-    /** Out of funds, interest, business categories (3..8), FBI reports, recruit menu and rumours: CPlayer. */
+    /** Out of funds, interest, illegal kind names (3..8), FBI reports, recruit menu and rumours: CPlayer. */
     PLAYER: 0x14,
     /** "Building": CResidentialBuilding's type name. */
     RESIDENTIAL_NAME: 0x15,
