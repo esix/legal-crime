@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.js";
 import { spreadVisibility } from "./visibility.js";
 // </imports>
-import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CStaticObject, CVictoryCondition } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CStaticObject, CVictoryCondition } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -1218,7 +1218,7 @@ export class CWorld {
     // Original: sub_43bce0 at 0x43bce0
     // The footprint is anchored at the object's position and extends to lower x/y.
     /** Fills the building's square footprint with new CEmptyLot objects, then removes the building. */
-    replaceBuildingWithEmptyLots(building: CHotelHQ) {
+    replaceBuildingWithEmptyLots(building: CStaticObject) {
         let offX = 0;
         if (int16(building.getFootprintSize()) > 0) {
             do {

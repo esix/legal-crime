@@ -13,8 +13,8 @@ const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare isCancellingOrder: number;
+
     // Original: sub_420a10 at 0x420a10
     getKind() {
       return 0xb;

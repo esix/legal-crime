@@ -14,7 +14,7 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CCharacter, CCityBlock, CPlayer, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -35,9 +35,20 @@ const CAPTURE_HP_RATIO = 0.15;
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
 export class CBusinessBuilding extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     declare businessName: string;
+    declare accumulatedIncome: number;
+    declare unknownAc: number;
+    declare unknownB0: number;
+    declare businessType: number;       // index into BUSINESS_TYPES
+    declare unusedTimeB8: CPtr;
+    declare incomePercent: number;
+    declare incomePercentF: number;
+    declare currentCommand: CCommand | 0;   // a running repair or upgrade
+    declare buildingAnimFrame: number;
+    declare collectorActive: number;
+    declare lastDamageTime: CPtr;
+    declare displayedBusinessType: number;
+
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events 1 (income), 2 (weekly) and 4 (periodic scan and repair).
     onAddedToWorld() {
@@ -288,7 +299,7 @@ export class CBusinessBuilding extends CStaticObject {
             break tail;
           }
           if (this.getCurrentCommand() !== 0) {
-            const command = this.getCurrentCommand();
+            const command = this.getCurrentCommand() as CCommand;
             if ((command.getFactoryId() & 0xff) !== 0x16) {
               break tail;
             }
@@ -315,7 +326,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 0, value tier 0, favours for 0x26
               if (this.getDistrictClass() === 0) {
                 if (getBusinessValueTier(this.businessType) === 0) {
-                  const localPlayer = this.world.getLocalPlayer();
+                  const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
                   if (localPlayer.hasFavoursFor(0x26) !== 0) {
                     break L421532;
                   }
@@ -324,7 +335,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 0, value tier 1, favours for 0x2b
               if (this.getDistrictClass() === 0) {
                 if (getBusinessValueTier(this.businessType) === 1) {
-                  const localPlayer2 = this.world.getLocalPlayer();
+                  const localPlayer2 = this.world.getLocalPlayer() as CLocalPlayer;
                   if (localPlayer2.hasFavoursFor(0x2b) !== 0) {
                     break L421532;
                   }
@@ -333,7 +344,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 0, value tier 2, favours for 0x2f
               if (this.getDistrictClass() === 0) {
                 if (getBusinessValueTier(this.businessType) === 2) {
-                  if (this.world.getLocalPlayer().hasFavoursFor(0x2f) !== 0) {
+                  if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x2f) !== 0) {
                     break L421532;
                   }
                 }
@@ -341,7 +352,7 @@ export class CBusinessBuilding extends CStaticObject {
               // district class 1, value tier 0, favours for 0x32
               if (this.getDistrictClass() === 1) {
                 if (getBusinessValueTier(this.businessType) === 0) {
-                  if (this.world.getLocalPlayer().hasFavoursFor(0x32) !== 0) {
+                  if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x32) !== 0) {
                     break L421532;
                   }
                 }
@@ -353,7 +364,7 @@ export class CBusinessBuilding extends CStaticObject {
               if (getBusinessValueTier(this.businessType) !== 1) {
                 break L42160e;
               }
-              if (this.world.getLocalPlayer().hasFavoursFor(0x35) === 0) {
+              if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x35) === 0) {
                 break L42160e;
               }
             }
@@ -391,7 +402,7 @@ export class CBusinessBuilding extends CStaticObject {
             // district class 0, value tier 0, favours for 0x14
             if (this.getDistrictClass() === 0) {
               if (getBusinessValueTier(this.businessType) === 0) {
-                const localPlayer = this.world.getLocalPlayer();
+                const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
                 if (localPlayer.hasFavoursFor(0x14) !== 0) {
                   break L4216cc;
                 }
@@ -400,7 +411,7 @@ export class CBusinessBuilding extends CStaticObject {
             // district class 0, value tier 1, favours for 0x18
             if (this.getDistrictClass() === 0) {
               if (getBusinessValueTier(this.businessType) === 1) {
-                const localPlayer2 = this.world.getLocalPlayer();
+                const localPlayer2 = this.world.getLocalPlayer() as CLocalPlayer;
                 if (localPlayer2.hasFavoursFor(0x18) !== 0) {
                   break L4216cc;
                 }
@@ -413,7 +424,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (getBusinessValueTier(this.businessType) !== 2) {
               break L42176e;
             }
-            if (this.world.getLocalPlayer().hasFavoursFor(0x1d) === 0) {
+            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x1d) === 0) {
               break L42176e;
             }
           }
@@ -437,7 +448,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           setGameHudButton(0xe, 4, 0xdb3, message, 0x75);
         }
-        const localPlayer3 = this.world.getLocalPlayer();
+        const localPlayer3 = this.world.getLocalPlayer() as CLocalPlayer;
         if (localPlayer3.hasFavoursFor(0x15) === 0) {
           break tail;
         }
@@ -587,7 +598,7 @@ export class CBusinessBuilding extends CStaticObject {
           if ((command.getFactoryId() & 0xff) !== 0x16) {
             return;
           }
-          const command2 = this.currentCommand;
+          const command2 = this.currentCommand as CCommand;
           command2.cancelCommand();
           this.currentCommand = 0;
           return;
@@ -653,7 +664,7 @@ export class CBusinessBuilding extends CStaticObject {
     /** Converts to a new business type, adjusts HP and notifies; returns its price. */
     setBusinessType(businessType: any) {
       let wasFull = 0;
-      let lhs = this.getMaxHitPoints();
+      let lhs: any = this.getMaxHitPoints();
       let rhs: any = uint16(this.hitPoints);
       if (lhs === rhs) {
         wasFull = 1;
@@ -1520,7 +1531,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4239a0 at 0x4239a0
-    setCurrentCommand(command: any) {
+    setCurrentCommand(command: CCommand | 0) {
       this.currentCommand = command;
       return command;
     }
@@ -1578,7 +1589,7 @@ export class CBusinessBuilding extends CStaticObject {
       setClass(this, CBusinessBuilding);
       this.owner = owner;
       this.businessType = businessIdx | 0;
-      const randomName = this.world.pickUniqueRandomName(2, owner);
+      const randomName = this.world.pickUniqueRandomName(2, owner) as string;   // kind 2 always picks a name
       CBusinessBuilding.prototype.setBusinessName.call(this, randomName);
       this.accumulatedIncome = 0;
       this.unknownAc = 0;

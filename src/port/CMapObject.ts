@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
-import type { CCharacter, CCityBlock, CLocalPlayer, CMovementCommand, CObList, CPlayer, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {
@@ -59,7 +59,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402a00 at 0x402a00
     /** Returns the command currently assigned to or targeting this object. */
-    getCurrentCommand(): CMovementCommand | 0 {
+    getCurrentCommand(): CCommand | 0 {
         return 0;
     }
 

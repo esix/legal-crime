@@ -4,11 +4,15 @@
 // <imports>
 import { deadCode } from "../runtime/mem.js";
 import { CStaticObject } from "./classes.ts";
+import type { CObList } from "./classes.ts";
 // </imports>
 
 export class CFootprintObject extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare footprintList: CObList;
+    declare unknown58: number;
+    declare unknown70: number;
+    declare unknown74: number;
+
     getKind(..._args: any[]) { return deadCode('sub_403340'); }   // not ported (dead code)
 
     getPlacementKind(..._args: any[]) { return deadCode('sub_403350'); }   // not ported (dead code)

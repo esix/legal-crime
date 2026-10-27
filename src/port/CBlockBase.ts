@@ -10,7 +10,7 @@ import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";
 import { isUnsignedLess } from "./math.js";
 // </imports>
-import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
 
 // Favour cooldown after favour action 0x15, in days (double 3.5).
 const FAVOUR_15_COOLDOWN_DAYS = 3.5;
@@ -24,8 +24,11 @@ function qwordHalves(x: any) {
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare cellRangeX: number;
+    declare cellRangeY: number;
+    declare collectorRecords: CCollectorList;
+    declare favourCooldownUntil: CPtr;
+
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {

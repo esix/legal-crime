@@ -121,6 +121,8 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
 
 // vtable 0x47cf28
 export class CCityBlock extends CBlockBase {
+    declare blockType: number;          // index into BLOCK_TYPES
+    declare reserved66: number;
     // Original: sub_420790 at 0x420790
     // Returns the sprite index of a cell; packedCell = {int16 x (lo), int16 y (hi)}.
     getCellSpriteIndex(packedCell: number) {

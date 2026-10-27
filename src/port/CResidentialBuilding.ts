@@ -17,8 +17,8 @@ import type { CWorld } from "./classes.ts";
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare inhabitants: number;
+
     // Original: sub_402430 at 0x402430
     // Schedules the first shopping event: start of this week plus a random delay.
     onAddedToWorld() {

@@ -11,7 +11,7 @@ import { crtFtol, format } from "./crt.js";
 import { FAVOUR_ACTIONS } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
-import type { CCityBlock, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CCommand, CLocalPlayer, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [
@@ -25,8 +25,12 @@ const NO_MESSAGE_POS = -1;
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    // Set by the constructor and never changed: setOwner eliminates the owner instead of replacing it.
+    declare owner: CPlayer;
+    declare isNameRevealed: number;
+    declare currentCommand: CCommand | 0;   // a running recruit or repair
+    declare hotelNameIndex: number;
+
     // Original: sub_4150d2 at 0x4150d2
     onAddedToWorld() {
       super.onAddedToWorld();
@@ -65,7 +69,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4151c5 at 0x4151c5
-    setOwner(owner: any) {
+    setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner === owner) {
         return oldOwner;
@@ -74,7 +78,7 @@ export class CHotelHQ extends CStaticObject {
         const msg = G.stringTable.getString(0x11, 0);
         postGameMessage(1, this.cellPos, msg);
       } else {
-        const ownerName = (this.owner as CPlayer).getName();
+        const ownerName = this.owner.getName();
         const fmt = G.stringTable.getString(0x11, 1);
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
@@ -126,7 +130,7 @@ export class CHotelHQ extends CStaticObject {
       }
       if (this.currentCommand === 0 && this.world.getLocalPlayer() === this.owner) {
         // ---- the local player owns this HQ and no command is pending ----
-        const plrFav17 = this.world.getLocalPlayer();
+        const plrFav17 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrFav17.hasFavoursFor(0x17)) {
           // favour cost, truncated to int32
           const n_4156ad = crtFtol(fromDouble(FAVOUR_ACTIONS[0x17].points));
@@ -137,7 +141,7 @@ export class CHotelHQ extends CStaticObject {
           }
           setGameHudButton(0x19, 0, 0xdb7, line, 0x72);
         }
-        const plrCat1Lv0 = this.world.getLocalPlayer();
+        const plrCat1Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat1Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(1)) === 0) {
             // favour cost, truncated to int32
@@ -150,7 +154,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
-        const plrCat1Lv1 = this.world.getLocalPlayer();
+        const plrCat1Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat1Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(1)) === 1) {
             // favour cost, truncated to int32
@@ -163,7 +167,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
-        const plrCat1Lv2 = this.world.getLocalPlayer();
+        const plrCat1Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat1Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(1)) === 2) {
             // favour cost, truncated to int32
@@ -176,7 +180,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
-        const plrCat2Lv0 = this.world.getLocalPlayer();
+        const plrCat2Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat2Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(2)) === 0) {
             // favour cost, truncated to int32
@@ -189,7 +193,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
-        const plrCat2Lv1 = this.world.getLocalPlayer();
+        const plrCat2Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat2Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(2)) === 1) {
             // favour cost, truncated to int32
@@ -202,7 +206,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
-        const plrCat2Lv2 = this.world.getLocalPlayer();
+        const plrCat2Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat2Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(2)) === 2) {
             // favour cost, truncated to int32
@@ -215,7 +219,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
-        const plrCat3Lv0 = this.world.getLocalPlayer();
+        const plrCat3Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat3Lv0.hasFavoursFor(0x1b)) {
           if (uint16(this.world.getCategoryLevel(3)) === 0) {
             // favour cost, truncated to int32
@@ -228,7 +232,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
-        const plrCat3Lv1 = this.world.getLocalPlayer();
+        const plrCat3Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat3Lv1.hasFavoursFor(0x1e)) {
           if (uint16(this.world.getCategoryLevel(3)) === 1) {
             // favour cost, truncated to int32
@@ -241,7 +245,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
-        const plrCat3Lv2 = this.world.getLocalPlayer();
+        const plrCat3Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat3Lv2.hasFavoursFor(0x21)) {
           if (uint16(this.world.getCategoryLevel(3)) === 2) {
             // favour cost, truncated to int32
@@ -262,12 +266,12 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(1, 5, 0xad6, repairText, 0x72);
           }
         }
-        if ((this.owner as CPlayer).findHeadquarters() !== this) {
+        if (this.owner.findHeadquarters() !== this) {
           let showMsg = false;
           if (!this.getCurrentCommand()) {
             showMsg = true;
           } else {
-            const cmd = this.getCurrentCommand();
+            const cmd = this.getCurrentCommand() as CCommand;
             if ((cmd.getFactoryId() & 0xff) === 0x16) {
               showMsg = true;
             }
@@ -279,9 +283,9 @@ export class CHotelHQ extends CStaticObject {
         }
       } else {
         if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== 5) {
-          const plrFbiRaid = this.world.getLocalPlayer();
+          const plrFbiRaid = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFbiRaid.hasFavoursFor(0x11)) {
-            if (!(this.owner as CPlayer).isFbiRaidActive()) {
+            if (!this.owner.isFbiRaidActive()) {
               // favour cost, truncated to int32
               const n_415343 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x11].points));
               if (n_415343 > 1) {
@@ -292,9 +296,9 @@ export class CHotelHQ extends CStaticObject {
               setGameHudButton(0x14, 0, 0xdb5, line, 0x72);
             }
           }
-          const plrInvestig = this.world.getLocalPlayer();
+          const plrInvestig = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrInvestig.hasFavoursFor(0x16)) {
-            if (!(this.owner as CPlayer).isInvestigationActive()) {
+            if (!this.owner.isInvestigationActive()) {
               // favour cost, truncated to int32
               const n_4153d6 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x16].points));
               if (n_4153d6 > 1) {
@@ -305,9 +309,9 @@ export class CHotelHQ extends CStaticObject {
               setGameHudButton(0x15, 1, 0xdb7, line, 0x72);
             }
           }
-          const plrRumour = this.world.getLocalPlayer();
+          const plrRumour = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrRumour.hasFavoursFor(0x1a)) {
-            if (!(this.owner as CPlayer).isRumourActive()) {
+            if (!this.owner.isRumourActive()) {
               // favour cost, truncated to int32
               const n_415469 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1a].points));
               if (n_415469 > 1) {
@@ -318,7 +322,7 @@ export class CHotelHQ extends CStaticObject {
               setGameHudButton(0x16, 2, 0xdb7, line, 0x72);
             }
           }
-          const plrFav20 = this.world.getLocalPlayer();
+          const plrFav20 = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFav20.hasFavoursFor(0x20)) {
             // favour cost, truncated to int32
             const n_4154fc = crtFtol(fromDouble(FAVOUR_ACTIONS[0x20].points));
@@ -329,7 +333,7 @@ export class CHotelHQ extends CStaticObject {
             }
             setGameHudButton(0x17, 3, 0xdb7, line, 0x72);
           }
-          const plrFav22 = this.world.getLocalPlayer();
+          const plrFav22 = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFav22.hasFavoursFor(0x22)) {
             // favour cost, truncated to int32
             const n_415580 = crtFtol(fromDouble(FAVOUR_ACTIONS[0x22].points));
@@ -340,7 +344,7 @@ export class CHotelHQ extends CStaticObject {
             }
             setGameHudButton(0x18, 4, 0xdb7, line, 0x72);
           }
-          const plrFavE = this.world.getLocalPlayer();
+          const plrFavE = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFavE.hasFavoursFor(0xe)) {
             // favour cost, truncated to int32
             const n_415604 = crtFtol(fromDouble(FAVOUR_ACTIONS[0xe].points));
@@ -450,7 +454,7 @@ export class CHotelHQ extends CStaticObject {
         const message = format(fmt, ownerName);
         postGameMessage(0, this.cellPos, message);
       }
-      this.world.eliminatePlayerWithMessage(this.getOwner());
+      this.world.eliminatePlayerWithMessage(this.getOwner() as CPlayer);
       return this.world.replaceBuildingWithEmptyLots(this);
     }
 
@@ -472,7 +476,7 @@ export class CHotelHQ extends CStaticObject {
       // UNVERIFIED: on the default path with no prior call (code is not 0xd or there is no current command) the
       // original returns a stale value; here retVal is still unassigned. No caller that can reach a CHotelHQ
       // reads the result.
-      let retVal;
+      let retVal: any;
       let objList;
       let str;
       let var_data;
@@ -481,7 +485,7 @@ export class CHotelHQ extends CStaticObject {
         if (command !== 0) {
           retVal = command.getFactoryId();
           if ((retVal & 0xff) === 0x16) {
-            retVal = this.currentCommand.cancelCommand();
+            retVal = (this.currentCommand as CCommand).cancelCommand();
             this.currentCommand = 0;
             return retVal;
           }
@@ -495,39 +499,39 @@ export class CHotelHQ extends CStaticObject {
         return retVal;
       }
       if (code === 0x14) {
-        retVal = (this.owner as CPlayer).isFbiRaidActive();
+        retVal = this.owner.isFbiRaidActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x11);
         if (retVal === 0) return retVal;
-        retVal = (this.owner as CPlayer).startFbiRaid();
+        retVal = this.owner.startFbiRaid();
         return retVal;
       }
       if (code === 0x15) {
-        retVal = (this.owner as CPlayer).isInvestigationActive();
+        retVal = this.owner.isInvestigationActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x16);
         if (retVal === 0) return retVal;
-        retVal = (this.owner as CPlayer).startInvestigation();
+        retVal = this.owner.startInvestigation();
         return retVal;
       }
       if (code === 0x16) {
-        retVal = (this.owner as CPlayer).isRumourActive();
+        retVal = this.owner.isRumourActive();
         if (retVal !== 0) return retVal;
         retVal = obj.spendFavoursFor(0x1a);
         if (retVal === 0) return retVal;
-        retVal = (this.owner as CPlayer).startBlackmailRumour();
+        retVal = this.owner.startBlackmailRumour();
         return retVal;
       }
       if (code === 0x17) {
         retVal = obj.spendFavoursFor(0x20);
         if (retVal === 0) return retVal;
-        retVal = (this.owner as CPlayer).exposeAsSnitch();
+        retVal = this.owner.exposeAsSnitch();
         return retVal;
       }
       if (code === 0x18) {
         retVal = obj.spendFavoursFor(0x22);
         if (retVal === 0) return retVal;
-        retVal = (this.owner as CPlayer).announceDeath();
+        retVal = this.owner.announceDeath();
         return retVal;
       }
       if (code === 0x1a) {
@@ -706,7 +710,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4166f0 at 0x4166f0
-    setCurrentCommand(command: CRecruitCommand | 0) {
+    setCurrentCommand(command: CCommand | 0) {
       this.currentCommand = command;
       return command;
     }
