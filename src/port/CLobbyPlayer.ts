@@ -5,6 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // vtable 0x48e4c4
@@ -30,7 +31,7 @@ export class CLobbyPlayer extends CRefItem {
     // Takes ownership of the packet (deleted here). Sets the default name from the string table, then decodes the
     // player-info record (type 0x3e) into the fields. Returns this.
     /** Constructor (CLobbyPlayer). */
-    initLobbyPlayer(packet: any): any {
+    initLobbyPlayer(packet: CDatagram): any {
         this.initRefItem(0);                                 // CRefItem tag 0
         setClass(this, CLobbyPlayer);
         this.presentMark = 1;
@@ -47,7 +48,7 @@ export class CLobbyPlayer extends CRefItem {
             this.nameText = info.name;
             this.infoText = info.text;
         }
-        if (packet !== 0) {
+        if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
         }
         return this;
@@ -82,7 +83,7 @@ export class CLobbyPlayer extends CRefItem {
     // Decodes the packet; when it succeeds and its id matches infoValue, refreshes the item (present mark, name,
     // info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
     /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
-    updateFromPacket(packet: any) {
+    updateFromPacket(packet: CDatagram) {
         const info = packet.readMsg3ePlayerInfo();
         if (info === null) {
             return 0;
@@ -94,7 +95,7 @@ export class CLobbyPlayer extends CRefItem {
         // UNVERIFIED: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
         this.nameText = info.name;
         this.infoText = info.text;
-        if (packet !== 0) {
+        if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
         }
         return 1;

@@ -8,6 +8,7 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import type { CPacket } from "./classes.ts";
 // </imports>
 
 // vtable 0x48d8c4
@@ -34,13 +35,13 @@ export class CGameSetupPlayer extends CRefItem {
     // Original: sub_444860 at 0x444860
     // Parses the packet into the fields, then deletes it.
     /** Constructor (CGameSetupPlayer). */
-    initGameSetupPlayer(packet: any): any {
+    initGameSetupPlayer(packet: CPacket): any {
       this.initRefItem(0);
       setClass(this, CGameSetupPlayer);
       this.presentFlag = 1;
       this.selectedFlag = 0;
       this.applyPlayerInfo(packet.readPlayerInfoMessage());
-      if (packet !== 0) {
+      if ((packet as CPacket | 0) !== 0) {
         packet.destroy(1);
       }
       return this;
@@ -68,7 +69,7 @@ export class CGameSetupPlayer extends CRefItem {
     // If the packet's number field matches playerId, sets the presence flag, re-parses the packet into the fields,
     // deletes it and returns 1; else 0.
     /** If the packet is for this player, marks it present, re-parses its fields and deletes the packet. */
-    updateFromPacket(packet: any) {
+    updateFromPacket(packet: CPacket) {
       // isForPlayer reads only the low word of the id
       const matches = packet.isForPlayer(this.playerId);
       if (matches === 0) {
@@ -76,7 +77,7 @@ export class CGameSetupPlayer extends CRefItem {
       }
       this.presentFlag = 1;
       this.applyPlayerInfo(packet.readPlayerInfoMessage());
-      if (packet !== 0) {
+      if ((packet as CPacket | 0) !== 0) {
         packet.destroy(1);
       }
       return 1;

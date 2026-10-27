@@ -27,7 +27,7 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f2c0 at 0x45f2c0
     // Constructor. lastSendTick starts at -5000 so the first resend is due at once. Returns this.
     /** Constructor (CPendingLobbyMessage). */
-    initPendingLobbyMessage(pkt: any, id: any): any {
+    initPendingLobbyMessage(pkt: CDatagram, id: number): any {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingLobbyMessage);
         this.lastSendTick = 0xffffec78 | 0;
@@ -50,7 +50,7 @@ export class CPendingLobbyMessage extends CRefItem {
 
     // Original: sub_45f315 at 0x45f315
     /** Returns 1 if the packet is a type-0x40 record whose id equals this item's id. */
-    matchesAckPacket(packet: any) {
+    matchesAckPacket(packet: CDatagram) {
         const ackId = packet.readMsg40();
         if (ackId !== null) {
             if (this.ackId === ackId) {

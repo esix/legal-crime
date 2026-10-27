@@ -50,7 +50,7 @@ export class CNetPlayerSlot extends CRefItem {
     // queue, advances the send sequence modulo 0xffffffff, and for message types 0xb / 0xc (ping / ping reply)
     // hands it straight to the communication object G.udpGameComm.
     /** Stamp seq/sender/ack, queue in outgoing list; send types 0xb/0xc immediately. */
-    sendPacket(packet: any) {
+    sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
       packet.setHeader(this.nextSendSeq, this.localPlayerId, this.lastInOrderSeq);
       this.outgoingQueue.insertItem(8, packet);
@@ -159,11 +159,11 @@ export class CNetPlayerSlot extends CRefItem {
     // the in-order run. Message type 0xb (ping) is answered with a type-0xc CPacketAck sent through sendPacket;
     // type 0xc (ping reply) is passed to recordPingReply. A packet already delivered is deleted.
     /** Record receive, process ack, insert in order, answer pings. */
-    receivePacket(packet: any) {
+    receivePacket(packet: CPacketAck) {
       this.lastReceiveTick = readTickCount() | 0;
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
-      let result = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
+      let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
       L86: {
         if ((result & 0xffff) !== 0) break L86;
         const scanList = this.receivedList;
@@ -213,7 +213,7 @@ export class CNetPlayerSlot extends CRefItem {
         // UNVERIFIED: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
         return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
       }
-      if (packet !== 0) {
+      if ((packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
@@ -239,7 +239,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b080 at 0x45b080
     // End-of-turn packets have payload type 4.
     /** Append to turn packet list, counting end-of-turn packets. */
-    queueTurnPacket(packet: any) {
+    queueTurnPacket(packet: CPacketAck) {
       this.turnPacketList.insertItem(8, packet);
       const turnEnd = packet.isTurnEndMessage();
       if (turnEnd === 0) {
@@ -251,7 +251,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b0b0 at 0x45b0b0
     /** Store a copy of the packet in the archived turn list (+0x48). */
-    archiveTurnPacket(packet: any) {
+    archiveTurnPacket(packet: CPacketAck) {
       let copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
       return this.archivedTurnList.insertItem(8, copy);

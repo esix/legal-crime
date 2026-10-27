@@ -7,6 +7,7 @@ import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // vtable 0x48e48c
@@ -33,7 +34,7 @@ export class CGameServerEntry extends CRefItem {
     // Constructor from a CDatagram holding a type-0x7a record. The packet is deleted only when readMsg7aTexts
     // succeeds (the early-out keeps it).
     /** Constructor (CGameServerEntry). */
-    initGameServerEntry(packet: any): any {
+    initGameServerEntry(packet: CDatagram): any {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
@@ -51,7 +52,7 @@ export class CGameServerEntry extends CRefItem {
         // readMsg7aHostPort cannot fail here: it makes the checks readMsg7aTexts already passed.
         const hostPort = packet.readMsg7aHostPort()!;
         this.isValid = 1;
-        if (packet !== 0) {
+        if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
         }
         const host = hostPort.hostName;
@@ -123,7 +124,7 @@ export class CGameServerEntry extends CRefItem {
     // Original: sub_45edb6 at 0x45edb6
     // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
-    isPacketFromHostAddress(packet: any) {
+    isPacketFromHostAddress(packet: CDatagram) {
         // UNVERIFIED: in the original the host and port are uninitialised locals when readMsg7bHostKey fails; ""
         // and 0 here.
         const addr = new SockAddrIn();
@@ -168,7 +169,7 @@ export class CGameServerEntry extends CRefItem {
     // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
     // deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
-    refreshHostFromPacket(packet: any) {
+    refreshHostFromPacket(packet: CDatagram) {
       // UNVERIFIED: in the original the port and host are uninitialised locals when readMsg7aHostPort fails; 0 and
       // "" here.
       const addr = new SockAddrIn();
@@ -211,7 +212,7 @@ export class CGameServerEntry extends CRefItem {
         this.commentText = texts.comment;
         this.entryNumber = int16(texts.port);
       }
-      if (packet !== 0) {
+      if ((packet as CDatagram | 0) !== 0) {
         packet.destroy(1);
       }
       return this.flagB0;

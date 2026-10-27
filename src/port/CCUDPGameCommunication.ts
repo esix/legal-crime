@@ -970,7 +970,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459300 at 0x459300
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
     routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck) {
-      let result = packet.isImmediateType();
+      let result: any = packet.isImmediateType();
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(8, packet);
         return result;

@@ -26,7 +26,7 @@ export class CPendingServerPacket extends CRefItem {
     // Original: sub_461030 at 0x461030
     // Returns this.
     /** Constructor (CPendingServerPacket). */
-    initPendingServerPacket(pkt: any): any {
+    initPendingServerPacket(pkt: CDatagram): any {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingServerPacket);
         this.lastSendTick = 0xffffec78 | 0;
@@ -51,7 +51,7 @@ export class CPendingServerPacket extends CRefItem {
     // Reads a dword from the stored packet (+0xc) and from the given packet (record
     // types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are equal, else 0.
     /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
-    matchesPendingPacketSequence(packet: any) {
+    matchesPendingPacketSequence(packet: CDatagram) {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
         // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
         const pendingSeq = (this.packet as CDatagram).readMsg78to7fDword() ?? 0;

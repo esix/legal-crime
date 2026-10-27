@@ -4,6 +4,7 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // vtable 0x48e234
@@ -23,11 +24,11 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c2c0 at 0x45c2c0
     // Takes ownership of the CDatagram and deletes it.
     /** Constructor (CTickerText). */
-    initTickerText(packet: any): any {
+    initTickerText(packet: CDatagram): any {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
         this.nameText = packet.readMsg0bText() ?? this.nameText;
-        if (packet !== 0) {
+        if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
         }
         return this;
@@ -41,7 +42,7 @@ export class CTickerText extends CRefItem {
 
     // Original: sub_45c2f8 at 0x45c2f8
     /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
-    matchesRecord(record: any) {
+    matchesRecord(record: CDatagram) {
       const name = record.readMsg0bText();
       if (name !== null && name === this.nameText) {
         return 1;

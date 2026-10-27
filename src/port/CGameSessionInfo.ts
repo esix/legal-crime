@@ -6,7 +6,7 @@ import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
-import type { SockAddrIn } from "./classes.ts";
+import type { CDatagram, SockAddrIn } from "./classes.ts";
 // </imports>
 
 // vtable 0x48d620
@@ -42,7 +42,7 @@ export class CGameSessionInfo extends CRefItem {
     // Parses the received CDatagram record into the fields, resolves the host name into the socket address and
     // deletes the datagram.
     /** Constructor (CGameSessionInfo). */
-    initGameSessionInfo(packet: any): any {
+    initGameSessionInfo(packet: CDatagram): any {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
       const record = packet.readMsg7aGameRecord();
@@ -71,7 +71,7 @@ export class CGameSessionInfo extends CRefItem {
       }
       // htons reads only the low 16 bits of the port dword.
       this.address.sinPort = Ordinal_WSOCK32_9(this.port) & 0xffff;
-      if (packet !== 0) {
+      if ((packet as CDatagram | 0) !== 0) {
         packet.destroy(1);
       }
       this.chosenFlag = 0;
@@ -127,7 +127,7 @@ export class CGameSessionInfo extends CRefItem {
     // Original: sub_43dff1 at 0x43dff1
     // Returns 0 if the packet does not match (the packet is kept).
     /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
-    refreshSessionFromPacket(packet: any) {
+    refreshSessionFromPacket(packet: CDatagram) {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       if (matched === 0) {
         return 0;
@@ -137,7 +137,7 @@ export class CGameSessionInfo extends CRefItem {
       if (record !== null) {
         Object.assign(this, record);
       }
-      if (packet !== 0) {
+      if ((packet as CDatagram | 0) !== 0) {
         packet.destroy(1);
       }
       return 1;
@@ -145,7 +145,7 @@ export class CGameSessionInfo extends CRefItem {
 
     // Original: sub_43e080 at 0x43e080
     /** Returns 1 if the packet's session id, host name and port match this game-session record. */
-    matchesSessionPacket(packet: any) {
+    matchesSessionPacket(packet: CDatagram) {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       return matched !== 0 ? 1 : 0;
     }
