@@ -34,9 +34,10 @@ import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16,
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
 import { createGameScreen, onWorldLoadNotify, teardownGameSession } from "./application/gameSession.ts";
+import { dispatchListCommPackets } from "./application/listServer.ts";
 import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
-import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
-import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
+import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, prepareStartNetScreen, WndClass } from "./classes.ts";
+import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -55,8 +56,6 @@ import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CL
 const WM_WORLD_NOTIFY = 0x3e9;
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
-// Read-only string used in the message-9 info window (the tail of the game title).
-const MSG9_NAME_STRING = ": Дон Капоне»";
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -990,7 +989,7 @@ export class CApp {
                     this.schedulerTimeSum = (this.schedulerTimeSum + elapsed) | 0;
                 }
                 if (this.listCommunication !== 0) {
-                    this.dispatchListCommPackets();
+                    dispatchListCommPackets(this);
                 }
                 if (this.gameComm !== 0) {
                     this.processCommPackets();
@@ -2607,63 +2606,6 @@ export class CApp {
         return this.listCommunication;
     }
 
-    // Original: sub_419a92 at 0x419a92
-    /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
-    tickMenusAndNetwork() {
-        const now = readTickCount() | 0;
-        if (this.newGameScreen) {
-            this.newGameScreen.updateNetworkAnnouncements();
-        }
-        if (this.joinGameScreen) {
-            this.joinGameScreen.updateJoinHandshake();
-        }
-
-        if (this.listCommunication !== 0) {
-            if (this.packetQueue.isConnected() === 0) {
-                const tick = readTickCount() | 0;
-                const nextAnnounce = (this.lastAnnounceTick + 0x7d0) | 0;
-                if (tick > nextAnnounce) {
-                    const peerAddr = this.listCommunication.findFirstActivePeerAddress();
-                    if (peerAddr) {
-                        memmove(this.packetQueue.getServerAddress(), peerAddr, 0x10);
-                        let packet = new CDatagram().initDatagram();
-                        if (packet) {
-                            const locationName = this.config.getLocationName();
-                            const playerName = this.config.getPlayerName();
-                            const clientId = this.listCommunication.getClientId();
-                            // arguments are evaluated last to first, as in the original
-                            const licenceId = this.listCommunication.getLicenceId();
-                            packet.buildMsg78(licenceId, clientId, playerName, locationName);
-                            this.packetQueue.enqueuePacket(packet);
-                            this.lastAnnounceTick = readTickCount() | 0;
-                        }
-                    }
-                }
-            }
-            this.packetQueue.updateQueue();
-        }
-
-        if (((this.lastHousekeepingTick + 0x1388) | 0) < now) {
-            this.kickedGames.expireOldEntries();
-            if (this.startNetScreen) {
-                this.startNetScreen.checkServerReachable();
-            }
-            if (this.joinGameScreen !== 0 && this.isJoinPending !== 0) {
-                this.joinRetryCount = (this.joinRetryCount + 1) | 0;
-            }
-            this.lastHousekeepingTick = now;
-            if (G.housekeepingCounter > 4) {
-                G.housekeepingCounter = 0;
-            }
-            G.housekeepingCounter = (G.housekeepingCounter + 1) | 0;
-        }
-        const netScreen = this.startNetScreen;
-        if (netScreen) {
-            return netScreen.resendPendingMessages();
-        }
-        return netScreen;
-    }
-
     // Original: sub_41c916 at 0x41c916
     // Returns 0 when the low word of G.versionAndUnlicensedFlag is set; otherwise joinViaServer if a join is pending, else 1
     // when the configured host address is non-empty.
@@ -2680,201 +2622,6 @@ export class CApp {
             return 1;
         }
         return 0;
-    }
-
-    // Original: sub_41d8f0 at 0x41d8f0
-    // Finally runs tickMenusAndNetwork.
-    /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
-    dispatchListCommPackets() {
-        let message: any = 0;                              // the current incoming message (a CDatagram), or 0
-        let infoWin: CInfoWindow | 0 = 0;                  // info window under construction
-        let textBuf = "";
-        let more = (message = (this.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
-
-        // delete infoWin if it exists
-        const discardNewInfoWindow = () => {
-            if (infoWin !== 0) {
-                if ((infoWin as CInfoWindow | 0) !== 0) {
-                    infoWin.releaseSurface();
-                    crtOperatorDelete(infoWin);
-                }
-            }
-        };
-
-        // delete the open info window and clear the pointer
-        const deleteInfoWindow = () => {
-            const openWindow = this.infoWindow;
-            if (openWindow) {
-                if (openWindow) {
-                    (this.infoWindow as CInfoWindow).releaseSurface();
-                    crtOperatorDelete(this.infoWindow);
-                }
-            }
-            this.infoWindow = 0;
-        };
-
-        // new CInfoWindow with title string (9, strId) and an OK button
-        const newInfoWindow = (strId: number) => {
-            let win = new CInfoWindow();
-            const str = G.stringTable.getString(TEXT_GROUP.APP, strId);
-            win = win.initInfoWindow(str, 1);
-            return win;
-        };
-
-        while (more) {
-            let deletePacket = false;
-            const msgType = message.getMessageType();
-            if (msgType === 6) {
-                const server = message.readMsg06TextAndPort();
-                if (server !== null) {
-                    this.hostAddress = server.host;
-                    this.hostPort = server.port;
-                }
-                if (message !== 0) {
-                    const pkt = message;
-                    pkt.destroy(1);
-                }
-            } else if (msgType === 0xa) {
-                if (this.isJoinPending !== 0) {
-                    const win = newInfoWindow(0x27);             // string 9/0x27
-                    infoWin = win;
-                    if (win && win.openInfoWindow() !== 0) {
-                        win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
-                        win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
-                        this.replaceInfoWindow(win, 3);
-                    } else {
-                        discardNewInfoWindow();
-                    }
-                }
-            } else if (msgType === 9) {
-                if (this.infoWindow === 0) {
-                    const win = newInfoWindow(0x2a);             // string 9/0x2a
-                    if (win && win.openInfoWindow() !== 0) {
-                        win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
-                        const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
-                        textBuf = format(fmt, MSG9_NAME_STRING);
-                        win.setBodyLine(1, textBuf);
-                        win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
-                        win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
-                        win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
-                        this.replaceInfoWindow(win, 4);
-                    } else {
-                        if (win) {
-                            if (win) {
-                                win.releaseSurface();
-                                crtOperatorDelete(win);
-                            }
-                        }
-                    }
-                }
-                deletePacket = true;
-            } else if (msgType === 0x104) {
-                deleteInfoWindow();
-                const win = newInfoWindow(0x30);             // string 9/0x30
-                infoWin = win;
-                if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
-                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x32));   // "same license number as you."
-                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x33));   // "License permits only one instance of game."
-                    this.replaceInfoWindow(win, 4);
-                } else {
-                    discardNewInfoWindow();
-                }
-            } else if (msgType === 0x102) {
-                deleteInfoWindow();
-                const win = newInfoWindow(0x34);             // string 9/0x34
-                infoWin = win;
-                if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
-                    win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x36));   // "Please, contact your license reseller."
-                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x37));   // "Or our web site http://www.byteenchanters.net"
-                    this.replaceInfoWindow(win, 4);
-                } else {
-                    discardNewInfoWindow();
-                }
-            } else if (msgType === 0x103) {
-                deleteInfoWindow();
-                const win = newInfoWindow(0x38);             // string 9/0x38
-                infoWin = win;
-                if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
-                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3a));   // "Network game requires that you have obtained lic..."
-                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x3b));   // "Contact your reseller or sales@byteenchanters.co..."
-                    this.replaceInfoWindow(win, 7);
-                } else {
-                    discardNewInfoWindow();
-                }
-            } else if (msgType === 0x101) {
-                deleteInfoWindow();
-                const win = newInfoWindow(0x3c);             // string 9/0x3c
-                infoWin = win;
-                if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x3d));   // "Can't verify your license!"
-                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3e));   // "Make sure that you have access to internet."
-                    win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x3f));   // "Firewall may prevent also your access to our ser..."
-                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x40));   // "Check our web site http://www.byteenchanters.net"
-                    this.replaceInfoWindow(win, 7);
-                } else {
-                    discardNewInfoWindow();
-                }
-            } else if (msgType === 0x7a || msgType === 0x7b) {
-                const subType = message.readMsg7aOr7bSubWord();
-                if (subType === null) {
-                    deletePacket = true;
-                } else {
-                    const listKind = int16(subType);
-                    if (listKind === 0) {
-                        this.gameList.handleGameListPacket(message);
-                    } else if (listKind === 1) {
-                        this.serverList.processGameListPacket(message);
-                    } else {
-                        deletePacket = true;
-                    }
-                }
-            } else if (msgType === 0x79) {
-                const reply = message.readMsg79();
-                if (reply !== null) {
-                    if (int16(reply.status) === 1) {
-                        const netScreen = this.startNetScreen;
-                        if (netScreen) {
-                            netScreen.setOnlinePlayerCount(reply.count);
-                        }
-                        if (this.packetQueue.isConnected() === 0) {
-                            this.packetQueue.markConnected();
-                            const blk = this.packetQueue.getServerAddress();
-                            message.copyPeerAddressTo(blk);
-                        }
-                    }
-                    this.packetQueue.handleServerReply(message);
-                }
-            } else if (msgType === 0x7c) {
-                if (this.newGameScreen !== 0) {
-                    handleNewGameScreenMessage(this.newGameScreen, message);
-                }
-            } else if (msgType === 0x7e) {
-                this.packetQueue.handleServerReply(message);
-            } else {
-                if (this.newGameScreen !== 0) {
-                    handleNewGameScreenMessage(this.newGameScreen, message);
-                } else {
-                    const netScreen = this.startNetScreen;
-                    if (netScreen) {
-                        netScreen.handleNetworkPacket(message);
-                    } else {
-                        deletePacket = true;
-                    }
-                }
-            }
-            if (deletePacket) {
-                if (message !== 0) {
-                    const pkt = message;
-                    pkt.destroy(1);
-                }
-            }
-            more = (message = (this.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
-        }
-
-        return this.tickMenusAndNetwork();
     }
 
     // Original: sub_41ef30 at 0x41ef30
