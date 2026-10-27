@@ -120,7 +120,7 @@ export abstract class CStaticObject extends CMapObject {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
       let neighbourPos: number;              // packed neighbour cell position
       let result: any;                       // the last call's result, which is returned
-      let occupantList: CObList;
+      let occupantList: CObList<CMobileObject>;
       let cellObj: CStaticObject;
       let objectId: number;
       const list = this.occupants;

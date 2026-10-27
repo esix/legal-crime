@@ -52,13 +52,13 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
                     // {int16 x (lo), int16 y = row + pos.y (hi)}
                     const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
                     const cellChar = blockDef.rows[int16(rowIdx)].charCodeAt(colIdx);
-                    if (cellChar === 0x52) {
+                    if (cellChar === 0x52) {   // 'R'
                         cellObj = new CRoad().initRoad(block.world, cellPos);
-                    } else if (cellChar === 0x53) {
+                    } else if (cellChar === 0x53) {   // 'S'
                         cellObj = new CRoad_S().initRoadS(block.world, cellPos);
-                    } else if (cellChar === 0x46) {
+                    } else if (cellChar === 0x46) {   // 'F'
                         cellObj = new CEmptyLot().initEmptyLot(block.world, cellPos);
-                    } else if (cellChar === 0x42) {
+                    } else if (cellChar === 0x42) {   // 'B'
                         if ((randomBelow(4) & 0xffff) !== 0) {
                             const business = new CBusinessBuilding();
                             const district = CCityBlock.prototype.getDistrictClass.call(block);
@@ -67,7 +67,7 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
                         } else {
                             cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
                         }
-                    } else if (cellChar === 0x43) {
+                    } else if (cellChar === 0x43) {   // 'C'
                         if ((randomBelow(4) & 0xffff) !== 0) {
                             const business = new CBusinessBuilding();
                             const district = CCityBlock.prototype.getDistrictClass.call(block);
@@ -76,23 +76,23 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
                         } else {
                             cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
                         }
-                    } else if (cellChar === 0x50) {
+                    } else if (cellChar === 0x50) {   // 'P'
                         cellObj = new CPoliceStation().initPoliceStation(block.world, cellPos);
-                    } else if (cellChar === 0x4d) {
+                    } else if (cellChar === 0x4d) {   // 'M'
                         const business = new CBusinessBuilding();
                         const district = CCityBlock.prototype.getDistrictClass.call(block);
                         const bizType = block.pickRandomBusinessType(district, 3);
                         cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                    } else if (cellChar === 0x48) {
+                    } else if (cellChar === 0x48) {   // 'H'
                         const business = new CBusinessBuilding();
                         const district = CCityBlock.prototype.getDistrictClass.call(block);
                         const bizType = block.pickRandomBusinessType(district, 3);
                         cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                    } else if (cellChar === 0x44) {
+                    } else if (cellChar === 0x44) {   // 'D'
                         cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
-                    } else if (cellChar === 0x47) {
+                    } else if (cellChar === 0x47) {   // 'G'
                         cellObj = new CEmptyLot_G().initEmptyLotG(block.world, cellPos);
-                    } else if (cellChar === 0x49) {
+                    } else if (cellChar === 0x49) {   // 'I'
                         cellObj = new CEmptyLot_I().initEmptyLotI(block.world, cellPos);
                     }
                     // (any other character: cellObj keeps its previous value)
