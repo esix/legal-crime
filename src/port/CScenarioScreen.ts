@@ -70,11 +70,11 @@ export class CScenarioScreen {
       if (G.scenarioTextsLoaded === 0) {
         // Empty story and objective lines are 0 (the original frees them).
         EPISODE_FILE_NAMES.forEach((fileName, episode) => {
-          const rec = G.scenarioTexts[episode];
-          rec.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
-          rec.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
-          rec.objectiveLines = textLines(readEpisodeSection("OBJECTIVETEXT", fileName, 0x1000), 3).map((line) => line || 0);
-          rec.mapName = readEpisodeMapName(fileName);
+          const texts = G.scenarioTexts[episode];
+          texts.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
+          texts.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
+          texts.objectiveLines = textLines(readEpisodeSection("OBJECTIVETEXT", fileName, 0x1000), 3).map((line) => line || 0);
+          texts.mapName = readEpisodeMapName(fileName);
         });
         G.scenarioTextsLoaded = 1;
       }
@@ -187,9 +187,9 @@ export class CScenarioScreen {
           bar.setValue(maxValue);
         }
       } else {
-        const bar2 = this.scrollBar;
-        bar2.setValue(0);
-        bar2.setMaxValue(0);
+        const bar = this.scrollBar;
+        bar.setValue(0);
+        bar.setMaxValue(0);
       }
       this.scrollBar.autoRepeatPressedButton();
       const blitRect = new Rect();                          // stack-local SDK struct

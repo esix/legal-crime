@@ -173,7 +173,7 @@ export class CGameScreen {
     declare mapViewTop: number;
     declare mapViewWidth: number;
     declare mapViewHeight: number;
-    declare notifyFlag910: number;
+    declare notifyFlag910: number;                 // set by handleObjectNotification on a player-drop flag; never read
     declare messageLog: CMsgLog;
     declare edgeScrollDirX: number;
     declare edgeScrollDirY: number;
@@ -713,45 +713,17 @@ export class CGameScreen {
       barRect.left = 0x10;
       barRect.bottom = 0x3f;
       (this.sprites as CTileSet).setClipRect(HUD.budgetPanel.left, HUD.budgetPanel.top, HUD.budgetPanel.right, HUD.budgetPanel.bottom);
-      let barWidth = this.sliderValues[0];
-      if (barWidth > 0) {
-        barRect.right = (barRect.left + barWidth) | 0;
-        if (barRect.right > 0x94) {
-          barRect.right = 0x94;
+      // the five slider bars (one copy per slider in the original)
+      let barWidth;
+      for (let k = 0; k < 5; k++) {
+        barWidth = this.sliderValues[k];
+        if (barWidth > 0) {
+          barRect.right = (barRect.left + barWidth) | 0;
+          if (barRect.right > 0x94) {
+            barRect.right = 0x94;
+          }
+          backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[k].left, SLIDERS[k].top);
         }
-        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[0].left, SLIDERS[0].top);
-      }
-      barWidth = this.sliderValues[1];
-      if (barWidth > 0) {
-        barRect.right = (barRect.left + barWidth) | 0;
-        if (barRect.right > 0x94) {
-          barRect.right = 0x94;
-        }
-        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[1].left, SLIDERS[1].top);
-      }
-      barWidth = this.sliderValues[2];
-      if (barWidth > 0) {
-        barRect.right = (barRect.left + barWidth) | 0;
-        if (barRect.right > 0x94) {
-          barRect.right = 0x94;
-        }
-        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[2].left, SLIDERS[2].top);
-      }
-      barWidth = this.sliderValues[3];
-      if (barWidth > 0) {
-        barRect.right = (barRect.left + barWidth) | 0;
-        if (barRect.right > 0x94) {
-          barRect.right = 0x94;
-        }
-        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[3].left, SLIDERS[3].top);
-      }
-      barWidth = this.sliderValues[4];
-      if (barWidth > 0) {
-        barRect.right = (barRect.left + barWidth) | 0;
-        if (barRect.right > 0x94) {
-          barRect.right = 0x94;
-        }
-        backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[4].left, SLIDERS[4].top);
       }
       let textBuf = "";
       let formatted = formatNumberWithSpaces(netIncome);

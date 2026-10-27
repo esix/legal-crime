@@ -224,7 +224,7 @@ export class CGameEndScreen {
       if (this.buttonSurface === 0) {
         return this;
       }
-      let value = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
+      backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
         srcRect.top = 0;
@@ -318,8 +318,8 @@ export class CGameEndScreen {
       if (msg !== null) {
         do {
           const cur = msg.text;
-          value = (msg.kind - 2) | 0;
-          const tgt = ugt(value, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[value];
+          const kindIndex = (msg.kind - 2) | 0;
+          const tgt = ugt(kindIndex, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[kindIndex];
           // The jump table picks the text colour by message kind.
           switch (tgt) {
             case 0x43d558:                                // entry 2 (kind 4)
@@ -368,35 +368,35 @@ export class CGameEndScreen {
       let cur = 0;
       if ((stats.getCounter(cur) | 0) > cur) {
         do {
-          value = 0;
-          if ((stats.getCounter(1) | 0) > value) {
+          let sample = 0;
+          if ((stats.getCounter(1) | 0) > sample) {
             do {
               // switch 0 / 1 / 2 (else nothing)
               const scanMode = this.graphMode;
               if (scanMode === 0) {
-                if ((stats.getIncomeSample(cur, value) | 0) < graphMin) {
-                  graphMin = stats.getIncomeSample(cur, value);
+                if ((stats.getIncomeSample(cur, sample) | 0) < graphMin) {
+                  graphMin = stats.getIncomeSample(cur, sample);
                 }
-                if ((stats.getIncomeSample(cur, value) | 0) > graphMax) {
-                  graphMax = stats.getIncomeSample(cur, value);
+                if ((stats.getIncomeSample(cur, sample) | 0) > graphMax) {
+                  graphMax = stats.getIncomeSample(cur, sample);
                 }
               } else if (scanMode === 1) {
-                if ((stats.getCashSample(cur, value) | 0) < graphMin) {
-                  graphMin = stats.getCashSample(cur, value);
+                if ((stats.getCashSample(cur, sample) | 0) < graphMin) {
+                  graphMin = stats.getCashSample(cur, sample);
                 }
-                if ((stats.getCashSample(cur, value) | 0) > graphMax) {
-                  graphMax = stats.getCashSample(cur, value);
+                if ((stats.getCashSample(cur, sample) | 0) > graphMax) {
+                  graphMax = stats.getCashSample(cur, sample);
                 }
               } else if (scanMode === 2) {
-                if ((stats.getUnitCountSample(cur, value) | 0) < graphMin) {
-                  graphMin = stats.getUnitCountSample(cur, value);
+                if ((stats.getUnitCountSample(cur, sample) | 0) < graphMin) {
+                  graphMin = stats.getUnitCountSample(cur, sample);
                 }
-                if ((stats.getUnitCountSample(cur, value) | 0) > graphMax) {
-                  graphMax = stats.getUnitCountSample(cur, value);
+                if ((stats.getUnitCountSample(cur, sample) | 0) > graphMax) {
+                  graphMax = stats.getUnitCountSample(cur, sample);
                 }
               }
-              value = (value + 1) | 0;
-            } while ((stats.getCounter(1) | 0) > value);
+              sample = (sample + 1) | 0;
+            } while ((stats.getCounter(1) | 0) > sample);
           }
           cur = (cur + 1) | 0;
         } while ((stats.getCounter(0) | 0) > cur);
@@ -467,10 +467,10 @@ export class CGameEndScreen {
           } else {
             lineStyle = 'dash';
           }
-          value = cur % 0xb;
+          const colorIndex = cur % 0xb;
           // The jump table picks the line colour by player index % 11.
-          if (!ugt(value, 0xa)) {
-            const tgt = LINE_COLOR_JUMP_TABLE[value];
+          if (!ugt(colorIndex, 0xa)) {
+            const tgt = LINE_COLOR_JUMP_TABLE[colorIndex];
             switch (tgt) {
               case 0x43d795: lineColor = 0x00ff00; break;
               case 0x43d7b0: lineColor = 0x0000ff; break;
@@ -511,8 +511,8 @@ export class CGameEndScreen {
           // The graph is a polyline starting at (0xf2, startY).
           let penX = 0xf2;
           let penY = startY;
-          value = 0;
-          if ((stats.getCounter(1) | 0) > value) {
+          let sample = 0;
+          if ((stats.getCounter(1) | 0) > sample) {
             let sampleX = 0xfa;
             do {
               // switch 0 / 1 / 2 (else nothing)
@@ -521,11 +521,11 @@ export class CGameEndScreen {
                 const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
                 let sampleVal;
                 if (plotMode === 0) {
-                  sampleVal = stats.getIncomeSample(cur, value);
+                  sampleVal = stats.getIncomeSample(cur, sample);
                 } else if (plotMode === 1) {
-                  sampleVal = stats.getCashSample(cur, value);
+                  sampleVal = stats.getCashSample(cur, sample);
                 } else {
-                  sampleVal = stats.getUnitCountSample(cur, value);
+                  sampleVal = stats.getUnitCountSample(cur, sample);
                 }
                 // 465.0 - (v - min) * 280.0 / range
                 const sampleY80 = sub(baseY,
@@ -544,8 +544,8 @@ export class CGameEndScreen {
                 penY = sampleY;
               }
               sampleX = (sampleX + 8) | 0;
-              value = (value + 1) | 0;
-            } while ((stats.getCounter(1) | 0) > value);
+              sample = (sample + 1) | 0;
+            } while ((stats.getCounter(1) | 0) > sample);
           }
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
