@@ -108,7 +108,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             this.collectionBlock.removeCollectorEntry(owner);
             super.finishCommand();
             (this.actor as CCharacter).markForRemoval();
-            this.world.addToCategoryList(this.actor, 0xf);
+            this.world.addToCategoryList(this.actor as CCharacter, 0xf);
             return this.world.unregisterObject(this.actor as CCharacter);
           }
           case 0x428f90: {

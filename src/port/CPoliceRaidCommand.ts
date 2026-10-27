@@ -173,7 +173,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
       }
       super.finishCommand();
       this.world.unregisterObject(this.policeCar as CPoliceCar);
-      return this.world.addToCategoryList(this.policeCar, 0xf);
+      return this.world.addToCategoryList(this.policeCar as CPoliceCar, 0xf);
     }
 
     // Original: sub_4303d0 at 0x4303d0

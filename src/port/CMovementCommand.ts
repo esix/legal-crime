@@ -109,13 +109,15 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_428470 at 0x428470
-    cancelCommand() {
+    // Returns any: subclasses return other values (the original returns whatever the last call left).
+    cancelCommand(): any {
       this.world.unregisterObject(this);
       return this.finishCommand();
     }
 
     // Original: sub_428490 at 0x428490
-    finishCommand() {
+    // Returns any: subclasses return other values (the original returns whatever the last call left).
+    finishCommand(): any {
       return this.world.addToCategoryList(this, 0xf);
     }
 

@@ -273,14 +273,16 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426f24 at 0x426f24
     /** Removes the command from world table/scheduler, then finishes it. */
-    cancelCommand() {
+    // Returns any: subclasses return other values (the original returns whatever the last call left).
+    cancelCommand(): any {
       this.world.unregisterObject(this);
       return this.finishCommand();
     }
 
     // Original: sub_426f40 at 0x426f40
     /** Completes the command: queues it on world delete list, clears actor's current command. */
-    finishCommand() {
+    // Returns any: subclasses return other values (the original returns whatever the last call left).
+    finishCommand(): any {
       return this.world.addToCategoryList(this, 0xf);
     }
 

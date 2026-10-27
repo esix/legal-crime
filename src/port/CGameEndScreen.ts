@@ -551,7 +551,8 @@ export class CGameEndScreen {
           }
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
-            if (((commObj as GameCommunication).getPlayerPing(pingPlayer) | 0) > 0) {
+            // The original passes the stats player pointer where getPlayerPing expects a player id.
+            if (((commObj as GameCommunication).getPlayerPing(pingPlayer as unknown as number) | 0) > 0) {
               const pingName = stats.getPlayerName(cur);
               drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, 3, 2);
               playerListY = (playerListY + 0xf) | 0;

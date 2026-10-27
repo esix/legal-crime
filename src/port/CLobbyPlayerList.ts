@@ -218,7 +218,7 @@ export class CLobbyPlayerList {
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady() {
       let allReady = 1;
-      let result = this.items.getCount();
+      let result: any = this.items.getCount();
       if (int16(result) < allReady) {
         return 0;
       }
