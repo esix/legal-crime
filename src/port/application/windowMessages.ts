@@ -322,42 +322,23 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
 }
 
-/** Extended keys: the arrow keys scroll the map; with Ctrl / Shift, PageUp / PageDown / End / Home set the sound / music volume; else zoom. */
+// scrollViewHalfPage direction (0 up, 1 right, 2 down, 3 left) for VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN.
+const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
+
+/** Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with
+ *  Ctrl / Shift, else the map view size. */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
     const navKey = (keyCode - 0x21) | 0;
     if (ugt(navKey, 7)) {
         return;
     }
-    switch (navKey) {
-        case 4: {                           // VK_LEFT
-            const gameScreen = app.gameScreen;
-            if (gameScreen) {
-                gameScreen.scrollViewHalfPage(3);
-            }
-            return;
+    if (navKey >= 4) {                      // VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
+        const gameScreen = app.gameScreen;
+        if (gameScreen) {
+            gameScreen.scrollViewHalfPage(ARROW_SCROLL_DIRECTIONS[navKey - 4]);
         }
-        case 5: {                           // VK_UP
-            const gameScreen = app.gameScreen;
-            if (gameScreen) {
-                gameScreen.scrollViewHalfPage(0);
-            }
-            return;
-        }
-        case 6: {                           // VK_RIGHT
-            const gameScreen = app.gameScreen;
-            if (gameScreen) {
-                gameScreen.scrollViewHalfPage(1);
-            }
-            return;
-        }
-        case 7: {                           // VK_DOWN
-            const gameScreen = app.gameScreen;
-            if (gameScreen) {
-                gameScreen.scrollViewHalfPage(2);
-            }
-            return;
-        }
+        return;
     }
     // entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME
     if (isKeyDown(VK_CONTROL)) {
