@@ -70,32 +70,32 @@ export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Arr
 }
 
 // Original: sub_4212c2 at 0x4212c2
-// Reads the business type's districtClass ("category" below) and price (compared unsigned).
-/** Returns a 0/1/2 value tier for a business from its category and price. */
+// Reads the business type's districtClass and price (compared unsigned).
+/** Returns a 0/1/2 value tier for a business from its district class and price. */
 export function getBusinessValueTier(businessIndex: number): number {
-    const category = BUSINESS_TYPES[businessIndex].districtClass;
-    const isCategory0 = (category === DISTRICT_CLASS.SLUM) ? 1 : 0;
+    const districtClass = BUSINESS_TYPES[businessIndex].districtClass;
+    const isSlum = (districtClass === DISTRICT_CLASS.SLUM) ? 1 : 0;
     const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
-    if (isCategory0 !== 0) {
+    if (isSlum !== 0) {
         if (ult(price, 0x186a0)) return 0;
     }
-    if (isCategory0 !== 0) {
+    if (isSlum !== 0) {
         if (ult(price, 0x30d40)) return 1;
     }
-    if (category === DISTRICT_CLASS.SLUM) return 2;
+    if (districtClass === DISTRICT_CLASS.SLUM) return 2;
     let expected = 1;                     // DISTRICT_CLASS.MIDDLE_CLASS, then CENTER
-    if (category === expected) {
+    if (districtClass === expected) {
         if (ult(price, 0xb71b0)) return 0;
     }
-    if (category === expected) {
+    if (districtClass === expected) {
         if (ult(price, 0xf4240)) return 1;
     }
-    if (category === expected) return 2;
+    if (districtClass === expected) return 2;
     expected++;
-    if (category === expected) {
+    if (districtClass === expected) {
         if (ult(price, 0x16e360)) return 0;
     }
-    if (category !== expected) return 2;
+    if (districtClass !== expected) return 2;
     if (uge(price, 0x1e8480)) return 2;
     return 1;
 }

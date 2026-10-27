@@ -463,65 +463,65 @@ export const FAVOUR_POINT_PRICE: number[] = [1, 5000, 5000, 5000, 5000];
 // Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry): the favour body (1 army, 2 FBI, 3 politician,
 // 4 police), the minimum bribe total for that body, and the favour points the action costs.
 export interface FavourAction {
-    category: number;
+    body: number;
     minTotal: number;
     points: number;
 }
 export const FAVOUR_ACTIONS: FavourAction[] = [
-    { category: 1, minTotal: 10000, points: 1 },   // 0x0
-    { category: 1, minTotal: 70000, points: 6 },   // 0x1
-    { category: 1, minTotal: 200000, points: 20 },   // 0x2
-    { category: 1, minTotal: 500000, points: 30 },   // 0x3
-    { category: 1, minTotal: 1100000, points: 30 },   // 0x4
-    { category: 1, minTotal: 2000000, points: 40 },   // 0x5
-    { category: 1, minTotal: 4000000, points: 40 },   // 0x6
-    { category: 2, minTotal: 300000, points: 0 },   // 0x7
-    { category: 2, minTotal: 70000, points: 0 },   // 0x8
-    { category: 2, minTotal: 100000, points: 0 },   // 0x9
-    { category: 2, minTotal: 200000, points: 0 },   // 0xa
-    { category: 2, minTotal: 10000, points: 0 },   // 0xb
-    { category: 2, minTotal: 400000, points: 0 },   // 0xc
-    { category: 2, minTotal: 500000, points: 0 },   // 0xd
-    { category: 2, minTotal: 500000, points: 100 },   // 0xe
-    { category: 2, minTotal: 1000000, points: 0 },   // 0xf
-    { category: 2, minTotal: 1100000, points: 20 },   // 0x10
-    { category: 2, minTotal: 2000000, points: 100 },   // 0x11
-    { category: 2, minTotal: 1500000, points: 100 },   // 0x12
-    { category: 3, minTotal: 10000, points: 1 },   // 0x13
-    { category: 3, minTotal: 140000, points: 36 },   // 0x14
-    { category: 3, minTotal: 300000, points: 60 },   // 0x15
-    { category: 3, minTotal: 500000, points: 20 },   // 0x16
-    { category: 3, minTotal: 700000, points: 20 },   // 0x17
-    { category: 3, minTotal: 1000000, points: 60 },   // 0x18
-    { category: 3, minTotal: 1100000, points: 60 },   // 0x19
-    { category: 3, minTotal: 1500000, points: 60 },   // 0x1a
-    { category: 3, minTotal: 2000000, points: 200 },   // 0x1b
-    { category: 3, minTotal: 2500000, points: 60 },   // 0x1c
-    { category: 3, minTotal: 3000000, points: 80 },   // 0x1d
-    { category: 3, minTotal: 4500000, points: 400 },   // 0x1e
-    { category: 3, minTotal: 5000000, points: 100 },   // 0x1f
-    { category: 3, minTotal: 5000000, points: 1000 },   // 0x20
-    { category: 3, minTotal: 6000000, points: 600 },   // 0x21
-    { category: 3, minTotal: 8000000, points: 1600 },   // 0x22
-    { category: 4, minTotal: 10000, points: 1 },   // 0x23
-    { category: 4, minTotal: 10000, points: 1 },   // 0x24
-    { category: 4, minTotal: 70000, points: 6 },   // 0x25
-    { category: 4, minTotal: 70000, points: 18 },   // 0x26
-    { category: 4, minTotal: 75000, points: 1 },   // 0x27
-    { category: 4, minTotal: 200000, points: 20 },   // 0x28
-    { category: 4, minTotal: 200000, points: 1 },   // 0x29
-    { category: 4, minTotal: 500000, points: 30 },   // 0x2a
-    { category: 4, minTotal: 500000, points: 30 },   // 0x2b
-    { category: 4, minTotal: 500000, points: 30 },   // 0x2c
-    { category: 4, minTotal: 500000, points: 100 },   // 0x2d
-    { category: 4, minTotal: 1100000, points: 30 },   // 0x2e
-    { category: 4, minTotal: 1100000, points: 40 },   // 0x2f
-    { category: 4, minTotal: 2000000, points: 40 },   // 0x30
-    { category: 4, minTotal: 2000000, points: 40 },   // 0x31
-    { category: 4, minTotal: 3000000, points: 100 },   // 0x32
-    { category: 4, minTotal: 4000000, points: 100 },   // 0x33
-    { category: 4, minTotal: 4000000, points: 60 },   // 0x34
-    { category: 4, minTotal: 5000000, points: 160 },   // 0x35
+    { body: 1, minTotal: 10000, points: 1 },   // 0x0
+    { body: 1, minTotal: 70000, points: 6 },   // 0x1
+    { body: 1, minTotal: 200000, points: 20 },   // 0x2
+    { body: 1, minTotal: 500000, points: 30 },   // 0x3
+    { body: 1, minTotal: 1100000, points: 30 },   // 0x4
+    { body: 1, minTotal: 2000000, points: 40 },   // 0x5
+    { body: 1, minTotal: 4000000, points: 40 },   // 0x6
+    { body: 2, minTotal: 300000, points: 0 },   // 0x7
+    { body: 2, minTotal: 70000, points: 0 },   // 0x8
+    { body: 2, minTotal: 100000, points: 0 },   // 0x9
+    { body: 2, minTotal: 200000, points: 0 },   // 0xa
+    { body: 2, minTotal: 10000, points: 0 },   // 0xb
+    { body: 2, minTotal: 400000, points: 0 },   // 0xc
+    { body: 2, minTotal: 500000, points: 0 },   // 0xd
+    { body: 2, minTotal: 500000, points: 100 },   // 0xe
+    { body: 2, minTotal: 1000000, points: 0 },   // 0xf
+    { body: 2, minTotal: 1100000, points: 20 },   // 0x10
+    { body: 2, minTotal: 2000000, points: 100 },   // 0x11
+    { body: 2, minTotal: 1500000, points: 100 },   // 0x12
+    { body: 3, minTotal: 10000, points: 1 },   // 0x13
+    { body: 3, minTotal: 140000, points: 36 },   // 0x14
+    { body: 3, minTotal: 300000, points: 60 },   // 0x15
+    { body: 3, minTotal: 500000, points: 20 },   // 0x16
+    { body: 3, minTotal: 700000, points: 20 },   // 0x17
+    { body: 3, minTotal: 1000000, points: 60 },   // 0x18
+    { body: 3, minTotal: 1100000, points: 60 },   // 0x19
+    { body: 3, minTotal: 1500000, points: 60 },   // 0x1a
+    { body: 3, minTotal: 2000000, points: 200 },   // 0x1b
+    { body: 3, minTotal: 2500000, points: 60 },   // 0x1c
+    { body: 3, minTotal: 3000000, points: 80 },   // 0x1d
+    { body: 3, minTotal: 4500000, points: 400 },   // 0x1e
+    { body: 3, minTotal: 5000000, points: 100 },   // 0x1f
+    { body: 3, minTotal: 5000000, points: 1000 },   // 0x20
+    { body: 3, minTotal: 6000000, points: 600 },   // 0x21
+    { body: 3, minTotal: 8000000, points: 1600 },   // 0x22
+    { body: 4, minTotal: 10000, points: 1 },   // 0x23
+    { body: 4, minTotal: 10000, points: 1 },   // 0x24
+    { body: 4, minTotal: 70000, points: 6 },   // 0x25
+    { body: 4, minTotal: 70000, points: 18 },   // 0x26
+    { body: 4, minTotal: 75000, points: 1 },   // 0x27
+    { body: 4, minTotal: 200000, points: 20 },   // 0x28
+    { body: 4, minTotal: 200000, points: 1 },   // 0x29
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2a
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2b
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2c
+    { body: 4, minTotal: 500000, points: 100 },   // 0x2d
+    { body: 4, minTotal: 1100000, points: 30 },   // 0x2e
+    { body: 4, minTotal: 1100000, points: 40 },   // 0x2f
+    { body: 4, minTotal: 2000000, points: 40 },   // 0x30
+    { body: 4, minTotal: 2000000, points: 40 },   // 0x31
+    { body: 4, minTotal: 3000000, points: 100 },   // 0x32
+    { body: 4, minTotal: 4000000, points: 100 },   // 0x33
+    { body: 4, minTotal: 4000000, points: 60 },   // 0x34
+    { body: 4, minTotal: 5000000, points: 160 },   // 0x35
 ];
 
 // Piecewise-linear curves of {int32 key, float32 value} points: police heat from gross income (table at 0x48814c)

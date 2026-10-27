@@ -54,8 +54,8 @@ const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chanc
 export class CBusinessBuilding extends CStaticObject {
     declare businessName: string;
     declare accumulatedIncome: number;
-    declare unknownAc: number;
-    declare unknownB0: number;
+    declare unusedAc: number;          // only zeroed by the constructor
+    declare unusedB0: number;          // only zeroed by the constructor
     declare businessType: number;       // index into BUSINESS_TYPES
     declare unusedTimeB8: CPtr;
     declare incomePercent: number;
@@ -1065,8 +1065,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422e50 at 0x422e50
-    /** Stub returning 0; no known callers. */
-    unusedQuery1b8() {
+    // Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
+    // (COP_REPORT.SAW_RACKET), so cops never report a racket.
+    /** Whether a cop that sees this owned racket reports it to its station (never). */
+    isReportableToCops() {
       return 0;
     }
 
@@ -1602,8 +1604,8 @@ export class CBusinessBuilding extends CStaticObject {
       const randomName = this.world.pickUniqueRandomName(2, owner) as string;   // kind 2 always picks a name
       CBusinessBuilding.prototype.setBusinessName.call(this, randomName);
       this.accumulatedIncome = 0;
-      this.unknownAc = 0;
-      this.unknownB0 = 0;
+      this.unusedAc = 0;
+      this.unusedB0 = 0;
       this.incomePercent = 0x64;
       // float32 100.0
       this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));

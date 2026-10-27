@@ -269,8 +269,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     "CBusinessBuilding": ["CStaticObject", (o) => {
         o.businessName = "";
         o.accumulatedIncome = 0;
-        o.unknownAc = 0;
-        o.unknownB0 = 0;
+        o.unusedAc = 0;
+        o.unusedB0 = 0;
         o.businessType = 0;
         o.unusedTimeB8 = zeroInit({}, "CPtr");
         o.incomePercent = 0;
@@ -4456,7 +4456,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CGameList": { field_0x0: "gameRecords", field_0x10: "sortMode" },
     "CBlockBase": { field_0x44: "cellRangeX", field_0x48: "cellRangeY", field_0x4c: "collectorRecords", field_0x60: "favourCooldownUntil" },
     "CDatagram": { field_0x8: "payload", field_0x108: "payloadLength", field_0x10c: "peerAddress" },
-    "CBusinessBuilding": { field_0x44: "businessName", field_0xa8: "accumulatedIncome", field_0xac: "unknownAc", field_0xb0: "unknownB0", field_0xb4: "businessType", field_0xb8: "unusedTimeB8", field_0xbc: "incomePercent", field_0xc0: "incomePercentF", field_0xc4: "currentCommand", field_0xc8: "buildingAnimFrame", field_0xcc: "collectorActive", field_0xd0: "lastDamageTime", field_0xd4: "displayedBusinessType" },
+    "CBusinessBuilding": { field_0x44: "businessName", field_0xa8: "accumulatedIncome", field_0xac: "unusedAc", field_0xb0: "unusedB0", field_0xb4: "businessType", field_0xb8: "unusedTimeB8", field_0xbc: "incomePercent", field_0xc0: "incomePercentF", field_0xc4: "currentCommand", field_0xc8: "buildingAnimFrame", field_0xcc: "collectorActive", field_0xd0: "lastDamageTime", field_0xd4: "displayedBusinessType" },
     "CCDAudio": { field_0x4: "musicMode", field_0x8: "musicLevel", field_0x10: "deviceId", field_0x14: "isDeviceOpen", field_0x18: "currentTrack", field_0x1c: "trackCount" },
     "CCListCommunication": { field_0x0: "socket", field_0x4: "serverHostName", field_0x104: "serverPort", field_0x108: "serverAddress", field_0x118: "queueMutex", field_0x11c: "outgoingQueue", field_0x12c: "incomingQueue", field_0x13c: "isRunning", field_0x140: "peerList", field_0x150: "serverAddressList", field_0x160: "receiveThread", field_0x164: "clientId", field_0x168: "sessionId", field_0x16c: "licenceId", field_0x170: "licenceServerAddress", field_0x180: "secondaryServerAddress", field_0x190: "challengeWord" },
     "CCUDPGameCommunication": { field_0x4: "socket", field_0x8: "hostName", field_0x108: "port", field_0x10c: "mutex", field_0x110: "threadHandle", field_0x114: "keepAliveInterval", field_0x118: "retryTimeouts", field_0x124: "sendWindow", field_0x128: "statsStartTick", field_0x12c: "bytesReceived", field_0x130: "bytesSent", field_0x134: "packetsSent", field_0x138: "packetsReceived", field_0x13c: "resendCount", field_0x140: "turnCount", field_0x144: "maxTurnElapsed", field_0x148: "creationTick", field_0x14c: "unusedStat14c", field_0x150: "statsState", field_0x154: "keepAlivesSent", field_0x158: "unusedPacketList", field_0x168: "gamePacketQueue", field_0x178: "messagePacketQueue", field_0x188: "playerSlots", field_0x198: "nextPlayerId", field_0x19c: "playerTableParam", field_0x1a0: "isThreadRunning", field_0x2a8: "localPlayerId", field_0x2a9: "turnSequence", field_0x2ac: "localAddress", field_0x2bc: "maxPlayers", field_0x2c0: "isPingEnabled", field_0x2c4: "lastPingTick" },

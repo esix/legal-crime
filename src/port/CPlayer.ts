@@ -451,7 +451,7 @@ export class CPlayer extends CGameObject {
     /** True if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
     hasFavoursFor(actionId: number) {
       const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
-      const body = FAVOUR_ACTIONS[actionId].category;     // the bribed body, 1..4
+      const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
       // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the
       // 5-element arrays; only an actionId > 0x35 (the bytes after the table are other data) would index past
       // bribeTotals / favourPoints.
@@ -471,7 +471,7 @@ export class CPlayer extends CGameObject {
     spendFavoursFor(actionId: number) {
       if (this.hasFavoursFor(actionId) !== 0) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
-        const body = FAVOUR_ACTIONS[actionId].category;   // the bribed body, 1..4
+        const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
         // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body
         // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
         this.favourPoints[body] = toFloat32(sub(fromDouble(this.favourPoints[body]), cost));

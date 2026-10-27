@@ -135,7 +135,7 @@ export class CCop extends CMobileObject {
                   !cellObj.getKind() &&
                   cellObj.getOwner() &&
                   (cellObj as CBusinessBuilding).getIllegalKind() &&
-                  (cellObj as CBusinessBuilding).unusedQuery1b8()) {
+                  (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0
                 this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
                 this.pursuitState = 1;
                 return this;

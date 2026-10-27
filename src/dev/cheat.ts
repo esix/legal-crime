@@ -391,7 +391,7 @@ const FACTIONS = [
 function favourRows(cat: number): { minLevel: number, points: number }[] {
     const out: { minLevel: number, points: number }[] = [];
     for (const row of FAVOUR_ACTIONS) {                                 // rows 0..0x35 hold categories 1..4
-        if (row.category === cat) out.push({ minLevel: row.minTotal, points: row.points });
+        if (row.body === cat) out.push({ minLevel: row.minTotal, points: row.points });
     }
     return out;
 }
