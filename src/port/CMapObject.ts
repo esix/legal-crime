@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 // </imports>
-import type { CCharacter, CCityBlock, CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CLocalPlayer, CObList, CPlayer, CUnitOrderCommand, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {
@@ -59,7 +59,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402a00 at 0x402a00
     /** Returns the command currently assigned to or targeting this object. */
-    getCurrentCommand() {
+    getCurrentCommand(): CUnitOrderCommand | 0 {
         return 0;
     }
 
@@ -218,7 +218,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438605 at 0x438605
     // Event 1 plays sound 9.
     /** Plays the selection/acknowledgement sound for an event. */
-    playEventSound(eventId: any) {
+    playEventSound(eventId: number): number | undefined {
       const eventCode = int16(eventId);
       if (eventCode === 1) {
         playGameSound(9, 0);
@@ -255,7 +255,7 @@ export abstract class CMapObject extends CGameObject {
     // Removes the object from the world lists; if it was selected, notifies the world (code 0x800).
     onRemovedFromWorld() {
       super.onRemovedFromWorld();
-      let result = this.isSelected();
+      let result: any = this.isSelected();
       if (result) {
         result = this.world.invokeNotifyCallback(0, 0x800);
       }

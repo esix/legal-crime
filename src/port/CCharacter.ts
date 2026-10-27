@@ -16,7 +16,7 @@ import { isUnsignedGreater, isUnsignedLess } from "./math.js";
 import { tickRandomCountdown } from "./random.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CBusinessBuilding, CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
@@ -204,9 +204,33 @@ const PORTRAIT_JUMP_TABLE = [
 ];
 
 export class CCharacter extends CMobileObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     declare unitName: string;
+    declare salary: number;
+    declare carriedMoney: number;
+    declare currentCommand: CUnitOrderCommand | 0;
+    declare monthsServed: number;
+    declare unitType: number;           // index into UNIT_TYPES
+    declare commandFlagB4: number;
+    declare orderTarget: CMapObject | 0;
+    declare actionState: number;
+    declare orderMode: number;
+    declare isAutoTargeting: number;
+    declare attackTickCount: number;
+    declare fireAnimCounter: number;
+    declare lastHitTime: CPtr;
+    declare lastShotTime: CPtr;
+    declare disguiseStartTime: number;
+    declare exposedTime: number;
+    declare idleFidgetCount: number;
+    declare lastVoiceTick: number;
+    declare visionMask: Uint8Array;     // allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
+    declare visionCenterX: number;
+    declare visionCenterY: number;
+    declare visionMaskRadius: number;
+    declare isActive: number;
+    declare shotEffectFrame: number;
+    declare aiControlDisabled: number;
+
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: 3 for unit type 3, else 1. */
     getDefaultOrderMode() {
@@ -638,19 +662,19 @@ export class CCharacter extends CMobileObject {
         // Only commands with factory id 0x17, 0x22, 0x27 or 0x28 (compared as bytes) steer the attack.
         let match = (command.getFactoryId() & 0xff) === 0x17;
         if (!match) {
-          match = (this.currentCommand.getFactoryId() & 0xff) === 0x22;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x22;
         }
         if (!match) {
-          match = (this.currentCommand.getFactoryId() & 0xff) === 0x27;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x27;
         }
         if (!match) {
-          match = (this.currentCommand.getFactoryId() & 0xff) === 0x28;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x28;
         }
         if (!match) {
           break L_b181;
         }
         this.attackTickCount = 0;
-        const actionMode = this.currentCommand.getActionMode();
+        const actionMode = (this.currentCommand as CUnitOrderCommand).getActionMode();
         if (ugt(actionMode, 4)) {
           break L_b181;
         }
@@ -666,7 +690,7 @@ export class CCharacter extends CMobileObject {
             }
             this.isAutoTargeting = 0;
             this.orderMode = this.getDefaultOrderMode() | 0;
-            this.currentCommand.cancelCommand();
+            (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(this.orderTarget);
           }
           case 2: {
@@ -678,7 +702,7 @@ export class CCharacter extends CMobileObject {
             }
             this.isAutoTargeting = 1;
             this.orderMode = this.getDefaultOrderMode() | 0;
-            this.currentCommand.cancelCommand();
+            (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(obj);
           }
           case 3: {
@@ -695,7 +719,7 @@ export class CCharacter extends CMobileObject {
                 if (this.isTargetInRange(obj)) {
                   this.isAutoTargeting = 1;
                   this.orderMode = 2;
-                  this.currentCommand.cancelCommand();
+                  (this.currentCommand as CUnitOrderCommand).cancelCommand();
                   return this.attack(obj);
                 }
               }
@@ -712,7 +736,7 @@ export class CCharacter extends CMobileObject {
             }
             this.isAutoTargeting = 1;
             this.orderMode = 2;
-            this.currentCommand.cancelCommand();
+            (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.attack(this.orderTarget);
           }
           case 4: {
@@ -720,12 +744,12 @@ export class CCharacter extends CMobileObject {
               if (this.isTargetInRange(obj)) {
                 this.isAutoTargeting = 1;
                 this.orderMode = 4;
-                this.currentCommand.cancelCommand();
+                (this.currentCommand as CUnitOrderCommand).cancelCommand();
                 return this.attack(obj);
               }
               this.isAutoTargeting = 1;
               this.orderMode = 4;
-              this.currentCommand.cancelCommand();
+              (this.currentCommand as CUnitOrderCommand).cancelCommand();
               return this.issueAttackOrder(obj);
             }
             if (nearestCellObj === 0) {
@@ -734,12 +758,12 @@ export class CCharacter extends CMobileObject {
             if (this.isTargetInRange(nearestCellObj)) {
               this.isAutoTargeting = 1;
               this.orderMode = 4;
-              this.currentCommand.cancelCommand();
+              (this.currentCommand as CUnitOrderCommand).cancelCommand();
               return this.attack(nearestCellObj);
             }
             this.isAutoTargeting = 1;
             this.orderMode = 4;
-            this.currentCommand.cancelCommand();
+            (this.currentCommand as CUnitOrderCommand).cancelCommand();
             return this.issueAttackOrder(nearestCellObj);
           }
         }
@@ -747,7 +771,7 @@ export class CCharacter extends CMobileObject {
       const orderTgt3 = this.orderTarget;
       if (orderTgt3) {
         if (this.isTargetInRange(orderTgt3)) {
-          if (this.isAutoTargeting === 0 || this.orderTarget.isMobileObject()) {
+          if (this.isAutoTargeting === 0 || (this.orderTarget as CMapObject).isMobileObject()) {
             return this.attack(this.orderTarget);
           }
         }
@@ -1148,7 +1172,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42bc00 at 0x42bc00
     // Applies the base-class damage, resets the attack counters, plays a "hurt" voice for the local player's
     // type-7 unit when HP drops through half of max HP, and records the time of the hit in lastHitTime.
-    adjustHitPoints(delta: number, source: CCharacter) {
+    adjustHitPoints(delta: number, source: CCharacter | 0) {
       const oldHp = this.hitPoints;              // u16
       super.adjustHitPoints(delta, source);
       this.attackTickCount = 0;
@@ -1235,7 +1259,7 @@ export class CCharacter extends CMobileObject {
         const fireInterval = int16(this.getFireInterval());
         const half = (fireInterval - (fireInterval >> 31)) >> 1;
         if (half < this.attackTickCount) {
-          if (this.world !== 0) {
+          if ((this.world as CWorld | 0) !== 0) {
             const targetOwner = target.getOwner();
             if (targetOwner === this.world.getLocalPlayer()) {
               host = this.getHostObject();
@@ -1710,15 +1734,15 @@ export class CCharacter extends CMobileObject {
       if (cmd === 0xb) {
         let value = this.unitType;
         if (value === 0 || value === 1) {
-          const p0 = this.world.getLocalPlayer();
+          const p0 = this.world.getLocalPlayer() as CLocalPlayer;
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
         }
         value = this.unitType;
         if (value === 8 || value === 3 || value === 2) {
-          const p1 = this.world.getLocalPlayer();
+          const p1 = this.world.getLocalPlayer() as CLocalPlayer;
           if (p1.hasFavoursFor(0x31) !== 0) return 1;
         }
-        const p2 = this.world.getLocalPlayer();
+        const p2 = this.world.getLocalPlayer() as CLocalPlayer;
         if (p2.hasFavoursFor(0x34) === 0) return 0;
         return 1;
       }
@@ -1758,15 +1782,15 @@ export class CCharacter extends CMobileObject {
       if (cmd === 0xb) {
         let value = this.unitType;
         if (value === 0 || value === 1) {
-          const p0 = this.world.getLocalPlayer();
+          const p0 = this.world.getLocalPlayer() as CLocalPlayer;
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
         }
         value = this.unitType;
         if (value === 8 || value === 3 || value === 2) {
-          const p1 = this.world.getLocalPlayer();
+          const p1 = this.world.getLocalPlayer() as CLocalPlayer;
           if (p1.hasFavoursFor(0x31) !== 0) return 1;
         }
-        const p2 = this.world.getLocalPlayer();
+        const p2 = this.world.getLocalPlayer() as CLocalPlayer;
         if (p2.hasFavoursFor(0x34) === 0) return 0;
         return 1;
       }
@@ -2087,7 +2111,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42dd4f; continue;
           case 0x42dd4f: return 0x9fd;
           case 0x42dd5a: {
-            const relation = this.world.getLocalPlayer().getRelation(this.owner);
+            const relation = (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner);
             if (relation !== 2) { L = 0x42dfcd; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xb) ? 0x42dfc2 : SPRITE_JUMP_TABLES.at42dd5a[idx];
@@ -2221,7 +2245,7 @@ export class CCharacter extends CMobileObject {
           case 0x42d9fb: return 0xd8e;
           case 0x42da06: return 0xa2e;
           case 0x42da11: {
-            const relation = this.world.getLocalPlayer().getRelation(this.owner);
+            const relation = (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner);
             if (relation !== 2) { L = 0x42da4a; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xc) ? 0x42da3f : SPRITE_JUMP_TABLES.at42da11[idx];
@@ -2335,7 +2359,7 @@ export class CCharacter extends CMobileObject {
 
           // ---- 0x42e332: not the local player's unit and not disguised ----
           case 0x42e332: {
-            if (this.world.getLocalPlayer().getRelation(this.owner) === 2) {
+            if ((this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner) === 2) {
               isAlly = 1;
             }
             if (altSet !== 0) { L = 0x42db66; continue; }
@@ -3002,7 +3026,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42fb00 at 0x42fb00
     /** Sets the order/attack target object. */
-    setOrderTarget(target: CStaticObject | 0) {
+    setOrderTarget(target: CMapObject | 0) {
       this.orderTarget = target;
       return target;
     }

@@ -21,6 +21,7 @@ const ADVANCE_ANIMATION_JUMP_TABLE = [0x42f4cf, 0x42f4cf, 0x42f4cf, 0x42f4cf];  
 const DRAW_OFFSET_JUMP_TABLE = [0x42f625, 0x42f5f5, 0x42f5c4, 0x42f595];   // actionState - 1 (0..3)
 
 export class CCadillac extends CCharacter {
+    declare passengers: (CCharacter | 0)[];
     // Original: sub_42ee30 at 0x42ee30..0x42ee86
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
     canBoard(passenger: any) {
@@ -261,7 +262,7 @@ export class CCadillac extends CCharacter {
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const occupant = this.passengers[slot];
         if (occupant) {
-          const target = this.passengers[slot];
+          const target = this.passengers[slot] as CCharacter;
           target.adjustHitPoints(delta, 0);
         }
       }
@@ -278,14 +279,14 @@ export class CCadillac extends CCharacter {
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
         const host = this.getHostObject();
-        const p1 = this.passengers[slot];
+        const p1 = this.passengers[slot] as CCharacter;
         p1.setHostObject(host);
         const rider = this.passengers[slot];
         const host2 = this.getHostObject();
         host2.addOccupant(rider);
         const host3 = this.getHostObject();
         const pos = host3.getPosition();
-        const p2 = this.passengers[slot];
+        const p2 = this.passengers[slot] as CCharacter;
         p2.setCellPosition(pos);
         this.passengers[slot] = 0;
       }
@@ -333,7 +334,7 @@ export class CCadillac extends CCharacter {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
-        const p = this.passengers[slot];
+        const p = this.passengers[slot] as CCharacter;
         if (p.isUnderAttack() !== 0) {
           return 1;
         }
