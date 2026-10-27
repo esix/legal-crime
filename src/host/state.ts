@@ -50,7 +50,7 @@ export interface HostModule {
 }
 
 // A window procedure: the game's mainWindowProc, or a child window's host procedure.
-export type WndProc = (hwnd: HostWindow, message: number, wParam: WParam, lParam: LParam) => any;
+export type WndProc = (hwnd: HostWindow, message: number, wParam: WParam, lParam: LParam) => number;
 
 // A TIMERPROC (SetTimer's lpTimerFunc). The game always passes NULL (0).
 export type TimerProc = (hwnd: Hwnd, message: number, idEvent: number, time: number) => void;

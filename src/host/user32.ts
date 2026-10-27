@@ -178,7 +178,7 @@ export function TranslateMessage(lpMsg: WinMsg): number {
 // DispatchMessageA — game window → its window procedure (mainWindowProc); MCIWnd window → its host procedure;
 // hwnd 0 → 0. WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
 // NULL).
-export function DispatchMessageA(lpMsg: WinMsg): any {
+export function DispatchMessageA(lpMsg: WinMsg): number {
     const hwnd = lpMsg.hwnd;
     if (lpMsg.message === WM_TIMER && lpMsg.lParam !== 0) {
         return lpMsg.lParam(hwnd, WM_TIMER, lpMsg.wParam, lpMsg.time);
@@ -206,7 +206,7 @@ export function PostQuitMessage(nExitCode: number): void {
 // SendMessageA — used only by the video player: SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
 // Synchronous send: main window → window procedure; child (MCIWnd) → its host procedure owned by the video
 // module. Invalid window → 0.
-export function SendMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): any {
+export function SendMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
     return hostSend(hWnd, Msg, wParam, lParam);
 }
 

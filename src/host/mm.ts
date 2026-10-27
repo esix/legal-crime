@@ -37,9 +37,9 @@ export interface MciWindow extends ChildWindow {
 // Forms passed by the port: a JS string, a cp1251 byte view (Int8Array/Uint8Array), or a struct
 // object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
 // a struct passed as its first char[] field.
-function charPtrName(p: any): string {
+function charPtrName(p: CText | { field_0x0: ArrayBufferView }): string {
     if (typeof p === 'string') return p;
-    let b = p;
+    let b: unknown = p;
     if (typeof p === 'object' && p !== null && !ArrayBuffer.isView(p) && ArrayBuffer.isView(p.field_0x0)) {
         b = p.field_0x0;
     }

@@ -44,10 +44,11 @@ export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
 // synchronously. Child host windows (the MCIWnd video window owned by the video module)
 // carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
-export function hostSend(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): any {
+export function hostSend(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): number {
     if (hwnd === 0 || hwnd.destroyed) return 0;
     if (hwnd === H.hwnd) return (H.wndProc as WndProc)(hwnd, message, wParam, lParam);
-    if ((hwnd as ChildWindow).hostWndProc) return (hwnd as ChildWindow).hostWndProc(hwnd as ChildWindow, message, wParam, lParam);
+    const child = hwnd as ChildWindow;
+    if (child.hostWndProc) return child.hostWndProc(child, message, wParam, lParam);
     return 0;
 }
 
@@ -168,7 +169,7 @@ export function hostGetMessage(msg: WinMsg): number {
         updateKeyState(rec);
         if (rec.message >= WM_MOUSEMOVE && rec.message <= WM_RBUTTONDOWN) {
             // Mouse message: first send WM_SETCURSOR (wParam = hwnd, lParam = HTCLIENT | msg << 16).
-            hostSend(rec.hwnd, WM_SETCURSOR, rec.hwnd as WParam, (HTCLIENT | (rec.message << 16)) | 0);
+            hostSend(rec.hwnd, WM_SETCURSOR, rec.hwnd, (HTCLIENT | (rec.message << 16)) | 0);
         }
         lastRetrieved = rec;
         fillMsg(msg, rec.hwnd, rec.message, rec.wParam, rec.lParam, rec.time, rec.x, rec.y);
