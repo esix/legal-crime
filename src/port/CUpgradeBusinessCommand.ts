@@ -123,7 +123,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         return 1;
       }
       if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
-        const player2 = this.getIssuingPlayer() as CPlayer;
+        const player2 = this.getIssuingPlayer() as CPlayer;   // no test in the original (0 if the player was eliminated)
         if (!player2.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
           return 1;
         }

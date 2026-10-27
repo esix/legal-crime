@@ -145,7 +145,7 @@ export class CWorld {
     /**
      * Return world object for id from the object table, or 0 if out of range. The table holds objects of every
      * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
-     * than 0xea60 (empty) always names a CStaticObject.
+     * than 0xea60 (empty) names a CStaticObject (a removed object's cells are overwritten before they are read).
      */
     getObjectById(id: number): CGameObject | 0 {
         if (uint16(this.objectCount) > uint16(id)) {
@@ -1848,7 +1848,7 @@ export class CWorld {
             let created;
             if (int16(unitType) === UNIT_TYPE.CADILLAC) {
                 const car = new CCadillac();
-                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
+                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;   // the episode file names an existing player
                 car.initCadillac(this, this.findFreeRoadCellNearXY(x, y), owner);
                 if (int16(paid) === 0) {
                     car.setSalary(0);
@@ -1857,7 +1857,7 @@ export class CWorld {
                 this.registerObject(car);
                 for (let i = 0; i < 4; i++) {
                     const passenger = new CCharacter();
-                    const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
+                    const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;   // the episode file names an existing player
                     passenger.initCharacter(this, this.findFreeRoadCellNearXY(x, y), UNIT_TYPE.THOMPSON_MAN, owner);
                     if (int16(paid) === 0) {
                         passenger.setSalary(0);
@@ -1869,7 +1869,7 @@ export class CWorld {
                 created = car;
             } else {
                 const character = new CCharacter();
-                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;
+                const owner = this.findPlayerByEpisodeId(playerId) as CPlayer;   // the episode file names an existing player
                 character.initCharacter(this, this.findFreeRoadCellNearXY(x, y), int16(unitType), owner);
                 if (int16(paid) === 0) {
                     character.setSalary(0);

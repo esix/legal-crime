@@ -202,7 +202,7 @@ export class CBlockBase extends CStaticObject {
               // unsigned due < now
               if (isUnsignedLess(due, now)) {
                 collector = new CCharacter();
-                const hq = this.findHeadquartersOfOwner(owner) as CHotelHQ;
+                const hq = this.findHeadquartersOfOwner(owner) as CHotelHQ;   // the original assumes the owner still has an HQ
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
                 collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
                 this.world.registerObject(collector);
