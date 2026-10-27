@@ -3,8 +3,8 @@
 // Original: vtable 0x491440, size 0x24.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { cString, crtOperatorDelete } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 
 export class CKickedGameEntry extends CRefItem {

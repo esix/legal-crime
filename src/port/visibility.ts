@@ -10,17 +10,17 @@
 // outside the disc get 0. probeGrid is the shape grid of computeVisibilityShape. (The original has one fully
 // unrolled function per radius; each reads only cells it has already written.)
 /** Spreads visibility from the centre through see-through cells within radius r (3, 4, 8 or 9). */
-export function spreadVisibility(visGrid, probeGrid, radius) {
+export function spreadVisibility(visGrid: Uint8Array, probeGrid: Uint8Array, radius: number): void {
   const size = 2 * radius + 1;
-  const at = (dx, dy) => (dy + radius) * size + dx + radius;
-  const reach = (dx, dy) => visGrid[at(dx, dy)] & probeGrid[at(dx, dy)];
+  const at = (dx: number, dy: number) => (dy + radius) * size + dx + radius;
+  const reach = (dx: number, dy: number) => visGrid[at(dx, dy)] & probeGrid[at(dx, dy)];
   for (let ring = 0; ring <= radius; ring++) {
     for (let dy = -ring; dy <= ring; dy++) {
       for (let dx = -ring; dx <= ring; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) {
           continue;
         }
-        let visible;
+        let visible: number;
         if (ring <= 1) {
           visible = 1;
         } else if (dx * dx + dy * dy >= radius * radius) {

@@ -7,7 +7,7 @@ import { listFiles } from "../host/files.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { CMapListEntry } from "./classes.ts";
-import { strcmp } from "./crt.js";
+import { strcmp } from "./crt.ts";
 // </imports>
 import type { CList } from "./classes.ts";
 

@@ -4,8 +4,8 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { CDatagram, CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { crtOperatorDelete } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 
 // vtable 0x48e7f4

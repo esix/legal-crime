@@ -8,13 +8,13 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.ts";
-import { modularExponentiate } from "./bigNumber.js";
+import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CNetAddress, SockAddrIn } from "./classes.ts";
-import { cString, crtBeginThread, memmove, memset } from "./crt.js";
+import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
-import { readTickCount } from "./gameTime.js";
-import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.js";
-import { appendErrorLog } from "./textLog.js";
+import { readTickCount } from "./gameTime.ts";
+import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.ts";
+import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
 

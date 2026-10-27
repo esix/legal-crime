@@ -4,7 +4,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CObjectRef, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CGameObject, CPtr } from "./classes.ts";
 

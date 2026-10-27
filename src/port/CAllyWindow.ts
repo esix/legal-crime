@@ -8,8 +8,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
-import { drawShadowedTextAligned } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { drawShadowedTextAligned } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";

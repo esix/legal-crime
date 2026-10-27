@@ -4,14 +4,16 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
-import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";
+import { atexit, crtOperatorDelete, cString, strstr } from "./crt.ts";
 // </imports>
+import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
 
 // Original: sub_408a70 at 0x408a70
 // Callers pass up to 9 arguments; only the first three are read.
 /** Forwards a message of the given kind to the app's game-message display, if the app exists. */
-export function postGameMessage(kind, position, text, unused1, unused2, unused3, unused4, unused5, unused6) {
-    if (G.app !== 0) {
+export function postGameMessage(kind: number, position: number, text: any, unused1?: any, unused2?: any, unused3?: any,
+                                unused4?: any, unused5?: any, unused6?: any): void {
+    if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
     }
     return; // the original returns no value
@@ -20,8 +22,8 @@ export function postGameMessage(kind, position, text, unused1, unused2, unused3,
 // Original: sub_408a92 at 0x408a92
 // loop is read as a signed 16-bit value.
 /** Plays the app sound slot (loop read as int16), if the app exists. */
-export function playGameSound(slotIndex, loop) {
-    if (G.app !== 0) {
+export function playGameSound(slotIndex: number, loop: number): void {
+    if ((G.app as CApp | 0) !== 0) {
         const loopFlag = int16(loop);
         G.app.playSound(slotIndex, loopFlag);
     }
@@ -30,8 +32,8 @@ export function playGameSound(slotIndex, loop) {
 
 // Original: sub_408ab3 at 0x408ab3
 /** Stops the app sound slot, if the app exists. */
-export function stopGameSound(slotIndex) {
-    if (G.app !== 0) {
+export function stopGameSound(slotIndex: number): void {
+    if ((G.app as CApp | 0) !== 0) {
         G.app.stopSound(slotIndex);
     }
     return; // the original returns no value
@@ -40,17 +42,17 @@ export function stopGameSound(slotIndex) {
 // Original: sub_408be2 at 0x408be2
 // restart is read as a signed 16-bit value.
 /** Sets the CD audio music mode (restart read as int16). */
-export function setCdMusicMode(mode, restart) {
+export function setCdMusicMode(mode: number, restart: number) {
     const restartFlag = int16(restart);
     return G.cdAudio.setMusicMode(mode, restartFlag);
 }
 
 // Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
-export function showBannerText(text) {
-    if (G.app !== 0) {
+export function showBannerText(text: any): void {
+    if ((G.app as CApp | 0) !== 0) {
         if (G.app.getGameScreen() !== 0) {
-            const screen = G.app.getGameScreen();
+            const screen = G.app.getGameScreen() as CGameScreen;
             screen.setBannerText(text);
         }
     }
@@ -59,10 +61,10 @@ export function showBannerText(text) {
 
 // Original: sub_408c42 at 0x408c42
 /** Hides the game screen's banner, if the app and game screen exist. */
-export function hideBannerText() {
-    if (G.app !== 0) {
+export function hideBannerText(): void {
+    if ((G.app as CApp | 0) !== 0) {
         if (G.app.getGameScreen() !== 0) {
-            const screen = G.app.getGameScreen();
+            const screen = G.app.getGameScreen() as CGameScreen;
             screen.hideBanner();
         }
     }
@@ -71,8 +73,8 @@ export function hideBannerText() {
 
 // Original: sub_408ca0 at 0x408ca0
 /** Returns 1 if the network player slot with this id has a negative status. */
-export function isNetPlayerStatusNegative(playerId) {
-    if (G.app !== 0) {
+export function isNetPlayerStatusNegative(playerId: number): number {
+    if ((G.app as CApp | 0) !== 0) {
         const player = G.app.findPlayerById(playerId);
         if (player !== 0) {
             if (player.isStatusNegative() !== 0) {
@@ -85,11 +87,11 @@ export function isNetPlayerStatusNegative(playerId) {
 
 // Original: sub_408cd4 at 0x408cd4
 /** The app comm object's getCommStatus(), or 0 without app/comm. */
-export function queryCommStatus() {
+export function queryCommStatus(): number {
     let result = 0;
-    if (G.app !== result) {
+    if ((G.app as CApp | 0) !== result) {
         if (G.app.getCommObject() !== 0) {
-            const comm = G.app.getCommObject();
+            const comm = G.app.getCommObject() as GameCommunication;
             result = comm.getCommStatus();
         }
     }
@@ -98,11 +100,11 @@ export function queryCommStatus() {
 
 // Original: sub_408d10 at 0x408d10
 /** The app comm object's getCommError(), or 0 without app/comm. */
-export function queryCommError() {
+export function queryCommError(): number {
     let result = 0;
-    if (G.app !== result) {
+    if ((G.app as CApp | 0) !== result) {
         if (G.app.getCommObject() !== 0) {
-            const comm = G.app.getCommObject();
+            const comm = G.app.getCommObject() as GameCommunication;
             result = comm.getCommError();
         }
     }
@@ -111,13 +113,13 @@ export function queryCommError() {
 
 // Original: sub_419251 at 0x419251
 /** Destroys and frees the global app object and clears its pointer. */
-export function destroyGlobalApp() {
-    if (G.app !== 0) {
-        if (G.app !== 0) {
+export function destroyGlobalApp(): void {
+    if ((G.app as CApp | 0) !== 0) {
+        if ((G.app as CApp | 0) !== 0) {
             G.app.destroyApp();
             crtOperatorDelete(G.app);
         }
-        G.app = 0;
+        G.app = 0 as unknown as CApp;
     }
     return; // the original returns no value
 }
@@ -125,9 +127,9 @@ export function destroyGlobalApp() {
 // Original: sub_4192b0 at 0x4192b0
 // Registered as the window class's lpfnWndProc (address 0x4192b0).
 /** Main window procedure: forwards messages to the global app, else returns 0. */
-export function mainWindowProc(hwnd, msg, wParam, lParam) {
+export function mainWindowProc(hwnd: any, msg: number, wParam: any, lParam: any): number {
     let result = 0;
-    if (G.app !== result) {
+    if ((G.app as CApp | 0) !== result) {
         result = G.app.windowProc(hwnd, msg, wParam, lParam);
     }
     return result;
@@ -135,7 +137,7 @@ export function mainWindowProc(hwnd, msg, wParam, lParam) {
 
 // Original: sub_4192e0 at 0x4192e0
 /** Frees the global app, destroys the window and returns 0. */
-export function shutdownAppWindow(hwnd) {
+export function shutdownAppWindow(hwnd: any): number {
     destroyGlobalApp();
     DestroyWindow(hwnd);
     return 0;
@@ -147,8 +149,8 @@ export function shutdownAppWindow(hwnd) {
 // it, 4 = unterminated quote. (The original copies the value into a buffer it is given, or none, and returns the
 // status; on status 4 the buffer holds the characters read so far.)
 /** Finds an option in the command line: { status 0-4, value (its word or quoted value) }. */
-export function parseCommandLineOption(cmdLine, optionName, maxLength) {
-    const bytes = [];
+export function parseCommandLineOption(cmdLine: any, optionName: string, maxLength: number | null): { status: number, value: string } {
+    const bytes: number[] = [];
     const match = strstr(cmdLine, optionName);
     if (match === 0) {
         return { status: 1, value: "" };
@@ -217,7 +219,7 @@ export function parseCommandLineOption(cmdLine, optionName, maxLength) {
 // Original: sub_41ede4 at 0x41ede4
 // Registered by constructCDAudioGlobal.
 /** atexit callback that destroys the static CD audio object. */
-export function destroyCdAudioAtExit() {
+export function destroyCdAudioAtExit(): void {
     G.cdAudio.destroy();
     return; // the original returns no value
 }
@@ -225,23 +227,23 @@ export function destroyCdAudioAtExit() {
 // Original: sub_41edf3 at 0x41edf3
 // Returns the atexit result.
 /** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
-export function constructCDAudioGlobal() {
+export function constructCDAudioGlobal(): number {
     G.cdAudio.initCDAudio();
     return atexit(destroyCdAudioAtExit);
 }
 
 // Original: sub_437760 at 0x437760
 /** Clears a HUD command button on the game screen. */
-export function clearGameHudButton(buttonIndex) {
-    const screen = G.app.getGameScreen();
+export function clearGameHudButton(buttonIndex: number): void {
+    const screen = G.app.getGameScreen() as CGameScreen;
     screen.clearHudButton(buttonIndex);
     return; // the original returns no value
 }
 
 // Original: sub_4383b0 at 0x4383b0
 /** Configures a HUD command button on the game screen. */
-export function setGameHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey) {
-    const screen = G.app.getGameScreen();
+export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: any, hotkey: number): void {
+    const screen = G.app.getGameScreen() as CGameScreen;
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);
     return; // the original returns no value
 }
@@ -253,7 +255,7 @@ const RANK_CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 // Only the low 16 bits of x and y are used. If the point lies strictly inside RANK_CLOSE_BOX, plays sound 0 and
 // returns 1; else returns 0.
 /** If the point is inside the game-rank window's close box, plays a click and returns 1. */
-export function handleRankWindowCloseClick(x, y) {
+export function handleRankWindowCloseClick(x: number, y: number): number {
     let coord = y & 0xffff;
     if (coord <= RANK_CLOSE_BOX.top) return 0;
     if (coord >= RANK_CLOSE_BOX.bottom) return 0;

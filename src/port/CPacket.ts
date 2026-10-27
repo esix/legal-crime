@@ -5,8 +5,8 @@
 // <imports>
 import { cadd, cbyte, int16, uge } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.js";
-import { lengthPrefixed, storeMessage, storeText } from "./packets.js";
+import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.ts";
+import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // </imports>
 
 // vtable 0x48d81c

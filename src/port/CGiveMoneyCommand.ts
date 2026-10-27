@@ -3,10 +3,10 @@
 // Original: vtable 0x483ee8, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { playGameSound, postGameMessage } from "./app.js";
+import { playGameSound, postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
-import { format } from "./crt.js";
-import { formatNumberWithSpaces } from "./text.js";
+import { format } from "./crt.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 

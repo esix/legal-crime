@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
 import { CMobileObject, setClass } from "./classes.ts";
-import { getAppTicksPerSecond } from "./gameTime.js";
+import { getAppTicksPerSecond } from "./gameTime.ts";
 import type { CCityBlock } from "./classes.ts";
 // </imports>
 

@@ -5,10 +5,10 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
-import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.js";
+import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
 import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
-import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.js";
-import { getAppTicksPerSecond } from "./gameTime.js";
+import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
+import { getAppTicksPerSecond } from "./gameTime.ts";
 // </imports>
 import type { CCityBlock, CLocalPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 

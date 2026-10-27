@@ -5,7 +5,7 @@
 // <imports>
 import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CLocalPlayer, CWorld } from "./classes.ts";
 

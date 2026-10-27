@@ -5,7 +5,7 @@
 // <imports>
 import { loadSound } from "../host/audio.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { crtOperatorDelete, crtVecDtor, format } from "./crt.js";
+import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
 import type { Sound } from "../host/audio.ts";
 

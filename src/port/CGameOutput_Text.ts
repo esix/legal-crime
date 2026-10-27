@@ -5,8 +5,8 @@
 // <imports>
 import { int16, int8 } from "../runtime/mem.ts";
 import { CGameOutput, CPacket, setClass } from "./classes.ts";
-import { cString, format, strlen } from "./crt.js";
-import { storeText } from "./packets.js";
+import { cString, format, strlen } from "./crt.ts";
+import { storeText } from "./packets.ts";
 // </imports>
 import type { CFactoryObject, GameCommunication } from "./classes.ts";
 

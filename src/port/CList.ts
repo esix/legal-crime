@@ -5,7 +5,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, ule } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
-import { strcmp } from "./crt.js";
+import { strcmp } from "./crt.ts";
 // </imports>
 import type { CRefItem } from "./classes.ts";
 

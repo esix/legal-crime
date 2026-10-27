@@ -4,7 +4,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x477800

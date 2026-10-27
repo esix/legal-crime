@@ -4,8 +4,8 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte } from "../runtime/mem.ts";
-import { printf } from "./crt.js";
-import { formatTurnMessage } from "./packets.js";
+import { printf } from "./crt.ts";
+import { formatTurnMessage } from "./packets.ts";
 import type { CRelayPlayer } from "./classes.ts";
 import type { BinaryFile } from "./gameFiles.ts";
 // </imports>

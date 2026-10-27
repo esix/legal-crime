@@ -1,7 +1,9 @@
 // The game's text: the messages of its string table (CStringTable), in 37 groups. Each message is
 // [English, Spanish, Russian]; the game shows Russian (language 2). null: the message has no text in that language.
 // Extracted from the original's tables at 0x49201c..0x49ebcc (12 bytes per message: three char*).
-export const GAME_TEXT = [
+// One message: its [English, Spanish, Russian] texts.
+export type GameTextMessage = [string | null, string | null, string | null];
+export const GAME_TEXT: GameTextMessage[][] = [
     [   // group 0
         ["Welcome to Byte Enchanters gamers heaven!", "¡Bienvenidos al Paraiso del Jugador de Byte Enchanters!", "Добро пожаловать в Чикаго!"],   // 0
         ["BadgerNet: We're fast, so you can tame the Internet", "BadgerNet: Somos rápidos, así puedes abarcar InterNet", "Большой Джим Колосимо передает вам привет!"],   // 1

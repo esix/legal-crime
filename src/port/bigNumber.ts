@@ -2,14 +2,14 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
-import { crtExit, crtLdiv, crtLmul, printf } from "./crt.js";
+import { crtExit, crtLdiv, crtLmul, printf } from "./crt.ts";
 // </imports>
 
 // Original: sub_4403f2 at 0x4403f2
 // Each byte is shifted right, with bit 0 of the previous byte carried into bit 7. The length is read as a
 // 16-bit value. The only caller passes a 20-byte buffer.
 /** Shifts a big-endian multi-byte number right by one bit in place. */
-export function shiftBytesRightOneBit(bytes, length) {
+export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
   let i = int16(length);
   i = ((i - 1) << 16) >> 16;
   while (i >= 0) {
@@ -29,7 +29,7 @@ export function shiftBytesRightOneBit(bytes, length) {
 
 // Original: sub_440430 at 0x440430
 /** Returns 1 if any of the first (int16) count bytes is nonzero, else 0. */
-export function hasNonZeroByte(buffer, count) {
+export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
   const n = int16(count);
   let i = 0;
   if (n > i) {
@@ -48,7 +48,7 @@ export function hasNonZeroByte(buffer, count) {
 // first into the operation buffer G.bigNumberOpBuffer (1 = multiply, 2 = square), then replayed from the last entry
 // with 64-bit multiply and signed 64-bit modulo. Returns the low dword.
 /** Square-and-multiply modular exponentiation with a 160-bit exponent. */
-export function modularExponentiate(base, exponentWords, modulus) {
+export function modularExponentiate(base: number, exponentWords: ArrayLike<number>, modulus: number): number {
   let opCount = 0;
   const expBytes = new Uint8Array(0x14);
   let i = opCount;

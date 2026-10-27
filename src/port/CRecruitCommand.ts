@@ -5,9 +5,9 @@
 // <imports>
 import { idiv32, int16 } from "../runtime/mem.ts";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { playGameSound } from "./app.js";
+import { playGameSound } from "./app.ts";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
-import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.js";
+import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.ts";
 // </imports>
 import type { CHotelHQ, CWorld } from "./classes.ts";
 

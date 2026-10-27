@@ -20,16 +20,46 @@ import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layout
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import type { Ref } from "../runtime/mem.ts";
+import type { X87 } from "../runtime/x87.ts";
 // </imports>
 
-function crtB(p) {
+// A byte view made from a JS string (crtStringBytes): writes to it throw.
+type CrtBytes = Uint8Array & { readOnly?: boolean };
+// The struct tm record of gmtime (CRT_tm layout).
+export interface CrtTm {
+    tm_sec: number;
+    tm_min: number;
+    tm_hour: number;
+    tm_mday: number;
+    tm_mon: number;
+    tm_year: number;
+    tm_wday: number;
+    tm_yday: number;
+    tm_isdst: number;
+}
+// The state of one _doscan call (shared with the scanset and float-hook routines).
+interface CrtScanState {
+    F: Uint8Array;
+    fi: number;
+    nread: number;
+    nassigned: number;
+    width: number;
+    flags: number;
+    ch: number;
+    dst: any;
+    dstB: any;
+    getc: () => number;
+}
+
+function crtB(p: any): CrtBytes {
     const v = crtView(p);
     if (v instanceof Uint8Array) return v;
     return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
 }
 // char* operand -> a typed array starting at the pointed-to byte. A FieldPtr / struct object resolves to the
 // char[] (or other scalar-array) member it points into.
-function crtView(p) {
+function crtView(p: any): ArrayBufferView {
     if (typeof p === 'string') return crtStringBytes(p);                   // JS string (read-only)
     if (ArrayBuffer.isView(p)) return p;
     if (p instanceof FieldPtr) return crtStructView(p.obj, crtLayout(p.obj), p.off);
@@ -38,19 +68,19 @@ function crtView(p) {
 }
 
 // A JS string as a read-only char* operand: its cp1251 bytes and the NUL.
-function crtStringBytes(s) {
-    const b = new Uint8Array(s.length + 1);
+function crtStringBytes(s: string): CrtBytes {
+    const b: CrtBytes = new Uint8Array(s.length + 1);
     b.set(encodeCp1251(s));
     b.readOnly = true;
     return b;
 }
 // A char[] member that holds a JS string (a text field) as a read-only char* at byte `rel` of the member.
-function crtStringMemberAt(s, rel) {
+function crtStringMemberAt(s: string, rel: number): CrtBytes {
     return crtStringBytes(rel <= s.length ? s.slice(rel) : '');
 }
 // The byte image of a text field of w bytes: the cp1251 text, the NUL, zero padding.
 // UNVERIFIED: a text that does not fit with its NUL would overflow the member in the original; it throws.
-function crtStringImage(s, w, what) {
+function crtStringImage(s: string, w: number, what: any): Uint8Array {
     const b = encodeCp1251(s);
     if (b.length >= w) throw new Error('UNVERIFIED: text field ' + what + ' (' + b.length + ' chars) does not fit ' + w + ' bytes');
     const out = new Uint8Array(w);
@@ -58,7 +88,7 @@ function crtStringImage(s, w, what) {
     return out;
 }
 // A text field's value from its byte image (up to the NUL).
-function crtStringFromImage(bytes) {
+function crtStringFromImage(bytes: Uint8Array): string {
     const end = bytes.indexOf(0);
     return decodeCp1251(end < 0 ? bytes : bytes.subarray(0, end));
 }
@@ -71,30 +101,30 @@ function crtStringFromImage(bytes) {
 // Struct / ElemPtr <-> byte buffer copies (de)serialize the fields (crtSerialize / crtDeserialize below).
 // ===================================================================================
 
-function crtIsStruct(p) {
+function crtIsStruct(p: any): boolean {
     return typeof p === 'object' && !Array.isArray(p) && !ArrayBuffer.isView(p) &&       // NULL is 0, never an object
         !(p instanceof ElemPtr) && !(p instanceof FieldPtr);
 }
-function crtLayout(obj) {
+function crtLayout(obj: any): readonly any[] {
     const f = LAYOUT_FIELDS[obj.__cls];
     if (!f) throw new Error('crt: struct operand has no zeroInit layout (__cls ' + obj.__cls + ')');
     return f;
 }
 // byte view of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned)
-function crtTypedAt(arr, rel) {
+function crtTypedAt(arr: any, rel: number): any {
     const bpe = arr.BYTES_PER_ELEMENT;
     if (rel % bpe === 0) return arr.subarray(rel / bpe);
     return new Uint8Array(arr.buffer, arr.byteOffset + rel, arr.byteLength - rel);
 }
 // pseudo-field list for the elements of a JS Array member (element k = field at k*width, key k)
-function crtElemField(f, k) {
+function crtElemField(f: any, k: number): any {
     const e = f.elem;
     return { off: Math.imul(k, e.width), key: k, width: e.width, type: e.type, count: e.count, elem: e.elem, nested: e.nested };
 }
 // char* into a struct at byte `off`: descend to the scalar-array member that contains it.
-function crtStructView(obj, fields, off) {
+function crtStructView(obj: any, fields: readonly any[], off: number): any {
     for (;;) {
-        let f = 0;
+        let f: any = 0;
         for (const g of fields) if (g.off <= off && off < g.off + g.width) { f = g; break; }
         if (!f) throw new Error('crt: char* into struct ' + obj.__cls + ' +0x' + off.toString(16) + ' hits no layout field');
         const rel = off - f.off;
@@ -111,7 +141,7 @@ function crtStructView(obj, fields, off) {
 
 // Block operand for a range of n bytes: { k: 'bytes', b } | { k: 'struct', obj, fields, off } |
 // { k: 'elems', arr, i, size, elem? } (elem = the layout element descriptor when known).
-function crtBlock(p, n) {
+function crtBlock(p: any, n: number): any {
     if (ArrayBuffer.isView(p)) return { k: 'bytes', b: crtB(p) };
     if (p instanceof ElemPtr) return { k: 'elems', arr: p.arr, i: p.i, size: p.size, elem: 0 };
     if (Array.isArray(p)) throw new Error('crt: a bare JS Array as a block operand; pass elemPtr(arr, i, size)');
@@ -121,9 +151,9 @@ function crtBlock(p, n) {
     throw new Error('crt: block operand is not a buffer, struct, ElemPtr or FieldPtr');
 }
 // Narrow a struct range to the innermost member that contains all of it.
-function crtDescend(obj, fields, off, n) {
+function crtDescend(obj: any, fields: readonly any[], off: number, n: number): any {
     for (;;) {
-        let f = 0;
+        let f: any = 0;
         for (const g of fields) if (g.off <= off && off + n <= g.off + g.width) { f = g; break; }
         if (!f || (f.type !== 'struct' && f.type !== 'array')) return { k: 'struct', obj, fields, off };
         const rel = off - f.off;
@@ -143,8 +173,8 @@ function crtDescend(obj, fields, off, n) {
     }
 }
 // Fields of a struct block whose offsets fall in [off, off+n); a field cut by either end throws.
-function crtFieldsIn(X, n) {
-    const out = [];
+function crtFieldsIn(X: any, n: number): any[] {
+    const out: any[] = [];
     for (const f of X.fields) {
         const end = f.off + f.width;
         if (f.off < X.off && end > X.off) {
@@ -159,9 +189,9 @@ function crtFieldsIn(X, n) {
     }
     return out;
 }
-const CRT_INT_TYPES = { 'i8': 1, 'u8': 1, 'i16': 1, 'u16': 1, 'i32': 1, 'u32': 1 };
+const CRT_INT_TYPES: Record<string, number> = { 'i8': 1, 'u8': 1, 'i16': 1, 'u16': 1, 'i32': 1, 'u32': 1 };
 // store an integer bit pattern into a scalar of type t (C truncation)
-function crtTrunc(t, v) {
+function crtTrunc(t: string, v: number): number {
     switch (t) {
         case 'i8': return (v << 24) >> 24;
         case 'u8': return v & 0xff;
@@ -173,7 +203,7 @@ function crtTrunc(t, v) {
     throw new Error('crtTrunc: ' + t);
 }
 // copy one member (layout descriptor df <- sf, same width) between holders
-function crtCopyMember(dstObj, df, sh, sf) {
+function crtCopyMember(dstObj: any, df: any, sh: any, sf: any): void {
     if (df.width !== sf.width) throw new Error('UNVERIFIED memmove: member width mismatch ' + df.key + '/' + sf.key);
     if (df.key === 'vtable' || sf.key === 'vtable') {          // the vtable pointer is the object's class
         if (df.key !== sf.key) throw new Error('memmove: vtable copied to or from another member');
@@ -219,9 +249,9 @@ function crtCopyMember(dstObj, df, sh, sf) {
     throw new Error('UNVERIFIED memmove: ' + st + ' -> ' + dt + ' member ' + df.key + ' (bit reinterpretation)');
 }
 // struct range copy (memmove semantics: backward when the ranges overlap inside one object)
-function crtStructCopy(D, S, n) {
+function crtStructCopy(D: any, S: any, n: number): void {
     const df = crtFieldsIn(D, n), sf = crtFieldsIn(S, n);
-    const pairs = [];
+    const pairs: any[][] = [];
     let j = 0;
     for (const f of sf) {
         const rel = f.off - S.off;
@@ -240,7 +270,7 @@ function crtStructCopy(D, S, n) {
 }
 // Kind of element arr[j] of an ElemPtr block: 'struct' (embedded struct, copied field-wise),
 // 'typed' (embedded scalar array), 'value' (scalar or pointer: copied by value / reference).
-function crtElemKind(B, j) {
+function crtElemKind(B: any, j: number): string {
     // UNVERIFIED: the original would run past the end of the array here; JS has no adjacent memory.
     if (j < 0 || j >= B.arr.length) throw new Error('crt: ElemPtr range outside the array (index ' + j + ')');
     if (B.elem) {
@@ -268,14 +298,14 @@ function crtElemKind(B, j) {
 }
 // A one-element ElemPtr block of an embedded struct is that struct (so it pairs with a FieldPtr /
 // struct operand of the same layout).
-function crtElemAsStruct(B, n) {
+function crtElemAsStruct(B: any, n: number): any {
     if (B.k !== 'elems' || n !== B.size || crtElemKind(B, B.i) !== 'struct') return B;
     const obj = B.arr[B.i];
     return { k: 'struct', obj, fields: crtLayout(obj), off: 0 };
 }
-function crtElemsCopy(D, S, count) {
+function crtElemsCopy(D: any, S: any, count: number): void {
     const backward = D.arr === S.arr && S.i < D.i && D.i < S.i + count;
-    const one = (k) => {
+    const one = (k: number) => {
         const dj = D.i + k, sj = S.i + k;
         const kind = crtElemKind(S, sj);
         if (kind !== crtElemKind(D, dj)) throw new Error('UNVERIFIED memmove: element kinds differ at ' + dj);
@@ -299,22 +329,22 @@ function crtElemsCopy(D, S, count) {
     else { for (let k = 0; k < count; k++) one(k); }
 }
 // zero one member (memset(.., 0, ..) of a whole field)
-function crtZeroMember(h, f) {
+function crtZeroMember(h: any, f: any): void {
     if (f.key === 'vtable') { Object.setPrototypeOf(h, Object.prototype); return; }   // NULL vtable: no class
     if (f.type === 'struct') { crtStructZero({ obj: h[slotKey(h, f.key)], fields: LAYOUT_FIELDS[f.nested], off: 0 }, f.width); return; }
     if (f.type === 'array') {
         const a = h[slotKey(h, f.key)];
         if (typeof a === 'string') { h[slotKey(h, f.key)] = ''; return; }
-        if (ArrayBuffer.isView(a)) { a.fill(0); return; }
+        if (ArrayBuffer.isView(a)) { (a as Uint8Array).fill(0); return; }
         crtElemsZero({ arr: a, i: 0, size: f.elem.width, elem: f.elem }, f.count);
         return;
     }
     h[slotKey(h, f.key)] = 0;                                             // scalar 0 / NULL pointer
 }
-function crtStructZero(X, n) {
+function crtStructZero(X: any, n: number): void {
     for (const f of crtFieldsIn(X, n)) crtZeroMember(X.obj, f);
 }
-function crtElemsZero(B, count) {
+function crtElemsZero(B: any, count: number): void {
     for (let k = 0; k < count; k++) {
         const j = B.i + k;
         const kind = crtElemKind(B, j);
@@ -338,7 +368,7 @@ function crtElemsZero(B, count) {
 const CRT_SER_DV = new DataView(new ArrayBuffer(8));
 
 // a struct range [off, off+n) must lie inside the struct (LAYOUT_SIZE; pseudo-field holders: their last field)
-function crtCheckExtent(X, n) {
+function crtCheckExtent(X: any, n: number): void {
     let end = 0;
     for (const f of X.fields) if (f.off + f.width > end) end = f.off + f.width;
     const sz = LAYOUT_SIZE[X.obj.__cls];
@@ -349,7 +379,7 @@ function crtCheckExtent(X, n) {
     }
 }
 // scalar value v of layout type t, width w -> out[at .. at+w)
-function crtSerScalar(out, at, t, w, v, what) {
+function crtSerScalar(out: Uint8Array, at: number, t: string, w: number, v: any, what: any): void {
     if (t === 'ptr') {
         if (v !== 0) throw new Error('UNVERIFIED: pointer field in struct<->bytes copy (' + what + ' is non-NULL)');
         return;                                                // NULL: 4 zero bytes (out is zero-filled)
@@ -367,7 +397,7 @@ function crtSerScalar(out, at, t, w, v, what) {
     for (let i = 0; i < w; i++) out[at + i] = (x >>> (i << 3)) & 0xff;
 }
 // in[at .. at+w) -> value of layout type t, width w
-function crtDesScalar(src, at, t, w, what) {
+function crtDesScalar(src: Uint8Array, at: number, t: string, w: number, what: any): number {
     if (t === 'ptr') {
         for (let i = 0; i < w; i++) {
             if (src[at + i] !== 0) throw new Error('UNVERIFIED: pointer field in struct<->bytes copy (nonzero bytes into ' + what + ')');
@@ -384,12 +414,12 @@ function crtDesScalar(src, at, t, w, what) {
     return crtTrunc(t, x);
 }
 // byte view of a typed-array member/element of byte width w
-function crtTypedBytes(a, w, what) {
+function crtTypedBytes(a: any, w: number, what: any): Uint8Array {
     if (a.byteLength !== w) throw new Error('crt: struct<->bytes: typed array ' + what + ' has ' + a.byteLength + ' bytes, layout width ' + w);
     return new Uint8Array(a.buffer, a.byteOffset, w);
 }
 // one layout member f of holder h <-> bytes at `at`
-function crtSerMember(out, at, h, f) {
+function crtSerMember(out: Uint8Array, at: number, h: any, f: any): void {
     if (f.type === 'struct') {
         const o = h[slotKey(h, f.key)];
         const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
@@ -405,7 +435,7 @@ function crtSerMember(out, at, h, f) {
     }
     crtSerScalar(out, at, f.type, f.width, h[slotKey(h, f.key)], f.key);
 }
-function crtDesMember(src, at, h, f) {
+function crtDesMember(src: Uint8Array, at: number, h: any, f: any): void {
     if (f.type === 'struct') {
         const o = h[slotKey(h, f.key)];
         const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
@@ -422,12 +452,12 @@ function crtDesMember(src, at, h, f) {
     h[slotKey(h, f.key)] = crtDesScalar(src, at, f.type, f.width, f.key);
 }
 // pseudo-field for element j of an ElemPtr block whose element descriptor is known
-function crtElemPseudo(B, j) {
+function crtElemPseudo(B: any, j: number): any {
     const e = B.elem;
     return { off: 0, key: j, width: B.size, type: e.type, count: e.count, elem: e.elem, nested: e.nested };
 }
 // element j of an ElemPtr block <-> bytes at `at`
-function crtSerElem(out, at, B, j) {
+function crtSerElem(out: Uint8Array, at: number, B: any, j: number): void {
     const kind = crtElemKind(B, j);
     if (B.elem) { crtSerMember(out, at, B.arr, crtElemPseudo(B, j)); return; }
     if (kind === 'typed') { out.set(crtTypedBytes(B.arr[j], B.size, 'element ' + j), at); return; }
@@ -440,7 +470,7 @@ function crtSerElem(out, at, B, j) {
     // 'value' with no element descriptor: 0 is 0 / NULL at any width; anything else has an unknown type.
     if (B.arr[j] !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ElemPtr element ' + j + ' of unknown type (int or pointer)');
 }
-function crtDesElem(src, at, B, j) {
+function crtDesElem(src: Uint8Array, at: number, B: any, j: number): void {
     const kind = crtElemKind(B, j);
     if (B.elem) { crtDesMember(src, at, B.arr, crtElemPseudo(B, j)); return; }
     if (kind === 'typed') { crtTypedBytes(B.arr[j], B.size, 'element ' + j).set(src.subarray(at, at + B.size)); return; }
@@ -455,12 +485,12 @@ function crtDesElem(src, at, B, j) {
     }
     B.arr[j] = 0;
 }
-function crtElemsWhole(B, n) {
+function crtElemsWhole(B: any, n: number): number {
     if (n % B.size !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ' + n + ' bytes covers part of an ElemPtr element (stride ' + B.size + ')');
     return n / B.size;
 }
 // struct / ElemPtr block -> its n-byte image (a fresh Uint8Array)
-function crtSerialize(B, n) {
+function crtSerialize(B: any, n: number): Uint8Array {
     const out = new Uint8Array(n);
     if (B.k === 'struct') {
         crtCheckExtent(B, n);
@@ -472,7 +502,7 @@ function crtSerialize(B, n) {
     return out;
 }
 // n bytes of src -> struct / ElemPtr block
-function crtDeserialize(B, src, n) {
+function crtDeserialize(B: any, src: Uint8Array, n: number): void {
     if (B.k === 'struct') {
         crtCheckExtent(B, n);
         for (const f of crtFieldsIn(B, n)) crtDesMember(src, f.off - B.off, B.obj, f);
@@ -482,12 +512,12 @@ function crtDeserialize(B, src, n) {
     }
 }
 // n bytes of a byte operand (typed-array view or JS string, read through cbyte) -> snapshot
-function crtLoadBytes(b, n) {
+function crtLoadBytes(b: any, n: number): Uint8Array {
     const t = new Uint8Array(n);
     for (let i = 0; i < n; i++) t[i] = cbyte(b, i);
     return t;
 }
-function crtWr(b, i, v) {
+function crtWr(b: CrtBytes, i: number, v: number): void {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
     // UNVERIFIED: the original can overflow the destination here.
     if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
@@ -500,8 +530,8 @@ function crtWr(b, i, v) {
 // of the destination is set to NUL so later readers stop inside it, and a console warning names the writer.
 // UNVERIFIED: the overwritten neighbouring memory (later fields of the same object / the next heap block) is not
 // reproduced, and readers that in the original ran past the field see the truncated text.
-const crtWarned = new Set();
-function crtStrSink(b, who) {
+const crtWarned = new Set<string>();
+function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void, end(): void } {
     if (b.readOnly) throw new Error('crt: ' + who + ' to a read-only JS string');
     let over = false;
     return {
@@ -520,7 +550,7 @@ function crtStrSink(b, who) {
         },
     };
 }
-function crtStrlenB(b) {                          // byte length up to the NUL (sub_469274 semantics)
+function crtStrlenB(b: any): number {                          // byte length up to the NUL (sub_469274 semantics)
     let n = 0;
     while (cbyte(b, n) !== 0) n++;
     return n;
@@ -547,9 +577,9 @@ CTYPE.set([
 const CTYPE_BELOW = Uint8Array.from(
     ("a346002ca34600b6a24600f9a246001aa0460025a346001aa046002ca3460058a34600466c6f6174696e6720706f696e" +
      "74206e6f74206c6f6164656400000025732564005c000001000000417373657274696f6e206661696c7572653a202725" +
-     "7327206f6e206c696e6520257520696e2066696c6520272573270a0000000000").match(/../g), (h) => parseInt(h, 16));
+     "7327206f6e206c696e6520257520696e2066696c6520272573270a0000000000").match(/../g) as RegExpMatchArray, (h) => parseInt(h, 16));
 /** CRT ctype flags of an int c in [-128, 255] (the original's table read, including the bytes before it). */
-export function ctypeFlags(c) {
+export function ctypeFlags(c: number): number {
     if (c >= 0) return c < 256 ? CTYPE[c] : 0;      // the host never produces codes above 0xff
     if (c >= -57 && c <= -54) return (G.crtRandomState >>> ((c + 57) * 8)) & 0xff;
     return CTYPE_BELOW[c + 128];
@@ -561,14 +591,14 @@ export function ctypeFlags(c) {
 
 // Original: sub_469138 at 0x469138
 /** CRT toupper: maps ASCII a-z to A-Z, other values unchanged. */
-export function toupper(c) {
+export function toupper(c: number): number {
     c = c | 0;
     return (c >= 0x61 && c <= 0x7a) ? (c - 0x20) : c;      // 0x46913c..0x469149 (signed jl/jg)
 }
 
 // Original: sub_469150 at 0x469150
 /** CRT tolower: maps ASCII A-Z to a-z, other values unchanged. */
-export function tolower(c) {
+export function tolower(c: number): number {
     c = c | 0;
     return (c >= 0x41 && c <= 0x5a) ? (c + 0x20) : c;
 }
@@ -576,7 +606,7 @@ export function tolower(c) {
 // Original: sub_469170 at 0x469170
 // copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
 /** CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst. */
-export function strncpy(dst, src, n) {
+export function strncpy(dst: any, src: any, n: number): any {
     const d = crtB(dst), s = crtB(src);
     n = n >>> 0;
     const lenp1 = crtStrlenB(s) + 1;
@@ -591,7 +621,7 @@ export function strncpy(dst, src, n) {
 
 // Original: sub_4691c0 at 0x4691c0
 /** CRT strcmp: unsigned byte compare returning exactly -1, 0 or +1. */
-export function strcmp(a, b) {
+export function strcmp(a: any, b: any): number {
     const x = crtB(a), y = crtB(b);
     for (let i = 0; ; i++) {
         const ca = cbyte(x, i), cb = cbyte(y, i);
@@ -602,7 +632,7 @@ export function strcmp(a, b) {
 
 // Original: sub_469210 at 0x469210
 /** CRT strcpy: copies the NUL-terminated src into dst; returns dst. */
-export function strcpy(dst, src) {
+export function strcpy(dst: any, src: any): any {
     const d = crtB(dst), s = crtB(src);
     const w = crtStrSink(d, 'strcpy');
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
@@ -612,7 +642,7 @@ export function strcpy(dst, src) {
 
 // Original: sub_469274 at 0x469274
 /** CRT strlen: length of a NUL-terminated string. */
-export function strlen(s) {
+export function strlen(s: any): number {
     return crtStrlenB(crtB(s));
 }
 
@@ -626,7 +656,7 @@ export function strlen(s) {
 // snapshotted first, so aliasing between the two operands keeps memmove semantics. A struct <-> ElemPtr
 // copy of different kinds throws (UNVERIFIED).
 /** CRT memmove/memcpy: overlap-safe copy of count bytes (struct-aware); returns dst. */
-export function memmove(dst, src, n) {
+export function memmove(dst: any, src: any, n: number): any {
     n = n >>> 0;
     if (n === 0) return dst;
     const D = crtElemAsStruct(crtBlock(dst, n), n), S = crtElemAsStruct(crtBlock(src, n), n);
@@ -662,7 +692,7 @@ export function memmove(dst, src, n) {
 // Struct / FieldPtr / ElemPtr operands: only c == 0 is expressible (fields set to 0 / NULL,
 // recursing into nested structs and arrays); a nonzero fill of a struct throws (UNVERIFIED).
 /** CRT memset: fills count bytes of dst with a byte value (structs: zero only); returns dst. */
-export function memset(dst, c, n) {
+export function memset(dst: any, c: number, n: number): any {
     n = n >>> 0;
     const v = c & 0xff;
     if (n === 0) return dst;                                  // rep stosd/stosb with ecx = 0: nothing stored
@@ -681,7 +711,7 @@ export function memset(dst, c, n) {
 
 // Original: sub_46bf80 at 0x46bf80
 /** CRT strcat: appends src to the end of dst; returns dst. */
-export function strcat(dst, src) {
+export function strcat(dst: any, src: any): any {
     const d = crtB(dst), s = crtB(src);
     const len = crtStrlenB(s) + 1;                            // strlen(src)+1 (incl. NUL)
     const at = crtStrlenB(d);                                 // end of dst
@@ -696,7 +726,7 @@ export function strcat(dst, src) {
 // what the loop below returns. Empty needle -> haystack (0x46c235); not found -> NULL (0).
 // A match inside a typed array is returned as a subarray view; inside a JS string, as its tail.
 /** CRT strstr: leftmost occurrence of needle in haystack, or NULL (0). */
-export function strstr(haystack, needle) {
+export function strstr(haystack: any, needle: any): any {
     const hv = crtView(haystack);
     const h = crtB(haystack), nb = crtB(needle);
     const nlen = crtStrlenB(nb);
@@ -713,7 +743,7 @@ export function strstr(haystack, needle) {
 
 // Original: sub_46c9dc at 0x46c9dc
 /** CRT atoi: parses an optionally signed decimal int after leading whitespace. */
-export function atoi(s) {
+export function atoi(s: any): number {
     const b = crtB(s);
     let i = 0, c = cbyte(b, i++);
     while (c === 0x20 || (c >= 9 && c <= 0x0d)) c = cbyte(b, i++);
@@ -732,7 +762,7 @@ export function atoi(s) {
 
 // Original: sub_46b340 at 0x46b340
 /** CRT atol: jump stub to atoi. */
-export function atol(s) {
+export function atol(s: any): number {
     return atoi(s);
 }
 
@@ -743,7 +773,7 @@ export function atol(s) {
 // ===================================================================================
 
 // sub_469e18(flags, isNeg): sign prefix string.
-function crtSignPrefix(flags, isNeg) {
+function crtSignPrefix(flags: number, isNeg: boolean | number): string {
     if (isNeg) return "-";
     if (flags & 2) return "+";
     if (flags & 4) return " ";
@@ -752,7 +782,7 @@ function crtSignPrefix(flags, isNeg) {
 
 // x87 double multiply as the library does it: fld qword; fmul qword (64-bit significand, RN,
 // CW 0x13BF); fstp qword (second rounding to a double).
-function crtMulD(a, b) { return toDouble(mul(fromDouble(a), fromDouble(b))); }
+function crtMulD(a: number, b: number): number { return toDouble(mul(fromDouble(a), fromDouble(b))); }
 
 // The library's power-of-ten tables (two identical copies, used by the float formatter and by strtod):
 // 1e-256, 1e-128, ... 1e-1, 1, then 1e256, 1e128, ... 1e1, 10. The loops walk them by index as the
@@ -760,12 +790,12 @@ function crtMulD(a, b) { return toDouble(mul(fromDouble(a), fromDouble(b))); }
 const POWERS_OF_TEN = [1e-256, 1e-128, 1e-64, 1e-32, 1e-16, 1e-8, 1e-4, 1e-2, 1e-1, 1,
     1e256, 1e128, 1e64, 1e32, 1e16, 1e8, 1e4, 1e2, 1e1, 10];
 
-function crtDblBits(x) {
+function crtDblBits(x: number): [number, number] {
     const dv = new DataView(new ArrayBuffer(8));
     dv.setFloat64(0, x, true);
     return [dv.getUint32(0, true) >>> 0, dv.getUint32(4, true) >>> 0]; // [lo, hi]
 }
-function crtBitsDbl(lo, hi) {
+function crtBitsDbl(lo: number, hi: number): number {
     const dv = new DataView(new ArrayBuffer(8));
     dv.setUint32(0, lo >>> 0, true);
     dv.setUint32(4, hi >>> 0, true);
@@ -773,13 +803,13 @@ function crtBitsDbl(lo, hi) {
 }
 
 // sub_470dac(&sign, &decpt, ndigits, x, buf, mode): returns { digits:[bytes], decpt, sign }.
-function crtFloatDigits(x, ndigits, mode) {
+function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: number[], decpt: number, sign: number } {
     let sign = 0;
     // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
     const sw0 = fcomSW(fromDouble(x), fromInt32(0));
     if ((sw0 & 0x100) !== 0 && (sw0 & 0x400) === 0) { x = -x; sign = 1; }
     let nd = (ndigits < 0) ? 0 : ((ndigits >= 0x1e) ? 0x1e : ndigits);
-    const buf = [];
+    const buf: number[] = [];
     const [lo, hi] = crtDblBits(x);
     if (((hi << 1) | lo) === 0) {                             // x == +-0
         for (let i = 0; i < nd; i++) buf.push(0x30);          // memset(buf, '0', nd)
@@ -848,7 +878,7 @@ function crtFloatDigits(x, ndigits, mode) {
 }
 
 // sub_46d134 float hook: returns { prefix, bytes:[...] }.
-function crtFloatHook(conv, flags, prec, x) {
+function crtFloatHook(conv: number, flags: number, prec: number, x: number): { prefix: string, bytes: number[] } {
     if (!(flags & 0x80)) prec = 6;
     const [lo, hi] = crtDblBits(x);
     let cls;                                                  // sub_470308
@@ -858,7 +888,7 @@ function crtFloatHook(conv, flags, prec, x) {
     else cls = 3;
     if (cls <= 2) {                                           // NaN / inf: 0x46d174..0x46d1ca
         const prefix = crtSignPrefix(flags & ~0x48, (hi & 0x80000000) !== 0);
-        const bytes = [];
+        const bytes: number[] = [];
         const name = ["nans", "nan", "inf"][cls];
         for (let i = 0; i < name.length; i++) {
             let c = name.charCodeAt(i);
@@ -873,7 +903,7 @@ function crtFloatHook(conv, flags, prec, x) {
     }
     const r = crtFloatDigits(x, prec, 1);                     // sub_470dac(..., mode 1)
     const prefix = crtSignPrefix(flags, r.sign);
-    const out = [];
+    const out: number[] = [];
     let decpt = r.decpt, digitIdx = 0;
     if (decpt <= 0) out.push(0x30);
     while (decpt > 0 && out.length < 0x1f) { out.push(r.digits[digitIdx++]); decpt--; }
@@ -893,7 +923,7 @@ function crtFloatHook(conv, flags, prec, x) {
 }
 
 // _doprnt (sub_4695b8): putc(c) returns -1 on error. Returns the character count or -1.
-function crtDoprnt(putc, fmt, args) {
+function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
     const F = crtB(fmt);
     let fi = 0, ai = 0, count = 0;
     const next = () => csbyte(F, fi++);                       // signed char, then advance
@@ -947,7 +977,7 @@ function crtDoprnt(putc, fmt, args) {
             else if (c === 0x46) { flags |= 0x4000; c = next(); }
             else break;
         }
-        let content, clen;                                    // [esp+0x4c] / [esp+0x50]
+        let content: any, clen: any;                                    // [esp+0x4c] / [esp+0x50]
         let base = 0, val = 0, isInt = false;
         if (c === 0x73) {                                     // 's' 0x469818
             let p = args[ai++];
@@ -997,7 +1027,7 @@ function crtDoprnt(putc, fmt, args) {
         }
         if (isInt) {
             if (flags & 0x80) flags &= ~0x40;                 // precision cancels '0' (not for 'p')
-            const digs = [];
+            const digs: number[] = [];
             if (val !== 0) {
                 while (val !== 0) {
                     const d = val % base;
@@ -1045,7 +1075,7 @@ function crtDoprnt(putc, fmt, args) {
 // The buffer putc 0x469554 never fails. On a format error _doprnt returns -1; vsprintf then
 // stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
 /** CRT sprintf: formats into buf with a trailing NUL; returns chars written. */
-export function sprintf(buf, format, ...args) {
+export function sprintf(buf: any, format: any, ...args: any[]): number {
     const b = crtB(buf);
     let k = 0;
     const w = crtStrSink(b, 'sprintf');
@@ -1059,8 +1089,8 @@ export function sprintf(buf, format, ...args) {
 // sprintf into a JS string (no destination buffer, so no overflow). A bad conversion gives "", as sprintf leaves
 // an empty string then.
 /** printf formatting to a JS string. */
-export function format(fmt, ...args) {
-    const bytes = [];
+export function format(fmt: any, ...args: any[]): string {
+    const bytes: number[] = [];
     const n = crtDoprnt((c) => { bytes.push(c & 0xff); return c & 0xff; }, fmt, args);
     return n < 0 ? '' : decodeCp1251(Uint8Array.from(bytes));
 }
@@ -1068,7 +1098,7 @@ export function format(fmt, ...args) {
 // The text of a C string in any char* form: a JS string, a byte view (up to its NUL or end) or a
 // pointer into a struct's char[] member.
 /** Text of a char* operand. */
-export function cString(p) {
+export function cString(p: any): string {
     if (typeof p === 'string') return p;
     const b = crtB(p);
     const end = b.indexOf(0);
@@ -1078,7 +1108,7 @@ export function cString(p) {
 // Original: sub_46cdc4 at 0x46cdc4
 // The game is a GUI program, so its stdout went nowhere; the text goes to the browser console.
 /** CRT printf: formats to stdout; returns the character count. */
-export function printf(fmt, ...args) {
+export function printf(fmt: any, ...args: any[]): number {
     const text = format(fmt, ...args);
     console.log(text.replace(/\n$/, ''));
     return text.length;
@@ -1091,9 +1121,9 @@ export function printf(fmt, ...args) {
 // ===================================================================================
 
 // strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
-function crtStrtod(s) {
-    const at = (i) => (i < s.length ? ((s[i] << 24) >> 24) : 0);
-    const nicmp = (p, pattern, n) => {                        // sub_472af0: case-insensitive, n chars
+function crtStrtod(s: number[]): X87 {
+    const at = (i: number) => (i < s.length ? ((s[i] << 24) >> 24) : 0);
+    const nicmp = (p: number, pattern: string, n: number) => {                        // sub_472af0: case-insensitive, n chars
         for (let k = 0; k < n; k++) {
             let a = at(p + k) & 0xff, b = pattern.charCodeAt(k);
             if (a === b) continue;
@@ -1119,7 +1149,7 @@ function crtStrtod(s) {
         if (nicmp(p, "nans", 4) === 0) { p += 4; value = crtBitsDbl(0, 0x7ff02000); regular = false; }      // sNaN
         else if (nicmp(p, "nans", 3) === 0) { p += 3; value = crtBitsDbl(0, 0x7ff80000); regular = false; } // qNaN
     }
-    let compute = false;
+    let compute: false | 'exp' | 'now' = false;
     if (regular) {
         if (at(p) === 0x30 && (at(p + 1) === 0x78 || at(p + 1) === 0x58)) { // hex
             p += 2; hex = 1;
@@ -1207,9 +1237,9 @@ function crtStrtod(s) {
 }
 
 // scanf float hook sub_46d4e8(state): returns 1 (converted) or 0.
-function crtScanFloat(st) {
+function crtScanFloat(st: CrtScanState): number {
     if (st.width > 0x41) st.width = 0x41;
-    const buf = [];
+    const buf: number[] = [];
     let valid = 0, state = 10, hexf = 0, nanp = 0, nanPattern = "";
     const accept = () => {
         buf.push(st.ch & 0xff);
@@ -1277,7 +1307,7 @@ function crtScanFloat(st) {
 }
 
 // scanset sub_46ac04(state): returns the matched flag (0/1).
-function crtScanset(st) {
+function crtScanset(st: CrtScanState): number {
     const tbl = new Uint8Array(256);                          // [esp+0x19..]; table[-1] = 0 (0x46ac76)
     let lo = 0, hi = 0;                                       // [0x11b] / [0x11c] = 0 (0x46ac16)
     let c = cbyte(st.F, st.fi++);                             // [0x119]
@@ -1304,7 +1334,7 @@ function crtScanset(st) {
         lo = c; hi = c; first = 0;
         if (c === 0x5d) break;
     }
-    const inSet = (chr) => {
+    const inSet = (chr: number) => {
         if (chr === -1) return 0;
         // UNVERIFIED: negative chars (sscanf, bytes >= 0x80) index stack bytes below the table.
         if (chr < -1) throw new Error('crt _doscan: %[ with a negative character reads below the table');
@@ -1329,12 +1359,12 @@ function crtScanset(st) {
 }
 
 // _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1.
-function crtDoscan(ungetc, getc, fmt, args) {
-    const st = { F: crtB(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
+function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, args: any[]): number {
+    const st: CrtScanState = { F: crtB(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
     let ai = 0;
     const eofRet = () => (st.nassigned ? st.nassigned : -1);
-    const isWs = (b) => b === 0x20 || b === 9 || b === 0x0a;
+    const isWs = (b: number) => b === 0x20 || b === 9 || b === 0x0a;
     for (;;) {
         let fc = cbyte(st.F, st.fi++);
         if (fc === 0) return st.nassigned;
@@ -1489,8 +1519,8 @@ function crtDoscan(ungetc, getc, fmt, args) {
 }
 
 // The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'.
-function conversionKinds(format) {
-    const kinds = [];
+function conversionKinds(format: string): ('number' | 'text')[] {
+    const kinds: ('number' | 'text')[] = [];
     let i = 0;
     while (i < format.length) {
         if (format[i++] !== '%') continue;
@@ -1520,10 +1550,10 @@ function conversionKinds(format) {
 // count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
 // gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
 // of the input cuts short is not counted, so it reads as undefined.)
-export function scanFields(getc, ungetc, format, textCapacity) {
+export function scanFields(getc: () => number, ungetc: (c: number) => void, format: string, textCapacity: number): { count: number, values: any[] } {
     const kinds = conversionKinds(format);
-    const values = new Array(kinds.length).fill(undefined);
-    const texts = [];
+    const values: any[] = new Array(kinds.length).fill(undefined);
+    const texts: Uint8Array[] = [];
     let numbersAssigned = 0;
     const args = kinds.map((kind, i) => {
         if (kind === 'text') {
@@ -1532,7 +1562,7 @@ export function scanFields(getc, ungetc, format, textCapacity) {
             return buffer;
         }
         return {
-            set: (v) => {
+            set: (v: number) => {
                 values[i] = v;
                 numbersAssigned++;
             },
@@ -1557,7 +1587,7 @@ export function scanFields(getc, ungetc, format, textCapacity) {
 // getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
 // byte that was there, so the text is unchanged.)
 /** sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields. */
-export function scanText(text, format) {
+export function scanText(text: any, format: string): { count: number, values: any[] } {
     const b = crtB(text);
     const end = b.indexOf(0);
     const length = end < 0 ? b.length : end;
@@ -1566,7 +1596,7 @@ export function scanText(text, format) {
         if (pos >= length) return -1;
         return (b[pos++] << 24) >> 24;
     };
-    const ungetc = (c) => {
+    const ungetc = (c: number) => {
         if (c !== -1) pos--;
     };
     return scanFields(getc, ungetc, format, length + 2);
@@ -1580,14 +1610,14 @@ export function scanText(text, format) {
 // Exact. The original returns the double as a register pair, which crtLoadDouble then loads; here it is one JS
 // number.
 /** CRT software conversion of an unsigned 32-bit integer to double. */
-export function crtUint32ToDouble(value) {
+export function crtUint32ToDouble(value: number): number {
     return value >>> 0;
 }
 
 // Original: sub_469ecf at 0x469ecf
 // x is the JS double produced by crtUint32ToDouble. Returns ST0 as an X87.
 /** CRT helper loading a double onto the x87 stack as an X87 value. */
-export function crtLoadDouble(x) {
+export function crtLoadDouble(x: number): X87 {
     return fromDouble(x);
 }
 
@@ -1596,7 +1626,7 @@ export function crtLoadDouble(x) {
 //   x < 2^32 -> trunc(x); x >= 2^32 -> invalid, returns the low dword shifted left by 11 (the mantissa
 //   alignment step).
 /** CRT software truncation of a double (given as two dwords) to uint32. */
-export function crtDoubleToUint32(highDword, lowDword) {
+export function crtDoubleToUint32(highDword: number, lowDword: number): number {
     highDword = highDword >>> 0; lowDword = lowDword >>> 0;
     if (highDword & 0x80000000) return 0;
     const e = highDword & 0x7ff00000;
@@ -1612,7 +1642,7 @@ export function crtDoubleToUint32(highDword, lowDword) {
 // The ST0 operand is passed as an X87 value. Rounds toward zero. NaN / inf / out of range -> 0x80000000
 // (integer indefinite).
 /** CRT _ftol: truncates ST0 to int32 (0x80000000 when invalid). */
-export function crtFtol(x87Value) {
+export function crtFtol(x87Value: X87): number {
     return x87Value.toInt32Trunc();
 }
 
@@ -1620,20 +1650,20 @@ export function crtFtol(x87Value) {
 // The ST0 operand is passed as an X87 value. Rounds toward zero, then zero-extends the word.
 // Out of [-32768,32767] / NaN / inf -> 0x8000.
 /** CRT helper truncating ST0 to a 16-bit word (0x8000 when invalid). */
-export function crtFtoUint16(x87Value) {
+export function crtFtoUint16(x87Value: X87): number {
     return x87Value.toUint16Trunc();
 }
 
 // Original: sub_46ba5c at 0x46ba5c
 // Returns ST0 as an X87.
 /** CRT floor: rounds a double (given as two dwords) down, returning an X87 value. */
-export function crtFloor(lowDword, highDword) {
+export function crtFloor(lowDword: number, highDword: number): X87 {
     // rounding control = down
     return floorDown(fromDouble(crtBitsDbl(lowDword, highDword)));
 }
 
 // double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN.
-function crtFpClass(x) {
+function crtFpClass(x: number): number {
     const [lo, hi] = crtDblBits(x);
     if ((hi & 0x7fffffff) === 0 && lo === 0) return 1;
     if ((hi & 0x7ff00000) !== 0x7ff00000) return 0;
@@ -1642,7 +1672,7 @@ function crtFpClass(x) {
 }
 
 // sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1.
-function crtIsOddInt(y) {
+function crtIsOddInt(y: number): number {
     const f = toFloat32(fromDouble(y));                       // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).
     // The chopped value of a binary32 is itself a binary32, so both roundings are exact.
@@ -1656,8 +1686,7 @@ function crtIsOddInt(y) {
     return ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) ? 1 : 0; // jp -> 0; 0x469fac: je -> 1
 }
 
-/** @returns {never} */
-function crtPowError(addr) {
+function crtPowError(addr: number): never {
     // crt-internal _matherr / error-result paths (sub_46d9bc, sub_46da2c, sub_46ba70); never
     // reached by the game, which always passes y = 2.0 and finite x.
     throw new Error('unported pow error path 0x' + addr.toString(16));
@@ -1667,11 +1696,11 @@ function crtPowError(addr) {
 // pow(x, y), x/y are doubles. Dispatch table 0x49f39c[class(y)+5*class(x)].
 // Returns ST0 as an X87 80-bit value so callers keep the 80-bit add/fsqrt of the original.
 /** CRT pow: base raised to exponent with x87 special-case dispatch; returns X87. */
-export function pow(x, exponent) {
+export function pow(x: number, exponent: number): X87 {
     const classX = crtFpClass(x), cy = crtFpClass(exponent);
     // ftst of a qword operand + fnstsw/sahf: ja = (sw & 0x4100) === 0, jbe = !ja, jp = (sw & 0x400) !== 0.
-    const tst = (v) => fcomSW(fromDouble(v), fromInt32(0));
-    const ja = (sw) => (sw & 0x4100) === 0;
+    const tst = (v: number) => fcomSW(fromDouble(v), fromInt32(0));
+    const ja = (sw: number) => (sw & 0x4100) === 0;
     if (cy === 1) return fromInt32(1);                        // every row, y = +-0
     switch (classX) {
         case 0:
@@ -1740,7 +1769,7 @@ export function pow(x, exponent) {
 // fyl2x; frndint (RC down, restored to nearest right after); fsub; fprem 0.5f; f2xm1; fld1+faddp;
 // fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
 /** CRT pow core computing 2^(y*log2 x) on the x87, optionally negated. */
-export function crtPowCore(baseMagnitude, exponent, negateResult) {
+export function crtPowCore(baseMagnitude: number, exponent: number, negateResult: number): X87 {
     const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));
     const n = floorDown(t);
     const f = sub(t, n);
@@ -1760,14 +1789,14 @@ export function crtPowCore(baseMagnitude, exponent, negateResult) {
 // Original: sub_46af0c at 0x46af0c
 // No-op. The original returns p - 4; no caller reads it.
 /** CRT operator delete: no-op in the port. */
-export function crtOperatorDelete(unused1) {
+export function crtOperatorDelete(unused1: any): void {
     return;
 }
 
 // Original: sub_46b5c0 at 0x46b5c0
 // No-op. The original returns p - 4; no caller reads it.
 /** CRT free: no-op in the port. */
-export function free(unused1) {
+export function free(unused1: any): void {
     return;
 }
 
@@ -1776,7 +1805,7 @@ export function free(unused1) {
 // original's code pointer) or 0.
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i]).
 /** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
-export function crtVecCtor(array, elemSize, count, ctor, unused1) {
+export function crtVecCtor(array: any, elemSize: number, count: number, ctor: ((elem: any) => any) | 0, unused1: any): any {
     if (array !== 0 && ctor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
@@ -1787,7 +1816,7 @@ export function crtVecCtor(array, elemSize, count, ctor, unused1) {
 
 // Helper (not in the original): resolves the __vec_ctor/__vec_dtor block pointer to [JS Array, first index].
 // A JS Array is its own block (index 0); an ElemPtr addresses p.arr from p.i on, with the same stride.
-function vecElems(p, size, who) {
+function vecElems(p: any, size: number, who: string): [any[], number] {
     if (p instanceof ElemPtr) {
         if (p.size !== size) throw new Error(who + ': ElemPtr stride ' + p.size + ' != element size ' + size);
         return [p.arr, p.i];
@@ -1800,7 +1829,7 @@ function vecElems(p, size, who) {
 // or 0.
 // p is a JS Array or an ElemPtr into one, as for crtVecCtor.
 /** CRT __vec_dtor: runs a destructor on each array element in reverse order. */
-export function crtVecDtor(array, elemSize, count, dtor) {
+export function crtVecDtor(array: any, elemSize: number, count: number, dtor: ((elem: any, flags: number) => any) | 0): void {
     if (array !== 0 && dtor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
         for (let i = (count >>> 0) - 1; i >= 0; i--) dtor(arr[base + i], 2);
@@ -1815,7 +1844,7 @@ export function crtVecDtor(array, elemSize, count, dtor) {
 // Original: sub_46a388 at 0x46a388
 // GetTickCount() - [0x4e469c] (tick at startup; the host clock starts at 0, G.crtClockBase = 0).
 /** CRT clock: milliseconds elapsed since program start. */
-export function clock() {
+export function clock(): number {
     return (hostTickMs() - G.crtClockBase) | 0;
 }
 
@@ -1829,7 +1858,7 @@ const MONTH_DAYS = [
 // gmtime(&t): tPtr is a mem.js ref to the time_t. Returns the per-thread struct tm record
 // (CRT_tm layout, reused by every call) or NULL (0) for t < 0 or year < 70.
 /** CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid. */
-export function gmtime(timePtr) {
+export function gmtime(timePtr: Ref<number>): CrtTm | 0 {
     const t = timePtr.get() | 0;
     if (t < 0) return 0;
     const sec = (t % 60) | 0;
@@ -1839,7 +1868,7 @@ export function gmtime(timePtr) {
     const wday = ((days + 4) % 7) | 0;
     let year = (((days / 1461) | 0) * 4 + 70) | 0;
     const r = (days % 1461) | 0;
-    let leap = 0, yday;
+    let leap = 0, yday: number;
     if (r < 0x16d) yday = r;
     else if (r < 0x2da) { year++; yday = r - 0x16d; }
     else if (r < 0x448) { leap = 1; year += 2; yday = r - 0x2da; }
@@ -1858,7 +1887,7 @@ export function gmtime(timePtr) {
     tm.tm_isdst = 0;
     return tm;
 }
-const CRT_TM = zeroInit({}, 'CRT_tm');                       // the main thread's struct tm record
+const CRT_TM: CrtTm = zeroInit({}, 'CRT_tm');                       // the main thread's struct tm record
 
 // ===================================================================================
 // rand / srand — global LCG state G.crtRandomState (initial 1).
@@ -1866,7 +1895,7 @@ const CRT_TM = zeroInit({}, 'CRT_tm');                       // the main thread'
 
 // Original: sub_46afb4 at 0x46afb4
 /** CRT rand: advances the global LCG and returns a 15-bit value. */
-export function rand() {
+export function rand(): number {
     G.crtRandomState = Math.imul(G.crtRandomState, 0x41c64e6d);
     G.crtRandomState = (G.crtRandomState + 0x3039) | 0;
     return (G.crtRandomState >>> 16) & 0x7fff;
@@ -1874,7 +1903,7 @@ export function rand() {
 
 // Original: sub_46afdc at 0x46afdc
 /** CRT srand: sets the global LCG seed. */
-export function srand(seed) {
+export function srand(seed: number): number {
     G.crtRandomState = seed | 0;
     return seed | 0;
 }
@@ -1887,7 +1916,7 @@ export function srand(seed) {
 // Original: sub_46caf0 at 0x46caf0
 // Low 64 bits of a * b. Returns [lo, hi].
 /** CRT __LMUL: low 64 bits of a 64x64-bit multiply, returned as [lo, hi]. */
-export function crtLmul(bHigh, aHigh, aLow, bLow) {
+export function crtLmul(bHigh: number, aHigh: number, aLow: number, bLow: number): [number, number] {
     const a = BigInt(aLow >>> 0) | (BigInt(aHigh >>> 0) << 32n);
     const b = BigInt(bLow >>> 0) | (BigInt(bHigh >>> 0) << 32n);
     const p = (a * b) & 0xffffffffffffffffn;
@@ -1898,7 +1927,7 @@ export function crtLmul(bHigh, aHigh, aLow, bLow) {
 // literally, including two CRT quirks: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects
 // the 32-bit-divisor path, and `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the
 // quotient register. Returns [quot.lo, quot.hi, rem.lo, rem.hi].
-function crtUDiv64(dvdLo, dvdHi, divHi, divLo) {
+function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): number[] {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;
     if ((divHi & 0xffff) === 0) {                               // jcxz 0x46cb2a
         if (divLo === 0) throw new Error('__LDIV: divide by zero (#DE)');
@@ -1928,7 +1957,7 @@ function crtUDiv64(dvdLo, dvdHi, divHi, divLo) {
     }
     return [Number(q & 0xffffffffn), Number(q >> 32n), Number(rem & 0xffffffffn), Number(rem >> 32n)];
 }
-function crtNeg64(lo, hi) {                                   // neg hi; neg lo; sbb hi,0
+function crtNeg64(lo: number, hi: number): [number, number] {                                   // neg hi; neg lo; sbb hi,0
     const v = (-((BigInt(hi >>> 0) << 32n) | BigInt(lo >>> 0))) & 0xffffffffffffffffn;
     return [Number(v & 0xffffffffn), Number(v >> 32n)];
 }
@@ -1937,8 +1966,8 @@ function crtNeg64(lo, hi) {                                   // neg hi; neg lo;
 // The remainder has the sign of the dividend. Returns [quot.lo, quot.hi, rem.lo, rem.hi]: callers also read the
 // remainder.
 /** CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords. */
-export function crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow) {
-    let r;
+export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: number, divisorLow: number): [number, number, number, number] {
+    let r: number[];
     if (!(dividendHigh & 0x80000000)) {
         if (!(divisorHigh & 0x80000000)) r = crtUDiv64(dividendLow, dividendHigh, divisorHigh, divisorLow);
         else {                                                // negative divisor: negate quotient
@@ -1968,39 +1997,39 @@ export function crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow) {
 // Original: sub_46ca33 at 0x46ca33
 // Stack probe; it only adjusts the stack pointer.
 /** CRT __chkstk stack probe: no-op in the port. */
-export function crtChkstk() {
+export function crtChkstk(): void {
     return;                                                   // the original returns a stale value
 }
 
 // Original: sub_46c310 at 0x46c310
 // Sleep(seconds * 1000); the host Sleep busy-waits.
 /** CRT sleep: blocks for the given number of seconds via Sleep. */
-export function crtSleep(seconds) {
+export function crtSleep(seconds: number): void {
     return Sleep(Math.imul(seconds, 0x3e8));
 }
 
 // Original: sub_46c1c0 at 0x46c1c0
 // LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
 /** CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full. */
-export function atexit(fn) {
+export function atexit(fn: () => void): number {
     if (CRT_ATEXIT.length >= 64) return 1;                    // limit <= ptr
     CRT_ATEXIT.push(fn);
     return 0;
 }
-const CRT_ATEXIT = [];
+const CRT_ATEXIT: (() => void)[] = [];
 
 // Original: sub_46ca50 at 0x46ca50
 // Runs the atexit functions LIFO, then ExitProcess(code). (The original also closed all streams; the game keeps
 // no file open for writing.) ExitProcess never returns, so the host is stopped with a HostExit.
 /** CRT exit: runs atexit handlers, then exits the process. */
-export function crtExit(exitCode) {
-    while (CRT_ATEXIT.length > 0) CRT_ATEXIT.pop()();
+export function crtExit(exitCode: number): never {
+    while (CRT_ATEXIT.length > 0) (CRT_ATEXIT.pop() as () => void)();
     throw new HostExit(exitCode, 'Capone exit (sub_46ca50: ExitProcess)');
 }
 
 // abort (0x46eae0): the default SIGABRT action writes "abnormal program termination" to stderr (here the
 // browser console) and exits with code 1 (no atexit handlers).
-function crtAbort() {
+function crtAbort(): never {
     console.error("\nabnormal program termination\n");
     throw new HostExit(1, 'Capone abort (0x46eae0: abnormal program termination)');
 }
@@ -2009,7 +2038,7 @@ function crtAbort() {
 // Prints "Assertion failure: '<expr>' on line <line> in file '<file>'" to stderr (here the browser console), then
 // aborts.
 /** CRT __assert: prints an assertion failure to stderr, then aborts. */
-export function crtAssert(expr, file, line) {
+export function crtAssert(expr: any, file: any, line: number): never {
     console.error(format("Assertion failure: '%s' on line %u in file '%s'", expr, line, file));
     crtAbort();                                               // abort 0x46eae0 (throws HostExit)
 }
@@ -2017,13 +2046,13 @@ export function crtAssert(expr, file, line) {
 // Original: sub_46cc10 at 0x46cc10
 // Not ported: all five game callers are network thread starters.
 /** CRT _beginthread: unported (network threads deferred); always throws. */
-export function crtBeginThread(unused1, unused2, unused3) {
+export function crtBeginThread(unused1: any, unused2: any, unused3: any): never {
     throw new Error('sub_46cc10 _beginthread: deferred network (single-threaded host)');
 }
 
 // Original: sub_46cd58 at 0x46cd58
 // Not ported: noreturn; only network threads call it.
 /** CRT _endthread: unported (network threads deferred); always throws. */
-export function crtEndThread() {
+export function crtEndThread(): never {
     throw new Error('sub_46cd58 _endthread: deferred network (single-threaded host)');
 }

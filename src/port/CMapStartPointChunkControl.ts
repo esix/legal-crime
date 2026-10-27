@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
-import { memmove } from "./crt.js";
+import { memmove } from "./crt.ts";
 import type { CMapSetupControl, MapStartPoint } from "./classes.ts";
 // </imports>
 

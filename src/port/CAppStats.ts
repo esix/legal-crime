@@ -5,8 +5,8 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { idiv32 } from "../runtime/mem.ts";
-import { cString } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { cString } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { CPlayer } from "./classes.ts";
 

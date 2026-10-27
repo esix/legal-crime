@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
-import { playGameSound } from "./app.js";
+import { playGameSound } from "./app.ts";
 import { CGameSetupPlayer } from "./classes.ts";
 import type { CList, CPacket } from "./classes.ts";
 // </imports>

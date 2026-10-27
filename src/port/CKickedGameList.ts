@@ -5,8 +5,8 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { CKickedGameEntry } from "./classes.ts";
 import type { CGameSessionInfo, CList } from "./classes.ts";
-import { strcmp } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { strcmp } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).

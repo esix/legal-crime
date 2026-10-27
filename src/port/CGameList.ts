@@ -6,9 +6,9 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, ugt } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
-import { playGameSound } from "./app.js";
+import { playGameSound } from "./app.ts";
 import { CGameSessionInfo, CList } from "./classes.ts";
-import { strcmp } from "./crt.js";
+import { strcmp } from "./crt.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 

@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
-import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.js";
+import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.ts";
 // </imports>
 
 // Original: sub_420312 at 0x420312

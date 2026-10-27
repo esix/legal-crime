@@ -2,7 +2,7 @@
 // index (0..7) is params[0].
 // Original: vtable 0x485a64, size 0x28.
 // <imports>
-import { playGameSound } from "./app.js";
+import { playGameSound } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import type { CWorld } from "./classes.ts";
 // </imports>

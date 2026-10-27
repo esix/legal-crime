@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, randomBelow, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 

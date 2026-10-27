@@ -10,12 +10,12 @@
 // static constructors in table order, WinMain, CRT exit (crtExit throws HostExit; only the top level here
 // catches it).
 // <imports>
-import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.js';
-import { initMapObjectTagTable } from '../port/cityMap.js';
+import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.ts';
+import { initMapObjectTagTable } from '../port/cityMap.ts';
 import { CApp, WinMsg } from '../port/classes.ts';
-import { clock, crtExit } from '../port/crt.js';
-import { initStringTableAndCountdown } from '../port/random.js';
-import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
+import { clock, crtExit } from '../port/crt.ts';
+import { initStringTableAndCountdown } from '../port/random.ts';
+import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.ts';
 import { G, initGlobals } from '../runtime/globals.ts';
 import { HostExit } from '../runtime/hostexit.ts';
 import { csbyte } from '../runtime/mem.ts';

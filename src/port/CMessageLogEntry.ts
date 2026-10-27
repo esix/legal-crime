@@ -4,8 +4,8 @@
 // <imports>
 import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { cString, crtOperatorDelete } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 
 // vtable 0x48d48c

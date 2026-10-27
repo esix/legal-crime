@@ -4,7 +4,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { CGameServerEntry, CList } from "./classes.ts";
-import { strcmp } from "./crt.js";
+import { strcmp } from "./crt.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 

@@ -5,7 +5,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { CScheduledEvent, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CGameObject, CList } from "./classes.ts";
 

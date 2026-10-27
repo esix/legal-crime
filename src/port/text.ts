@@ -4,14 +4,16 @@ import { drawText, textWidth } from "../host/draw.ts";
 import { cp1251Byte } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { cbyte } from "../runtime/mem.ts";
-import { ctypeFlags, format, strlen } from "./crt.js";
+import { ctypeFlags, format, strlen } from "./crt.ts";
 // </imports>
+import type { CText, Font } from "../host/draw.ts";
+import type { Surface } from "../host/display.ts";
 
 // Original: sub_404fd8 at 0x404fd8
 // Returns the count of leading spaces plus the length of the following non-space, non-NUL token.
 // text is a byte view starting at the first byte to scan (callers pass a subarray of the input line).
 /** Returns leading-space count plus the length of the next space-delimited token. */
-export function measureNextToken(text) {
+export function measureNextToken(text: Uint8Array | Int8Array): number {
     let len = 0;
     if (text[0] === 0x20) {
         let spacePos = 0;
@@ -23,7 +25,7 @@ export function measureNextToken(text) {
     const firstCh = text[len];
     if (firstCh !== 0 && firstCh !== 0x20) {
         let wordPos = len;
-        let ch;
+        let ch: number;
         do {
             wordPos = wordPos + 1;
             len = (len + 1) | 0;
@@ -38,7 +40,7 @@ export function measureNextToken(text) {
 // the end (never before the first digit; a leading minus stays). The result is also kept in the global
 // G.lastFormattedNumber (the original's static buffer).
 /** Formats an integer with spaces between 3-digit groups. */
-export function formatNumberWithSpaces(value) {
+export function formatNumberWithSpaces(value: number): string {
     const digits = format("%ld", value);
     let text = digits;
     if (digits.length >= 4) {
@@ -54,28 +56,29 @@ export function formatNumberWithSpaces(value) {
 }
 
 // Original: sub_40f126 at 0x40f126
+// text is a string-table entry (typed string | 0); a NULL text is never passed.
 // colorIndex + 100 centres the text. Draws text with a 2-pixel shadow (colour 0x101010) and then in the colour
 // picked by colorIndex, shortened until it fits maxWidth.
 /** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
-export function drawShadowedText(surface, text, x, y, maxWidth, fontIndex, colorIndex) {
+export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
         return; // the original returns a stale value here
     }
-    let align = 'left';
+    let align: 'left' | 'center' | 'right' = 'left';
     if (colorIndex >= 100) {
         colorIndex -= 100;
         align = 'center';
     }
     const font = G.app.getFont(fontIndex);
-    const len = fittingLength(font, text, maxWidth);
-    drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);
+    const len = fittingLength(font, text as CText, maxWidth);
+    drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
     const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];
-    drawText(surface, text, len, x, y, font, COLORS[colorIndex] ?? 0x7bf7ff, align);
+    drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x7bf7ff, align);
 }
 
 // Number of characters of `text` drawn in maxWidth: the longest prefix that fits, but at least one character.
 // Like the original, a text that fits counts its terminating NUL too (an empty text draws just the NUL).
-function fittingLength(font, text, maxWidth) {
+function fittingLength(font: Font, text: CText, maxWidth: number): number {
     let len = strlen(text) + 1;
     if (len > 1) {
         do {
@@ -89,7 +92,7 @@ function fittingLength(font, text, maxWidth) {
 // Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
 // number of characters copied.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
-export function copyTextLineAlt(dest, src) {
+export function copyTextLineAlt(dest: Uint8Array | Int8Array, src: CText): number {
     let count = 0;
     let ch = cbyte(src, 0);
     if (ch !== 0 && ch !== 0xa) {
@@ -110,14 +113,15 @@ export function copyTextLineAlt(dest, src) {
 }
 
 // Original: sub_41a648 at 0x41a648
+// text is a string-table entry (typed string | 0); a NULL text is never passed.
 // fontIndex + 100 centres the text, + 200 right-aligns it. Draws text with a 2-pixel shadow (colour 0x101010,
 // skipped when colorIndex is 5) and then in the colour picked by colorIndex, shortened until it fits maxWidth.
 /** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
-export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex, colorIndex) {
+export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
         return; // the original returns a stale value here
     }
-    let align = 'left';
+    let align: 'left' | 'center' | 'right' = 'left';
     if (fontIndex >= 200) {
         fontIndex -= 200;
         align = 'right';
@@ -126,20 +130,20 @@ export function drawShadowedTextAligned(surface, text, x, y, maxWidth, fontIndex
         align = 'center';
     }
     const font = G.app.getFont(fontIndex);
-    const len = fittingLength(font, text, maxWidth);
+    const len = fittingLength(font, text as CText, maxWidth);
     if (colorIndex !== 5) {
-        drawText(surface, text, len, x + 2, y + 2, font, 0x101010, align);
+        drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
     }
     const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];
-    drawText(surface, text, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
+    drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
 }
 
 // Original: sub_437390 at 0x437390
 // Skips leading ctype-space (bit 0x8) characters and returns the following run up to the next space or ';' with the
 // position after it, or null when the text is exhausted or the token is empty (a ';').
 /** Reads the next whitespace/';'-delimited token of text from pos. */
-export function nextToken(text, pos) {
-    const isSpace = (ch) => (ctypeFlags((cp1251Byte(ch) << 24) >> 24) & 8) !== 0;
+export function nextToken(text: string, pos: number): { token: string, end: number } | null {
+    const isSpace = (ch: string) => (ctypeFlags((cp1251Byte(ch) << 24) >> 24) & 8) !== 0;
     while (pos < text.length && isSpace(text[pos])) pos++;
     const start = pos;
     while (pos < text.length && !isSpace(text[pos]) && text[pos] !== ';') pos++;
@@ -161,7 +165,7 @@ const CHAR_TRANSLATION = [
 // Original: sub_468370 at 0x468370
 // For 0x20..0x7e returns CHAR_TRANSLATION[charCode - 0x20], otherwise returns charCode unchanged.
 /** Maps a printable character code through the keyboard layout table; others pass through. */
-export function translateCharCode(charCode) {
+export function translateCharCode(charCode: number): number {
     if (charCode > 0x7e || charCode < 0x20) {
         return charCode;
     }
@@ -170,7 +174,7 @@ export function translateCharCode(charCode) {
 
 // The first `count` lines of a text ("" past its end): the episode texts are read this way, a line at a time up to
 // the next newline (the original's line-copy helpers sub_447a00, sub_464460, sub_466450).
-export function textLines(text, count) {
+export function textLines(text: string, count: number): string[] {
     const lines = text.split("\n");
     return Array.from({ length: count }, (_, i) => lines[i] ?? "");
 }

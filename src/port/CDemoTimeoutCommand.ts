@@ -3,9 +3,9 @@
 // Original: vtable 0x483f74, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { postGameMessage } from "./app.js";
+import { postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
-import { format } from "./crt.js";
+import { format } from "./crt.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 

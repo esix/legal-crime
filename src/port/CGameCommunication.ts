@@ -4,7 +4,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 import type { CPacket } from "./classes.ts";
 // </imports>
 

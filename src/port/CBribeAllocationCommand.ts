@@ -5,7 +5,7 @@
 // <imports>
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, setClass } from "./classes.ts";
-import { crtFtol } from "./crt.js";
+import { crtFtol } from "./crt.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

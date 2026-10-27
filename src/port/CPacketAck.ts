@@ -8,9 +8,9 @@
 // <imports>
 import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.ts";
 import { CNetPlayerSlot, CPacket, setClass, SockAddrIn } from "./classes.ts";
-import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
-import { storeText } from "./packets.js";
+import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
+import { storeText } from "./packets.ts";
 // </imports>
 
 // vtable 0x48df48

@@ -5,7 +5,7 @@
 // <imports>
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, CPtr, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
 

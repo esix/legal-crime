@@ -9,10 +9,10 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
-import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
-import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
+import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CLobbyPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>

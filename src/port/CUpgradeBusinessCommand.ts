@@ -5,10 +5,10 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { postGameMessage } from "./app.js";
-import { getBusinessValueTier } from "./cityMap.js";
+import { postGameMessage } from "./app.ts";
+import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, setClass } from "./classes.ts";
-import { BUSINESS_TYPES } from "./gameData.js";
+import { BUSINESS_TYPES } from "./gameData.ts";
 import type { CBusinessBuilding, CPtr, CWorld } from "./classes.ts";
 // </imports>
 

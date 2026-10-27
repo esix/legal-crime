@@ -2,7 +2,7 @@
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.ts";
 import { int8, ule, ult } from "../runtime/mem.ts";
-import { format, strlen } from "./crt.js";
+import { format, strlen } from "./crt.ts";
 // </imports>
 
 // Stores text as a NUL-terminated cp1251 string at buffer[offset], as sprintf into the buffer did; returns its
@@ -10,7 +10,7 @@ import { format, strlen } from "./crt.js";
 // UNVERIFIED: the original writes past the end of the buffer when the text does not fit; here the text is cut so
 // that it and its NUL fit (the last byte of the buffer becomes the NUL), and nothing is stored when offset is at or
 // past the end.
-export function storeText(buffer, offset, text) {
+export function storeText(buffer: Uint8Array | Int8Array, offset: number, text: string): number {
   const bytes = encodeCp1251(text);
   const room = buffer.length - offset;
   if (room <= 0) {
@@ -23,13 +23,13 @@ export function storeText(buffer, offset, text) {
 }
 
 // A string as the messages carry it: its length in bytes, a space, then the text.
-export function lengthPrefixed(text) {
+export function lengthPrefixed(text: string): string {
   return format("%lu %s", strlen(text), text);
 }
 
 // Stores a Pascal-style message: the text from buffer[1] and its length (low 8 bits) in buffer[0]. Returns the
 // length.
-export function storeMessage(buffer, text) {
+export function storeMessage(buffer: Uint8Array | Int8Array, text: string): number {
   const length = storeText(buffer, 1, text);
   buffer[0] = length & 0xff;
   return length;
@@ -38,13 +38,13 @@ export function storeMessage(buffer, text) {
 // Original: sub_442310 at 0x442310
 // Returns the text length (also stored in the length byte).
 /** Formats message code 5 "5 turn" into a Pascal-style buffer. */
-export function formatTurnMessage(buffer, turn) {
+export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number): number {
   return storeMessage(buffer, format("%d %d\n", 5, int8(turn)));
 }
 
 // Original: sub_465160 at 0x465160
 /** Returns 1 when sequence <= reference (unsigned), else 0. */
-export function isSequenceAtOrBefore(sequence, reference) {
+export function isSequenceAtOrBefore(sequence: number, reference: number): number {
   let result = 1;
   if (!ule(sequence, reference)) {
     result = 0;
@@ -54,13 +54,13 @@ export function isSequenceAtOrBefore(sequence, reference) {
 
 // Original: sub_465174 at 0x465174
 /** Returns 1 when sequence < reference (unsigned), else 0. */
-export function isSequenceBefore(sequence, reference) {
+export function isSequenceBefore(sequence: number, reference: number): number {
   return ult(sequence, reference) ? 1 : 0;
 }
 
 // Original: sub_465186 at 0x465186
 /** Returns 1 when sequence == previous + 1 (or 0 after -2), else 0. */
-export function isSequenceSuccessor(sequence, previous) {
+export function isSequenceSuccessor(sequence: number, previous: number): number {
   if (sequence === 0 && (previous | 0) === -2) {
     return 1;
   }

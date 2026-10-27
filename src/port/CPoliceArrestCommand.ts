@@ -6,9 +6,9 @@
 import { G } from "../runtime/globals.ts";
 import { int16, ule } from "../runtime/mem.ts";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
+import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
-import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
+import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 

@@ -3,7 +3,7 @@
 // pointers and their message counts; here GAME_TEXT has them.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { GAME_TEXT } from "./gameText.js";
+import { GAME_TEXT } from "./gameText.ts";
 // </imports>
 
 const NO_TEXT = "** Error: No text defined! **";

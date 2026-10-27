@@ -6,9 +6,9 @@
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
-import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
-import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";
-import { isUnsignedLess } from "./math.js";
+import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
+import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
+import { isUnsignedLess } from "./math.ts";
 // </imports>
 import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
 

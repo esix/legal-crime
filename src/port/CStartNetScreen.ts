@@ -12,12 +12,12 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, Rect, SockAddrIn } from "./classes.ts";
-import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
-import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.js";
-import { drawShadowedTextAligned } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
-import { htons } from "./winsock.js";
+import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
+import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.ts";
+import { drawShadowedTextAligned } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
+import { htons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
@@ -631,9 +631,9 @@ export class CStartNetScreen {
       const lineTotal = sumChatLineCounts(this.chatLines, 0);
       let lineNo = 0;                                     // lines drawn or skipped so far
       textY = CHAT_LIST.y;
-      let lineGroup;                                      // current line group
+      let lineGroup: CLobbyChatLine;                      // current line group
       if ((lineTotal | 0) > 0xa) {
-        lineGroup = iterateChatLines(this.chatLines, 1);
+        lineGroup = iterateChatLines(this.chatLines, 1) as CLobbyChatLine;
         const firstGroupLines = lineGroup.getLineCount();
         lineNo = ((lineTotal | 0) + -0xa) | 0;
         if ((firstGroupLines | 0) > lineNo) {
@@ -645,9 +645,9 @@ export class CStartNetScreen {
             textY = (textY + 0xf) | 0;
           } while ((lineGroup.getLineCount() | 0) > lineNo);
         }
-        lineGroup = iterateChatLines(this.chatLines, 0);
+        lineGroup = iterateChatLines(this.chatLines, 0) as CLobbyChatLine;
       } else {
-        lineGroup = iterateChatLines(this.chatLines, 1);
+        lineGroup = iterateChatLines(this.chatLines, 1) as CLobbyChatLine;
       }
       while (lineNo < (lineTotal | 0)) {
         let lineIdx = 0;
@@ -671,7 +671,7 @@ export class CStartNetScreen {
             textY = (textY + 0xf) | 0;
           } while ((lineGroup.getLineCount() | 0) > lineIdx);
         }
-        lineGroup = iterateChatLines(this.chatLines, 0);
+        lineGroup = iterateChatLines(this.chatLines, 0) as CLobbyChatLine;
       }
 
       // ---- session rows of the game list ----

@@ -7,10 +7,10 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
-import { clock } from "./crt.js";
-import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.js";
-import { getBaseTimeInterval } from "./gameTime.js";
-import { aiRand } from "./random.js";
+import { clock } from "./crt.ts";
+import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
+import { getBaseTimeInterval } from "./gameTime.ts";
+import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 

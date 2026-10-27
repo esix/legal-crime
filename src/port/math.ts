@@ -2,22 +2,23 @@
 // <imports>
 import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.ts";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
-import { pow } from "./crt.js";
+import { pow } from "./crt.ts";
 // </imports>
+import type { X87 } from "../runtime/x87.ts";
 
 // Jump table of stepCellInDirection's switch (code addresses of the case blocks), indexed by direction 0..3.
 const STEP_DIRECTION_JUMP_TABLE = [0x427c3c, 0x427c48, 0x427c42, 0x427c4e];
 
 // Original: sub_420b10 at 0x420b10
 /** Returns 1 if a < b as unsigned 32-bit values, else 0. */
-export function isUnsignedLess(a, b) {
+export function isUnsignedLess(a: number, b: number): number {
     return ult(a, b) ? 1 : 0;
 }
 
 // Original: sub_427c28 at 0x427c28
 // packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table.
 /** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
-export function stepCellInDirection(packedCell, direction) {
+export function stepCellInDirection(packedCell: number, direction: number): number {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
     if (!ugt(dir, 3)) {
@@ -46,7 +47,7 @@ export function stepCellInDirection(packedCell, direction) {
 // the line through (a, b) and (c, d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step
 // is one X87 operation; float32 locals are stored with toFloat32 and reloaded exactly.
 /** Returns (X87) the distance from a point to the line through two packed points. */
-export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
+export function pointToLineDistance(packedLineA: number, packedLineB: number, packedPoint: number): X87 {
     const a = int16(packedLineA);
     const b = highInt16(packedLineA);
     const c = int16(packedLineB);
@@ -94,7 +95,7 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
 
 // Original: sub_429b50 at 0x429b50
 /** Returns 1 if a > b as unsigned 32-bit values, else 0. */
-export function isUnsignedGreater(lhs, rhs) {
+export function isUnsignedGreater(lhs: number, rhs: number): number {
     if (ugt(lhs, rhs)) {
         return 1;
     }
@@ -106,7 +107,7 @@ export function isUnsignedGreater(lhs, rhs) {
 // of such a read-only table). Starts with entry 0's value, then walks entries 1.. while key <= value (signed),
 // taking each entry's value. Entry 0's key is never read. Returns an X87 value.
 /** Returns the float of the last {key, value} step-table entry whose key is <= value. */
-export function lookupStepTable(table, value) {
+export function lookupStepTable(table: readonly { key: number, value: number }[], value: number): X87 {
     const limit = value | 0;                                  // int32, compared signed below
     let i = 1;                                          // 16-bit counter
     let result = toFloat32(fromDouble(table[0].value));

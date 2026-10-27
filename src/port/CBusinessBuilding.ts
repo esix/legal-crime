@@ -6,13 +6,13 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.ts";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
-import { getBusinessValueTier } from "./cityMap.js";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
+import { getBusinessValueTier } from "./cityMap.ts";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
-import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.js";
-import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
-import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
-import { formatNumberWithSpaces } from "./text.js";
+import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
+import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 

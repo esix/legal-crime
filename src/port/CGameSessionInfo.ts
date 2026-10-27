@@ -5,7 +5,7 @@
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove } from "./crt.js";
+import { crtOperatorDelete, memmove } from "./crt.ts";
 import type { CDatagram, SockAddrIn } from "./classes.ts";
 // </imports>
 

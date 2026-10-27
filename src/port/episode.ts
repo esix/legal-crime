@@ -1,9 +1,9 @@
 // Reading episode (.epi) files: named sections and the map name.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { cString } from "./crt.js";
+import { cString } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
-import { appendErrorLog } from "./textLog.js";
+import { appendErrorLog } from "./textLog.ts";
 // </imports>
 
 // Original: sub_468006 at 0x468006
@@ -12,7 +12,7 @@ import { appendErrorLog } from "./textLog.js";
 // missing. (The original copies the text into the caller's buffer and returns 1, or 0 leaving the buffer as it
 // was; every caller empties its buffer first.)
 /** Returns the braced text of a named section of an episode file. */
-export function readEpisodeSection(sectionName, fileName, maxLength) {
+export function readEpisodeSection(sectionName: string, fileName: string, maxLength: number): string {
     const file = TextFile.open(fileName);
     if (file === null) {
         appendErrorLog("Couldn't open episode file.", 0x152);
@@ -30,7 +30,7 @@ export function readEpisodeSection(sectionName, fileName, maxLength) {
         return "";
     }
     file.scanValues(" {");
-    const bytes = [];
+    const bytes: number[] = [];
     let ch = file.getc();
     while (ch !== -1 && ch !== 0x7d && bytes.length < int16(maxLength) - 1) {
         bytes.push(ch);
@@ -43,7 +43,7 @@ export function readEpisodeSection(sectionName, fileName, maxLength) {
 // Original: sub_468120 at 0x468120
 // Finds the "MAP" token and returns the next token, or "" when the file or the token is missing.
 /** Returns the token following MAP in an episode file (the map name). */
-export function readEpisodeMapName(fileName) {
+export function readEpisodeMapName(fileName: string): string {
     const file = TextFile.open(fileName);
     if (file === null) {
         appendErrorLog("Couldn't open episode file.", 0x179);

@@ -2,8 +2,9 @@
 // <imports>
 import { ugt } from "../runtime/mem.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CBoardCarCommand, CBribeAllocationCommand, CBuildHQCommand, CBuyBusinessCommand, CDemoTimeoutCommand, CExtortCommand, CGiveMoneyCommand, CJoinConfirmedControl, CJoinRequestControl, CMapBlockChunkControl, CMapSetupControl, CMapStartPointChunkControl, CNoOpControl, CObjectActionCommand, CPatrolCommand, CPoliceRaidCommand, CRecruitCommand, CRepairCommand, CSetAllianceCommand, CStartGameControl, CStealCommand, CTurnAckControl, CTurnBeginControl, CUnitOrderCommand, CUpgradeBusinessCommand, CVoiceMessageCommand } from "./classes.ts";
-import { crtAssert } from "./crt.js";
+import { crtAssert } from "./crt.ts";
 // </imports>
+import type { CFactoryObject } from "./classes.ts";
 
 // Jump table of createObjectByTypeId's switch (code addresses of the case blocks), indexed by type id - 1 (0..49).
 const TYPE_ID_JUMP_TABLE = [
@@ -18,11 +19,11 @@ const TYPE_ID_JUMP_TABLE = [
 // Only the low byte of typeId is used. The switch dispatches on the targets of the original's 50-entry jump
 // table (TYPE_ID_JUMP_TABLE, index id-1). Unknown ids hit assert("0", "World\\OBJCREAT.CPP", 0x103).
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
-export function createObjectByTypeId(typeId) {
-    let obj = 0;
+export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
+    let obj: CFactoryObject | 0 = 0;
     const caseIndex = (typeId & 0xff) - 1;
     const target = ugt(caseIndex, 0x31) ? 0x4301bc : TYPE_ID_JUMP_TABLE[caseIndex];
-    let p;
+    let p: CFactoryObject;
     switch (target) {
         case 0x42fe3f:                                   // id 1
             p = new CMapSetupControl().initMapSetupControlDefault();

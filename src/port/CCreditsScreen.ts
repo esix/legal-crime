@@ -5,7 +5,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { appendErrorLog } from "./textLog.js";
+import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>

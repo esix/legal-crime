@@ -2,7 +2,7 @@
 // player, optionally with a starting hotel HQ and two characters, and applies the AI difficulty.
 // Original: vtable 0x47613c, size 0x80.
 // <imports>
-import { isNetPlayerStatusNegative } from "./app.js";
+import { isNetPlayerStatusNegative } from "./app.ts";
 import { CAIPlayer, CAddPlayerControl, CCharacter, CHotelHQ, CLocalPlayer, CPlayer, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
 

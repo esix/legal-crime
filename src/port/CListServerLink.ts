@@ -6,8 +6,8 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
-import { memset } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
+import { memset } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
 import type { CList } from "./classes.ts";
 // </imports>
 

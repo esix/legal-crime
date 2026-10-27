@@ -6,7 +6,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { CMessageLogEntry } from "./classes.ts";
-import { readTickCount } from "./gameTime.js";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { CList } from "./classes.ts";
 

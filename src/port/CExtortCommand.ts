@@ -4,7 +4,7 @@
 // <imports>
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
-import { getBaseTimeInterval } from "./gameTime.js";
+import { getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 

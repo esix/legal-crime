@@ -6,10 +6,10 @@
 import { G } from "../runtime/globals.ts";
 import { ult } from "../runtime/mem.ts";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
-import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
-import { getBusinessValueTier } from "./cityMap.js";
+import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
+import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";
-import { getBaseTimeInterval } from "./gameTime.js";
+import { getBaseTimeInterval } from "./gameTime.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 // </imports>
 

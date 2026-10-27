@@ -3,7 +3,7 @@
 // Original: vtable 0x48e234, size 0x108.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 

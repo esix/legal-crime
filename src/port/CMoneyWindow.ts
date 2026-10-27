@@ -7,8 +7,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
-import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CScrollBar, CWorld } from "./classes.ts";

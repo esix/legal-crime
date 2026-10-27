@@ -5,9 +5,9 @@
 // <imports>
 import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound } from "./app.js";
+import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
-import { pow } from "./crt.js";
+import { pow } from "./crt.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
 

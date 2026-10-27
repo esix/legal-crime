@@ -7,14 +7,14 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
-import { cString, crtFtoUint16, format } from "./crt.js";
-import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.js";
-import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.js";
-import { isUnsignedGreater, isUnsignedLess } from "./math.js";
-import { tickRandomCountdown } from "./random.js";
-import { formatNumberWithSpaces } from "./text.js";
+import { cString, crtFtoUint16, format } from "./crt.ts";
+import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
+import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
+import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
+import { tickRandomCountdown } from "./random.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
 import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -2697,7 +2697,7 @@ export class CCharacter extends CMobileObject {
       const spriteId = int16(this.getSpriteId());
       const animKind = int16(this.getAnimationKind());
       let L = ugt(animKind, 3) ? 0x42e7bf : ADVANCE_ANIMATION_JUMP_TABLE[animKind];
-      let value;
+      let value: any;
       let tmp: any;
       for (;;) {
         switch (L) {

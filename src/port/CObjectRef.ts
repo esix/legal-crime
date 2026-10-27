@@ -2,7 +2,7 @@
 // Original: vtable 0x4777f8, size 0xc.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CGameObject, CVictoryCondition } from "./classes.ts";
 

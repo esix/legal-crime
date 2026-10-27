@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 

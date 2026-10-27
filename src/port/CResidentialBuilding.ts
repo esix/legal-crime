@@ -7,11 +7,11 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.js";
+import { clearGameHudButton } from "./app.ts";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
-import { memmove } from "./crt.js";
-import { MAP_OBJECT_TAG_BUILDING } from "./gameData.js";
-import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.js";
+import { memmove } from "./crt.ts";
+import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
+import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

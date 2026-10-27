@@ -6,14 +6,14 @@
 import { G } from "../runtime/globals.ts";
 import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
-import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";
-import { getBusinessValueTier } from "./cityMap.js";
+import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
+import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";
-import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.js";
-import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.js";
-import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.js";
-import { isUnsignedLess, lookupStepTable } from "./math.js";
-import { formatNumberWithSpaces } from "./text.js";
+import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
+import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
+import { isUnsignedLess, lookupStepTable } from "./math.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 

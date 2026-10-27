@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CMapSetupControl, CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, format } from "./crt.js";
+import { cString, crtOperatorDelete, format } from "./crt.ts";
 // </imports>
 
 export class CMapListEntry extends CRefItem {

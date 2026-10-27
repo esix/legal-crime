@@ -2,37 +2,38 @@
 // <imports>
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
-import { strcmp } from "./crt.js";
+import { strcmp } from "./crt.ts";
 // </imports>
+import type { CList } from "./classes.ts";
 
 // Original: sub_436c90 at 0x436c90
 /** Returns the number of unacknowledged packets in the pending-packet list. */
-export function countPendingPackets(pendingList) {
+export function countPendingPackets(pendingList: CList<CPendingLobbyMessage>): number {
     return int16(pendingList.getCount());
 }
 
 // Original: sub_436cf0 at 0x436cf0
 // Same body as sub_436c90.
 /** Returns the number of entries in the lobby player list. */
-export function countLobbyPlayers(playerList) {
+export function countLobbyPlayers(playerList: CList<CLobbyPlayer>): number {
     return int16(playerList.getCount());
 }
 
 // Original: sub_45f400 at 0x45f400
 /** Initializes a list of pending reliable network messages and returns it. */
-export function initReliableMessageList(list) {
+export function initReliableMessageList(list: CList<CPendingLobbyMessage>): CList<CPendingLobbyMessage> {
   list.initList();
   return list;
 }
 
 // Original: sub_45f416 at 0x45f416
 /** Deletes every pending reliable message in the list, then destroys the list. */
-export function destroyReliableMessageList(list) {
+export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): void {
   let item = list.moveFirst();
   if (item !== 0) {
     do {
       list.removeCurrent();
-      if (item !== 0) {
+      if ((item as CPendingLobbyMessage | 0) !== 0) {
         item.destroy(1);
       }
       item = list.moveFirst();
@@ -45,8 +46,8 @@ export function destroyReliableMessageList(list) {
 // Original: sub_45f460 at 0x45f460
 // Returns 1 if the item could not be built, 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
-export function addPendingPacket(pendingList, packet, sequenceId) {
-    let item = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
+export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: any, sequenceId: number): number {
+    let item: CPendingLobbyMessage | 0 = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
     if (item === 0) {
         return 1;
     }
@@ -54,7 +55,7 @@ export function addPendingPacket(pendingList, packet, sequenceId) {
     if ((r & 0xffff) === 1) {
         return 0;
     }
-    if (item !== 0) {
+    if ((item as CPendingLobbyMessage | 0) !== 0) {
         item.destroy(1);
     }
     return 2;
@@ -62,8 +63,8 @@ export function addPendingPacket(pendingList, packet, sequenceId) {
 
 // Original: sub_45f4d0 at 0x45f4d0
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
-export function removeAckedPacket(pendingList, ackPacket) {
-    let result = pendingList.moveFirst();
+export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: any): any {
+    let result: any = pendingList.moveFirst();
     let item = result;
     if (item !== 0) {
         for (;;) {
@@ -92,7 +93,7 @@ export function removeAckedPacket(pendingList, ackPacket) {
 
 // Original: sub_45f540 at 0x45f540
 /** Resends every pending packet whose retry timeout has elapsed. */
-export function resendDuePackets(pendingList) {
+export function resendDuePackets(pendingList: CList<CPendingLobbyMessage>): CPendingLobbyMessage | 0 {
     let result = pendingList.moveFirst();
     let item = result;
     if (item !== 0) {
@@ -107,19 +108,19 @@ export function resendDuePackets(pendingList) {
 
 // Original: sub_45f730 at 0x45f730
 /** Initializes the embedded chat-line list and returns it. */
-export function initChatLineList(chatList) {
+export function initChatLineList(chatList: CList<CLobbyChatLine>): CList<CLobbyChatLine> {
     chatList.initList();
     return chatList;
 }
 
 // Original: sub_45f746 at 0x45f746
 /** Deletes every chat-line item and destroys the list. */
-export function destroyChatLineList(chatList) {
+export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
     let item = chatList.moveFirst();
     if (item !== 0) {
         do {
             chatList.removeCurrent();
-            if (item !== 0) {
+            if ((item as CLobbyChatLine | 0) !== 0) {
                 item.destroy(1);
             }
             item = chatList.moveFirst();
@@ -133,20 +134,20 @@ export function destroyChatLineList(chatList) {
 // Trims head nodes while both line totals (with and without the head) exceed 10.
 // Returns 1 if the item could not be built, 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
-export function addChatLine(chatList, text, messageId) {
+export function addChatLine(chatList: CList<CLobbyChatLine>, text: any, messageId: number): number {
     if (!text) {
         return 0;
     }
     if (cbyte(text, 0) === 0) {
         return 0;
     }
-    let item = new CLobbyChatLine().initLobbyChatLine(text, messageId);
+    let item: CLobbyChatLine | 0 = new CLobbyChatLine().initLobbyChatLine(text, messageId);
     if (item === 0) {
         return 1;
     }
     const r = chatList.insertItem(8, item);
     if ((r & 0xffff) !== 1) {
-        if (item !== 0) {
+        if ((item as CLobbyChatLine | 0) !== 0) {
             item.destroy(1);
         }
         return 2;
@@ -167,7 +168,7 @@ export function addChatLine(chatList, text, messageId) {
 
 // Original: sub_45f860 at 0x45f860
 /** Sums the wrapped line counts of all chat items, optionally skipping the head. */
-export function sumChatLineCounts(chatList, skipFirst) {
+export function sumChatLineCounts(chatList: CList<CLobbyChatLine>, skipFirst: number): number {
     let total = 0;
     let item = iterateChatLines(chatList, 1);
     if (skipFirst !== total) {
@@ -185,11 +186,11 @@ export function sumChatLineCounts(chatList, skipFirst) {
 
 // Original: sub_45f8f4 at 0x45f8f4
 /** Returns the head chat item when first is set, else the next one (0 if empty). */
-export function iterateChatLines(chatList, first) {
+export function iterateChatLines(chatList: CList<CLobbyChatLine>, first: number): CLobbyChatLine | 0 {
     if ((chatList.getCount() & 0xffff) === 0) {
         return 0;
     }
-    let item;
+    let item: CLobbyChatLine | 0;
     if (first !== 0) {
         item = chatList.moveFirst();
     } else {
@@ -200,7 +201,7 @@ export function iterateChatLines(chatList, first) {
 
 // Original: sub_45f935 at 0x45f935
 /** Returns 1 if a chat item with the given message id is already in the list. */
-export function hasChatMessageId(chatList, messageId) {
+export function hasChatMessageId(chatList: CList<CLobbyChatLine>, messageId: number): number {
     let item = iterateChatLines(chatList, 1);
     while (item !== 0) {
         if (item.getMessageId() === messageId) {
@@ -213,19 +214,19 @@ export function hasChatMessageId(chatList, messageId) {
 
 // Original: sub_45fab8 at 0x45fab8
 /** Initializes the embedded lobby player list and returns it. */
-export function initPlayerList(playerList) {
+export function initPlayerList(playerList: CList<CLobbyPlayer>): CList<CLobbyPlayer> {
     playerList.initList();
     return playerList;
 }
 
 // Original: sub_45fad0 at 0x45fad0
 /** Deletes every lobby player item and destroys the list. */
-export function destroyPlayerList(playerList) {
+export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
     let item = playerList.moveFirst();
     if (item !== 0) {
         do {
             playerList.removeCurrent();
-            if (item !== 0) {
+            if ((item as CLobbyPlayer | 0) !== 0) {
                 item.destroy(1);
             }
             item = playerList.moveFirst();
@@ -239,13 +240,13 @@ export function destroyPlayerList(playerList) {
 // Inserts before the first node whose name compares greater (mode 4 at the head, mode 6 otherwise);
 // appends (mode 8) if there is none.
 /** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
-export function insertPlayerSorted(playerList, player) {
+export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer | 0): any {
     let atHead = 1;
-    let result = playerList.moveFirst();
+    let result: any = playerList.moveFirst();
     let item = result;
     let found = false;
     while (item !== 0) {
-        const a = player.getName();
+        const a = (player as CLobbyPlayer).getName();
         const b = item.getName();
         result = strcmp(b, a);
         if (result > 0) {
@@ -257,17 +258,17 @@ export function insertPlayerSorted(playerList, player) {
         item = result;
     }
     if (!found) {
-        result = playerList.insertItem(8, player);
+        result = playerList.insertItem(8, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }
     } else if (atHead !== 0) {
-        result = playerList.insertItem(4, player);
+        result = playerList.insertItem(4, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }
     } else {
-        result = playerList.insertItem(6, player);
+        result = playerList.insertItem(6, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }
@@ -280,7 +281,7 @@ export function insertPlayerSorted(playerList, player) {
 
 // Original: sub_45fbb5 at 0x45fbb5
 /** Returns the head lobby player when first is set, else the next one. */
-export function iteratePlayerList(playerList, first) {
+export function iteratePlayerList(playerList: CList<CLobbyPlayer>, first: number): CLobbyPlayer | 0 {
     if (first !== 0) {
         return playerList.moveFirst();
     }
@@ -291,10 +292,10 @@ export function iteratePlayerList(playerList, first) {
 // Offers the packet to every player; if none accepts it, builds a new CLobbyPlayer from it and inserts it in
 // name order.
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
-export function addOrUpdatePlayer(playerList, packet) {
+export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: any): any {
     let msg = packet;
-    let result = playerList.moveFirst();
-    let item = result;
+    let result: any = playerList.moveFirst();
+    let item: any = result;
     while (item !== 0) {
         result = item.updateFromPacket(msg);
         if (result !== 0) {
@@ -324,8 +325,8 @@ export function addOrUpdatePlayer(playerList, packet) {
 
 // Original: sub_45fc61 at 0x45fc61
 /** Deletes lobby players not marked present, then clears the mark on the rest. */
-export function pruneAbsentPlayers(playerList) {
-    let result = playerList.moveFirst();
+export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): any {
+    let result: any = playerList.moveFirst();
     let item = result;
     while (item !== 0) {
         result = item.isMarkedPresent();

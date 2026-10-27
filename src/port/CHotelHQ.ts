@@ -5,11 +5,11 @@
 import { G } from "../runtime/globals.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { fcomSW, fromDouble } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
+import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
-import { crtFtol, format } from "./crt.js";
-import { FAVOUR_ACTIONS } from "./gameData.js";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
+import { crtFtol, format } from "./crt.ts";
+import { FAVOUR_ACTIONS } from "./gameData.ts";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CCityBlock, CCommand, CLocalPlayer, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
 

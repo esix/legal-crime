@@ -17,12 +17,12 @@ import { initLayout } from "../runtime/layouts.ts";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.ts";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.ts";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
-import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.js";
+import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
-import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.js";
-import { readTickCount } from "./gameTime.js";
-import { drawShadowedText, formatNumberWithSpaces } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
+import { readTickCount } from "./gameTime.ts";
+import { drawShadowedText, formatNumberWithSpaces } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, PixelRect, Surface } from "../host/display.ts";

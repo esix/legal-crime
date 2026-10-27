@@ -4,7 +4,7 @@
 // <imports>
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x48d8d0

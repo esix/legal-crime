@@ -11,7 +11,7 @@
 import { readFile, writeFile } from "../host/files.ts";
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { cbyte } from "../runtime/mem.ts";
-import { scanFields } from "./crt.js";
+import { scanFields } from "./crt.ts";
 // </imports>
 
 const MAX_OPEN_FILES = 57;

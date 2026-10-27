@@ -3,8 +3,8 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { irem32 } from "../runtime/mem.ts";
-import { atoi, crtOperatorDelete } from "./crt.js";
-import { nextToken } from "./text.js";
+import { atoi, crtOperatorDelete } from "./crt.ts";
+import { nextToken } from "./text.ts";
 // </imports>
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).

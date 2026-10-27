@@ -3,10 +3,10 @@
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { queryCommStatus } from "./app.js";
+import { queryCommStatus } from "./app.ts";
 import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
-import { readTickCount, roundUpToNextPeriod } from "./gameTime.js";
+import { crtOperatorDelete } from "./crt.ts";
+import { readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

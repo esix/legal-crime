@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { idiv32, ugt } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { readTickCount } from "./gameTime.js";
+import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { Rect } from "./classes.ts";

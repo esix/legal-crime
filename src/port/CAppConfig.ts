@@ -6,7 +6,7 @@
 import { encodeCp1251 } from "../runtime/cp1251.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, ugt } from "../runtime/mem.ts";
-import { atol, cString, format, scanText } from "./crt.js";
+import { atol, cString, format, scanText } from "./crt.ts";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
 

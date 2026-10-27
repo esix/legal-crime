@@ -3,9 +3,9 @@
 // NUL-terminated char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
-import { isNetPlayerStatusNegative } from "./app.js";
+import { isNetPlayerStatusNegative } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
-import { cString } from "./crt.js";
+import { cString } from "./crt.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

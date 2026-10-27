@@ -5,8 +5,8 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, localRef } from "../runtime/mem.ts";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.ts";
-import { sprintf } from "./crt.js";
-import { appendErrorLog } from "./textLog.js";
+import { sprintf } from "./crt.ts";
+import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
 

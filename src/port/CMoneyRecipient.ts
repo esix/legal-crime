@@ -2,7 +2,7 @@
 // Original: vtable 0x491358, size 0x10.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CPlayer } from "./classes.ts";
 

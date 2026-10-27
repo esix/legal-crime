@@ -6,7 +6,7 @@
 import { textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete } from "./crt.js";
+import { cString, crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x48e4bc

@@ -8,10 +8,10 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { idiv32, irem32 } from "../runtime/mem.ts";
 import { CTile, Rect } from "./classes.ts";
-import { atoi, atol, crtOperatorDelete, format } from "./crt.js";
+import { atoi, atol, crtOperatorDelete, format } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
-import { nextToken } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { nextToken } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 

@@ -8,10 +8,10 @@ import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uge, uint16, ult } from "../runtime/mem.ts";
-import { cString, crtChkstk } from "./crt.js";
-import { readEpisodeSection } from "./episode.js";
-import { drawShadowedTextAligned, textLines } from "./text.js";
-import { appendErrorLog } from "./textLog.js";
+import { cString, crtChkstk } from "./crt.ts";
+import { readEpisodeSection } from "./episode.ts";
+import { drawShadowedTextAligned, textLines } from "./text.ts";
+import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";

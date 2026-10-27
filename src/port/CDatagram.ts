@@ -13,8 +13,8 @@ import { G } from "../runtime/globals.ts";
 import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.js";
-import { htonl, htons, ntohl, ntohs } from "./winsock.js";
+import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
+import { htonl, htons, ntohl, ntohs } from "./winsock.ts";
 // </imports>
 
 // The version string (char* at 0x47696c): the tail of the game title.

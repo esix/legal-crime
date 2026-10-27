@@ -7,8 +7,8 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
-import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
-import { appendErrorLog } from "./textLog.js";
+import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
+import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
 

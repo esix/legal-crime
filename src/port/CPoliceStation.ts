@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.js";
+import { clearGameHudButton } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
 import type { CCityBlock, CTileSet, CWorld } from "./classes.ts";

@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound } from "./app.js";
+import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>
 import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CWorld } from "./classes.ts";

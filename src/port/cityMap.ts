@@ -4,14 +4,14 @@ import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
-import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.js";
+import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.ts";
 // </imports>
 
 
 // Original: sub_4207d0 at 0x4207d0
 // BLOCK_TYPE_COUNT is 0x26.
 /** Returns the number of city block types (16-bit). */
-export function getBlockTypeCount() {
+export function getBlockTypeCount(): number {
     // UNVERIFIED: returns the 16-bit value only; the original leaves stale upper bits, which its only caller ignores.
     return BLOCK_TYPE_COUNT;
 }
@@ -20,7 +20,7 @@ export function getBlockTypeCount() {
 // Only the low 16 bits of the block type are used. Returns BLOCK_TYPES[type].width; the upper 16 bits of the result
 // are those of (type << 4).
 /** Returns the cell width of a city block type from the block type table. */
-export function getBlockTypeWidth(blockType) {
+export function getBlockTypeWidth(blockType: number): number {
     let offset = int16(blockType);
     offset = offset << 4;
     return setLo16(offset, BLOCK_TYPES[int16(blockType)].width);
@@ -30,7 +30,7 @@ export function getBlockTypeWidth(blockType) {
 // Only the low 16 bits of the block type are used. Returns BLOCK_TYPES[type].height; the upper 16 bits of the
 // result are those of (type << 4).
 /** Returns the cell height of a city block type from the block type table. */
-export function getBlockTypeHeight(blockType) {
+export function getBlockTypeHeight(blockType: number): number {
     let offset = int16(blockType);
     offset = offset << 4;
     return setLo16(offset, BLOCK_TYPES[int16(blockType)].height);
@@ -40,7 +40,7 @@ export function getBlockTypeHeight(blockType) {
 // Stamps the block's character grid (BLOCK_TYPES[type].rows) into grid at (column, row);
 // returns 0 as soon as a destination byte is already non-zero, 1 when done. The fourth argument is never read.
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
-export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, row) {
+export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, unused1: any, column: number, row: number): number {
     let colIdx = 0;
     if (int16(getBlockTypeWidth(blockType)) > 0) {
         const baseRow = int16(row);
@@ -71,7 +71,7 @@ export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, 
 // Original: sub_4212c2 at 0x4212c2
 // Reads the business type's districtClass ("category" below) and price (compared unsigned).
 /** Returns a 0/1/2 value tier for a business from its category and price. */
-export function getBusinessValueTier(businessIndex) {
+export function getBusinessValueTier(businessIndex: number): number {
     let tmp = BUSINESS_TYPES[businessIndex].districtClass;
     const category = tmp;
     tmp = (tmp === 0) ? 1 : 0;
@@ -103,21 +103,21 @@ export function getBusinessValueTier(businessIndex) {
 
 // Original: sub_42fd50 at 0x42fd50
 /** Factory: allocates and default-constructs a CResidentialBuilding (tag table entry 0). */
-export function createResidentialBuilding() {
+export function createResidentialBuilding(): CResidentialBuilding {
     let building = new CResidentialBuilding().initResidentialBuildingDefault();
     return building;
 }
 
 // Original: sub_42fd72 at 0x42fd72
 /** Factory: allocates and default-constructs a CRoad (tag table entry 1). */
-export function createRoad() {
+export function createRoad(): CRoad {
     let road = new CRoad().initRoadDefault();
     return road;
 }
 
 // Original: sub_42fd94 at 0x42fd94
 /** Factory: allocates and default-constructs a CEmptyLot (tag table entry 2). */
-export function createEmptyLot() {
+export function createEmptyLot(): CEmptyLot {
     let lot = new CEmptyLot().initEmptyLotDefault();
     return lot;
 }
@@ -126,7 +126,7 @@ export function createEmptyLot() {
 // The tags are the strings "BUIL", "ROAD" and "FRPL". (The factories are static data in the original; they are set
 // here too, before anything reads the table.)
 /** Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table. */
-export function initMapObjectTagTable() {
+export function initMapObjectTagTable(): string {
     G.mapObjectTagTable[0].factory = codePointer(createResidentialBuilding, 0x42fd50);
     G.mapObjectTagTable[1].factory = codePointer(createRoad, 0x42fd72);
     G.mapObjectTagTable[2].factory = codePointer(createEmptyLot, 0x42fd94);

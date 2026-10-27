@@ -3,7 +3,7 @@
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
 import { CCommand, CUnitOrderCommand, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
+import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CMapObject, CWorld } from "./classes.ts";
 

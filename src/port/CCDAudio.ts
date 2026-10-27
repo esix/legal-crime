@@ -9,7 +9,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
 import { setClass } from "./classes.ts";
-import { clock } from "./crt.js";
+import { clock } from "./crt.ts";
 // </imports>
 
 // Jump table of the music level switch (code addresses of the case blocks), indexed by level 0..14.

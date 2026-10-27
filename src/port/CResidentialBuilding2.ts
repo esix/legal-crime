@@ -3,9 +3,9 @@
 // Original: vtable 0x475a90, size 0x48.
 // <imports>
 import { int16, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.js";
+import { clearGameHudButton } from "./app.ts";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
-import { BUSINESS_TYPES } from "./gameData.js";
+import { BUSINESS_TYPES } from "./gameData.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

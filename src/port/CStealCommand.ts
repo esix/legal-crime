@@ -5,10 +5,10 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
-import { playGameSound, postGameMessage } from "./app.js";
+import { playGameSound, postGameMessage } from "./app.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
-import { format } from "./crt.js";
-import { formatNumberWithSpaces } from "./text.js";
+import { format } from "./crt.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CRoad_S, CWorld } from "./classes.ts";
 

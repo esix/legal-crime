@@ -6,9 +6,9 @@
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
-import { BUSINESS_TYPES } from "./gameData.js";
-import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";
-import { isUnsignedGreater } from "./math.js";
+import { BUSINESS_TYPES } from "./gameData.ts";
+import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
+import { isUnsignedGreater } from "./math.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CWorld } from "./classes.ts";
 

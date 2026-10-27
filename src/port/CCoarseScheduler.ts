@@ -5,10 +5,11 @@
 // <imports>
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, setClass } from "./classes.ts";
-import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
-import { appendErrorLog } from "./textLog.js";
+import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
+import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
+import type { CrtTm } from "./crt.ts";
 
 export class CCoarseScheduler extends CScheduler {
     declare slotPages: (CCoarseSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
@@ -152,7 +153,7 @@ export class CCoarseScheduler extends CScheduler {
         let minutes = time;
         const seconds = localRef(Math.imul(minutes, 0x3c));
         // The original does not check gmtime's result for NULL here.
-        const tm = gmtime(seconds);
+        const tm = gmtime(seconds) as CrtTm;
         // tm_yday is read as 16 bits.
         const dayOfYear = int16(tm.tm_yday);
         if (!this.slotPages[0][dayOfYear]) {

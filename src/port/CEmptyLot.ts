@@ -2,9 +2,9 @@
 // Original: vtable 0x47cdb0, size 0x44.
 // <imports>
 import { int16, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.js";
+import { clearGameHudButton } from "./app.ts";
 import { CStaticObject, setClass } from "./classes.ts";
-import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.js";
+import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 

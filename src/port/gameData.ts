@@ -16,7 +16,27 @@
 //   visionRadius        vision radius while standing / fighting; walkVisionRadius  while walking
 //   reloadTime          game-time delay between shots; canFireFromCar  1 if the unit can shoot from a car
 // (bytes +0x10, +0x1a and +0x32 are never read.)
-export const UNIT_TYPES = [
+export interface UnitType {
+    fireRate: number;
+    minDamageVsPerson: number;
+    maxDamageVsPerson: number;
+    minDamage: number;
+    maxDamage: number;
+    hitChance: number;
+    maxHitPoints: number;
+    range: number;
+    stepDuration: number;
+    cost: number;
+    salary: number;
+    recruitTime: number;
+    attackRadius: number;
+    scatterChance: number;
+    visionRadius: number;
+    walkVisionRadius: number;
+    reloadTime: number;
+    canFireFromCar: number;
+}
+export const UNIT_TYPES: UnitType[] = [
     { fireRate: 1, minDamageVsPerson: 5, maxDamageVsPerson: 10, minDamage: 10, maxDamage: 20, hitChance: 99, maxHitPoints: 40, range: 1.5, stepDuration: 60, cost: 20000, salary: 20000, recruitTime: 600, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 0
     { fireRate: 1, minDamageVsPerson: 10, maxDamageVsPerson: 15, minDamage: 5, maxDamage: 10, hitChance: 90, maxHitPoints: 120, range: 5, stepDuration: 60, cost: 60000, salary: 60000, recruitTime: 1050, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 1
     { fireRate: 6, minDamageVsPerson: 25, maxDamageVsPerson: 35, minDamage: 8, maxDamage: 16, hitChance: 80, maxHitPoints: 120, range: 4, stepDuration: 60, cost: 130000, salary: 130000, recruitTime: 1200, attackRadius: 1, scatterChance: 50, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 1 },   // 2
@@ -33,11 +53,11 @@ export const UNIT_TYPES = [
 ];
 
 // Command button hotkey characters, indexed by HUD command id (bytes at 0x4842d4): 'G' 'A' 'E' 'S' 'F' 'T' 'C' 0 'P' 'U' 'N' 'N' 'N'
-export const COMMAND_HOTKEYS = [71, 65, 69, 83, 70, 84, 67, 0, 80, 85, 78, 78, 78];
+export const COMMAND_HOTKEYS: number[] = [71, 65, 69, 83, 70, 84, 67, 0, 80, 85, 78, 78, 78];
 
 // Command button sprites: COMMAND_BUTTON_SPRITES[commandId][unitType] for command ids 0..10 and unit types 0..12
 // (table at 0x4842e4: 11 rows of 13 dwords).
-export const COMMAND_BUTTON_SPRITES = [
+export const COMMAND_BUTTON_SPRITES: number[][] = [
     [2653, 2655, 2659, 2651, 2657, 2793, 56, 56, 2752, 2758, 56, 3473, 3516],   // 0
     [2663, 2665, 2669, 2661, 2667, 2807, 56, 56, 2756, 2762, 56, 56, 56],   // 1
     [2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768, 2768],   // 2
@@ -63,7 +83,21 @@ export const COMMAND_BUTTON_SPRITES = [
 //   districtClass  0..2 district wealth class the type belongs to, 3 = any district
 //   category       building category (0 legal, 2 illegal, 3/4/7 special; 7 shoots like unit type 1)
 //   needsFavour    nonzero: finishing an upgrade to this type costs favour action 0x1f (word)
-export const BUSINESS_TYPES = [
+export interface BusinessType {
+    name: string;
+    price: number;
+    income: number;
+    tier: number;
+    illegalKind: number;
+    maxHitPoints: number;
+    baseRisk: number;
+    upgradeTime: number;
+    visibility: number;
+    districtClass: number;
+    category: number;
+    needsFavour: number;
+}
+export const BUSINESS_TYPES: BusinessType[] = [
     { name: "Бридж-клуб", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 0 Бридж-клуб
     { name: "Ресторан", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 1 Ресторан
     { name: "Биржа", price: 0, income: 50400, tier: 3, illegalKind: 0, maxHitPoints: 1500, baseRisk: 0, upgradeTime: 0, visibility: 1, districtClass: 3, category: 0, needsFavour: 0 },   // 2 Биржа
@@ -233,7 +267,14 @@ export const BLOCK_TYPE_COUNT = 38;
 // City block types 0..37 (table at 0x47c830, 0x10 bytes per type): width / height in cells, first sprite index,
 // district class, and the character grid (rows[y][x]): R/S road, F empty lot, B/C business (or residential), M/H
 // business, P police station, D residential, G/I special empty lots.
-export const BLOCK_TYPES = [
+export interface BlockType {
+    width: number;
+    height: number;
+    spriteBase: number;
+    districtClass: number;
+    rows: string[];
+}
+export const BLOCK_TYPES: BlockType[] = [
     // 0
     { width: 12, height: 12, spriteBase: 74, districtClass: 1, rows: [
         "RRRRRRRRRRRR", "RSSSSSSSSSSR", "RSGGGGGGGCSR", "RSGGGGGGGCSR", "RSGGGGGGGCSR", "RSGGGGGGGGSR",
@@ -417,11 +458,16 @@ export const MAP_OBJECT_TAG_ROAD = "ROAD";
 export const MAP_OBJECT_TAG_FREE_LOT = "FRPL";
 
 // Bribe money per favour point, per favour body 0..4 (table at 0x488254).
-export const FAVOUR_POINT_PRICE = [1, 5000, 5000, 5000, 5000];
+export const FAVOUR_POINT_PRICE: number[] = [1, 5000, 5000, 5000, 5000];
 
 // Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry): the favour body (1 army, 2 FBI, 3 politician,
 // 4 police), the minimum bribe total for that body, and the favour points the action costs.
-export const FAVOUR_ACTIONS = [
+export interface FavourAction {
+    category: number;
+    minTotal: number;
+    points: number;
+}
+export const FAVOUR_ACTIONS: FavourAction[] = [
     { category: 1, minTotal: 10000, points: 1 },   // 0x0
     { category: 1, minTotal: 70000, points: 6 },   // 0x1
     { category: 1, minTotal: 200000, points: 20 },   // 0x2
@@ -480,7 +526,11 @@ export const FAVOUR_ACTIONS = [
 
 // Piecewise-linear curves of {int32 key, float32 value} points: police heat from gross income (table at 0x48814c)
 // and police relief from the police bribe total (table at 0x48817c). The last key is INT32_MAX.
-export const INCOME_HEAT_CURVE = [
+export interface CurvePoint {
+    key: number;
+    value: number;
+}
+export const INCOME_HEAT_CURVE: CurvePoint[] = [
     { key: 0, value: 0 },
     { key: 1000000, value: 0 },
     { key: 3000000, value: 1 },
@@ -488,7 +538,7 @@ export const INCOME_HEAT_CURVE = [
     { key: 19500000, value: 3 },
     { key: 2147483647, value: 3 },
 ];
-export const POLICE_RELIEF_CURVE = [
+export const POLICE_RELIEF_CURVE: CurvePoint[] = [
     { key: 0, value: 0 },
     { key: 1000000, value: -10 },
     { key: 6500000, value: -20 },
@@ -497,14 +547,14 @@ export const POLICE_RELIEF_CURVE = [
 ];
 
 // Image addresses of the episode file names "episode\ep1.epi" .. "episode\ep25.epi" (char* table at 0x48d1f4).
-export const EPISODE_FILE_NAMES = [
+export const EPISODE_FILE_NAMES: string[] = [
     "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi", "episode\\ep12.epi",
     "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi", "episode\\ep23.epi", "episode\\ep24.epi",
     "episode\\ep25.epi",
 ];
 
 // Jump table of the recruit voice switch, indexed by recruited unit type 0..9 (at 0x4837c0).
-export const RECRUIT_VOICE_JUMP_TABLE = [
+export const RECRUIT_VOICE_JUMP_TABLE: number[] = [
     0x42767d, 0x4277da, 0x427824, 0x427838, 0x427810, 0x4277c9, 0x42767d, 0x42767d, 0x4277eb, 0x4277ff,
 ];
 
