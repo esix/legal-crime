@@ -28,6 +28,9 @@ import { playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.ts';
+import { KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
+import { SOUND } from '../port/soundIds.ts';
+import { TEXT_GROUP } from '../port/textGroups.ts';
 import { G } from '../runtime/globals.ts';
 import { int16, pack16 } from '../runtime/mem.ts';
 // </imports>
@@ -80,7 +83,8 @@ const UNIT_TYPE_MAX = 12;
 const unitCost = (t: number) => UNIT_TYPES[t].cost;
 
 // Type -> display name: the unit info panel (CGameScreen) switches on the unit type through the jump table below
-// (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5 at this index for each case target:
+// (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group TEXT_GROUP.GAME_SCREEN at this index for each case
+// target:
 const NAME_CASE_TO_INDEX: Record<number, number> = {
     0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
     0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
@@ -93,7 +97,7 @@ const UNIT_NAME_JUMP_TABLE = [
 function unitTypeName(t: number): string {
     const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
     const idx = NAME_CASE_TO_INDEX[target];
-    return strings().getString(5, idx);
+    return strings().getString(TEXT_GROUP.GAME_SCREEN, idx);
 }
 
 function parseType(type: unknown): number {
@@ -107,8 +111,9 @@ function parseType(type: unknown): number {
 
 // Recruit voice (local player only), as in sub_427505: RECRUIT_VOICE_JUMP_TABLE for type <= 9, else 0x42767d.
 const RECRUIT_SOUND: Record<number, number> = {
-    0x42767d: 0xc1, 0x4277c9: 0x38, 0x4277da: 0x7c, 0x4277eb: 0x91, 0x4277ff: 0x70, 0x427810: 0x9d, 0x427824: 0xb5,
-    0x427838: 0x5c,
+    0x42767d: SOUND.THUG_ARRIVE, 0x4277c9: SOUND.NEW_CAR, 0x4277da: SOUND.PISTOL_ARRIVE, 0x4277eb: SOUND.SHOTGUN_ARRIVE,
+    0x4277ff: SOUND.HITMAN_ARRIVE, 0x427810: SOUND.SNIPER_ARRIVE, 0x427824: SOUND.THOMPSON_ARRIVE,
+    0x427838: SOUND.BOMBMAN_ARRIVE,
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -166,7 +171,7 @@ function addTroop(type: unknown, count: unknown = 1) {
     // without its cost / requirement checks.
     for (let i = 0; i < count; i++) {
         let unit: any;
-        if (t !== 5) {                                       // type 5 is the car
+        if (t !== UNIT_TYPE.CADILLAC) {
             unit = new CCharacter();
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // free road cell near the anchor
             unit = unit.initCharacter(world, host, t, local);
@@ -193,7 +198,7 @@ function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
-    const rivals = worldList(world, 2).filter((p) => p !== local && p.isAlive());   // list 2 = players
+    const rivals = worldList(world, WORLD_LIST.PLAYERS).filter((p) => p !== local && p.isAlive());
     for (const p of rivals) {
         const hq = p.findHeadquarters();
         if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.isAlive()) {
@@ -226,9 +231,9 @@ function win() {
     return true;
 }
 
-// Characters/cars (list 1, getKind 5 = CCharacter/CCadillac) owned by a player.
+// Characters/cars (WORLD_LIST.CHARACTERS, KIND.CHARACTER = CCharacter/CCadillac) owned by a player.
 function ownedUnits(world: any, pred: (owner: any) => any): any[] {
-    return worldList(world, 1).filter((u) => u.getKind() === 5 && u.isAlive() && pred(u.getOwner()));
+    return worldList(world, WORLD_LIST.CHARACTERS).filter((u) => u.getKind() === KIND.CHARACTER && u.isAlive() && pred(u.getOwner()));
 }
 
 function killEnemyUnits() {
@@ -313,7 +318,7 @@ function buildPass(quiet: boolean): number {
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
     const sched = world.field_0x15a;                                            // CScheduler
     let n = 0;
-    for (const obj of worldList(world, 0)) {
+    for (const obj of worldList(world, WORLD_LIST.BUILDINGS)) {
         if (obj.getOwner() !== local) continue;
         const cmd = obj.getCurrentCommand();                                      // running command or 0
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
@@ -342,9 +347,9 @@ function instantBuild(on = true) {
 }
 
 // --- goals (read-only) -----------------------------------------------------------------------------------------
-// Episode goal objects live in CWorld list 0xe (filled by the episode loader). The episode result check ends the
-// episode at the first goal whose isEpisodeEndMet(world) is non-zero; its isVictoryFor(local player) then picks
-// SUCCESSTEXT (1) or FAILURETEXT (0).
+// Episode goal objects live in CWorld list WORLD_LIST.VICTORY_CONDITIONS (filled by the episode loader). The
+// episode result check ends the episode at the first goal whose isEpisodeEndMet(world) is non-zero; its
+// isVictoryFor(local player) then picks SUCCESSTEXT (1) or FAILURETEXT (0).
 const GOAL_DESC = new Map<object, string>([
     [CNetIncomeCondition.prototype, 'first player (list 2) vt+0x64 > value'], [CBusinessCountCondition.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
     [CUnitTypeEliminatedCondition.prototype, 'VCOND 3: no living unit of a type'], [CRecruitUnitTypeCondition.prototype, 'VCOND 4: a unit of a type exists'],
@@ -355,7 +360,7 @@ const GOAL_DESC = new Map<object, string>([
 ]);
 function goals() {
     const g = game(false); if (!g) return false;
-    const rows = worldList(g.world, 0xe).map((c: any) => ({
+    const rows = worldList(g.world, WORLD_LIST.VICTORY_CONDITIONS).map((c: any) => ({
         class: Object.getPrototypeOf(c).constructor.name,
         goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
         reachedNow: c.isEpisodeEndMet(g.world),
@@ -398,7 +403,7 @@ function parseFaction(f: unknown): (typeof FACTIONS)[number] | null {
 function favourLine(fac: (typeof FACTIONS)[number], points: number): string {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
-    return strings().getString(5, id).replace('%1.0f', String(shown)).replace('%%', '%');
+    return strings().getString(TEXT_GROUP.GAME_SCREEN, id).replace('%1.0f', String(shown)).replace('%%', '%');
 }
 
 function influence() {
