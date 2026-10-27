@@ -1,8 +1,23 @@
-// Object layouts of the original game's structures (generated table; edit with care).
-// zeroInit(obj, cls) sets every field of cls and its base classes to its zero value and records
-// cls in the non-enumerable obj.__cls. LAYOUT_FIELDS[cls] lists the fields of cls and its
-// base chain by byte offset (for the CRT block shims). Inline structs have synthetic class names
-// "<Owner>@0xNN" (member) / "<Owner>@0xNN[]" (array element).
+// Object layouts of the original game's structures: which fields each class or struct has, in which order, and
+// where each one sits in the original's memory. Most of this file is a generated table; edit it with care.
+//
+// The tables, all keyed by layout name (a class name, a Win32 / CRT struct name such as "W32_MSG" or "CRT_tm", or a
+// synthetic "<Owner>@0xNN" (an inline struct member) / "<Owner>@0xNN[]" (an element of an inline struct array)):
+//   INIT           base layout + an initializer that sets the layout's own fields to their zero values. The order
+//                  of the assignments is the objects' property order, which the replay digest hashes, so never
+//                  reorder or rename them.
+//   LAYOUT_SIZE    sizeof in bytes.
+//   LAYOUT_FIELDS  every field of the layout and its bases by byte offset, with width and type: the byte map that
+//                  the CRT block functions (memmove / memset / char* into a struct, port/crt.ts) work from.
+//   FIELD_NAMES    for layouts whose fields have been named: layout key (field_0xNN) -> the property name INIT uses.
+//
+// The functions:
+//   zeroInit(obj, cls)     gives a plain object the fields of cls (base first), its class prototype and __cls.
+//   initLayout(obj, C)     the same for `new C()` of a registered class (called from the root class constructors).
+//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes and installs field_0xNN
+//                          accessors for the named fields.
+//   slotKey(obj, key)      the property that holds layout field `key` of obj.
+// Every laid-out object records its layout name in the non-enumerable property __cls.
 /* eslint-disable */
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
@@ -1747,7 +1762,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     }],
 };
 
-// cls -> sizeof(cls) in bytes (layout "size"), used by the CRT block shims to tell an embedded
+// cls -> sizeof(cls) in bytes, used by the CRT block functions to bound a struct range and to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known.
 export const LAYOUT_SIZE: Record<string, number> = {
     "CCreditsScreen": 0x18,
@@ -1951,19 +1966,26 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "WAVEFORMATEX": 0x12,
 };
 
-// cls -> fields of cls and its base chain, sorted by byte offset.
-// { off, key, width, type } + count/elem (type "array") or nested (type "struct": class name).
+/**
+ * The storage type of a layout field: a C integer type, a float, a pointer (any reference, or 0 for NULL), an array
+ * (count elements described by elem) or an embedded struct (the layout named by nested). 'f64' is understood by the
+ * CRT struct serializer although no layout has a double field.
+ */
+export type LayoutType = 'i8' | 'u8' | 'i16' | 'u16' | 'i32' | 'u32' | 'f32' | 'f64' | 'ptr' | 'array' | 'struct';
+/** The shape of a field or array element: byte width and type, plus the element of an array / the layout of a struct. */
 export interface LayoutElem {
     width: number;
-    type: string;
+    type: LayoutType;
     nested?: string;
     count?: number;
     elem?: LayoutElem;
 }
+/** A field at byte offset off; key is its layout name field_0xNN (slotKey gives the property that stores it). */
 export interface LayoutField extends LayoutElem {
     off: number;
     key: string;
 }
+// cls -> the fields of cls and its base chain, sorted by byte offset.
 export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
     "CCreditsScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
@@ -4397,7 +4419,8 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
 
 // Game classes by layout name, registered by port/classes.ts: zeroInit gives a new object its class prototype.
 const CLASSES = new Map<string, Function>();
-// Named fields of game classes: storage name of each layout field (INIT above writes these names).
+// Named fields: layout -> { field_0xNN: property name }. INIT writes the property names; the layout keys stay
+// reachable through the accessors registerClasses installs and through slotKey.
 const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y" },
     "CMapBlockChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y", field_0x4: "blockType" },
@@ -4554,15 +4577,23 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CRelayPlayer": { field_0x64: "session", field_0x68: "sentOffset", field_0x6c: "prevNode", field_0x70: "nextNode", field_0x74: "nodeState", field_0x78: "ackedTurn", field_0x7a: "playerId", field_0x7c: "startOffset" },
     "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unknown80", field_0x84: "unknown84", field_0x88: "useState" },
 };
-// Per layout: field_0xNN -> storage name for the layout and its bases.
+// Per layout: field_0xNN -> property name, for the layout and its bases (built on first use).
 const STORAGE = new Map<string, Record<string, string>>();
 function storageOf(cls: string): Record<string, string> {
     let m = STORAGE.get(cls);
-    if (!m) { m = {}; for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) Object.assign(m, FIELD_NAMES[c]); STORAGE.set(cls, m); }
+    if (!m) {
+        m = {};
+        for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) Object.assign(m, FIELD_NAMES[c]);
+        STORAGE.set(cls, m);
+    }
     return m;
 }
-// Storage name of a layout field of obj (CRT shims, interior pointers; works without a prototype via obj.__cls).
-export function slotKey(obj: any, key: string): string {
+/**
+ * The property of obj that stores layout field `key` (field_0xNN): its name in FIELD_NAMES, else the key itself.
+ * Works from obj.__cls, so also for objects without a class prototype. A non-object holder (a JS Array of elements)
+ * and a numeric key (an element index) give the key unchanged.
+ */
+export function slotKey(obj: any, key: string | number): string | number {
     const cls = obj && typeof obj === 'object' ? obj.__cls : undefined;
     return (cls && storageOf(cls)[key]) || key;
 }
@@ -4570,19 +4601,29 @@ export function slotKey(obj: any, key: string): string {
 // Prototypes with the field_0xNN accessors for named layouts that are not classes (RECT, W32_RECT, ...).
 const STRUCT_PROTOS = new Map<string, object>();
 
+/**
+ * Registers the game classes (port/classes.ts calls it once with its namespace): each class whose name is a layout
+ * becomes that layout's prototype, and every named field gets a field_0xNN accessor on the class prototype (or on
+ * a STRUCT_PROTOS prototype for a struct without a class), so code addressing fields by layout offset still works.
+ */
 export function registerClasses(namespace: Record<string, unknown>): void {
     for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
-    // field_0xNN accessors on class prototypes, so code using layout offsets keeps working
     for (const [cls, map] of Object.entries(FIELD_NAMES)) {
         const C = CLASSES.get(cls);
         let proto: object | null = C ? C.prototype : null;
         if (!proto) { proto = {}; STRUCT_PROTOS.set(cls, proto); }
-        for (const [key, name] of Object.entries(map)) Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
+        for (const [key, name] of Object.entries(map)) {
+            Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
+        }
     }
 }
 
-// Layout initializer for `new X()` (root class constructors): X's fields and __cls, as zeroInit does.
-const LAYOUT_OF = new Map<Function, string>();      // class -> layout name
+// Class -> layout name, filled from CLASSES on the first initLayout call.
+const LAYOUT_OF = new Map<Function, string>();
+/**
+ * Layout initializer for `new C()` (called by the root class constructors with new.target): sets the fields of C's
+ * layout chain, base first, and __cls, as zeroInit does. The prototype is already C's.
+ */
 export function initLayout(obj: object, cls: Function): void {
     if (!LAYOUT_OF.size) for (const [name, C] of CLASSES) LAYOUT_OF.set(C, name);
     const name = LAYOUT_OF.get(cls);
@@ -4593,6 +4634,11 @@ export function initLayout(obj: object, cls: Function): void {
     Object.defineProperty(obj, '__cls', { value: name, writable: true, configurable: true, enumerable: false });
 }
 
+/**
+ * Turns obj into a zero-initialized instance of layout cls (the port's operator new for structs, embedded objects
+ * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype (or the struct
+ * accessor prototype) when there is one, records __cls and returns obj.
+ */
 export function zeroInit(obj: any, cls: string): any {
     const chain: string[] = [];
     for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) {
