@@ -2,7 +2,7 @@
 // the scheduler, players, game time, episode loading and the end-of-game checks.
 // The cell grid is an Array of rows; each row is a Uint16Array of object ids (EMPTY_CELL_ID = empty).
 // Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
-// notifyCallback is a function fn(notifyContext, value, code), or 0.
+// notifyCallback is a WorldNotifyCallback fn(notifyContext, value, code), or 0.
 // Original: vtable 0x48d2f0, size 0x50c.
 //
 // How it fits in: CApp creates the world (initWorldC for a single-player episode, initWorld / initWorldB for a
@@ -11,7 +11,7 @@
 // target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the current game hour has no
 // pending events, a handler returns 0, or the per-tick quota is reached. The quota (eventsPerTickBudget) is the
 // hour's events spread over one second of ticks, recomputed when the sync phase changes, which also advances the
-// scheduler one hour. The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at
+// scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its initial 0xff). The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at
 // construction. Creators add new map objects and players with registerObject (object table, and cell grid for
 // static objects); objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
 // Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in relay
@@ -38,6 +38,13 @@ import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
 import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { ElemPtr } from "../runtime/mem.ts";
+
+/**
+ * The world's notification callback fn(context, value, code): code is a NOTIFY code, value the object it concerns (or
+ * 0). Its result is returned by invokeNotifyCallback; no caller uses it.
+ */
+export type WorldNotifyCallback = (context: CApp, value: CGameObject | 0, code: number) => number | void;
 
 /**
  * The element type of each category list, by WORLD_LIST index (from the addToCategoryList calls: the buildings lists
@@ -56,7 +63,8 @@ export interface WorldListItems {
 }
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
-// 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
+// 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6. Only kinds 1, 2 and 6 are ever requested (NAME_KIND);
+// the tables of kinds 3..5 are unused.
 const NAME_TABLES = {
     // kind 1: gangsters ("Джон Гамбино", "Боб Джиновечи", ...)
     gangsters: [
@@ -78,24 +86,33 @@ const NAME_TABLES = {
         "Брэдфорт Мацио", "Гарри Маттерио", "Гарри Лучьянцо", "Гарри Костенца", "Пит Диносоно", "Питер Джантоци", "Пит Воченте", "Фил Джимантико", "Дэн Мелизо", "Фил Витторио", "Майк Ментимо", "Джон Анастоцо",
         "Фред Джантони", "Фредди Костели", "Бенджамин Грей", "Тим Делланьи", "Нейл Грандо", "Тори Дженко"
     ],
-    // kind 2 ("Лавка Джека", "Клуб Драго", ...)
-    kind2: ["Лавка Джека", "Клуб Драго", "Неудачника", "Тихая заводь", "Двадцать два", "Четыре двойки", "Салон 21", "У Люси"],
-    // kind 3 ("Ваш выбор", "Подкова", ...)
-    kind3: ["Ваш выбор", "Подкова", "Счастливчик", "Две шестерки", "Удача", "Птица-тройка", "Достоевский", "Тихий приют", "Колесо фортуны", "Золотая мечта"],
-    // kind 4 ("Две комнаты", "Эксклюзив", ...)
-    kind4: [
+    // kind 2: businesses ("Лавка Джека", "Клуб Драго", ...)
+    businesses: ["Лавка Джека", "Клуб Драго", "Неудачника", "Тихая заводь", "Двадцать два", "Четыре двойки", "Салон 21", "У Люси"],
+    // kind 3, never requested ("Ваш выбор", "Подкова", ...)
+    unusedKind3: ["Ваш выбор", "Подкова", "Счастливчик", "Две шестерки", "Удача", "Птица-тройка", "Достоевский", "Тихий приют", "Колесо фортуны", "Золотая мечта"],
+    // kind 4, never requested ("Две комнаты", "Эксклюзив", ...)
+    unusedKind4: [
         "Две комнаты", "Эксклюзив", "Восемнадцать", "Волшебник Го", "Три друга", "Сундучок", "Дева Мария", "Ника", "Семь гномов", "1001 ночь", "Sex machine", "Satisfaction guaranteed",
         "Playmate", "Sadist's", "Masquerade", "As you like it", "Foxy Lady", "Leather Goddess", "Whip-o-matic", "One night stand", "Grooming grove", "Little Bankok", "Cockpit", "Dickinson",
         "Harness heaven", "Hard Core", "Hardware", "Whoopie Boobs"
     ],
-    // kind 5 ("Карусель", "Джеймс Бонд", ...)
-    kind5: [
+    // kind 5, never requested ("Карусель", "Джеймс Бонд", ...)
+    unusedKind5: [
         "Карусель", "Джеймс Бонд", "Монако", "Континентал", "Беверли Хиллз", "Блэк Джэк", "Клондайк", "Мост на небо", "Седьмое чудо", "Эльдорадо", "Лихорадка", "Каскада",
         "Вегас Прайм", "Чикаго", "Манхэттен", "Двадцать одно"
     ],
     // kind 6: bosses ("Витто Грандо", "Дон Лучано", ...)
     bosses: ["Витто Грандо", "Дон Лучано", "Антонио Рьяцци", "Витторио Драго", "Дон Престо"],
 };
+/** The name kinds that pickUniqueRandomName is asked for. */
+export const NAME_KIND = {
+    /** A gangster's name (CCharacter). */
+    GANGSTER: 1,
+    /** A business name (CBusinessBuilding). */
+    BUSINESS: 2,
+    /** A boss's name, for an AI player (CAddPlayerControl). */
+    BOSS: 6,
+} as const;
 // Jump table of pickUniqueRandomName's switch (code addresses of the case blocks), indexed by name kind - 1 (0..5).
 const NAME_KIND_JUMP_TABLE = [0x43b027, 0x43b064, 0x43b0a1, 0x43b0de, 0x43b117, 0x43b14c];
 // Message position "none".
@@ -110,6 +127,21 @@ const EMPTY_CELL_ID = 0xea60;
 const MAX_OBJECTS = 0xea60;
 // Game hours from time 0 after which a demo player's time runs out (CDemoTimeoutCommand).
 const DEMO_TIME_LIMIT_HOURS = 0x384;
+// Length of the window over which runSchedulerTick sums the event processing time (G.eventProcessingTime), in
+// GetTickCount milliseconds.
+const EVENT_TIMING_WINDOW_MS = 0x44c;
+// The victory condition types of the episode file's VCOND lines (parseEpisodeFile).
+const VCOND_TYPE = {
+    NET_INCOME: 1,                  // CNetIncomeCondition
+    BUSINESS_COUNT: 2,              // CBusinessCountCondition
+    UNIT_TYPE_ELIMINATED: 3,        // CUnitTypeEliminatedCondition
+    RECRUIT_UNIT_TYPE: 4,           // CRecruitUnitTypeCondition
+    MARKET_SHARE: 5,                // CMarketShareCondition
+    CAPTURE_IN_DISTRICT: 6,         // CCaptureInDistrictCondition
+    REACH_LOCATION: 7,              // CReachLocationCondition
+    BUSINESSES_IN_AREA: 8,          // CBusinessesInAreaCondition
+    UNIT_TYPE_BELOW_COUNT: 9,       // CUnitTypeBelowCountCondition
+} as const;
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -124,13 +156,13 @@ export class CWorld {
     declare categoryLists: CObList<CGameObject | CVictoryCondition>[];   // by WORLD_LIST index, see WorldListItems
     // scheduler, timerObject: set by every constructor (initWorld*), never cleared
     declare scheduler: CScheduler;
-    declare unknown15e: number;
+    declare unused15e: number;          // never read or written (only zeroed by the layout)
     declare localPlayer: CLocalPlayer | 0;
     declare gameTime: CPtr;
     declare syncIntervalMs: number;
     declare gameRunning: number;
     declare timerObject: CTurnSyncTimer;
-    declare notifyCallback: ((context: CApp, value: any, code: number) => any) | 0;
+    declare notifyCallback: WorldNotifyCallback | 0;
     declare notifyContext: CApp | 0;
     declare isHost: number;
     declare isRelayMode: number;
@@ -750,7 +782,7 @@ export class CWorld {
             }
             G.eventProcessingTime = (G.eventProcessingTime + ((readTickCount() - G.eventProcessingStart) | 0)) | 0;
             const now = readTickCount() | 0;
-            if (now > ((G.eventTimingWindowStart + 0x44c) | 0)) {
+            if (now > ((G.eventTimingWindowStart + EVENT_TIMING_WINDOW_MS) | 0)) {
                 G.eventProcessingTime = 0;
                 G.eventTimingWindowStart = readTickCount() | 0;
             }
@@ -810,7 +842,7 @@ export class CWorld {
 
     // Original: sub_43af34 at 0x43af34
     /** Stores the notification callback fn(context, value, code) and its context */
-    setNotifyCallback(callback: (context: CApp, value: any, code: number) => any, context: CApp) {
+    setNotifyCallback(callback: WorldNotifyCallback, context: CApp) {
         this.notifyCallback = callback;
         this.notifyContext = context;
         return context;
@@ -837,7 +869,7 @@ export class CWorld {
                     break;
                 case 0x43b064:
                     for (;;) {
-                        name = NAME_TABLES.kind2[(rand() % 8) | 0];
+                        name = NAME_TABLES.businesses[(rand() % 8) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
@@ -846,7 +878,7 @@ export class CWorld {
                     break;
                 case 0x43b0a1:
                     for (;;) {
-                        name = NAME_TABLES.kind3[(rand() % 0xa) | 0];
+                        name = NAME_TABLES.unusedKind3[(rand() % 0xa) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
@@ -855,7 +887,7 @@ export class CWorld {
                     break;
                 case 0x43b0de:
                     for (;;) {
-                        name = NAME_TABLES.kind4[(rand() % 0x1c) | 0];
+                        name = NAME_TABLES.unusedKind4[(rand() % 0x1c) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
@@ -864,7 +896,7 @@ export class CWorld {
                     break;
                 case 0x43b117:
                     for (;;) {
-                        name = NAME_TABLES.kind5[(rand() % 0x10) | 0];
+                        name = NAME_TABLES.unusedKind5[(rand() % 0x10) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
                         const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
@@ -886,7 +918,7 @@ export class CWorld {
     }
 
     // Original: sub_43b1d8 at 0x43b1d8
-    /** Sets ready flag A; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set */
+    /** Sets isEpisodeLoaded; notifies callback(0, NOTIFY.WORLD_LOADED) once isLocalPlayerJoined and isMapLoaded are set too */
     markEpisodeLoaded() {
         this.isEpisodeLoaded = 1;
         if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
@@ -896,10 +928,10 @@ export class CWorld {
     }
 
     // Original: sub_43b210 at 0x43b210
-    /** Sets ready flag C; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set */
+    /** Sets isMapLoaded; notifies callback(0, NOTIFY.WORLD_LOADED) once isEpisodeLoaded and isLocalPlayerJoined are set too */
     markMapLoaded() {
         this.isMapLoaded = 1;
-        let result = 1;
+        let result: number | void = 1;
         if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
             result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
@@ -907,7 +939,7 @@ export class CWorld {
     }
 
     // Original: sub_43b248 at 0x43b248
-    /** Returns 1 if ready flags A and B are both set, else 0 */
+    /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0 */
     isEpisodeLoadedAndJoined() {
         if (this.isLocalPlayerJoined !== 0 && this.isEpisodeLoaded !== 0) {
             return 1;
@@ -1284,7 +1316,7 @@ export class CWorld {
     // Original: sub_43bd80 at 0x43bd80
     // There is no bound check against the 200 entries.
     /** Copies count packed start positions and stores the count. */
-    setStartPositions(packedPositions: any, count: number) {
+    setStartPositions(packedPositions: ElemPtr, count: number) {
         const byteCount = int16(count) << 2;
         // UNVERIFIED: the original can overflow startPositions here when count > 200.
         // The only caller passes the CMapSetupControl's array of {int16, int16} records; memmove serializes them into
@@ -1796,23 +1828,23 @@ export class CWorld {
         // VCOND <type> <player id> <type-specific fields>
         while (word === "VCOND" && !epFile.eof) {
             const condType = int16(epFile.scanValues(" %d ").values[0] ?? 0);
-            if (condType === 1) {
+            if (condType === VCOND_TYPE.NET_INCOME) {
                 const [playerId = 0, income = 0] = epFile.scanValues(" %d %ld ").values;
                 const condition = new CNetIncomeCondition();
                 this.addVictoryCondition(condition.initNetIncomeCondition(this.findPlayerByEpisodeId(playerId), income));
-            } else if (condType === 2) {
+            } else if (condType === VCOND_TYPE.BUSINESS_COUNT) {
                 const [playerId = 0, count = 0, kind = 0] = epFile.scanValues(" %d %d %d ").values;
                 const condition = new CBusinessCountCondition();
                 this.addVictoryCondition(condition.initBusinessCountCondition(this.findPlayerByEpisodeId(playerId), count, int16(kind)));
-            } else if (condType === 3) {
+            } else if (condType === VCOND_TYPE.UNIT_TYPE_ELIMINATED) {
                 const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
                 const condition = new CUnitTypeEliminatedCondition();
                 this.addVictoryCondition(condition.initUnitTypeEliminatedCondition(this.findPlayerByEpisodeId(playerId), int16(unitType)));
-            } else if (condType === 4) {
+            } else if (condType === VCOND_TYPE.RECRUIT_UNIT_TYPE) {
                 const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
                 const condition = new CRecruitUnitTypeCondition();
                 this.addVictoryCondition(condition.initRecruitUnitTypeCondition(this.findPlayerByEpisodeId(playerId), int16(unitType)));
-            } else if (condType === 5) {
+            } else if (condType === VCOND_TYPE.MARKET_SHARE) {
                 const vcond = epFile.scanValues(" %d %f %d ");
                 if (vcond.count !== 3) {
                     return fail("Syntax error in vcond 5", 0x99);
@@ -1820,7 +1852,7 @@ export class CWorld {
                 const [playerId, share, kind] = vcond.values;
                 const condition = new CMarketShareCondition();
                 this.addVictoryCondition(condition.initMarketShareCondition(this.findPlayerByEpisodeId(playerId), share, int16(kind)));
-            } else if (condType === 6) {
+            } else if (condType === VCOND_TYPE.CAPTURE_IN_DISTRICT) {
                 const vcond = epFile.scanValues(" %d %d ");
                 if (vcond.count !== 2) {
                     return fail("Syntax error in vcond 6", 0xa5);
@@ -1828,7 +1860,7 @@ export class CWorld {
                 const [playerId, district] = vcond.values;
                 const condition = new CCaptureInDistrictCondition();
                 this.addVictoryCondition(condition.initCaptureInDistrictCondition(this.findPlayerByEpisodeId(playerId), int16(district)));
-            } else if (condType === 7) {
+            } else if (condType === VCOND_TYPE.REACH_LOCATION) {
                 const vcond = epFile.scanValues(" %d %d %d %d %d ");
                 if (vcond.count !== 5) {
                     return fail("Syntax error in vcond 7", 0xb0);
@@ -1837,7 +1869,7 @@ export class CWorld {
                 const condition = new CReachLocationCondition();
                 this.addVictoryCondition(condition.initReachLocationCondition(this.findPlayerByEpisodeId(playerId), pack16(x, y),
                     toFloat32(fromInt32(int16(maxDistance))), int16(unitType)));
-            } else if (condType === 8) {
+            } else if (condType === VCOND_TYPE.BUSINESSES_IN_AREA) {
                 const vcond = epFile.scanValues(" %d %d %d %d %d %d %d ");
                 if (vcond.count !== 7) {
                     return fail("Syntax error in vcond 8", 0xbf);
@@ -1846,7 +1878,7 @@ export class CWorld {
                 const condition = new CBusinessesInAreaCondition();
                 this.addVictoryCondition(condition.initBusinessesInAreaCondition(this.findPlayerByEpisodeId(playerId), pack16(minX, minY),
                     pack16(maxX, maxY), int16(kind), count));
-            } else if (condType === 9) {
+            } else if (condType === VCOND_TYPE.UNIT_TYPE_BELOW_COUNT) {
                 const vcond = epFile.scanValues(" %d %d %d ");
                 if (vcond.count !== 3) {
                     return fail("Syntax error in vcond 9", 0xcf);
@@ -1923,19 +1955,20 @@ export class CWorld {
             word = readWord(" %s ");
         }
 
-        // BRIBEADVANCE <player id> <level> <favour points> <bribe total>
+        // BRIBEADVANCE <player id> <body> <favour points> <bribe total> (body: the bribed body, an index of favourPoints
+        // and bribeTotals)
         while (word === "BRIBEADVANCE" && !epFile.eof) {
             const bribe = epFile.scanValues(" %d %d %f %ld ");
             if (bribe.count !== 4) {
                 return fail("Syntax error in bribeadvance desc.", 0x128);
             }
-            const [playerId, level, favourPoints, bribeTotal] = bribe.values;
+            const [playerId, body, favourPoints, bribeTotal] = bribe.values;
             const player = this.findPlayerByEpisodeId(playerId);
             if (player === 0) {
                 return fail("Invalid player id in bribeadvance desc.", 0x132);
             }
-            player.setFavourPoints(int16(level), favourPoints);
-            player.setBribeTotal(int16(level), bribeTotal);
+            player.setFavourPoints(int16(body), favourPoints);
+            player.setBribeTotal(int16(body), bribeTotal);
             word = readWord(" %s ");
         }
 
@@ -2175,10 +2208,10 @@ export class CWorld {
     }
 
     // Original: sub_43b1a0 at 0x43b1a0
-    /** Sets ready flag B; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set. */
+    /** Sets isLocalPlayerJoined; notifies callback(0, NOTIFY.WORLD_LOADED) once isEpisodeLoaded and isMapLoaded are set too. */
     markLocalPlayerJoined() {
         this.isLocalPlayerJoined = 1;
-        let result = 1;
+        let result: number | void = 1;
         if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
             result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
