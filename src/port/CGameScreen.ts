@@ -3933,7 +3933,7 @@ export class CGameScreen {
             if (!(int16(this.textEntryMode) > 0)) {
                 packet = new CPacket().initPacket();
                 if (packet !== 0) {
-                    packet.writeChatMessage(G.app.getConfig().getPlayerName(), text);
+                    packet.writeChatMessage(G.app.getConfig().getPlayerName(), text as string);   // cbyte above already read it
                     if (comm.sendPacket(packet) === 0) {
                         if ((packet as CPacket | 0) !== 0) {
                             packet.destroy(1);
