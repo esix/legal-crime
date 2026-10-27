@@ -55,7 +55,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { emptyAppConfigDtor } from "./trivial.ts";
 import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
-import type { CursorHandle, Hwnd } from "../host/state.ts";
+import type { CursorHandle, HostModule, Hwnd } from "../host/state.ts";
 // </imports>
 import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
@@ -476,7 +476,7 @@ export class CApp {
     // the display (primary surface + back buffer), then either the network start
     // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
-    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: string | 0): number {
+    initWindowAndDisplay(hInstance: HostModule | 0, nCmdShow: number, launchNetwork: number, hostAddress: string | 0): number {
         this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
         this.gotoCursor = LoadCursorA(hInstance, "GotoCur");
         this.attackCursor = LoadCursorA(hInstance, "AttackCu");

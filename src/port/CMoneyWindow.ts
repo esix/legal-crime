@@ -21,7 +21,7 @@ export class CMoneyWindow {
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor
     declare amountSlider: CScrollBar;
-    declare recipientItems: CList;
+    declare recipientItems: CList<CMoneyRecipient>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -112,8 +112,8 @@ export class CMoneyWindow {
       if (this.surface === 0) {
         return backBuffer;
       }
-      let item;
-      item = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
+      let item: CMoneyRecipient | 0;
+      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.left = 0;
@@ -139,8 +139,8 @@ export class CMoneyWindow {
       checkRect.right = 0x138;
       checkRect.bottom = 0x13e;
       let count = 0;
-      const boxList = this.recipientItems;
-      item = boxList.moveFirst();
+      const recipients = this.recipientItems;      // an embedded list, never reassigned
+      item = recipients.moveFirst();
       if (item !== 0) {
         let boxY = 0xbd;
         do {
@@ -148,79 +148,74 @@ export class CMoneyWindow {
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0xe0, boxY);
           }
-          item = boxList.moveNext();
+          item = recipients.moveNext();
           boxY = (boxY + 0x1e) | 0;
           if (uge(boxY, 0x171)) break;
         } while (item !== 0);
         count = ((boxY + -0xbd) / 0x1e) | 0;
       }
       if (count < 0xc && item !== 0) {
-        const boxList2 = this.recipientItems;
         let boxY2 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
           backBuffer.drawSurface(this.surface, srcRect, 0x152, (boxY2 + -0xb7) | 0);
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0x158, boxY2);
           }
-          item = boxList2.moveNext();
+          item = recipients.moveNext();
           boxY2 = (boxY2 + 0x1e) | 0;
           count = (count + 1) | 0;
           if (count >= 0xc) break;
         } while (item !== 0);
       }
       if (count < 0x12 && item !== 0) {
-        const boxList3 = this.recipientItems;
         let boxY3 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
           backBuffer.drawSurface(this.surface, srcRect, 0x1ca, (boxY3 + -0x16b) | 0);
           if (item.isRecipientChecked() !== 0) {
             backBuffer.drawSurface(this.surface, checkRect, 0x1d0, boxY3);
           }
-          item = boxList3.moveNext();
+          item = recipients.moveNext();
           boxY3 = (boxY3 + 0x1e) | 0;
           count = (count + 1) | 0;
           if (count >= 0x12) break;
         } while (item !== 0);
       }
       count = 0;
-      const nameList = this.recipientItems;
-      item = nameList.moveFirst();
+      item = recipients.moveFirst();
       if (item !== 0) {
         let nameY = 0xc1;
         do {
           const playerName = item.getPlayerName();
-          if (playerName !== 0) {
+          if ((playerName as string | 0) !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, 3, 2);
           }
-          item = nameList.moveNext();
+          item = recipients.moveNext();
           nameY = (nameY + 0x1e) | 0;
           if (uge(nameY, 0x175)) break;
         } while (item !== 0);
         count = ((nameY + -0xc1) / 0x1e) | 0;
       }
       if (count < 0xc && item !== 0) {
-        const nameList2 = this.recipientItems;
         let nameY2 = (Math.imul(count, 0x1e) + 0xd) | 0;
         do {
           const playerName = item.getPlayerName();
-          if (playerName !== 0) {
+          if ((playerName as string | 0) !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, 3, 2);
           }
-          item = nameList2.moveNext();
+          item = recipients.moveNext();
           nameY2 = (nameY2 + 0x1e) | 0;
           if (nameY2 >= 0x175) break;
         } while (item !== 0);
         count = ((nameY2 + -0xd) / 0x1e) | 0;
       }
       if (count < 0x12 && item !== 0) {
-        const nameList3 = this.recipientItems;
         let nameY3 = (Math.imul(count, 0x1e) + -0xa7) | 0;
         do {
           const playerName = item.getPlayerName();
-          if (playerName !== 0) {
+          if ((playerName as string | 0) !== 0) {
             drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, 3, 2);
           }
-          item = nameList3.moveNext();
+          item = recipients.moveNext();
           nameY3 = (nameY3 + 0x1e) | 0;
           if (nameY3 >= 0x175) break;
         } while (item !== 0);
@@ -264,7 +259,7 @@ export class CMoneyWindow {
         G.app.playSound(SOUND.CLICK, 0);
         return 2;
       }
-      let recipItem;                                            // used by the common tail below
+      let recipItem!: CMoneyRecipient | 0;                      // used by the common tail below; set on every path to it
       let found = false;                                  // control-flow flag: a column-2 hit goes to the common tail
       if (x > 0xdc && x < 0xf6) {
         let row1 = 0;
