@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.ts";
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>
@@ -55,11 +55,8 @@ export class CCop extends CMobileObject {
             const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;
             // float local written by getDistanceTo before it is read; it returns that reference.
             const distance = this.getDistanceTo(target);
-            const st1 = fromDouble(distance); // float32 value, exact
-            const st0 = fromInt32(1);
-            // compare ST0 = 1.0 with ST1 = value, pop both
-            const sw = fcomSW(st0, st1);
-            if ((sw & 0x100) !== 0) {           // C0: 1.0 < value, or unordered
+            // more than one cell away from the target (or unordered)
+            if (x87LtOrUnordered(fromInt32(1), fromDouble(distance))) {
               break L_423bf3;
             }
             if (!target.getKind()) {

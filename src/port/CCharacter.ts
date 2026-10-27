@@ -6,7 +6,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
-import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
@@ -566,11 +566,9 @@ export class CCharacter extends CMobileObject {
                   const objOwner = obj.getOwner();
                   if (this.owner.getRelation(objOwner) === 1) {
                     const distance = this.getDistanceTo(obj);
-                    const st_d = fromDouble(distance);
-                    const dist = toFloat32(st_d);
-                    const sw_1 = fcomSW(st_d, fromDouble(cellObjDist));
-                    // below and ordered (C0 set, C2 clear)
-                    if ((sw_1 & 0x100) !== 0 && (sw_1 & 0x400) === 0) {
+                    const distanceX87 = fromDouble(distance);
+                    const dist = toFloat32(distanceX87);
+                    if (x87Lt(distanceX87, fromDouble(cellObjDist))) {
                       nearestCellObj = obj;
                       cellObjDist = dist;
                     }
@@ -619,14 +617,12 @@ export class CCharacter extends CMobileObject {
                 }
                 const unitDist = this.getDistanceTo(unit);
                 if (unit.isUnderAttack()) {
-                  const sw_2 = fcomSW(fromDouble(unitDist), fromDouble(fighterDist));
-                  if ((sw_2 & 0x100) !== 0 && (sw_2 & 0x400) === 0) {
+                  if (x87Lt(fromDouble(unitDist), fromDouble(fighterDist))) {
                     nearestFighter = unit;
                     fighterDist = unitDist;
                   }
                 } else {
-                  const sw_3 = fcomSW(fromDouble(unitDist), fromDouble(enemyDist));
-                  if ((sw_3 & 0x100) !== 0 && (sw_3 & 0x400) === 0) {
+                  if (x87Lt(fromDouble(unitDist), fromDouble(enemyDist))) {
                     nearestEnemy = unit;
                     enemyDist = unitDist;
                   }
@@ -638,9 +634,8 @@ export class CCharacter extends CMobileObject {
           cellX = ((cellX + 1) << 16) >> 16;
         } while ((int16(this.mobileCellPos) + radius) >= cellX);
       }
-      const sw_4 = fcomSW(fromDouble(enemyDist), fromDouble(fighterDist));
       let obj: any;
-      if ((sw_4 & 0x100) !== 0 && (sw_4 & 0x400) === 0) {
+      if (x87Lt(fromDouble(enemyDist), fromDouble(fighterDist))) {
         obj = nearestEnemy;
       } else {
         obj = nearestFighter;
@@ -807,9 +802,7 @@ export class CCharacter extends CMobileObject {
         }
         if (!attack && mode === 1) {
           const distance3 = this.getDistanceTo(obj);
-          const sw_5 = fcomSW(fromDouble(distance3), fromDouble(CLOSE_ATTACK_DISTANCE));
-          // below or equal and ordered (C0 or C3 set, C2 clear)
-          if ((sw_5 & 0x400) === 0 && (sw_5 & 0x4100) !== 0) {
+          if (x87Le(fromDouble(distance3), fromDouble(CLOSE_ATTACK_DISTANCE))) {
             attack = true;
           }
         }
@@ -824,9 +817,7 @@ export class CCharacter extends CMobileObject {
             break L_b2ca;
           }
           const distance4 = this.getDistanceTo(obj);
-          const sw_6 = fcomSW(fromDouble(distance4), fromDouble(CLOSE_ATTACK_DISTANCE));
-          // below or equal and ordered (C0 or C3 set, C2 clear)
-          if (!((sw_6 & 0x400) === 0 && (sw_6 & 0x4100) !== 0)) {
+          if (!x87Le(fromDouble(distance4), fromDouble(CLOSE_ATTACK_DISTANCE))) {
             break L_b2ca;
           }
         }
@@ -1038,10 +1029,8 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       const distance = this.getDistanceTo(target);
-      const st_a = fromDouble(distance);
-      const st_b = fromDouble(UNIT_TYPES[this.unitType].range);
-      const sw = fcomSW(st_b, st_a);
-      if ((sw & 0x100) !== 0) {               // range < distance
+      const range = fromDouble(UNIT_TYPES[this.unitType].range);
+      if (x87LtOrUnordered(range, fromDouble(distance))) {
         return 0;
       }
       if (target.isAlive() === 0) {
@@ -1159,14 +1148,11 @@ export class CCharacter extends CMobileObject {
     // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f (ordered), else 1.0 / f truncated to uint16.
     /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
     getFireInterval() {
-      const st_f = fromDouble(UNIT_TYPES[this.unitType].fireRate);
-      const sw = fcomSW(fromInt32(1), st_f);
-      // 1.0 <= f and ordered (C0 or C3 set, C2 clear)
-      if (!((sw & 0x4100) === 0) && !((sw & 0x400) !== 0)) {
+      const fireRate = fromDouble(UNIT_TYPES[this.unitType].fireRate);
+      if (x87Le(fromInt32(1), fireRate)) {
         return 1;
       }
-      const st_q = div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate));
-      return crtFtoUint16(st_q);
+      return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));
     }
 
     // Original: sub_42bc00 at 0x42bc00
