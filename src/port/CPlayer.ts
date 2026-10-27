@@ -706,7 +706,7 @@ export class CPlayer extends CGameObject {
       for (;;) {
         if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
           const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-          if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+          if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
             if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
               playGameSound(SOUND.FBI_INFORMS, 0);
               item.updateRelation();
@@ -868,7 +868,7 @@ export class CPlayer extends CGameObject {
         if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
             (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
           const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-          if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+          if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
             if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
               playGameSound(SOUND.FBI_INFORMS, 0);
               const delayMin = Math.imul(getBaseTimeInterval(), GANGSTER_REVEAL_HOURS);
@@ -902,7 +902,7 @@ export class CPlayer extends CGameObject {
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let item = buildings.seek(LIST_OP.FIRST, 0);
       while (item !== 0) {
-        if (item.getKind() === KIND.HQ && item.getRelation() !== RELATION.ENEMY &&
+        if (item.getKind() === KIND.HQ && item.getLocalRelation() !== RELATION.ENEMY &&
             this.getRelation(item.getOwner()) === RELATION.ENEMY) {
           playGameSound(SOUND.FBI_INFORMS, 0);
           item.updateRelation();

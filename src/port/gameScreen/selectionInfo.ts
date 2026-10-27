@@ -62,7 +62,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
   selected.drawInfoPanel(screen.sprites, shiftHeld);
   let textBuf = "";
   textBuf = format("%s", selected.getTypeName());
-  const nameRelation = selected.getRelation();
+  const nameRelation = selected.getLocalRelation();
   const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
   let barColor = 0;
   let progress = 0;
@@ -122,7 +122,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = 0x40ad3e;
         continue;
       case 0x40acc8: {
-        const relation = selected.getRelation();
+        const relation = selected.getLocalRelation();
         if (relation === RELATION.ENEMY) {
           drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);   // "Headquarters"
         } else if (relation === RELATION.ALLY) {
@@ -160,7 +160,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
           pc = 0x40b37b;
           continue;
         }
-        if (selected.getRelation() === RELATION.UNSEEN) {
+        if (selected.getLocalRelation() === RELATION.UNSEEN) {
           pc = 0x40af11;
           continue;
         }
@@ -287,7 +287,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = 0x40b337;
         continue;
       case 0x40b337:
-        jumpIndex = selected.getRelation();
+        jumpIndex = selected.getLocalRelation();
         pc = ugt(jumpIndex, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[jumpIndex];
         continue;
       case 0x40b34f:
@@ -360,19 +360,19 @@ export function drawSelectionInfo(screen: CGameScreen) {
         continue;
       }
       case 0x40b5fd:
-        if (selected.getRelation() === RELATION.SELF) {
+        if (selected.getLocalRelation() === RELATION.SELF) {
           pc = 0x40b748;
           continue;
         }
-        if (selected.getRelation() === 4) {
+        if (selected.getLocalRelation() === 4) {
           pc = 0x40b748;
           continue;
         }
-        if (selected.getRelation() === RELATION.ENEMY) {
+        if (selected.getLocalRelation() === RELATION.ENEMY) {
           pc = 0x40b748;
           continue;
         }
-        if (selected.getRelation() === RELATION.NO_OWNER) {
+        if (selected.getLocalRelation() === RELATION.NO_OWNER) {
           pc = 0x40b748;
           continue;
         }
@@ -380,7 +380,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = 0x40b664;
         continue;
       case 0x40b664:
-        jumpIndex = selected.getRelation();
+        jumpIndex = selected.getLocalRelation();
         pc = ugt(jumpIndex, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[jumpIndex];
         continue;
       case 0x40b680:

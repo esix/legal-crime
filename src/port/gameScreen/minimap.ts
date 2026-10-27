@@ -268,7 +268,7 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
 // Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
 // buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
 function minimapBuildingColor(building: CMapObject, colors: number[]) {
-    const relation = building.getRelation();
+    const relation = building.getLocalRelation();
     if ((relation >>> 0) > 4) {
         return null;
     }

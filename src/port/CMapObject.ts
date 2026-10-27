@@ -109,8 +109,8 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_402aa0 at 0x402aa0
-    /** Returns the cached relation of the local player to the owner. */
-    getRelation() {
+    /** Returns localRelation, the cached RELATION of the local player to the owner (see CPlayer.getRelation(other)). */
+    getLocalRelation() {
         return this.localRelation;
     }
 

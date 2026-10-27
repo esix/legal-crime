@@ -127,7 +127,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
           if (screen.mapViewTop >= labelY) break L_tail;
           if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
-          const relation = hovered.getRelation();
+          const relation = hovered.getLocalRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
             case RELATION.SELF: case 4:
@@ -282,7 +282,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
           if (screen.mapViewTop >= labelY) break L_tail;
           if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
-          const relation = hovered.getRelation();
+          const relation = hovered.getLocalRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
             case RELATION.SELF: case 4:
