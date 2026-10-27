@@ -808,6 +808,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
             const drop = packet.readPlayerDroppedNotice();
             const droppedSlot = this.findSlotById(drop.slotId);
+            // The original calls through localSlot and senderSlot below without a NULL test.
             const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
             result = packet.getPlayerId();
             const senderSlot = this.findSlotById(result & 0xff) as CNetPlayerSlot;
