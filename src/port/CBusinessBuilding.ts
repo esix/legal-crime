@@ -448,8 +448,8 @@ export class CBusinessBuilding extends CStaticObject {
         if (localPlayer.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
           break tail;
         }
-        const blk = this.parentBlock as CCityBlock;
-        if (blk.isBlockTimerExpired() === 0) {
+        const block = this.parentBlock as CCityBlock;
+        if (block.isBlockTimerExpired() === 0) {
           break tail;
         }
         const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"
