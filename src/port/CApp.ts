@@ -45,7 +45,7 @@ import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage } from "./application/windowMessages.ts";
-import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, WndClass } from "./classes.ts";
+import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -64,8 +64,6 @@ const WM_WORLD_NOTIFY = 0x3e9;
 // Messages windowProc handles that host/ does not name (winuser.h, mmsystem.h).
 const WM_DEADCHAR = 0x103;
 const MM_MCINOTIFY = 0x3b9;
-// The settings file.
-const CONFIG_FILE_PATH = "Capone.config";
 
 /** G.selectedScenario values (episode indices into EPISODE_FILE_NAMES) that the app tests. */
 export const SCENARIO = {
