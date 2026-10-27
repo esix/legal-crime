@@ -1,5 +1,5 @@
-// Episode victory condition: a player owns at least N businesses of a given illegal kind (or any) inside a
-// rectangle of the map. Built by the episode loader. Extends CVictoryCondition.
+// Episode victory condition, VCOND type 8 (VCOND_TYPE.BUSINESSES_IN_AREA in CWorld.parseEpisodeFile): a player owns
+// at least N businesses of a given illegal kind (or any) inside a rectangle of the map. Extends CVictoryCondition.
 // boxMin / boxMax are packed cell positions (low 16 bits x, high 16 bits y, signed).
 // Original: vtable 0x4913e8, size 0x18.
 // <imports>

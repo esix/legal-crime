@@ -1,6 +1,6 @@
-// Episode goal condition: a living unit of a given type (or any type) gets within a distance of a map
-// location (base CVictoryCondition). Episode condition type 7. The target position is packed
-// (x | y << 16); the distance is a float32.
+// Episode victory condition, VCOND type 7 (VCOND_TYPE.REACH_LOCATION in CWorld.parseEpisodeFile): a living unit of a
+// given type (or any type) gets within a distance of a map location. Extends CVictoryCondition. The target position
+// is packed (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.
 // <imports>
 import { fromDouble, toFloat32, x87Ge } from "../runtime/x87.ts";
@@ -63,7 +63,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     // maxDist is a float32. Returns this.
     /** Constructor (CReachLocationCondition). */
     initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: number, maxDist: number, unitTypeId: number): this {
-      this.initVictoryCondition();                                    // CVictoryCondition ctor
+      this.initVictoryCondition();
       setClass(this, CReachLocationCondition);
       this.player = ownerPlayer;
       this.targetPosition = targetPos | 0;

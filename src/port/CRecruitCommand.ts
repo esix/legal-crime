@@ -39,8 +39,8 @@ export class CRecruitCommand extends CCommand {
     declare startTime: CPtr;
     declare endTime: CPtr;
     // Original: sub_427505 at 0x427505
-    // Execute. The event code is read as a word.
-    // Unit table at 0x480e38 (stride 0x34): +0 int32 cost, +8 int16 duration.
+    // Execute. The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
+    // cost (UNIT_TYPES).
     onTimerEvent(eventCode: number) {
       // getObjectById reads only the low word of the id
       if (!this.world.getObjectById(this.actorId(0))) {
@@ -156,7 +156,6 @@ export class CRecruitCommand extends CCommand {
     }
 
     // Original: sub_427850 at 0x427850
-    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
@@ -171,7 +170,6 @@ export class CRecruitCommand extends CCommand {
     }
 
     // Original: sub_429830 at 0x429830
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.RECRUIT;
     }
@@ -179,9 +177,9 @@ export class CRecruitCommand extends CCommand {
     // Original: sub_4274b5 at 0x4274b5
     /** Constructor (CRecruitCommand). */
     initRecruitCommand(world: CWorld, site: CHotelHQ | CBusinessBuilding, unitType: number): this {
-      this.initCommand(world);                 // CCommand ctor(world)
-      this.startTime.clearValue();            // CPtr init
-      this.endTime.clearValue();            // CPtr init
+      this.initCommand(world);
+      this.startTime.clearValue();
+      this.endTime.clearValue();
       setClass(this, CRecruitCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor id, 0 target ids, 1 param
       const id = site.getObjectId();      // 16-bit id
@@ -194,7 +192,7 @@ export class CRecruitCommand extends CCommand {
     // Used by the object factory.
     /** Default constructor (CRecruitCommand). */
     initRecruitCommandDefault(): this {
-      this.initCommand(0);                    // CCommand ctor(world = 0)
+      this.initCommand(0);
       this.startTime.clearValue();
       this.endTime.clearValue();
       setClass(this, CRecruitCommand);

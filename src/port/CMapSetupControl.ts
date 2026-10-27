@@ -243,7 +243,6 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403c20 at 0x403c20
-    // Write.
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.randomSeed);
       stream.writeInt16(this.mapWidth);
@@ -257,7 +256,6 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403c80 at 0x403c80
-    // Read.
     readFromStream(stream: CGameInput) {
       this.randomSeed = stream.readInt16();
       this.mapWidth = stream.readInt16();
@@ -290,7 +288,7 @@ export class CMapSetupControl extends CControl {
     // Default constructor, used by the object factory.
     /** Default constructor (CMapSetupControl). */
     initMapSetupControlDefault(): this {
-      this.initFactoryObject();                // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CMapSetupControl);
       this.world = 0;
@@ -307,7 +305,7 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403d46 at 0x403d46
     /** Constructor (CMapSetupControl). */
     initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
-      this.initFactoryObject();                // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CMapSetupControl);
       this.world = world;

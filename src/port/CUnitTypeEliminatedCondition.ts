@@ -1,5 +1,5 @@
-// Episode goal condition: no living unit of a given type remains (base CVictoryCondition). Episode
-// condition type 3.
+// Episode victory condition, VCOND type 3 (VCOND_TYPE.UNIT_TYPE_ELIMINATED in CWorld.parseEpisodeFile): no living
+// unit of a given type remains. Extends CVictoryCondition.
 // Original: vtable 0x4913d0, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
@@ -43,7 +43,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     // Returns this.
     /** Constructor (CUnitTypeEliminatedCondition). */
     initUnitTypeEliminatedCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): this {
-      this.initVictoryCondition();                                    // CVictoryCondition ctor
+      this.initVictoryCondition();
       setClass(this, CUnitTypeEliminatedCondition);
       this.player = ownerPlayer;
       this.unitType = unitTypeId | 0;

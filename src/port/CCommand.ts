@@ -78,7 +78,6 @@ export class CCommand extends CFactoryObject {
         result = stream.writeInt16(count);
         let i = 0;
         if (count > i) {
-          // buffer pointer re-read every iteration
           for (;;) {
             const id = this.actorIds[i] & 0xffff;
             result = stream.writeInt32(id);
@@ -173,7 +172,6 @@ export class CCommand extends CFactoryObject {
         let i = 0;
         const count = this.actorCount;
         if (count > i) {
-          // both re-read per iteration
           do {
             const obj = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
             if (!obj) {
@@ -290,7 +288,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426a90 at 0x426a90
     /** Constructor (CCommand). */
     initCommand(world: CWorld | 0): this {
-      this.initFactoryObject();                       // base constructor
+      this.initFactoryObject();
       setClass(this, CCommand);
       this.world = world as CWorld;                   // 0 only until setWorld (see above)
       if (world && world.getLocalPlayer()) {

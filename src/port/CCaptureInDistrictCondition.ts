@@ -1,5 +1,5 @@
-// Episode goal condition: the player owns a building of a given district class that runs an illegal
-// operation (base CVictoryCondition). Episode condition type 6.
+// Episode victory condition, VCOND type 6 (VCOND_TYPE.CAPTURE_IN_DISTRICT in CWorld.parseEpisodeFile): the player
+// owns a building of a given district class that runs an illegal operation. Extends CVictoryCondition.
 // Original: vtable 0x4913ac, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
@@ -50,7 +50,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     // Returns this.
     /** Constructor (CCaptureInDistrictCondition). */
     initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): this {
-      this.initVictoryCondition();                                    // CVictoryCondition ctor
+      this.initVictoryCondition();
       setClass(this, CCaptureInDistrictCondition);
       this.player = ownerPlayer;
       this.districtClass = district | 0;

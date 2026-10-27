@@ -1,5 +1,5 @@
-// Episode goal condition VCOND 5: a player's share of a market exceeds a threshold (a float32).
-// Base CVictoryCondition.
+// Episode victory condition, VCOND type 5 (VCOND_TYPE.MARKET_SHARE in CWorld.parseEpisodeFile): a player's share of
+// a market exceeds a threshold (a float32). Extends CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>
 import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
@@ -39,7 +39,7 @@ export class CMarketShareCondition extends CVictoryCondition {
     // Returns this.
     /** Constructor (CMarketShareCondition). */
     initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): this {
-      this.initVictoryCondition();                                    // CVictoryCondition ctor
+      this.initVictoryCondition();
       setClass(this, CMarketShareCondition);
       this.player = ownerPlayer;
       // The threshold is stored as float32

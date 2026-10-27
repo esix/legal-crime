@@ -1,5 +1,5 @@
-// Episode-end condition met once the first player's net income exceeds a threshold. Built only by the episode
-// loader. Base CVictoryCondition.
+// Episode victory condition, VCOND type 1 (VCOND_TYPE.NET_INCOME in CWorld.parseEpisodeFile): met once the first
+// player's net income exceeds a threshold. Extends CVictoryCondition.
 // Original: vtable 0x49137c, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";

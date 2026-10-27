@@ -43,7 +43,7 @@ export class CCopMoveCommand extends CMovementCommand {
     // Original: sub_423eb0 at 0x423eb0
     /** Constructor (CCopMoveCommand). */
     initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): this {
-      this.initMovementCommand(world);                 // CMovementCommand ctor
+      this.initMovementCommand(world);
       setClass(this, CCopMoveCommand);
       this.actor = actor;
       this.destination = dest;

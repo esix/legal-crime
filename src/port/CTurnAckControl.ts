@@ -48,7 +48,7 @@ export class CTurnAckControl extends CControl {
     // Default constructor used by the control factory (id 4).
     /** Default constructor (CTurnAckControl). */
     initTurnAckControlDefault(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CTurnAckControl);
       this.senderPlayerNumber = 0;
@@ -59,7 +59,7 @@ export class CTurnAckControl extends CControl {
     // Original: sub_404728 at 0x404728
     /** Constructor (CTurnAckControl). */
     initTurnAckControl(playerNum: number, phase: number): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CTurnAckControl);
       this.senderPlayerNumber = (playerNum << 16) >> 16;

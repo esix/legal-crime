@@ -34,7 +34,6 @@ export class CBribeAllocationCommand extends CCommand {
     }
 
     // Original: sub_429990 at 0x429990
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.BRIBE_ALLOCATION;
     }
@@ -43,7 +42,7 @@ export class CBribeAllocationCommand extends CCommand {
     // values is a float[5].
     /** Constructor (CBribeAllocationCommand). */
     initBribeAllocationCommand(world: CWorld, values: Float32Array): this {
-      this.initCommand(world);                 // CCommand ctor(world)
+      this.initCommand(world);
       setClass(this, CBribeAllocationCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // no actors or targets, 5 params
       let i = 0;
@@ -60,7 +59,7 @@ export class CBribeAllocationCommand extends CCommand {
     // Original: sub_430360 at 0x430360
     /** Default constructor (CBribeAllocationCommand). */
     initBribeAllocationCommandDefault(): this {
-      this.initCommand(0);                    // CCommand ctor(world = 0)
+      this.initCommand(0);
       setClass(this, CBribeAllocationCommand);
       return this;
     }

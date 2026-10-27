@@ -19,7 +19,6 @@ export class CAddPlayerControl extends CControl {
     declare createdPlayerName: string;
 
     // Original: sub_404091 at 0x404091
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.ADD_PLAYER;
     }
@@ -113,7 +112,7 @@ export class CAddPlayerControl extends CControl {
     // Original: sub_404326 at 0x404326
     /** Default constructor (CAddPlayerControl). */
     initAddPlayerControlDefault(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = 0;
@@ -125,7 +124,7 @@ export class CAddPlayerControl extends CControl {
     // Original: sub_404352 at 0x404352
     /** Constructor (CAddPlayerControl). */
     initAddPlayerControl(id: number, kind: number, name: string): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = (id << 16) >> 16;

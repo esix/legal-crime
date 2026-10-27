@@ -13,7 +13,6 @@ export class CStartGameControl extends CControl {
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
     // Original: sub_404622 at 0x404622
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.START_GAME;
     }
@@ -26,13 +25,11 @@ export class CStartGameControl extends CControl {
     }
 
     // Original: sub_404650 at 0x404650
-    // Write: empty.
     writeToStream(stream: CGameOutput) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_404657 at 0x404657
-    // Read: empty.
     readFromStream(stream: CGameInput) {
       return; // the original returns a stale value here
     }
@@ -40,7 +37,7 @@ export class CStartGameControl extends CControl {
     // Original: sub_404660 at 0x404660
     /** Constructor (CStartGameControl). */
     initStartGameControl(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CStartGameControl);
       return this;

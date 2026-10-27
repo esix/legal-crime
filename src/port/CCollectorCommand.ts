@@ -165,7 +165,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
 
     // Original: sub_429146 at 0x429146
     // Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
-    // whose business type has a non-zero entry in the business table at 0x4817f4 (stride 0x30). Returns it or 0.
+    // whose business type earns income (a non-zero BUSINESS_TYPES income). Returns it or 0.
     /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.
@@ -205,7 +205,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_429221 at 0x429221
-    // Iterates world list 0 and returns the object nearest to the actor among those owned by the actor's owner
+    // Iterates WORLD_LIST.BUILDINGS and returns the object nearest to the actor among those owned by the actor's owner
     // whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
     // than 10000.0.
     /** Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0. */

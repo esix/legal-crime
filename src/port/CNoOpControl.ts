@@ -9,7 +9,6 @@ import type { CGameInput, CGameOutput } from "./classes.ts";
 // vtable 0x4763c8
 export class CNoOpControl extends CControl {
     // Original: sub_404a56 at 0x404a56
-    // Returns the factory type id.
     getFactoryId() {
       return FACTORY_ID.NO_OP;
     }
@@ -34,7 +33,7 @@ export class CNoOpControl extends CControl {
     // Original: sub_404a80 at 0x404a80
     /** Constructor (CNoOpControl). */
     initNoOpControl(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CNoOpControl);
       return this;

@@ -1,4 +1,5 @@
-// Episode goal "own at least N businesses of a given illegal kind" (victory condition type 2), a CVictoryCondition.
+// Episode victory condition, VCOND type 2 (VCOND_TYPE.BUSINESS_COUNT in CWorld.parseEpisodeFile): the player owns at
+// least N businesses of a given illegal kind. Extends CVictoryCondition.
 // Original: vtable 0x4913c4, size 0x10.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
@@ -51,7 +52,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
     // Constructor. Stores the player, the required count (low 16 bits) and the illegal kind. Returns this.
     /** Constructor (CBusinessCountCondition). */
     initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): this {
-      this.initVictoryCondition();                                    // CVictoryCondition ctor
+      this.initVictoryCondition();
       setClass(this, CBusinessCountCondition);
       this.player = ownerPlayer;
       this.requiredCount = int16(required);

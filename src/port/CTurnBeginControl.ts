@@ -28,13 +28,11 @@ export class CTurnBeginControl extends CControl {
     }
 
     // Original: sub_404788 at 0x404788
-    // Write.
     writeToStream(stream: CGameOutput) {
       return stream.writeInt8(this.lockstepTurn);
     }
 
     // Original: sub_4047a3 at 0x4047a3
-    // Read.
     readFromStream(stream: CGameInput) {
       this.lockstepTurn = stream.readInt8();
     }
@@ -43,7 +41,7 @@ export class CTurnBeginControl extends CControl {
     // Default constructor used by the control factory.
     /** Default constructor (CTurnBeginControl). */
     initTurnBeginControlDefault(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CTurnBeginControl);
       this.lockstepTurn = 0;
@@ -53,7 +51,7 @@ export class CTurnBeginControl extends CControl {
     // Original: sub_4047e2 at 0x4047e2
     /** Constructor (CTurnBeginControl). */
     initTurnBeginControl(turn: number): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CTurnBeginControl);
       this.lockstepTurn = (turn << 24) >> 24;

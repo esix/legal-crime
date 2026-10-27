@@ -1,5 +1,6 @@
-// Episode-end condition owned by one player: met when fewer than a given number of living units of one type remain
-// in the world. Extends CVictoryCondition; built by the episode loader.
+// Episode victory condition, VCOND type 9 (VCOND_TYPE.UNIT_TYPE_BELOW_COUNT in CWorld.parseEpisodeFile), owned by
+// one player: met when fewer than a given number of living units of one type remain in the world. Extends
+// CVictoryCondition.
 // Original: vtable 0x491418, size 0x10.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";

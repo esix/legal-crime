@@ -15,7 +15,6 @@ const SOUND_JUMP_TABLE = [0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x44
 // vtable 0x485a64
 export class CVoiceMessageCommand extends CCommand {
     // Original: sub_430520 at 0x430520
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.VOICE_MESSAGE;
     }
@@ -63,7 +62,7 @@ export class CVoiceMessageCommand extends CCommand {
     // Factory default constructor.
     /** Default constructor (CVoiceMessageCommand). */
     initVoiceMessageCommandDefault(): this {
-      this.initCommand(0);                     // CCommand ctor(world = 0)
+      this.initCommand(0);
       setClass(this, CVoiceMessageCommand);
       return this;
     }
@@ -71,7 +70,7 @@ export class CVoiceMessageCommand extends CCommand {
     // Original: sub_447930 at 0x447930
     /** Constructor (CVoiceMessageCommand). */
     initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
-      this.initCommand(world);                  // CCommand ctor(world)
+      this.initCommand(world);
       setClass(this, CVoiceMessageCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // no actors or targets, one param
       this.setParam(0, soundIndex);

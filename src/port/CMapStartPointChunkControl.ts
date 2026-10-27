@@ -56,7 +56,6 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_404bf0 at 0x404bf0
-    // Returns the factory type id.
     getFactoryId() {
         return FACTORY_ID.MAP_START_POINT_CHUNK;
     }

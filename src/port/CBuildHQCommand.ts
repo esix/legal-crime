@@ -40,7 +40,7 @@ export class CBuildHQCommand extends CCommand {
     // Default constructor used by the command factory.
     /** Default constructor (CBuildHQCommand). */
     initBuildHQCommandDefault(): this {
-      this.initCommand(0);                     // no world
+      this.initCommand(0);
       setClass(this, CBuildHQCommand);
       return this;
     }

@@ -55,7 +55,6 @@ export class CMapBlockChunkControl extends CControl {
     }
 
     // Original: sub_404be0 at 0x404be0
-    // Returns the factory type id.
     getFactoryId() {
         // The original sets only the low byte; the upper 24 bits are stale.
         return FACTORY_ID.MAP_BLOCK_CHUNK;

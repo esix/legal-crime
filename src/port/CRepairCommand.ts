@@ -18,7 +18,7 @@ export class CRepairCommand extends CCommand {
     declare repairEndTime: CPtr;
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
-    // (REPAIR_STEP_EVENT) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.
+    // (REPAIR_EVENT.STEP) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.
     onTimerEvent(eventCode: number) {
       const building = this.world.getObjectById(this.actorId(0)) as CStaticObject | 0;
       const player = this.getIssuingPlayer();
@@ -60,7 +60,6 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_428b63 at 0x428b63
-    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.repairStartTime.getValue();
@@ -75,7 +74,6 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_429a10 at 0x429a10
-    // Factory type id.
     getFactoryId() {
       return FACTORY_ID.REPAIR;
     }
@@ -83,9 +81,9 @@ export class CRepairCommand extends CCommand {
     // Original: sub_4289a0 at 0x4289a0
     /** Constructor (CRepairCommand). */
     initRepairCommand(world: CWorld, building: CStaticObject): this {
-      this.initCommand(world);                  // CCommand ctor
-      this.repairStartTime.clearValue();             // CPtr init
-      this.repairEndTime.clearValue();             // CPtr init
+      this.initCommand(world);
+      this.repairStartTime.clearValue();
+      this.repairEndTime.clearValue();
       setClass(this, CRepairCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // one actor, no targets or params
       const id = building.getObjectId();
@@ -96,9 +94,9 @@ export class CRepairCommand extends CCommand {
     // Original: sub_4303a0 at 0x4303a0
     /** Default constructor (CRepairCommand). */
     initRepairCommandDefault(): this {
-      this.initCommand(0);                     // CCommand ctor, world = 0
-      this.repairStartTime.clearValue();             // CPtr init
-      this.repairEndTime.clearValue();             // CPtr init
+      this.initCommand(0);
+      this.repairStartTime.clearValue();
+      this.repairEndTime.clearValue();
       setClass(this, CRepairCommand);
       return this;
     }

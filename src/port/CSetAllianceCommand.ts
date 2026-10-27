@@ -10,7 +10,7 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x485af0
 export class CSetAllianceCommand extends CCommand {
     // Original: sub_430560 at 0x430560
-    // Command type id. The original sets only the low byte of the return value.
+    // The original sets only the low byte of the return value.
     getFactoryId() {
       return FACTORY_ID.SET_ALLIANCE;
     }
@@ -31,7 +31,7 @@ export class CSetAllianceCommand extends CCommand {
     // Default constructor used by the command factory.
     /** Default constructor (CSetAllianceCommand). */
     initSetAllianceCommandDefault(): this {
-      this.initCommand(0);                     // CCommand ctor(world = 0)
+      this.initCommand(0);
       setClass(this, CSetAllianceCommand);
       return this;
     }
@@ -39,7 +39,7 @@ export class CSetAllianceCommand extends CCommand {
     // Original: sub_432aa0 at 0x432aa0
     /** Constructor (CSetAllianceCommand). */
     initSetAllianceCommand(world: CWorld, targetPlayer: CPlayer, relation: number): this {
-      this.initCommand(world);                  // CCommand ctor(world)
+      this.initCommand(world);
       setClass(this, CSetAllianceCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // no actors, one target id, one param
       const id = targetPlayer.getObjectId();

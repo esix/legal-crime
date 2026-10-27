@@ -1,5 +1,5 @@
-// Episode end condition: a player has no units left. Created when an episode player starts without an HQ.
-// Extends CVictoryCondition.
+// Episode victory condition: a player has no units left. Extends CVictoryCondition. Not a VCOND type:
+// CAddEpisodePlayerControl adds it for an episode player who starts without an HQ.
 // Original: vtable 0x491400, size 0x8.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";

@@ -24,7 +24,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     declare endTime: CPtr;
     // Original: sub_427050 at 0x427050
     // Execute. FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
-    // tier, pays and schedules UPGRADE_DONE_EVENT after the type's upgrade time; UPGRADE_DONE_EVENT converts the
+    // tier, pays and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the
     // building (and can spend favour PERMIT_CENTER_TIER2). Only the low 16 bits of eventCode are read.
     onTimerEvent(eventCode: number) {
       if ((eventCode & 0xffff) === FACTORY_EVENT.EXECUTE) {
@@ -135,7 +135,6 @@ export class CUpgradeBusinessCommand extends CCommand {
     }
 
     // Original: sub_427450 at 0x427450
-    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
@@ -172,7 +171,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Used by the command factory.
     /** Default constructor (CUpgradeBusinessCommand). */
     initUpgradeBusinessCommandDefault(): this {
-      this.initCommand(0);                    // world = 0
+      this.initCommand(0);
       this.startTime.clearValue();
       this.endTime.clearValue();
       setClass(this, CUpgradeBusinessCommand);

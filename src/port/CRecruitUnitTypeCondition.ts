@@ -1,5 +1,5 @@
-// Episode goal condition (VCOND 4): met once any unit of a given type exists in the world.
-// Extends CVictoryCondition; created by the episode loader.
+// Episode victory condition, VCOND type 4 (VCOND_TYPE.RECRUIT_UNIT_TYPE in CWorld.parseEpisodeFile): met once any
+// unit of a given type exists in the world. Extends CVictoryCondition.
 // Original: vtable 0x491394, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";

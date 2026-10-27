@@ -27,14 +27,12 @@ export class CJoinRequestControl extends CControl {
     }
 
     // Original: sub_404830 at 0x404830
-    // Write.
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.unused10);
       return stream.writeInt32(this.sessionId);
     }
 
     // Original: sub_404860 at 0x404860
-    // Read.
     readFromStream(stream: CGameInput) {
       this.unused10 = stream.readInt16();
       this.sessionId = stream.readInt32();
@@ -44,7 +42,7 @@ export class CJoinRequestControl extends CControl {
     // Default constructor, used by the object factory (id 6).
     /** Default constructor (CJoinRequestControl). */
     initJoinRequestControlDefault(): this {
-      this.initFactoryObject();                       // CFactoryObject ctor
+      this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CJoinRequestControl);
       this.unused10 = 0;

@@ -28,7 +28,6 @@ export class CObjectActionCommand extends CCommand {
     }
 
     // Original: sub_429950 at 0x429950
-    // Returns the factory type id.
     getFactoryId() {
       return FACTORY_ID.OBJECT_ACTION;
     }
@@ -36,7 +35,7 @@ export class CObjectActionCommand extends CCommand {
     // Original: sub_428752 at 0x428752
     /** Constructor (CObjectActionCommand). */
     initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): this {
-      this.initCommand(world);                 // base constructor
+      this.initCommand(world);
       setClass(this, CObjectActionCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, one target id, one param
       const id = target.getObjectId();      // 16-bit id
@@ -49,7 +48,7 @@ export class CObjectActionCommand extends CCommand {
     // Used by the command factory.
     /** Default constructor (CObjectActionCommand). */
     initObjectActionCommandDefault(): this {
-      this.initCommand(0);                    // base constructor, no world
+      this.initCommand(0);
       setClass(this, CObjectActionCommand);
       return this;
     }
