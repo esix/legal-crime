@@ -61,9 +61,9 @@ export class CCListCommunication {
       this.peerList.initList();
       this.serverAddressList.initList();
       const tick = readTickCount();
-      const cnt = G.app.getConfig().getServerAddressCount();
+      const serverCount = G.app.getConfig().getServerAddressCount();
       // signed remainder of the tick count
-      const addrIdx = irem32(tick, cnt, 0x440050);
+      const addrIdx = irem32(tick, serverCount, 0x440050);
       this.socket = -1;
       const hostName = G.app.getConfig().getServerAddress(addrIdx);
       this.serverHostName = cString(hostName);
@@ -111,9 +111,9 @@ export class CCListCommunication {
         Ordinal_WSOCK32_3(sock);                           // closesocket
         this.socket = -1;
       }
-      const h = this.queueMutex;
-      if (h !== 0) {
-        CloseHandle(h);
+      const mutex = this.queueMutex;
+      if (mutex !== 0) {
+        CloseHandle(mutex);
         this.queueMutex = 0;
       }
       this.serverAddressList.destroyList();
@@ -278,11 +278,10 @@ export class CCListCommunication {
         msg = datagram;
         return 1;
       };
-      let addrItem = 0;                                     // current server address item
+      let addrItem: CNetAddress | 0 = 0;                    // current server address item
       let retryCount = 0;
       let waitCount = 0;
       let checksum = 0;
-      let addrList: any = 0, inQueue1: any = 0, inQueue2: any = 0, inQueue3: any = 0, inQueue4: any = 0; // list pointers
       // Set when a 0x86 challenge was answered: ends the current wait loop so the response is sent at once.
       let hasResponse = 0;
       let result: any;
@@ -366,7 +365,7 @@ export class CCListCommunication {
             }
             pc = 0x440b59; break;
           case 0x4407d2:
-            result = addrList.moveNext();
+            result = this.serverAddressList.moveNext();
             addrItem = result;
             if (result === 0) { pc = 0x440b91; break; }
             msg = new CDatagram().initDatagram();
@@ -393,8 +392,6 @@ export class CCListCommunication {
             result = this.serverAddressList.moveFirst();
             addrItem = result;
             if (result === 0) { pc = 0x44083e; break; }
-            addrList = this.serverAddressList;
-            inQueue1 = this.incomingQueue;
             pc = 0x4408bc; break;
           case 0x4408bc:
             // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
@@ -402,8 +399,6 @@ export class CCListCommunication {
             memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
             this.licenceServerAddress.sinZero.fill(0);            // sin_zero
             retryCount = 0;
-            inQueue3 = this.incomingQueue;
-            inQueue2 = this.incomingQueue;
             pc = 0x4408f5; break;
           case 0x4408f5:
             waitCount = 0;
@@ -426,7 +421,6 @@ export class CCListCommunication {
             result = receive();
             if (result === 0) { pc = 0x440747; break; }
             if (hasResponse !== 0) { pc = 0x440747; break; }
-            inQueue4 = this.incomingQueue;
             pc = 0x4409ba; break;
           case 0x4409ba:
             result = msg.getMessageType();
@@ -474,7 +468,7 @@ export class CCListCommunication {
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a76:
-            inserted = inQueue4.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(8, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -500,7 +494,7 @@ export class CCListCommunication {
             }
             pc = 0x440c27; break;
           case 0x440b30:
-            inserted = inQueue2.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(8, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -511,7 +505,7 @@ export class CCListCommunication {
             if ((retryCount) >= 0xa) { pc = 0x4407d2; break; }
             pc = 0x4408f5; break;
           case 0x440b68:
-            inserted = inQueue1.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(8, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -545,7 +539,7 @@ export class CCListCommunication {
             pc = 0x440a5d; break;
           }
           case 0x440bfe:
-            inserted = inQueue3.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(8, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -610,15 +604,15 @@ export class CCListCommunication {
       }
       localAddr.sinFamily = 2;
       result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
-      let fail3 = false;
+      let lookupFailed = false;
       if ((result | 0) === -1) {
-        fail3 = true;
+        lookupFailed = true;
       } else {
         result = Ordinal_WSOCK32_52(hostNameBuf);
         hostEnt = result;
-        if (result === 0) fail3 = true;
+        if (result === 0) lookupFailed = true;
       }
-      if (fail3) {
+      if (lookupFailed) {
         Ordinal_WSOCK32_3(this.socket);
         Ordinal_WSOCK32_116();
         return 3;
@@ -723,7 +717,7 @@ export class CCListCommunication {
     // Original: sub_440fe0 at 0x440fe0
     // (The original stores the message through a pointer, only when it got the mutex, and returns 1.)
     /** Pops the first incoming queued message under the mutex; returns it, or 0. */
-    popIncomingMessage(): any {
+    popIncomingMessage(): CDatagram | 0 {
       if (this.lockQueues() === 0) {
         return 0;
       }
@@ -783,10 +777,10 @@ export class CCListCommunication {
         return 1;
       };
       let result;
-      let peer: any = 0;                                       // peer list iterator, from 0x4414ba into 0x44176a
+      let peer: CNetAddress | 0 = 0;                           // peer list iterator, from 0x4414ba into 0x44176a
       const tick = readTickCount();
-      let cnt = G.app.getConfig().getServerAddressCount();
-      let hostIdx = irem32(tick, cnt, 0x441329);
+      let serverCount = G.app.getConfig().getServerAddressCount();
+      let hostIdx = irem32(tick, serverCount, 0x441329);
       this.isRunning = 1;
       let pc = 0x44156b;
       for (;;) {
@@ -933,7 +927,7 @@ export class CCListCommunication {
             pc = 0x441a63; break;
           case 0x44176a:
             do {
-              peer.isActive = 0;
+              (peer as CNetAddress).isActive = 0;
               peer = this.peerList.moveNext();
             } while (peer !== 0);
             pc = 0x4414e8; break;
@@ -963,8 +957,8 @@ export class CCListCommunication {
             const serverIdx = hostIdx;
             {
               const nextIdx = (hostIdx + 1) | 0;
-              cnt = G.app.getConfig().getServerAddressCount();
-              hostIdx = irem32(nextIdx, cnt, 0x44183b);
+              serverCount = G.app.getConfig().getServerAddressCount();
+              hostIdx = irem32(nextIdx, serverCount, 0x44183b);
             }
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
             this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
@@ -1069,9 +1063,7 @@ export class CCListCommunication {
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
     sendToPeers(message: CDatagram, firstPeerOnly: number) {
       const peerAddr = new SockAddrIn();
-      let list: any = 0;                                      // the peer list
-      let cursor: any = 0;                                      // copy of list
-      let peer: any = 0;
+      let peer: CNetAddress | 0 = 0;
       let result = message.getMessageType();
       let pc;
       if (result === 1 || result === 2 || result === 3 || result === 0x3c || result === 0x3d || result === 0x3e ||
@@ -1101,8 +1093,8 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441b38; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441b38; break; }
             pc = 0x441c10;
             break;
           }
@@ -1117,16 +1109,14 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, peerAddr, 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441b38; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441b38; break; }
             pc = 0x441c10;
             break;
           }
           case 0x441bc4:
-            list = this.peerList;
-            peer = list.moveFirst();
+            peer = this.peerList.moveFirst();
             if (peer === 0) { pc = 0x441b38; break; }
-            cursor = list;
             pc = 0x441be4;
             break;
           case 0x441be4: {
@@ -1134,8 +1124,8 @@ export class CCListCommunication {
             const buf = message.getPayloadBytes();
             // the peer item's SOCKADDR_IN part
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, fieldPtr(peer, 8), 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441c1b; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441c1b; break; }
             pc = 0x441c10;
             break;
           }
@@ -1143,7 +1133,7 @@ export class CCListCommunication {
             return 0;
           case 0x441c1b:
             if (firstPeerOnly !== 0) { pc = 0x441b38; break; }
-            peer = cursor.moveNext();
+            peer = this.peerList.moveNext();
             if (peer === 0) { pc = 0x441b38; break; }
             pc = 0x441be4;
             break;
@@ -1185,8 +1175,8 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, addr, 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
             break;
           }
@@ -1194,8 +1184,8 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
             break;
           }
@@ -1208,8 +1198,8 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.secondaryServerAddress, 0x10);
-            const ecx2 = message.getPayloadLength();
-            if ((result | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
+            const messageLength = message.getPayloadLength();
+            if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
             break;
           }
@@ -1249,8 +1239,8 @@ export class CCListCommunication {
         const len = message.getPayloadLength();
         const buf = message.getPayloadBytes();
         result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, addr, 0x10);
-        const ecx2 = message.getPayloadLength();
-        if ((result | 0) !== (ecx2 | 0)) {
+        const messageLength = message.getPayloadLength();
+        if ((result | 0) !== (messageLength | 0)) {
           return 0;
         }
         return 1;
@@ -1258,8 +1248,8 @@ export class CCListCommunication {
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
       result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.serverAddress, 0x10);
-      const ecx2 = message.getPayloadLength();
-      if ((result | 0) === (ecx2 | 0)) {
+      const messageLength = message.getPayloadLength();
+      if ((result | 0) === (messageLength | 0)) {
         return 1;
       }
       return 0;
@@ -1286,12 +1276,12 @@ export class CCListCommunication {
         return 1;
       };
       let waiting = 0;
-      let result: any = G.app.getPacketQueue();
-      const packetQueue = result;
+      const packetQueue = G.app.getPacketQueue();
+      let result: any = packetQueue;
       if (this.isRunning === 0) {
         return result;
       }
-      result = result.isConnected();
+      result = packetQueue.isConnected();
       if (result !== 0) {
         msg = new CDatagram().initDatagram();
         result = msg;
@@ -1412,9 +1402,8 @@ export class CCListCommunication {
     // isActive flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
     // returns 1.)
     /** Receives one UDP datagram as a new CDatagram (acking 0x78-0x7f, updating peers on 0x65); it, or 0. */
-    receiveDatagram(): any {
+    receiveDatagram(): CDatagram | 0 {
       const fromLen = localRef(0x10);
-
       const fromAddr = new SockAddrIn();                   // sender address
       const recvBuf = new Uint8Array(0x100);
       const result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0xff, 0, fromAddr, fromLen);
