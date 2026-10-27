@@ -24,15 +24,16 @@ import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, elemPtr, fieldPtr, highInt16, idiv32, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../runtime/mem.ts";
-import { GetCursorPos, GetKeyState } from "../runtime/win32.ts";
-import { fromDouble, mul, toDouble, x87Gt } from "../runtime/x87.ts";
+import { GetKeyState } from "../runtime/win32.ts";
+import { fromDouble, mul } from "../runtime/x87.ts";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
-import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Rect, setClass } from "./classes.ts";
+import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { drawBudgetPanel, rebalanceSliders } from "./gameScreen/budget.ts";
 import { drawCommandPanel, drawMenuStrip } from "./gameScreen/hudPanels.ts";
 import { HUD, LARGE_BUTTONS, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
 import { cellToScreen, centerViewOnCell, drawMapView, findObjectAtScreen, scrollViewHalfPage, zoomViewByKey } from "./gameScreen/mapView.ts";
+import { addChatPacketMessage, addMessage, drawMessagesAndTooltips } from "./gameScreen/messages.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
 import { handleObjectNotification, selectNextObject, selectOnly, toggleObjectSelection } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
@@ -53,7 +54,6 @@ import type { ElemPtr } from "../runtime/mem.ts";
 // TIPTEXT row shown by the help menu item, per episode 0..20. Table at 0x476cb8.
 const EPISODE_TIP_INDEX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
-const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the second hover text
 const FBI_RAID_METER_SCALE = 210;           // FBI raid progress (0..1) to meter pixels
 
 // Mouse click on a large button: cursor by command id - 1 (0..5), table at 0x4771e8.
@@ -381,447 +381,6 @@ export class CGameScreen {
       return 1;
     }
 
-    // Original: sub_40c2c2 at 0x40c2c2
-    // Returns 0, or the result of the text-entry widget's first virtual method.
-    // Draws the message log, the HUD tooltip values under the cursor (y >= 0x17c) or the hover text of the
-    // map object under the cursor, the text-entry prompt, then blits one icon per message.
-    /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
-    drawMessagesAndTooltips() {
-      const backBuf = G.app.getBackBuffer() as Surface;
-      let lineY = HUD.menuButton.bottom;
-      let textBuf = "";
-      const msgLog = this.messageLog;
-      let msg = this.messageLog.iterateMessages(1);
-      if (msg !== null) {
-        do {
-          const msgText = msg.text;
-          const kindIndex = (msg.kind - 2) | 0;
-          if (ugt(kindIndex, 3)) {
-            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 2);
-          } else {
-            switch (kindIndex) {
-              case 2:
-                drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 0);
-                break;
-              case 0: case 1: case 3:
-                if (this.world.isCommandRelayEnabled() !== 0) {
-                  drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 1);
-                }
-                break;
-            }
-          }
-          lineY = (lineY + 0x10) | 0;
-          msg = msgLog.iterateMessages(0);
-        } while (msg !== null);
-      }
-      const cursor = new Point();
-      GetCursorPos(cursor);
-      let labelX = 0;
-      let labelY = 0;
-      L_hoverText: {
-        if (cursor.y < 0x17c) {
-          const hovered = findObjectAtScreen(this, cursor.x, cursor.y, 0);
-          if (hovered === 0) break L_hoverText;
-          // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
-          // call at the end.
-          let tail = -1;
-          L_tail: {
-            if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
-              ({ x: labelX, y: labelY } = cellToScreen(this, hovered.getPosition()));
-              labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
-              labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
-              // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              textBuf = format("%s", hovered.getTypeName());
-              if (this.mapViewLeft >= labelX) break L_tail;
-              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
-              if (this.mapViewTop >= labelY) break L_tail;
-              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
-              const relation = hovered.getRelation();
-              if (ugt(relation, 4)) break L_tail;
-              switch (relation) {
-                case 0: case 4:
-                  tail = 0x64;
-                  break;
-                case 1: {
-                  tail = 0x65;
-                  const lst = this.selectionList;
-                  const b = lst.seek(4, 0);
-                  if (b === 0) break;
-                  if (b.isMobileObject() === 0) break;
-                  if (this.armedButtonIndex <= -1) break;
-                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                  if (ugt(t, 6)) break;
-                  switch (t) {
-                    case 0: case 5:
-                      if (hovered.getKind() === KIND.HQ) {
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x28), name);   // "Attack %s"
-                      } else {
-                        // same with string (5, 0x29)
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x29), name);   // "Extort %s"
-                      }
-                      break;
-                    case 1: case 6: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2a), name);   // "Attack %s"
-                      break;
-                    }
-                    case 2: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2b), name);   // "Extort %s"
-                      break;
-                    }
-                    case 3:
-                      break;
-                    case 4: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2c), name);   // "Destroy %s"
-                      break;
-                    }
-                  }
-                  break;
-                }
-                case 2: {
-                  tail = 0x66;
-                  const lst = this.selectionList;
-                  const b = lst.seek(4, 0);
-                  if (b === 0) break;
-                  if (b.isMobileObject() === 0) break;
-                  if (this.armedButtonIndex <= -1) break;
-                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                  if (ugt(t, 6)) break;
-                  switch (t) {
-                    case 0: case 5:
-                      if (hovered.getKind() === KIND.HQ) {
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2d), name);   // "Attack %s"
-                      } else {
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2e), name);   // "Extort %s"
-                      }
-                      break;
-                    case 1: case 6: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2f), name);   // "Attack %s"
-                      break;
-                    }
-                    case 2: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x30), name);   // "Extort %s"
-                      break;
-                    }
-                    case 3:
-                      break;
-                    case 4: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x31), name);   // "Destroy %s"
-                      break;
-                    }
-                  }
-                  break;
-                }
-                case 3: {
-                  tail = 0x67;
-                  const lst = this.selectionList;
-                  const b = lst.seek(4, 0);
-                  if (b === 0) break;
-                  if (b.isMobileObject() === 0) break;
-                  if (this.armedButtonIndex <= -1) break;
-                  // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                  if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                  const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                  if (ugt(t, 6)) break;
-                  switch (t) {
-                    case 0: case 5:
-                      if (hovered.getKind() === KIND.HQ) {
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x32), name);   // "Attack %s"
-                      } else {
-                        const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x33), name);   // "Extort %s"
-                      }
-                      break;
-                    case 1: case 3:
-                      break;
-                    case 2: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x35), name);   // "Extort %s"
-                      break;
-                    }
-                    case 4: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x36), name);   // "Destroy %s"
-                      break;
-                    }
-                    case 6: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x34), name);   // "Attack %s"
-                      break;
-                    }
-                  }
-                  break;
-                }
-              }
-            } else {
-              if (hovered.getKind() === KIND.POLICE_STATION) {
-                ({ x: labelX, y: labelY } = cellToScreen(this, hovered.getPosition()));
-                labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
-                labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
-                // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-                textBuf = format("%s", hovered.getTypeName());
-                if (this.mapViewLeft >= labelX) break L_tail;
-                if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
-                if (this.mapViewTop >= labelY) break L_tail;
-                if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
-                tail = 0x67;
-                break L_tail;
-              }
-              if (hovered.isMobileObject() === 0) break L_tail;
-              ({ x: labelX, y: labelY } = cellToScreen(this, hovered.getPosition()));
-              labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
-              labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
-              // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
-              textBuf = format("%s", hovered.getTypeName());
-              if (this.mapViewLeft >= labelX) break L_tail;
-              if (((this.mapViewLeft + this.mapViewWidth) | 0) <= labelX) break L_tail;
-              if (this.mapViewTop >= labelY) break L_tail;
-              if (((this.mapViewTop + this.mapViewHeight) | 0) <= labelY) break L_tail;
-              const relation = hovered.getRelation();
-              if (ugt(relation, 4)) break L_tail;
-              switch (relation) {
-                case 0: case 4:
-                  tail = 0x64;
-                  break;
-                case 3:
-                  tail = 0x67;
-                  break;
-                case 1: {
-                  const lst = this.selectionList;
-                  const b = lst.seek(4, 0);
-                  if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
-                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                    if (!ugt(t, 6)) {
-                      switch (t) {
-                        case 0: case 5: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x37), name);   // "Attack %s"
-                          break;
-                        }
-                        case 1: case 6: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x38), name);   // "Attack %s"
-                          break;
-                        }
-                        case 2: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x39), name);   // "Attack %s"
-                          break;
-                        }
-                        case 3:
-                          break;
-                        case 4: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3a), name);   // "Terminate %s"
-                          break;
-                        }
-                      }
-                    }
-                  }
-                  const owner = hovered.getHostObject();
-                  if (owner.isVisible() === 0) break L_tail;
-                  tail = 0x65;
-                  break;
-                }
-                case 2: {
-                  const lst = this.selectionList;
-                  const b = lst.seek(4, 0);
-                  if (b !== 0 && b.isMobileObject() !== 0 && this.armedButtonIndex > -1) {
-                    // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                    if (this.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + this.armedButtonIndex + ' is past the 18 CHudButton elements');
-                    const t = int16(this.hudButtons[this.armedButtonIndex].getCommandCode());
-                    if (!ugt(t, 6)) {
-                      switch (t) {
-                        case 0: case 5: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3b), name);   // "Attack %s"
-                          break;
-                        }
-                        case 1: case 6: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3c), name);   // "Attack %s"
-                          break;
-                        }
-                        case 2: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3d), name);   // "Attack %s"
-                          break;
-                        }
-                        case 3:
-                          break;
-                        case 4: {
-                          const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3e), name);   // "Terminate %s"
-                          break;
-                        }
-                      }
-                    }
-                  }
-                  const owner = hovered.getHostObject();
-                  if (owner.isVisible() === 0) break L_tail;
-                  tail = 0x66;
-                  break;
-                }
-              }
-            }
-          }
-          if (tail !== -1) {
-            drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, 3, tail);
-          }
-          break L_hoverText;
-        }
-        if (this.tooltipButtonIndex !== -1) break L_hoverText;
-        const localPlayer = this.world.getLocalPlayer();
-        let category = 5;
-        do {
-          // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
-          const slider = SLIDERS[category - 5];
-          if (slider.left < cursor.x &&
-              ((slider.right + 0x28) | 0) > cursor.x &&
-              slider.top < cursor.y &&
-              slider.bottom > cursor.y) {
-            const sliderIndex = (category - 5) | 0;
-            if (!ugt(sliderIndex, 4)) {
-              // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
-              let lo, hi;
-              let favourFloor;
-              let favour;
-              switch (sliderIndex) {
-                case 0: {
-                  const p = this.world.getCategoryFactor(0);
-                  const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3f), d);   // "%1.0f%% of income goes to savings"
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  break;
-                }
-                case 1: {
-                  const p = this.world.getCategoryFactor(1);
-                  const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x40), d);   // "%1.0f%% of income is used to bribe army"
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  favourFloor = crtFloor(lo, hi);
-                  favour = toDouble(favourFloor);
-                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x41), favour);   // "Army own %1.0f points worth of favour"
-                  } else {
-                    // same with string (5, 0x42)
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x42), favour);   // "Army own %1.0f point worth of favour"
-                  }
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                  break;
-                }
-                case 2: {
-                  const p = this.world.getCategoryFactor(2);
-                  const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x43), d);   // "%1.0f%% of income is used to bribe FBI"
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  favourFloor = crtFloor(lo, hi);
-                  favour = toDouble(favourFloor);
-                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x44), favour);   // "FBI own %1.0f points worth of favour"
-                  } else {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x45), favour);   // "FBI own %1.0f point worth of favour"
-                  }
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                  break;
-                }
-                case 3: {
-                  const p = this.world.getCategoryFactor(3);
-                  const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x46), d);   // "%1.0f%% of income is used to bribe politician"
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  favourFloor = crtFloor(lo, hi);
-                  favour = toDouble(favourFloor);
-                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x47), favour);   // "Politician own %1.0f points worth of favour"
-                  } else {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x48), favour);   // "Politician own %1.0f point worth of favour"
-                  }
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                  break;
-                }
-                case 4: {
-                  const p = this.world.getCategoryFactor(4);
-                  const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x49), d);   // "%1.0f%% of income is used to bribe police"
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
-                  const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
-                  [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  favourFloor = crtFloor(lo, hi);
-                  favour = toDouble(favourFloor);
-                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4a), favour);   // "Police own %1.0f points worth of favour"
-                  } else {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4b), favour);   // "Police own %1.0f point worth of favour"
-                  }
-                  drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
-                  break;
-                }
-              }
-            }
-          }
-          category = (category + 1) | 0;
-        } while (ult(category, 0xa));
-      }
-      if (this.textEntryWidget !== 0) {
-        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4c));   // "Message:"
-        const mode = this.textEntryMode;
-        if (mode === 0) {
-          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4d));   // "Message (enter):"
-        } else if (mode === 9) {
-          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4e));   // "Message (F9):"
-        } else if (mode === 0xb) {
-          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4f));   // "Message (F11):"
-        } else if (mode === 0xc) {
-          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
-        }
-        drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
-      }
-      let iconY = HUD.menuButton.bottom;
-      const iconRect = new Rect();
-      iconRect.left = 0;
-      iconRect.top = 0x2b;
-      iconRect.right = 0x10;
-      iconRect.bottom = 0x3b;
-      const iconLog = this.messageLog;
-      if (this.messageLog.iterateMessages(1) !== null) {
-        do {
-          backBuf.drawSurface(this.buttonSurface, iconRect, 5, iconY);
-          iconY = (iconY + 0x10) | 0;
-        } while (iconLog.iterateMessages(0) !== null);
-      }
-      const widget = this.textEntryWidget;
-      if (widget !== 0) {
-        // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. UNVERIFIED: on its early
-        // exits draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and here
-        // undefined is returned instead. The only caller ignores the result.
-        return widget.draw();
-      }
-      return 0;
-    }
-
     // Original: sub_40f290 at 0x40f290
     /** Clears the SyncWin surface field and isSyncWindowShown. */
     releaseSyncWindow() {
@@ -908,35 +467,8 @@ export class CGameScreen {
         return 1;
     }
 
-    // Original: sub_40ffd0 at 0x40ffd0
-    // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
-    // (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; message kind 4 plays Message.wav. Appends the message to
-    // messageLog and returns its result.
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
-    addMessage(kind: number, text: CText | 0, position: number) {
-      let zero = 0;
-      if (int16(position) < 0 || highInt16(position) < 0) {
-        const list = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-        let object = list.seek(4, zero);
-        if (object !== 0 && object.getKind() !== KIND.HQ) {
-          do {
-            object = list.seek(5, 0);
-            if (object === 0) break;
-          } while (object.getKind() !== KIND.HQ);
-        }
-        if (object !== 0) {
-          position = object.getPosition();
-        } else {
-          zero = 0;
-          position = setLo16(position, zero);
-          position = setHi16(position, zero);
-        }
-      }
-      if (kind === 4) {
-        playGameSound(SOUND.MESSAGE, 0);
-      }
-      return this.messageLog.addMessage(text, position, kind);
-    }
+    addMessage(kind: number, text: CText | 0, position: number) { return addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
     // Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
@@ -1005,7 +537,7 @@ export class CGameScreen {
       if (((this.world.getLocalPlayer() as CLocalPlayer).isBribePanelEnabled() & 0xffff) !== 0) {
         drawBudgetPanel(this);
       }
-      this.drawMessagesAndTooltips();
+      drawMessagesAndTooltips(this);
       drawMenuStrip(this);
       if (this.allyWindow !== 0) {
         this.allyWindow.drawWindow();
@@ -2387,26 +1919,8 @@ export class CGameScreen {
         return this;
     }
 
-    // Original: sub_410080 at 0x410080
-    // Splits the message into sender and text; on success formats "%s: %s" and appends it as a kind-4
-    // message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
-    addChatPacketMessage(packet: CPacket) {
-      let message = "";
-      const localPlayer = this.world.getLocalPlayer();
-      const playerNumber = (localPlayer as CLocalPlayer).getPlayerNumber();
-      // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
-      const chat = packet.readTargetedChatMessage(playerNumber);
-      if (chat.ok === 0) {
-        return 0;
-      }
-      const noPosition = -1;
-      const posLo = noPosition & 0xffff;
-      const posHi = noPosition & 0xffff;
-      message = format("%s: %s", chat.sender, chat.text);
-      // packed posLo | posHi<<16
-      return this.addMessage(4, message, pack16(posLo, posHi));
-    }
+    addChatPacketMessage(packet: CPacket) { return addChatPacketMessage(this, packet); }
 
     // Original: sub_410ae5 at 0x410ae5
     // In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
@@ -2896,13 +2410,6 @@ export class CGameScreen {
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
     selectNextObject() { return selectNextObject(this); }
 
-}
-
-// The two 32-bit halves (low, high) of a double, for crtFloor, which takes them as separate arguments.
-const qwordView = new DataView(new ArrayBuffer(8));
-function qwordSlots(x: number) {
-  qwordView.setFloat64(0, x, true);
-  return [qwordView.getInt32(0, true), qwordView.getInt32(4, true)];
 }
 
 // Original: sub_414be0 at 0x414be0
