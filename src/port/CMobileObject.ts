@@ -139,8 +139,7 @@ export abstract class CMobileObject extends CMapObject {
       const stepY = tableStep(dir);
       this.mobileCellPos = setHi16(this.mobileCellPos, highInt16(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
-      const world = this.world;
-      const newHost = world.getObjectById(cellObjectId);
+      const newHost = this.world.getObjectById(cellObjectId);
       this.hostObject = newHost;
       // attach to new host
       newHost.addOccupant(this);

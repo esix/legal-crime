@@ -22,7 +22,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b04 at 0x423b04
-    /** Plays police sound 0x1a and triggers the building's raid handler (vt1b0). */
+    /** Plays police sound 0x1a and raids the business: it gets a new random type and loses its owner. */
     raidBuilding(building: CBusinessBuilding) {
       playGameSound(0x1a, 0);
       return building.rerollBusinessType();

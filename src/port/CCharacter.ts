@@ -275,7 +275,7 @@ export class CCharacter extends CMobileObject {
         caseIdx = eventIdx;
       }
       switch (caseIdx) {
-        case 0: {
+        case 0: {                   // event 1: pay the daily salary, then heal
           if (this.owner === 0) {
             break;
           }
@@ -355,14 +355,14 @@ export class CCharacter extends CMobileObject {
           super.adjustHitPoints(healAmount, 0);
           break;
         }
-        case 1: {
+        case 1: {                   // event 2: a month of service
           this.monthsServed = ((this.monthsServed + 1) << 16) >> 16;
           const now = this.world.getGameTimeValue();
           const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
           this.world.scheduleEvent(this, 2, monthNext);
           break;
         }
-        case 5: {
+        case 5: {                   // event 6: advance the death animation
           this.actionState = (this.actionState + 1) | 0;
           if (this.actionState >= 0x1b) {
             this.world.unregisterObject(this);
@@ -374,7 +374,7 @@ export class CCharacter extends CMobileObject {
           this.world.scheduleEvent(this, 6, dieNext);
           break;
         }
-        case 4: {
+        case 4: {                   // event 5: scan the surroundings
           if (this.actionState >= 0x1b) {
             break;
           }
@@ -553,7 +553,8 @@ export class CCharacter extends CMobileObject {
                   break scanCell;
                 }
                 const objId = this.world.getCellObjectId(pack16(cellX, cellY));
-                const cellObj = this.world.getObjectById(objId) as CStaticObject;   // the cell grid holds static objects
+                // the cell grid holds static objects
+                const cellObj = this.world.getObjectById(objId) as CStaticObject;
                 let reveal = this.world.getLocalPlayer() === this.owner;
                 if (!reveal) {
                   reveal = !!this.isInformant();
@@ -835,7 +836,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b3c0 at 0x42b3c0
-    /** 1 unless disguised (killer: unless fired recently); observer is unused. */
+    // A disguised unit is visible only within 30 base intervals of its last shot; a type-9 unit is always
+    // treated that way. observer is unused.
+    /** Returns 1 if the unit can be seen. */
     isVisibleTo(observer: CCharacter) {
       if (this.unitType === 9) {
         const now1 = this.world.getGameTimeValue();
@@ -1187,7 +1190,8 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      this.lastHitTime.setValue(this.world.getGameTimeValue());   // (the original returns a pointer to a temporary copy of the time; no caller reads it)
+      // (The original returns a pointer to a temporary copy of the time; no caller reads it.)
+      this.lastHitTime.setValue(this.world.getGameTimeValue());
     }
 
     // Original: sub_42bcf7 at 0x42bcf7
@@ -1361,8 +1365,7 @@ export class CCharacter extends CMobileObject {
     /** 1 if the cell holds a hostile-owned building (class 3/4) or enemy car. */
     isEnemyAt(pos: number) {
       const objId = this.world.getCellObjectId(pos);
-      const w = this.world;
-      const cellObj = w.getObjectById(objId);
+      const cellObj = this.world.getObjectById(objId);
       let check = false;
       if (cellObj.getStructureKind() === 4) {
         check = true;
@@ -1392,8 +1395,7 @@ export class CCharacter extends CMobileObject {
     // or the cell object itself.
     issueCommandAtCell(commandId: number, cellPos: number) {
       const objId = this.world.getCellObjectId(cellPos);
-      const w = this.world;
-      const cellObj = w.getObjectById(objId);
+      const cellObj = this.world.getObjectById(objId);
       const occupant = cellObj.getFirstOccupant();
       let targetObj;
       if (occupant === 0) {
