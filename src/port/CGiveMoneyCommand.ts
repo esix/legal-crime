@@ -40,21 +40,21 @@ export class CGiveMoneyCommand extends CCommand {
       payee.addIncome(amount);
       if (this.world.getLocalPlayer() === payer) {
         const msgPos = NO_MESSAGE_POS;
-        const s_408ad0 = formatNumberWithSpaces(amount);
-        const s_name = payee.getName();
+        const amountText = formatNumberWithSpaces(amount);
+        const name = payee.getName();
         const fmt = G.stringTable.getString(0x19, 3);
         // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
-        const message = format(fmt, s_name, s_408ad0);
+        const message = format(fmt, name, amountText);
         postGameMessage(0, msgPos, message);
         playGameSound(4, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
           const msgPos2 = NO_MESSAGE_POS;
-          const s_408ad0 = formatNumberWithSpaces(amount);
-          const s_name = payer.getName();
+          const amountText = formatNumberWithSpaces(amount);
+          const name = payer.getName();
           const fmt = G.stringTable.getString(0x19, 4);
           // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
-          const message2 = format(fmt, s_name, s_408ad0);
+          const message2 = format(fmt, name, amountText);
           postGameMessage(0, msgPos2, message2);
           playGameSound(4, 0);
         }

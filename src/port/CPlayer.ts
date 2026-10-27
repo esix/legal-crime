@@ -1072,6 +1072,9 @@ export class CPlayer extends CGameObject {
         case 0x432544: id = 9; break;
         case 0x43256e: id = 5; break;
         case 0x432598: id = 0xb; break;
+        default:
+          // not reachable: the table holds only the nine targets above
+          throw new Error('sub_4323f0: unexpected jump-table target');
       }
       let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);
       return this.world.issueCommand(cmd);

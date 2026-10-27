@@ -138,7 +138,7 @@ export class CRecruitCommand extends CCommand {
     }
 
     // Original: sub_427850 at 0x427850
-    // Progress: *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
+    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
@@ -147,9 +147,8 @@ export class CRecruitCommand extends CCommand {
       const end = this.endTime.getValue();
       const start2 = this.startTime.getValue();
       const total = (end - start2) | 0;
-      const st0 = fromInt32(total);
-      // elapsed / total
-      const q = div(elapsedFp, st0);
+      const totalFp = fromInt32(total);
+      const q = div(elapsedFp, totalFp);
       return toFloat32(q);
     }
 
@@ -161,15 +160,15 @@ export class CRecruitCommand extends CCommand {
 
     // Original: sub_4274b5 at 0x4274b5
     /** Constructor (CRecruitCommand). */
-    initRecruitCommand(world: CWorld, obj: CHotelHQ, type: any): this {
+    initRecruitCommand(world: CWorld, site: CHotelHQ, unitType: number): this {
       this.initCommand(world);                 // CCommand ctor(world)
       this.startTime.clearValue();            // CPtr init
       this.endTime.clearValue();            // CPtr init
       setClass(this, CRecruitCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor id, 0 target ids, 1 param
-      const id = obj.getObjectId();      // 16-bit id
+      const id = site.getObjectId();      // 16-bit id
       this.setActorId(0, id);
-      this.setParam(0, type);
+      this.setParam(0, unitType);
       return this;
     }
 

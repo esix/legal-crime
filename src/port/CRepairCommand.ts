@@ -56,7 +56,7 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_428b63 at 0x428b63
-    // *out = (float)((now - start) / (end - start)); returns out.
+    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.repairStartTime.getValue();
@@ -65,9 +65,9 @@ export class CRepairCommand extends CCommand {
       const end = this.repairEndTime.getValue();
       const start2 = this.repairStartTime.getValue();
       const total = (end - start2) | 0;
-      const st_b = fromInt32(total);
-      const st0 = div(elapsedFp, st_b);
-      return toFloat32(st0);
+      const totalFp = fromInt32(total);
+      const q = div(elapsedFp, totalFp);
+      return toFloat32(q);
     }
 
     // Original: sub_429a10 at 0x429a10
@@ -78,13 +78,13 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_4289a0 at 0x4289a0
     /** Constructor (CRepairCommand). */
-    initRepairCommand(world: CWorld, obj: CStaticObject): this {
+    initRepairCommand(world: CWorld, building: CStaticObject): this {
       this.initCommand(world);                  // CCommand ctor
       this.repairStartTime.clearValue();             // CPtr init
       this.repairEndTime.clearValue();             // CPtr init
       setClass(this, CRepairCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // one actor, no targets or params
-      const id = obj.getObjectId();
+      const id = building.getObjectId();
       this.setActorId(0, id);
       return this;
     }

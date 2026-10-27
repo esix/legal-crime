@@ -37,11 +37,11 @@ export class CSetAllianceCommand extends CCommand {
 
     // Original: sub_432aa0 at 0x432aa0
     /** Constructor (CSetAllianceCommand). */
-    initSetAllianceCommand(world: CWorld, object: CPlayer, relation: number): this {
+    initSetAllianceCommand(world: CWorld, targetPlayer: CPlayer, relation: number): this {
       this.initCommand(world);                  // CCommand ctor(world)
       setClass(this, CSetAllianceCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // n14=0, n18=1, n1c=1
-      const id = object.getObjectId();
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // no actors, one target id, one param
+      const id = targetPlayer.getObjectId();
       this.setTargetId(0, id);
       this.setParam(0, relation);
       return this;

@@ -6,6 +6,9 @@
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 // </imports>
 
+// The price of a hotel HQ.
+const HQ_PRICE = 1000000;
+
 // vtable 0x483c0c
 export class CBuildHQCommand extends CCommand {
     // Original: sub_428901 at 0x428901
@@ -14,8 +17,8 @@ export class CBuildHQCommand extends CCommand {
       if (this.param(0) === 1) {
         const player = this.getIssuingPlayer();
         const building = this.world.getObjectById(this.targetId(0));
-        if (player.canAfford(0xf4240)) {
-          player.spendMoney(0xf4240);
+        if (player.canAfford(HQ_PRICE)) {
+          player.spendMoney(HQ_PRICE);
           let hq = new CHotelHQ();
           const pos = building.getPosition();
           hq = hq.initHotelHQ(this.world, pos, player);

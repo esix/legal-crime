@@ -40,64 +40,70 @@ export class CMovementCommand extends CCommand {
       const now = this.world.getGameTimeValue();
       this.moveStartTime.setValue(now);
       const curPos = (this.actor as CMobileObject).getPosition();
-      let tmp;
+      // The cell to head for: the detour waypoint while detouring, else the destination.
+      let goalPos;
       if (this.isDetouring !== 0) {
-        tmp = this.detourWaypoint;
+        goalPos = this.detourWaypoint;
       } else {
-        tmp = (this.destination as CMapObject).getPosition();
+        goalPos = (this.destination as CMapObject).getPosition();
       }
-      let step = (this.destination as CMapObject).getPosition();
-      step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
-      let dir = (step << 16) >> 16;
-      L_427b8b: {
-        if (((step << 16) >> 16) === 4) {
+      // The direction search also gets the line from the start position to the destination.
+      let lineEnd = (this.destination as CMapObject).getPosition();
+      let step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
+      let dir = (step << 16) >> 16;     // 4 = at the goal, 5 = blocked
+      // Leaving this block early ends the movement: the actor has arrived or is stuck.
+      move: {
+        if (dir === 4) {
           if (this.isDetouring === 0) {
-            break L_427b8b;
+            break move;
           }
+          // Reached the detour waypoint: head for the destination again.
           this.isDetouring = 0;
-          tmp = (this.destination as CMapObject).getPosition();
-          step = (this.destination as CMapObject).getPosition();
-          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
+          goalPos = (this.destination as CMapObject).getPosition();
+          lineEnd = (this.destination as CMapObject).getPosition();
+          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
           dir = (step << 16) >> 16;
         }
         if (dir === 5) {
           if (this.isDetouring !== 0) {
-            break L_427b8b;
+            break move;
           }
           const visits = this.countPositionInHistory(curPos);
           if (((visits << 16) >> 16) > 1) {
-            break L_427b8b;
+            break move;
           }
-          const waypoint = this.world.findDetourWaypoint(this.actor as CMobileObject, curPos, tmp, this);
+          const waypoint = this.world.findDetourWaypoint(this.actor as CMobileObject, curPos, goalPos, this);
           if (waypoint === null) {
-            break L_427b8b;
+            break move;
           }
           this.detourWaypoint = waypoint;
           this.isDetouring = 1;
-          tmp = this.detourWaypoint;
-          this.pushPositionHistory(tmp);
+          goalPos = this.detourWaypoint;
+          this.pushPositionHistory(goalPos);
           this.pushPositionHistory(curPos);
-          step = (this.destination as CMapObject).getPosition();
-          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
+          lineEnd = (this.destination as CMapObject).getPosition();
+          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
           dir = (step << 16) >> 16;
         }
         // UNVERIFIED: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits
         // are stack garbage (the callee forwards the whole dword); here it is passed as the int16 value.
+        // Every branch below sets stepTime (the step's duration; 0 ends the movement).
+        let stepTime;
         if (this.resumeStepPending !== 0) {
           if ((this.actor as CMobileObject).getKind() === 5) {
-            tmp = (this.actor as CCharacter).getStepDuration();   // kind 5 is a CCharacter
+            stepTime = (this.actor as CCharacter).getStepDuration();   // kind 5 is a CCharacter
           } else {
-            tmp = (this.actor as CMobileObject).stepInDirection(dir, 0);
+            stepTime = (this.actor as CMobileObject).stepInDirection(dir, 0);
           }
           this.resumeStepPending = 0;
         } else {
-          tmp = (this.actor as CMobileObject).stepInDirection(dir, 0);
+          stepTime = (this.actor as CMobileObject).stepInDirection(dir, 0);
         }
-        if (((tmp << 16) >> 16) === 0) {
+        if (((stepTime << 16) >> 16) === 0) {
           this.finishCommand();
         } else {
           const nowVal = this.world.getGameTimeValue();
-          const wakeTime = (nowVal + ((tmp << 16) >> 16)) | 0;
+          const wakeTime = (nowVal + ((stepTime << 16) >> 16)) | 0;
           const wake = wakeTime >>> 0;
           this.world.scheduleEvent(this, 0x3ea, wake);
         }
@@ -164,7 +170,7 @@ export class CMovementCommand extends CCommand {
         const e = this.positionHistory[(i << 16) >> 16];
         if (e.x === int16(packedPos)) {
           if (e.y === highInt16(packedPos)) {
-            count = (count & 0xffff0000) | ((count + 1) & 0xffff);
+            count++;                          // at most 6, so the original's 16-bit increment never wraps
           }
         }
         i = (i + 1) & 0xffff;

@@ -18,9 +18,9 @@ export class CUpgradeBusinessCommand extends CCommand {
     declare startTime: CPtr;
     declare endTime: CPtr;
     // Original: sub_427050 at 0x427050
-    // Only the low 16 bits of eventCode are read. Business type table (stride 0x30, base 0x4817f4) columns used:
-    // +0x8 (0x4817fc) int32, +0x14 (0x481808) int32 duration, +0x1c (0x481810) int32 class,
-    // +0x24 (0x481818) 16-bit flag.
+    // Execute. Event 1 checks the price and the favour needed for the new type's district and value tier, pays and
+    // schedules event 0x3e8 after the type's upgrade time; event 0x3e8 converts the building. Only the low 16 bits
+    // of eventCode are read.
     onTimerEvent(eventCode: number) {
       if ((eventCode & 0xffff) === 1) {
         const player = this.getIssuingPlayer();
@@ -45,8 +45,8 @@ export class CUpgradeBusinessCommand extends CCommand {
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
-            const str_1 = G.stringTable.getString(0x19, 1);
-            postGameMessage(1, this.targetBuilding.getPosition(), str_1);
+            const message = G.stringTable.getString(0x19, 1);
+            postGameMessage(1, this.targetBuilding.getPosition(), message);
           }
           return 1;
         }
@@ -97,8 +97,8 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (!take) {
           if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== 5) {
             if (this.world.getLocalPlayer() === player) {
-              const str_0 = G.stringTable.getString(0x19, 0);
-              postGameMessage(1, this.targetBuilding.getPosition(), str_0);
+              const message = G.stringTable.getString(0x19, 0);
+              postGameMessage(1, this.targetBuilding.getPosition(), message);
             }
             return 1;
           }
@@ -130,7 +130,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     }
 
     // Original: sub_427450 at 0x427450
-    // Stores (float)((now - start) / (end - start)) in outProgress and returns it.
+    // Progress: (float)((now - start) / (end - start)), an x87 division of two int32 values.
     getProgress(): number {
       const now = this.world.getGameTimeValue();
       const start = this.startTime.getValue();
@@ -139,8 +139,8 @@ export class CUpgradeBusinessCommand extends CCommand {
       const end = this.endTime.getValue();
       const start2 = this.startTime.getValue();
       const total = (end - start2) | 0;
-      const st0 = fromInt32(total);
-      const q = div(elapsedFp, st0);
+      const totalFp = fromInt32(total);
+      const q = div(elapsedFp, totalFp);
       return toFloat32(q);
     }
 
@@ -151,15 +151,15 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_427000 at 0x427000
     /** Constructor (CUpgradeBusinessCommand). */
-    initUpgradeBusinessCommand(world: CWorld, obj: CBusinessBuilding, index: number): this {
+    initUpgradeBusinessCommand(world: CWorld, building: CBusinessBuilding, newType: number): this {
       this.initCommand(world);
       this.startTime.clearValue();
       this.endTime.clearValue();
       setClass(this, CUpgradeBusinessCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor, no targets, 1 param
-      const id = obj.getObjectId();
+      const id = building.getObjectId();
       this.setActorId(0, id);
-      this.setParam(0, index);
+      this.setParam(0, newType);
       return this;
     }
 

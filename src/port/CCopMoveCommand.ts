@@ -16,7 +16,6 @@ export class CCopMoveCommand extends CMovementCommand {
         // replace the actor's current command
         if (this.actor.getCurrentCommand()) {
           const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;
-          // cancelCommand is an empty method in the original command classes
           cmd.cancelCommand();
         }
         // assign this command

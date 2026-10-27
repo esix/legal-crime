@@ -29,8 +29,7 @@ export class CDemoTimeoutCommand extends CCommand {
           const name1 = loser.getName();
           const fmt1 = G.stringTable.getString(0x19, 8);
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
-          let message = "";
-          message = format(fmt1, name1);
+          let message = format(fmt1, name1);
           postGameMessage(5, msgPos, message);
           const name2 = loser.getName();
           const fmt2 = G.stringTable.getString(0x19, 9);

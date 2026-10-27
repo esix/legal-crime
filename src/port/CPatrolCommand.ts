@@ -62,7 +62,6 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_4292e0 at 0x4292e0
     /** Constructor (CPatrolCommand). */
     initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CBusinessBuilding): this {
-      // The only caller passes a CCharacter as unit.
       const host = unit.getHostObject();
       this.initUnitOrderCommand(world, host, unit, 3);
       setClass(this, CPatrolCommand);

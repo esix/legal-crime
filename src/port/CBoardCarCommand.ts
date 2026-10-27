@@ -14,25 +14,24 @@ export class CBoardCarCommand extends CUnitOrderCommand {
       const mover = this.actor;
       if (mover) {
         if (mover.isAlive()) {
-          let obj: any = (this.actor as CCharacter).getHostObject();
-          if (obj.getKind() !== 5) {
-            obj = (this.actor as CCharacter).getHostObject();
-            const occupants = obj.getOccupantList();
+          const host = (this.actor as CCharacter).getHostObject();
+          if (host.getKind() !== 5) {
+            const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
             if (occupants) {
               let boarded = 0;
-              obj = occupants.seek(4, boarded);
-              if (obj) {
+              let occupant = occupants.seek(4, boarded);
+              if (occupant) {
                 do {
-                  if (obj.getKind() === 5) {
-                    if (obj.getUnitType() === 5) {
+                  if (occupant.getKind() === 5) {
+                    if (occupant.getUnitType() === 5) {
                       // Kind 5 with unit type 5 is always a CCadillac, the only class with boardPassenger.
-                      if (obj.boardPassenger(this.actor)) {
+                      if (occupant.boardPassenger(this.actor)) {
                         boarded = 1;
                       }
                     }
                   }
-                  obj = occupants.seek(5, 0);
-                  if (!obj) {
+                  occupant = occupants.seek(5, 0);
+                  if (!occupant) {
                     break;
                   }
                 } while (boarded === 0);
