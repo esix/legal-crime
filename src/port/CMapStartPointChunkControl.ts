@@ -16,7 +16,7 @@ export class CMapStartPointChunkControl extends CControl {
     declare startPointCount: number;
 
     // Original: sub_403fa0 at 0x403fa0
-    // Reads the control from a stream. Returns the result of the last stream call.
+    // Reads the control from a stream.
     readFromStream(stream: CGameInput) {
         this.startPointCount = stream.readInt16();
         // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30 (the count comes
@@ -49,8 +49,8 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_404067 at 0x404067
     // Execute: appends this chunk's start points to the map setup control. The event code is never read.
     onTimerEvent(eventCode: number) {
-        const control01 = G.currentMapSetupControl;                      // CMapSetupControl stored by sub_403457
-        (control01 as CMapSetupControl).appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
+        const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
+        (mapSetup as CMapSetupControl).appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
         return 1;
     }
 

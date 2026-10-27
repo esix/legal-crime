@@ -7,6 +7,9 @@ import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x476284
 export class CTurnBeginControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
     declare lockstepTurn: number;
 
     // Original: sub_404756 at 0x404756
@@ -19,7 +22,7 @@ export class CTurnBeginControl extends CControl {
     onTimerEvent(eventCode: number) {
       // Draws a random number and discards the result.
       randomBelow(0x7fff);
-      (this.world as CWorld).beginLockstepTurn(this.lockstepTurn);
+      this.world.beginLockstepTurn(this.lockstepTurn);
       return 1;
     }
 

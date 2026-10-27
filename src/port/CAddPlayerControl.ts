@@ -36,58 +36,56 @@ export class CAddPlayerControl extends CControl {
       const isLocal = zf ? 1 : 0;
       // UNVERIFIED: for the local player with a kind other than 0 or 1, the original uses an uninitialized
       // player pointer below. Ported as 0.
-      let player: any = 0;
+      let player: CPlayer | 0 = 0;
       if (!zf) {
-        let obj: any = new CPlayer();
+        const obj = new CPlayer();
         const playerId = this.createdPlayerId;
         const gameWorld = this.world;
         const money = gameWorld.getStartingMoney();
-        obj = obj.initPlayer(money, gameWorld, playerId);
-        player = obj;
+        player = obj.initPlayer(money, gameWorld, playerId);
         this.world.registerObject(player);
       } else {
         if (this.createdPlayerKind === 0) {
-          let obj: any = new CLocalPlayer();
+          const obj = new CLocalPlayer();
           const playerId = this.createdPlayerId;
           const gameWorld = this.world;
           const money = gameWorld.getStartingMoney();
-          obj = obj.initLocalPlayer(money, gameWorld, playerId);
-          player = obj;
+          player = obj.initLocalPlayer(money, gameWorld, playerId);
           this.world.registerObject(player);
         } else if (this.createdPlayerKind === 1) {
-          let obj: any = new CAIPlayer();
+          const obj = new CAIPlayer();
           const playerId = this.createdPlayerId;
           const gameWorld = this.world;
           const money = gameWorld.getStartingMoney();
-          obj = obj.initAIPlayer(money, gameWorld, playerId);
-          player = obj;
+          player = obj.initAIPlayer(money, gameWorld, playerId);
           this.world.registerObject(player);
         }
         if (!this.world.getLocalPlayer()) {
           if (this.createdPlayerKind === 0) {
-            this.world.setLocalPlayer(player);
+            this.world.setLocalPlayer(player as CLocalPlayer);   // kind 0 made a CLocalPlayer above
           }
         }
       }
+      const newPlayer = player as CPlayer;   // 0 only in the UNVERIFIED case above
       const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
       if ((netStatus & 0xffff) !== 0) {
-        this.world.schedulePlayerTimeoutCommand(player);
+        this.world.schedulePlayerTimeoutCommand(newPlayer);
       }
       if (this.createdPlayerKind === 0) {
-        player.setName(this.createdPlayerName);
+        newPlayer.setName(this.createdPlayerName);
       } else {
         const randomName = this.world.pickUniqueRandomName(6, 0);
-        player.setName(randomName);
+        newPlayer.setName(randomName);
       }
-      let obj = new CHotelHQ().initHotelHQ(this.world, startPos, player);
-      this.world.registerObject(obj);
+      const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
+      this.world.registerObject(hq);
       let firstUnit = new CCharacter();
-      const firstCell = this.world.findFreeRoadCellNearObject(obj);
-      firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, player);
+      const firstCell = this.world.findFreeRoadCellNearObject(hq);
+      firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, newPlayer);
       this.world.registerObject(firstUnit);
       let secondUnit = new CCharacter();
-      const secondCell = this.world.findFreeRoadCellNearObject(obj);
-      secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, player);
+      const secondCell = this.world.findFreeRoadCellNearObject(hq);
+      secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, newPlayer);
       this.world.registerObject(secondUnit);
       if (isLocal !== 0) {
         this.world.markEpisodeLoaded();
@@ -118,8 +116,7 @@ export class CAddPlayerControl extends CControl {
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = 0;
-      const zero = 0;
-      this.createdPlayerKind = zero;
+      this.createdPlayerKind = 0;
       this.createdPlayerName = "";
       return this;
     }

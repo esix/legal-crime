@@ -7,6 +7,9 @@ import { CControl, setClass } from "./classes.ts";
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 export class CTurnAckControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
     declare senderPlayerNumber: number;
     declare syncPhase: number;
 
@@ -21,7 +24,7 @@ export class CTurnAckControl extends CControl {
     onTimerEvent(eventCode: number) {
       // The original pushes syncPhase as a dword (reading 2 bytes past the 0x14-byte object); the callee reads
       // only the low byte. It never reads the player number.
-      (this.world as CWorld).acknowledgeSyncPhase(this.senderPlayerNumber, this.syncPhase);
+      this.world.acknowledgeSyncPhase(this.senderPlayerNumber, this.syncPhase);
       return 1;
     }
 

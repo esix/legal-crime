@@ -7,6 +7,9 @@ import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x47635c
 export class CAssignPlayerNumberControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
     declare sessionId: number;
     declare playerNumber: number;
 
@@ -18,7 +21,7 @@ export class CAssignPlayerNumberControl extends CControl {
     // Original: sub_404930 at 0x404930
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
-      (this.world as CWorld).assignLocalPlayerNumber(this.sessionId, this.playerNumber);
+      this.world.assignLocalPlayerNumber(this.sessionId, this.playerNumber);
       return 1;
     }
 

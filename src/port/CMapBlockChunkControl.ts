@@ -15,7 +15,6 @@ export class CMapBlockChunkControl extends CControl {
     declare blockRecordCount: number;
 
     // Original: sub_403e10 at 0x403e10
-    // Returns the result of the last stream call.
     readFromStream(stream: CGameInput) {
         this.blockRecordCount = stream.readInt16();
         // UNVERIFIED: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
@@ -49,8 +48,8 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403f00 at 0x403f00
     // Appends the records to the map setup control. Returns 1.
     onTimerEvent(eventCode: number) {
-        const control01 = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
-        (control01 as CMapSetupControl).appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
+        const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
+        (mapSetup as CMapSetupControl).appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
         return 1;
     }
 

@@ -127,19 +127,12 @@ export class CMapSetupControl extends CControl {
       let i = 0;
       if (this.blockRecordCount > i) {
         do {
-          if ((i & 0xffff) <= 0x7f) {
-            const rec = this.blockRecords[i];
-            const packedPos = pack16(rec.x, rec.y);
-            let block = new CCityBlock();
-            block = initCityBlock(block, this.world, packedPos, rec.blockType);
-            (this.world as CWorld).registerObject(block);
-          } else {
-            const rec = this.blockRecords[i];
-            const packedPos = pack16(rec.x, rec.y);
-            let cityBlock = new CCityBlock();
-            cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.blockType);
-            (this.world as CWorld).registerObject(cityBlock);
-          }
+          // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
+          const rec = this.blockRecords[i];
+          const packedPos = pack16(rec.x, rec.y);
+          let block = new CCityBlock();
+          block = initCityBlock(block, this.world, packedPos, rec.blockType);
+          (this.world as CWorld).registerObject(block);
           i = ((i + 1) << 16) >> 16;
         } while (this.blockRecordCount > i);
       }
@@ -311,9 +304,8 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403d46 at 0x403d46
-    // x7874 = starting money, x7870 = allied victory mode.
     /** Constructor (CMapSetupControl). */
-    initMapSetupControl(world: CWorld, x7874: number, x7870: number): this {
+    initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
       this.initFactoryObject();                // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CMapSetupControl);
@@ -323,8 +315,8 @@ export class CMapSetupControl extends CControl {
       this.startPointCount = 0;
       this.startPointCursor = 0;
       this.randomSeed = (((clock() | 0) % 0x8000) << 16) >> 16;
-      this.alliedVictoryMode = x7870 | 0;
-      this.startingMoney = x7874 | 0;
+      this.alliedVictoryMode = alliedVictoryMode | 0;
+      this.startingMoney = startingMoney | 0;
       return this;
     }
 

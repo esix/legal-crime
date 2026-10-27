@@ -7,6 +7,9 @@ import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x4762f0
 export class CJoinRequestControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
     declare unused10: number;
     declare sessionId: number;
 
@@ -18,7 +21,7 @@ export class CJoinRequestControl extends CControl {
     // Original: sub_404810 at 0x404810
     // Execute. The event code is never read.
     onTimerEvent(eventCode: number) {
-      (this.world as CWorld).addNetworkPlayer(this.sessionId);
+      this.world.addNetworkPlayer(this.sessionId);
       return 1;
     }
 

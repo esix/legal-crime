@@ -8,6 +8,9 @@ import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x4761ac
 export class CStartGameControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
     // Original: sub_404622 at 0x404622
     // Factory type id.
     getFactoryId() {
@@ -17,7 +20,7 @@ export class CStartGameControl extends CControl {
     // Original: sub_404630 at 0x404630
     // Execute. The event code is never read.
     onTimerEvent(eventCode: number) {
-      (this.world as CWorld).showWelcomeMessageAtLocalHq();
+      this.world.showWelcomeMessageAtLocalHq();
       return 1;
     }
 
