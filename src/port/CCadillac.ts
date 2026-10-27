@@ -6,9 +6,12 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
+import { KIND, UNIT_TYPE } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCityBlock, CLocalPlayer, CMapObject, CPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 
@@ -30,7 +33,7 @@ export class CCadillac extends CCharacter {
       if (passengerOwner !== myOwner) {
         return 0;
       }
-      if (passenger.getUnitType() === 5) {
+      if (passenger.getUnitType() === UNIT_TYPE.CADILLAC) {
         return 0;
       }
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
@@ -208,7 +211,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f270 at 0x42f270..0x42f367
-    // killer is the attacker or 0. Plays the death sound if visible, schedules event 6, damages the passengers
+    // killer is the attacker or 0. Plays Crash.wav if visible, schedules CHARACTER_EVENT.DEATH_ANIMATION, damages the passengers
     // and unloads them.
     onDestroyed(killer: CMapObject | 0): any {
       const host = this.getHostObject();
@@ -218,24 +221,24 @@ export class CCadillac extends CCharacter {
       // killer is not null-checked here
       } else if ((killer as CMapObject).isVisible() !== 0) {
         visible = true;
-      } else if ((killer as CMapObject).getKind() === 5) {
+      } else if ((killer as CMapObject).getKind() === KIND.CHARACTER) {
         const killerHost = (killer as CCharacter).getHostObject();
         if (killerHost.isVisible() !== 0) {
           visible = true;
         }
       }
       if (visible) {
-        playGameSound(1, 0);
+        playGameSound(SOUND.CRASH, 0);
       }
       const now = this.world.getGameTimeValue();
       const due = (now + 1) >>> 0;
-      this.world.scheduleEvent(this, 6, due);
+      this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, due);
       this.actionState = 0xc;
       this.animFrame = 0;
-      let randomDamage = true;                // false: killed by a unit of type 3, passengers take 1000
+      let randomDamage = true;                // false: killed by a UNIT_TYPE.TERRORIST, passengers take 1000
       if (killer) {
-        if (killer.getKind() === 5) {
-          if ((killer as CCharacter).getUnitType() === 3) {
+        if (killer.getKind() === KIND.CHARACTER) {
+          if ((killer as CCharacter).getUnitType() === UNIT_TYPE.TERRORIST) {
             randomDamage = false;
           }
         }
@@ -414,16 +417,15 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42fd30 at 0x42fd30..0x42fd42
-    // Returns the string-table entry (0x23, 0).
     getTypeName() {
-      return G.stringTable.getString(0x23, 0);
+      return G.stringTable.getString(TEXT_GROUP.CADILLAC_NAME, 0);   // "Cadillac"
     }
 
     // Original: sub_42edf0 at 0x42edf0..0x42ee2c
     // Returns this.
     /** Constructor (CCadillac). */
     initCadillac(world: CWorld, host: CRoad, player: CLocalPlayer): any {
-      this.initCharacter(world, host, 5, player);
+      this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
       setClass(this, CCadillac);
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         this.passengers[slot] = 0;

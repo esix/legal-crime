@@ -8,6 +8,8 @@ import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
+import { KIND } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -216,12 +218,12 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438605 at 0x438605
-    // Event 1 plays sound 9.
+    // Event 1 plays select.wav.
     /** Plays the selection/acknowledgement sound for an event. */
     playEventSound(eventId: number): number | undefined {
       const eventCode = int16(eventId);
       if (eventCode === 1) {
-        playGameSound(9, 0);
+        playGameSound(SOUND.SELECT, 0);
         // UNVERIFIED: when the app object exists, the original returns whatever playGameSound left behind
         // instead of the event code (not representable). No caller reads the result for event 1.
         return eventCode;
@@ -236,11 +238,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438630 at 0x438630
-    // Recomputes localRelation: 0 when the object is of kind 5 and owned by the local player, else 5.
+    // Recomputes localRelation: 0 when the object is a KIND.CHARACTER owned by the local player, else 5.
     // Returns the last value computed (the kind, or the local player).
     onAddedToWorld() {
       let result: any = this.getKind();
-      if (result === 5) {
+      if (result === KIND.CHARACTER) {
         result = this.world.getLocalPlayer();
         if (result === this.owner) {
           this.localRelation = 0;

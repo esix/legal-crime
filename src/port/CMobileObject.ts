@@ -12,6 +12,12 @@ import type { CTileSet, CWorld } from "./classes.ts";
 // The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
 const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
 
+/** Timer event codes of CMobileObject. CCharacter handles SCAN itself and adds its own (CHARACTER_EVENT). */
+export const MOBILE_EVENT = {
+    /** While alive, scan the surroundings and reschedule after the base time interval. */
+    SCAN: 5,
+} as const;
+
 export abstract class CMobileObject extends CMapObject {
     // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
@@ -88,7 +94,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4395c0 at 0x4395c0
-    // Schedules event 5 for this object at a random 16-bit delay below the base time interval.
+    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below the base time interval.
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
@@ -97,13 +103,13 @@ export abstract class CMobileObject extends CMapObject {
       const jitter16 = int16(jitter);
       const wakeTime = (now + jitter16) | 0;
       const wakeValue = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, 5, wakeValue);
+      return this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
     }
 
     // Original: sub_439620 at 0x439620
-    // Event 5: while alive, scan the surroundings and reschedule after the base time interval.
+    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after the base time interval.
     onTimerEvent(eventCode: number) {
-      if (uint16(eventCode) === 5) {
+      if (uint16(eventCode) === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
           const baseInterval = getBaseTimeInterval();
@@ -111,7 +117,7 @@ export abstract class CMobileObject extends CMapObject {
           const now = this.world.getGameTimeValue();
           const wakeTime = addGameTime(now, delay);
           const wakeValue = wakeTime >>> 0;
-          this.world.scheduleEvent(this, 5, wakeValue);
+          this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
         }
       }
       return 1;

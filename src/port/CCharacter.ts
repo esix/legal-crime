@@ -8,21 +8,34 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
-import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
+import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, randomBelow, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
+import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+
+/** Timer event codes of CCharacter (besides MOBILE_EVENT.SCAN, which it handles itself). */
+export const CHARACTER_EVENT = {
+    /** Pay the daily salary (an unpaid unit leaves its owner, a collector waits a day), then heal. */
+    PAY_SALARY: 1,
+    /** Count a month of service. */
+    MONTH_OF_SERVICE: 2,
+    /** Advance the death animation (CCadillac schedules it too). */
+    DEATH_ANIMATION: 6,
+} as const;
 
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
 // Initial "nearest so far" distance of the target searches (float32).
 const FAR_DISTANCE = 10000;
-// Distance up to which a unit in order mode 1 (and unit type 3 against type 5) attacks (float32).
+// Distance up to which a unit in order mode 1 (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;
 // Hit chance factor when shooting from a car (float32 0.2).
 const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
@@ -32,7 +45,10 @@ const DEATH_STATE_SPAN = 15;
 // Direction table copied onto the stack (4 dwords; as int16: dy = 0, 1, 0, -1, then dx = -1, 0, 1, 0).
 const DIR_TABLE_DWORDS = [0x10000, 0xffff0000, 0xffff, 0x1];
 // Shot sound per unit type 0..12.
-const UNIT_SHOT_SOUNDS = [6, 5, 7, 3, 64, 55, 7, 6, 62, 63, 63, 6, 6];
+const UNIT_SHOT_SOUNDS = [
+    SOUND.HIT, SOUND.GUN, SOUND.MACHGUN, SOUND.BANG, SOUND.RIFLE, SOUND.CAR_GO, SOUND.MACHGUN, SOUND.HIT,
+    SOUND.SHOTGUN, SOUND.HITMAN, SOUND.HITMAN, SOUND.HIT, SOUND.HIT
+];
 
 // Attack animation frames per unit-type group, indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
 // (CApp clamps it), animFrame 0..9.
@@ -232,7 +248,7 @@ export class CCharacter extends CMobileObject {
     declare aiControlDisabled: number;
 
     // Original: sub_42a438 at 0x42a438
-    /** Returns default order mode: 3 for unit type 3, else 1. */
+    /** Returns default order mode: 3 for a UNIT_TYPE.TERRORIST, else 1. */
     getDefaultOrderMode() {
       const matchType = 3;
       let mode = 1;
@@ -243,31 +259,31 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a477 at 0x42a477
-    // Schedules the first salary event (1) and month event (2) and joins the world's unit list (and the
-    // local player's list).
+    // Schedules the first PAY_SALARY and MONTH_OF_SERVICE events and joins WORLD_LIST.CHARACTERS (and the local
+    // player's WORLD_LIST.LOCAL_CHARACTERS).
     onAddedToWorld() {
       super.onAddedToWorld();
       const tickTime = (this.world.getGameTimeValue() + 1) >>> 0;
-      this.world.scheduleEvent(this, 1, tickTime);
+      this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, tickTime);
       const now = this.world.getGameTimeValue();
       const monthTime = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
-      this.world.scheduleEvent(this, 2, monthTime);
-      this.world.addToCategoryList(this, 1);
+      this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthTime);
+      this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
       }
       let result: any = this.world.getLocalPlayer();
       if (result === this.owner) {
-        result = this.world.addToCategoryList(this, 3);
+        result = this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
         this.auxFlag = 1;
       }
       return result;
     }
 
     // Original: sub_42a535
-    // Timer events (16-bit code): 1 pays the daily salary (an unpaid unit leaves its owner, except type 7) and
-    // heals, 2 counts a month of service, 5 scans the surroundings, 6 advances the death animation; others go
-    // to the base class. Always returns 1.
+    // Timer events (16-bit code, CHARACTER_EVENT): PAY_SALARY pays the daily salary (an unpaid unit leaves its
+    // owner, except a collector) and heals, MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the
+    // surroundings, DEATH_ANIMATION advances the death animation; others go to the base class. Always returns 1.
     onTimerEvent(eventCode: number) {
       const eventIdx = int16(eventCode) - 1;
       let caseIdx = -1;                     // -1: default
@@ -275,7 +291,7 @@ export class CCharacter extends CMobileObject {
         caseIdx = eventIdx;
       }
       switch (caseIdx) {
-        case 0: {                   // event 1: pay the daily salary, then heal
+        case 0: {                   // PAY_SALARY: pay the daily salary, then heal
           if (this.owner === 0) {
             break;
           }
@@ -284,7 +300,7 @@ export class CCharacter extends CMobileObject {
           }
           const canPay = this.owner.canAfford((this.salary / 7) | 0);
           if (canPay === 0) {
-            if (this.unitType !== 7) {
+            if (this.unitType !== UNIT_TYPE.COLLECTOR) {
               const localPlayer = this.world.getLocalPlayer();
               if (localPlayer === this.owner) {
                 const typeId = this.unitType;
@@ -292,49 +308,49 @@ export class CCharacter extends CMobileObject {
                 if (ule(typeId, 0xb)) {
                   typeIdx = typeId;
                 }
-                // Voice line of the unit type leaving.
+                // Voice line of the unit type leaving (the *Resign.wav files).
                 switch (typeIdx) {
-                  case 1:
-                    playGameSound(0x90, 0);
+                  case UNIT_TYPE.PISTOL_MAN:
+                    playGameSound(SOUND.PISTOL_RESIGN, 0);
                     break;
-                  case 2:
-                    playGameSound(0xc0, 0);
+                  case UNIT_TYPE.THOMPSON_MAN:
+                    playGameSound(SOUND.THOMPSON_RESIGN, 0);
                     break;
-                  case 3:
-                    playGameSound(0x68, 0);
+                  case UNIT_TYPE.TERRORIST:
+                    playGameSound(SOUND.BOMBMAN_RESIGN, 0);
                     break;
-                  case 4:
-                    playGameSound(0xa8, 0);
+                  case UNIT_TYPE.SNIPER:
+                    playGameSound(SOUND.SNIPER_RESIGN, 0);
                     break;
-                  case 8:
-                    playGameSound(0x9c, 0);
+                  case UNIT_TYPE.SHOTGUN_MAN:
+                    playGameSound(SOUND.SHOTGUN_RESIGN, 0);
                     break;
-                  case 9:
-                    playGameSound(0x7b, 0);
+                  case UNIT_TYPE.HITMAN:
+                    playGameSound(SOUND.HITMAN_RESIGN, 0);
                     break;
-                  case 11:
-                    playGameSound(0xb4, 0);
+                  case UNIT_TYPE.THIEF:
+                    playGameSound(SOUND.THIEF_RESIGN, 0);
                     break;
                   default:
-                    // types 0, 5, 6, 7, 10 and out of range
-                    playGameSound(0xcc, 0);
+                    // types 0, 5, 6, 7, 10 and out of range: ThugResign.wav
+                    playGameSound(SOUND.THUG_RESIGN, 0);
                     break;
                 }
               }
               this.setOwner(0);
             } else {
-              // type 7: try again later
+              // a collector: try again later
               const now = this.world.getGameTimeValue();
               const weekLen = getMinutesPerWeekIndirect();
               const unpaidNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-              this.world.scheduleEvent(this, 1, unpaidNext);
+              this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, unpaidNext);
             }
           } else {
             this.owner.spendMoney((this.salary / 7) | 0);
             const now = this.world.getGameTimeValue();
             const weekLen = getMinutesPerWeekIndirect();
             const payNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-            this.world.scheduleEvent(this, 1, payNext);
+            this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, payNext);
           }
           const maxHp = this.getMaxHitPoints();
           if (ule(maxHp, uint16(this.hitPoints))) {
@@ -355,14 +371,14 @@ export class CCharacter extends CMobileObject {
           super.adjustHitPoints(healAmount, 0);
           break;
         }
-        case 1: {                   // event 2: a month of service
+        case 1: {                   // MONTH_OF_SERVICE
           this.monthsServed = ((this.monthsServed + 1) << 16) >> 16;
           const now = this.world.getGameTimeValue();
           const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
-          this.world.scheduleEvent(this, 2, monthNext);
+          this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthNext);
           break;
         }
-        case 5: {                   // event 6: advance the death animation
+        case 5: {                   // DEATH_ANIMATION: advance the death animation
           this.actionState = (this.actionState + 1) | 0;
           if (this.actionState >= 0x1b) {
             this.world.unregisterObject(this);
@@ -371,10 +387,10 @@ export class CCharacter extends CMobileObject {
           }
           const now = this.world.getGameTimeValue();
           const dieNext = ((now + getBaseTimeInterval()) | 0) >>> 0;
-          this.world.scheduleEvent(this, 6, dieNext);
+          this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, dieNext);
           break;
         }
-        case 4: {                   // event 5: scan the surroundings
+        case 4: {                   // MOBILE_EVENT.SCAN: scan the surroundings
           if (this.actionState >= 0x1b) {
             break;
           }
@@ -384,7 +400,7 @@ export class CCharacter extends CMobileObject {
           const scanNow = this.world.getGameTimeValue();
           const scanNext = addGameTime(scanNow, scanDelay);
           const scanNextVal = scanNext >>> 0;
-          this.world.scheduleEvent(this, 5, scanNextVal);
+          this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, scanNextVal);
           break;
         }
         default: {
@@ -421,11 +437,11 @@ export class CCharacter extends CMobileObject {
     /** If target in range, schedules a CUnitOrderCommand attack (mode 3) order on it. */
     issueAttackOrder(target: CMapObject) {
       const hostKind = this.getHostObject().getKind();
-      if (hostKind === 5) {
+      if (hostKind === KIND.CHARACTER) {
         return hostKind;
       }
       const hostKind2 = this.getHostObject().getKind();
-      if (hostKind2 === 0xc) {
+      if (hostKind2 === KIND.COP) {
         return hostKind2;
       }
       const maxDamage = this.getMaxDamage(target);
@@ -489,14 +505,14 @@ export class CCharacter extends CMobileObject {
       let nearestFighter: CCharacter | 0 = 0;     // nearest enemy unit under attack
       let nearestCellObj: CStaticObject | 0 = 0;  // nearest cell object of an enemy owner
       let host = this.getHostObject();
-      if (host.getKind() === 5) {
+      if (host.getKind() === KIND.CHARACTER) {
         // riding in a car: take the car's position
         host = this.getHostObject();
         this.mobileCellPos = host.getPosition() | 0;
       } else {
         host = this.getHostObject();
         const kind = host.getKind();
-        if (kind === 0xc) {
+        if (kind === KIND.COP) {
           return kind;
         }
       }
@@ -590,7 +606,7 @@ export class CCharacter extends CMobileObject {
                 if (!unit) {
                   break scanCell;
                 }
-                if (unit.getKind() !== 5) {
+                if (unit.getKind() !== KIND.CHARACTER) {
                   break scanCell;
                 }
                 if (!unit.isAlive()) {
@@ -657,16 +673,16 @@ export class CCharacter extends CMobileObject {
         if (!command) {
           break commandSteering;
         }
-        // Only commands with factory id 0x17, 0x22, 0x27 or 0x28 (compared as bytes) steer the attack.
-        let match = (command.getFactoryId() & 0xff) === 0x17;
+        // Only unit order, extort, patrol and steal commands (factory ids compared as bytes) steer the attack.
+        let match = (command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER;
         if (!match) {
-          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x22;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === FACTORY_ID.EXTORT;
         }
         if (!match) {
-          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x27;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === FACTORY_ID.PATROL;
         }
         if (!match) {
-          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === 0x28;
+          match = ((this.currentCommand as CUnitOrderCommand).getFactoryId() & 0xff) === FACTORY_ID.STEAL;
         }
         if (!match) {
           break commandSteering;
@@ -774,7 +790,7 @@ export class CCharacter extends CMobileObject {
             return this.attack(this.orderTarget as CMapObject);
           }
         }
-        if (this.getUnitType() === 4) {
+        if (this.getUnitType() === UNIT_TYPE.SNIPER) {
           this.orderTarget = 0;
           this.attackTickCount = 0;
         }
@@ -811,13 +827,13 @@ export class CCharacter extends CMobileObject {
           }
         }
         if (!shouldAttack) {
-          if (this.unitType !== 3) {
+          if (this.unitType !== UNIT_TYPE.TERRORIST) {
             break orderAttackOnNearest;
           }
-          if (nearestUnit.getKind() !== 5) {
+          if (nearestUnit.getKind() !== KIND.CHARACTER) {
             break orderAttackOnNearest;
           }
-          if (nearestUnit.getUnitType() !== 5) {
+          if (nearestUnit.getUnitType() !== UNIT_TYPE.CADILLAC) {
             break orderAttackOnNearest;
           }
           const distance = this.getDistanceTo(nearestUnit);
@@ -836,11 +852,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b3c0 at 0x42b3c0
-    // A disguised unit is visible only within 30 base intervals of its last shot; a type-9 unit is always
+    // A disguised unit is visible only within 30 base intervals of its last shot; a UNIT_TYPE.HITMAN is always
     // treated that way. observer is unused.
     /** Returns 1 if the unit can be seen. */
     isVisibleTo(observer: CCharacter) {
-      if (this.unitType === 9) {
+      if (this.unitType === UNIT_TYPE.HITMAN) {
         const now1 = this.world.getGameTimeValue();
         const interval1 = getBaseTimeInterval();
         const delay1 = (Math.imul(interval1, 0x1e)) >>> 0;
@@ -904,10 +920,10 @@ export class CCharacter extends CMobileObject {
         return result;
       }
       result = host.getKind();
-      if (result === 5) {
+      if (result === KIND.CHARACTER) {
         return result;
       }
-      result = this.isCellFreeOfIdleUnits(this.hostObject as CStaticObject);   // not kind 5: a static object
+      result = this.isCellFreeOfIdleUnits(this.hostObject as CStaticObject);   // not KIND.CHARACTER: a static object
       if (result !== 0) {
         return result;
       }
@@ -937,7 +953,7 @@ export class CCharacter extends CMobileObject {
           const objId = this.world.getCellObjectId(newPos);
           const neighbor = this.world.getObjectById(objId) as CStaticObject;
           result = neighbor.getStructureKind();
-          if (result === 1) {
+          if (result === STRUCTURE_KIND.ROAD) {
             result = this.isCellFreeOfIdleUnits(neighbor);
             if (result !== 0) {
               found = true;
@@ -963,7 +979,7 @@ export class CCharacter extends CMobileObject {
             const objId = this.world.getCellObjectId(newPos);
             const neighbor = this.world.getObjectById(objId) as CStaticObject;
             result = neighbor.getStructureKind();
-            if (result === 1) {
+            if (result === STRUCTURE_KIND.ROAD) {
               found = true;
               break;
             }
@@ -1001,8 +1017,8 @@ export class CCharacter extends CMobileObject {
     // UNIT_TYPES[type].range) and is alive; else 0. A unit on foot in a cell with combat never qualifies.
     isTargetInRange(target: CMapObject | 0) {
       const host = this.hostObject;
-      if (host.getKind() !== 5) {
-        if (this.isCombatInCell(this.hostObject as CStaticObject) !== 0) {   // not kind 5: a static object
+      if (host.getKind() !== KIND.CHARACTER) {
+        if (this.isCombatInCell(this.hostObject as CStaticObject) !== 0) {   // not KIND.CHARACTER: a static object
           return 0;
         }
       }
@@ -1047,10 +1063,10 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b8a3 at 0x42b8a3
     // killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
-    // with a message, schedules the death animation (world event 6) and detaches from the host. Unit type 3
+    // with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and detaches from the host. A terrorist
     // instead attacks its host when killed by someone.
     onDestroyed(killer: CMapObject | 0): any {
-      if (this.unitType === 3) {
+      if (this.unitType === UNIT_TYPE.TERRORIST) {
         if (killer !== 0) {
           const hostA = this.getHostObject();
           return this.attack(hostA);
@@ -1063,7 +1079,7 @@ export class CCharacter extends CMobileObject {
           visible = true;
         } else if (killer.isVisible() !== 0) {
           visible = true;
-        } else if (killer.getKind() === 5) {
+        } else if (killer.getKind() === KIND.CHARACTER) {
           const killerHost = (killer as CCharacter).getHostObject();
           if (killerHost.isVisible() !== 0) {
             visible = true;
@@ -1077,15 +1093,15 @@ export class CCharacter extends CMobileObject {
               tgt = DEATH_SOUND_JUMP_TABLE[typeId];
             }
             switch (tgt) {
-              case 0x42b94d: playGameSound(0xc4, 0); break;
-              case 0x42baca: playGameSound(0x7f, 0); break;
-              case 0x42badb: playGameSound(0xa0, 0); break;
-              case 0x42baef: playGameSound(0x94, 0); break;
-              case 0x42bb03: playGameSound(0x73, 0); break;
-              case 0x42bb14: playGameSound(0x5f, 0); break;
-              case 0x42bb25: playGameSound(0xb8, 0); break;
-              case 0x42bb39: playGameSound(0x6e, 0); break;
-              case 0x42bb4a: playGameSound(0xac, 0); break;
+              case 0x42b94d: playGameSound(SOUND.THUG_DIE, 0); break;
+              case 0x42baca: playGameSound(SOUND.PISTOL_DIE, 0); break;
+              case 0x42badb: playGameSound(SOUND.SNIPER_DIE, 0); break;
+              case 0x42baef: playGameSound(SOUND.SHOTGUN_DIE, 0); break;
+              case 0x42bb03: playGameSound(SOUND.HITMAN_DIE, 0); break;
+              case 0x42bb14: playGameSound(SOUND.BOMBMAN_DIE, 0); break;
+              case 0x42bb25: playGameSound(SOUND.THOMPSON_DIE, 0); break;
+              case 0x42bb39: playGameSound(SOUND.GODFATHER_DIE, 0); break;
+              case 0x42bb4a: playGameSound(SOUND.THIEF_DIE, 0); break;
               default: throw new Error('sub_42b8a3: unexpected jump-table target 0x' + tgt.toString(16));
             }
           }
@@ -1109,7 +1125,7 @@ export class CCharacter extends CMobileObject {
             const moneyStr = formatNumberWithSpaces(this.carriedMoney);
             const victimOwner = this.owner as CPlayer;
             const nameStr = victimOwner.getName();
-            const fmt = G.stringTable.getString(0x1d, 0x10);
+            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
             message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
             postGameMessage(0, pos, message);
@@ -1121,13 +1137,13 @@ export class CCharacter extends CMobileObject {
               if (killer.getOwner() === 0) {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const nameStr = killer.getTypeName();
-                const fmt = G.stringTable.getString(0x1d, 0x11);
+                const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
                 message2 = format(fmt, nameStr, moneyStr);
               } else {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const rival = killer.getOwner() as CPlayer;
                 const nameStr = rival.getName();
-                const fmt = G.stringTable.getString(0x1d, 0x12);
+                const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
                 message2 = format(fmt, nameStr, moneyStr);
               }
               const pos = this.getPosition();
@@ -1138,13 +1154,13 @@ export class CCharacter extends CMobileObject {
       }
       const now = this.world.getGameTimeValue();
       const tickTime = (now + 1) >>> 0;
-      this.world.scheduleEvent(this, 6, tickTime);
+      this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, tickTime);
       this.actionState = 0xc;
       this.animFrame = 0;
       const host = this.hostObject;
       let result = host.getKind();
-      if (result !== 5) {
-        const staticHost = this.hostObject as CStaticObject;   // not kind 5: a static object
+      if (result !== KIND.CHARACTER) {
+        const staticHost = this.hostObject as CStaticObject;   // not KIND.CHARACTER: a static object
         result = staticHost.moveOccupantToBack(this);
       }
       return result;
@@ -1162,8 +1178,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42bc00 at 0x42bc00
-    // Applies the base-class damage, resets the attack counters, plays a "hurt" voice for the local player's
-    // type-7 unit when HP drops through half of max HP, and records the time of the hit in lastHitTime.
+    // Applies the base-class damage, resets the attack counters, plays a "hurt" voice (CollectorHit*.wav) for
+    // the local player's collector when HP drops through half of max HP, and records the time of the hit in lastHitTime.
     adjustHitPoints(delta: number, source: CCharacter | 0) {
       const oldHp = this.hitPoints;              // u16
       super.adjustHitPoints(delta, source);
@@ -1173,18 +1189,18 @@ export class CCharacter extends CMobileObject {
           this.fireAnimCounter = 0;
         }
       }
-      if (this.unitType === 7) {
+      if (this.unitType === UNIT_TYPE.COLLECTOR) {
         if (this.world.getLocalPlayer() === this.owner) {
           if ((this.getMaxHitPoints() >>> 1) < uint16(oldHp)) {
             if ((this.getMaxHitPoints() >>> 1) >= uint16(this.hitPoints)) {
               // signed remainder
               const soundIdx = (readTickCount() | 0) % 3;
               if (soundIdx === 0) {
-                playGameSound(0x69, 0);
+                playGameSound(SOUND.COLLECTOR_HIT1, 0);
               } else if (soundIdx === 1) {
-                playGameSound(0x6a, 0);
+                playGameSound(SOUND.COLLECTOR_HIT2, 0);
               } else if (soundIdx === 2) {
-                playGameSound(0x6b, 0);
+                playGameSound(SOUND.COLLECTOR_HIT3, 0);
               }
             }
           }
@@ -1208,7 +1224,7 @@ export class CCharacter extends CMobileObject {
     attack(target: CMapObject): any {
       let result;
       let host = this.getHostObject();
-      if (host.getKind() === 5) {
+      if (host.getKind() === KIND.CHARACTER) {
         result = this.canFireFromCar();
         if (uint16(result) === 0) {
           return result;
@@ -1216,14 +1232,14 @@ export class CCharacter extends CMobileObject {
       }
       const myHost = this.getHostObject();
       result = myHost.getKind();
-      if (result === 0xc) {
+      if (result === KIND.COP) {
         return result;
       }
       result = this.getMaxDamage(target);
       if (uint16(result) === 0) {
         return result;
       }
-      if (this.getUnitType() === 4) {
+      if (this.getUnitType() === UNIT_TYPE.SNIPER) {
         const prevTarget = this.orderTarget;
         if (prevTarget === 0 || prevTarget !== target) {
           this.orderTarget = target;
@@ -1235,8 +1251,8 @@ export class CCharacter extends CMobileObject {
         this.animFrame = 0;
       }
       this.attackTickCount = ((this.attackTickCount + 1) << 16) >> 16;
-      let advanceFireCounter = true;          // false: type 8 still reloading
-      if (this.getUnitType() === 8) {
+      let advanceFireCounter = true;          // false: a shotgun man still reloading
+      if (this.getUnitType() === UNIT_TYPE.SHOTGUN_MAN) {
         const reload = (int16(this.getReloadTime())) >>> 0;
         const readyTime = addGameTime(this.lastShotTime.value, reload);
         const now = this.world.getGameTimeValue();
@@ -1247,7 +1263,7 @@ export class CCharacter extends CMobileObject {
       if (advanceFireCounter) {
         this.fireAnimCounter = ((this.fireAnimCounter + 1) << 16) >> 16;
       }
-      if (this.getUnitType() === 4) {
+      if (this.getUnitType() === UNIT_TYPE.SNIPER) {
         // signed /2, toward zero
         const fireInterval = int16(this.getFireInterval());
         const half = (fireInterval - (fireInterval >> 31)) >> 1;
@@ -1274,7 +1290,7 @@ export class CCharacter extends CMobileObject {
             visible = true;
           } else if (target.isVisible() !== 0) {
             visible = true;
-          } else if (target.getKind() === 5) {
+          } else if (target.getKind() === KIND.CHARACTER) {
             const targetHost = (target as CCharacter).getHostObject();
             if (targetHost.isVisible() !== 0) {
               visible = true;
@@ -1287,9 +1303,9 @@ export class CCharacter extends CMobileObject {
           this.lastShotTime.setValue(shotTime);
           this.attackTickCount = 0;
           const shooterType = this.getUnitType();
-          if (shooterType === 4) {
+          if (shooterType === UNIT_TYPE.SNIPER) {
             this.shotEffectFrame = 0xa;
-          } else if (shooterType === 8) {
+          } else if (shooterType === UNIT_TYPE.SHOTGUN_MAN) {
             this.shotEffectFrame = 1;
           } else {
             this.shotEffectFrame = -1;
@@ -1325,7 +1341,7 @@ export class CCharacter extends CMobileObject {
         }
       }
       this.actionState = facingState;
-      if (this.unitType === 3) {
+      if (this.unitType === UNIT_TYPE.TERRORIST) {
         this.hitPoints = 0;
         result = this.onDestroyed(0);
       }
@@ -1360,16 +1376,16 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c172 at 0x42c172
-    // pos is a packed cell position. Returns 1 if the cell is a building of structure kind 3 or 4 owned by
-    // someone else, or its first occupant is a mobile (kind 5) of another owner; else 0.
-    /** 1 if the cell holds a hostile-owned building (class 3/4) or enemy car. */
+    // pos is a packed cell position. Returns 1 if the cell is an HQ or business (STRUCTURE_KIND) owned by
+    // someone else, or its first occupant is a KIND.CHARACTER of another owner; else 0.
+    /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit. */
     isEnemyAt(pos: number) {
       const objId = this.world.getCellObjectId(pos);
       const cellObj = this.world.getObjectById(objId);
       let check = false;
-      if (cellObj.getStructureKind() === 4) {
+      if (cellObj.getStructureKind() === STRUCTURE_KIND.BUSINESS) {
         check = true;
-      } else if (cellObj.getStructureKind() === 3) {
+      } else if (cellObj.getStructureKind() === STRUCTURE_KIND.HQ) {
         check = true;
       }
       if (check) {
@@ -1381,7 +1397,7 @@ export class CCharacter extends CMobileObject {
       if (occupant === 0) {
         return 0;
       }
-      if (occupant.getKind() !== 5) {
+      if (occupant.getKind() !== KIND.CHARACTER) {
         return 0;
       }
       if (occupant.getOwner() === this.owner) {
@@ -1415,9 +1431,9 @@ export class CCharacter extends CMobileObject {
       switch (tgt) {
         case 0x42c258: {                      // command 0
           let boardCar = false;
-          if (targetObj.getKind() === 5) {
-            if (targetObj.getUnitType() === 5) {
-              if (this.getUnitType() !== 5) {
+          if (targetObj.getKind() === KIND.CHARACTER) {
+            if (targetObj.getUnitType() === UNIT_TYPE.CADILLAC) {
+              if (this.getUnitType() !== UNIT_TYPE.CADILLAC) {
                 boardCar = true;
               }
             }
@@ -1426,11 +1442,11 @@ export class CCharacter extends CMobileObject {
             const command = new CBoardCarCommand().initBoardCarCommand(this.world, targetObj, this, 2);
             return this.world.issueCommand(command);
           }
-          if (this.getUnitType() === 0xb) {
+          if (this.getUnitType() === UNIT_TYPE.THIEF) {
             const command = new CStealCommand().initStealCommand(this.world, targetObj, this, 0);
             return this.world.issueCommand(command);
           }
-          if (cellObj.getKind() === 0) {
+          if (cellObj.getKind() === KIND.BUSINESS) {
             const cellOwner = cellObj.getOwner();
             const myOwner = this.owner;
             if (cellOwner !== myOwner && myOwner !== 0) {
@@ -1441,7 +1457,7 @@ export class CCharacter extends CMobileObject {
             }
           }
           let orderCommand;
-          if (this.unitType !== 3) {
+          if (this.unitType !== UNIT_TYPE.TERRORIST) {
             orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 2);
           } else {
             orderCommand = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);
@@ -1450,7 +1466,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c357: {                      // command 1
           let command;
-          if (this.unitType !== 3) {
+          if (this.unitType !== UNIT_TYPE.TERRORIST) {
             command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 3);
           } else {
             command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);
@@ -1503,7 +1519,7 @@ export class CCharacter extends CMobileObject {
       if (code === 0xa) {
         const owner = this.owner;
         if (!owner) return owner;
-        const paid = owner.spendFavoursFor(0x12);
+        const paid = owner.spendFavoursFor(FAVOUR.DISGUISE);
         if (paid === 0) return paid;
         const now = this.world.getGameTimeValue();
         this.disguiseStartTime = now | 0;
@@ -1516,17 +1532,17 @@ export class CCharacter extends CMobileObject {
         }
         let ok = 0;
         let typeId = this.unitType;
-        if (typeId === 0 || typeId === 1) {
-          if (sender.spendFavoursFor(0x2c) !== 0) ok = 1;
+        if (typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) {
+          if (sender.spendFavoursFor(FAVOUR.ARREST_LOW) !== 0) ok = 1;
         }
         if (!ok) {
           typeId = this.unitType;
-          if (typeId === 8 || typeId === 3 || typeId === 2) {
-            if (sender.spendFavoursFor(0x31) !== 0) ok = 1;
+          if (typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) {
+            if (sender.spendFavoursFor(FAVOUR.ARREST_MID) !== 0) ok = 1;
           }
         }
         if (!ok) {
-          const canPay = sender.hasFavoursFor(0x34);
+          const canPay = sender.hasFavoursFor(FAVOUR.ARREST_HIGH);
           if (canPay === 0) return canPay;
         }
         const arrestCommand = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, this, 1);
@@ -1554,7 +1570,7 @@ export class CCharacter extends CMobileObject {
       }
       if (show) {
         const name = this.getTypeName();
-        const fmt = G.stringTable.getString(0x1d, 0x13);
+        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x13);   // "%s switches sides."
         message = format(fmt, name);
         const pos = this.getPosition();
         // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
@@ -1568,13 +1584,13 @@ export class CCharacter extends CMobileObject {
     // Default order on a clicked object: attack an enemy, extort a rival's business, or go there; modifier
     // selects the alternative commands (6 / 5).
     issueOrderOnTarget(target: CStaticObject, modifier: number) {
-      if (this.getUnitType() === 0xb) {
+      if (this.getUnitType() === UNIT_TYPE.THIEF) {
         const pos = target.getPosition();
         return this.issueCommandAtCell(0, pos);
       }
       let order = 1;                          // 1 = move/attack, 0 = extort (command 2)
-      if (target.getKind() === 0 && target.getOwner() !== this.owner &&
-          (target as CBusinessBuilding).getBusinessCategory() !== 7) {   // kind 0: a business
+      if (target.getKind() === KIND.BUSINESS && target.getOwner() !== this.owner &&
+          (target as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {   // KIND.BUSINESS is a CBusinessBuilding
         const player = this.owner;
         if (!player) {
           order = 0;
@@ -1604,10 +1620,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c890 at 0x42c890
-    // A recently-fired type-9 unit uses a fixed value against units on foot.
+    // A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot.
     getMinDamage(target: CMapObject) {
-      if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
-        if (this.getUnitType() === 9) {
+      if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
+        if (this.getUnitType() === UNIT_TYPE.HITMAN) {
           // fired within the last 30 base intervals
           const now = this.world.getGameTimeValue();
           const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
@@ -1625,10 +1641,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c960 at 0x42c960
-    // A recently-fired type-9 unit uses a fixed value against units on foot.
+    // A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot.
     getMaxDamage(target: CMapObject) {
-      if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
-        if (this.getUnitType() === 9) {
+      if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
+        if (this.getUnitType() === UNIT_TYPE.HITMAN) {
           // fired within the last 30 base intervals
           const now = this.world.getGameTimeValue();
           const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
@@ -1649,7 +1665,7 @@ export class CCharacter extends CMobileObject {
     // distance is never read. Shooting from a car scales the value by 0.2.
     getHitChance(distance: number) {
       const host = this.getHostObject();
-      if (host.getKind() === 5) {
+      if (host.getKind() === KIND.CHARACTER) {
         const hitChance = UNIT_TYPES[this.unitType].hitChance;
         return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
       }
@@ -1681,11 +1697,11 @@ export class CCharacter extends CMobileObject {
     /** Returns 1 if the given command id may be executed by this unit now. */
     canExecuteCommand(commandId: number) {
       const cmd = int16(commandId);
-      if (this.unitType === 7) return 0;
+      if (this.unitType === UNIT_TYPE.COLLECTOR) return 0;
       if (this.isAlive() === 0) return 0;
       if ((this.getHostObject() as CMapObject | 0) === 0) return 0;
-      if (this.getHostObject().getKind() === 5) return 0;
-      if (this.getHostObject().getKind() === 0xc) return 0;
+      if (this.getHostObject().getKind() === KIND.CHARACTER) return 0;
+      if (this.getHostObject().getKind() === KIND.COP) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
           if (cmd === 1 || cmd === 2 || cmd === 8) return 0;
@@ -1694,7 +1710,7 @@ export class CCharacter extends CMobileObject {
           return 1;
         }
         if (cmd !== 0xa) return 0;
-        if ((this.owner as CPlayer).hasFavoursFor(0x12) === 0) return 0;
+        if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
         const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
@@ -1704,14 +1720,14 @@ export class CCharacter extends CMobileObject {
       if (cmd === 0xb) {
         // Ask the cops to arrest a rival unit: the favour cost depends on the unit type.
         let type = this.unitType;
-        if (type === 0 || type === 1) {
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x2c) !== 0) return 1;
+        if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
+          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW) !== 0) return 1;
         }
         type = this.unitType;
-        if (type === 8 || type === 3 || type === 2) {
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x31) !== 0) return 1;
+        if (type === UNIT_TYPE.SHOTGUN_MAN || type === UNIT_TYPE.TERRORIST || type === UNIT_TYPE.THOMPSON_MAN) {
+          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID) !== 0) return 1;
         }
-        if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x34) === 0) return 0;
+        if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return 0;
         return 1;
       }
       if (cmd !== 0xc) return 0;
@@ -1723,11 +1739,11 @@ export class CCharacter extends CMobileObject {
     /** Returns 1 if the command panel shows the button for this command id. */
     hasCommandButton(commandId: number) {
       const cmd = int16(commandId);
-      if (this.unitType === 7) return 0;
+      if (this.unitType === UNIT_TYPE.COLLECTOR) return 0;
       if (this.isAlive() === 0) return 0;
       if ((this.getHostObject() as CMapObject | 0) === 0) return 0;
-      if (this.getHostObject().getKind() === 5) return 0;
-      if (this.getHostObject().getKind() === 0xc) return 0;
+      if (this.getHostObject().getKind() === KIND.CHARACTER) return 0;
+      if (this.getHostObject().getKind() === KIND.COP) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
           if (cmd === 1 || cmd === 2 || cmd === 8) return 0;
@@ -1737,7 +1753,7 @@ export class CCharacter extends CMobileObject {
         }
         if (cmd === 0 || cmd === 1 || cmd === 2 || cmd === 8) return 1;
         if (cmd !== 0xa) return 0;
-        if ((this.owner as CPlayer).hasFavoursFor(0x12) === 0) return 0;
+        if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
         const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
@@ -1747,14 +1763,14 @@ export class CCharacter extends CMobileObject {
       if (cmd === 0xb) {
         // Ask the cops to arrest a rival unit: the favour cost depends on the unit type.
         let type = this.unitType;
-        if (type === 0 || type === 1) {
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x2c) !== 0) return 1;
+        if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
+          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW) !== 0) return 1;
         }
         type = this.unitType;
-        if (type === 8 || type === 3 || type === 2) {
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x31) !== 0) return 1;
+        if (type === UNIT_TYPE.SHOTGUN_MAN || type === UNIT_TYPE.TERRORIST || type === UNIT_TYPE.THOMPSON_MAN) {
+          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID) !== 0) return 1;
         }
-        if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(0x34) === 0) return 0;
+        if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return 0;
         return 1;
       }
       if (cmd !== 0xc) return 0;
@@ -1776,38 +1792,38 @@ export class CCharacter extends CMobileObject {
       const evt = int16(eventId);
       let typeIdx;
       if (evt === 1) {
-        if (this.world.getLocalPlayer() === this.owner && this.unitType !== 7 && this.isAlive() !== 0) {
+        if (this.world.getLocalPlayer() === this.owner && this.unitType !== UNIT_TYPE.COLLECTOR && this.isAlive() !== 0) {
           typeIdx = (this.unitType - 1) | 0;
           const tgt = ugt(typeIdx, 0xb) ? 0x42d23a : SELECT_VOICE_OWN_JUMP_TABLE[typeIdx];
           switch (tgt) {
-            case 0x42d1a7: playGameSound(0x5d, 0); break;
-            case 0x42d1b5: playGameSound(0x7d, 0); break;
-            case 0x42d1c3: playGameSound(0x92, 0); break;
-            case 0x42d1d4: playGameSound(0x9e, 0); break;
-            case 0x42d1e5: playGameSound(0x71, 0); break;
-            case 0x42d1f3: playGameSound(0xb6, 0); break;
-            case 0x42d204: playGameSound(0x36, 0); break;
-            case 0x42d215: playGameSound(0x6c, 0); break;
-            case 0x42d226: playGameSound(0xaa, 0); break;
-            case 0x42d23a: playGameSound(0xc2, 0); break;    // default
+            case 0x42d1a7: playGameSound(SOUND.BOMBMAN_CLICK, 0); break;
+            case 0x42d1b5: playGameSound(SOUND.PISTOL_CLICK, 0); break;
+            case 0x42d1c3: playGameSound(SOUND.SHOTGUN_CLICK, 0); break;
+            case 0x42d1d4: playGameSound(SOUND.SNIPER_CLICK, 0); break;
+            case 0x42d1e5: playGameSound(SOUND.HITMAN_CLICK, 0); break;
+            case 0x42d1f3: playGameSound(SOUND.THOMPSON_CLICK, 0); break;
+            case 0x42d204: playGameSound(SOUND.CAR_CLICK, 0); break;
+            case 0x42d215: playGameSound(SOUND.GODFATHER_CLICK, 0); break;
+            case 0x42d226: playGameSound(SOUND.THIEF_CLICK, 0); break;
+            case 0x42d23a: playGameSound(SOUND.THUG_CLICK, 0); break;    // default
             default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
           }
           // UNVERIFIED: the original returns a stale value here (left over from playGameSound).
           return;
         }
         const type = this.unitType;
-        if (type === 7) return type;
+        if (type === UNIT_TYPE.COLLECTOR) return type;
         typeIdx = type;
         const tgt = ugt(typeIdx, 0xc) ? 0x42cfdf : SELECT_VOICE_JUMP_TABLE[typeIdx];
         switch (tgt) {
-          case 0x42cf5c: playGameSound(0x7e, 0); break;
-          case 0x42cf6d: playGameSound(0x93, 0); break;
-          case 0x42cf81: playGameSound(0x9f, 0); break;
-          case 0x42cf95: playGameSound(0xb7, 0); break;
-          case 0x42cfa9: playGameSound(0x5e, 0); break;
-          case 0x42cfba: playGameSound(0x6d, 0); break;
-          case 0x42cfcb: playGameSound(0xab, 0); break;
-          case 0x42cfdf: playGameSound(0xc3, 0); break;    // default
+          case 0x42cf5c: playGameSound(SOUND.PISTOL_CLICK_ENEMY, 0); break;
+          case 0x42cf6d: playGameSound(SOUND.SHOTGUN_CLICK_ENEMY, 0); break;
+          case 0x42cf81: playGameSound(SOUND.SNIPER_CLICK_ENEMY, 0); break;
+          case 0x42cf95: playGameSound(SOUND.THOMPSON_CLICK_ENEMY, 0); break;
+          case 0x42cfa9: playGameSound(SOUND.BOMBMAN_CLICK_ENEMY, 0); break;
+          case 0x42cfba: playGameSound(SOUND.GODFATHER_CLICK_ENEMY, 0); break;
+          case 0x42cfcb: playGameSound(SOUND.THIEF_CLICK_ENEMY, 0); break;
+          case 0x42cfdf: playGameSound(SOUND.THUG_CLICK_ENEMY, 0); break;    // default
           default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
         }
         // the original returns a stale value here (left over from playGameSound)
@@ -1819,30 +1835,30 @@ export class CCharacter extends CMobileObject {
           typeIdx = this.unitType;
           const tgt = ugt(typeIdx, 0xb) ? 0x42d0a8 : ORDER_VOICE_QUICK_JUMP_TABLE[typeIdx];
           switch (tgt) {
-            case 0x42d022: playGameSound(0xa7, 0); break;
-            case 0x42d036: playGameSound(0x7a, 0); break;
-            case 0x42d047: playGameSound(0x67, 0); break;
-            case 0x42d058: playGameSound(0xbf, 0); break;
-            case 0x42d06c: playGameSound(0x8f, 0); break;
-            case 0x42d080: playGameSound(0x9b, 0); break;
-            case 0x42d094: playGameSound(0xb3, 0); break;
-            case 0x42d0a8: playGameSound(0xcb, 0); break;    // default
+            case 0x42d022: playGameSound(SOUND.SNIPER_ORDER_HURRY, 0); break;
+            case 0x42d036: playGameSound(SOUND.HITMAN_ORDER_HURRY, 0); break;
+            case 0x42d047: playGameSound(SOUND.BOMBMAN_ORDER_HURRY, 0); break;
+            case 0x42d058: playGameSound(SOUND.THOMPSON_ORDER_HURRY, 0); break;
+            case 0x42d06c: playGameSound(SOUND.PISTOL_ORDER_HURRY, 0); break;
+            case 0x42d080: playGameSound(SOUND.SHOTGUN_ORDER_HURRY, 0); break;
+            case 0x42d094: playGameSound(SOUND.THIEF_ORDER_HURRY, 0); break;
+            case 0x42d0a8: playGameSound(SOUND.THUG_ORDER_HURRY, 0); break;    // default
             default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
           }
         } else {
           typeIdx = this.unitType;
           const tgt = ugt(typeIdx, 0xc) ? 0x42d162 : ORDER_VOICE_JUMP_TABLE[typeIdx];
           switch (tgt) {
-            case 0x42d0d2: playGameSound(0x66, 0); break;
-            case 0x42d0e3: playGameSound(0x8e, 0); break;
-            case 0x42d0f4: playGameSound(0x9a, 0); break;
-            case 0x42d105: playGameSound(0xa6, 0); break;
-            case 0x42d116: playGameSound(0x79, 0); break;
-            case 0x42d124: playGameSound(0xbe, 0); break;
-            case 0x42d135: playGameSound(0x37, 0); break;
-            case 0x42d143: playGameSound(0x6f, 0); break;
-            case 0x42d151: playGameSound(0xb2, 0); break;
-            case 0x42d162: playGameSound(0xca, 0); break;    // default
+            case 0x42d0d2: playGameSound(SOUND.BOMBMAN_ORDER, 0); break;
+            case 0x42d0e3: playGameSound(SOUND.PISTOL_ORDER, 0); break;
+            case 0x42d0f4: playGameSound(SOUND.SHOTGUN_ORDER, 0); break;
+            case 0x42d105: playGameSound(SOUND.SNIPER_ORDER, 0); break;
+            case 0x42d116: playGameSound(SOUND.HITMAN_ORDER, 0); break;
+            case 0x42d124: playGameSound(SOUND.THOMPSON_ORDER, 0); break;
+            case 0x42d135: playGameSound(SOUND.CAR_GO, 0); break;
+            case 0x42d143: playGameSound(SOUND.GODFATHER_ORDER, 0); break;
+            case 0x42d151: playGameSound(SOUND.THIEF_ORDER, 0); break;
+            case 0x42d162: playGameSound(SOUND.THUG_ORDER, 0); break;    // default
             default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
           }
         }
@@ -2702,28 +2718,28 @@ export class CCharacter extends CMobileObject {
           // Idle voice: one of 5 sounds from a per-type base. (The original passes a register that is 0 here as
           // the second argument.)
           case 0x42e7a2:
-            playGameSound((((readTickCount() | 0) % 5) + 0xc5) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.THUG_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e7c8:
-            playGameSound((((readTickCount() | 0) % 5) + 0x80) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.PISTOL_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e7e7:
-            playGameSound((((readTickCount() | 0) % 5) + 0x95) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.SHOTGUN_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e806:
-            playGameSound((((readTickCount() | 0) % 5) + 0xa1) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.SNIPER_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e825:
-            playGameSound((((readTickCount() | 0) % 5) + 0x60) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.BOMBMAN_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e844:
-            playGameSound((((readTickCount() | 0) % 5) + 0x74) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.HITMAN_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e863:
-            playGameSound((((readTickCount() | 0) % 5) + 0xb9) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.THOMPSON_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e885:
-            playGameSound((((readTickCount() | 0) % 5) + 0xad) | 0, 0);
+            playGameSound((((readTickCount() | 0) % 5) + SOUND.THIEF_IDLE1) | 0, 0);
             L = 0x42e7bf; continue;
           case 0x42e8a7:                      // dying
             this.idleFidgetCount = 0;
@@ -2916,8 +2932,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42f9f0 at 0x42f9f0
-    getKind() {
-      return 5;
+    getKind(): number {
+      return KIND.CHARACTER;
     }
 
     // Original: sub_42fa00 at 0x42fa00
@@ -3030,24 +3046,24 @@ export class CCharacter extends CMobileObject {
       this.lastShotTime.clearValue();           // CPtr init
       setClass(this, CCharacter);
       // command button labels from the string table
-      G.commandLabelGoTo = G.stringTable.getString(0x1d, 0);
-      G.commandLabelAttack = G.stringTable.getString(0x1d, 1);
-      G.commandLabelExtort = G.stringTable.getString(0x1d, 3);
-      G.commandLabelStandGround = G.stringTable.getString(0x1d, 4);
-      G.commandLabelFrenzy = G.stringTable.getString(0x1d, 5);
-      G.commandLabelForceGoTo = G.stringTable.getString(0x1d, 6);
-      G.commandLabelForceAttack = G.stringTable.getString(0x1d, 7);
+      G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);
+      G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
+      G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
+      G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
+      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);
+      G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
+      G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
       G.commandLabelEmpty = "";
-      G.commandLabelPatrol = G.stringTable.getString(0x1d, 8);
-      G.commandLabelUnload = G.stringTable.getString(0x1d, 9);
-      G.commandLabelDisguise = G.stringTable.getString(0x1d, 0xa);
-      G.commandLabelAskCopsToArrest = G.stringTable.getString(0x1d, 0xb);
-      G.commandLabelPaySnitch = G.stringTable.getString(0x1d, 0xc);
-      if (type !== 7) {
+      G.commandLabelPatrol = G.stringTable.getString(TEXT_GROUP.CHARACTER, 8);
+      G.commandLabelUnload = G.stringTable.getString(TEXT_GROUP.CHARACTER, 9);
+      G.commandLabelDisguise = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xa);
+      G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
+      G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
+      if (type !== UNIT_TYPE.COLLECTOR) {
         const name = world.pickUniqueRandomName(1, player);
         CCharacter.prototype.setUnitName.call(this, name);
       } else {
-        const name = G.stringTable.getString(0x1d, 0xd);
+        const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"
         CCharacter.prototype.setUnitName.call(this, name);
       }
       this.unitType = type | 0;
