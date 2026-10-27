@@ -3,7 +3,7 @@
 // Execute the mode is copied into actionMode.
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
-import { ugt } from "../runtime/mem.js";
+import { ugt } from "../runtime/mem.ts";
 import { CCommand, CMovementCommand, setClass } from "./classes.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";

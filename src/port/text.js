@@ -1,9 +1,9 @@
 // Text helpers: copying lines, tokenizing, number formatting, character translation and shadowed text drawing.
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
-import { cp1251Byte } from "../runtime/cp1251.js";
+import { cp1251Byte } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte } from "../runtime/mem.js";
+import { cbyte } from "../runtime/mem.ts";
 import { ctypeFlags, format, strlen } from "./crt.js";
 // </imports>
 

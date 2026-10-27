@@ -6,11 +6,11 @@
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
-import { codePointer } from "../runtime/codePointer.js";
+import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.js";
-import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
+import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.js";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartGameControl, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.js";

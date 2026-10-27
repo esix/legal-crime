@@ -4,7 +4,7 @@
 // Original: vtable 0x476658, size 0xa0.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, ugt } from "../runtime/mem.js";
+import { idiv32, ugt } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>

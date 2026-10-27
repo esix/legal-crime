@@ -2,7 +2,7 @@
 // session's player list. nodeState: 0 free, 1 joining, 2 active, 3 disconnected.
 // Original: size 0x80, no vtable (static array of 1000 entries).
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import type { CRelayGame } from "./classes.ts";
 // </imports>
 

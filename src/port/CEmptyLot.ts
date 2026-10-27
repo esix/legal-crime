@@ -1,7 +1,7 @@
 // An empty city lot, a CStaticObject with no fields of its own.
 // Original: vtable 0x47cdb0, size 0x44.
 // <imports>
-import { int16, ult } from "../runtime/mem.js";
+import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.js";
 import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.js";

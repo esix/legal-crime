@@ -4,7 +4,7 @@
 // Original: vtable 0x476650, size 0x48.
 // <imports>
 import { drawText, fillRect, textWidth } from "../host/draw.ts";
-import { decodeCp1251 } from "../runtime/cp1251.js";
+import { decodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "./crt.js";

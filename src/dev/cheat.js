@@ -28,7 +28,7 @@ import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptur
 import { readEpisodeSection } from '../port/episode.js';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.js';
 import { G } from '../runtime/globals.ts';
-import { int16, pack16 } from '../runtime/mem.js';
+import { int16, pack16 } from '../runtime/mem.ts';
 // </imports>
 
 // The CApp and the string table under the port's global names, or under the reference tree's address names, so the

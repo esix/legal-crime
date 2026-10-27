@@ -2,8 +2,8 @@
 // Cursor ops and insert modes are dispatched through tables in the read-only image (0x478f30, 0x478f5c).
 // Original: size 0x10, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { int16, ule } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, ule } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>

@@ -12,7 +12,7 @@
 // user activation) and resumed there; until it runs, play requests are dropped while the state machine behaves as
 // if they played. This module owns H.audioCtx.
 import { H } from './state.js';
-import { hostTickMs } from '../runtime/hosttime.js';
+import { hostTickMs } from '../runtime/hosttime.ts';
 import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from './sound_index.js';
 
 // ---------------------------------------------------------------------------------------------

@@ -1,8 +1,8 @@
 // One Chicago.tile sprite definition: size, source image index and per-frame source X / Y (Int32Array each).
 // Original: size 0x18, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { irem32 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { irem32 } from "../runtime/mem.ts";
 import { atoi, crtOperatorDelete } from "./crt.js";
 import { nextToken } from "./text.js";
 // </imports>

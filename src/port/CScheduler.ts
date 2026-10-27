@@ -4,8 +4,8 @@
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";

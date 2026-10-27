@@ -3,8 +3,8 @@
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { uint16, ult } from "../runtime/mem.js";
-import { fcomSW, fromDouble } from "../runtime/x87.js";
+import { uint16, ult } from "../runtime/mem.ts";
+import { fcomSW, fromDouble } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, format } from "./crt.js";

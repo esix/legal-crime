@@ -1,7 +1,7 @@
 // The human player on this machine (extends CPlayer): periodically issues a bribe allocation command.
 // Original: vtable 0x488f5c, size 0x1d4.
 // <imports>
-import { int16, urem32 } from "../runtime/mem.js";
+import { int16, urem32 } from "../runtime/mem.ts";
 import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>

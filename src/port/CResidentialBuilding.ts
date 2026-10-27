@@ -6,7 +6,7 @@
 // Original: vtable 0x475790, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, ult } from "../runtime/mem.js";
+import { fieldPtr, int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";

@@ -3,7 +3,7 @@
 // string (a JS string or a cp1251 byte view) plus a character count; fonts are the game's font objects
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
 // match what is drawn.
-import { cbyte } from '../runtime/mem.js';
+import { cbyte } from '../runtime/mem.ts';
 import { cssFromColorref } from './colors.js';
 import { makeFont } from './dc.js';
 import type { Surface } from './display.ts';

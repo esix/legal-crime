@@ -18,7 +18,7 @@ import { initStringTableAndCountdown } from '../port/random.js';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.js';
 import { G, initGlobals } from '../runtime/globals.ts';
 import { HostExit } from '../runtime/hostexit.ts';
-import { csbyte } from '../runtime/mem.js';
+import { csbyte } from '../runtime/mem.ts';
 import { preloadSounds } from './audio.ts';
 import { preloadAssets } from './files.js';
 import { installInput } from './input.js';

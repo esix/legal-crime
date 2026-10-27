@@ -12,14 +12,14 @@
 // memset/memmove of Int16Array/Int32Array buffers move bytes, exactly as the original does.
 // ===================================================================================
 // <imports>
-import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.js";
+import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { HostExit } from "../runtime/hostexit.ts";
-import { hostTickMs } from "../runtime/hosttime.js";
-import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.js";
-import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.js";
-import { Sleep } from "../runtime/win32.js";
-import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.js";
+import { hostTickMs } from "../runtime/hosttime.ts";
+import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.ts";
+import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
+import { Sleep } from "../runtime/win32.ts";
+import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 // </imports>
 
 function crtB(p) {
@@ -1656,6 +1656,7 @@ function crtIsOddInt(y) {
     return ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) ? 1 : 0; // jp -> 0; 0x469fac: je -> 1
 }
 
+/** @returns {never} */
 function crtPowError(addr) {
     // crt-internal _matherr / error-result paths (sub_46d9bc, sub_46da2c, sub_46ba70); never
     // reached by the game, which always passes y = 2.0 and finite x.

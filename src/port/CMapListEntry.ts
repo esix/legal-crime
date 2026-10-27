@@ -3,7 +3,7 @@
 // Original: vtable 0x48dda8, size 0x210.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { CMapSetupControl, CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format } from "./crt.js";
 // </imports>

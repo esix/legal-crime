@@ -3,7 +3,7 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
+import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.js";
 import type { CCityBlock } from "./classes.ts";

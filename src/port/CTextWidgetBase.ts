@@ -1,7 +1,7 @@
 // Abstract base of the text widgets (text box, scroll bar). Widgets are linked in a circular list.
 // Original: vtable 0x476648.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 

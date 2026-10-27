@@ -3,7 +3,7 @@
 // category lists).
 // Original: vtable 0x475910, size 0x14.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>

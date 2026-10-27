@@ -3,8 +3,8 @@
 // Most methods here are default implementations that subclasses override.
 // Original: vtable 0x48b768, size 0x28.
 // <imports>
-import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.js";
-import { add, sqrt, toFloat32 } from "../runtime/x87.js";
+import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";

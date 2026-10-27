@@ -4,8 +4,8 @@
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ule } from "../runtime/mem.js";
-import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { int16, ule } from "../runtime/mem.ts";
+import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.js";

@@ -2,9 +2,9 @@
 // registry. Holds the MCI window handle and the file name.
 // Original: size 0x8, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { int16, localRef } from "../runtime/mem.js";
-import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, localRef } from "../runtime/mem.ts";
+import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.ts";
 import { sprintf } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";

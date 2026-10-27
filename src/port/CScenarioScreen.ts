@@ -8,9 +8,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { uint16, ult } from "../runtime/mem.js";
-import { Sleep } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { uint16, ult } from "../runtime/mem.ts";
+import { Sleep } from "../runtime/win32.ts";
 import { crtChkstk } from "./crt.js";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";

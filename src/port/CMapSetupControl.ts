@@ -4,7 +4,7 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.js";
+import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.js";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
 import { clock, memmove, srand } from "./crt.js";

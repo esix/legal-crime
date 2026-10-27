@@ -4,8 +4,8 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.js";
-import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
+import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
+import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";

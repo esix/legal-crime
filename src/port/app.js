@@ -2,8 +2,8 @@
 // the window procedure, WinMain and the CD audio global.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, int16 } from "../runtime/mem.js";
-import { DestroyWindow } from "../runtime/win32.js";
+import { cbyte, int16 } from "../runtime/mem.ts";
+import { DestroyWindow } from "../runtime/win32.ts";
 import { atexit, crtOperatorDelete, cString, strstr } from "./crt.js";
 // </imports>
 

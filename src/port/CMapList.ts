@@ -4,8 +4,8 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { listFiles } from "../host/files.js";
-import { initLayout } from "../runtime/layouts.js";
-import { int16, uint16 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { CMapListEntry } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>

@@ -3,7 +3,7 @@
 // (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.
 // <imports>
-import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
+import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";

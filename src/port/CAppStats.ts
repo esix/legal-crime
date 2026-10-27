@@ -3,8 +3,8 @@
 // Original: size 0x1f18, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { idiv32 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { idiv32 } from "../runtime/mem.ts";
 import { cString } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>

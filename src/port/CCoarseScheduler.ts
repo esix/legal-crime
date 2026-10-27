@@ -3,7 +3,7 @@
 // each day is an array of 0x90 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
 // Original: vtable 0x477844, size 0x30.
 // <imports>
-import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
+import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";

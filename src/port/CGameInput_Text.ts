@@ -1,7 +1,7 @@
 // Text-mode game input stream (dead code in the shipped game). Base CGameInput_File.
 // Original: vtable 0x4764ec.
 // <imports>
-import { deadCode } from "../runtime/mem.js";
+import { deadCode } from "../runtime/mem.ts";
 import { CGameInput_File } from "./classes.ts";
 // </imports>
 

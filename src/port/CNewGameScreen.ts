@@ -5,9 +5,9 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { fillRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { cbyte, uint16, ult } from "../runtime/mem.js";
-import { Sleep } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { cbyte, uint16, ult } from "../runtime/mem.ts";
+import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

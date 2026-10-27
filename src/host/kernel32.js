@@ -2,7 +2,7 @@
 // Each export has the exact import name used by src/runtime/win32.js.
 //
 import { H } from './state.js';
-import { hostTickMs } from '../runtime/hosttime.js';
+import { hostTickMs } from '../runtime/hosttime.ts';
 import { cstrToJs } from './text.js';
 
 // ---- time ----

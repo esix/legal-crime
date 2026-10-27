@@ -4,8 +4,8 @@
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
+import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

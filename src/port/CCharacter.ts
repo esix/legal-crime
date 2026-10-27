@@ -5,8 +5,8 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
-import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
+import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
+import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.js";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.js";

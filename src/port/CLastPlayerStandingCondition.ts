@@ -2,7 +2,7 @@
 // most one player is still alive. Created by the episode loader.
 // Original: vtable 0x49140c, size 0x4.
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";

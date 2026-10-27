@@ -3,7 +3,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>

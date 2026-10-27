@@ -12,7 +12,7 @@
 // through user32.js SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.js DestroyWindow).
 import { H } from './state.js';
 import { PostMessageA, hostRegisterChildWindow } from './user32.js';
-import { cbyte } from '../runtime/mem.js';
+import { cbyte } from '../runtime/mem.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Shared helpers

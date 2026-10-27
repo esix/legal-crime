@@ -3,8 +3,8 @@
 // Original: vtable 0x480858, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16 } from "../runtime/mem.js";
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
+import { highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>

@@ -2,7 +2,7 @@
 // items kept sorted by sortMode (0: by name, 1: by comment, 5: by number).
 // Original: size 0x14, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CGameServerEntry, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
 import type { CDatagram } from "./classes.ts";

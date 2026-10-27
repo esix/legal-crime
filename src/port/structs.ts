@@ -2,7 +2,7 @@
 // SOCKADDR_IN layouts (runtime/layouts.js). new Rect() is the zero-filled struct, as zeroInit({}, 'W32_RECT') was;
 // the layout name stays in __cls, so the CRT byte copies (memmove, memset) still see the struct's fields.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 // </imports>
 
 /** RECT. */

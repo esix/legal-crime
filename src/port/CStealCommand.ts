@@ -4,7 +4,7 @@
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
+import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.js";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";

@@ -3,7 +3,7 @@
 // boxMin / boxMax are packed cell positions (low 16 bits x, high 16 bits y, signed).
 // Original: vtable 0x4913e8, size 0x18.
 // <imports>
-import { highInt16, int16 } from "../runtime/mem.js";
+import { highInt16, int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";

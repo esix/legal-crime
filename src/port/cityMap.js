@@ -1,8 +1,8 @@
 // The city block type table, the map object tag table and factories, and business value tiers.
 // <imports>
-import { codePointer } from "../runtime/codePointer.js";
+import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.js";
+import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.js";
 // </imports>

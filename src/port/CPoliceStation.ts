@@ -2,7 +2,7 @@
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
+import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.js";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>

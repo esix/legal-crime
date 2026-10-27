@@ -5,8 +5,8 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { uint16, ult } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { uint16, ult } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";

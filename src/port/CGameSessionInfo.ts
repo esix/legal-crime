@@ -2,8 +2,8 @@
 // built from a received CDatagram record. Extends CRefItem (tag 0).
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
-import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
 import type { CDatagram, SockAddrIn } from "./classes.ts";

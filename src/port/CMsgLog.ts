@@ -3,8 +3,8 @@
 // List navigation modes: 4 = first, 5 = next; insert mode 8 = append.
 // Original: size 0x10, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { cbyte, int16, uint16 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>

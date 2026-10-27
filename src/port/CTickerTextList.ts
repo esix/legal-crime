@@ -2,7 +2,7 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CTickerText } from "./classes.ts";
 // </imports>
 import type { CList } from "./classes.ts";

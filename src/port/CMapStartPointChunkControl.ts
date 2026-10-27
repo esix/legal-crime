@@ -4,7 +4,7 @@
 // Original: vtable 0x476064, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16 } from "../runtime/mem.js";
+import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
 import type { CMapSetupControl, MapStartPoint } from "./classes.ts";

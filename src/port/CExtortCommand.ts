@@ -2,7 +2,7 @@
 // capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
+import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.js";
 // </imports>

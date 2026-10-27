@@ -1,6 +1,6 @@
 // Mutable global variables of the original executable with their initial values; each comment ends with the
 // original address.
-import { zeroInit } from './layouts.js';
+import { zeroInit } from './layouts.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapSetupControl, CRelayGame, CRelayPlayer,
     CStringTable } from '../port/classes.ts';
 

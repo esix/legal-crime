@@ -3,7 +3,7 @@
 // and payloadLength = text length + 1 (setPayloadMessage). Strings in them are length-prefixed: "<length> <text>".
 // Original: vtable 0x48d81c, size 0x10c.
 // <imports>
-import { cadd, cbyte, int16, uge } from "../runtime/mem.js";
+import { cadd, cbyte, int16, uge } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.js";
 import { lengthPrefixed, storeMessage, storeText } from "./packets.js";

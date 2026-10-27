@@ -5,7 +5,7 @@
 // MoveWindow / MCIWndCreateA (mm.js). SendMessageA / DestroyWindow / DispatchMessageA forward to a child window's
 // host procedure (contract in state.js) for the MCIWnd video window (mm.js registers it as a child).
 import { H } from './state.js';
-import { int16 } from '../runtime/mem.js';
+import { int16 } from '../runtime/mem.ts';
 import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.js';
 import { cursorCss, loadCursor, loadIcon } from './cursor.js';
 import { cp1251Byte, cstrToJs } from './text.js';

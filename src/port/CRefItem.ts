@@ -1,8 +1,8 @@
 // Reference-counted list item with a 16-bit tag; base of many list-held records.
 // Original: vtable 0x477800, size 8.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { int16 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

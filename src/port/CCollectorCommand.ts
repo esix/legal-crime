@@ -3,8 +3,8 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.js";
-import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
+import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.js";

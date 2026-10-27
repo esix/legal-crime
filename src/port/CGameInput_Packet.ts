@@ -2,7 +2,7 @@
 // Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // Original: vtable 0x476514, size 0x114.
 // <imports>
-import { int16, int8 } from "../runtime/mem.js";
+import { int16, int8 } from "../runtime/mem.ts";
 import { CGameInput, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js";
 import { createObjectByTypeId } from "./objectFactory.js";

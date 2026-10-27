@@ -4,7 +4,7 @@
 // Original: vtable 0x475920, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";

@@ -3,7 +3,7 @@
 // divided by 1000 again when executed.
 // Original: vtable 0x483b80, size 0x28.
 // <imports>
-import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
+import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol } from "./crt.js";
 // </imports>

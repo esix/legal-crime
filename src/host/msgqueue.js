@@ -12,7 +12,7 @@
 //   key/ctrl/alt = KeyboardEvent.key and modifiers captured with a keyboard message (used only by
 //   TranslateMessage).
 import { H } from './state.js';
-import { hostTickMs } from '../runtime/hosttime.js';
+import { hostTickMs } from '../runtime/hosttime.ts';
 
 // Message numbers (Win32 SDK winuser.h values).
 export const WM_CREATE = 0x1;

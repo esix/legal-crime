@@ -3,8 +3,8 @@
 // (an index into UNIT_TYPES).
 // Original: vtable 0x4839d4, size 0x38.
 // <imports>
-import { idiv32, int16 } from "../runtime/mem.js";
-import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { idiv32, int16 } from "../runtime/mem.ts";
+import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { playGameSound } from "./app.js";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
 import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.js";

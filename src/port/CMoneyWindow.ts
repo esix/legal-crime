@@ -4,8 +4,8 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { int16, uge, uint16, ult } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";

@@ -2,7 +2,7 @@
 // read pass. The base methods are empty.
 // Original: vtable 0x4764a0, no base class.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";

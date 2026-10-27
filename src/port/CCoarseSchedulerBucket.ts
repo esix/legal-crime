@@ -2,7 +2,7 @@
 // records, each inserted directly as the list item.
 // Original: vtable 0x477864, size 0x14.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

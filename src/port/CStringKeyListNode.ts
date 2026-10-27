@@ -1,7 +1,7 @@
 // List node keyed by a string (extends CListNode); its own methods are dead code in the original.
 // Original: vtable 0x4777e4.
 // <imports>
-import { deadCode } from "../runtime/mem.js";
+import { deadCode } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 // </imports>
 

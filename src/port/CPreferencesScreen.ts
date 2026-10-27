@@ -5,9 +5,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { uint16, ult } from "../runtime/mem.js";
-import { Sleep } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { uint16, ult } from "../runtime/mem.ts";
+import { Sleep } from "../runtime/win32.ts";
 import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";

@@ -2,7 +2,7 @@
 // so its methods are not ported.
 // Original: vtable 0x4913f4.
 // <imports>
-import { deadCode } from "../runtime/mem.js";
+import { deadCode } from "../runtime/mem.ts";
 import { CVictoryCondition } from "./classes.ts";
 // </imports>
 import type { CPlayer } from "./classes.ts";

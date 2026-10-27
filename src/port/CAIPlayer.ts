@@ -4,8 +4,8 @@
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.js";
-import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
+import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
+import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.js";

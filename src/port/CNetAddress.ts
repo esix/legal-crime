@@ -1,8 +1,8 @@
 // A network host address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
-import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
 // </imports>

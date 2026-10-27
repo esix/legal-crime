@@ -4,9 +4,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
-import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { idiv32, uint16, ule, ult } from "../runtime/mem.ts";
+import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";

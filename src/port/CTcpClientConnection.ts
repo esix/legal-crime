@@ -2,7 +2,7 @@
 // slot it was assigned and a small receive/send state machine (state 0/1/2).
 // Original: vtable 0x48d8d0, size 0x1c.
 // <imports>
-import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
+import { Ordinal_WSOCK32_3 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

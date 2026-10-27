@@ -2,7 +2,7 @@
 // defaults it inherits or overrides.
 // Original: vtable 0x48d86c, size 0x4.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import type { CPacket } from "./classes.ts";

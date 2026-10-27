@@ -6,9 +6,9 @@
 // Original: vtable 0x48d2f0, size 0x50c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
-import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.ts";
+import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.js";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.js";

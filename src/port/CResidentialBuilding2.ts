@@ -2,7 +2,7 @@
 // its sprite, no commands.
 // Original: vtable 0x475a90, size 0x48.
 // <imports>
-import { int16, ult } from "../runtime/mem.js";
+import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.js";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.js";

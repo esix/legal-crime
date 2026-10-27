@@ -6,7 +6,7 @@
 // zero bytes); the original's four-dword copies of it are field-by-field copies here.
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
-import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.ts";
 import { CNetPlayerSlot, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

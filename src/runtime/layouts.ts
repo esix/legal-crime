@@ -5,7 +5,8 @@
 // "<Owner>@0xNN" (member) / "<Owner>@0xNN[]" (array element).
 /* eslint-disable */
 
-const INIT = {
+// Layout name -> [base layout name or null, initializer that sets the layout's own fields].
+const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CCreditsScreen — vtable None, size 0x18, base None
     "CCreditsScreen": [null, (o) => {
         o.backgroundSurface = 0;
@@ -1748,7 +1749,7 @@ const INIT = {
 
 // cls -> sizeof(cls) in bytes (layout "size"), used by the CRT block shims to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known.
-export const LAYOUT_SIZE = {
+export const LAYOUT_SIZE: Record<string, number> = {
     "CCreditsScreen": 0x18,
     "CMainMenuScreen": 0x40,
     "CTileSet": 0x2c,
@@ -1952,7 +1953,18 @@ export const LAYOUT_SIZE = {
 
 // cls -> fields of cls and its base chain, sorted by byte offset.
 // { off, key, width, type } + count/elem (type "array") or nested (type "struct": class name).
-export const LAYOUT_FIELDS = {
+export interface LayoutElem {
+    width: number;
+    type: string;
+    nested?: string;
+    count?: number;
+    elem?: LayoutElem;
+}
+export interface LayoutField extends LayoutElem {
+    off: number;
+    key: string;
+}
+export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
     "CCreditsScreen": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
@@ -4384,9 +4396,9 @@ export const LAYOUT_FIELDS = {
 };
 
 // Game classes by layout name, registered by port/classes.ts: zeroInit gives a new object its class prototype.
-const CLASSES = new Map();
+const CLASSES = new Map<string, Function>();
 // Named fields of game classes: storage name of each layout field (INIT above writes these names).
-const FIELD_NAMES = {
+const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y" },
     "CMapBlockChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y", field_0x4: "blockType" },
     "CMapSetupControl@0x754e[]": { field_0x0: "x", field_0x2: "y" },
@@ -4543,54 +4555,54 @@ const FIELD_NAMES = {
     "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unknown80", field_0x84: "unknown84", field_0x88: "useState" },
 };
 // Per layout: field_0xNN -> storage name for the layout and its bases.
-const STORAGE = new Map();
-function storageOf(cls) {
+const STORAGE = new Map<string, Record<string, string>>();
+function storageOf(cls: string): Record<string, string> {
     let m = STORAGE.get(cls);
-    if (!m) { m = {}; for (let c = cls; c; c = INIT[c] ? INIT[c][0] : null) Object.assign(m, FIELD_NAMES[c]); STORAGE.set(cls, m); }
+    if (!m) { m = {}; for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) Object.assign(m, FIELD_NAMES[c]); STORAGE.set(cls, m); }
     return m;
 }
 // Storage name of a layout field of obj (CRT shims, interior pointers; works without a prototype via obj.__cls).
-export function slotKey(obj, key) {
+export function slotKey(obj: any, key: string): string {
     const cls = obj && typeof obj === 'object' ? obj.__cls : undefined;
     return (cls && storageOf(cls)[key]) || key;
 }
 
 // Prototypes with the field_0xNN accessors for named layouts that are not classes (RECT, W32_RECT, ...).
-const STRUCT_PROTOS = new Map();
+const STRUCT_PROTOS = new Map<string, object>();
 
-export function registerClasses(namespace) {
+export function registerClasses(namespace: Record<string, unknown>): void {
     for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
     // field_0xNN accessors on class prototypes, so code using layout offsets keeps working
     for (const [cls, map] of Object.entries(FIELD_NAMES)) {
         const C = CLASSES.get(cls);
-        let proto = C ? C.prototype : null;
+        let proto: object | null = C ? C.prototype : null;
         if (!proto) { proto = {}; STRUCT_PROTOS.set(cls, proto); }
         for (const [key, name] of Object.entries(map)) Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
     }
 }
 
 // Layout initializer for `new X()` (root class constructors): X's fields and __cls, as zeroInit does.
-const LAYOUT_OF = new Map();      // class -> layout name
-export function initLayout(obj, cls) {
+const LAYOUT_OF = new Map<Function, string>();      // class -> layout name
+export function initLayout(obj: object, cls: Function): void {
     if (!LAYOUT_OF.size) for (const [name, C] of CLASSES) LAYOUT_OF.set(C, name);
     const name = LAYOUT_OF.get(cls);
     if (!name) throw new Error('initLayout: class is not registered');
-    const chain = [];
-    for (let c = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
+    const chain: string[] = [];
+    for (let c: string | null = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
     for (const c of chain) INIT[c][1](obj);
     Object.defineProperty(obj, '__cls', { value: name, writable: true, configurable: true, enumerable: false });
 }
 
-export function zeroInit(obj, cls) {
-    const chain = [];
-    for (let c = cls; c; c = INIT[c] ? INIT[c][0] : null) {
+export function zeroInit(obj: any, cls: string): any {
+    const chain: string[] = [];
+    for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) {
         if (!INIT[c]) throw new Error('zeroInit: unknown class ' + c);
         chain.unshift(c);
     }
     for (const c of chain) INIT[c][1](obj);
     const C = CLASSES.get(cls);
     if (C) Object.setPrototypeOf(obj, C.prototype);
-    else if (STRUCT_PROTOS.has(cls)) Object.setPrototypeOf(obj, STRUCT_PROTOS.get(cls));
+    else if (STRUCT_PROTOS.has(cls)) Object.setPrototypeOf(obj, STRUCT_PROTOS.get(cls) as object);
     Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
     return obj;
 }

@@ -4,8 +4,8 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { ugt } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { ugt } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.js";
 import { emptyHudButtonBaseDtor } from "./trivial.js";
 import type { Surface } from "../host/display.ts";

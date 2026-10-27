@@ -6,8 +6,8 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { uge, uint16, ult } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { uge, uint16, ult } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.js";
 import { readEpisodeSection } from "./episode.js";
 import { drawShadowedTextAligned, textLines } from "./text.js";

@@ -3,8 +3,8 @@
 // WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
-import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
 import type { CDatagram } from "./classes.ts";

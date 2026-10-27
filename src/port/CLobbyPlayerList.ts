@@ -3,9 +3,9 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { int16 } from "../runtime/mem.js";
-import { Beep } from "../runtime/win32.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16 } from "../runtime/mem.ts";
+import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.js";
 import { CGameSetupPlayer } from "./classes.ts";
 import type { CList, CPacket } from "./classes.ts";

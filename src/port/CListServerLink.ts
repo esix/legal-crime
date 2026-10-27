@@ -4,7 +4,7 @@
 // Original: size 0x30, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

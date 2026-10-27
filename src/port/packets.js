@@ -1,7 +1,7 @@
 // Building and parsing network messages; sequence number comparisons.
 // <imports>
-import { encodeCp1251 } from "../runtime/cp1251.js";
-import { int8, ule, ult } from "../runtime/mem.js";
+import { encodeCp1251 } from "../runtime/cp1251.ts";
+import { int8, ule, ult } from "../runtime/mem.ts";
 import { format, strlen } from "./crt.js";
 // </imports>
 

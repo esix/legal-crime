@@ -2,7 +2,7 @@
 // game and are not ported.
 // Original: vtable 0x475c48.
 // <imports>
-import { deadCode } from "../runtime/mem.js";
+import { deadCode } from "../runtime/mem.ts";
 import { CStaticObject } from "./classes.ts";
 import type { CObList } from "./classes.ts";
 // </imports>

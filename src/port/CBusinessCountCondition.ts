@@ -1,7 +1,7 @@
 // Episode goal "own at least N businesses of a given illegal kind" (victory condition type 2), a CVictoryCondition.
 // Original: vtable 0x4913c4, size 0x10.
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";

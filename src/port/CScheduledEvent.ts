@@ -2,7 +2,7 @@
 // holding the time value) and a 16-bit event code.
 // Original: vtable 0x4777f0, size 0x14.
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

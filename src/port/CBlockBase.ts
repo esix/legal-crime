@@ -3,8 +3,8 @@
 // cellRangeX / cellRangeY are packed ranges: low 16 bits min, high 16 bits max.
 // Original: vtable 0x47caa8, size 0x64.
 // <imports>
-import { int16 } from "../runtime/mem.js";
-import { fromDouble, mul, toDouble } from "../runtime/x87.js";
+import { int16 } from "../runtime/mem.ts";
+import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.js";

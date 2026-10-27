@@ -2,8 +2,8 @@
 // The sessions are elements of a static array of 1000.
 // Original: size 0x8c, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { cbyte } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { cbyte } from "../runtime/mem.ts";
 import { printf } from "./crt.js";
 import { formatTurnMessage } from "./packets.js";
 import type { CRelayPlayer } from "./classes.ts";

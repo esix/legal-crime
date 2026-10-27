@@ -2,7 +2,7 @@
 // entries expire after ten minutes. Embedded in CApp.
 // Original: size 0x10, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 import { CKickedGameEntry } from "./classes.ts";
 import type { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";

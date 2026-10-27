@@ -4,7 +4,7 @@
 // Original: vtable 0x483948, size 0x38.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { postGameMessage } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, setClass } from "./classes.ts";

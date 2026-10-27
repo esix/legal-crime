@@ -1,6 +1,6 @@
 // Reading episode (.epi) files: named sections and the map name.
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { cString } from "./crt.js";
 import { TextFile } from "./gameFiles.ts";
 import { appendErrorLog } from "./textLog.js";

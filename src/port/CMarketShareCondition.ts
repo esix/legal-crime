@@ -2,7 +2,7 @@
 // Base CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>
-import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
+import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";

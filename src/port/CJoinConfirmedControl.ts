@@ -2,7 +2,7 @@
 // marks the local player as joined. Extends CAssignPlayerNumberControl, no fields of its own. Factory id 0x13.
 // Original: vtable 0x485964, size 0x18.
 // <imports>
-import { uint16 } from "../runtime/mem.js";
+import { uint16 } from "../runtime/mem.ts";
 import { CAssignPlayerNumberControl, setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";

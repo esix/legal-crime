@@ -3,7 +3,7 @@
 // module evaluation follows this order, so a base class is always defined before a class that extends it.
 // An object's class is set by its constructor with setClass, as C++ constructors and destructors set the vtable.
 import * as classes from './classes.ts';
-import { registerClasses } from '../runtime/layouts.js';
+import { registerClasses } from '../runtime/layouts.ts';
 
 export function setClass(obj: object, cls: abstract new (...args: any[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 

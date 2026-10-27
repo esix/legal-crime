@@ -4,8 +4,8 @@
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { ult } from "../runtime/mem.js";
-import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
+import { ult } from "../runtime/mem.ts";
+import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";

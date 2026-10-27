@@ -10,8 +10,8 @@
 // Original: vtable 0x48d6b8, size 0x11c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
+import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.js";
 import { htonl, htons, ntohl, ntohs } from "./winsock.js";

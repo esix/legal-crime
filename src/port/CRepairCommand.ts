@@ -3,7 +3,7 @@
 // kept for the progress bar.
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
-import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
+import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 import type { CStaticObject, CWorld } from "./classes.ts";

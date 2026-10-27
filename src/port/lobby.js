@@ -1,6 +1,6 @@
 // Lobby lists: players, chat lines and messages waiting for acknowledgement.
 // <imports>
-import { cbyte, int16 } from "../runtime/mem.js";
+import { cbyte, int16 } from "../runtime/mem.ts";
 import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>

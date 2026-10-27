@@ -2,7 +2,7 @@
 // CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.js.
 // Original: size 0x4, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 // </imports>
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).

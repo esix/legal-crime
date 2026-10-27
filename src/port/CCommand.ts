@@ -3,7 +3,7 @@
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
 // Original: vtable 0x483830, size 0x28.
 // <imports>
-import { fromDouble, toFloat32 } from "../runtime/x87.js";
+import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

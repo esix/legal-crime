@@ -2,7 +2,7 @@
 // constructor of its own; the block constructor builds it inline.
 // Original: vtable 0x47ca98, size 0x14.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.ts";
 // </imports>
 import type { CCollectorRecord, CList } from "./classes.ts";
 

@@ -5,10 +5,10 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { drawLine } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.js";
-import { cbyte, ugt, uint16 } from "../runtime/mem.js";
-import { Sleep } from "../runtime/win32.js";
-import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
+import { Sleep } from "../runtime/win32.ts";
+import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.js";
 import { CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.js";

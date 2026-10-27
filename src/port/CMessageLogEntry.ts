@@ -2,7 +2,7 @@
 // Base CRefItem (tag 1). The text is a fixed char[0x100] buffer.
 // Original: vtable 0x48d48c, size 0x114.
 // <imports>
-import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.js";
+import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./gameTime.js";

@@ -1,7 +1,7 @@
 // Socket helpers: opening listening sockets and sending/receiving length-prefixed messages.
 // <imports>
-import { localRef } from "../runtime/mem.js";
-import { Ordinal_WSOCK32_12 } from "../runtime/win32.js";
+import { localRef } from "../runtime/mem.ts";
+import { Ordinal_WSOCK32_12 } from "../runtime/win32.ts";
 import { crtEndThread } from "./crt.js";
 // </imports>
 

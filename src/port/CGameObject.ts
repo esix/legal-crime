@@ -3,8 +3,8 @@
 // subclasses override.
 // Original: vtable 0x475f9c, size 0x10.
 // <imports>
-import { initLayout } from "../runtime/layouts.js";
-import { int16 } from "../runtime/mem.js";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";

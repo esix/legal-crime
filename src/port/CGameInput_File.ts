@@ -2,7 +2,7 @@
 // so they are left as dead-code stubs.
 // Original: vtable 0x4764c4.
 // <imports>
-import { deadCode } from "../runtime/mem.js";
+import { deadCode } from "../runtime/mem.ts";
 import { CGameInput } from "./classes.ts";
 // </imports>
 

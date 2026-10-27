@@ -3,7 +3,7 @@
 // Positions are packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
-import { highInt16, highUint16, int16 } from "../runtime/mem.js";
+import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
 import { CCommand, setClass } from "./classes.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CPtr, CWorld } from "./classes.ts";

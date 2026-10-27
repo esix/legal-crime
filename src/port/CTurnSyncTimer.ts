@@ -2,7 +2,7 @@
 // commands, and ends the local turn when the sync interval times out. Extends CGameObject.
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
-import { int16 } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.ts";
 import { queryCommStatus } from "./app.js";
 import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";

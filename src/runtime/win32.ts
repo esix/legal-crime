@@ -1,7 +1,7 @@
 // The Win32 / DirectX / WinMM / WinSock functions the original game imports, in one module. Each one is
 // re-exported from the src/host module that implements it; imports without a host implementation are
 // placeholders that throw when called.
-import { unported } from './mem.js';
+import { unported } from './mem.ts';
 
 export { Beep } from '../host/audio.ts';
 export { GetStockObject } from '../host/gdi.js';

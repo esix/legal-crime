@@ -3,9 +3,9 @@
 // serverAddresses has 10 rows (char[0x50] each in the original).
 // Original: size 0x424, no vtable.
 // <imports>
-import { encodeCp1251 } from "../runtime/cp1251.js";
-import { initLayout } from "../runtime/layouts.js";
-import { int16, ugt } from "../runtime/mem.js";
+import { encodeCp1251 } from "../runtime/cp1251.ts";
+import { initLayout } from "../runtime/layouts.ts";
+import { int16, ugt } from "../runtime/mem.ts";
 import { atol, cString, format, scanText } from "./crt.js";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
