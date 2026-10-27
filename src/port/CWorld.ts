@@ -11,9 +11,10 @@
 // target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the current game hour has no
 // pending events, a handler returns 0, or the per-tick quota is reached. The quota (eventsPerTickBudget) is the
 // hour's events spread over one second of ticks, recomputed when the sync phase changes, which also advances the
-// scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its initial 0xff). The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at
-// construction. Creators add new map objects and players with registerObject (object table, and cell grid for
-// static objects); objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
+// scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its initial -1). The
+// scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at construction. Creators add
+// new map objects and players with registerObject (object table, and cell grid for static objects); objects join
+// the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
 // Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in relay
 // mode (network games), written to commandOutput; received ones come back through receiveRelayedCommand, called by
 // timerObject (CTurnSyncTimer), which also runs the victory checks.
@@ -479,61 +480,61 @@ export class CWorld {
     // or 0 when there is none.)
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
     findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null {
-      const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
-      const stopped = [0, 0, 0, 0];                         // per probe
-      const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
-      if (highInt16(startPos) < highInt16(goalPos)) {
-        towardGoal[1] = 1;
-      }
-      if (highInt16(startPos) > highInt16(goalPos)) {
-        towardGoal[3] = 1;
-      }
-      if (int16(startPos) < int16(goalPos)) {
-        towardGoal[2] = 1;
-      }
-      if (int16(startPos) > int16(goalPos)) {
-        towardGoal[0] = 1;
-      }
-      const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
-      for (let radius = 0; radius < int16(this.getMapWidth()); radius++) {
-        for (let dir = 0; dir < 4; dir++) {
-          if (stopped[dir] !== 0) {
-            continue;
-          }
-          const sideA = (dir + 1) % 4;
-          const sideB = (dir + 3) % 4;
-          if (towardGoal[sideA] === 0 && towardGoal[sideB] === 0) {
-            continue;
-          }
-          const next = stepCellInDirection(probe[dir], dir);
-          probe[dir] = next;
-          if (this.canObjectEnterCell(actor, next) === 0) {
-            stopped[dir] = 1;
-            continue;
-          }
-          if (towardGoal[sideA] !== 0) {
-            const cell = stepCellInDirection(probe[dir], sideA);
-            if (this.canObjectEnterCell(actor, cell) !== 0) {
-              if (notVisited(cell)) {
-                return cell;
-              }
-              stopped[dir] = 1;
-            }
-          }
-          if (towardGoal[sideB] === 0) {
-            continue;
-          }
-          const cell = stepCellInDirection(probe[dir], sideB);
-          if (this.canObjectEnterCell(actor, cell) === 0) {
-            continue;
-          }
-          if (notVisited(cell)) {
-            return cell;
-          }
-          stopped[dir] = 1;
+        const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
+        const stopped = [0, 0, 0, 0];                         // per probe
+        const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
+        if (highInt16(startPos) < highInt16(goalPos)) {
+            towardGoal[1] = 1;
         }
-      }
-      return null;
+        if (highInt16(startPos) > highInt16(goalPos)) {
+            towardGoal[3] = 1;
+        }
+        if (int16(startPos) < int16(goalPos)) {
+            towardGoal[2] = 1;
+        }
+        if (int16(startPos) > int16(goalPos)) {
+            towardGoal[0] = 1;
+        }
+        const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
+        for (let radius = 0; radius < int16(this.getMapWidth()); radius++) {
+            for (let dir = 0; dir < 4; dir++) {
+                if (stopped[dir] !== 0) {
+                    continue;
+                }
+                const sideA = (dir + 1) % 4;
+                const sideB = (dir + 3) % 4;
+                if (towardGoal[sideA] === 0 && towardGoal[sideB] === 0) {
+                    continue;
+                }
+                const next = stepCellInDirection(probe[dir], dir);
+                probe[dir] = next;
+                if (this.canObjectEnterCell(actor, next) === 0) {
+                    stopped[dir] = 1;
+                    continue;
+                }
+                if (towardGoal[sideA] !== 0) {
+                    const cell = stepCellInDirection(probe[dir], sideA);
+                    if (this.canObjectEnterCell(actor, cell) !== 0) {
+                        if (notVisited(cell)) {
+                            return cell;
+                        }
+                        stopped[dir] = 1;
+                    }
+                }
+                if (towardGoal[sideB] === 0) {
+                    continue;
+                }
+                const cell = stepCellInDirection(probe[dir], sideB);
+                if (this.canObjectEnterCell(actor, cell) === 0) {
+                    continue;
+                }
+                if (notVisited(cell)) {
+                    return cell;
+                }
+                stopped[dir] = 1;
+            }
+        }
+        return null;
     }
 
     // Original: sub_437260 at 0x437260
@@ -918,7 +919,7 @@ export class CWorld {
     }
 
     // Original: sub_43b1d8 at 0x43b1d8
-    /** Sets isEpisodeLoaded; notifies callback(0, NOTIFY.WORLD_LOADED) once isLocalPlayerJoined and isMapLoaded are set too */
+    /** Sets isEpisodeLoaded; if isLocalPlayerJoined and isMapLoaded are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
     markEpisodeLoaded() {
         this.isEpisodeLoaded = 1;
         if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
@@ -928,7 +929,7 @@ export class CWorld {
     }
 
     // Original: sub_43b210 at 0x43b210
-    /** Sets isMapLoaded; notifies callback(0, NOTIFY.WORLD_LOADED) once isEpisodeLoaded and isLocalPlayerJoined are set too */
+    /** Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
     markMapLoaded() {
         this.isMapLoaded = 1;
         let result: number | void = 1;
@@ -1495,33 +1496,33 @@ export class CWorld {
     // The visibility buffer is (2r+1)^2 bytes; cell (dx, dy) is at (dy+r)*(2r+1) + dx + r.
     /** Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0. */
     isVisibilityCellLit(visBuffer: Uint8Array, packedCenter: number, dx: number, dy: number, radius: number) {
-      const rad = int16(radius);
-      let bufIdx = int16(dy);
-      bufIdx = (bufIdx + rad) | 0;
-      const rowStride = 2 * rad + 1;
-      bufIdx = Math.imul(bufIdx, rowStride);
-      bufIdx = (bufIdx + int16(dx)) | 0;
-      if (cbyte(visBuffer, (bufIdx + rad) | 0) !== 1) {
-        return 0;
-      }
-      const cellX = (int16(packedCenter) + dx) & 0xffff;
-      const cellY = (highInt16(packedCenter) + dy) & 0xffff;
-      const pos = pack16(cellX, cellY);
-      if (this.isCellInMapBounds(pos) === 0) {
-        return 0;
-      }
-      const cellId = this.getCellObjectId(pos);
-      const cell = this.getObjectById(cellId) as CStaticObject;
-      if (cell.isSeeThrough() === 0) {
-        return 0;
-      }
-      const dxSquared = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
-      const dySquared = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
-      const distance = sqrt(add(dySquared, dxSquared));
-      if (!x87Le(distance, fromInt32(rad))) {       // farther than the radius, or unordered
-        return 0;
-      }
-      return 1;
+        const rad = int16(radius);
+        let bufIdx = int16(dy);
+        bufIdx = (bufIdx + rad) | 0;
+        const rowStride = 2 * rad + 1;
+        bufIdx = Math.imul(bufIdx, rowStride);
+        bufIdx = (bufIdx + int16(dx)) | 0;
+        if (cbyte(visBuffer, (bufIdx + rad) | 0) !== 1) {
+            return 0;
+        }
+        const cellX = (int16(packedCenter) + dx) & 0xffff;
+        const cellY = (highInt16(packedCenter) + dy) & 0xffff;
+        const pos = pack16(cellX, cellY);
+        if (this.isCellInMapBounds(pos) === 0) {
+            return 0;
+        }
+        const cellId = this.getCellObjectId(pos);
+        const cell = this.getObjectById(cellId) as CStaticObject;
+        if (cell.isSeeThrough() === 0) {
+            return 0;
+        }
+        const dxSquared = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
+        const dySquared = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
+        const distance = sqrt(add(dySquared, dxSquared));
+        if (!x87Le(distance, fromInt32(rad))) {       // farther than the radius, or unordered
+            return 0;
+        }
+        return 1;
     }
 
     // Original: sub_4471d0 at 0x4471d0
@@ -1529,132 +1530,132 @@ export class CWorld {
     // offset after the clear.
     /** Clears buffer cell (dx,dy) unless a neighbour one step closer to the centre is visible. */
     occludeVisibilityCell(visBuffer: Uint8Array, packedCenter: number, dx_: number, dy_: number, radius: number) {
-      const rad = int16(radius);
-      const rowStride = int16(2 * rad + 1);
-      const dx = int16(dx_);
-      const dy = int16(dy_);
-      let r = 0;
-      clear: {
-        if (dx === 0) {
-          if (dy > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy - 1), rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy + 1), rad);
-          if (int16(r) !== 0) return r;
-          break clear;
-        }
-        if (dy === 0) {
-          if (dx > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), dy_, rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), dy_, rad);
-          if (int16(r) !== 0) return r;
-          break clear;
-        }
-        if (x87Eq(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
-          // ---- diagonal ----
-          if (dx < 0 && dy < 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy + 1), rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          if (dx > 0 && dy > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy - 1), rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          if (dx > 0 && dy < 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy + 1), rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          if (dx >= 0 || dy <= 0) {
-            // UNVERIFIED: the original returns the x87 status word of the compare above, 0x4000 (C3: equal); only its
-            // low 16 bits are defined.
-            return 0x4000;
-          }
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy - 1), rad);
-          if (int16(r) !== 0) return r;
-          break clear;
-        }
-        if (x87Gt(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
-          if (dx > 0) {
-            if (dy > 0) {
-              const yDec1 = int16(dy - 1);
-              r = this.isVisibilityCellLit(visBuffer, packedCenter, dx, yDec1, rad);
-              if (int16(r) !== 0) return r;
-              r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yDec1, rad);
-              if (int16(r) !== 0) return r;
-              break clear;
+        const rad = int16(radius);
+        const rowStride = int16(2 * rad + 1);
+        const dx = int16(dx_);
+        const dy = int16(dy_);
+        let r = 0;
+        clear: {
+            if (dx === 0) {
+                if (dy > 0) {
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy - 1), rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy + 1), rad);
+                if (int16(r) !== 0) return r;
+                break clear;
             }
-            const yInc1 = int16(dy + 1);
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc1, rad);
+            if (dy === 0) {
+                if (dx > 0) {
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), dy_, rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), dy_, rad);
+                if (int16(r) !== 0) return r;
+                break clear;
+            }
+            if (x87Eq(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
+                // ---- diagonal ----
+                if (dx < 0 && dy < 0) {
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy + 1), rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                if (dx > 0 && dy > 0) {
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy - 1), rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                if (dx > 0 && dy < 0) {
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy + 1), rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                if (dx >= 0 || dy <= 0) {
+                    // UNVERIFIED: the original returns the x87 status word of the compare above, 0x4000 (C3: equal); only its
+                    // low 16 bits are defined.
+                    return 0x4000;
+                }
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy - 1), rad);
+                if (int16(r) !== 0) return r;
+                break clear;
+            }
+            if (x87Gt(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
+                if (dx > 0) {
+                    if (dy > 0) {
+                        const yDec1 = int16(dy - 1);
+                        r = this.isVisibilityCellLit(visBuffer, packedCenter, dx, yDec1, rad);
+                        if (int16(r) !== 0) return r;
+                        r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yDec1, rad);
+                        if (int16(r) !== 0) return r;
+                        break clear;
+                    }
+                    const yInc1 = int16(dy + 1);
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc1, rad);
+                    if (int16(r) !== 0) return r;
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yInc1, rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                if (dy > 0) {
+                    const yDec2 = int16(dy - 1);
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yDec2, rad);
+                    if (int16(r) !== 0) return r;
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yDec2, rad);
+                    if (int16(r) !== 0) return r;
+                    break clear;
+                }
+                const yInc2 = int16(dy + 1);
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc2, rad);
+                if (int16(r) !== 0) return r;
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yInc2, rad);
+                if (int16(r) !== 0) return r;
+                break clear;
+            }
+            const sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
+            if ((sw & 0x4100) !== 0) {                    // C3 or C0 set: |dx| <= |dy|
+                // UNVERIFIED: the original returns the x87 status word; only its low 16 bits are defined.
+                return sw;
+            }
+            // ---- |dx| > |dy| ----
+            if (dy > 0) {
+                if (dx > 0) {
+                    const xDec1 = int16(dx - 1);
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, int16(dy - 1), rad);
+                    if (int16(r) !== 0) return r;
+                    r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, dy_, rad);
+                    if (int16(r) === 0) break clear;
+                    return r;
+                }
+                const xInc1 = int16(dx + 1);
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, int16(dy - 1), rad);
+                if (int16(r) !== 0) return r;
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, dy_, rad);
+                if (int16(r) !== 0) return r;
+                break clear;
+            }
+            if (dx > 0) {
+                const xDec2 = int16(dx - 1);
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, int16(dy + 1), rad);
+                if (int16(r) !== 0) return r;
+                r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, dy_, rad);
+                if (int16(r) !== 0) return r;
+                break clear;
+            }
+            const xInc2 = int16(dx + 1);
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, int16(dy + 1), rad);
             if (int16(r) !== 0) return r;
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yInc1, rad);
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, dy_, rad);
             if (int16(r) !== 0) return r;
-            break clear;
-          }
-          if (dy > 0) {
-            const yDec2 = int16(dy - 1);
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yDec2, rad);
-            if (int16(r) !== 0) return r;
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yDec2, rad);
-            if (int16(r) !== 0) return r;
-            break clear;
-          }
-          const yInc2 = int16(dy + 1);
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc2, rad);
-          if (int16(r) !== 0) return r;
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yInc2, rad);
-          if (int16(r) !== 0) return r;
-          break clear;
         }
-        const sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
-        if ((sw & 0x4100) !== 0) {                    // C3 or C0 set: |dx| <= |dy|
-          // UNVERIFIED: the original returns the x87 status word; only its low 16 bits are defined.
-          return sw;
-        }
-        // ---- |dx| > |dy| ----
-        if (dy > 0) {
-          if (dx > 0) {
-            const xDec1 = int16(dx - 1);
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, int16(dy - 1), rad);
-            if (int16(r) !== 0) return r;
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, dy_, rad);
-            if (int16(r) === 0) break clear;
-            return r;
-          }
-          const xInc1 = int16(dx + 1);
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, int16(dy - 1), rad);
-          if (int16(r) !== 0) return r;
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, dy_, rad);
-          if (int16(r) !== 0) return r;
-          break clear;
-        }
-        if (dx > 0) {
-          const xDec2 = int16(dx - 1);
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, int16(dy + 1), rad);
-          if (int16(r) !== 0) return r;
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, dy_, rad);
-          if (int16(r) !== 0) return r;
-          break clear;
-        }
-        const xInc2 = int16(dx + 1);
-        r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, int16(dy + 1), rad);
-        if (int16(r) !== 0) return r;
-        r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, dy_, rad);
-        if (int16(r) !== 0) return r;
-      }
-      let idx = Math.imul(dy + rad, rowStride);
-      idx = (idx + dx) | 0;
-      visBuffer[(idx + rad) | 0] = 0;
-      // UNVERIFIED: the original returns a pointer into the buffer; no caller reads it, the byte offset from the
-      // buffer start is returned instead.
-      return idx;
+        let idx = Math.imul(dy + rad, rowStride);
+        idx = (idx + dx) | 0;
+        visBuffer[(idx + rad) | 0] = 0;
+        // UNVERIFIED: the original returns a pointer into the buffer; no caller reads it, the byte offset from the
+        // buffer start is returned instead.
+        return idx;
     }
 
     // Original: sub_447660 at 0x447660
@@ -1662,43 +1663,43 @@ export class CWorld {
     // caller reads it).
     /** Fills a (2r+1)^2 visibility buffer, then clears occluded cells ring by ring outward. */
     computeVisibilityByRings(visBuffer: Uint8Array, packedCenter: number, radius: number) {
-      const r = int16(radius);
-      const side = int16(2 * r + 1);
-      let ring = 0;
-      let result = side * side;
-      if (result > ring) {
-        const cellCount = result;
+        const r = int16(radius);
+        const side = int16(2 * r + 1);
+        let ring = 0;
+        let result = side * side;
+        if (result > ring) {
+            const cellCount = result;
+            do {
+                visBuffer[ring] = 1;
+                ring = int16(ring + 1);
+            } while (ring < cellCount);
+        }
+        ring = 2;
+        if (r < ring) {
+            return result;
+        }
+        let minOff = int16(0xfffe);
         do {
-          visBuffer[ring] = 1;
-          ring = int16(ring + 1);
-        } while (ring < cellCount);
-      }
-      ring = 2;
-      if (r < ring) {
+            let dy = minOff;
+            if (dy <= ring) {
+                do {
+                    this.occludeVisibilityCell(visBuffer, packedCenter, minOff, dy, r);
+                    result = this.occludeVisibilityCell(visBuffer, packedCenter, ring, dy, r);
+                    dy = int16(dy + 1);
+                } while (dy <= ring);
+            }
+            let dx = minOff;
+            if (dx <= ring) {
+                do {
+                    this.occludeVisibilityCell(visBuffer, packedCenter, dx, minOff, r);
+                    result = this.occludeVisibilityCell(visBuffer, packedCenter, dx, ring, r);
+                    dx = int16(dx + 1);
+                } while (dx <= ring);
+            }
+            minOff = int16(minOff - 1);
+            ring = int16(ring + 1);
+        } while (ring <= r);
         return result;
-      }
-      let minOff = int16(0xfffe);
-      do {
-        let dy = minOff;
-        if (dy <= ring) {
-          do {
-            this.occludeVisibilityCell(visBuffer, packedCenter, minOff, dy, r);
-            result = this.occludeVisibilityCell(visBuffer, packedCenter, ring, dy, r);
-            dy = int16(dy + 1);
-          } while (dy <= ring);
-        }
-        let dx = minOff;
-        if (dx <= ring) {
-          do {
-            this.occludeVisibilityCell(visBuffer, packedCenter, dx, minOff, r);
-            result = this.occludeVisibilityCell(visBuffer, packedCenter, dx, ring, r);
-            dx = int16(dx + 1);
-          } while (dx <= ring);
-        }
-        minOff = int16(minOff - 1);
-        ring = int16(ring + 1);
-      } while (ring <= r);
-      return result;
     }
 
     // Original: sub_447870 at 0x447870
@@ -1706,13 +1707,13 @@ export class CWorld {
     // computeVisibilityByRings.
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9. */
     computeVisibilityArea(visBuffer: Uint8Array, packedCenter: number, radius: number) {
-      const r = int16(radius);
-      if (r === 8 || r === 4 || r === 3 || r === 9) {
-        this.computeVisibilityShape(G.visibilityShapeGrid, packedCenter, r);
-        spreadVisibility(visBuffer, G.visibilityShapeGrid, r);
-        return;                                       // (the original returns a value nobody reads)
-      }
-      return this.computeVisibilityByRings(visBuffer, packedCenter, r);
+        const r = int16(radius);
+        if (r === 8 || r === 4 || r === 3 || r === 9) {
+            this.computeVisibilityShape(G.visibilityShapeGrid, packedCenter, r);
+            spreadVisibility(visBuffer, G.visibilityShapeGrid, r);
+            return;                                       // (the original returns a value nobody reads)
+        }
+        return this.computeVisibilityByRings(visBuffer, packedCenter, r);
     }
 
     // Original: sub_4565be at 0x4565be (radius 3), sub_456f8c at 0x456f8c (radius 4), sub_448640 at 0x448640 (radius 8), sub_44e2ec at 0x44e2ec (radius 9)
@@ -1739,18 +1740,18 @@ export class CWorld {
     // Original: sub_467050 at 0x467050
     /** Returns the first player in WORLD_LIST.PLAYERS whose episode-file id equals episodeId, or 0. */
     findPlayerByEpisodeId(episodeId: number) {
-      const wantedId = uint16(episodeId);
-      const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = players.seek(LIST_OP.FIRST, 0);
-      for (;;) {
-        if (player === 0) {
-          return 0;
+        const wantedId = uint16(episodeId);
+        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
+        let player = players.seek(LIST_OP.FIRST, 0);
+        for (;;) {
+            if (player === 0) {
+                return 0;
+            }
+            if (uint16(player.getEpisodeId()) === wantedId) {
+                return player;
+            }
+            player = players.seek(LIST_OP.NEXT, 0);
         }
-        if (uint16(player.getEpisodeId()) === wantedId) {
-          return player;
-        }
-        player = players.seek(LIST_OP.NEXT, 0);
-      }
     }
 
     // Original: sub_4670a5 at 0x4670a5
@@ -2206,7 +2207,7 @@ export class CWorld {
     }
 
     // Original: sub_43b1a0 at 0x43b1a0
-    /** Sets isLocalPlayerJoined; notifies callback(0, NOTIFY.WORLD_LOADED) once isEpisodeLoaded and isMapLoaded are set too. */
+    /** Sets isLocalPlayerJoined; if isEpisodeLoaded and isMapLoaded are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
     markLocalPlayerJoined() {
         this.isLocalPlayerJoined = 1;
         let result: number | void = 1;
