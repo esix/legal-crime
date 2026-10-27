@@ -400,13 +400,13 @@ export class CGameScreen {
     /** Adds the object to the selection list or removes it if already selected. */
     toggleObjectSelection(object: CCharacter) {
       const selection = this.selectionList;
-      let obj = selection.seek(4, 0);
-      if (obj !== 0 && object !== obj) {
+      let selected = selection.seek(4, 0);
+      if (selected !== 0 && object !== selected) {
         do {
-          obj = selection.seek(5, 0);
-        } while (obj !== 0 && object !== obj);
+          selected = selection.seek(5, 0);
+        } while (selected !== 0 && object !== selected);
       }
-      if (obj === 0) {
+      if (selected === 0) {
         object.setSelected(1);
         this.selectionList.insert(8, object);
       } else {
@@ -1379,8 +1379,8 @@ export class CGameScreen {
               if (this.world.isCellInMapBounds(cell) !== 0) {
                 const objectId = this.world.getCellObjectId(cell);
                 const world = this.world;
-                const obj = world.getObjectById(objectId);
-                obj.draw(this.sprites, drawX, drawY, cell, this.isAnimFrameDue);
+                const cellObj = world.getObjectById(objectId);
+                cellObj.draw(this.sprites, drawX, drawY, cell, this.isAnimFrameDue);
               }
               const tileStepX = TILE.stepX;
               posX = (posX - tileStepX) | 0;
@@ -1394,25 +1394,25 @@ export class CGameScreen {
       }
       // seek: 4 = first
       const selList = this.selectionList;
-      let obj = selList.seek(4, 0);
-      if (obj !== 0) {
+      let selected = selList.seek(4, 0);
+      if (selected !== 0) {
         do {
-          ({ x: posX, y: posY } = this.cellToScreen(obj.getPosition()));
+          ({ x: posX, y: posY } = this.cellToScreen(selected.getPosition()));
           const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
           const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
           posX = 0;
           posY = 0;
-          if (obj.isMobileObject() !== 0) {
-            ({ dx: posX, dy: posY } = obj.getDrawOffset(1));
+          if (selected.isMobileObject() !== 0) {
+            ({ dx: posX, dy: posY } = selected.getDrawOffset(1));
             posY = (posY - 1) | 0;
           } else {
             posY = (posY + 2) | 0;
           }
-          obj.drawSelectionMarker(this.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
+          selected.drawSelectionMarker(this.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
             this.isAnimFrameDue);
           // seek: 5 = next
-          obj = selList.seek(5, 0);
-        } while (obj !== 0);
+          selected = selList.seek(5, 0);
+        } while (selected !== 0);
       }
       const marked = this.markedObject;
       if (marked !== 0) {
@@ -1440,16 +1440,16 @@ export class CGameScreen {
       if (!(groupNum < 0)) {
         numText = format("%ld", groupNum);
         const groupList = this.selectionList;
-        obj = groupList.seek(4, 0);
-        if (obj !== 0) {
+        selected = groupList.seek(4, 0);
+        if (selected !== 0) {
           do {
-            ({ x: posX, y: posY } = this.cellToScreen(obj.getPosition()));
+            ({ x: posX, y: posY } = this.cellToScreen(selected.getPosition()));
             const drawY = (((posY - this.scrollY) | 0) + this.mapViewTop) | 0;
             const drawX = (((posX - this.scrollX) | 0) + this.mapViewLeft) | 0;
             posX = 0;
             posY = 0;
-            if (obj.isMobileObject() !== 0) {
-              ({ dx: posX, dy: posY } = obj.getDrawOffset(1));
+            if (selected.isMobileObject() !== 0) {
+              ({ dx: posX, dy: posY } = selected.getDrawOffset(1));
               posY = (posY + -8) | 0;
             }
             const labelX = (drawX + posX) | 0;
@@ -1461,8 +1461,8 @@ export class CGameScreen {
                 drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19, 3, 0x64);
               }
             }
-            obj = groupList.seek(5, 0);
-          } while (obj !== 0);
+            selected = groupList.seek(5, 0);
+          } while (selected !== 0);
         }
       }
       if (this.rubberBandState === 2) {
@@ -2073,35 +2073,35 @@ export class CGameScreen {
       const halfHeight = Math.trunc(mapHeight / 2);
       // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
       const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
-        let obj;
+        let cellObj;
         let kind;
         if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-          obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
-          kind = obj.getKind();
+          cellObj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
+          kind = cellObj.getKind();
         } else {
-          obj = 0;
+          cellObj = 0;
           kind = 2;
         }
         const nextX = (cellX + 1) & 0xffff;
         if (this.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
           const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, cellY)));
-          if (!obj) {
-            obj = nextObj;
+          if (!cellObj) {
+            cellObj = nextObj;
           }
           if (nextObj.getKind() !== 2 && kind !== 0xb) {
             kind = nextObj.getKind();
-            obj = nextObj;
+            cellObj = nextObj;
           }
         }
-        if (!obj) {
+        if (!cellObj) {
           return;
         }
         if (kind === 2) {
-          pixels.set(x, y, obj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
+          pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
         } else if (kind === 0xb) {
           pixels.set(x, y, colors[4]);
         } else {
-          pixels.set(x, y, obj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
+          pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
         }
       };
       for (let row = 0; row < mapSpan; row++) {
@@ -2204,11 +2204,11 @@ export class CGameScreen {
       const halfSpan = Math.trunc(mapSpan / 2);
       for (const list of [0, 1]) {
         const objList = this.world.getCategoryList(list);
-        for (let obj = objList.seek(4, 0); obj !== 0; obj = objList.seek(5, 0)) {
-          const pos = obj.getPosition();
+        for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
+          const pos = mapObject.getPosition();
           const halfCellY = Math.trunc(highInt16(pos) / 2);
           const halfCellX = Math.trunc(int16(pos) / 2);
-          const color = list === 0 ? minimapBuildingColor(obj, colors) : minimapUnitColor(obj, this.world, colors);
+          const color = list === 0 ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
           if (color !== null) {
             pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
           }
@@ -2237,11 +2237,11 @@ export class CGameScreen {
       const halfSpan = Math.trunc(mapSpan / 2);
       for (const list of [0, 1]) {
         const objList = this.world.getCategoryList(list);
-        for (let obj = objList.seek(4, 0); obj !== 0; obj = objList.seek(5, 0)) {
-          const pos = obj.getPosition();
+        for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
+          const pos = mapObject.getPosition();
           const cellX = int16(pos);
           const cellY = highInt16(pos);
-          const color = list === 0 ? minimapBuildingColor(obj, colors) : minimapUnitColor(obj, this.world, colors);
+          const color = list === 0 ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
           if (color !== null) {
             const x = originX + halfSpan - cellY + cellX;
             const y = originY + cellX + cellY;
@@ -3820,14 +3820,14 @@ export class CGameScreen {
     selectOnly(object: CMapObject | 0) {
       const selection = this.selectionList;
       let retVal = selection.seek(4, 0);
-      let obj = retVal;
-      if (obj !== 0) {
+      let selected = retVal;
+      if (selected !== 0) {
         do {
-          obj.setSelected(0);
+          selected.setSelected(0);
           selection.removeCurrent();
           retVal = selection.seek(4, 0);
-          obj = retVal;
-        } while (obj !== 0);
+          selected = retVal;
+        } while (selected !== 0);
       }
       if (object !== 0) {
         object.setSelected(1);
@@ -3919,7 +3919,7 @@ export class CGameScreen {
 
     // Original: sub_408df0 at 0x408df0
     /** Copies the banner text into bannerText and sets the banner-visible flag. */
-    setBannerText(text: CText) {
+    setBannerText(text: CText | 0) {
       this.bannerText = cString(text);
       this.isBannerShown = 1;
       return this;
@@ -4247,21 +4247,21 @@ export class CGameScreen {
         case 0x410f60: {                                    // 'H' / 'h'
           // world list 4
           const list = this.world.getCategoryList(4);
-          let obj = list.seek(4, 0);
-          if (obj !== 0) {
-            if (obj.getKind() !== 9) {
+          let headquarters = list.seek(4, 0);
+          if (headquarters !== 0) {
+            if (headquarters.getKind() !== 9) {
               do {
-                obj = list.seek(5, 0);
-                if (obj === 0) {
+                headquarters = list.seek(5, 0);
+                if (headquarters === 0) {
                   break;
                 }
-              } while (obj.getKind() !== 9);
+              } while (headquarters.getKind() !== 9);
             }
           }
-          if (obj === 0) {
+          if (headquarters === 0) {
             return;
           }
-          this.centerViewOnCell(obj.getPosition());
+          this.centerViewOnCell(headquarters.getPosition());
           playGameSound(0, 0);
           return;
         }
@@ -4398,14 +4398,14 @@ export class CGameScreen {
           return;
         }
         case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
+          const selected = this.selectionList.seek(4, 0);
+          if (selected === 0) {
             return;
           }
-          if (obj.isMobileObject() === 0) {
+          if (selected.isMobileObject() === 0) {
             return;
           }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+          if (selected.getOwner() !== this.world.getLocalPlayer()) {
             return;
           }
           if (this.hudButtons[4].hasCommand() === 0) {
@@ -4414,7 +4414,7 @@ export class CGameScreen {
           const btnD = this.hudButtons[4];
           playGameSound(0, 0);
           btnD.setPressed(1);
-          obj.issueCommand(btnD.getCommandCode());
+          selected.issueCommand(btnD.getCommandCode());
           G.app.setCursor(0);
           return;
         }
@@ -4423,17 +4423,17 @@ export class CGameScreen {
           if (uint16(this.selectionList.items.getCount()) !== 1) {
             return;
           }
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
+          const selected = this.selectionList.seek(4, 0);
+          if (selected === 0) {
             return;
           }
-          if (obj.getKind() !== 0) {
+          if (selected.getKind() !== 0) {
             return;
           }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
+          if (selected.getOwner() !== this.world.getLocalPlayer()) {
             return;
           }
-          if (obj.getCurrentCommand() !== 0) {
+          if (selected.getCurrentCommand() !== 0) {
             return;
           }
           if (this.hudButtons[5].hasCommand() === 0) {
@@ -4441,20 +4441,20 @@ export class CGameScreen {
           }
           const btnR = this.hudButtons[5];
           playGameSound(0, 0);
-          obj.issueCommand(btnR.getCommandCode());
+          selected.issueCommand(btnR.getCommandCode());
           return;
         }
         case 0x41194a: {                                    // '0'..'9': unit groups
           const groupIdx = (keyCode & 0xffff) + -0x30;
           if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
             // Ctrl held: assign the selection to group groupIdx.
-            let obj = this.selectionList.seek(4, 0);
-            if (obj === 0) {
+            let entry = this.selectionList.seek(4, 0);
+            if (entry === 0) {
               return;
             }
-            if (obj.isMobileObject() !== 0) {
-              if (obj.getOwner() === this.world.getLocalPlayer()) {
-                if (obj.getUnitType() !== 7) {
+            if (entry.isMobileObject() !== 0) {
+              if (entry.getOwner() === this.world.getLocalPlayer()) {
+                if (entry.getUnitType() !== 7) {
                   playGameSound(0, 0);
                   const grp = this.unitGroups[groupIdx];
                   if (grp.seek(4, 0) !== 0) {
@@ -4462,12 +4462,12 @@ export class CGameScreen {
                       grp.removeCurrent();
                     } while (grp.seek(4, 0) !== 0);
                   }
-                  if (obj !== 0) {
+                  if (entry !== 0) {
                     const targetGroup = this.unitGroups[groupIdx];
                     const allGroups = this.unitGroups;
                     const selList = this.selectionList;
                     for (;;) {
-                      targetGroup.insert(8, obj);
+                      targetGroup.insert(8, entry);
                       let gi = 0;
                       let groupOffset = 0;                       // byte offset gi*0x14
                       do {
@@ -4476,7 +4476,7 @@ export class CGameScreen {
                           let member = otherGroup.seek(4, 0);
                           if (member !== 0) {
                             for (;;) {
-                              if (member === obj) {
+                              if (member === entry) {
                                 otherGroup.removeCurrent();
                                 member = 0;
                               } else {
@@ -4491,8 +4491,8 @@ export class CGameScreen {
                         groupOffset = (groupOffset + 0x14) | 0;
                         gi = (gi + 1) | 0;
                       } while (ult(gi, 0xa));
-                      obj = selList.seek(5, 0);
-                      if (obj === 0) {
+                      entry = selList.seek(5, 0);
+                      if (entry === 0) {
                         break;
                       }
                     }
@@ -4502,7 +4502,7 @@ export class CGameScreen {
                 }
               }
             }
-            if (obj.isStaticObject() === 0) {
+            if (entry.isStaticObject() === 0) {
               return;
             }
             playGameSound(0, 0);
@@ -4512,7 +4512,7 @@ export class CGameScreen {
                 staticGroup.removeCurrent();
               } while (staticGroup.seek(4, 0) !== 0);
             }
-            this.unitGroups[groupIdx].insert(8, obj);
+            this.unitGroups[groupIdx].insert(8, entry);
             this.selectedGroupNumber = -1;
             return;
           }
@@ -4522,32 +4522,32 @@ export class CGameScreen {
           }
           playGameSound(0, 0);
           const curSel = this.selectionList;
-          let obj = curSel.seek(4, 0);
-          if (obj !== 0) {
+          let entry = curSel.seek(4, 0);
+          if (entry !== 0) {
             do {
-              obj.setSelected(0);
+              entry.setSelected(0);
               curSel.removeCurrent();
-              obj = curSel.seek(4, 0);
-            } while (obj !== 0);
+              entry = curSel.seek(4, 0);
+            } while (entry !== 0);
           }
-          obj = this.unitGroups[groupIdx].seek(4, 0);
-          if (obj === 0) {
+          entry = this.unitGroups[groupIdx].seek(4, 0);
+          if (entry === 0) {
             return;
           }
-          if (obj.isStaticObject() !== 0) {
-            this.centerViewOnCell(obj.getPosition());
+          if (entry.isStaticObject() !== 0) {
+            this.centerViewOnCell(entry.getPosition());
             this.selectedGroupNumber = -1;
             return;
           }
           if (uint16(int16(GetKeyState(0x10)) >>> 16) !== 0) {
-            this.centerViewOnCell(obj.getPosition());
+            this.centerViewOnCell(entry.getPosition());
           }
-          if (obj !== 0) {
+          if (entry !== 0) {
             const recallGroup = this.unitGroups[groupIdx];
             do {
-              this.toggleObjectSelection(obj);
-              obj = recallGroup.seek(5, 0);
-            } while (obj !== 0);
+              this.toggleObjectSelection(entry);
+              entry = recallGroup.seek(5, 0);
+            } while (entry !== 0);
           }
           this.selectedGroupNumber = groupIdx;
           return;

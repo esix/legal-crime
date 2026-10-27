@@ -21,6 +21,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.ts";
 import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
+import type { CursorHandle, Hwnd } from "../host/state.ts";
 // </imports>
 import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CLocalPlayer, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
@@ -84,10 +85,10 @@ export class CApp {
     declare primarySurface: Surface | 0;
     declare backBuffer: Surface | 0;
     declare isActive: number;
-    declare arrowCursor: any;                      // cursor handles (LoadCursorA)
-    declare gotoCursor: any;
-    declare attackCursor: any;
-    declare protectCursor: any;
+    declare arrowCursor: CursorHandle | 0;         // cursor handles (LoadCursorA)
+    declare gotoCursor: CursorHandle | 0;
+    declare attackCursor: CursorHandle | 0;
+    declare protectCursor: CursorHandle | 0;
     declare cursorIndex: number;
     declare mainMenu: CMainMenuScreen | 0;
     declare creditsScreen: CCreditsScreen | 0;
@@ -254,7 +255,7 @@ export class CApp {
     initApp(): any {
         this.gameList.initSortedList();
         // 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
-        crtVecCtor(this.soundSlots, 0x108, 0xcd, (slot: any) => slot.initSoundSlot(), 0);
+        crtVecCtor(this.soundSlots, 0x108, 0xcd, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
         this.packetQueue.initPacketQueue();
@@ -339,8 +340,8 @@ export class CApp {
         }
         if (this.gameComm) {
             if (this.gameComm) {
-                const obj = this.gameComm;
-                obj.destroy(1);
+                const comm = this.gameComm;
+                comm.destroy(1);
             }
             this.gameComm = 0;
         }
@@ -513,7 +514,7 @@ export class CApp {
     // Original: sub_4199f0 at 0x4199f0
     // x and y are read as 16-bit values by the credits screen.
     /** Forwards a click to the credits screen; on exit returns to the main menu. */
-    handleCreditsClick(hwnd: any, x: number, y: number) {
+    handleCreditsClick(hwnd: Hwnd, x: number, y: number) {
         // No null test of creditsScreen before the call.
         let res = (this.creditsScreen as CCreditsScreen).handleClick(x, y);
         if (res !== 1) {
@@ -650,7 +651,7 @@ export class CApp {
     // the display (primary surface + back buffer), then either the network start
     // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
     /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
-    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: any): any {
+    initWindowAndDisplay(hInstance: any, nCmdShow: number, launchNetwork: number, hostAddress: string | 0): number {
         this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
         this.gotoCursor = LoadCursorA(hInstance, "GotoCur");
         this.attackCursor = LoadCursorA(hInstance, "AttackCu");
@@ -736,7 +737,7 @@ export class CApp {
     // Original: sub_41a4f0 at 0x41a4f0
     // The original also created the DirectSound primary buffer (22050 Hz stereo 16-bit) here.
     /** Starts the sound system, loads the sound slots and sets full master volume. */
-    startAudio(): any {
+    startAudio() {
         this.audio = new AudioSystem();
         this.loadSoundSlots(0);
         this.audio.setMasterVolume(0);
@@ -746,7 +747,7 @@ export class CApp {
     // Original: sub_41a7d6 at 0x41a7d6
     // Acts on the menu's choice 1..5. Each return keeps the original's return value; the caller ignores it.
     /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
-    handleMainMenuClick(hwnd: any, x: number, y: number) {
+    handleMainMenuClick(hwnd: Hwnd, x: number, y: number) {
         let res: any = (this.mainMenu as CMainMenuScreen).handleClick(x, y);
         const choice = (res - 1) | 0;
         if (ugt(choice, 4)) {
@@ -877,7 +878,7 @@ export class CApp {
 
     // Original: sub_41ab30 at 0x41ab30
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
-    handleGameScreenClick(hwnd: any, x: number, y: number) {
+    handleGameScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res = (this.gameScreen as CGameScreen).onLeftButtonDown(x, y);
         if (res === 1) {
             res = PostMessageA(hwnd, 0x10, 0, 0);
@@ -905,7 +906,7 @@ export class CApp {
     // game-end screen; then opens either the start-net screen (after the comm path) or the scenario screen. Posts
     // WM_CLOSE to hwnd when the new screen fails.
     /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
-    handleGameEndScreenClick(hwnd: any, x: number, y: number) {
+    handleGameEndScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res: any = (this.gameEndScreen as CGameEndScreen).handleClick(x, y);
         if (res !== 1) {
             return res;
@@ -917,8 +918,8 @@ export class CApp {
             if (packet) {
                 const playerName = this.config.getPlayerName();
                 packet.writeNoticeMessage(playerName, this.gameEndMessage, 0);
-                const obj = this.gameComm;
-                res = obj.sendPacket(packet);
+                const comm = this.gameComm;
+                res = comm.sendPacket(packet);
                 if (res === 0 && packet) {
                     packet.destroy(1);
                 }
@@ -941,9 +942,9 @@ export class CApp {
         if (!hadComm) {
             this.scenarioScreen = new CScenarioScreen().initScenarioScreen();
             this.clearScreen(1, 0, 0);
-            const obj = this.scenarioScreen;
-            if (obj) {
-                res = obj.openScenarioScreen();
+            const scenarioScreen = this.scenarioScreen;
+            if (scenarioScreen) {
+                res = scenarioScreen.openScenarioScreen();
                 if (res !== 0) {
                     return res;
                 }
@@ -967,9 +968,9 @@ export class CApp {
         if (!skipToPost) {
             this.startNetScreen = new CStartNetScreen().initStartNetScreen();
             this.clearScreen(1, 0, 0);
-            const obj = this.startNetScreen;
-            if (obj) {
-                res = prepareStartNetScreen(obj);
+            const netScreen = this.startNetScreen;
+            if (netScreen) {
+                res = prepareStartNetScreen(netScreen);
                 if (res !== 0) {
                     return res;
                 }
@@ -987,7 +988,8 @@ export class CApp {
 
     // Original: sub_41adb0 at 0x41adb0
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
-    windowProc(hwnd: any, msg: number, wParam: any, lParam: any) {
+    // lParam is a number, except for message 0x3e9 (posted by forwardWorldNotify), where it is a CGameObject.
+    windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any) {
         let keyCode = wParam;
         let phaseChanged = 0;
         let elapsed = 0;
@@ -997,34 +999,37 @@ export class CApp {
         // read only the low word.
         const mouseY = highUint16(lParam);
 
-        // Shared tail blocks (targets of several jumps in the original), named by their original address; each
-        // is followed by `break dflt`.
-        const loc_41b063 = () => {
+        // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each is
+        // followed by `break dflt`.
+        // 0x41b063: WM_CLOSE to hwnd
+        const postCloseToHwnd = () => {
             PostMessageA(hwnd, 0x10, 0, 0);
         };
-        const loc_41be41 = () => {
+        // 0x41be41: WM_CLOSE to the main window
+        const postCloseToMainWindow = () => {
             PostMessageA(G.mainWindow, 0x10, 0, 0);
         };
-        // CD music level from the config, then sound 0xa
-        const loc_41bb74 = () => {
+        // 0x41bb74: CD music level from the config, then sound 0xa
+        const applyMusicVolumeAndWelcome = () => {
             const r = this.config.getMusicVolume();
             G.cdAudio.setMusicLevel(r);
             this.playSound(0xa, 0);
         };
-        // tail of the WM_TIMER handler
-        const loc_41b174 = () => {
-            const c = this.infoWindow;
-            if (c) {
-                c.drawInfoWindow();
+        // 0x41b174: tail of the WM_TIMER handler
+        const finishTimerTick = () => {
+            const infoWin = this.infoWindow;
+            if (infoWin) {
+                infoWin.drawInfoWindow();
             }
             this.flipPrimarySurface();
             this.retuneFrameTimer();
         };
-        const loc_41b349 = () => {
+        // 0x41b349: apply musicVolume
+        const applyMusicVolume = () => {
             G.cdAudio.setMusicLevel(this.musicVolume);
         };
-        // apply soundVolume to every sound slot
-        const loc_41bcaf = () => {
+        // 0x41bcaf: apply soundVolume to every sound slot
+        const applySoundVolume = () => {
             let i = 0;
             for (;;) {
                 this.soundSlots[i].setVolumeLevel(this.soundVolume);
@@ -1035,26 +1040,26 @@ export class CApp {
                 }
             }
         };
-        // Opens a new main menu (WM_KEYDOWN while the video plays, and message 0x4c8), then loc_41bb74; on failure
-        // posts WM_CLOSE first.
-        const newMenu408ea0 = () => {
+        // Opens a new main menu (WM_KEYDOWN while the video plays, and message 0x4c8), then
+        // applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
+        const openMainMenu = () => {
             const menu = new CMainMenuScreen().initMainMenu();
             this.mainMenu = menu;
             if (menu && menu.openScreen() !== 0) {
-                loc_41bb74();
+                applyMusicVolumeAndWelcome();
                 return;
             }
             PostMessageA(hwnd, 0x10, 0, 0);
-            loc_41bb74();
+            applyMusicVolumeAndWelcome();
         };
-        // Opens a new start-net screen; on failure posts WM_CLOSE (loc_41be41).
-        const newScreen433db0 = () => {
+        // Opens a new start-net screen; on failure posts WM_CLOSE to the main window.
+        const openStartNetScreen = () => {
             const screen = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = screen;
             if (screen && prepareStartNetScreen(screen) !== 0) {
                 return;
             }
-            loc_41be41();
+            postCloseToMainWindow();
         };
 
         dflt: {
@@ -1124,15 +1129,15 @@ export class CApp {
                 }
                 if (this.isInGame !== 0) {
                     if (this.hasGameStarted === 0) {
-                        const w = this.world;
-                        if (w) {
-                            if (int8(w.getSyncPhase()) > 0) {
+                        const world = this.world;
+                        if (world) {
+                            if (int8(world.getSyncPhase()) > 0) {
                                 this.hasGameStarted = 1;
                             }
                         }
                     }
                     if (this.gameScreen === 0) {
-                        loc_41b174();
+                        finishTimerTick();
                         break dflt;
                     }
                     if (this.hasGameStarted !== 0 && (this.world as CWorld).isGameRunning() === 0 && this.infoWindow === 0) {
@@ -1147,10 +1152,10 @@ export class CApp {
                         const endScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
                         this.gameEndScreen = endScreen;
                         if (endScreen && endScreen.openScreen() !== 0) {
-                            loc_41b174();
+                            finishTimerTick();
                             break dflt;
                         }
-                        loc_41b063();
+                        postCloseToHwnd();
                         break dflt;
                     }
                     const frameStart = readTickCount();
@@ -1160,7 +1165,7 @@ export class CApp {
                         this.frameTimeSum = (this.frameTimeSum + elapsed) | 0;
                         this.frameSamples = (this.frameSamples + 1) | 0;
                     }
-                    loc_41b174();
+                    finishTimerTick();
                     break dflt;
                 }
                 // no game running; tick the menu screens
@@ -1194,15 +1199,15 @@ export class CApp {
                 if (this.gameEndScreen) {
                     this.gameEndScreen.drawScreen();
                 }
-                loc_41b174();
+                finishTimerTick();
                 break dflt;
             }
             if (msg === 0x102 || msg === 0x103) {             // WM_CHAR / WM_DEADCHAR
                 if (this.isCharTranslationOn !== 0) {
                     keyCode = translateCharCode(keyCode);
                 }
-                const c = this.focusedWidget;
-                if (c && c.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
+                const focused = this.focusedWidget;
+                if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
                     (this.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
                     break dflt;
                 }
@@ -1231,7 +1236,7 @@ export class CApp {
                     this.videoPlayer = 0;
                     this.clearScreen(1, 0, 0);
                     this.startAudio();
-                    newMenu408ea0();
+                    openMainMenu();
                     break dflt;
                 }
                 if (keyCode === 0xd) {
@@ -1261,30 +1266,30 @@ export class CApp {
                     }
                     switch (navKey) {
                         case 4: {                           // VK_LEFT
-                            const c = this.gameScreen;
-                            if (c) {
-                                c.scrollViewHalfPage(3);
+                            const gameScreen = this.gameScreen;
+                            if (gameScreen) {
+                                gameScreen.scrollViewHalfPage(3);
                             }
                             break dflt;
                         }
                         case 5: {                           // VK_UP
-                            const c = this.gameScreen;
-                            if (c) {
-                                c.scrollViewHalfPage(0);
+                            const gameScreen = this.gameScreen;
+                            if (gameScreen) {
+                                gameScreen.scrollViewHalfPage(0);
                             }
                             break dflt;
                         }
                         case 6: {                           // VK_RIGHT
-                            const c = this.gameScreen;
-                            if (c) {
-                                c.scrollViewHalfPage(1);
+                            const gameScreen = this.gameScreen;
+                            if (gameScreen) {
+                                gameScreen.scrollViewHalfPage(1);
                             }
                             break dflt;
                         }
                         case 7: {                           // VK_DOWN
-                            const c = this.gameScreen;
-                            if (c) {
-                                c.scrollViewHalfPage(2);
+                            const gameScreen = this.gameScreen;
+                            if (gameScreen) {
+                                gameScreen.scrollViewHalfPage(2);
                             }
                             break dflt;
                         }
@@ -1313,7 +1318,7 @@ export class CApp {
                                     break;
                             }
                         }
-                        loc_41bcaf();
+                        applySoundVolume();
                         break dflt;
                     }
                     if ((int16(GetKeyState(0x10)) >>> 16) !== 0) {
@@ -1339,7 +1344,7 @@ export class CApp {
                                     break;
                             }
                         }
-                        loc_41b349();
+                        applyMusicVolume();
                         break dflt;
                     }
                     const screen = this.gameScreen;
@@ -1379,9 +1384,9 @@ export class CApp {
                         break dflt;
                     }
                     if (k === 0 && this.gameComm === 0) {   // VK_F1 only
-                        const c = this.gameScreen;
-                        if (c) {
-                            c.openInfoWindow(0);
+                        const gameScreen = this.gameScreen;
+                        if (gameScreen) {
+                            gameScreen.openInfoWindow(0);
                         }
                         break dflt;
                     }
@@ -1390,9 +1395,9 @@ export class CApp {
                     break dflt;
                 }
                 if (keyCode === 0x78 || keyCode === 0x7a || keyCode === 0x7b) {   // VK_F9, VK_F11, VK_F12
-                    const c = this.gameScreen;
-                    if (c) {
-                        c.openPrivateChatEntry(keyCode === 0x78 ? 9 : (keyCode === 0x7a ? 0xb : 0xc));
+                    const gameScreen = this.gameScreen;
+                    if (gameScreen) {
+                        gameScreen.openPrivateChatEntry(keyCode === 0x78 ? 9 : (keyCode === 0x7a ? 0xb : 0xc));
                     }
                     break dflt;
                 }
@@ -1402,9 +1407,9 @@ export class CApp {
                     break dflt;
                 }
                 // other keys
-                const c = this.gameScreen;
-                if (c) {
-                    c.onKeyDown(keyCode, lParam);
+                const gameScreen = this.gameScreen;
+                if (gameScreen) {
+                    gameScreen.onKeyDown(keyCode, lParam);
                 }
                 break dflt;
             }
@@ -1439,28 +1444,28 @@ export class CApp {
                             if (menu && menu.openScreen() !== 0) {
                                 break dflt;
                             }
-                            loc_41b063();
+                            postCloseToHwnd();
                             break dflt;
                         }
                         case 1:
                             if (this.teardownGameSession(0) !== 0) {
-                                loc_41b063();
+                                postCloseToHwnd();
                                 break dflt;
                             }
                             setCdMusicMode(1, 1);
-                            newScreen433db0();
+                            openStartNetScreen();
                             break dflt;
                         case 2:
                             if (this.teardownGameSession(0) !== 0) {
-                                loc_41be41();
+                                postCloseToMainWindow();
                                 break dflt;
                             }
                             this.isJoinPending = 0;
                             this.joinViaServer = 0;
-                            newScreen433db0();
+                            openStartNetScreen();
                             break dflt;
                         case 3:
-                            loc_41be41();
+                            postCloseToMainWindow();
                             break dflt;
                         case 4: {
                             if (clickResult !== 1) {
@@ -1485,7 +1490,7 @@ export class CApp {
                             if (menu && menu.openScreen() !== 0) {
                                 break dflt;
                             }
-                            loc_41b063();
+                            postCloseToHwnd();
                             break dflt;
                         }
                         case 5: {
@@ -1496,12 +1501,12 @@ export class CApp {
                             if (newEndScreen && newEndScreen.openScreen() !== 0) {
                                 break dflt;
                             }
-                            loc_41b063();
+                            postCloseToHwnd();
                             break dflt;
                         }
                         case 6: {
                             if (this.teardownGameSession(0) !== 0) {
-                                loc_41b063();
+                                postCloseToHwnd();
                                 break dflt;
                             }
                             const netScreen = this.startNetScreen;
@@ -1527,7 +1532,7 @@ export class CApp {
                             if (menu && menu.openScreen() !== 0) {
                                 break dflt;
                             }
-                            loc_41b063();
+                            postCloseToHwnd();
                             break dflt;
                         }
                         case 7: {
@@ -1535,7 +1540,7 @@ export class CApp {
                                 break dflt;
                             }
                             if (this.teardownGameSession(0) !== 0) {
-                                loc_41b063();
+                                postCloseToHwnd();
                                 break dflt;
                             }
                             const str = G.stringTable.getString(9, 0x43);
@@ -1660,9 +1665,9 @@ export class CApp {
                     break dflt;
                 }
                 if (this.isInGame !== 0) {
-                    const c = this.gameScreen;
-                    if (c) {
-                        c.onMouseButtonUp(lParam, mouseY, keyCode);
+                    const gameScreen = this.gameScreen;
+                    if (gameScreen) {
+                        gameScreen.onMouseButtonUp(lParam, mouseY, keyCode);
                     }
                     break dflt;
                 }
@@ -1690,9 +1695,9 @@ export class CApp {
                 if (this.isInGame === 0) {
                     break dflt;
                 }
-                const c = this.gameScreen;
-                if (c) {
-                    c.onRightButtonDown(lParam, mouseY);
+                const gameScreen = this.gameScreen;
+                if (gameScreen) {
+                    gameScreen.onRightButtonDown(lParam, mouseY);
                 }
                 break dflt;
             }
@@ -1702,9 +1707,9 @@ export class CApp {
                     break dflt;
                 }
                 if (this.isInGame !== 0) {
-                    const c = this.gameScreen;
-                    if (c) {
-                        c.onMouseMove(lParam, mouseY);
+                    const gameScreen = this.gameScreen;
+                    if (gameScreen) {
+                        gameScreen.onMouseMove(lParam, mouseY);
                     }
                     break dflt;
                 }
@@ -1741,9 +1746,9 @@ export class CApp {
                 if (this.isInGame === 0) {
                     break dflt;
                 }
-                const c = this.gameScreen;
-                if (c) {
-                    c.handleObjectNotification(keyCode, lParam);
+                const gameScreen = this.gameScreen;
+                if (gameScreen) {
+                    gameScreen.handleObjectNotification(keyCode, lParam);
                 }
                 break dflt;
             }
@@ -1766,7 +1771,7 @@ export class CApp {
                 this.videoPlayer = 0;
                 this.startAudio();
                 this.clearScreen(1, 0, 0);
-                newMenu408ea0();
+                openMainMenu();
                 break dflt;
             }
             if (msg === 0x3b9) {                             // MM_MCINOTIFY
@@ -1786,7 +1791,7 @@ export class CApp {
     // a flag, high word the version), then join (CDatagram packet + CJoinGameScreen) or show a CInfoWindow error.
     // Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
     /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
-    startNetSession(isHost: any) {
+    startNetSession(isHost: number) {
         this.joinViaServer = 0;
         this.isHost = isHost;
         if (isHost !== 0) {
@@ -1817,13 +1822,13 @@ export class CApp {
                     return 5;
                 }
             } else {
-                const c = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-                c.setRetryTimeout(0, 0x12c);
-                c.setRetryTimeout(1, 0x3e8);
-                c.setRetryTimeout(2, 0x7d0);
-                c.setKeepAliveInterval(0x5dc);
-                c.setSendWindow(2);
-                if (c.start(0, 0x2a08) !== 0) {
+                const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
+                udpComm.setRetryTimeout(0, 0x12c);
+                udpComm.setRetryTimeout(1, 0x3e8);
+                udpComm.setRetryTimeout(2, 0x7d0);
+                udpComm.setKeepAliveInterval(0x5dc);
+                udpComm.setSendWindow(2);
+                if (udpComm.start(0, 0x2a08) !== 0) {
                     const str = G.stringTable.getString(9, 8);
                     this.clearScreen(1, str, 1);
                     return 5;
@@ -1863,7 +1868,7 @@ export class CApp {
             return 1;
         }
         // Shared tail (InfoWindow failure): delete it if present, then return 1.
-        const loc_41c751 = (infoWin: any) => {
+        const discardInfoWindow = (infoWin: CInfoWindow | 0) => {
             if (!infoWin) {
                 return 1;
             }
@@ -1880,7 +1885,7 @@ export class CApp {
             const str = G.stringTable.getString(9, 9);
             const infoWin = newWindow.initInfoWindow(str, 1);
             if (!infoWin || infoWin.openInfoWindow() === 0) {
-                return loc_41c751(infoWin);
+                return discardInfoWindow(infoWin);
             }
             infoWin.setBodyLine(0, G.stringTable.getString(9, 0xa));
             infoWin.setBodyLine(1, G.stringTable.getString(9, 0xb));
@@ -1891,12 +1896,12 @@ export class CApp {
             return 0;
         }
         // Shared block (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
-        const loc_41c711 = () => {
+        const showVersionMismatch = () => {
             const newWindow = new CInfoWindow();
             const str = G.stringTable.getString(9, 0xe);
             const infoWin = newWindow.initInfoWindow(str, 1);
             if (!infoWin || infoWin.openInfoWindow() === 0) {
-                return loc_41c751(infoWin);
+                return discardInfoWindow(infoWin);
             }
             infoWin.setBodyLine(0, G.stringTable.getString(9, 0xf));
             infoWin.setBodyLine(1, G.stringTable.getString(9, 0x10));
@@ -1911,16 +1916,16 @@ export class CApp {
         if (uint16(session.getVersionCode()) !== highUint16(G.versionAndUnlicensedFlag)) {
             const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion !== int16(session.getVersionCode())) {
-                return loc_41c711();
+                return showVersionMismatch();
             }
             // signed remainder v % 2
             const v = int16(session.getVersionCode());
             const sign = v >> 31;
             if ((sign + ((v ^ sign) & 1)) !== 0) {
-                return loc_41c711();
+                return showVersionMismatch();
             }
             if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-                return loc_41c711();
+                return showVersionMismatch();
             }
             this.joinViaServer = 1;
         }
@@ -1964,11 +1969,11 @@ export class CApp {
         this.clearScreen(1, 0, 0);
         // forwardWorldNotify, as a code address
         (this.world as CWorld).setNotifyCallback(forwardWorldNotify, this);
-        let obj = new CGameScreen().initGameScreen();
-        this.gameScreen = obj;
-        let res = obj;
-        if (obj) {
-            res = obj.startScreen(this.display);
+        const screen = new CGameScreen().initGameScreen();
+        this.gameScreen = screen;
+        let res: any = screen;
+        if (screen) {
+            res = screen.startScreen(this.display);
             if (res !== 0) {
                 if (this.isHost !== 0) {
                     res = (this.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
@@ -1983,7 +1988,7 @@ export class CApp {
     // Original: sub_41c951 at 0x41c951
     // On failure posts WM_CLOSE to hwnd. Returns the result of the last call.
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
-    handleJoinScreenClick(hwnd: any, x: any, y: any) {
+    handleJoinScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res = (this.joinGameScreen as CJoinGameScreen).handleMouseDown(x, y);
         if (res !== 1) {
             return res;
@@ -2037,13 +2042,13 @@ export class CApp {
             if (this.shouldUseServerComm() !== 0) {
                 startError = comm.start(this.hostAddress, int16(this.hostPort));
             } else {
-                const c = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-                c.setRetryTimeout(0, 0x12c);
-                c.setRetryTimeout(1, 0x3e8);
-                c.setRetryTimeout(2, 0x7d0);
-                c.setKeepAliveInterval(0x5dc);
-                c.setSendWindow(2);
-                startError = c.start(this.hostAddress, int16(this.hostPort));
+                const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
+                udpComm.setRetryTimeout(0, 0x12c);
+                udpComm.setRetryTimeout(1, 0x3e8);
+                udpComm.setRetryTimeout(2, 0x7d0);
+                udpComm.setKeepAliveInterval(0x5dc);
+                udpComm.setSendWindow(2);
+                startError = udpComm.start(this.hostAddress, int16(this.hostPort));
             }
             if (startError !== 0) {
                 // connect failed
@@ -2084,7 +2089,7 @@ export class CApp {
     // screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, 0x2a08).
     // Returns 1 on success, else 0.
     /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
-    startNetworkFromCommandLine(hostAddress: any) {
+    startNetworkFromCommandLine(hostAddress: string | 0) {
         let msgBuf = "";
         if (this.listCommunication === 0) {
             const listComm = new CCListCommunication().initListCommunication(0x31de);
@@ -2203,24 +2208,24 @@ export class CApp {
 
     // Original: sub_41d170 at 0x41d170
     /** Forwards a click to the licence screen; on accept opens the start-net screen. */
-    handleLicenceScreenClick(hwnd: any, x: any, y: any) {
+    handleLicenceScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res = (this.licenceScreen as CLicenceScreen).handleClick(x, y);
         if (res <= 0) {
             return res;
         }
         let toClose = false;                                     // skip to the WM_CLOSE post
         if (this.listCommunication === 0) {
-            let obj = new CCListCommunication().initListCommunication(0x31de);
-            this.listCommunication = obj;
-            if (!obj) {
+            const listComm = new CCListCommunication().initListCommunication(0x31de);
+            this.listCommunication = listComm;
+            if (!listComm) {
                 toClose = true;
-            } else if (obj.start() !== 0) {
+            } else if (listComm.start() !== 0) {
                 toClose = true;
             }
         }
         if (!toClose) {
-            let obj = new CStartNetScreen().initStartNetScreen();
-            this.startNetScreen = obj;
+            const netScreen = new CStartNetScreen().initStartNetScreen();
+            this.startNetScreen = netScreen;
             this.clearScreen(1, 0, 0);
             const licence = this.licenceScreen;
             if (licence) {
@@ -2228,9 +2233,9 @@ export class CApp {
                 crtOperatorDelete(this.licenceScreen);
             }
             this.licenceScreen = 0;
-            const c = this.startNetScreen;
-            if (c) {
-                res = prepareStartNetScreen(c);
+            const screen = this.startNetScreen;
+            if (screen) {
+                res = prepareStartNetScreen(screen);
                 if (res !== 0) {
                     return res;
                 }
@@ -2308,11 +2313,10 @@ export class CApp {
     // Original: sub_41d3e0 at 0x41d3e0
     // Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.
     /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
-    showGameMessage(kind: any, text: any, position: any) {
-        let result = kind;
+    showGameMessage(kind: number, text: CText | 0, position: number) {
         const lineBuf = new Uint8Array(0x100);
-        if ((result === 2 || result === 3) && this.infoWindow === 0) {
-            if (result === 3) {
+        if ((kind === 2 || kind === 3) && this.infoWindow === 0) {
+            if (kind === 3) {
                 this.hasWon = 1;
             } else {
                 this.hasWon = 0;
@@ -2324,9 +2328,9 @@ export class CApp {
             this.infoWindow = infoWin;
             if (infoWin) {
                 if (infoWin.openInfoWindow() === 0) {
-                    const p = this.infoWindow;
-                    if (p) {
-                        p.releaseSurface();
+                    const failedWindow = this.infoWindow;
+                    if (failedWindow) {
+                        failedWindow.releaseSurface();
                         crtOperatorDelete(this.infoWindow);
                     }
                     this.infoWindow = 0;
@@ -2363,16 +2367,16 @@ export class CApp {
                 }
             }
         }
-        result = this.gameScreen;
-        if (result) {
-            result = result.addMessage(kind, text, position);
+        const gameScreen = this.gameScreen;
+        if (gameScreen) {
+            return gameScreen.addMessage(kind, text, position);
         }
-        return result;
+        return gameScreen;
     }
 
     // Original: sub_41d5c0 at 0x41d5c0
     /** Forwards a click to the new-game screen; starts the net game or goes back. */
-    handleNewGameScreenClick(hwnd: any, x: any, y: any) {
+    handleNewGameScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res = (this.newGameScreen as CNewGameScreen).handleClick(x, y);
         if (res === 1) {
             return res;
@@ -2426,8 +2430,8 @@ export class CApp {
     processCommPackets() {
         // The last chat sender and text (char[0x34] and char[0x68] in the original); a chat message that does not
         // parse keeps what it did not reach.
-        let chatSender: any = "";
-        let chatText: any = "";
+        let chatSender = "";
+        let chatText = "";
         // (only called while there is a comm object)
         let packet = (this.gameComm as GameCommunication).receiveMessagePacket();
         while (packet !== 0) {
@@ -2446,20 +2450,20 @@ export class CApp {
                         chatSender = chat.senderName ?? chatSender;
                         chatText = chat.text ?? chatText;
                         const chatLine = format("%s: %s", chatSender, chatText);
-                        const c4c = this.gameScreen;
-                        if (c4c) {
-                            c4c.addMessage(4, chatLine, msgPos);
+                        const gameScreen = this.gameScreen;
+                        if (gameScreen) {
+                            gameScreen.addMessage(4, chatLine, msgPos);
                         }
-                        const c3c = this.gameEndScreen;
-                        if (c3c) {
-                            c3c.addChatMessage(chatLine, msgPos);
+                        const endScreen = this.gameEndScreen;
+                        if (endScreen) {
+                            endScreen.addChatMessage(chatLine, msgPos);
                         }
                     }
                     break;
                 case 9: {
-                    const c4c = this.gameScreen;
-                    if (c4c) {
-                        c4c.addChatPacketMessage(packet);
+                    const gameScreen = this.gameScreen;
+                    if (gameScreen) {
+                        gameScreen.addChatPacketMessage(packet);
                     }
                     break;
                 }
@@ -2478,9 +2482,9 @@ export class CApp {
                         this.newGameScreen.handleControlMessage(packet);
                         deletePacket = false;
                     } else {
-                        const c34 = this.joinGameScreen;
-                        if (c34) {
-                            c34.handleNetworkPacket(packet);
+                        const joinScreen = this.joinGameScreen;
+                        if (joinScreen) {
+                            joinScreen.handleNetworkPacket(packet);
                             deletePacket = false;
                         }
                     }
@@ -2609,7 +2613,7 @@ export class CApp {
 
     // Original: sub_41e590 at 0x41e590
     /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
-    handleScenarioScreenClick(hwnd: any, x: number, y: number) {
+    handleScenarioScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res: any = (this.scenarioScreen as CScenarioScreen).handleClick(x, y);
         if (res === 1) {
             G.selectedScenario = (this.scenarioScreen as CScenarioScreen).getSelectedScenario();
@@ -2674,16 +2678,16 @@ export class CApp {
 
     // Original: sub_41e790 at 0x41e790
     /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
-    handlePreferencesScreenClick(hwnd: any, x: number, y: number) {
+    handlePreferencesScreenClick(hwnd: Hwnd, x: number, y: number) {
         let res: any = (this.preferencesScreen as CPreferencesScreen).handleMouseDown(x, y);
         if (res !== 1) {
             return res;
         }
         const cfg = this.config;
-        const r350 = cfg.getMusicVolume();
-        G.cdAudio.setMusicLevel(r350);
-        const r34c = cfg.getSoundVolume();
-        this.setSoundVolume(r34c);
+        const musicVolume = cfg.getMusicVolume();
+        G.cdAudio.setMusicLevel(musicVolume);
+        const soundVolume = cfg.getSoundVolume();
+        this.setSoundVolume(soundVolume);
         this.musicVolume = cfg.getMusicVolume();
         this.soundVolume = cfg.getSoundVolume();
         this.playSound(0, 0);
@@ -2781,10 +2785,10 @@ export class CApp {
     // Original: sub_41ea00 at 0x41ea00
     /** Deletes the current info window and stores the new one and its mode; returns mode. */
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
-        const c = this.infoWindow;
-        if (c) {
-            if (c) {
-                c.releaseSurface();
+        const oldWindow = this.infoWindow;
+        if (oldWindow) {
+            if (oldWindow) {
+                oldWindow.releaseSurface();
                 crtOperatorDelete(this.infoWindow);
             }
             this.infoWindow = 0;
@@ -2921,8 +2925,8 @@ export class CApp {
         if (this.isJoinPending !== 0) {
             return this.joinViaServer;
         }
-        const p = this.config.getHostAddress();
-        if (cbyte(p, 0) !== 0) {
+        const hostAddress = this.config.getHostAddress();
+        if (cbyte(hostAddress, 0) !== 0) {
             return 1;
         }
         return 0;
@@ -2932,15 +2936,15 @@ export class CApp {
     // Finally runs tickMenusAndNetwork.
     /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
     dispatchListCommPackets() {
-        let message: any = 0;                              // the current incoming message
-        let infoWin: any = 0;                                          // info window under construction
+        let message: any = 0;                              // the current incoming message (a CDatagram), or 0
+        let infoWin: CInfoWindow | 0 = 0;                  // info window under construction
         let textBuf = "";
         let more = (message = (this.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
 
         // delete infoWin if it exists
-        const loc_41dee7 = () => {
+        const discardNewInfoWindow = () => {
             if (infoWin !== 0) {
-                if (infoWin !== 0) {
+                if ((infoWin as CInfoWindow | 0) !== 0) {
                     infoWin.releaseSurface();
                     crtOperatorDelete(infoWin);
                 }
@@ -2949,9 +2953,9 @@ export class CApp {
 
         // delete the open info window and clear the pointer
         const deleteInfoWindow = () => {
-            const c = this.infoWindow;
-            if (c) {
-                if (c) {
+            const openWindow = this.infoWindow;
+            if (openWindow) {
+                if (openWindow) {
                     (this.infoWindow as CInfoWindow).releaseSurface();
                     crtOperatorDelete(this.infoWindow);
                 }
@@ -2960,7 +2964,7 @@ export class CApp {
         };
 
         // new CInfoWindow with title string (9, strId) and an OK button
-        const newInfoWindow = (strId: any) => {
+        const newInfoWindow = (strId: number) => {
             let win = new CInfoWindow();
             const str = G.stringTable.getString(9, strId);
             win = win.initInfoWindow(str, 1);
@@ -2989,7 +2993,7 @@ export class CApp {
                         win.setBodyLine(2, G.stringTable.getString(9, 0x29));
                         this.replaceInfoWindow(win, 3);
                     } else {
-                        loc_41dee7();
+                        discardNewInfoWindow();
                     }
                 }
             } else if (msgType === 9) {
@@ -3024,7 +3028,7 @@ export class CApp {
                     win.setBodyLine(4, G.stringTable.getString(9, 0x33));
                     this.replaceInfoWindow(win, 4);
                 } else {
-                    loc_41dee7();
+                    discardNewInfoWindow();
                 }
             } else if (msgType === 0x102) {
                 deleteInfoWindow();
@@ -3036,7 +3040,7 @@ export class CApp {
                     win.setBodyLine(4, G.stringTable.getString(9, 0x37));
                     this.replaceInfoWindow(win, 4);
                 } else {
-                    loc_41dee7();
+                    discardNewInfoWindow();
                 }
             } else if (msgType === 0x103) {
                 deleteInfoWindow();
@@ -3048,7 +3052,7 @@ export class CApp {
                     win.setBodyLine(4, G.stringTable.getString(9, 0x3b));
                     this.replaceInfoWindow(win, 7);
                 } else {
-                    loc_41dee7();
+                    discardNewInfoWindow();
                 }
             } else if (msgType === 0x101) {
                 deleteInfoWindow();
@@ -3061,17 +3065,17 @@ export class CApp {
                     win.setBodyLine(4, G.stringTable.getString(9, 0x40));
                     this.replaceInfoWindow(win, 7);
                 } else {
-                    loc_41dee7();
+                    discardNewInfoWindow();
                 }
             } else if (msgType === 0x7a || msgType === 0x7b) {
                 const subType = message.readMsg7aOr7bSubWord();
                 if (subType === null) {
                     deletePacket = true;
                 } else {
-                    const w = int16(subType);
-                    if (w === 0) {
+                    const listKind = int16(subType);
+                    if (listKind === 0) {
                         this.gameList.handleGameListPacket(message);
-                    } else if (w === 1) {
+                    } else if (listKind === 1) {
                         this.serverList.processGameListPacket(message);
                     } else {
                         deletePacket = true;
@@ -3081,9 +3085,9 @@ export class CApp {
                 const reply = message.readMsg79();
                 if (reply !== null) {
                     if (int16(reply.status) === 1) {
-                        const c38 = this.startNetScreen;
-                        if (c38) {
-                            c38.setOnlinePlayerCount(reply.count);
+                        const netScreen = this.startNetScreen;
+                        if (netScreen) {
+                            netScreen.setOnlinePlayerCount(reply.count);
                         }
                         if (this.packetQueue.isConnected() === 0) {
                             this.packetQueue.markConnected();
@@ -3103,9 +3107,9 @@ export class CApp {
                 if (this.newGameScreen !== 0) {
                     handleNewGameScreenMessage(this.newGameScreen, message);
                 } else {
-                    const c38 = this.startNetScreen;
-                    if (c38) {
-                        c38.handleNetworkPacket(message);
+                    const netScreen = this.startNetScreen;
+                    if (netScreen) {
+                        netScreen.handleNetworkPacket(message);
                     } else {
                         deletePacket = true;
                     }

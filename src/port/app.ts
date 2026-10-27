@@ -7,11 +7,13 @@ import { DestroyWindow } from "../runtime/win32.ts";
 import { atexit, crtOperatorDelete, cString, strstr } from "./crt.ts";
 // </imports>
 import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
+import type { CText } from "../host/draw.ts";
+import type { Hwnd } from "../host/state.ts";
 
 // Original: sub_408a70 at 0x408a70
 // Callers pass up to 9 arguments; only the first three are read.
 /** Forwards a message of the given kind to the app's game-message display, if the app exists. */
-export function postGameMessage(kind: number, position: number, text: any, unused1?: any, unused2?: any, unused3?: any,
+export function postGameMessage(kind: number, position: number, text: CText | 0, unused1?: any, unused2?: any, unused3?: any,
                                 unused4?: any, unused5?: any, unused6?: any): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
@@ -49,7 +51,7 @@ export function setCdMusicMode(mode: number, restart: number) {
 
 // Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
-export function showBannerText(text: any): void {
+export function showBannerText(text: CText | 0): void {
     if ((G.app as CApp | 0) !== 0) {
         if (G.app.getGameScreen() !== 0) {
             const screen = G.app.getGameScreen() as CGameScreen;
@@ -127,7 +129,7 @@ export function destroyGlobalApp(): void {
 // Original: sub_4192b0 at 0x4192b0
 // Registered as the window class's lpfnWndProc (address 0x4192b0).
 /** Main window procedure: forwards messages to the global app, else returns 0. */
-export function mainWindowProc(hwnd: any, msg: number, wParam: any, lParam: any): number {
+export function mainWindowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any): number {
     let result = 0;
     if ((G.app as CApp | 0) !== result) {
         result = G.app.windowProc(hwnd, msg, wParam, lParam);
@@ -137,7 +139,7 @@ export function mainWindowProc(hwnd: any, msg: number, wParam: any, lParam: any)
 
 // Original: sub_4192e0 at 0x4192e0
 /** Frees the global app, destroys the window and returns 0. */
-export function shutdownAppWindow(hwnd: any): number {
+export function shutdownAppWindow(hwnd: Hwnd): number {
     destroyGlobalApp();
     DestroyWindow(hwnd);
     return 0;
@@ -149,7 +151,7 @@ export function shutdownAppWindow(hwnd: any): number {
 // it, 4 = unterminated quote. (The original copies the value into a buffer it is given, or none, and returns the
 // status; on status 4 the buffer holds the characters read so far.)
 /** Finds an option in the command line: { status 0-4, value (its word or quoted value) }. */
-export function parseCommandLineOption(cmdLine: any, optionName: string, maxLength: number | null): { status: number, value: string } {
+export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLength: number | null): { status: number, value: string } {
     const bytes: number[] = [];
     const match = strstr(cmdLine, optionName);
     if (match === 0) {
@@ -242,7 +244,7 @@ export function clearGameHudButton(buttonIndex: number): void {
 
 // Original: sub_4383b0 at 0x4383b0
 /** Configures a HUD command button on the game screen. */
-export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: any, hotkey: number): void {
+export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number): void {
     const screen = G.app.getGameScreen() as CGameScreen;
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);
     return; // the original returns no value
