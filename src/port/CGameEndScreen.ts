@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
@@ -416,25 +416,25 @@ export class CGameEndScreen {
       // Axis and zero line: solid 0x848c7b.
       const axisColor = 0x848c7b;
       drawLine(backBuffer, 0xf1, 0xb9, 0xf1, 0x1d1, axisColor);
-      const st_max = fromInt32(graphMax);
-      const maxD = toDouble(st_max);                    // double max
-      const st_min = fromInt32(graphMin);
-      const minD = toDouble(st_min);                    // double min
-      const rangeD = toDouble(sub(st_max, st_min));       // double range (max - min)
+      const max80 = fromInt32(graphMax);
+      const maxD = toDouble(max80);                     // double max
+      const min80 = fromInt32(graphMin);
+      const minD = toDouble(min80);                     // double min
+      const rangeD = toDouble(sub(max80, min80));       // double range (max - min)
       // lineY is uninitialised in the original but never read before a write (graphMode is always 0, 1 or 2, so
       // one of the stores below always runs first).
       let lineY = 0;
       if (graphMin < 0 && graphMax > 0) {
         // 457.0 - (-min * 280.0) / (max - min)
-        const st_0 = sub(fromDouble(GRAPH.zeroLabelBaseY),
+        const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
-        const zeroLabelY = crtFtol(st_0);
+        const zeroLabelY = crtFtol(zeroLabelY80);
         drawShadowedTextAligned(backBuffer, "0", 0xee, zeroLabelY, 0x50, 0xc8, 2);
         // 465.0 - (-min * 280.0) / (max - min)
-        const st_1 = sub(fromDouble(GRAPH.bottom),
+        const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
-        lineY = toDouble(st_1);
-        const zeroLineY = crtFtol(st_1);
+        lineY = toDouble(zeroLineY80);
+        const zeroLineY = crtFtol(zeroLineY80);
         const zeroLineY2 = crtFtol(fromDouble(lineY));
         drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, axisColor);
       } else {
@@ -501,12 +501,10 @@ export class CGameEndScreen {
           if (this.graphMode === 2) {
             lineY = unitRefY;
           }
-          let sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.top));
-          if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+          if (x87Lt(fromDouble(lineY), fromDouble(GRAPH.top))) {
             lineY = GRAPH.top;
           }
-          sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.bottom));
-          if ((sw & 0x4100) === 0) {
+          if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
             lineY = GRAPH.bottom;
           }
           const startY = crtFtol(fromDouble(lineY));
@@ -530,16 +528,14 @@ export class CGameEndScreen {
                   sampleVal = stats.getUnitCountSample(cur, value);
                 }
                 // 465.0 - (v - min) * 280.0 / range
-                const st_2 = sub(baseY,
+                const sampleY80 = sub(baseY,
                   div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
-                lineY = toDouble(st_2);
+                lineY = toDouble(sampleY80);
                 // compared with 185.0 before rounding
-                sw = fcomSW(st_2, fromDouble(GRAPH.top));
-                if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+                if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
                   lineY = GRAPH.top;
                 }
-                sw = fcomSW(fromDouble(lineY), fromDouble(GRAPH.bottom));
-                if ((sw & 0x4100) === 0) {
+                if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
                   lineY = GRAPH.bottom;
                 }
                 const sampleY = crtFtol(fromDouble(lineY));

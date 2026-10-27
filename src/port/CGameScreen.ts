@@ -16,7 +16,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { byteN, cbyte, elemPtr, fieldPtr, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, udiv32, uge, ugt, uint16, ult } from "../runtime/mem.ts";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.ts";
-import { add, div, fcomSW, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
 import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
@@ -437,7 +437,6 @@ export class CGameScreen {
     /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
     rebalanceSliders(changedIndex: any, pushToWorld: any) {
       let retVal = 0;                                        // tracked for the return value only
-      let sw;
       let st;
       let total = toFloat32(fromInt32(0));
       const percents = [0, 0, 0, 0, 0];                     // every entry is written by the first loop
@@ -490,8 +489,7 @@ export class CGameScreen {
       } while (ult(i, 5));
       retVal = changedIndex | 0;
       remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[retVal])));
-      sw = fcomSW(fromDouble(total), fromInt32(0));
-      if ((sw & 0x4100) === 0) {                          // total > 0
+      if (x87Gt(fromDouble(total), fromInt32(0))) {
         i = 0;
         if ((changedIndex | 0) > i) {
           do {
@@ -533,8 +531,7 @@ export class CGameScreen {
         total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
       }
       retVal = 4;
-      sw = fcomSW(fromDouble(total), fromDouble(SLIDER_CURVE.totalPercent));
-      if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {     // total < 100 and ordered
+      if (x87Lt(fromDouble(total), fromDouble(SLIDER_CURVE.totalPercent))) {
         retVal = changedIndex | 0;
         if (retVal < 4) {
           st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
@@ -550,16 +547,14 @@ export class CGameScreen {
       i = 0;
       do {
         if (i !== (changedIndex | 0)) {
-          sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[0]));
-          if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
+          if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[0]))) {
             st = fromDouble(percents[i]);
             st = mul(st, fromDouble(SLIDER_CURVE.widthPx[0]));
             st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
             retVal = crtFtol(st);                         // truncate to int32
             values[i] = retVal | 0;
           } else {
-            sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[1]));
-            if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
+            if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[1]))) {
               st = fromDouble(percents[i]);
               st = sub(st, fromDouble(SLIDER_CURVE.startPercent[1]));
               st = mul(st, fromDouble(SLIDER_CURVE.widthPx[1]));
@@ -568,8 +563,7 @@ export class CGameScreen {
               retVal = crtFtol(st);
               values[i] = retVal | 0;
             } else {
-              sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[2]));
-              if ((sw & 0x400) === 0 && (sw & 0x100) !== 0) {
+              if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[2]))) {
                 st = fromDouble(percents[i]);
                 st = sub(st, fromDouble(SLIDER_CURVE.startPercent[2]));
                 st = mul(st, fromDouble(SLIDER_CURVE.widthPx[2]));
@@ -578,8 +572,7 @@ export class CGameScreen {
                 retVal = crtFtol(st);
                 values[i] = retVal | 0;
               } else {
-                sw = fcomSW(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[3]));
-                if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+                if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[3]))) {
                   st = fromDouble(percents[i]);
                   st = sub(st, fromDouble(SLIDER_CURVE.startPercent[3]));
                   st = mul(st, fromDouble(SLIDER_CURVE.widthPx[3]));
@@ -780,16 +773,14 @@ export class CGameScreen {
         barRect.left = (slider.left + 1) | 0;
         barRect.top = (slider.bottom + -3) | 0;
         maxWidth = ((slider.right - slider.left) + -0x16) | 0;
-        let r = (localPlayer as CLocalPlayer).getFavourPoints(i);
-        let st0 = mul(div(sqrt(fromDouble(r)), fromDouble(scale)), fromInt32(maxWidth));
-        barWidth = crtFtol(st0);                            // truncate to int32
+        let favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
+        const scaledWidth = mul(div(sqrt(fromDouble(favourPoints)), fromDouble(scale)), fromInt32(maxWidth));
+        barWidth = crtFtol(scaledWidth);                    // truncate to int32
         if (barWidth > maxWidth) {
-          r = (localPlayer as CLocalPlayer).getFavourPoints(i);
-          st0 = sub(fromDouble(r), mul(fromDouble(scale), fromDouble(scale)));
-          excess = toDouble(st0);
-          // compare 1 with the value: 1 > value?
-          const sw = fcomSW(fromInt32(1), st0);
-          if ((sw & 0x4100) === 0) {
+          favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
+          const excessPoints = sub(fromDouble(favourPoints), mul(fromDouble(scale), fromDouble(scale)));
+          excess = toDouble(excessPoints);
+          if (x87Gt(fromInt32(1), excessPoints)) {
             excess = toDouble(fromInt32(0));
           } else {
             excess = toDouble(sqrt(sqrt(fromDouble(excess))));
@@ -826,12 +817,10 @@ export class CGameScreen {
       (this.sprites as CTileSet).setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
       if (tmp !== 0) {
         tmp.fillRecruitMenu(this.sprites, shiftHeld);
-        const r = tmp.getRecruitProgress();
-        const st0 = fromDouble(r);
-        const progress = toFloat32(st0);
+        const recruitProgress = fromDouble(tmp.getRecruitProgress());
+        const progress = toFloat32(recruitProgress);
         // skipped when progress < 0
-        const sw = fcomSW(st0, fromInt32(0));
-        if ((sw & 0x100) === 0) {
+        if (x87Ge(recruitProgress, fromInt32(0))) {
           const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
           srcRect.left = Math.imul(this.bloodAnimFrame, 0x3c);
           srcRect.right = (srcRect.left + 0x3c) | 0;
@@ -1078,10 +1067,9 @@ export class CGameScreen {
             if ((obj.getCurrentCommand().getFactoryId() & 0xff) === 0x16) {
               return;
             }
-            const st0 = fromDouble(obj.getCurrentCommand().getProgress());
-            progress = toFloat32(st0);
-            const sw = fcomSW(fromDouble(NO_PROGRESS), st0);
-            if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
+            const commandProgress = fromDouble(obj.getCurrentCommand().getProgress());
+            progress = toFloat32(commandProgress);
+            if (x87Eq(fromDouble(NO_PROGRESS), commandProgress)) {
               progress = toFloat32(fromDouble(DEFAULT_PROGRESS));
             }
             boxRect.left = 0;
@@ -1891,9 +1879,8 @@ export class CGameScreen {
             const sliderIndex = (category - 5) | 0;
             if (!ugt(sliderIndex, 4)) {
               // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
-              let sw;
-              let st0;
               let lo, hi;
+              let favourFloor;
               let favour;
               switch (sliderIndex) {
                 case 0: {
@@ -1910,10 +1897,9 @@ export class CGameScreen {
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  st0 = crtFloor(lo, hi);
-                  favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
-                  if ((sw & 0x4100) === 0) {
+                  favourFloor = crtFloor(lo, hi);
+                  favour = toDouble(favourFloor);
+                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
                     textBuf = format(G.stringTable.getString(5, 0x41), favour);
                   } else {
                     // same with string (5, 0x42)
@@ -1929,10 +1915,9 @@ export class CGameScreen {
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  st0 = crtFloor(lo, hi);
-                  favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
-                  if ((sw & 0x4100) === 0) {
+                  favourFloor = crtFloor(lo, hi);
+                  favour = toDouble(favourFloor);
+                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
                     textBuf = format(G.stringTable.getString(5, 0x44), favour);
                   } else {
                     textBuf = format(G.stringTable.getString(5, 0x45), favour);
@@ -1947,10 +1932,9 @@ export class CGameScreen {
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  st0 = crtFloor(lo, hi);
-                  favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
-                  if ((sw & 0x4100) === 0) {
+                  favourFloor = crtFloor(lo, hi);
+                  favour = toDouble(favourFloor);
+                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
                     textBuf = format(G.stringTable.getString(5, 0x47), favour);
                   } else {
                     textBuf = format(G.stringTable.getString(5, 0x48), favour);
@@ -1965,10 +1949,9 @@ export class CGameScreen {
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-                  st0 = crtFloor(lo, hi);
-                  favour = toDouble(st0);
-                  sw = fcomSW(st0, fromDouble(FAVOUR_TEXT_THRESHOLD));
-                  if ((sw & 0x4100) === 0) {
+                  favourFloor = crtFloor(lo, hi);
+                  favour = toDouble(favourFloor);
+                  if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
                     textBuf = format(G.stringTable.getString(5, 0x4a), favour);
                   } else {
                     textBuf = format(G.stringTable.getString(5, 0x4b), favour);
@@ -2695,10 +2678,9 @@ export class CGameScreen {
           blitRect.right = 0x190;
           blitRect.bottom = 0xf4;
           backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
-          const plr = this.world.getLocalPlayer();
-          const p = (plr as CLocalPlayer).getFbiRaidProgress();
-          const st0 = mul(fromDouble(p), fromDouble(FBI_RAID_METER_SCALE));
-          const barHeight = crtFtol(st0);                 // truncate to int32
+          const localPlayer = this.world.getLocalPlayer();
+          const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
+          const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
           const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
           blitRect.left = frameLeft;
           blitRect.right = (frameLeft + 0x3c) | 0;
