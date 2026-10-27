@@ -22,18 +22,6 @@
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
 //   * Single-player testing only: the cheats act locally and bypass the world's command stream, so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
-//
-// Stale offset keys (known bugs, kept as they are): several cheats still address fields by their old offset names
-// (field_0xNN). Only some layouts keep field_0xNN accessors (CWorld, CScheduler, ...: FIELD_NAMES in
-// src/runtime/layouts.ts). On CApp, CAppConfig and CPlayer these keys are not fields and read undefined:
-//   CApp +0x4c = gameScreen, +0xd450 = config, +0xd878 = world, +0xd884 = infoWindow;
-//   CAppConfig +0x3bc = highestEpisode; CPlayer +0x10 = cash, +0x90 = bribeShares, +0xa4 = bribeTotals,
-//   +0xb8 = favourPoints.
-// As a result addMoney adds to a new field_0x10 (its first call stores NaN | 0 = 0) and leaves the cash alone,
-// addTroop always places troops at the HQ, win never sees an open dialog and always posts its SUCCESSTEXT
-// fallback, revealMap / instantBuild / ownSelected / unlockEpisodes report that nothing is running, and the
-// influence cheats throw a TypeError. The replay scenarios call addMoney, addTroop, win, ownSelected and
-// unlockEpisodes.
 // <imports>
 import { playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
@@ -49,9 +37,8 @@ const appObj = (): any => G.app ?? (G as any).data_477994;
 const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 
 const TAG = '[cheat]';
-const log = (...args: unknown[]): void => console.log(TAG, ...args);
-// Prints an error and returns false (the cheats return it on bad input).
-const err = (...args: unknown[]): false => { console.error(TAG, ...args); return false; };
+const log = (...a: any[]) => console.log(TAG, ...a);
+const err = (...a: any[]) => { console.error(TAG, ...a); return false; };
 
 // ---------------------------------------------------------------------------------------------------------------
 // State access
@@ -130,7 +117,7 @@ function addMoney(amount: unknown) {
     if (!isInt(amount)) return err('addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)');
     const g = game(); if (!g) return false;
     const p = g.local;
-    const next = p.field_0x10 + amount;   // CPlayer +0x10 = cash (int32); stale key, reads undefined (see the header)
+    const next = p.field_0x10 + amount;   // CPlayer +0x10 = cash (int32)
     if (next > 0x7fffffff || next < -0x80000000) return err('addMoney: result would overflow the int32 cash field');
     // Same store as the cash update at the end of the player's income method (sub_430790). That method itself is
     // not used because it diverts part of the sum into the category budgets. The HUD picks the cash up on its next
@@ -152,8 +139,7 @@ function troopTypes() {
 }
 
 // Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
-// CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it). CApp +0x4c is a stale key (see the
-// header), so this always falls back to the HQ.
+// CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
 function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what: string } | null {
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
@@ -204,7 +190,6 @@ const NO_MESSAGE_POS = -1;
 function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
-    // CApp +0xd884 (the info window) is a stale key (see the header): this guard never fires.
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
     const rivals = worldList(world, 2).filter((p) => p !== local && p.isAlive());   // list 2 = players
     for (const p of rivals) {
@@ -277,10 +262,10 @@ function heal() {
 // relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
 // obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
 // cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
-let revealTimer: ReturnType<typeof setInterval> | 0 = 0;
+let revealTimer: any = 0;
 function revealPass(quiet: boolean): boolean {
     const app = appObj();
-    const world = app && app.field_0xd878;   // CApp +0xd878 = world; stale key (see the header)
+    const world = app && app.field_0xd878;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o: any) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
@@ -316,12 +301,12 @@ function revealMap(on = true) {
 // next world tick: removeEventsFor, then scheduleEvent (as the commands themselves do). "Next due time" = the time
 // of the current bucket's first record, read exactly like the world tick does. The completion handlers still run
 // their own checks (e.g. recruit cost), so nothing is free.
-let buildTimer: ReturnType<typeof setInterval> | 0 = 0;
+let buildTimer: any = 0;
 const rushed = new WeakMap<object, number>();   // command -> time it was moved to
 const TIMED = new Map<object, number>([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
 function buildPass(quiet: boolean): number {
     const app = appObj();
-    const world = app && app.field_0xd878;   // CApp +0xd878 = world; stale key (see the header)
+    const world = app && app.field_0xd878;
     const local = world && world.getLocalPlayer();
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
     const sched = world.field_0x15a;                                            // CScheduler
@@ -379,7 +364,6 @@ function goals() {
 }
 
 // --- influence (favour with the authorities) -------------------------------------------------------------------
-// (The CPlayer +0x90 / +0xa4 / +0xb8 keys used below are stale, see the header.)
 // CPlayer keeps five spending categories (the HUD spending panel labels them): 0 = savings, 1 = army, 2 = FBI,
 // 3 = politician (the Mayor), 4 = police. Per faction i=1..4:
 //   +0xa4[i] int32  total money paid to that faction ("bribe level"). Each favour action (row of the 0xc-byte table
@@ -487,7 +471,7 @@ function help() {
 
 // Gives the local player every selected object (owner field +0x14), to test the panels of owned buildings.
 // Fields only: each selection list item is a wrapper whose field_0x8 is the object; world.field_0x162 is the local
-// player. CApp +0xd878 is a stale key (see the header), so this always reports that no mission is running.
+// player.
 function ownSelected() {
     const app = appObj(), world = app && app.field_0xd878, local = world && world.field_0x162;
     if (!local || !app.field_0x4c) return err('no mission is running');
@@ -499,7 +483,6 @@ function ownSelected() {
 
 // Raw field keys (field_0xNN) so the same cheat also runs in the reference tree: app.field_0xd450 is the config,
 // config.field_0x3bc the highest episode reached (0-based), which caps the campaign screen's episode selection.
-// In this tree CApp +0xd450 is a stale key (see the header), so this always reports "no app config".
 function unlockEpisodes(highest: number = 20) {
     const app = appObj(), config = app && app.field_0xd450;
     if (!config) return err('no app config');

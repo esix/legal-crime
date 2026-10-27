@@ -10,7 +10,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
 import type { MciWindow } from "../host/mm.ts";
-import type { Hwnd } from "../host/state.ts";
+import type { MainWindow } from "../host/state.ts";
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
 export class CVideoPlayer {
@@ -37,7 +37,7 @@ export class CVideoPlayer {
     // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
     // window for "<dir><file>", centres it on (0x190, 0x12c) and sends message 0x806. Returns 1 / 0.
     /** Creates and centres the MCI window for the video from the registry path; returns 1/0. */
-    openVideoWindow(parentHwnd: Hwnd, hInstance: any) {
+    openVideoWindow(parentHwnd: MainWindow | 0, hInstance: any) {
       // cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);
       // Only byte 0 is initialised by the original.
