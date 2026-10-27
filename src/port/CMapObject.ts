@@ -170,7 +170,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_424060 at 0x424060
     /** Removes a unit from this static object's occupant list. */
-    removeOccupant(occupant: any) {
+    removeOccupant(occupant: any) {   // any: CWorld also passes a CGameObject
       return; // the original returns a stale, unset value
     }
 
@@ -207,7 +207,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4385d5 at 0x4385d5
     // Returns the argument.
     /** Sets the selection flag, playing the select sound and resetting the marker frame. */
-    setSelected(selected: any) {
+    setSelected(selected: number): unknown {
       if (selected !== 0) {
         if (this.selected === 0) {
           this.playEventSound(1);
@@ -256,9 +256,9 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438661 at 0x438661
     // Removes the object from the world lists; if it was selected, notifies the world (NOTIFY.SELECTION_REMOVED).
-    onRemovedFromWorld() {
+    onRemovedFromWorld(): unknown {
       super.onRemovedFromWorld();
-      let result: any = this.isSelected();
+      let result: unknown = this.isSelected();   // the flag, or the notify callback's result
       if (result) {
         result = this.world.invokeNotifyCallback(0, NOTIFY.SELECTION_REMOVED);
       }
@@ -268,14 +268,14 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438690 at 0x438690
     // When the owner changes to the local player, the relation is recomputed.
     /** Changes the owning player and refreshes relation/notifications. */
-    setOwner(owner: CPlayer | 0) {
+    setOwner(owner: CPlayer | 0): unknown {
       if (this.owner === owner) {
         // UNVERIFIED: the original returns a pointer to the owner field on this path; represented as fieldPtr.
         // No caller was found to read it.
         return fieldPtr(this, 0x14);
       }
       this.owner = owner;
-      let result: any = this.world.getLocalPlayer();
+      let result: CLocalPlayer | 0 | number = this.world.getLocalPlayer();
       if (result === this.owner) {
         result = this.updateRelation();
       }
@@ -532,7 +532,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438560 at 0x438560
     /** Constructor (CMapObject). */
-    initMapObject(world: CWorld): any {
+    initMapObject(world: CWorld): this {
       this.initGameObject(world);
       setClass(this, CMapObject);
       this.selected = 0;
@@ -547,7 +547,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4385a0 at 0x4385a0
     // Deserialisation path: world and auxFlag are left as allocated.
     /** Default constructor (CMapObject). */
-    initMapObjectDefault(): any {
+    initMapObjectDefault(): this {
       this.initGameObjectDefault();
       setClass(this, CMapObject);
       this.selected = 0;

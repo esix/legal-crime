@@ -12,7 +12,7 @@ import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -34,7 +34,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423b22 at 0x423b22
     /** Plays PoliceArrest1.wav and calls the target's arrest slot (vtable +0x1a0, arrestSlot). */
-    arrestTarget(target: any) {
+    arrestTarget(target: CCharacter | CBusinessBuilding) {
       playGameSound(SOUND.POLICE_ARREST1, 0);
       // The original calls the slot with the sound id (0x1b) still on the stack as its argument.
       // UNVERIFIED: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
@@ -83,7 +83,7 @@ export class CCop extends CMobileObject {
             if (!target.isUnderAttack()) {
               break defaultOrder;
             }
-            this.arrestTarget(target);
+            this.arrestTarget(target as CCharacter | CBusinessBuilding);   // under attack: a unit or a business
             this.policeStation.issueCopOrders(this, COP_REPORT.ARREST_DONE, 0);
             this.pursuitState = 0;
             break handled;
@@ -233,7 +233,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423aa0 at 0x423aa0
     /** Constructor (CCop). */
-    initCop(world: CWorld, host: CMapObject, station: CPoliceStation): any {
+    initCop(world: CWorld, host: CMapObject, station: CPoliceStation): this {
       this.initMobileObject(world, host);
       setClass(this, CCop);
       this.assignedCommand = 0;

@@ -8,7 +8,7 @@ import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 // </imports>
-import type { CTileSet, CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CTileSet, CWorld } from "./classes.ts";
 
 export class CGameObject {
     declare objectId: number;
@@ -140,14 +140,14 @@ export class CGameObject {
     // Original: sub_414fb6 at 0x414fb6
     // Empty in the base class.
     /** Writes network/command payload fields to an output stream. */
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
         return; // the original returns a stale value here
     }
 
     // Original: sub_414fc0 at 0x414fc0
     // Empty in the base class.
     /** Reads network/command payload fields from an input stream. */
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
         return; // the original returns a stale value here
     }
 
@@ -166,7 +166,7 @@ export class CGameObject {
     // Original: sub_404bc0 at 0x404bc0
     // Does not touch world or auxFlag.
     /** Default constructor (CGameObject). */
-    initGameObjectDefault(): any {
+    initGameObjectDefault(): this {
         setClass(this, CGameObject);
         this.objectId = 0;
         return this;
@@ -174,7 +174,7 @@ export class CGameObject {
 
     // Original: sub_414ef0 at 0x414ef0
     /** Constructor (CGameObject). */
-    initGameObject(gameWorld: CWorld): any {
+    initGameObject(gameWorld: CWorld): this {
         this.world = gameWorld;
         setClass(this, CGameObject);
         this.auxFlag = 0;

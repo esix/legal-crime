@@ -203,7 +203,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_423f80 at 0x423f80
     /** Constructor (CMobileObject). */
-    initMobileObject(world: CWorld, host: CMapObject): any {
+    initMobileObject(world: CWorld, host: CMapObject): this {
       this.initMapObject(world);
       this.hostObject = host;
       this.stepCountdown = 0;

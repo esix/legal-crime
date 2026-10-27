@@ -172,7 +172,7 @@ export class CPoliceCar extends CMobileObject {
 
     // Original: sub_4459d0 at 0x4459d0
     /** Constructor (CPoliceCar). */
-    initPoliceCar(world: CWorld, host: CMapObject): any {
+    initPoliceCar(world: CWorld, host: CMapObject): this {
       this.initMobileObject(world, host);
       setClass(this, CPoliceCar);
       this.facing = 0;
