@@ -6,6 +6,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
+import { PLACEMENT_KIND } from "./ids.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -60,9 +61,9 @@ export class CGameObject {
     }
 
     // Original: sub_404ab0 at 0x404ab0
-    /** Map placement category: 0 none, 1 static (occupies cells), 2 mobile. */
-    getPlacementKind() {
-        return 0;
+    /** Map placement category (PLACEMENT_KIND): 0 none, 1 static (occupies cells), 2 mobile. */
+    getPlacementKind(): number {
+        return PLACEMENT_KIND.NONE;
     }
 
     // Original: sub_404ac0 at 0x404ac0

@@ -49,6 +49,14 @@ const FAR_DISTANCE = 10000000;
 // Intruder search radius around the HQ (float32).
 const INTRUDER_DISTANCE = 30;
 // AI_PARAM.SALARY_PERCENT is a percentage (float32 100).
+// chooseBusinessType affords a business type whose price is below the cash plus this.
+const BUSINESS_BUDGET_SLACK = 0x186a0;
+// Start value of updatePlan's smallest income gap: 10000000000 truncated to 32 bits.
+const INCOME_GAP_START = 0x540be400;
+// With an intruder near the HQ, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
+const RECRUIT_DEBT_LIMIT = 60000;
+// Net income above which the AI recruits to close the income gap to the local player.
+const RICH_NET_INCOME = 0x1e8480;
 const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
@@ -320,7 +328,7 @@ export class CAIPlayer extends CPlayer {
     // Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
     // building (districtClass == ANY or == the building's district class; tier equal to the building's current
     // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
-    // (cash + 100000 > price, unsigned); else 0.
+    // (cash + BUSINESS_BUDGET_SLACK > price, unsigned); else 0.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
     chooseBusinessType(building: CBusinessBuilding) {
       const curType = building.getBusinessType();
@@ -340,7 +348,7 @@ export class CAIPlayer extends CPlayer {
           if (bizEntry.tier === BUSINESS_TYPES[curType].tier &&
               bizEntry.illegalKind === this.businessPreference &&
               this.canOpenBusiness(int16(bizType)) !== 0) {
-            const budget = (this.getCash() + 0x186a0) | 0;
+            const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
             const cost = bizEntry.price;
             if (ugt(budget, cost) && ugt(cost, bestCost)) {
               bestType = int16(bizType);
@@ -481,7 +489,7 @@ export class CAIPlayer extends CPlayer {
       this.intruderTarget = 0;
       this.rivalTarget = 0;
       const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
-      let incomeGap = 0x540be400;
+      let incomeGap = INCOME_GAP_START;
       const objList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = objList.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
@@ -510,7 +518,7 @@ export class CAIPlayer extends CPlayer {
         if ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
             this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
           const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
-          if ((minCash | 0) < (budget | 0) || ((budget | 0) > -60000 && this.intruderTarget !== 0)) {
+          if ((minCash | 0) < (budget | 0) || ((budget | 0) > -RECRUIT_DEBT_LIMIT && this.intruderTarget !== 0)) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
@@ -532,7 +540,7 @@ export class CAIPlayer extends CPlayer {
         }
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
-        if ((this.getNetIncome() | 0) > 0x1e8480 && (this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0)) {
+        if ((this.getNetIncome() | 0) > RICH_NET_INCOME && (this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0)) {
           if (((incomeGap / 2) | 0) > (salaryTotal | 0)) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;

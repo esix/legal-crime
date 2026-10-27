@@ -430,3 +430,15 @@ export const MESSAGE_KIND = {
     /** Another player was eliminated ("%s has been eliminated."). */
     ELIMINATED: 5,
 } as const;
+
+// ---- Placement kinds ----
+// Source of truth: the getPlacementKind() overrides and their two readers, CWorld.registerObject and unregisterObject.
+/** getPlacementKind() values: how an object sits on the map grid. */
+export const PLACEMENT_KIND = {
+    /** Not on the grid: CGameObject's default (players, commands, ...) and the city blocks (CBlockBase). */
+    NONE: 0,
+    /** CStaticObject: registerObject stamps its id over its footprint cells. */
+    STATIC: 1,
+    /** CMobileObject: stands in a host object; unregisterObject removes it from the host's occupants. */
+    MOBILE: 2,
+} as const;

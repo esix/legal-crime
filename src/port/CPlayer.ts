@@ -38,6 +38,12 @@ const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.110
 const FBI_RAID_HOURS = 0x1e;
 // Game hours an FBI report keeps a revealed gangster exposed (FAVOUR.REVEAL_GANGSTER).
 const GANGSTER_REVEAL_HOURS = 0x1e;
+// A player may spend money down to a balance of -CREDIT_LIMIT (canAfford).
+const CREDIT_LIMIT = 0x30d40;
+// Market shares are computed against a category total of at least this much income.
+const MIN_MARKET_TOTAL = 0x4c4b40;
+// cachedHqId until an HQ is found: an id past the object table, for which getObjectById returns 0.
+const NO_HQ_ID = 0xea61;
 // Recruit progress reported when no recruit command runs (float32).
 const NO_RECRUIT_PROGRESS = -1;
 // Bribe totals are cut to this fraction (double).
@@ -190,13 +196,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430951 at 0x430951
-    /** True if cash minus amount stays at or above -200000. */
+    /** True if cash minus amount stays at or above -CREDIT_LIMIT. */
     canAfford(amount: number) {
       let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
         return 1;
       }
-      balance = (balance + 0x30d40) | 0;
+      balance = (balance + CREDIT_LIMIT) | 0;
       if (balance < 0) {
         return 0;
       }
@@ -365,8 +371,8 @@ export class CPlayer extends CGameObject {
       idx = 0;
       do {
         const i = int16(idx);
-        if (totals[i] < 0x4c4b40) {
-          totals[i] = 0x4c4b40;
+        if (totals[i] < MIN_MARKET_TOTAL) {
+          totals[i] = MIN_MARKET_TOTAL;
         }
         const total = totals[i];
         if (total !== 0) {
@@ -1467,7 +1473,7 @@ export class CPlayer extends CGameObject {
       this.rumourStartTime = ((-((weekMinutes2 + weekMinutes2) | 0)) - 1) | 0;
       this.messageGroup = 0;
       this.grossIncome = 0;                                 // second store (the original sets it twice)
-      this.cachedHqId = 0xea61;
+      this.cachedHqId = NO_HQ_ID;
       i = 0;
       do {
         this.categoryMarketShare[int16(i)] = toFloat32(fromInt32(0));

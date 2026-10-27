@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
 import { fromDouble, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
-import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
@@ -681,7 +681,7 @@ export class CHotelHQ extends CStaticObject {
               retVal = unit.isExposed();
               if (retVal === 0) {
                 playGameSound(SOUND.FBI_INFORMS, 0);
-                unit.setExposedTime(0x1e8480);
+                unit.setExposedTime(INFORMANT_EXPOSED_TIME);
                 message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
                 retVal = unit.getPosition();
                 postGameMessage(MESSAGE_KIND.INFO, retVal, message);

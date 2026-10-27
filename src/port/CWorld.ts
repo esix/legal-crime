@@ -1,6 +1,6 @@
 // The game world: the map cell grid, the object table (object ids up to 60000), the per-category object lists,
 // the scheduler, players, game time, episode loading and the end-of-game checks.
-// The cell grid is an Array of rows; each row is a Uint16Array of object ids (0xea60 = empty).
+// The cell grid is an Array of rows; each row is a Uint16Array of object ids (EMPTY_CELL_ID = empty).
 // Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
 // notifyCallback is a function fn(notifyContext, value, code), or 0.
 // Original: vtable 0x48d2f0, size 0x50c.
@@ -31,7 +31,7 @@ import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -104,6 +104,10 @@ const NO_MESSAGE_POS = -1;
 const NO_HQ_POS = 0;
 // categoryFactorTable[0] (float32 100).
 const CATEGORY0_FACTOR = 100;
+// Object id of an empty map cell (no static object): one past the last id, so getObjectById returns 0 for it.
+const EMPTY_CELL_ID = 0xea60;
+// Size of the object table: object ids are 0..MAX_OBJECTS - 1.
+const MAX_OBJECTS = 0xea60;
 // Game hours from time 0 after which a demo player's time runs out (CDemoTimeoutCommand).
 const DEMO_TIME_LIMIT_HOURS = 0x384;
 
@@ -162,7 +166,7 @@ export class CWorld {
     /**
      * Return world object for id from the object table, or 0 if out of range. The table holds objects of every
      * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
-     * than 0xea60 (empty) names a CStaticObject (a removed object's cells are overwritten before they are read).
+     * than EMPTY_CELL_ID names a CStaticObject (a removed object's cells are overwritten before they are read).
      */
     getObjectById(id: number): CGameObject | 0 {
         if (uint16(this.objectCount) > uint16(id)) {
@@ -574,7 +578,7 @@ export class CWorld {
                 let cellY = 0;
                 if (int16(this.mapHeight) > 0) {
                     do {
-                        result = this.setCellObjectId(pack16(cellX, cellY), 0xea60);
+                        result = this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
                         cellY = int16(cellY + 1);
                     } while (int16(this.mapHeight) > cellY);
                 }
@@ -603,10 +607,10 @@ export class CWorld {
     }
 
     // Original: sub_43a990 at 0x43a990
-    // Objects with placement kind 1 have their id stamped over their map footprint.
+    // Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
     /** Assigns the next object id, stores it in the table, stamps static footprints; returns id */
     registerObject(object: CGameObject) {
-        if (!(uint16(this.objectCount) < 0xea60)) {
+        if (!(uint16(this.objectCount) < MAX_OBJECTS)) {
             appendErrorLog("Maximum number of objects exceeded.", 0x525);
             crtExit(1);
         }
@@ -616,8 +620,8 @@ export class CWorld {
         newId = newId & 0xffff;
         (this.objectTable as (CGameObject | 0)[])[newId] = object;
         object.onAddedToWorld();
-        if (uint16(object.getPlacementKind()) === 1) {
-            const placed = object as CStaticObject;     // placement kind 1: a static object
+        if (uint16(object.getPlacementKind()) === PLACEMENT_KIND.STATIC) {
+            const placed = object as CStaticObject;     // PLACEMENT_KIND.STATIC: a static object
             let block: CCityBlock | 0 = 0;
             const footSize = int16(placed.getFootprintSize());
             const pos = placed.getPosition();
@@ -633,7 +637,7 @@ export class CWorld {
                         const minY = originY - footSize;
                         do {
                             const cellId = this.getCellObjectId(pack16(cellX, cellY));
-                            if (uint16(cellId) !== 0xea60) {
+                            if (uint16(cellId) !== EMPTY_CELL_ID) {
                                 const occupant = this.getObjectById(cellId) as CStaticObject;
                                 block = occupant.getParentBlock();
                                 if (block) {
@@ -673,9 +677,9 @@ export class CWorld {
         object.onRemovedFromWorld();
         const placement = int16(object.getPlacementKind());
         switch (placement) {
-            case 1:
+            case PLACEMENT_KIND.STATIC:
                 break;
-            case 2: {
+            case PLACEMENT_KIND.MOBILE: {
                 const mobile = object as CMobileObject;
                 mobile.getHostObject();
                 // the first getHostObject result is discarded
@@ -683,7 +687,7 @@ export class CWorld {
                 host.removeOccupant(object);
                 break;
             }
-            case 0:
+            case PLACEMENT_KIND.NONE:
                 break;
             default:
                 break;
@@ -1989,7 +1993,7 @@ export class CWorld {
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
-        this.objectTable = new Array(0xea60).fill(0);
+        this.objectTable = new Array(MAX_OBJECTS).fill(0);
         this.localPlayer = 0;
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
@@ -2058,7 +2062,7 @@ export class CWorld {
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
-        this.objectTable = new Array(0xea60).fill(0);
+        this.objectTable = new Array(MAX_OBJECTS).fill(0);
         this.localPlayer = 0;
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
@@ -2125,7 +2129,7 @@ export class CWorld {
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
-        this.objectTable = new Array(0xea60).fill(0);
+        this.objectTable = new Array(MAX_OBJECTS).fill(0);
         this.localPlayer = 0;
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;

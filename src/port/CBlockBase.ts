@@ -9,7 +9,7 @@ import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStati
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";
-import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
@@ -292,8 +292,8 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420970 at 0x420970
-    getPlacementKind() {
-      return 0;
+    getPlacementKind(): number {
+      return PLACEMENT_KIND.NONE;
     }
 
     // Original: sub_420980 at 0x420980

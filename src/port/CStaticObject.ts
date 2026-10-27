@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, setClass } from "./classes.ts";
-import { KIND, LIST_INSERT, LIST_OP, STRUCTURE_KIND } from "./ids.ts";
+import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -416,8 +416,8 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_402870 at 0x402870
-    getPlacementKind() {
-      return 1;
+    getPlacementKind(): number {
+      return PLACEMENT_KIND.STATIC;
     }
 
     // Original: sub_4029c0 at 0x4029c0

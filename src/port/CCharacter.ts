@@ -32,6 +32,10 @@ export const CHARACTER_EVENT = {
     DEATH_ANIMATION: 6,
 } as const;
 
+// exposedTime of an informant (set by the FBI snitch favour, BUILDING_COMMAND.FBI_SNITCH): a time far in the future,
+// so the unit stays exposed, and the exact value isInformant tests.
+export const INFORMANT_EXPOSED_TIME = 0x1e8480;
+
 // Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
 // readers (getSpriteId, getVisionRadius, isUnderAttack, getAnimationKind). Directions are map axes: stepInDirection's
 // directions 0..3 move by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
@@ -81,6 +85,8 @@ export const ORDER_MODE = {
 const RECENT_SHOT_HOURS = 0x1e;
 // Game hours a disguise lasts.
 const DISGUISE_HOURS = 0x3c;
+// What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
+const SNITCH_PRICE = 0x30d40;
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
 // Initial "nearest so far" distance of the target searches (float32).
@@ -1579,7 +1585,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c503 at 0x42c503
     // Notifications (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
     // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
-    // sender buy the unit for 200000.
+    // sender buy the unit for SNITCH_PRICE.
     handleNotification(eventCode: number, sender: CPlayer | 0): any {
       let message = "";
       const code = eventCode & 0xffff;
@@ -1632,7 +1638,7 @@ export class CCharacter extends CMobileObject {
         // UNVERIFIED: the original sets only the low 16 bits of the result (0xc); the upper bits are stale.
         return code;
       }
-      const canAfford = sender.canAfford(0x30d40);
+      const canAfford = sender.canAfford(SNITCH_PRICE);
       if (canAfford === 0) return canAfford;
       if (this.owner === sender) return canAfford;
       let show = 0;
@@ -1652,7 +1658,7 @@ export class CCharacter extends CMobileObject {
         postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name);
       }
       this.setOwner(sender);
-      return sender.spendMoney(0x30d40);
+      return sender.spendMoney(SNITCH_PRICE);
     }
 
     // Original: sub_42c760 at 0x42c760
@@ -1857,9 +1863,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ced7 at 0x42ced7
-    /** Returns 1 if the exposure time is the 2000000 informant sentinel. */
+    /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
     isInformant() {
-      if (this.exposedTime === 0x1e8480) return 1;
+      if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
       return 0;
     }
 
@@ -2546,7 +2552,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42ecc2 at 0x42ecc2
     // Returns time.
-    /** Sets the exposure timestamp; 2000000 marks a permanent informant. */
+    /** Sets the exposure timestamp; INFORMANT_EXPOSED_TIME marks a permanent informant. */
     setExposedTime(time: number) {
       this.exposedTime = time | 0;
       return time;
