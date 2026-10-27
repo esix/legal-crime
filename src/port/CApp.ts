@@ -31,13 +31,14 @@ import { createFont, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { byteN, cadd, cbyte, highUint16, idiv32, int16, int8, setByteN, ugt, uint16, ule } from "../runtime/mem.ts";
-import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
+import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
 import { createGameScreen, onWorldLoadNotify, teardownGameSession } from "./application/gameSession.ts";
 import { dispatchListCommPackets } from "./application/listServer.ts";
 import { handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, pollStartNetScreen } from "./application/menuScreens.ts";
 import { processCommPackets, startNetworkFromCommandLine, tryJoinByAddress } from "./application/netSession.ts";
 import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
+import { retuneFrameTimer } from "./application/windowMessages.ts";
 import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, prepareStartNetScreen, WndClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -434,64 +435,6 @@ export class CApp {
         return this.gameList.destroySortedList();
     }
 
-    // Original: sub_4198a0 at 0x4198a0
-    /** Recomputes frame timing from sampled durations and re-arms window timer 1. */
-    retuneFrameTimer() {
-        if (this.syncPhaseSamples < 0xf) {
-            return; // the original returns no value here
-        }
-        const frameCount = this.frameSamples;
-        if (frameCount > 0xa) {
-            const avgMs = idiv32(this.frameTimeSum, frameCount, 0x4198d0);
-            if (avgMs > 0x32) {
-                this.avgFrameMs = avgMs;
-            }
-        }
-        const oldPeriod = this.timerPeriodMs;
-        let value = this.schedulerTimeSum;
-        if (value > 0xa) {
-            let avgMs = idiv32(value, this.syncPhaseSamples, 0x4198f8);
-            if (avgMs > 0xf) {
-                let divisor = idiv32((0x3e8 - ((avgMs + 0x32) | 0)) | 0, this.avgFrameMs, 0x419910);
-                if (divisor < 1) {
-                    divisor = 1;
-                }
-                avgMs = idiv32(avgMs, divisor, 0x419928);
-            }
-            if (avgMs < 0xa) {
-                avgMs = 0xa;
-            }
-            this.schedulerStepMs = avgMs;
-            const period = (((this.avgFrameMs + avgMs) | 0) + 0xa) | 0;
-            this.timerPeriodMs = period;
-            if (period < 0x65) {
-                this.timerPeriodMs = 0x65;
-            }
-            let ticksPerSec = idiv32(0x3f3, this.timerPeriodMs, 0x419963);
-            if (ticksPerSec < 3) {
-                ticksPerSec = 3;
-            }
-            this.timerPeriodMs = idiv32(0x3f3, ticksPerSec, 0x41997c);
-        }
-        if (this.schedulerTimeSum === 0) {
-            this.timerPeriodMs = 0x64;
-        }
-        value = 0;
-        this.schedulerTimeSum = value;
-        this.frameTimeSum = value;
-        this.syncPhaseSamples = value;
-        this.frameSamples = value;
-        if (G.mainWindow === value) {
-            return value;
-        }
-        value = this.timerPeriodMs;
-        if (value === oldPeriod) {
-            return value;
-        }
-        KillTimer(G.mainWindow, 1);
-        return SetTimer(G.mainWindow, 1, this.timerPeriodMs, 0);
-    }
-
     // Original: sub_419c00 at 0x419c00
     // Clears the back buffer to black; if present, optionally draws message centred, flips, clears
     // again and optionally sleeps 1 s.
@@ -654,7 +597,7 @@ export class CApp {
                 infoWin.drawInfoWindow();
             }
             this.flipPrimarySurface();
-            this.retuneFrameTimer();
+            retuneFrameTimer(this);
         };
         // 0x41b349: apply musicVolume
         const applyMusicVolume = () => {
@@ -756,7 +699,7 @@ export class CApp {
                     (this.startNetScreen as CStartNetScreen).updateGameConnection();
                 }
                 if (this.isActive === 0) {
-                    this.retuneFrameTimer();
+                    retuneFrameTimer(this);
                     break dflt;
                 }
                 if (this.isInGame !== 0) {
