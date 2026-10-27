@@ -1,6 +1,8 @@
 // A list of object pointers with a cursor: items is an embedded CList whose elements are CObjectRef
 // wrappers around the stored objects. Only ever embedded in another object (e.g. the world's 16
 // category lists).
+// T is the element type: CObList<CPlayer> holds only players. The default any is for lists whose contents are not
+// typed yet.
 // Original: vtable 0x475910, size 0x14.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
@@ -9,7 +11,7 @@ import { crtOperatorDelete, strcmp } from "./crt.ts";
 // </imports>
 import type { CGameObject, CList, CMapObject, CPlayer, CVictoryCondition } from "./classes.ts";
 
-export class CObList {
+export class CObList<T extends CGameObject | CVictoryCondition = any> {
     declare items: CList<CObjectRef>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -17,19 +19,18 @@ export class CObList {
     // Original: sub_4169b0 at 0x4169b0
     // unused is never read.
     /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
-    // Returns any: callers use the result as whichever map object class the list holds.
-    seek(op: number, unused: number): any {
+    seek(op: number, unused: number): T | 0 {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
         }
-        return node.getWrappedObject();
+        return node.getWrappedObject() as T;
     }
 
     // Original: sub_4169e4 at 0x4169e4
     // Returns the CList insertItem result.
     /** Wrap pointer in a new list element and insert it with the given mode */
-    insert(mode: number, item: CGameObject | CVictoryCondition) {
+    insert(mode: number, item: T) {
         const refItem = new CObjectRef().initObjectRef(item);
         return this.items.insertItem(mode, refItem);
     }
@@ -37,7 +38,7 @@ export class CObList {
     // Original: sub_416a20 at 0x416a20
     // The count is a 16-bit value.
     /** Remove every element equal to item; return removed count */
-    removeAll(item: CMapObject) {
+    removeAll(item: T) {
         let removedCount = 0;
         let entry = this.seek(4, removedCount);
         if (entry) {
@@ -81,7 +82,7 @@ export class CObList {
     // Original: sub_43afa5 at 0x43afa5
     // A free function in the original, called on one of the world's category lists. owner may be 0.
     /** Returns 1 if any element has the given owner and display name, else 0. */
-    containsNamedObjectOfOwner(name: string | 0, owner: CPlayer | 0) {
+    containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {
@@ -108,7 +109,7 @@ export class CObList {
     // Original: sub_43af56 at 0x43af56
     // A free function in the original, called on one of the world's category lists.
     /** Returns 1 if any list element's type name equals typeName, else 0. */
-    containsTypeName(typeName: string | 0) {
+    containsTypeName(this: CObList<CGameObject>, typeName: string | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {
