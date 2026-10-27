@@ -114,8 +114,15 @@ export const NAME_KIND = {
     /** A boss's name, for an AI player (CAddPlayerControl). */
     BOSS: 6,
 } as const;
-// Jump table of pickUniqueRandomName's switch (code addresses of the case blocks), indexed by name kind - 1 (0..5).
-const NAME_KIND_JUMP_TABLE = [0x43b027, 0x43b064, 0x43b0a1, 0x43b0de, 0x43b117, 0x43b14c];
+// pickUniqueRandomName's name kinds 1..5, indexed by kind - 1: the name table, and the category list whose objects of
+// the same owner may not already have the name. (Kind 6 checks the players' names instead.)
+const OWNED_NAME_KINDS = [
+    { names: NAME_TABLES.gangsters, list: WORLD_LIST.CHARACTERS },
+    { names: NAME_TABLES.businesses, list: WORLD_LIST.BUILDINGS },
+    { names: NAME_TABLES.unusedKind3, list: WORLD_LIST.BUILDINGS },
+    { names: NAME_TABLES.unusedKind4, list: WORLD_LIST.BUILDINGS },
+    { names: NAME_TABLES.unusedKind5, list: WORLD_LIST.BUILDINGS },
+];
 // Message position "none".
 const NO_MESSAGE_POS = -1;
 // Initial HQ position of the local player before the scan (0).
@@ -714,8 +721,7 @@ export class CWorld {
                 break;
             case PLACEMENT_KIND.MOBILE: {
                 const mobile = object as CMobileObject;
-                mobile.getHostObject();
-                // the first getHostObject result is discarded
+                // (The original calls getHostObject twice and discards the first result; it only returns a field.)
                 const host = mobile.getHostObject();
                 host.removeOccupant(object);
                 break;
@@ -850,69 +856,31 @@ export class CWorld {
     }
 
     // Original: sub_43b000 at 0x43b000
-    // The names come from NAME_TABLES. The 5th pick is returned untested. Returns the
-    // string address (0 for a kind outside 1..6).
+    // The names come from NAME_TABLES; the original switches on the kind through a jump table. Each try draws
+    // rand() % (table size); the 5th pick is returned untested. Returns 0 for a kind outside 1..6.
     /** Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries) */
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) {
         let name: string | 0 = 0;
         let tries = 5;
         const kindIdx = int16(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
-            switch (NAME_KIND_JUMP_TABLE[kindIdx]) {
-                case 0x43b027:
-                    for (;;) {
-                        name = NAME_TABLES.gangsters[(rand() % 0xc6) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.CHARACTERS).containsNamedObjectOfOwner(name, owner);
-                        if (taken === 0) break;
-                    }
-                    break;
-                case 0x43b064:
-                    for (;;) {
-                        name = NAME_TABLES.businesses[(rand() % 8) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
-                        if (taken === 0) break;
-                    }
-                    break;
-                case 0x43b0a1:
-                    for (;;) {
-                        name = NAME_TABLES.unusedKind3[(rand() % 0xa) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
-                        if (taken === 0) break;
-                    }
-                    break;
-                case 0x43b0de:
-                    for (;;) {
-                        name = NAME_TABLES.unusedKind4[(rand() % 0x1c) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
-                        if (taken === 0) break;
-                    }
-                    break;
-                case 0x43b117:
-                    for (;;) {
-                        name = NAME_TABLES.unusedKind5[(rand() % 0x10) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
-                        if (taken === 0) break;
-                    }
-                    break;
-                case 0x43b14c:
-                    for (;;) {
-                        name = NAME_TABLES.bosses[(rand() % 5) | 0];
-                        tries = (tries - 1) & 0xffff;
-                        if (tries === 0) break;
-                        const taken = this.getCategoryList(WORLD_LIST.PLAYERS).containsTypeName(name);
-                        if (taken === 0) break;
-                    }
-                    break;
+            if (kindIdx === NAME_KIND.BOSS - 1) {
+                for (;;) {
+                    name = NAME_TABLES.bosses[(rand() % NAME_TABLES.bosses.length) | 0];
+                    tries = (tries - 1) & 0xffff;
+                    if (tries === 0) break;
+                    const taken = this.getCategoryList(WORLD_LIST.PLAYERS).containsTypeName(name);
+                    if (taken === 0) break;
+                }
+            } else {
+                const { names, list } = OWNED_NAME_KINDS[kindIdx];
+                for (;;) {
+                    name = names[(rand() % names.length) | 0];
+                    tries = (tries - 1) & 0xffff;
+                    if (tries === 0) break;
+                    const taken = this.getCategoryList(list).containsNamedObjectOfOwner(name, owner);
+                    if (taken === 0) break;
+                }
             }
         }
         return name;
@@ -1183,54 +1151,39 @@ export class CWorld {
     }
 
     // Original: sub_43b955 at 0x43b955
-    // The loop has no other exit (the ring counters are int16 and wrap).
     /** Spiral search from the object's cell for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
-        let radius = 1;
-        let negRadius = -1;
-        for (;;) {
-            if (!(negRadius > radius)) {
-                const maxY = int16(radius + highInt16(origin));
-                let cellX = int16(negRadius + int16(origin));
-                const minY = int16(negRadius + highInt16(origin));
-                const maxX = int16(radius + int16(origin));
-                do {
-                    if (!(negRadius > radius)) {
-                        let cellY = minY;
-                        do {
-                            const cell = pack16(cellX, cellY);
-                            if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
-                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
-                                    return road as CRoad;
-                                }
-                            }
-                            cellY = int16(cellY + 1);
-                        } while (cellY <= maxY);
-                    }
-                    cellX = int16(cellX + 1);
-                } while (maxX >= cellX);
-            }
-            negRadius = int16(negRadius - 1);
-            radius = int16(radius + 1);
-        }
+        return this.findFreeRoadCellNear(int16(origin), highInt16(origin), false);
     }
 
     // Original: sub_43ba34 at 0x43ba34
-    // Same spiral search as findFreeRoadCellNearObject, also skipping restricted roads.
     /** Spiral search from the object's cell for an unoccupied, unrestricted road cell; returns it. */
     findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
+        return this.findFreeRoadCellNear(int16(origin), highInt16(origin), true);
+    }
+
+    // Original: sub_43bc06 at 0x43bc06
+    // Only the low words of x and y are used.
+    /** Spiral search outward from (x, y) for an unoccupied road cell; returns that road object. */
+    findFreeRoadCellNearXY(x: number, y: number) {
+        return this.findFreeRoadCellNear(int16(x), int16(y), false);
+    }
+
+    // The search loop of findFreeRoadCellNearObject, findFreeUnrestrictedRoadCellNearObject and findFreeRoadCellNearXY
+    // (the original has a copy in each). It walks the square rings of growing radius around the origin, column by
+    // column, and has no other exit (the ring counters are int16 and wrap).
+    /** Spiral search from cell (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly. */
+    private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
         let radius = 1;
         let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
-                const maxY = int16(radius + highInt16(origin));
-                let cellX = int16(negRadius + int16(origin));
-                const minY = int16(negRadius + highInt16(origin));
-                const maxX = int16(radius + int16(origin));
+                const maxY = int16(radius + originY);
+                let cellX = int16(negRadius + originX);
+                const minY = int16(negRadius + originY);
+                const maxX = int16(radius + originX);
                 do {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
@@ -1240,42 +1193,7 @@ export class CWorld {
                                 const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
-                                    (road as CRoad).isRestrictedRoad() === 0) {
-                                    return road as CRoad;
-                                }
-                            }
-                            cellY = int16(cellY + 1);
-                        } while (cellY <= maxY);
-                    }
-                    cellX = int16(cellX + 1);
-                } while (maxX >= cellX);
-            }
-            negRadius = int16(negRadius - 1);
-            radius = int16(radius + 1);
-        }
-    }
-
-    // Original: sub_43bc06 at 0x43bc06
-    // Same spiral search as findFreeRoadCellNearObject. Only the low words of x and y are used.
-    /** Spiral search outward from (x, y) for an unoccupied road cell; returns that road object. */
-    findFreeRoadCellNearXY(x: number, y: number) {
-        let radius = 1;
-        let negRadius = -1;
-        for (;;) {
-            if (!(negRadius > radius)) {
-                const maxY = int16(radius + int16(y));
-                let cellX = int16(negRadius + int16(x));
-                const minY = int16(negRadius + int16(y));
-                const maxX = int16(radius + int16(x));
-                do {
-                    if (!(negRadius > radius)) {
-                        let cellY = minY;
-                        do {
-                            const cell = pack16(cellX, cellY);
-                            if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
-                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
+                                    (!unrestrictedOnly || (road as CRoad).isRestrictedRoad() === 0)) {
                                     return road as CRoad;
                                 }
                             }
@@ -1978,10 +1896,9 @@ export class CWorld {
         return 1;
     }
 
-    // Original: sub_43a100 at 0x43a100
-    /** Constructor (CWorld). */
-    // comm is the app's communication object (0 only outside network games, which never create this world).
-    initWorld(comm: GameCommunication | 0): this {
+    // The start of every constructor (initWorld, initWorldB, initWorldC; the original repeats the code in each).
+    /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */
+    private initCoreState(isHost: number) {
         // 16 CObLists, constructor at 0x414bc0
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
         this.gameTime.clearValue();
@@ -1991,32 +1908,31 @@ export class CWorld {
         this.objectCount = 0;
         this.notifyContext = 0;
         this.notifyCallback = 0;
-        const zeroRef = 0;
-        this.gameTime.setValue(zeroRef);
+        this.gameTime.setValue(0);
         this.syncIntervalMs = 0x3e8;
-        this.isHost = 0;
+        this.isHost = isHost;
         this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
         this.isLocalPlayerJoined = 0;
         this.isMapLoaded = 0;
-        this.initError = 0;
+    }
+
+    // The middle part of every constructor, after initCoreState (and initWorld / initWorldB's initError = 0).
+    /** Sets relay mode and the defaults, creates the scheduler, the object table and the timer object, whose first event is at time 0. */
+    private initTablesAndTimer() {
         this.isRelayMode = 1;
         this.startingMoney = 0;
         this.lastAppliedSyncPhase = -1;
         this.eventsPerTickBudget = 1;
         this.isRandomStart = 1;
         this.episodeIndex = 0;
-        let i = 0;
-        do {
+        for (let i = 0; i < 5; i++) {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = int16(i + 1);
-        } while (uint16(i) < 5);
+        }
         this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
-        let j = 0;
-        do {
-            this.categoryLevels[j] = 0;
-            j = int16(j + 1);
-        } while (uint16(j) < 6);
+        for (let i = 0; i < 6; i++) {
+            this.categoryLevels[i] = 0;
+        }
         if (uint16(queryCommError()) === 0) {
             const sched = new CScheduler().initScheduler();
             this.scheduler = sched;
@@ -2029,9 +1945,17 @@ export class CWorld {
         this.localPlayer = 0;
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
-        const startRef = 0;
-        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
+        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, 0);
         this.scheduler.seekFirstEvent();
+    }
+
+    // Original: sub_43a100 at 0x43a100
+    /** Constructor (CWorld). */
+    // comm is the app's communication object (0 only outside network games, which never create this world).
+    initWorld(comm: GameCommunication | 0): this {
+        this.initCoreState(0);
+        this.initError = 0;
+        this.initTablesAndTimer();
         this.localPlayerNumber = 1;
         this.syncPhase = 0;
         this.playerCount = 1;
@@ -2052,55 +1976,9 @@ export class CWorld {
     /** Constructor (CWorld). */
     // comm is the app's communication object (0 only outside network games, which never create this world).
     initWorldB(comm: GameCommunication | 0, unused: number): this {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
-        this.gameTime.clearValue();
-        setClass(this, CWorld);
-        this.cellGridRows = 0;
-        this.objectTable = 0;
-        this.objectCount = 0;
-        this.notifyContext = 0;
-        this.notifyCallback = 0;
-        const zeroRef = 0;
-        this.gameTime.setValue(zeroRef);
-        this.syncIntervalMs = 0x3e8;
-        this.isHost = 0;
-        this.gameRunning = 0;
-        this.isEpisodeLoaded = 0;
-        this.isLocalPlayerJoined = 0;
-        this.isMapLoaded = 0;
+        this.initCoreState(0);
         this.initError = 0;
-        this.isRelayMode = 1;
-        this.startingMoney = 0;
-        this.lastAppliedSyncPhase = -1;
-        this.eventsPerTickBudget = 1;
-        this.isRandomStart = 1;
-        this.episodeIndex = 0;
-        let i = 0;
-        do {
-            this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = int16(i + 1);
-        } while (uint16(i) < 5);
-        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
-        let j = 0;
-        do {
-            this.categoryLevels[j] = 0;
-            j = int16(j + 1);
-        } while (uint16(j) < 6);
-        if (uint16(queryCommError()) === 0) {
-            const sched = new CScheduler().initScheduler();
-            this.scheduler = sched;
-        } else {
-            const sched = new CCoarseScheduler().initCoarseScheduler();
-            this.scheduler = sched;
-        }
-        // object table: 60000 object pointers, not initialised in the original
-        this.objectTable = new Array(MAX_OBJECTS).fill(0);
-        this.localPlayer = 0;
-        const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
-        this.timerObject = timer;
-        const startRef = 0;
-        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
-        this.scheduler.seekFirstEvent();
+        this.initTablesAndTimer();
         this.localPlayerNumber = 0;
         this.syncPhase = 0;
         this.playerCount = 1;
@@ -2120,54 +1998,8 @@ export class CWorld {
     // The second argument is never read.
     /** Constructor (CWorld). */
     initWorldC(hostFlag: number, unused: number, relayFlag: number): this {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
-        this.gameTime.clearValue();
-        setClass(this, CWorld);
-        this.cellGridRows = 0;
-        this.objectTable = 0;
-        this.objectCount = 0;
-        this.notifyContext = 0;
-        this.notifyCallback = 0;
-        const zeroRef = 0;
-        this.gameTime.setValue(zeroRef);
-        this.syncIntervalMs = 0x3e8;
-        this.isHost = hostFlag | 0;
-        this.gameRunning = 0;
-        this.isEpisodeLoaded = 0;
-        this.isLocalPlayerJoined = 0;
-        this.isMapLoaded = 0;
-        this.isRelayMode = 1;
-        this.startingMoney = 0;
-        this.lastAppliedSyncPhase = -1;
-        this.eventsPerTickBudget = 1;
-        this.isRandomStart = 1;
-        this.episodeIndex = 0;
-        let i = 0;
-        do {
-            this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = int16(i + 1);
-        } while (uint16(i) < 5);
-        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
-        let j = 0;
-        do {
-            this.categoryLevels[j] = 0;
-            j = int16(j + 1);
-        } while (uint16(j) < 6);
-        if (uint16(queryCommError()) === 0) {
-            const sched = new CScheduler().initScheduler();
-            this.scheduler = sched;
-        } else {
-            const sched = new CCoarseScheduler().initCoarseScheduler();
-            this.scheduler = sched;
-        }
-        // object table: 60000 object pointers, not initialised in the original
-        this.objectTable = new Array(MAX_OBJECTS).fill(0);
-        this.localPlayer = 0;
-        const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
-        this.timerObject = timer;
-        const startRef = 0;
-        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
-        this.scheduler.seekFirstEvent();
+        this.initCoreState(hostFlag | 0);
+        this.initTablesAndTimer();
         if (relayFlag === 0) {
             this.isRelayMode = 0;
             if (this.isHost !== 0) {
