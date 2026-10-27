@@ -9,12 +9,34 @@ import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
-import type { CCUDPGameCommunication } from "./classes.ts";
+import type { CCUDPGameCommunication, CList, SockAddrIn } from "./classes.ts";
 // </imports>
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare outgoingQueue: CList<CPacketAck>;
+    declare unackedList: CList<CPacketAck>;
+    declare receivedList: CList<CPacketAck>;
+    declare turnPacketList: CList<CPacketAck>;
+    declare archivedTurnList: CList<CPacketAck>;
+    declare nextSendSeq: number;
+    declare lastInOrderSeq: number;
+    declare lastReceiveTick: number;
+    declare lastSendTick: number;
+    declare turnEndCount: number;
+    declare inGameFlag: number;
+    declare connectedFlag: number;
+    declare dropNoticeCount: number;
+    declare dropTurn: number;
+    declare recoveryPeerId: number;
+    declare dropReason: number;
+    declare listedMark: number;
+    declare peerAddress: SockAddrIn;
+    declare playerId: number;
+    declare localPlayerId: number;
+    declare roundTripSamples: Int32Array;
+    declare pingSendTimes: Int32Array;
+    declare pingRingIndex: number;
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
     /** Set last in-order received sequence (+0x5c). */
@@ -117,7 +139,7 @@ export class CNetPlayerSlot extends CRefItem {
         // "Msg %ld (player %d) acknowledged."
         message = format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
         unacked.removeCurrent();
-        if (packet !== 0) {
+        if ((packet as CPacketAck | 0) !== 0) {
           packet.destroy(1);
         }
         packet = unacked.moveFirst();
@@ -238,7 +260,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b0f3 at 0x45b0f3
     // Returns 0 if the list is empty.
     /** Pop head of turn packet list, uncounting end-of-turn packets. */
-    popTurnPacket() {
+    popTurnPacket(): CPacketAck | 0 {
       const packet = this.turnPacketList.moveFirst();
       if (packet === 0) {
         return 0;
@@ -312,7 +334,7 @@ export class CNetPlayerSlot extends CRefItem {
       const queue = this.outgoingQueue;
       const packet = queue.moveFirst();
       queue.removeCurrent();
-      this.unackedList.insertItem(8, packet);
+      this.unackedList.insertItem(8, (packet as CPacketAck));
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
       return tick;
@@ -414,7 +436,7 @@ export class CNetPlayerSlot extends CRefItem {
       if (packet !== 0) {
         do {
           archive.removeCurrent();
-          if (packet !== 0) {
+          if ((packet as CPacketAck | 0) !== 0) {
             packet.destroy(1);
           }
           packet = archive.moveFirst();

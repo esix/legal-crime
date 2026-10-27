@@ -15,6 +15,13 @@ import { storeText } from "./packets.js";
 
 // vtable 0x48df48
 export class CPacketAck extends CPacket {
+    declare sequence: number;
+    declare playerId: number;
+    declare ackNumber: number;
+    declare resendCount: number;
+    declare peerAddress: SockAddrIn;
+    declare lastSendTick: number;
+    declare firstSendTick: number;
     // Original: sub_45b410 at 0x45b410
     // Deleting destructor.
     destroy(flags: any) {

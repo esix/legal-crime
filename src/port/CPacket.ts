@@ -11,7 +11,8 @@ import { lengthPrefixed, storeMessage, storeText } from "./packets.js";
 
 // vtable 0x48d81c
 export class CPacket extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare payload: Uint8Array;
+    declare payloadLength: number;
     // Original: sub_444740 at 0x444740
     // Deleting destructor.
     destroy(flags: any) {
