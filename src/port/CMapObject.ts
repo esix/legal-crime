@@ -33,139 +33,139 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_402930 at 0x402930
     /** Returns the selection flag. */
     isSelected() {
-        return this.selected;
+      return this.selected;
     }
 
     // Original: sub_402950 at 0x402950
     /** Returns the owning player. */
     getOwner() {
-        return this.owner;
+      return this.owner;
     }
 
     // Original: sub_4029d0 at 0x4029d0
     /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
     isMobileObject() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_4029e0 at 0x4029e0
     /** Reacts to a notification event code sent by another object or player. */
     handleNotification(eventCode: number, sender: CPlayer | 0) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_4029f0 at 0x4029f0
     /** Stores the command currently assigned to or targeting this object. */
     setCurrentCommand(command: CCommand | 0) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a00 at 0x402a00
     /** Returns the command currently assigned to or targeting this object. */
     getCurrentCommand(): CCommand | 0 {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402a10 at 0x402a10
     /** Returns whether the given command button is available. */
     isCommandEnabled(commandId: number) {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402a20 at 0x402a20
     /** Draws the command panel for a multi-object selection (no portrait). */
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a30 at 0x402a30
     /** Returns the screen-space height used for mouse hit-testing. */
     getPickHeight() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402a40 at 0x402a40
     /** Executes a command-button request, creating and issuing a command object. */
     issueCommand(commandId: number) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a50 at 0x402a50
     /** Executes a command targeting a map cell. */
     issueCommandAtCell(commandId: number, cellPos: number) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a70 at 0x402a70
     /** Issues the default right-click order against a target object. */
     issueOrderOnTarget(target: CMapObject, modifier: number) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a90 at 0x402a90
     /** Returns nonzero when the minimap marker should flash (e.g. under attack). */
     shouldFlashOnMinimap() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402aa0 at 0x402aa0
     /** Returns localRelation, the cached RELATION of the local player to the owner (see CPlayer.getRelation(other)). */
     getLocalRelation() {
-        return this.localRelation;
+      return this.localRelation;
     }
 
     // Original: sub_402ac0 at 0x402ac0
     /** Returns the sight radius in cells used for revealing. */
     getVisionRadius() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402ad0 at 0x402ad0
     /** Returns how many damage rolls one attack performs. */
     getShotsPerAttack() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402ae0 at 0x402ae0
     /** Returns the minimum damage dealt to the given target. */
     getMinDamage(target: CMapObject) {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402af0 at 0x402af0
     /** Returns the maximum damage dealt to the given target. */
     getMaxDamage(target: CMapObject) {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402b10 at 0x402b10
     /** Returns 1 if recently hit or currently fighting. */
     isUnderAttack() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402b20 at 0x402b20
     /** Returns the area-of-effect radius in cells for attacks. */
     getAttackRadius() {
-        return 1;
+      return 1;
     }
 
     // Original: sub_402b30 at 0x402b30
     /** Returns percent chance a shot lands on a random nearby cell. */
     getScatterChance() {
-        return 0;
+      return 0;
     }
 
     // Original: sub_402b40 at 0x402b40
     /** Returns the portrait/icon sprite index; defaults to getSpriteId. */
     getPortraitSprite() {
-        return this.getSpriteId();
+      return this.getSpriteId();
     }
 
     // Original: sub_424050 at 0x424050
     /** Adds a unit to this static object's occupant list. */
     addOccupant(occupant: CMobileObject) {
-        return; // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_424060 at 0x424060
