@@ -903,7 +903,9 @@ export class CPlayer extends CGameObject {
     findHeadquarters() {
       // getObjectById reads only the low 16 bits of the id
       const world = this.world;
-      let hq = world.getObjectById(this.cachedHqId);
+      // any: typing it CHotelHQ | CBusinessBuilding | 0 would make the return type that too, which many callers
+      // use without the NULL test
+      let hq: any = world.getObjectById(this.cachedHqId);
       if (hq !== 0 && hq.isAlive() !== 0 && hq.getOwner() === this) {
         if (hq.getCurrentCommand() === 0) {
           return hq;

@@ -5,6 +5,7 @@
 // <imports>
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
+import type { CMapObject, CPlayer } from "./classes.ts";
 // </imports>
 
 // The price of a hotel HQ.
@@ -16,8 +17,8 @@ export class CBuildHQCommand extends CCommand {
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
       if (this.param(0) === 1) {
-        const player = this.getIssuingPlayer();
-        const building = this.world.getObjectById(this.targetId(0));
+        const player = this.getIssuingPlayer() as CPlayer;
+        const building = this.world.getObjectById(this.targetId(0)) as CMapObject;
         if (player.canAfford(HQ_PRICE)) {
           player.spendMoney(HQ_PRICE);
           let hq = new CHotelHQ();

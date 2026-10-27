@@ -8,7 +8,7 @@ import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CGameInput, CGameOutput, CLocalPlayer, CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CWorld } from "./classes.ts";
 
 // Progress reported by commands without a duration (float32).
 const NO_PROGRESS = -1;
@@ -162,7 +162,7 @@ export class CCommand extends CFactoryObject {
     // Checks that the issuing player is alive, every actor is alive and owned by that player, and every target is
     // alive. Returns 1 if valid, else 0.
     validateCommand() {
-      const player = this.world.getObjectById(this.issuingPlayerId);
+      const player = this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
       if (!player) {
         return 0;
       }
@@ -175,7 +175,7 @@ export class CCommand extends CFactoryObject {
         if (count > i) {
           // both re-read per iteration
           do {
-            const obj = this.world.getObjectById(this.actorIds[i]);
+            const obj = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
             if (!obj) {
               return 0;
             }
@@ -269,7 +269,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426f10 at 0x426f10
     /** Looks up the issuing player object in the world by stored player id. */
     getIssuingPlayer() {
-      return this.world.getObjectById(this.issuingPlayerId);
+      return this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
     }
 
     // Original: sub_426f24 at 0x426f24

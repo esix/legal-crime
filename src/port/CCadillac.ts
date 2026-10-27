@@ -13,7 +13,7 @@ import { KIND, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCityBlock, CMapObject, CPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // Jump tables of the original's switches (code addresses of the case blocks).
 // Indexed by command 0..9.
@@ -143,7 +143,7 @@ export class CCadillac extends CCharacter {
     // world.issueCommand result when a CUnitOrderCommand was queued.
     issueCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
-      const target = this.world.getObjectById(objectId);
+      const target = this.world.getObjectById(objectId) as CStaticObject;
       const result = this.canExecuteCommand(commandId);
       if (result === 0) {
         return result;
@@ -424,7 +424,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42edf0 at 0x42edf0..0x42ee2c
     // Returns this.
     /** Constructor (CCadillac). */
-    initCadillac(world: CWorld, host: CRoad, player: CPlayer): any {
+    initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
       this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
       setClass(this, CCadillac);
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {

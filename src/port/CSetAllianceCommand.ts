@@ -19,7 +19,7 @@ export class CSetAllianceCommand extends CCommand {
     // Execute. eventCode is never read.
     onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
-      const target = this.world.getObjectById(this.targetId(0));
+      const target = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       if (!player || !target || !player.isAlive() || !target.isAlive()) {
         return 1;
       }

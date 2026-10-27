@@ -22,7 +22,7 @@ export class CGiveMoneyCommand extends CCommand {
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
       const payer = this.getIssuingPlayer();
-      const payee = this.world.getObjectById(this.targetId(0));
+      const payee = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       const amount = this.param(0) | 0;
       if (!payer) {
         return 1;

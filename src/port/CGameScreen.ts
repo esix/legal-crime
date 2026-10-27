@@ -27,7 +27,7 @@ import { drawShadowedText, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
-import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CPlayer, CWorld } from "./classes.ts";
+import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CPlayer, CStaticObject, CWorld } from "./classes.ts";
 import type { Display, PixelRect, Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
@@ -1355,8 +1355,8 @@ export class CGameScreen {
               if (this.world.isCellInMapBounds(cell) !== 0) {
                 const objectId = this.world.getCellObjectId(cell);
                 const world = this.world;
-                const cellObj = world.getObjectById(objectId);
-                cellObj.draw(this.sprites, drawX, drawY, cell, this.isAnimFrameDue);
+                const cellObj = world.getObjectById(objectId) as CStaticObject;
+                cellObj.draw(this.sprites as CTileSet, drawX, drawY, cell, this.isAnimFrameDue);
               }
               const tileStepX = TILE.stepX;
               posX = (posX - tileStepX) | 0;
@@ -2049,10 +2049,10 @@ export class CGameScreen {
       const halfHeight = Math.trunc(mapHeight / 2);
       // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
       const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
-        let cellObj;
+        let cellObj: CStaticObject | 0;
         let kind;
         if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-          cellObj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
+          cellObj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
           kind = cellObj.getKind();
         } else {
           cellObj = 0;
@@ -2060,7 +2060,7 @@ export class CGameScreen {
         }
         const nextX = (cellX + 1) & 0xffff;
         if (this.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
-          const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, cellY)));
+          const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, cellY))) as CStaticObject;
           if (!cellObj) {
             cellObj = nextObj;
           }
@@ -2125,7 +2125,7 @@ export class CGameScreen {
       const originY = Math.trunc((pixels.height - mapSpan) / 2);
       const halfSpan = Math.trunc(mapSpan / 2);
       const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-        const cell = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
+        const cell = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
         const kind = cell.getKind();
         if (kind === KIND.ROAD) {
           pixels.set(x, y, colors[5]);
@@ -2266,7 +2266,8 @@ export class CGameScreen {
         if (int16(this.world.getMapHeight()) <= highInt16(cell)) {
             return cellObj;
         }
-        let obj = this.world.getObjectById(this.world.getCellObjectId(cell));
+        // any: a cell's static object, then the mobiles in it
+        let obj: any = this.world.getObjectById(this.world.getCellObjectId(cell));
         if ((obj.getKind() | 0) === KIND.HQ && (obj.getRelation() | 0) !== 5) {
             candidate = obj;
         }
@@ -2715,7 +2716,7 @@ export class CGameScreen {
       // Shared tail 0x412ee7: clear the pending command and mark the object at the target cell.
       const markTargetCell = (clickCell: number) => {
         this.armedButtonIndex = -1;
-        this.markedObject = this.world.getObjectById(this.world.getCellObjectId(clickCell));
+        this.markedObject = this.world.getObjectById(this.world.getCellObjectId(clickCell)) as CStaticObject;
         this.markerAnimFrame = 0;
         return 0;
       };
@@ -3206,7 +3207,7 @@ export class CGameScreen {
         const messageCell = this.messageLog.getMessageCell(row);
         if (!(int16(messageCell) < 0) && !(highInt16(messageCell) < 0)) {
           this.centerViewOnCell(messageCell);
-          this.selectOnly(this.world.getObjectById(this.world.getCellObjectId(messageCell)));
+          this.selectOnly(this.world.getObjectById(this.world.getCellObjectId(messageCell)) as CStaticObject);
           return 0;
         }
       }
@@ -3668,7 +3669,7 @@ export class CGameScreen {
         if (unit !== 0) {
           if (unit.isMobileObject() !== 0) {
             const cell = this.world.getCellObjectId(pack16(cellX, cellY));
-            this.markedObject = this.world.getObjectById(cell);
+            this.markedObject = this.world.getObjectById(cell) as CStaticObject;
             this.markerAnimFrame = 0;
           }
         }

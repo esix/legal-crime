@@ -4,6 +4,7 @@
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
+import type { CBusinessBuilding, CPlayer } from "./classes.ts";
 // </imports>
 
 // vtable 0x4838bc
@@ -11,8 +12,8 @@ export class CBuyBusinessCommand extends CCommand {
     // Original: sub_426f98 at 0x426f98
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
-      const player = this.getIssuingPlayer();
-      const building = this.world.getObjectById(this.targetId(0));
+      const player = this.getIssuingPlayer() as CPlayer;
+      const building = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding;
       const price = building.getBusinessPrice();
       if (player.canAfford(price)) {
         building.setOwner(player);

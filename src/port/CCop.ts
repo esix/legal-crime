@@ -11,7 +11,7 @@ import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -128,13 +128,13 @@ export class CCop extends CMobileObject {
           do {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
-              const cellObj = this.world.getObjectById(objectId);
+              const cellObj = this.world.getObjectById(objectId) as CStaticObject;
               // an owned illegal business (KIND.BUSINESS) in range
               if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
                   !cellObj.getKind() &&
                   cellObj.getOwner() &&
-                  cellObj.getIllegalKind() &&
-                  cellObj.unusedQuery1b8()) {
+                  (cellObj as CBusinessBuilding).getIllegalKind() &&
+                  (cellObj as CBusinessBuilding).unusedQuery1b8()) {
                 this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
                 this.pursuitState = 1;
                 return this;

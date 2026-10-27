@@ -185,7 +185,7 @@ export class CPoliceStation extends CStaticObject {
           inBounds = this.world.isCellInMapBounds(pack16(destX, destY));
         } while (!inBounds);
         const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
-        const destObj = this.world.getObjectById(destId);
+        const destObj = this.world.getObjectById(destId) as CStaticObject;
         const cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
         const when1 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd1, 1, when1);

@@ -12,7 +12,7 @@ import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
 import { FACTORY_ID, FAVOUR, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import type { CCharacter, CMapObject, CPoliceStation, CUnitOrderCommand, CWorld } from "./classes.ts";
+import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
 // Initial "nearest so far" distance of the police station search (float32).
@@ -205,7 +205,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       setClass(this, CPoliceArrestCommand);
       const position = suspect.getPosition();
       const cellObjectId = world.getCellObjectId(position);
-      const cellObject = world.getObjectById(cellObjectId);
+      const cellObject = world.getObjectById(cellObjectId) as CStaticObject;
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cellObject);
       this.arrestPhase = 0xa;
       this.suspect = suspect;

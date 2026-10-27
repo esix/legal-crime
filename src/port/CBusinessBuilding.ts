@@ -1289,7 +1289,7 @@ export class CBusinessBuilding extends CStaticObject {
             do {
               if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
                 const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
-                const cell = this.world.getObjectById(objectId);
+                const cell = this.world.getObjectById(objectId) as CStaticObject;
                 const occupant = cell.getFirstOccupant();
                 if (occupant !== 0) {
                   if (occupant.getOwner() !== attackerOwner) {
@@ -1372,7 +1372,7 @@ export class CBusinessBuilding extends CStaticObject {
                 const idx = ((2 * radius + 1) * gridY) + gridX;
                 if (cbyte(G.businessVisionGrid, idx) !== 0) {
                   const objectId = this.world.getCellObjectId(pack16(x, y));
-                  const obj = this.world.getObjectById(objectId);
+                  const obj = this.world.getObjectById(objectId) as CStaticObject;
                   const occupant = obj.getFirstOccupant();
                   if (this.world.getLocalPlayer() === this.owner) {
                     obj.markSeen();

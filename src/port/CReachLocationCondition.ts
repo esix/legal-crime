@@ -7,7 +7,7 @@ import { fromDouble, toFloat32, x87Ge } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CStaticObject, CWorld } from "./classes.ts";
 
 // The unitType value that matches any unit type (it is not a UNIT_TYPE).
 const ANY_UNIT_TYPE = 0xd;
@@ -26,7 +26,7 @@ export class CReachLocationCondition extends CVictoryCondition {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       const targetId = world.getCellObjectId(this.targetPosition);
-      const target = world.getObjectById(targetId);
+      const target = world.getObjectById(targetId) as CStaticObject;
       if (unit === 0) {
         return 0;
       }

@@ -127,7 +127,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9c8, x, y, -1);
             }
@@ -136,7 +136,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9c9, x, y, -1);
             }
@@ -145,7 +145,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9ca, x, y, -1);
             }
@@ -154,7 +154,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg));
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cb, x, y, -1);
             }
@@ -163,7 +163,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cc, x, y, -1);
             }
@@ -172,7 +172,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cd, x, y, -1);
             }
@@ -181,7 +181,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9ce, x, y, -1);
             }
@@ -190,7 +190,7 @@ export abstract class CStaticObject extends CMapObject {
           neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg));
           if (this.world.isCellInMapBounds(neighbourPos)) {
             objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId);
+            cellObj = this.world.getObjectById(objectId) as CStaticObject;
             if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cf, x, y, -1);
             }
@@ -214,7 +214,7 @@ export abstract class CStaticObject extends CMapObject {
       neighbourPos = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
       if (int16(neighbourPos) >= 0) {
         objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId);
+        cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
         result = occupantList.seek(8, 0);
         occupant = result;
@@ -234,7 +234,7 @@ export abstract class CStaticObject extends CMapObject {
       neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
       if (highInt16(neighbourPos) >= 0) {
         objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId);
+        cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
         result = occupantList.seek(8, 0);
         occupant = result;
@@ -255,7 +255,7 @@ export abstract class CStaticObject extends CMapObject {
       result = this.world.getMapWidth();
       if (int16(result) > int16(neighbourPos)) {
         objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId);
+        cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
         result = occupantList.seek(8, 0);
         occupant = result;
@@ -280,7 +280,7 @@ export abstract class CStaticObject extends CMapObject {
         return result;
       }
       objectId = this.world.getCellObjectId(neighbourPos);
-      cellObj = this.world.getObjectById(objectId);
+      cellObj = this.world.getObjectById(objectId) as CStaticObject;
       occupantList = cellObj.getOccupantList();
       result = occupantList.seek(8, 0);
       occupant = result;
@@ -369,7 +369,7 @@ export abstract class CStaticObject extends CMapObject {
               const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
                 const objectId = this.world.getCellObjectId(pack16(scanX, scanY));
-                const cellObj = this.world.getObjectById(objectId);
+                const cellObj = this.world.getObjectById(objectId) as CStaticObject;
                 cellObj.markSeen();
                 cellObj.updateRelation();
                 const occupant = cellObj.getFirstOccupant();

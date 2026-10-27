@@ -18,8 +18,8 @@ export class CUnitOrderCommand extends CMovementCommand {
     // its order target and mode; then the movement runs until the target or actor dies.
     onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
-        this.actor = this.world.getObjectById(this.actorId(0));
-        this.destination = this.world.getObjectById(this.targetId(0));
+        this.actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
+        this.destination = this.world.getObjectById(this.targetId(0)) as CMapObject | 0;
         this.actionMode = this.param(0) | 0;
         if (!this.actor) {
           return 1;
@@ -98,7 +98,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_428711 at 0x428711
     // Plays the actor's sound event 2 when the actor belongs to the local player.
     onBeforeIssue() {
-      const actor = this.world.getObjectById(this.actorId(0));
+      const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
       if (!actor) {
         return actor;
       }

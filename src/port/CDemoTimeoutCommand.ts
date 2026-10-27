@@ -19,7 +19,7 @@ export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_429658 at 0x429658
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
-      const loser = this.world.getObjectById(this.targetId(0));
+      const loser = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       if (loser) {
         const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, 0x1000);

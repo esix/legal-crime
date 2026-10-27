@@ -20,7 +20,7 @@ export class CRepairCommand extends CCommand {
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
     // (REPAIR_STEP_EVENT) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.
     onTimerEvent(eventCode: number) {
-      const building = this.world.getObjectById(this.actorId(0));
+      const building = this.world.getObjectById(this.actorId(0)) as CStaticObject | 0;
       const player = this.getIssuingPlayer();
       if (!building || !player) {
         return 1;

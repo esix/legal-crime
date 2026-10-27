@@ -11,7 +11,7 @@ import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import type { CBusinessBuilding, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
 // </imports>
 
 // Timer event: the upgrade time is over; convert the building.
@@ -29,7 +29,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     onTimerEvent(eventCode: number) {
       if ((eventCode & 0xffff) === FACTORY_EVENT.EXECUTE) {
         const player = this.getIssuingPlayer();
-        this.targetBuilding = this.world.getObjectById(this.actorId(0));
+        this.targetBuilding = this.world.getObjectById(this.actorId(0)) as CBusinessBuilding | 0;
         if (player === 0) {
           return 1;
         }
@@ -123,7 +123,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         return 1;
       }
       if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
-        const player2 = this.getIssuingPlayer();
+        const player2 = this.getIssuingPlayer() as CPlayer;
         if (!player2.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
           return 1;
         }

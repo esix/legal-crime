@@ -11,7 +11,7 @@ import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.
 import { BUSINESS_CATEGORY, FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
 // </imports>
-import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CStaticObject, CWorld } from "./classes.ts";
 
 // Initial "nearest so far" distance of findNearestCashDepot (float32).
 const FAR_DISTANCE = 10000;
@@ -185,21 +185,22 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const cellY = (idiv32(index, rowLen, 0x4291b9) + rectY) | 0;
         const cellPos = pack16(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
         const objId = this.world.getCellObjectId(cellPos);
-        const obj = this.world.getObjectById(objId);
+        const obj = this.world.getObjectById(objId) as CStaticObject;
         this.blockScanIndex = ((this.blockScanIndex + 1) << 16) >> 16;
         if (obj.getKind()) {                        // not KIND.BUSINESS
           continue;
         }
-        const objOwner = obj.getOwner();
+        const business = obj as CBusinessBuilding;
+        const objOwner = business.getOwner();
         const actorOwner = (this.actor as CCharacter).getOwner();
         if (objOwner !== actorOwner) {
           continue;
         }
-        const bizType = obj.getBusinessType();
+        const bizType = business.getBusinessType();
         if (BUSINESS_TYPES[bizType].income === 0) {
           continue;
         }
-        return obj;
+        return business;
       }
     }
 

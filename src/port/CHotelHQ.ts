@@ -436,7 +436,7 @@ export class CHotelHQ extends CStaticObject {
     isInRangeOfCell(cellPos: number) {
       // map cell object id
       const objectId = this.world.getCellObjectId(cellPos);
-      const target = this.world.getObjectById(objectId);
+      const target = this.world.getObjectById(objectId) as CStaticObject;
       const distance = this.getDistanceTo(target);
       // the float32 distance is loaded exactly
       return x87Lt(fromDouble(distance), fromDouble(ACTION_RANGE)) ? 1 : 0;

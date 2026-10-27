@@ -11,7 +11,7 @@ import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.ts";
 import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
-import type { CHotelHQ, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CHotelHQ, CPlayer, CWorld } from "./classes.ts";
 
 // Favour action required to recruit each unit type 0..11 (table at 0x483790); FAVOUR.NONE = none.
 const RECRUIT_FAVOURS = [
@@ -34,7 +34,7 @@ const RECRUIT_READY_EVENT = 0x3e8;
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
-    declare recruitSite: CHotelHQ | 0;      // resolved from actorIds[0] at the start
+    declare recruitSite: CHotelHQ | CBusinessBuilding | 0;   // the HQ or a training centre, resolved from actorIds[0] at the start
     declare recruitUnitType: number;        // index into UNIT_TYPES
     declare startTime: CPtr;
     declare endTime: CPtr;
@@ -51,8 +51,8 @@ export class CRecruitCommand extends CCommand {
       }
       const code = eventCode & 0xffff;
       if (code === FACTORY_EVENT.EXECUTE) {
-        this.recruitSite = this.world.getObjectById(this.actorId(0));
-        const player = this.getIssuingPlayer();
+        this.recruitSite = this.world.getObjectById(this.actorId(0)) as CHotelHQ | CBusinessBuilding | 0;
+        const player = this.getIssuingPlayer() as CPlayer;   // tested above
         if (!player.isAlive()) {
           return 1;
         }
@@ -66,7 +66,7 @@ export class CRecruitCommand extends CCommand {
         this.startTime.setValue(this.world.getGameTimeValue());
         const now = this.world.getGameTimeValue();
         const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
-        const player2 = this.getIssuingPlayer();
+        const player2 = this.getIssuingPlayer() as CPlayer;
         const baseCount = player2.countBases();
         const bases = int16(baseCount);
         // signed 32-bit division, truncates toward zero
@@ -81,7 +81,7 @@ export class CRecruitCommand extends CCommand {
       if (code !== RECRUIT_READY_EVENT) {
         return 1;
       }
-      const player = this.getIssuingPlayer();
+      const player = this.getIssuingPlayer() as CPlayer;
       if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
         // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; FAVOUR.NONE = none
         const favourTable = new Int32Array(12);
@@ -101,16 +101,16 @@ export class CRecruitCommand extends CCommand {
           let unit;
           if (this.recruitUnitType !== UNIT_TYPE.CADILLAC) {
             let newUnit = new CCharacter();
-            const owner = this.getIssuingPlayer();
+            const owner = this.getIssuingPlayer() as CPlayer;
             // type, read before the cell search
             const type = this.recruitUnitType;
-            const cell = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ);
+            const cell = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
             newUnit = newUnit.initCharacter(this.world, cell, type, owner);
             unit = newUnit;
           } else {
             let newUnit = new CCadillac();
-            const owner2 = this.getIssuingPlayer();
-            const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ);
+            const owner2 = this.getIssuingPlayer() as CPlayer;
+            const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
             newUnit = newUnit.initCadillac(this.world, cell2, owner2);
             unit = newUnit;
           }
@@ -151,7 +151,7 @@ export class CRecruitCommand extends CCommand {
         }
       }
       this.finishCommand();
-      (this.recruitSite as CHotelHQ).setCurrentCommand(0);
+      (this.recruitSite as CHotelHQ | CBusinessBuilding).setCurrentCommand(0);
       return 1;
     }
 
@@ -178,7 +178,7 @@ export class CRecruitCommand extends CCommand {
 
     // Original: sub_4274b5 at 0x4274b5
     /** Constructor (CRecruitCommand). */
-    initRecruitCommand(world: CWorld, site: CHotelHQ, unitType: number): this {
+    initRecruitCommand(world: CWorld, site: CHotelHQ | CBusinessBuilding, unitType: number): this {
       this.initCommand(world);                 // CCommand ctor(world)
       this.startTime.clearValue();            // CPtr init
       this.endTime.clearValue();            // CPtr init

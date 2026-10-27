@@ -22,7 +22,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
 
 /**
  * The element type of each category list, by WORLD_LIST index (from the addToCategoryList calls: the buildings lists
@@ -143,10 +143,11 @@ export class CWorld {
     // Original: sub_43ab22 at 0x43ab22
     // The id is read as an unsigned 16-bit value.
     /**
-     * Return world object for id from the object table, or 0 if out of range. Untyped: the table holds objects of
-     * every class, and callers know which kind they look up (the original casts).
+     * Return world object for id from the object table, or 0 if out of range. The table holds objects of every
+     * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
+     * than 0xea60 (empty) always names a CStaticObject.
      */
-    getObjectById(id: number): any {
+    getObjectById(id: number): CGameObject | 0 {
         if (uint16(this.objectCount) > uint16(id)) {
             return (this.objectTable as (CGameObject | 0)[])[uint16(id)];
         }
@@ -243,7 +244,7 @@ export class CWorld {
     canObjectEnterCell(mover: CMobileObject, packedCell: number) {
         if (this.isCellInMapBounds(packedCell) !== 0) {
             const objectId = this.getCellObjectId(packedCell);
-            const cellObj = this.getObjectById(objectId);
+            const cellObj = this.getObjectById(objectId) as CStaticObject;
             if (cellObj.canBeEnteredBy(mover) !== 0) {
                 return 1;
             }
@@ -266,7 +267,7 @@ export class CWorld {
             return 0;
         }
         const objectId = this.getCellObjectId(packedCell);
-        const cellObj = this.getObjectById(objectId);
+        const cellObj = this.getObjectById(objectId) as CStaticObject;
         if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
             return 6;
         }
@@ -616,7 +617,7 @@ export class CWorld {
                         do {
                             const cellId = this.getCellObjectId(pack16(cellX, cellY));
                             if (uint16(cellId) !== 0xea60) {
-                                const occupant = this.getObjectById(cellId);
+                                const occupant = this.getObjectById(cellId) as CStaticObject;
                                 block = occupant.getParentBlock();
                                 if (block) {
                                     block.removeOccupant(occupant);
@@ -1146,10 +1147,10 @@ export class CWorld {
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell));
+                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
-                                    return road;
+                                    return road as CRoad;
                                 }
                             }
                             cellY = int16(cellY + 1);
@@ -1182,11 +1183,11 @@ export class CWorld {
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell));
+                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
-                                    road.isRestrictedRoad() === 0) {
-                                    return road;
+                                    (road as CRoad).isRestrictedRoad() === 0) {
+                                    return road as CRoad;
                                 }
                             }
                             cellY = int16(cellY + 1);
@@ -1218,10 +1219,10 @@ export class CWorld {
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell));
+                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
-                                    return road;
+                                    return road as CRoad;
                                 }
                             }
                             cellY = int16(cellY + 1);
@@ -1283,7 +1284,7 @@ export class CWorld {
         let idx = 0;
         if (int16(this.startPositionCount) > 0) {
             do {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
+                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
                 if (cellObj.getOwner() === 0) {
                     freeCount = int16(freeCount + 1);
                 }
@@ -1297,7 +1298,7 @@ export class CWorld {
             let cellObj;
             do {
                 idx = randomBelow(this.startPositionCount);
-                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
+                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
             } while (cellObj.getOwner() !== 0);
         } else {
             idx = 0;
@@ -1305,7 +1306,7 @@ export class CWorld {
                 return null;
             }
             for (;;) {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
+                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
                 if (cellObj.getOwner() === 0) {
                     break;
                 }
@@ -1457,7 +1458,7 @@ export class CWorld {
         return 0;
       }
       const cellId = this.getCellObjectId(pos);
-      const cell = this.getObjectById(cellId);
+      const cell = this.getObjectById(cellId) as CStaticObject;
       if (cell.isSeeThrough() === 0) {
         return 0;
       }
@@ -1675,7 +1676,7 @@ export class CWorld {
                 let seeThrough = 0;
                 if (dx * dx + dy * dy < radius * radius) {
                     const cell = pack16(uint16(packedCenter) + dx, highUint16(packedCenter) + dy);
-                    if (this.isCellInMapBounds(cell) !== 0 && this.getObjectById(this.getCellObjectId(cell)).isSeeThrough() !== 0) {
+                    if (this.isCellInMapBounds(cell) !== 0 && (this.getObjectById(this.getCellObjectId(cell)) as CStaticObject).isSeeThrough() !== 0) {
                         seeThrough = 1;
                     }
                 }

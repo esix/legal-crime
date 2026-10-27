@@ -7,7 +7,7 @@ import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../r
 import { CMapObject, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
-import type { CTileSet, CWorld } from "./classes.ts";
+import type { CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
 const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
@@ -145,7 +145,7 @@ export abstract class CMobileObject extends CMapObject {
       const stepY = tableStep(dir);
       this.mobileCellPos = setHi16(this.mobileCellPos, highInt16(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
-      const newHost = this.world.getObjectById(cellObjectId);
+      const newHost = this.world.getObjectById(cellObjectId) as CStaticObject;
       this.hostObject = newHost;
       // attach to new host
       newHost.addOccupant(this);

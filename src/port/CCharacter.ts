@@ -1381,7 +1381,7 @@ export class CCharacter extends CMobileObject {
     /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit. */
     isEnemyAt(pos: number) {
       const objId = this.world.getCellObjectId(pos);
-      const cellObj = this.world.getObjectById(objId);
+      const cellObj = this.world.getObjectById(objId) as CStaticObject;
       let check = false;
       if (cellObj.getStructureKind() === STRUCTURE_KIND.BUSINESS) {
         check = true;
@@ -1411,7 +1411,7 @@ export class CCharacter extends CMobileObject {
     // or the cell object itself.
     issueCommandAtCell(commandId: number, cellPos: number) {
       const objId = this.world.getCellObjectId(cellPos);
-      const cellObj = this.world.getObjectById(objId);
+      const cellObj = this.world.getObjectById(objId) as CStaticObject;
       const occupant = cellObj.getFirstOccupant();
       let targetObj;
       if (occupant === 0) {
@@ -1451,7 +1451,7 @@ export class CCharacter extends CMobileObject {
             const myOwner = this.owner;
             if (cellOwner !== myOwner && myOwner !== 0) {
               if (uint16(myOwner.isBribePanelEnabled()) !== 0) {
-                const command = new CExtortCommand().initExtortCommand(this.world, cellObj, this);
+                const command = new CExtortCommand().initExtortCommand(this.world, cellObj as CBusinessBuilding, this);
                 return this.world.issueCommand(command);
               }
             }
@@ -1486,7 +1486,8 @@ export class CCharacter extends CMobileObject {
           return this.world.issueCommand(command);
         }
         case 0x42c445: {                      // command 2
-          const command = new CExtortCommand().initExtortCommand(this.world, cellObj, this);
+          // the original passes the cell object without a kind test
+          const command = new CExtortCommand().initExtortCommand(this.world, cellObj as CBusinessBuilding, this);
           return this.world.issueCommand(command);
         }
         case 0x42c470: {                      // command 8
@@ -3040,7 +3041,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a150 at 0x42a150
     // Returns this.
     /** Constructor (CCharacter). */
-    initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): any {
+    initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
       this.initMobileObject(world, host);
       this.lastHitTime.clearValue();           // CPtr init
       this.lastShotTime.clearValue();           // CPtr init

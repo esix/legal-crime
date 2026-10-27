@@ -181,8 +181,8 @@ export class CBlockBase extends CStaticObject {
       let record = records.seek(4, 0);
       if (record !== 0) {
         do {
-          const owner = this.world.getObjectById(record.ownerId);
-          let collector = this.world.getObjectById(record.collectorId);
+          const owner = this.world.getObjectById(record.ownerId) as CPlayer | 0;
+          let collector = this.world.getObjectById(record.collectorId) as CCharacter | 0;
           if (owner === 0 || !owner.isAlive()) {
             records.removeCurrent();         // remove cursor item
           } else {

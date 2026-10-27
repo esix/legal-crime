@@ -13,7 +13,7 @@ import { getBaseTimeInterval } from "./gameTime.ts";
 import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CLocalPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
 
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
@@ -61,7 +61,7 @@ export class CAIPlayer extends CPlayer {
         return 0;
       }
       const objId = this.world.getCellObjectId(cell);
-      const building = this.world.getObjectById(objId);
+      const building = this.world.getObjectById(objId) as CStaticObject;
       if (building.getKind() !== KIND.BUSINESS) {
         return 0;
       }
@@ -80,7 +80,7 @@ export class CAIPlayer extends CPlayer {
       if (building.getDistrictClass() === DISTRICT_CLASS.CENTER) {
         return 0;
       }
-      const cmd = new CExtortCommand().initExtortCommand(this.world, building, unit);
+      const cmd = new CExtortCommand().initExtortCommand(this.world, building as CBusinessBuilding, unit);   // KIND.BUSINESS
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       this.world.issueCommand(cmd);

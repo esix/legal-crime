@@ -6,7 +6,7 @@ import { CCommand, CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, setClass } 
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CMapObject, CWorld } from "./classes.ts";
+import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x483e54
 export class CPatrolCommand extends CUnitOrderCommand {
@@ -16,8 +16,8 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Execute.
     onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
-        this.waypointA = this.world.getObjectById(this.targetId(1));
-        const pointB = this.world.getObjectById(this.targetId(2));
+        this.waypointA = this.world.getObjectById(this.targetId(1)) as CMapObject | 0;
+        const pointB = this.world.getObjectById(this.targetId(2)) as CMapObject | 0;
         this.waypointB = pointB;
         if (this.waypointA === 0) {
           return 1;
@@ -62,7 +62,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
 
     // Original: sub_4292e0 at 0x4292e0
     /** Constructor (CPatrolCommand). */
-    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CBusinessBuilding): this {
+    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CMapObject): this {
       const host = unit.getHostObject();
       this.initUnitOrderCommand(world, host, unit, 3);
       setClass(this, CPatrolCommand);

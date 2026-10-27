@@ -66,7 +66,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     onTimerEvent(eventCode: number) {
       const code = (eventCode << 16) >> 16;
       if (code === FACTORY_EVENT.EXECUTE) {
-        const target = this.world.getObjectById(this.targetId(0));
+        const target = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding | 0;
         this.destination = target;
         if (!target) {
           return 1;

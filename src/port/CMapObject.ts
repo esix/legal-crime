@@ -397,7 +397,8 @@ export abstract class CMapObject extends CGameObject {
                 cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
                 if (this.world.isCellInMapBounds(cellPos)) {
                   const cellObjectId = this.world.getCellObjectId(cellPos);
-                  let victim = this.world.getObjectById(cellObjectId);
+                  // any: the cell's static object, then the mobile in it
+                  let victim: any = this.world.getObjectById(cellObjectId);
                   // The cell grid only ever holds static objects (buildings, roads, lots, HQ, police, businesses),
                   // which all share the same getFirstOccupant.
                   if (victim.getFirstOccupant()) {
