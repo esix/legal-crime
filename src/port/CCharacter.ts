@@ -149,54 +149,80 @@ const ORDER_VOICE_JUMP_TABLE = [
 const COMMAND_ENABLED_JUMP_TABLE = [
     0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3,
 ];
-// getSpriteId: byActionState is indexed by actionState - 1 (0..7), the others by unit type (named after the
-// dispatching block).
-const SPRITE_JUMP_TABLES = {
-    byActionState: [0x42e1ff, 0x42e249, 0x42e1f4, 0x42d901, 0x42e22c, 0x42e23a, 0x42e21b, 0x42e20a],
-    at42e280: [
-        0x42e296, 0x42e2a1, 0x42e2ac, 0x42e2b7, 0x42e2c2, 0x42e2d8, 0x42d9da, 0x42dafb, 0x42dae5, 0x42daf0, 0x42dd4f,
-        0x42dd42, 0x42e2cd,
-    ],
-    at42dd5a: [
-        0x42dd90, 0x42dd9b, 0x42dda6, 0x42ddb1, 0x42ddbc, 0x42ddc7, 0x42de1d, 0x42e1d0, 0x42df98, 0x42dfa3, 0x42dfc2,
-        0x42dfae,
-    ],
-    at42dfcd: [
-        0x42dfe3, 0x42dfee, 0x42dff9, 0x42e004, 0x42e00f, 0x42e025, 0x42ded6, 0x42e1e2, 0x42e0a8, 0x42e0b3, 0x42e0d2,
-        0x42e0be, 0x42e01a,
-    ],
-    at42d93e: [
-        0x42da06, 0x42d954, 0x42d95f, 0x42d96a, 0x42d975, 0x42d98b, 0x42d9da, 0x42da4a, 0x42d9e5, 0x42d9f0, 0x42da06,
-        0x42d9fb, 0x42d980,
-    ],
-    at42da11: [
-        0x42da3f, 0x42e0dd, 0x42e0e8, 0x42e0f3, 0x42e0fe, 0x42e109, 0x42de1d, 0x42da4a, 0x42de28, 0x42de33, 0x42da3f,
-        0x42de3e, 0x42de49,
-    ],
-    at42da4a: [
-        0x42da5c, 0x42de54, 0x42de5f, 0x42de6a, 0x42de75, 0x42de80, 0x42ded6, 0x42da67, 0x42dee1, 0x42deec, 0x42da5c,
-        0x42def7, 0x42df02,
-    ],
-    at42da86: [
-        0x42daa3, 0x42db13, 0x42db1b, 0x42db22, 0x42db2d, 0x42db38, 0x42db38, 0x42db43, 0x42e15d, 0x42e168, 0x42daa3,
-        0x42e173, 0x42db5b,
-    ],
-    at42df0d: [
-        0x42df23, 0x42df2e, 0x42df39, 0x42db22, 0x42df44, 0x42db38, 0x42db38, 0x42daa3, 0x42df4f, 0x42df5a, 0x42daa3,
-        0x42df5a,
-    ],
-    at42e332: [
-        0x42e375, 0x42dc24, 0x42dc41, 0x42dc5e, 0x42dc7b, 0x42dc98, 0x42e18b, 0x42e1b1, 0x42dce7, 0x42dd04, 0x42dd2c,
-        0x42dcae, 0x42dd21,
-    ],
-    at42db66: [
-        0x42db83, 0x42db8e, 0x42db99, 0x42dc65, 0x42dba4, 0x42e196, 0x42e196, 0x42dd37, 0x42dbaf, 0x42dbba, 0x42dd37,
-        0x42dbba,
-    ],
-    at42dbc5: [
-        0x42dbd7, 0x42dbe2, 0x42dbed, 0x42dc70, 0x42dbf8, 0x42dca3, 0x42dca3, 0x42dc19, 0x42dc03, 0x42dc0e, 0x42dc19,
-        0x42dc0e,
-    ],
+// getSpriteId's sprite tables, one per jump table of the original (its address noted), indexed by unit type. A type
+// past the end of `byType` (or negative) uses `other`. An entry is a sprite id, a [withMoney, withoutMoney] pair
+// picked by carriedMoney, CADILLAC (the facing sprite from cadillacSpriteId) or, in IDLE_SPRITES only,
+// USE_WALK_SPRITE.
+type SpriteEntry = number | readonly [withMoney: number, withoutMoney: number];
+interface SpriteTable {
+    readonly byType: readonly SpriteEntry[];
+    readonly other: number;
+}
+/** How the local player sees a unit: its own (or a disguised unit), an ally's or an enemy's. */
+type SpriteView = "own" | "ally" | "enemy";
+const CADILLAC = -1;
+const USE_WALK_SPRITE = -2;   // the collector without an order is drawn with its walking sprite
+// First of the cadillac's four facing sprites, per view.
+const CADILLAC_SPRITES: Record<SpriteView, number> = { own: 0xaeb, ally: 0xaf3, enemy: 0xaef };
+// Dying units (actionState 0xc..0x1a).
+const DEATH_SPRITES: Record<SpriteView, SpriteTable> = {
+    own: {   // 0x42e280
+        byType: [0x9fe, 0x9ff, 0xa6f, 0xa70, 0xa71, CADILLAC, 0xaeb, [0x9fc, 0x9fd], 0xaac, 0xaaf, 0x9fd, [0x9fc, 0x9fd], 0xdce],
+        other: 0x9fd,
+    },
+    ally: {   // 0x42dd5a
+        byType: [0xa26, 0xa27, 0xa75, 0xa76, 0xa77, CADILLAC, 0xaf3, [0xa24, 0xa25], 0xaae, 0xab1, 0xa25, [0xa24, 0xa25]],
+        other: 0xa25,
+    },
+    enemy: {   // 0x42dfcd
+        byType: [0xa02, 0xa03, 0xa72, 0xa73, 0xa74, CADILLAC, 0xaef, [0xa00, 0xa01], 0xaad, 0xab0, 0xa01, [0xa00, 0xa01], 0xdcd],
+        other: 0xa01,
+    },
+};
+// Living units without an order that are not attacking. The sprite does not depend on the direction.
+const IDLE_SPRITES: Record<SpriteView, SpriteTable> = {
+    own: {   // 0x42d93e
+        byType: [0xa2e, 0xa28, 0xa49, 0xa2b, 0xa58, CADILLAC, 0xaeb, USE_WALK_SPRITE, 0xa9a, 0xa9d, 0xa2e, 0xd8e, 0xdcf],
+        other: 0xa2e,
+    },
+    ally: {   // 0x42da11
+        byType: [0xa30, 0xa2a, 0xa4b, 0xa2d, 0xa5a, CADILLAC, 0xaf3, USE_WALK_SPRITE, 0xa9c, 0xa9f, 0xa30, 0xd90, 0xdc7],
+        other: 0xa30,
+    },
+    enemy: {   // 0x42da4a
+        byType: [0xa2f, 0xa29, 0xa4a, 0xa2c, 0xa59, CADILLAC, 0xaef, USE_WALK_SPRITE, 0xa9b, 0xa9e, 0xa2f, 0xd8f, 0xdd0],
+        other: 0xa2f,
+    },
+};
+// Units with an order (or idle collectors): first of the four walking sprites, the direction (0..3) is added.
+const WALK_SPRITES: Record<SpriteView, SpriteTable> = {
+    own: {   // 0x42da86; 0x23 and 0x27 are what the original adds (byte-checked)
+        byType: [0x23, 0x9dc, 0x27, 0x9e4, 0x9b8, 0xaeb, 0xaeb, [0x9d4, 0x9f4], 0xa82, 0xa8e, 0x23, [0x9d4, 0x9f4], 0xdbe],
+        other: 0x23,
+    },
+    ally: {   // 0x42e332 (ally side)
+        byType: [0xa04, 0xa14, 0xa08, 0xa18, 0xa0c, 0xaf3, 0xaf3, [0xa10, 0xa20], 0xa8a, 0xa96, 0xa04, [0xa10, 0xa20], 0xdc2],
+        other: 0xa04,
+    },
+    enemy: {   // 0x42e332 (enemy side)
+        byType: [0x9bc, 0x9e0, 0x9c0, 0x9e8, 0x9c4, 0xaef, 0xaef, [0x9d8, 0x9f8], 0xa86, 0xa92, 0x9bc, [0x9d8, 0x9f8], 0xdc2],
+        other: 0x9bc,
+    },
+};
+// Attacking units (actionState 5..8): first of the four attack sprites, the direction (0..3) is added.
+const ATTACK_SPRITES: Record<SpriteView, SpriteTable> = {
+    own: {   // 0x42df0d
+        byType: [0xa31, 0x9ec, 0xa3d, 0x9e4, 0xa4c, 0xaeb, 0xaeb, 0x23, 0xaa0, 0xab4, 0x23, 0xab4],
+        other: 0x23,
+    },
+    ally: {   // 0x42db66
+        byType: [0xa39, 0xa1c, 0xa45, 0xa18, 0xa54, 0xaf3, 0xaf3, 0xa04, 0xaa8, 0xabc, 0xa04, 0xabc],
+        other: 0xa04,
+    },
+    enemy: {   // 0x42dbc5
+        byType: [0xa35, 0x9f0, 0xa41, 0x9e8, 0xa50, 0xaef, 0xaef, 0x9bc, 0xaa4, 0xab8, 0x9bc, 0xab8],
+        other: 0x9bc,
+    },
 };
 const DRAW_OFFSET_JUMP_TABLE = [0x42e5d1, 0x42e5af, 0x42e590, 0x42e573];   // actionState - 1 (0..3)
 // Indexed by actionState 0..8.
@@ -2011,486 +2037,79 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42d8d0 at 0x42d8d0..0x42e380
-    // Sprite index for the current state. The original is a web of jump tables and shared tails; it is
-    // mirrored as a block dispatcher: `L` holds the address of the next basic block (jump-table targets are
-    // looked up in SPRITE_JUMP_TABLES), each `case` is one block.
+    // Sprite index for the current state: picks one of the sprite tables above by the state (dying, idle, walking,
+    // attacking) and by how the local player sees the unit, then looks up the unit type.
     getSpriteId() {
-      let sprite = 0;
-      let altSet = 0;
-      let isAlly = 0;
-      let rectLo = 0;                         // packed x0 | x1 << 16; written before every read
-      let rectHi = 0;                         // packed y0 | y1 << 16; written before every read
-      let idx;
-      let L;
-      idx = (this.actionState - 1) | 0;
-      L = ugt(idx, 7) ? 0x42e249 : SPRITE_JUMP_TABLES.byActionState[idx];
-      for (;;) {
-        switch (L) {
-          // entry jump table targets (by actionState)
-          case 0x42e1ff:
-            sprite = 1;
-            L = 0x42d907; continue;
-          case 0x42e1f4:
-            sprite = 3;
-            L = 0x42d907; continue;
-          case 0x42d901:
-            sprite = 2;
-            L = 0x42d907; continue;
-          // The original computes the next two from a register that is still 0 on these paths.
-          case 0x42e22c:
-            sprite = 1;
-            altSet = 1;
-            L = 0x42d907; continue;
-          case 0x42e23a:
-            sprite = 0;
-            altSet = 1;
-            L = 0x42d907; continue;
-          case 0x42e21b:
-            sprite = 3;
-            altSet = 1;
-            L = 0x42d907; continue;
-          case 0x42e20a:
-            sprite = 2;
-            altSet = 1;
-            L = 0x42d907; continue;
-          case 0x42e249:
-            if (this.actionState < 0xc) { L = 0x42d907; continue; }
-            if (this.actionState >= 0x1b) { L = 0x42d907; continue; }
-            if (this.world.getLocalPlayer() === this.owner) { L = 0x42e280; continue; }
-            if (this.isDisguised() === 0) { L = 0x42dd5a; continue; }
-            L = 0x42e280; continue;
-          case 0x42e280:
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42dd4f : SPRITE_JUMP_TABLES.at42e280[idx];
-            continue;
-          case 0x42e296: return 0x9fe;
-          case 0x42e2a1: return 0x9ff;
-          case 0x42e2ac: return 0xa6f;
-          case 0x42e2b7: return 0xa70;
-          case 0x42e2c2: return 0xa71;
-          case 0x42e2cd: return 0xdce;
-          case 0x42e2d8: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            // block is always a CCityBlock (the parent block is only ever set to one). A null parent crashes the
-            // original and throws here.
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42dab2; continue; }
-            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42d9da; continue; }
-            L = 0x42e327; continue;
+      // Direction offset of the walking and attacking sprites (0x42d8d0: jump table by actionState - 1).
+      let direction = 0;
+      let attacking = 0;
+      switch ((this.actionState - 1) | 0) {
+        case 0: direction = 1; break;                       // actionState 1
+        case 2: direction = 3; break;                       // 3
+        case 3: direction = 2; break;                       // 4
+        case 4: direction = 1; attacking = 1; break;        // 5
+        case 5: attacking = 1; break;                       // 6
+        case 6: direction = 3; attacking = 1; break;        // 7
+        case 7: direction = 2; attacking = 1; break;        // 8
+        default:                                            // actionState 2 and states outside 1..8 (0x42e249)
+          if (this.actionState >= 0xc && this.actionState < 0x1b) {
+            return this.spriteFromTable(DEATH_SPRITES, this.getSpriteView());
           }
-          case 0x42e327: return 0xaee;
-          case 0x42dafb:
-            if (this.carriedMoney === 0) { L = 0x42dd4f; continue; }
-            L = 0x42db08; continue;
-          case 0x42db08: return 0x9fc;
-          case 0x42dd42:
-            if (this.carriedMoney !== 0) { L = 0x42db08; continue; }
-            L = 0x42dd4f; continue;
-          case 0x42dd4f: return 0x9fd;
-          case 0x42dd5a: {
-            const relation = (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner);
-            if (relation !== 2) { L = 0x42dfcd; continue; }
-            idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dfc2 : SPRITE_JUMP_TABLES.at42dd5a[idx];
-            continue;
-          }
-          case 0x42dd90: return 0xa26;
-          case 0x42dd9b: return 0xa27;
-          case 0x42dda6: return 0xa75;
-          case 0x42ddb1: return 0xa76;
-          case 0x42ddbc: return 0xa77;
-          case 0x42ddc7: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42df65; continue; }
-            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42de1d; continue; }
-            L = 0x42de12; continue;
-          }
-          case 0x42de12: return 0xaf6;
-          case 0x42de1d: return 0xaf3;
-          case 0x42de28: return 0xa9c;
-          case 0x42de33: return 0xa9f;
-          case 0x42de3e: return 0xd90;
-          case 0x42de49: return 0xdc7;
-          case 0x42de54: return 0xa29;
-          case 0x42de5f: return 0xa4a;
-          case 0x42de6a: return 0xa2c;
-          case 0x42de75: return 0xa59;
-          case 0x42de80: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42e075; continue; }
-            if (((toRight + toBottom) | 0) < ((x1 - int16(rectLo)) | 0)) { L = 0x42ded6; continue; }
-            L = 0x42decb; continue;
-          }
-          case 0x42decb: return 0xaf2;
-          case 0x42ded6: return 0xaef;
-          case 0x42dee1: return 0xa9b;
-          case 0x42deec: return 0xa9e;
-          case 0x42def7: return 0xd8f;
-          case 0x42df02: return 0xdd0;
-          case 0x42df65: {
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
-            return ((toRight + toBottom) | 0) < width ? 0xaf4 : 0xaf5;
-          }
-          case 0x42df98: return 0xaae;
-          case 0x42dfa3: return 0xab1;
-          case 0x42dfae:
-            if (this.carriedMoney === 0) { L = 0x42dfc2; continue; }
-            L = 0x42dfb7; continue;
-          case 0x42dfb7: return 0xa24;
-          case 0x42dfc2: return 0xa25;
-          case 0x42e1d0:
-            if (this.carriedMoney !== 0) { L = 0x42dfb7; continue; }
-            L = 0x42dfc2; continue;
-          case 0x42dfcd:
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42e0d2 : SPRITE_JUMP_TABLES.at42dfcd[idx];
-            continue;
-          case 0x42dfe3: return 0xa02;
-          case 0x42dfee: return 0xa03;
-          case 0x42dff9: return 0xa72;
-          case 0x42e004: return 0xa73;
-          case 0x42e00f: return 0xa74;
-          case 0x42e01a: return 0xdcd;
-          case 0x42e025: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42e075; continue; }
-            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42decb; continue; }
-            L = 0x42ded6; continue;
-          }
-          case 0x42e075: {
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
-            return ((toRight + toBottom) | 0) < width ? 0xaf0 : 0xaf1;
-          }
-          case 0x42e0a8: return 0xaad;
-          case 0x42e0b3: return 0xab0;
-          case 0x42e0be:
-            if (this.carriedMoney === 0) { L = 0x42e0d2; continue; }
-            L = 0x42e0c7; continue;
-          case 0x42e0c7: return 0xa00;
-          case 0x42e0d2: return 0xa01;
-          case 0x42e1e2:
-            if (this.carriedMoney !== 0) { L = 0x42e0c7; continue; }
-            L = 0x42e0d2; continue;
-
-          // ---- 0x42d907: states other than 0xc..0x1a ----
-          case 0x42d907:
-            if (this.currentCommand !== 0) { L = 0x42da67; continue; }
-            if (altSet !== 0) { L = 0x42da67; continue; }
-            if (this.world.getLocalPlayer() === this.owner) { L = 0x42d93e; continue; }
-            if (this.isDisguised() === 0) { L = 0x42da11; continue; }
-            L = 0x42d93e; continue;
-          case 0x42d93e:
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da06 : SPRITE_JUMP_TABLES.at42d93e[idx];
-            continue;
-          case 0x42d954: return 0xa28;
-          case 0x42d95f: return 0xa49;
-          case 0x42d96a: return 0xa2b;
-          case 0x42d975: return 0xa58;
-          case 0x42d980: return 0xdcf;
-          case 0x42d98b: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42dab2; continue; }
-            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42e327; continue; }
-            L = 0x42d9da; continue;
-          }
-          case 0x42d9da: return 0xaeb;
-          case 0x42d9e5: return 0xa9a;
-          case 0x42d9f0: return 0xa9d;
-          case 0x42d9fb: return 0xd8e;
-          case 0x42da06: return 0xa2e;
-          case 0x42da11: {
-            const relation = (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner);
-            if (relation !== 2) { L = 0x42da4a; continue; }
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da3f : SPRITE_JUMP_TABLES.at42da11[idx];
-            continue;
-          }
-          case 0x42da3f: return 0xa30;
-          case 0x42da4a:
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42da5c : SPRITE_JUMP_TABLES.at42da4a[idx];
-            continue;
-          case 0x42da5c: return 0xa2f;
-          case 0x42e0dd: return 0xa2a;
-          case 0x42e0e8: return 0xa4b;
-          case 0x42e0f3: return 0xa2d;
-          case 0x42e0fe: return 0xa5a;
-          case 0x42e109: {
-            const block = this.hostObject.getParentBlock() as CCityBlock;
-            [rectLo, rectHi] = block.getBlockRect();
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            if (toRight <= toBottom) { L = 0x42df65; continue; }
-            if (((toRight + toBottom) | 0) >= ((x1 - int16(rectLo)) | 0)) { L = 0x42de12; continue; }
-            L = 0x42de1d; continue;
-          }
-          case 0x42dab2: {
-            const x1 = highInt16(rectLo);
-            const toRight = (x1 - int16(this.mobileCellPos)) | 0;
-            const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
-            const width = (((x1 - int16(rectLo)) | 0) + 1) | 0;
-            return ((toRight + toBottom) | 0) < width ? 0xaec : 0xaed;
-          }
-          case 0x42dae5: return 0xaac;
-          case 0x42daf0: return 0xaaf;
-
-          // ---- 0x42da67: has a current command or altSet ----
-          case 0x42da67:
-            if (this.world.getLocalPlayer() === this.owner) { L = 0x42da86; continue; }
-            if (this.isDisguised() === 0) { L = 0x42e332; continue; }
-            L = 0x42da86; continue;
-          case 0x42da86:
-            if (altSet !== 0) { L = 0x42df0d; continue; }
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42daa3 : SPRITE_JUMP_TABLES.at42da86[idx];
-            continue;
-          case 0x42daa3:
-            sprite = ((sprite + 0x23) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42daa8:
-            // UNVERIFIED: the original sets only the low 16 bits of the result; the upper bits are stale. The
-            // 16-bit value is returned (callers sign-extend it).
-            return sprite & 0xffff;
-          case 0x42db13:
-            sprite = ((sprite + 0x9dc) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db1b:
-            sprite = ((sprite + 0x27) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db22:
-            sprite = ((sprite + 0x9e4) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db2d:
-            sprite = ((sprite + 0x9b8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db38:
-            sprite = ((sprite + 0xaeb) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db43:
-            if (this.carriedMoney === 0) { L = 0x42e180; continue; }
-            L = 0x42db50; continue;
-          case 0x42db50:
-            sprite = ((sprite + 0x9d4) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db5b:
-            sprite = ((sprite + 0xdbe) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42e15d:
-            sprite = ((sprite + 0xa82) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42e168:
-            sprite = ((sprite + 0xa8e) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42e173:
-            if (this.carriedMoney !== 0) { L = 0x42db50; continue; }
-            L = 0x42e180; continue;
-          case 0x42e180:
-            sprite = ((sprite + 0x9f4) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df0d:
-            idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42daa3 : SPRITE_JUMP_TABLES.at42df0d[idx];
-            continue;
-          case 0x42df23:
-            sprite = ((sprite + 0xa31) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df2e:
-            sprite = ((sprite + 0x9ec) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df39:
-            sprite = ((sprite + 0xa3d) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df44:
-            sprite = ((sprite + 0xa4c) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df4f:
-            sprite = ((sprite + 0xaa0) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42df5a:
-            sprite = ((sprite + 0xab4) << 16) >> 16;
-            L = 0x42daa8; continue;
-
-          // ---- 0x42e332: not the local player's unit and not disguised ----
-          case 0x42e332: {
-            if ((this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner) === 2) {
-              isAlly = 1;
-            }
-            if (altSet !== 0) { L = 0x42db66; continue; }
-            idx = this.unitType;
-            L = ugt(idx, 0xc) ? 0x42dd2c : SPRITE_JUMP_TABLES.at42e332[idx];
-            continue;
-          }
-          case 0x42e375:
-            if (isAlly !== 0) { L = 0x42dd37; continue; }
-            L = 0x42dc19; continue;
-          case 0x42dc24:
-            if (isAlly === 0) { L = 0x42dc36; continue; }
-            sprite = ((sprite + 0xa14) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc36:
-            sprite = ((sprite + 0x9e0) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc41:
-            if (isAlly === 0) { L = 0x42dc53; continue; }
-            sprite = ((sprite + 0xa08) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc53:
-            sprite = ((sprite + 0x9c0) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc5e:
-            if (isAlly === 0) { L = 0x42dc70; continue; }
-            L = 0x42dc65; continue;
-          case 0x42dc65:
-            sprite = ((sprite + 0xa18) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc70:
-            sprite = ((sprite + 0x9e8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc7b:
-            if (isAlly === 0) { L = 0x42dc8d; continue; }
-            sprite = ((sprite + 0xa0c) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc8d:
-            sprite = ((sprite + 0x9c4) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc98:
-            if (isAlly !== 0) { L = 0x42e196; continue; }
-            L = 0x42dca3; continue;
-          case 0x42dca3:
-            sprite = ((sprite + 0xaef) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42e18b:
-            if (isAlly === 0) { L = 0x42dca3; continue; }
-            L = 0x42e196; continue;
-          case 0x42e196:
-            sprite = ((sprite + 0xaf3) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42e1b1:
-            if (this.carriedMoney !== 0) { L = 0x42e1a1; continue; }
-            if (isAlly === 0) { L = 0x42dcc6; continue; }
-            L = 0x42e1c5; continue;
-          case 0x42e1a1:
-            if (isAlly === 0) { L = 0x42dcdc; continue; }
-            L = 0x42dcd1; continue;
-          case 0x42e1c5:
-            sprite = ((sprite + 0xa20) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dcae:
-            if (this.carriedMoney !== 0) { L = 0x42e1a1; continue; }
-            if (isAlly !== 0) { L = 0x42e1c5; continue; }
-            L = 0x42dcc6; continue;
-          case 0x42dcc6:
-            sprite = ((sprite + 0x9f8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dcd1:
-            sprite = ((sprite + 0xa10) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dcdc:
-            sprite = ((sprite + 0x9d8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dce7:
-            if (isAlly === 0) { L = 0x42dcf9; continue; }
-            sprite = ((sprite + 0xa8a) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dcf9:
-            sprite = ((sprite + 0xa86) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dd04:
-            if (isAlly === 0) { L = 0x42dd16; continue; }
-            sprite = ((sprite + 0xa96) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dd16:
-            sprite = ((sprite + 0xa92) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dd21:
-            sprite = ((sprite + 0xdc2) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dd2c:
-            if (isAlly === 0) { L = 0x42dc19; continue; }
-            L = 0x42dd37; continue;
-          case 0x42dd37:
-            sprite = ((sprite + 0xa04) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc19:
-            sprite = ((sprite + 0x9bc) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db66:
-            if (isAlly === 0) { L = 0x42dbc5; continue; }
-            idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dd37 : SPRITE_JUMP_TABLES.at42db66[idx];
-            continue;
-          case 0x42db83:
-            sprite = ((sprite + 0xa39) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db8e:
-            sprite = ((sprite + 0xa1c) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42db99:
-            sprite = ((sprite + 0xa45) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dba4:
-            sprite = ((sprite + 0xa54) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbaf:
-            sprite = ((sprite + 0xaa8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbba:
-            sprite = ((sprite + 0xabc) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbc5:
-            idx = this.unitType;
-            L = ugt(idx, 0xb) ? 0x42dc19 : SPRITE_JUMP_TABLES.at42dbc5[idx];
-            continue;
-          case 0x42dbd7:
-            sprite = ((sprite + 0xa35) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbe2:
-            sprite = ((sprite + 0x9f0) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbed:
-            sprite = ((sprite + 0xa41) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dbf8:
-            sprite = ((sprite + 0xa50) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc03:
-            sprite = ((sprite + 0xaa4) << 16) >> 16;
-            L = 0x42daa8; continue;
-          case 0x42dc0e:
-            sprite = ((sprite + 0xab8) << 16) >> 16;
-            L = 0x42daa8; continue;
-          default:
-            // Every block address reachable from the code and the jump tables above has a case.
-            throw new Error('sub_42d8d0: no block at 0x' + (L >>> 0).toString(16));
+      }
+      if (this.currentCommand === 0 && attacking === 0) {   // 0x42d907
+        const sprite = this.spriteFromTable(IDLE_SPRITES, this.getSpriteView());
+        if (sprite !== USE_WALK_SPRITE) {
+          return sprite;
         }
       }
+      // 0x42da67
+      const view = this.getSpriteView();
+      const first = this.spriteFromTable(attacking !== 0 ? ATTACK_SPRITES : WALK_SPRITES, view);
+      // UNVERIFIED: the original sets only the low 16 bits of the result; the upper bits are stale. The
+      // 16-bit value is returned (callers sign-extend it).
+      return int16(first + direction) & 0xffff;
+    }
+
+    /** How the local player sees this unit (getSpriteId): a disguised enemy looks like one of its own. */
+    getSpriteView(): SpriteView {
+      if (this.world.getLocalPlayer() === this.owner || this.isDisguised() !== 0) {
+        return "own";
+      }
+      return (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner) === 2 ? "ally" : "enemy";
+    }
+
+    /** Looks up this unit's type in one of getSpriteId's tables for the given view. */
+    spriteFromTable(tables: Record<SpriteView, SpriteTable>, view: SpriteView): number {
+      const table = tables[view];
+      const type = this.unitType;
+      const entry = type >= 0 && type < table.byType.length ? table.byType[type] : table.other;
+      if (entry === CADILLAC) {
+        return this.cadillacSpriteId(CADILLAC_SPRITES[view]);
+      }
+      if (typeof entry === "number") {
+        return entry;
+      }
+      return this.carriedMoney !== 0 ? entry[0] : entry[1];
+    }
+
+    /**
+     * The cadillac's sprite: one of four facings, first..first + 3, chosen by comparing the cell's distances to the
+     * right and bottom edges of its city block with the block's width.
+     */
+    cadillacSpriteId(first: number): number {
+      const block = this.hostObject.getParentBlock() as CCityBlock;
+      // block is always a CCityBlock (the parent block is only ever set to one). A null parent crashes the
+      // original and throws here.
+      const [rectLo, rectHi] = block.getBlockRect();   // packed x0 | x1 << 16, y0 | y1 << 16
+      const x1 = highInt16(rectLo);
+      const toRight = (x1 - int16(this.mobileCellPos)) | 0;
+      const toBottom = highInt16(rectHi) - highInt16(this.mobileCellPos);
+      const sum = (toRight + toBottom) | 0;
+      const widthMinusOne = (x1 - int16(rectLo)) | 0;
+      if (toRight <= toBottom) {
+        return sum < ((widthMinusOne + 1) | 0) ? first + 1 : first + 2;
+      }
+      return sum < widthMinusOne ? first : first + 3;
     }
 
     // Original: sub_42e385 at 0x42e385
