@@ -22,6 +22,7 @@
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
 //   * Single-player testing only: the cheats act locally and bypass the world's command stream, so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
+//   * Fields are addressed by offset (field_0xNN) through the accessors registerClasses installs from FIELD_NAMES.
 // <imports>
 import { playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
@@ -37,8 +38,9 @@ const appObj = (): any => G.app ?? (G as any).data_477994;
 const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 
 const TAG = '[cheat]';
-const log = (...a: any[]) => console.log(TAG, ...a);
-const err = (...a: any[]) => { console.error(TAG, ...a); return false; };
+const log = (...args: unknown[]): void => console.log(TAG, ...args);
+// Prints an error and returns false (the cheats return it on bad input).
+const err = (...args: unknown[]): false => { console.error(TAG, ...args); return false; };
 
 // ---------------------------------------------------------------------------------------------------------------
 // State access
@@ -262,7 +264,7 @@ function heal() {
 // relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
 // obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
 // cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
-let revealTimer: any = 0;
+let revealTimer: ReturnType<typeof setInterval> | 0 = 0;
 function revealPass(quiet: boolean): boolean {
     const app = appObj();
     const world = app && app.field_0xd878;
@@ -301,7 +303,7 @@ function revealMap(on = true) {
 // next world tick: removeEventsFor, then scheduleEvent (as the commands themselves do). "Next due time" = the time
 // of the current bucket's first record, read exactly like the world tick does. The completion handlers still run
 // their own checks (e.g. recruit cost), so nothing is free.
-let buildTimer: any = 0;
+let buildTimer: ReturnType<typeof setInterval> | 0 = 0;
 const rushed = new WeakMap<object, number>();   // command -> time it was moved to
 const TIMED = new Map<object, number>([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
 function buildPass(quiet: boolean): number {
