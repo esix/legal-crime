@@ -23,7 +23,7 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.ts";
-import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32, x87Eq, x87Le, x87Lt } from "../runtime/x87.ts";
+import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32, x87Eq, x87Gt, x87Le, x87Lt } from "../runtime/x87.ts";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.ts";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.ts";
@@ -1534,7 +1534,6 @@ export class CWorld {
       const dx = int16(dx_);
       const dy = int16(dy_);
       let r = 0;
-      let sw = 0;
       clear: {
         if (dx === 0) {
           if (dy > 0) {
@@ -1556,8 +1555,7 @@ export class CWorld {
           if (int16(r) !== 0) return r;
           break clear;
         }
-        sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
-        if ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) {
+        if (x87Eq(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
           // ---- diagonal ----
           if (dx < 0 && dy < 0) {
             r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy + 1), rad);
@@ -1575,15 +1573,15 @@ export class CWorld {
             break clear;
           }
           if (dx >= 0 || dy <= 0) {
-            // UNVERIFIED: the original returns the x87 status word; only its low 16 bits are defined.
-            return sw;
+            // UNVERIFIED: the original returns the x87 status word of the compare above, 0x4000 (C3: equal); only its
+            // low 16 bits are defined.
+            return 0x4000;
           }
           r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy - 1), rad);
           if (int16(r) !== 0) return r;
           break clear;
         }
-        sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
-        if ((sw & 0x4100) === 0) {
+        if (x87Gt(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
           if (dx > 0) {
             if (dy > 0) {
               const yDec1 = int16(dy - 1);
@@ -1615,8 +1613,8 @@ export class CWorld {
           if (int16(r) !== 0) return r;
           break clear;
         }
-        sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
-        if ((sw & 0x4100) !== 0) {
+        const sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
+        if ((sw & 0x4100) !== 0) {                    // C3 or C0 set: |dx| <= |dy|
           // UNVERIFIED: the original returns the x87 status word; only its low 16 bits are defined.
           return sw;
         }
