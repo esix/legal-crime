@@ -328,19 +328,19 @@ export class CBlockBase extends CStaticObject {
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
     findHeadquartersOfOwner(owner: CPlayer | 0) {
       const list = this.world.getCategoryList(0);
-      let obj = list.seek(4, 0);   // op 4 = first
-      if (obj === 0) {
+      let candidate = list.seek(4, 0);   // op 4 = first
+      if (candidate === 0) {
         return 0;
       }
       for (;;) {
-        if (obj.getKind() === 9) {
-          if (obj.getOwner() === owner) {
-            return obj;
+        if (candidate.getKind() === 9) {
+          if (candidate.getOwner() === owner) {
+            return candidate;
           }
         }
         // op 5 = next
-        obj = list.seek(5, 0);
-        if (obj === 0) {
+        candidate = list.seek(5, 0);
+        if (candidate === 0) {
           return 0;
         }
       }

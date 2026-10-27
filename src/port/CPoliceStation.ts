@@ -37,7 +37,8 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429c60 at 0x429c60
-    // The event code is read as int16.
+    // The event code is read as int16. Event 0x3ea spawns the station's two cops and sends them on patrol; other
+    // events go to the base class.
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) !== 0x3ea) {
         return super.onTimerEvent(eventCode);

@@ -32,6 +32,8 @@ export class CHotelHQ extends CStaticObject {
     declare hotelNameIndex: number;
 
     // Original: sub_4150d2 at 0x4150d2
+    // Starts at full HP, schedules the periodic event and joins world list 0 (and list 4 when the local player owns
+    // it).
     onAddedToWorld() {
       super.onAddedToWorld();
       // HP, stored as u16
@@ -54,7 +56,8 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415160 at 0x415160
-    // Execute. The event code is not read.
+    // Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after the base
+    // interval. The event code is not read.
     onTimerEvent(eventCode: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();
@@ -69,6 +72,8 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4151c5 at 0x4151c5
+    // A change of owner (the HQ was taken) posts a message and eliminates the current owner; the owner field is not
+    // changed.
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner === owner) {
@@ -393,7 +398,8 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415e07 at 0x415e07
-    // animate is not read.
+    // Draws the ground sprite, then the HQ overlay for relations 0..2 (sprite 0xdcc while the block's favour cooldown
+    // runs). animate is not read.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       const p = this.parentBlock as CCityBlock;
       const cellSprite = p.getCellSpriteIndex(blockSpriteArg);

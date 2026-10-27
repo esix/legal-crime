@@ -154,6 +154,8 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4211f0 at 0x4211f0
+    // Updates world list 4 and posts the loss message for the local player, then registers the owner's money
+    // collector with the block.
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
@@ -1324,17 +1326,18 @@ export class CBusinessBuilding extends CStaticObject {
     // unowned character and attack the last one found; they also reveal the area for their local owner. Other
     // buildings of the local player use the base scan.
     scanSurroundings() {
-      let result: any = this.world.getLocalPlayer();
-      if (result === this.owner) {
-        result = this.getBusinessCategory();
-        if (result !== 7) {
+      const localPlayer = this.world.getLocalPlayer();
+      if (localPlayer === this.owner) {
+        const ownCategory = this.getBusinessCategory();
+        if (ownCategory !== 7) {
           return super.scanSurroundings();
         }
       }
-      result = this.getBusinessCategory();
-      if (result !== 7) {
-        return result;
+      const category = this.getBusinessCategory();
+      if (category !== 7) {
+        return category;
       }
+      let result: any;                    // the original's return value: the loop bound, cellPos's address, or a call result
       let target: CCharacter | 0 = 0;
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
