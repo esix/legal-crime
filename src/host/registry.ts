@@ -35,7 +35,7 @@ class HostHKey {                                       // HKEY host object retur
 }
 
 // char* (JS string or byte view) -> JS string, one char per byte (cp1251 bytes kept as char codes).
-function cstr(p: any): string {
+function cstr(p: string | ArrayBufferView): string {
     if (typeof p === 'string') return p;
     let s = '';
     if (!ArrayBuffer.isView(p)) throw new Error('registry: string operand is neither a string nor a byte view');
@@ -55,7 +55,7 @@ function lookupKey(path: string): [string, RegistryKey] | null {
 //   nonzero -> logs "Couldn't open registry key ...".
 // Looks the key up in the host registry table (empty -> ERROR_FILE_NOT_FOUND = 2); if present sets an
 // HKEY host object and returns 0. No RegCloseKey is imported (the key is leaked in the original).
-export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: any, phkResult: Ref<any>): number {
+export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: string | ArrayBufferView | 0, phkResult: Ref<HostHKey | number>): number {
     let base: string;
     if (hKey instanceof HostHKey) base = hKey.path;
     else if (ROOTS[(hKey as number) >>> 0] !== undefined) base = ROOTS[(hKey as number) >>> 0];
@@ -74,7 +74,7 @@ export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: any, phkResult: R
 //   empty host registry.
 // Value exists (REG_SZ): copies the bytes + NUL (at most cbData), sets cbData = length incl. NUL, returns 0;
 // longer than cbData -> ERROR_MORE_DATA (234) without NUL-terminating; missing -> ERROR_FILE_NOT_FOUND (2).
-export function RegQueryValueExA(hKey: any, lpValueName: any, lpReserved: number, lpType: Ref<number> | 0,
+export function RegQueryValueExA(hKey: HostHKey | number, lpValueName: string | ArrayBufferView | 0, lpReserved: number, lpType: Ref<number> | 0,
                                  lpData: ArrayBufferView | 0, lpcbData: Ref<number> | 0): number {
     if (!(hKey instanceof HostHKey)) return ERROR_INVALID_HANDLE;
     const name = (lpValueName === 0) ? '' : cstr(lpValueName).toLowerCase();

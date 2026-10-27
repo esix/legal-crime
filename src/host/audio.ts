@@ -23,18 +23,18 @@ let masterGain: GainNode | null = null;      // GainNode for the master volume
 let masterVolume = 0;       // hundredths of a dB; 0 = full
 
 // Volume in hundredths of a dB (-10000 = silence, as DirectSound) → linear gain 10^(v/2000).
-function dbToGain(v: number) {
+function dbToGain(v: number): number {
     return Math.pow(10, (v | 0) / 2000);
 }
 
-function hasWebAudio() {
+function hasWebAudio(): boolean {
     return typeof window !== 'undefined' && (typeof window.AudioContext === 'function' ||
         typeof (window as any).webkitAudioContext === 'function');
 }
 
 // Create H.audioCtx (once). Called only from a user gesture or when the page already has user activation, so
 // the context starts running.
-function createAudioContext() {
+function createAudioContext(): void {
     if (H.audioCtx || !hasWebAudio()) return;
     const Ctor: typeof AudioContext = window.AudioContext || (window as any).webkitAudioContext;
     const ctx = new Ctor();
@@ -57,7 +57,7 @@ function audioContextIfRunning(): AudioContext | null {
 // First-gesture hook, installed at module load so a gesture made before the game starts its sound (e.g. the key
 // that skips the intro) also unlocks audio. Passive: it never consumes the event.
 const GESTURES = ['pointerdown', 'mousedown', 'keydown', 'touchend'];
-function onGesture() {
+function onGesture(): void {
     createAudioContext();
     const ctx = H.audioCtx;
     if (!ctx) return;
@@ -71,13 +71,13 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 // The game's sound system (its DirectSound object): master volume and shutdown.
 export class AudioSystem {
     // Master volume in hundredths of a dB.
-    setMasterVolume(volume: number) {
+    setMasterVolume(volume: number): void {
         masterVolume = volume | 0;
         if (masterGain) masterGain.gain.value = dbToGain(masterVolume);
     }
 
     // Stops every sound and silences them for good.
-    shutdown() {
+    shutdown(): void {
         stopAllSounds();
     }
 }
@@ -88,7 +88,8 @@ export class AudioSystem {
 
 const buffers = new Map<string, AudioBuffer>();  // lower-case file name ("hitmanclick.wav") → AudioBuffer
 
-export async function preloadSounds() {
+// Fetches and decodes the sound sprite and cuts it into one AudioBuffer per sound (before the game starts).
+export async function preloadSounds(): Promise<void> {
     const resp = await fetch('assets/' + SOUND_SPRITE);
     if (!resp.ok) throw new Error(`audio: assets/${SOUND_SPRITE} -> HTTP ${resp.status}`);
     // Decoded once, at the sprite's own rate; AudioBuffers are not tied to a context.
@@ -143,38 +144,38 @@ export class Sound {
 
     // Advance the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
     // moment pos resets to 0.
-    currentPos(now: number) {
+    currentPos(now: number): number {
         if (!this.playing) return this.pos;
         const align = this.blockAlign || 1;
         const elapsed = (now - this.startTick) >>> 0;
-        let adv = Math.floor(elapsed * this.byteRate / 1000);
-        adv -= adv % align;
+        let advanced = Math.floor(elapsed * this.byteRate / 1000);   // bytes played since startTick, whole blocks
+        advanced -= advanced % align;
         if (this.looping) {
-            return this.len > 0 ? (this.pos + adv) % this.len : 0;
+            return this.len > 0 ? (this.pos + advanced) % this.len : 0;
         }
-        if (this.pos + adv >= this.len) {
+        if (this.pos + advanced >= this.len) {
             this.playing = false;            // reached the end: stopped
             this.pos = 0;
             this.src = null;                 // the WebAudio source ended on its own
             return 0;
         }
-        return this.pos + adv;
+        return this.pos + advanced;
     }
 
     // The WAVEFORMATEX the original loader kept for the sound: the 'fmt ' chunk plus a zero cbSize.
-    formatBlock() {
+    formatBlock(): Uint8Array {
         const block = new Uint8Array(0x12);
         block.set(this.format);
         return block;
     }
 
-    isPlaying() {
+    isPlaying(): boolean {
         this.currentPos(hostTickMs());
         return this.playing;
     }
 
     // Starts from the current position (a playing sound keeps its cursor); loop repeats it.
-    play(loop: number | boolean) {
+    play(loop: number | boolean): void {
         const now = hostTickMs();
         this.pos = this.currentPos(now);
         this.looping = !!loop;
@@ -184,7 +185,7 @@ export class Sound {
     }
 
     // Moves the play cursor back to the start (restarting the sound if it plays).
-    rewind() {
+    rewind(): void {
         const now = hostTickMs();
         this.currentPos(now);
         this.pos = 0;
@@ -195,7 +196,7 @@ export class Sound {
     }
 
     // Stops and keeps the cursor where it was.
-    stop() {
+    stop(): void {
         const now = hostTickMs();
         if (this.playing) {
             this.pos = this.currentPos(now);
@@ -204,18 +205,21 @@ export class Sound {
         this.stopSource();
     }
 
-    setVolume(volume: number) {
+    // Volume in hundredths of a dB.
+    setVolume(volume: number): void {
         this.volume = volume | 0;
         if (this.gain) this.gain.gain.value = dbToGain(this.volume);
     }
 
-    release() {
+    // Stops the sound for good; it is not rendered again.
+    release(): void {
         this.stopSource();
         this.released = true;
         live.delete(this);
     }
 
-    stopSource() {
+    // Stops and drops the WebAudio source node, if any (the state machine is not touched).
+    stopSource(): void {
         if (this.src) {
             this.src.stop();
             this.src.disconnect();
@@ -224,7 +228,7 @@ export class Sound {
     }
 
     // Render the state machine: start a source at pos when the context runs; otherwise drop.
-    render() {
+    render(): void {
         this.stopSource();
         if (this.released || this.len === 0) return;
         const ctx = audioContextIfRunning();
@@ -244,24 +248,23 @@ export class Sound {
     }
 }
 
-// The sound for a wave file path ("Sound\HitmanClick.wav", a C string or JS string; folder and case ignored), or
-// null when the game has no such sound.
+// The sound for a wave file path ("Sound\HitmanClick.wav"; folder and case ignored), or null when the game has no
+// such sound.
 export function loadSound(path: string): Sound | null {
-    const full = path;
-    const file = full.slice(Math.max(full.lastIndexOf('\\'), full.lastIndexOf('/')) + 1).toLowerCase();
+    const file = path.slice(Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) + 1).toLowerCase();
     const entry = Object.entries(SOUNDS).find(([name]) => name.toLowerCase() === file);
     if (!entry) return null;
     const [name, s] = entry;
     return new Sound(name, { fmt: hexBytes(s.fmt), bytes: s.bytes });
 }
 
-function hexBytes(hex: string) {
+function hexBytes(hex: string): Uint8Array {
     const out = new Uint8Array(hex.length / 2);
     for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
     return out;
 }
 
-function stopAllSounds() {
+function stopAllSounds(): void {
     for (const s of live) {
         s.stopSource();
         s.playing = false;
@@ -271,7 +274,7 @@ function stopAllSounds() {
 }
 
 // KERNEL32 Beep: a square wave on the speakers.
-export function Beep(dwFreq: number, dwDuration: number) {
+export function Beep(dwFreq: number, dwDuration: number): number {
     const ctx = audioContextIfRunning();
     if (ctx) {
         const osc = ctx.createOscillator();

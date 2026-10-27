@@ -1,6 +1,9 @@
 // KERNEL32 time / sync / misc imports and the unused WINMM timer imports of Capone.EXE for the main-thread host.
 // Each export has the exact import name used by src/runtime/win32.ts.
 //
+// The game runs on the browser main thread with no threads of its own, so time is the host tick
+// (runtime/hosttime.ts), Sleep busy-waits, memory blocks are Uint8Arrays, and the thread / mutex imports, used
+// only by the unported network code, throw.
 import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
 import { cstrToJs } from './text.ts';
@@ -42,7 +45,7 @@ export function GetLastError(): number {
 
 // CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication), and
 // networking is not implemented.
-export function CloseHandle(hObject: any): never {
+export function CloseHandle(hObject: unknown): never {
     throw new Error('CloseHandle: network handles are not implemented');
 }
 
@@ -72,7 +75,7 @@ export function GlobalAlloc(uFlags: number, dwBytes: number): Uint8Array | Globa
 
 // GlobalFree — 19 call sites (CSoundSlot, sub_439830, sub_439fa0); the result is ignored.
 // No-op; returns 0 (NULL = success).
-export function GlobalFree(hMem: any): number {
+export function GlobalFree(hMem: Uint8Array | GlobalHandleObject | 0): number {
     return 0;
 }
 
@@ -83,7 +86,7 @@ export function GlobalLock(hMem: GlobalHandleObject): Uint8Array {
 }
 
 // GlobalUnlock — dead. Returns 0.
-export function GlobalUnlock(hMem: any): number {
+export function GlobalUnlock(hMem: GlobalHandleObject): number {
     return 0;
 }
 
@@ -96,17 +99,17 @@ export function GlobalHandle(pMem: Uint8Array): GlobalHandleObject | 0 {
 // ---- network synchronisation (not implemented) ----
 // CreateMutexA, ReleaseMutex, WaitForSingleObject, GetCurrentThread, SetThreadPriority are called only
 // by network classes (CCListCommunication etc.).
-export function CreateMutexA(..._args: any[]): number { throw new Error('unported CreateMutexA'); }             // network, not implemented
-export function ReleaseMutex(..._args: any[]): number { throw new Error('unported ReleaseMutex'); }             // network, not implemented
-export function WaitForSingleObject(..._args: any[]): number { throw new Error('unported WaitForSingleObject'); } // network, not implemented
-export function GetCurrentThread(..._args: any[]): never { throw new Error('unported GetCurrentThread'); }     // network, not implemented
-export function SetThreadPriority(..._args: any[]): never { throw new Error('unported SetThreadPriority'); }   // network, not implemented
+export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }             // network, not implemented
+export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }             // network, not implemented
+export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); } // network, not implemented
+export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }     // network, not implemented
+export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }   // network, not implemented
 
 // ---- WINMM multimedia timers (dead) ----
 // timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (dead code,
 // sub_468670 / sub_468716); InterlockedExchange likewise (sub_468670 / sub_4688a0). timeGetTime is not imported.
-export function timeSetEvent(..._args: any[]): never { throw new Error('unported timeSetEvent'); }             // dead code
-export function timeKillEvent(..._args: any[]): never { throw new Error('unported timeKillEvent'); }           // dead code
-export function timeBeginPeriod(..._args: any[]): never { throw new Error('unported timeBeginPeriod'); }       // dead code
-export function timeEndPeriod(..._args: any[]): never { throw new Error('unported timeEndPeriod'); }           // dead code
-export function InterlockedExchange(..._args: any[]): never { throw new Error('unported InterlockedExchange'); } // dead code
+export function timeSetEvent(..._args: unknown[]): never { throw new Error('unported timeSetEvent'); }             // dead code
+export function timeKillEvent(..._args: unknown[]): never { throw new Error('unported timeKillEvent'); }           // dead code
+export function timeBeginPeriod(..._args: unknown[]): never { throw new Error('unported timeBeginPeriod'); }       // dead code
+export function timeEndPeriod(..._args: unknown[]): never { throw new Error('unported timeEndPeriod'); }           // dead code
+export function InterlockedExchange(..._args: unknown[]): never { throw new Error('unported InterlockedExchange'); } // dead code

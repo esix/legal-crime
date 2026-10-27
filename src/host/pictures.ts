@@ -9,27 +9,29 @@ export interface Picture {
     image: ImageBitmap;
 }
 
-const pictures = new Map<string, Picture>();
+const pictures = new Map<string, Picture>();      // pictureKey -> decoded picture
 
-function key(path: string): string {
+// Lookup key of a picture path: the file name without folder and extension, lower case.
+function pictureKey(path: string): string {
     const name = path.slice(Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) + 1);
     const dot = name.lastIndexOf('.');
     return (dot < 0 ? name : name.slice(0, dot)).toLowerCase();
 }
 
-async function decode(url: string): Promise<Picture> {
+async function decodePicture(url: string): Promise<Picture> {
     const resp = await fetch(url);
     if (!resp.ok) throw new Error(`pictures: ${url} -> HTTP ${resp.status}`);
     const image = await createImageBitmap(await resp.blob(), { colorSpaceConversion: 'none' });
     return { width: image.width, height: image.height, image };
 }
 
+// Fetches and decodes every picture (before the game starts).
 export async function preloadPictures(): Promise<void> {
     await Promise.all(PICTURES.map(async (file) => {
-        pictures.set(key(file), await decode('assets/' + file.split('/').map(encodeURIComponent).join('/')));
+        pictures.set(pictureKey(file), await decodePicture('assets/' + file.split('/').map(encodeURIComponent).join('/')));
     }));
 }
 
 export function findPicture(path: string): Picture | undefined {
-    return pictures.get(key(path));
+    return pictures.get(pictureKey(path));
 }

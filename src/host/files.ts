@@ -7,9 +7,10 @@
 import { H } from './state.ts';
 import { ASSET_MANIFEST } from './asset_manifest.ts';
 
-const files: Record<string, Uint8Array> = {};                                      // key -> Uint8Array
+const files: Record<string, Uint8Array> = {};                                      // store key -> file bytes
 H.files = files;
 
+// The case-insensitive comparison form of a path: '\' separators, lower case.
 function normName(name: string): string {
     return name.replace(/\//g, '\\').toLowerCase();
 }
@@ -97,9 +98,10 @@ function idbOpen(): Promise<IDBDatabase | null> {
     });
 }
 
-function idbReadAll(db: IDBDatabase): Promise<[string, any][]> {
+// Every persisted [key, value] pair (values are Uint8Arrays as persistFile stores them).
+function idbReadAll(db: IDBDatabase): Promise<[string, unknown][]> {
     return new Promise((resolve) => {
-        const out: [string, any][] = [];
+        const out: [string, unknown][] = [];
         let tx: IDBTransaction;
         try {
             tx = db.transaction(IDB_STORE, 'readonly');
@@ -135,7 +137,7 @@ function persistFile(key: string): void {
 // Preload (every asset file is fetched before the game starts)
 // ---------------------------------------------------------------------------------------------------------------
 
-const FETCH_PARALLEL = 8;
+const FETCH_PARALLEL = 8;                                                  // concurrent fetches
 
 // Fetches every manifest file ('assets/<path>', relative to the page) into the store, then lays the persisted
 // files over it (a persisted file replaces the asset of the same name). onProgress(done, total) is optional.
