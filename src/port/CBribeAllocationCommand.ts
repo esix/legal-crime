@@ -23,8 +23,8 @@ export class CBribeAllocationCommand extends CCommand {
       let i = 0;                            // 16-bit loop index
       do {
         const idx = (i << 16) >> 16;
-        const st0 = div(fromInt32(this.param(idx)), fromDouble(PARAM_SCALE));
-        const share = toFloat32(st0);            // passed as float32
+        const q = div(fromInt32(this.param(idx)), fromDouble(PARAM_SCALE));
+        const share = toFloat32(q);            // passed as float32
         player.setBribeShare(i, share);
         i = (i + 1) & 0xffff;
       } while (i < 5);
@@ -48,8 +48,8 @@ export class CBribeAllocationCommand extends CCommand {
       let i = 0;
       do {
         const idx = (i << 16) >> 16;
-        const st0 = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
-        const scaled = crtFtol(st0);          // truncates
+        const product = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
+        const scaled = crtFtol(product);          // truncates
         this.setParam(idx, scaled);
         i = (i + 1) & 0xffff;
       } while (i < 5);

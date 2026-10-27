@@ -23,10 +23,10 @@ export class CExtortCommand extends CUnitOrderCommand {
         return super.finishCommand();
       }
       const distance = (this.actor as CCharacter).getDistanceTo(target);
-      const st1 = fromDouble(distance);    // float32 value, exact
-      const st0 = fromInt32(1);
+      const distanceFp = fromDouble(distance);    // float32 value, exact
+      const one = fromInt32(1);
       // 1.0 < distance, or unordered
-      if (x87LtOrUnordered(st0, st1)) {
+      if (x87LtOrUnordered(one, distanceFp)) {
         return super.finishCommand();
       }
       if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {

@@ -41,9 +41,9 @@ export class CPoliceRaidCommand extends CMovementCommand {
       }
       do {
         const distance = (this.raidTarget as CBusinessBuilding).getDistanceTo(station);
-        const st0 = fromDouble(distance);  // float32 value, exact
-        const dist = toFloat32(st0);
-        if (x87Lt(st0, fromDouble(bestDist))) {
+        const distanceFp = fromDouble(distance);  // float32 value, exact
+        const dist = toFloat32(distanceFp);
+        if (x87Lt(distanceFp, fromDouble(bestDist))) {
           bestDist = toFloat32(fromDouble(dist));
           best = station;
         }

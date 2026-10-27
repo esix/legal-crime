@@ -26,10 +26,10 @@ export class CStealCommand extends CUnitOrderCommand {
           break end;
         }
         const distance = (this.actor as CCharacter).getDistanceTo(dest);
-        const st1 = fromDouble(distance);  // float32 value, exact
-        const st0 = fromInt32(1);
+        const distanceFp = fromDouble(distance);  // float32 value, exact
+        const one = fromInt32(1);
         // 1.0 < distance, or unordered
-        if (x87LtOrUnordered(st0, st1)) {
+        if (x87LtOrUnordered(one, distanceFp)) {
           break end;
         }
         // Leaving this block early means the destination belongs to someone else: steal from it.

@@ -21,9 +21,9 @@ export class CMarketShareCondition extends CVictoryCondition {
       const playerObj = objList.seek(4, 0);
       // The original does not test for NULL here; an empty list 2 dereferences NULL, ported literally.
       const shareOut = playerObj.getMarketShare(this.marketIndex);
-      const st1 = fromDouble(shareOut);
-      const st0 = fromDouble(this.marketShareThreshold);
-      if (x87Lt(st0, st1)) {                              // threshold < share
+      const shareFp = fromDouble(shareOut);
+      const thresholdFp = fromDouble(this.marketShareThreshold);
+      if (x87Lt(thresholdFp, shareFp)) {                              // threshold < share
         return 1;
       }
       return 0;

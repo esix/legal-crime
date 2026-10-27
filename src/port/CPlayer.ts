@@ -396,11 +396,11 @@ export class CPlayer extends CGameObject {
       }
       let tierBase = INCOME_HEAT_CURVE[tier].key;
       let diff = (this.grossIncome - tierBase) | 0;
-      let st0 = mul(fromDouble(INCOME_HEAT_CURVE[tier + 1].value), fromInt32(diff));
+      let value = mul(fromDouble(INCOME_HEAT_CURVE[tier + 1].value), fromInt32(diff));
       diff = (INCOME_HEAT_CURVE[tier + 1].key - tierBase) | 0;
-      st0 = div(st0, fromInt32(diff));
-      st0 = add(st0, fromDouble(INCOME_HEAT_CURVE[tier].value));
-      const incomeHeat = toFloat32(st0);
+      value = div(value, fromInt32(diff));
+      value = add(value, fromDouble(INCOME_HEAT_CURVE[tier].value));
+      const incomeHeat = toFloat32(value);
       tier = 0;
       key = this.bribeTotals[4];
       if (key > POLICE_RELIEF_CURVE[1].key) {
@@ -411,11 +411,11 @@ export class CPlayer extends CGameObject {
       }
       tierBase = POLICE_RELIEF_CURVE[tier].key;
       diff = (this.bribeTotals[4] - tierBase) | 0;
-      st0 = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
+      value = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
       diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
-      st0 = div(st0, fromInt32(diff));
-      st0 = add(st0, fromDouble(POLICE_RELIEF_CURVE[tier].value));
-      const policeRelief = toFloat32(st0);
+      value = div(value, fromInt32(diff));
+      value = add(value, fromDouble(POLICE_RELIEF_CURVE[tier].value));
+      const policeRelief = toFloat32(value);
       return { incomeHeat, policeRelief, tierBase };
     }
 
@@ -442,11 +442,11 @@ export class CPlayer extends CGameObject {
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
     spendFavoursFor(actionId: number) {
       if (this.hasFavoursFor(actionId) !== 0) {
-        const st0 = fromDouble(FAVOUR_ACTIONS[actionId].points);
+        const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
         const catIdx = FAVOUR_ACTIONS[actionId].category;
         // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold category
         // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
-        this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), st0));
+        this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), cost));
         return 1;
       }
       return 0;

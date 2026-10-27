@@ -199,8 +199,8 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const distance = hq.getDistanceTo(unit);
-      const st0 = fromDouble(distance);
-      const sw = fcomSW(st0, fromDouble(HQ_ALERT_DISTANCE));
+      const distanceFp = fromDouble(distance);
+      const sw = fcomSW(distanceFp, fromDouble(HQ_ALERT_DISTANCE));
       if ((sw & 0x400) === 0) {                 // ordered (an unordered compare sends the unit home)
         if ((sw & 0x100) !== 0) {               // distance < 10.0: already near the HQ
           // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
@@ -333,9 +333,9 @@ export class CAIPlayer extends CPlayer {
         if (building.getOwner() === this && building.getKind() === 0 && building.getIllegalKind() === 0 &&
             building.getCurrentCommand() === 0) {
           const distance = building.getDistanceTo(hq);
-          const st0 = fromDouble(distance);
-          dist = toFloat32(st0);
-          if (x87Lt(st0, fromDouble(bestDist))) {
+          const distanceFp = fromDouble(distance);
+          dist = toFloat32(distanceFp);
+          if (x87Lt(distanceFp, fromDouble(bestDist))) {
             const bizType = this.chooseBusinessType(building);
             if (bizType !== 0) {
               bestType = bizType;
@@ -417,8 +417,8 @@ export class CAIPlayer extends CPlayer {
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
           const distance = hq.getDistanceTo(unit);
-          const st0 = fromDouble(distance);
-          if (x87Lt(st0, fromDouble(INTRUDER_DISTANCE))) {
+          const distanceFp = fromDouble(distance);
+          if (x87Lt(distanceFp, fromDouble(INTRUDER_DISTANCE))) {
             intruder = unit;
           }
         }

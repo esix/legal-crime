@@ -38,9 +38,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       do {
         const distance = (this.destination as CMapObject).getDistanceTo(station);
-        const st0 = fromDouble(distance);
-        dist = toFloat32(st0);
-        if (x87Lt(st0, fromDouble(bestDist))) {
+        const distanceFp = fromDouble(distance);
+        dist = toFloat32(distanceFp);
+        if (x87Lt(distanceFp, fromDouble(bestDist))) {
           bestDist = toFloat32(fromDouble(dist));
           nearest = station;
         }
@@ -71,10 +71,10 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       if (this.arrestPhase === 0xb) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const st1 = fromDouble(distance);
-        const st0 = fromInt32(1);
+        const distanceFp = fromDouble(distance);
+        const one = fromInt32(1);
         let doStop = false;
-        if (x87Ge(st0, st1)) {                // 1.0 >= distance
+        if (x87Ge(one, distanceFp)) {                // 1.0 >= distance
           doStop = true;
         } else {
           const now = this.world.getGameTimeValue();
@@ -98,9 +98,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
       this.resetPositionHistory();
       if (this.arrestPhase === 0xa) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const st0 = fromDouble(distance);
+        const distanceFp = fromDouble(distance);
         // distance > 5.0, or unordered
-        if (!x87Le(st0, fromDouble(ARREST_DISTANCE))) {
+        if (!x87Le(distanceFp, fromDouble(ARREST_DISTANCE))) {
           stopGameSound(8);
           this.arrestPhase = 0xc;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
@@ -118,9 +118,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
       if (this.arrestPhase === 0xb) {
         stopGameSound(8);
         const distance2 = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const st1 = fromDouble(distance2);
-        const st0b = fromInt32(1);
-        if (x87Ge(st0b, st1)) {               // 1.0 >= distance
+        const distanceFp = fromDouble(distance2);
+        const one = fromInt32(1);
+        if (x87Ge(one, distanceFp)) {               // 1.0 >= distance
           const suspectOwner = this.suspect.getOwner();
           const localPlayer = this.world.getLocalPlayer();
           if (suspectOwner === localPlayer) {

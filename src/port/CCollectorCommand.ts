@@ -33,10 +33,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
         pc = 0x428f20;
       } else {
         const distance = (this.actor as CCharacter).getDistanceTo(this.destination);
-        const st1 = fromDouble(distance);  // float32 value, exact
-        const st0 = fromInt32(1);
+        const distanceFp = fromDouble(distance);  // float32 value, exact
+        const one = fromInt32(1);
         // 1.0 < distance, or unordered
-        if (x87LtOrUnordered(st0, st1)) {
+        if (x87LtOrUnordered(one, distanceFp)) {
           pc = 0x428f20;
         } else if (this.destination.getKind() === 9) {
           pc = 0x428fe6;
@@ -228,9 +228,9 @@ export class CCollectorCommand extends CUnitOrderCommand {
           }
           if (match) {
             const distance = (this.actor as CCharacter).getDistanceTo(obj);
-            const st0 = fromDouble(distance);
-            const dist = toFloat32(st0);
-            if (x87Lt(st0, fromDouble(bestDist))) {
+            const distanceFp = fromDouble(distance);
+            const dist = toFloat32(distanceFp);
+            if (x87Lt(distanceFp, fromDouble(bestDist))) {
               bestDist = toFloat32(fromDouble(dist));
               best = obj;
             }

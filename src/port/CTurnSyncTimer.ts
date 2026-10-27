@@ -22,7 +22,6 @@ export class CTurnSyncTimer extends CGameObject {
     // Starts the first sync period.
     onAddedToWorld() {
       const timeRef = this.world.getGameTimeValue();
-      // result unused
       const periodTime = roundUpToNextPeriod(timeRef);
       this.syncStartTick = readTickCount() | 0;
       this.isSyncTimedOut = 0;
@@ -35,7 +34,7 @@ export class CTurnSyncTimer extends CGameObject {
     // Event handler. Code 2: per-period update; code 1: relay a command and return the game-over state.
     // Other codes return 0.
     onTimerEvent(eventCode: number) {
-      let res = 0;
+      let result = 0;
       const code = int16(eventCode);
       if (code === 2) {
         if (this.world.isGameRunning() === 0) {
@@ -72,7 +71,6 @@ export class CTurnSyncTimer extends CGameObject {
           this.hasLocalNotice = 0;
           this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
           const timeRef = this.world.getGameTimeValue();
-          // result unused
           const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;
           // result unused
@@ -85,7 +83,7 @@ export class CTurnSyncTimer extends CGameObject {
             this.hasLocalNotice = 1;
           }
           this.world.checkVictoryConditionsAndEndEpisode();          // result unused
-          res = 1;
+          result = 1;
         } else {
           // Otherwise delete the first entry of category list 0xf.
           const list = this.world.getCategoryList(0xf);
@@ -99,9 +97,9 @@ export class CTurnSyncTimer extends CGameObject {
         }
       } else if (code === 1) {
         this.world.receiveRelayedCommand();            // result unused
-        res = this.world.isGameRunning();
+        result = this.world.isGameRunning();
       }
-      return res;
+      return result;
     }
 
     // Original: sub_437250 at 0x437250
