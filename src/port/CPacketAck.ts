@@ -11,6 +11,7 @@ import { CNetPlayerSlot, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { storeText } from "./packets.ts";
+import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
 
 // vtable 0x48df48
@@ -52,7 +53,7 @@ export class CPacketAck extends CPacket {
     // Takes a SOCKADDR_IN by value as its four dwords (sin_family | sin_port << 16, sin_addr, sin_zero[0..3],
     // sin_zero[4..7]).
     /** Constructor (CPacketAck). */
-    initPacketAckFromAddr(familyPort: any, ipAddr: any, sinZeroLo: any, sinZeroHi: any): any {
+    initPacketAckFromAddr(familyPort: number, ipAddr: number, sinZeroLo: number, sinZeroHi: number): any {
         this.initPacket();
         setClass(this, CPacketAck);
         const zero = 0;
@@ -83,14 +84,14 @@ export class CPacketAck extends CPacket {
     // Original: sub_442dd3 at 0x442dd3
     // Builds "-1 %ld %d %ld\n" with type 0xb, (short)playerId, sendTick. A CPacket builder.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
-    buildPingRequest(playerId: any, sendTick: any) {
+    buildPingRequest(playerId: number, sendTick: number) {
         return this.setPayloadMessage(format("-1 %ld %d %ld\n", 0xb, (playerId << 16) >> 16, sendTick));
     }
 
     // Original: sub_442e25 at 0x442e25
     // Builds "-1 %ld %d %ld\n" with type 0xc, (short)playerId, echoedTick. A CPacket builder.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
-    buildPingReply(playerId: any, echoedTick: any) {
+    buildPingReply(playerId: number, echoedTick: number) {
         return this.setPayloadMessage(format("-1 %ld %d %ld\n", 0xc, (playerId << 16) >> 16, echoedTick));
     }
 
@@ -137,14 +138,14 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a180 at 0x45a180
     // Builds "-2 %ld %u\n" with type 0xb, (unsigned char)assignedPlayerId.
     /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
-    buildJoinAccepted(assignedPlayerId: any) {
+    buildJoinAccepted(assignedPlayerId: number) {
         return this.setPayloadMessage(format("-2 %ld %u\n", 0xb, assignedPlayerId & 0xff));
     }
 
     // Original: sub_45a1d0 at 0x45a1d0
     // Builds "-2 %ld %u %u %d\n" with type 0xe, (uchar)droppedPlayerId, (schar)turnSequence, (short)reason.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
-    buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any) {
+    buildPlayerDroppedNotice(droppedPlayerId: number, turnSequence: number, reason: number) {
         return this.setPayloadMessage(format("-2 %ld %u %u %d\n", 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16));
     }
 
@@ -152,7 +153,7 @@ export class CPacketAck extends CPacket {
     // Builds "-2 %ld %u %u\n" with type 0xf, (uchar)senderId, (uchar)targetId, then appends after the text's NUL
     // a length byte and the payload of innerPacket.
     /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
-    buildRelayedPacket(senderId: any, targetId: any, innerPacket: any) {
+    buildRelayedPacket(senderId: number, targetId: number, innerPacket: CPacket) {
         this.payload.fill(0);
         const headerLength = storeText(this.payload, 1, format("-2 %ld %u %u\n", 0xf, senderId & 0xff, targetId & 0xff));
         const innerLength = innerPacket.getPayloadLength();
@@ -177,21 +178,21 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a3f0 at 0x45a3f0
     // Builds "%d 0 %d\n" with 7, (short)playerId.
     /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
-    buildHostPlayerQuitMessage(playerId: any) {
+    buildHostPlayerQuitMessage(playerId: number) {
         return this.setPayloadMessage(format("%d 0 %d\n", 7, (playerId << 16) >> 16));
     }
 
     // Original: sub_45a490 at 0x45a490
     // Builds "%d 0 %d\n" with 0x13, (short)playerId.
     /** Formats a host "%d 0 %d" type-19 message for the given player id. */
-    buildHostType19Message(playerId: any) {
+    buildHostType19Message(playerId: number) {
         return this.setPayloadMessage(format("%d 0 %d\n", 0x13, (playerId << 16) >> 16));
     }
 
     // Original: sub_45a4e0 at 0x45a4e0
     // The first argument is never read. Builds "%d %d\n" with 5, (signed char)nextSequence.
     /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
-    buildTurnSequenceMessage(unused1: any, nextSequence: any) {
+    buildTurnSequenceMessage(unused1: number, nextSequence: number) {
         return this.setPayloadMessage(format("%d %d\n", 5, (nextSequence << 24) >> 24));
     }
 
@@ -199,7 +200,7 @@ export class CPacketAck extends CPacket {
     // The first argument is never read; slotList is a CList of CNetPlayerSlot items. Builds "-2 %ld\n" with type
     // 0xc, then after the text's NUL the item count (word) and for each item its id byte and its 16-byte SOCKADDR_IN.
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
-    buildPlayerTable(unused1: any, slotList: any) {
+    buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>) {
         this.payload.fill(0);
         let value: any = storeText(this.payload, 1, format("-2 %ld\n", 0xc));
         // the original keeps the offset in a 16-bit register
@@ -208,7 +209,7 @@ export class CPacketAck extends CPacket {
         wr16(this.payload, (offset << 16) >> 16, value & 0xffff);
         offset = (offset + 2) & 0xffff;
         value = slotList.moveFirst();
-        let slot: any = value;
+        let slot: CNetPlayerSlot | 0 = value;
         while (slot !== 0) {
             value = slot.getPlayerId();
             // UNVERIFIED: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
@@ -260,7 +261,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a8e4 at 0x45a8e4
     // Only the low byte of playerId is read. Returns ackNumber.
     /** Sets the sequence number, player id byte and ack number fields. */
-    setHeader(sequence: any, playerId: any, ackNumber: any) {
+    setHeader(sequence: number, playerId: number, ackNumber: number) {
         this.sequence = sequence | 0;
         this.playerId = (playerId << 24) >> 24;
         this.ackNumber = ackNumber | 0;
@@ -269,7 +270,7 @@ export class CPacketAck extends CPacket {
 
     // Original: sub_45a932 at 0x45a932
     /** Copies the embedded peer SOCKADDR_IN into outAddr and returns outAddr. */
-    copyAddressTo(outAddr: any) {
+    copyAddressTo(outAddr: SockAddrIn) {
         const srcAddr = this.peerAddress;
         outAddr.sinFamily = srcAddr.sinFamily;                            // family
         outAddr.sinPort = srcAddr.sinPort;                            // port
@@ -281,7 +282,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a956 at 0x45a956
     // Returns the temporary SOCKADDR_IN filled by copyAddressTo (a stack local in the original).
     /** Copies payload, length, header fields and peer address from another CPacketAck. */
-    assignFromPacketAck(source: any) {
+    assignFromPacketAck(source: CPacketAck) {
         const len = source.getPayloadLength();
         const data = source.getPayloadBuffer();
         this.setPayloadBytes(data, len);
@@ -294,20 +295,19 @@ export class CPacketAck extends CPacket {
         value = source.getAckNumber();
         this.ackNumber = value | 0;
         const addrBuf = new SockAddrIn();                          // local SOCKADDR_IN, filled by copyAddressTo
-        value = source.copyAddressTo(addrBuf);
-        const srcAddr = value;
+        const srcAddr = source.copyAddressTo(addrBuf);
         const dstAddr = this.peerAddress;
         dstAddr.sinFamily = srcAddr.sinFamily;                            // family
         dstAddr.sinPort = srcAddr.sinPort;                            // port
         dstAddr.sinAddr = srcAddr.sinAddr;                            // address
         dstAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
-        return value;
+        return srcAddr;
     }
 
     // Original: sub_45a9d0 at 0x45a9d0
     // Returns the length.
     /** Copies only the payload bytes and length from another packet. */
-    assignPayloadFrom(source: any) {
+    assignPayloadFrom(source: CPacket) {
         const len = source.getPayloadLength();
         const data = source.getPayloadBuffer();
         this.setPayloadBytes(data, len);
@@ -319,7 +319,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45b3d0 at 0x45b3d0
     // Returns ackNumber.
     /** Stores the acknowledgement number. */
-    setAckNumber(ackNumber: any) {
+    setAckNumber(ackNumber: number) {
         this.ackNumber = ackNumber | 0;
         return ackNumber;
     }
@@ -355,7 +355,7 @@ export class CPacketAck extends CPacket {
     // the text's NUL: length byte at payload[2 + len], data from payload[3 + len]. Returns the new packet and the
     // low bytes of the two numbers (which the original stores through pointers).
     /** Parses a type-15 relay header: the recovery peer and slot ids, and a new CPacketAck of the embedded bytes. */
-    unwrapRelayedPacket(): { packet: any; recoveryPeerId: number; slotId: number } {
+    unwrapRelayedPacket(): { packet: CPacketAck | 0; recoveryPeerId: number; slotId: number } {
       // UNVERIFIED: the two values are uninitialised locals in the original (garbage if sscanf does not assign
       // them); 0 here.
       const text = this.payload.subarray(1);
@@ -384,11 +384,11 @@ export class CPacketAck extends CPacket {
     // (word count; each record = id byte + 16-byte SOCKADDR_IN) marks the slot found by id or creates one, then
     // deletes the slots that stayed unmarked.
     /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
-    applyPlayerTable(comm: any, ownPlayerId: any) {
-      let retVal = comm.getSlotList();
+    applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number) {
+      let retVal: any = comm.getSlotList();
       const slotList = retVal;
       retVal = slotList.moveFirst();
-      let slotItem = retVal;
+      let slotItem: CNetPlayerSlot | 0 = retVal;
       // first pass: unmark every slot
       while (slotItem !== 0) {
         slotItem.setListed(0);
@@ -444,7 +444,7 @@ export class CPacketAck extends CPacket {
           retVal = slotItem.isListed();
           if ((retVal & 0xffff) === 0) {
             retVal = slotList.removeCurrent();
-            if (slotItem !== 0) {
+            if ((slotItem as CNetPlayerSlot | 0) !== 0) {
               retVal = slotItem.destroy(1);
             }
             retVal = slotList.moveFirst();
