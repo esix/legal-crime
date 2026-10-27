@@ -13,11 +13,13 @@
 import { H } from './state.ts';
 import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
 import { cbyte } from '../runtime/mem.ts';
-import type { ChildWindow, Hwnd } from './state.ts';
+import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from './state.ts';
+import type { CText } from './draw.ts';
 import type { Rect } from '../port/structs.ts';
 
 // The MCIWnd host window object (MCIWndCreateA).
 export interface MciWindow extends ChildWindow {
+    kind: 'MCIWnd';
     style: number;
     file: string;
     mode: number;
@@ -68,15 +70,21 @@ const MCIERR_INVALID_DEVICE_NAME = 263;
 // (MCI_CLOSE/STOP on an unopened id return nonzero); no device is ever opened by this host.
 const MCIERR_INVALID_DEVICE_ID = 257;
 
+// MCI_OPEN_PARMS as CCDAudio passes it.
+interface MciOpenParms {
+    deviceId: number;
+    deviceType: string;
+}
+
 // mciSendCommandA — CCDAudio sends MCI_OPEN 0x803 / MCI_SET 0x80d / MCI_STATUS 0x814 / MCI_PLAY 0x806 /
 // MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array, except MCI_OPEN's
 // { deviceId, deviceType }.
 // MCI_OPEN of "cdaudio" returns a nonzero MCIERR and writes nothing; every other command fails
 // because no device id is ever valid.
-export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: number, dwParam: any): number {
+export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: number, dwParam: MciOpenParms | Uint8Array | 0): number {
     if (uMsg === MCI_OPEN) {
         if ((fdwCommand & MCI_OPEN_TYPE) && !(fdwCommand & MCI_OPEN_TYPE_ID)) {
-            const type = dwParam.deviceType;
+            const type = (dwParam as MciOpenParms).deviceType;
             if (type.toLowerCase() === 'cdaudio') return MCIERR_INVALID_DEVICE_NAME;
         }
         // UNVERIFIED: no other MCI device is opened by the game.
@@ -100,9 +108,9 @@ const MCI_PLAY = 0x806;                       // MCIWndPlay = SendMessage(hwnd, 
 // the MCI_PLAY that follows posts MCIWNDM_NOTIFYMODE STOP (zero-length video, see mciWndSendMessage). Nothing is
 // rendered for it (UNVERIFIED: the real window shows its border/background and, because MCIWNDF_NOERRORDLG is
 // not in 0x10a, an MCI error box).
-export function MCIWndCreateA(hwndParent: Hwnd, hInstance: any, dwStyle: number, szFile: any): MciWindow {
+export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule | 0, dwStyle: number, szFile: CText): MciWindow {
     const w = {
-        kind: 'MCIWnd',
+        kind: 'MCIWnd' as const,
         parent: hwndParent,
         hInstance,
         style: dwStyle >>> 0,                 // 0x10a = NOPLAYBAR 2 | NOMENU 8 | NOTIFYMODE 0x100
@@ -124,7 +132,7 @@ export function MCIWndCreateA(hwndParent: Hwnd, hInstance: any, dwStyle: number,
 }
 
 // Helper (not an original function): is `hwnd` an MCIWnd host object made by MCIWndCreateA?
-export function isMciWnd(hwnd: any): boolean {
+export function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
     return typeof hwnd === 'object' && hwnd !== null && hwnd.kind === 'MCIWnd';
 }
 
@@ -149,7 +157,7 @@ export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: 
 // Helper for USER32 SendMessageA to an MCIWnd. Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result
 // ignored). Returns an MCI error because the media is never open here; the video is treated as zero-length and
 // finished (STOP posted at once).
-export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: any, lParam: any): number {
+export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === MCI_PLAY) {
         // Deliberate deviation: the absent .avi is treated as a video of zero length that has finished playing,
         // so the game takes the path it takes after Welcome.avi / Final.avi end: MCIWnd (style 0x10a has
@@ -172,7 +180,7 @@ export function mciWndDestroyWindow(hwnd: MciWindow): number {
 
 // GetWindowRect (USER32) — sole call site sub_468215 passes the MCIWnd window; on 0 it returns 0.
 // Returns the MCIWnd rect in screen coordinates and 1; an invalid HWND (0) returns 0.
-export function GetWindowRect(hWnd: any, lpRect: Rect): number {
+export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndGetWindowRect(hWnd, lpRect);
     // UNVERIFIED: no game call site passes another window.
@@ -181,7 +189,7 @@ export function GetWindowRect(hWnd: any, lpRect: Rect): number {
 
 // MoveWindow (USER32) — sole call site sub_468215: MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w, h, FALSE).
 // Sets the overlay rect; returns 1 (0 for an invalid HWND).
-export function MoveWindow(hWnd: any, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
+export function MoveWindow(hWnd: Hwnd, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndMoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);
     // UNVERIFIED: no game call site moves another window.

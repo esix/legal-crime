@@ -8,8 +8,7 @@
 // Owner: core (user32.ts / kernel32.ts / msgqueue.ts / input.ts / cursor.ts / winmain.ts)
 //   hInstance   host module object { kind: 'module', name } passed as WinMain hInstance; non-zero,
 //               also the resource module for LoadCursorA/LoadIconA (set by winmain.ts boot()).
-//   hwnd        the main game window created by CreateWindowExA, 0 before. Shape:
-//               { hostId, kind: 'main', className, title, style, x, y, cx, cy, visible, destroyed, children: [] }.
+//   hwnd        the main game window created by CreateWindowExA (a MainWindow below), 0 before.
 //               HWND values given to the game are these objects; NULL = 0.
 //               Child windows (the MCIWnd video window, mm.ts MCIWndCreateA, kind 'MCIWnd') are created with user32.ts
 //               hostRegisterChildWindow(parent, child) and must provide
@@ -18,10 +17,9 @@
 //               Notifications to the game (MCIWNDM_NOTIFYMODE 0x4c8, MM_MCINOTIFY 0x3b9) are posted with
 //               user32.ts PostMessageA(H.hwnd, ...).
 //   wndProc     lpfnWndProc from RegisterClassA (mainWindowProc); hostSend calls it.
-//   wndClass    { name, style, wndProc, hInstance, hIcon, hCursor, hbrBackground } registered class.
-//   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }. Records:
-//               { hwnd, message, wParam, lParam, time, x, y, key, ctrl, alt } (msgqueue.ts header).
-//   timers      Map key -> { hwnd, id, period, proc, nextDue, ready }.
+//   wndClass    the class registered by RegisterClassA (WndClassInfo below), null before.
+//   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }; records are QueuedMessage below.
+//   timers      Map timer key (window + id) -> HostTimer below.
 //   keyState    Uint8Array(256) message-time key state: bit 0x80 down, bit 0x01 toggle (GetKeyState).
 //   cursorPos   { x, y } real-time cursor in 800x600 surface coordinates (GetCursorPos).
 //   cursor      current cursor handle (SetCursor): a cursor object from LoadCursorA, or 0 = hidden.
@@ -43,6 +41,7 @@
 //               '/' == '\'). Owned by files.ts, filled by preloadAssets().
 //   registry    host registry: static table, empty, set by registry.ts.
 import type { Surface } from './display.ts';
+import type { GdiBrush, GdiFont, GdiPen } from './dc.ts';
 
 // The host module object given to the game as hInstance (winmain.ts boot()).
 export interface HostModule {
@@ -51,16 +50,21 @@ export interface HostModule {
 }
 
 // A window procedure: the game's mainWindowProc, or a child window's host procedure.
-export type WndProc = (hwnd: any, message: number, wParam: any, lParam: any) => any;
+export type WndProc = (hwnd: HostWindow, message: number, wParam: WParam, lParam: LParam) => any;
 
-interface HostWindowBase {
-  hostId: number;
-  parent: Hwnd;
-  hInstance: any;
-  destroyed: boolean;
-}
+// A TIMERPROC (SetTimer's lpTimerFunc). The game always passes NULL (0).
+export type TimerProc = (hwnd: Hwnd, message: number, idEvent: number, time: number) => void;
+
+// Message parameters. Most are numbers; a few messages carry a handle, a function or an object instead:
+//   wParam = an HWND for WM_SETCURSOR (the window under the cursor) and MCIWNDM_NOTIFYMODE (the MCIWnd window),
+//   lParam = the TIMERPROC for WM_TIMER (always 0 in this game), or a game object for the game's own message
+//            0x3e9 (CApp.forwardWorldNotify).
+export type WParam = number | HostWindow;
+export type LParam = number | TimerProc | object;
+
 // The main game window (user32.ts CreateWindowExA).
-export interface MainWindow extends HostWindowBase {
+export interface MainWindow {
+  hostId: number;
   kind: 'main';
   className: string;
   title: string;
@@ -70,50 +74,59 @@ export interface MainWindow extends HostWindowBase {
   y: number;
   cx: number;
   cy: number;
+  parent: Hwnd;                 // hWndParent of CreateWindowExA (0: the game creates a top-level popup)
+  hInstance: HostModule | 0;
   visible: boolean;
+  destroyed: boolean;
   children: ChildWindow[];
 }
 // A child host window (the MCIWnd video window, mm.ts MCIWndCreateA); see the "hwnd" contract above.
-export interface ChildWindow extends HostWindowBase {
-  kind: string;
-  hostWndProc(hwnd: any, message: number, wParam: any, lParam: any): number;
-  hostDestroy(hwnd: any): number;
+export interface ChildWindow {
+  hostId: number;
+  kind: 'child' | 'MCIWnd';     // 'child' unless the creator set its own kind
+  parent: MainWindow | 0;
+  hInstance: HostModule | 0;
+  destroyed: boolean;
+  hostWndProc(hwnd: ChildWindow, message: number, wParam: WParam, lParam: LParam): number;
+  hostDestroy(hwnd: ChildWindow): number;
 }
 export type HostWindow = MainWindow | ChildWindow;
 // HWND: a host window object, or 0 (NULL).
 export type Hwnd = HostWindow | 0;
 
+// The class registered by RegisterClassA (user32.ts).
 export interface WndClassInfo {
   name: string;
   style: number;
   wndProc: WndProc;
-  hInstance: any;
-  hIcon: any;
-  hCursor: any;
-  hbrBackground: any;
+  hInstance: HostModule | 0;
+  hIcon: IconHandle | 0;
+  hCursor: CursorHandle | 0;
+  hbrBackground: GdiBrush | GdiPen | GdiFont;
 }
 
 // A queued message record (msgqueue.ts header).
 export interface QueuedMessage {
-  hwnd: any;
+  hwnd: Hwnd;
   message: number;
-  wParam: any;
-  lParam: any;
-  time: number;
-  x: number;
+  wParam: WParam;
+  lParam: LParam;
+  time: number;                 // GetTickCount at enqueue (MSG.time)
+  x: number;                    // cursor position at enqueue (MSG.pt)
   y: number;
-  key: string;
+  key: string;                  // KeyboardEvent.key of a keyboard message, '' otherwise (TranslateMessage)
   ctrl: boolean;
   alt: boolean;
 }
 
+// A SetTimer timer (msgqueue.ts timerSet).
 export interface HostTimer {
   hwnd: Hwnd;
   id: number;
-  period: number;
-  proc: any;
-  nextDue: number;
-  ready: boolean;
+  period: number;               // ms
+  proc: TimerProc | 0;
+  nextDue: number;              // tick at which it next falls due
+  ready: boolean;               // a WM_TIMER is pending
 }
 
 // Cursor and icon handles (cursor.ts LoadCursorA / LoadIconA).

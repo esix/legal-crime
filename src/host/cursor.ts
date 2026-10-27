@@ -2,7 +2,7 @@
 // LoadCursorA / LoadIconA / SetCursor (user32.ts). The cursors are PNG files in assets/cursors/ and are shown as
 // CSS cursors; the window icon is the page icon (index.html links assets/icon.png).
 
-import type { CursorHandle, IconHandle } from './state.ts';
+import type { CursorHandle, HostModule, IconHandle } from './state.ts';
 
 // Resource name (upper case) → picture and hotspot. All four are 32x32.
 const CURSORS: Record<string, { url: string, hotX: number, hotY: number }> = {
@@ -19,7 +19,7 @@ const iconCache = new Map<string, IconHandle | 0>();
 // Host behaviour of LoadCursorA. The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own
 // module (names are case-insensitive), and LoadCursorA(NULL, "ARRORCUR") for the window class, which fails: it is
 // not a system cursor. Returns a cursor handle { kind: 'cursor', name, url, hotX, hotY } or 0.
-export function loadCursor(hInstance: any, cursorName: any): CursorHandle | 0 {
+export function loadCursor(hInstance: HostModule | 0, cursorName: string | number): CursorHandle | 0 {
     if (typeof cursorName !== 'string') {
         // UNVERIFIED: cursors by number (system IDC_* or resource ids) are never requested by the game.
         throw new Error('LoadCursorA: cursor id ' + cursorName + ' is not used by the game');
@@ -35,7 +35,7 @@ export function loadCursor(hInstance: any, cursorName: any): CursorHandle | 0 {
 
 // Host behaviour of LoadIconA. The game loads "LCICON" only for its window class. Returns an icon handle
 // { kind: 'icon', name } or 0.
-export function loadIcon(hInstance: any, iconName: any): IconHandle | 0 {
+export function loadIcon(hInstance: HostModule | 0, iconName: string | number): IconHandle | 0 {
     if (typeof iconName !== 'string') {
         // UNVERIFIED: icons by number (system IDI_* or resource ids) are never requested by the game.
         throw new Error('LoadIconA: icon id ' + iconName + ' is not used by the game');
