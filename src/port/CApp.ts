@@ -75,8 +75,8 @@ const MENU_SOUND_FILES = (() => {
 
 // The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback (the original
 // registers the code addresses of the two CApp methods).
-const onWorldLoadNotify = codePointer((app: CApp, value: any, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
-const forwardWorldNotify = codePointer((app: CApp, value: any, code: number) => app.forwardWorldNotify(value, code), 0x419310);
+const onWorldLoadNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
+const forwardWorldNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.forwardWorldNotify(value, code), 0x419310);
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -228,7 +228,7 @@ export class CApp {
     // Original: sub_4192f5 at 0x4192f5
     // CWorld notification callback, registered while a world loads. On code 0x400 it creates the game screen.
     /** World callback: on notification code 0x400 creates the game screen. */
-    onWorldLoadNotify(unused1: number, code: number) {
+    onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
         if ((code & 0xffff) === 0x400) {
             this.createGameScreen();
         }
@@ -240,7 +240,7 @@ export class CApp {
     // message 0x3e9 to the main window with wParam = (int16)code sign-extended and lParam = value.
     // Returns a 16-bit value.
     /** World callback: posts message 0x3e9 (code, value) to the main window unless code is 0x800. */
-    forwardWorldNotify(value: CGameObject, code: number) {
+    forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
         if (code16 !== 0x800) {
             const postResult = PostMessageA(G.mainWindow, 0x3e9, (code16 << 16) >> 16, value);

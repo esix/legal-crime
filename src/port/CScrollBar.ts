@@ -104,7 +104,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_406a34 at 0x406a34
     /** Non-virtual dtor body: restores the slider vtable and returns this. */
-    destructSlider(): any {
+    destructSlider(): this {
       setClass(this, CScrollBar);
       return this;
     }
