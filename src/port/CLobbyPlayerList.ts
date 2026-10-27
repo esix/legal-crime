@@ -8,6 +8,7 @@ import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
 import { CGameSetupPlayer } from "./classes.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import type { CList, CPacket } from "./classes.ts";
 // </imports>
 
@@ -165,7 +166,7 @@ export class CLobbyPlayerList {
             if (int16(res) > 0) {
               res = G.app.isAppActive();
               if (res !== 0) {
-                playGameSound(0x17, 0);
+                playGameSound(MENU_SOUND.NEW_GAMER, 0);
                 // playGameSound returns nothing: res keeps the isAppActive result.
               } else {
                 res = Beep(0x5dc, 0xfa);

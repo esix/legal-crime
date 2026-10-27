@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CMapSetupControl, CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format } from "./crt.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 
 export class CMapListEntry extends CRefItem {
@@ -71,8 +72,7 @@ export class CMapListEntry extends CRefItem {
       const startPoints = int16(mapCtl.getStartPointCount());
       const height = int16(mapCtl.getMapHeight());
       const width = int16(mapCtl.getMapWidth());
-      // string table, group 0x24, index 0
-      const fmt = G.stringTable.getString(0x24, 0);
+      const fmt = G.stringTable.getString(TEXT_GROUP.MAP_LIST_ENTRY, 0);   // "%s (%d, %d) Max %d gamers"
       this.displayText = format(fmt, this.mapName, width, height, startPoints);
       this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);

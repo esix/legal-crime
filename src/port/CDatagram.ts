@@ -15,6 +15,7 @@ import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOC
 import { CRefItem, setClass } from "./classes.ts";
 import type { SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { htonl, htons, ntohl, ntohs } from "./winsock.ts";
 // </imports>
 
@@ -345,7 +346,7 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ee63 at 0x43ee63
-    // Layout: htonl 0, htons 0, htonl gameId/value0/value1, htons version word, string-table string (0xb, 0),
+    // Layout: htonl 0, htons 0, htonl gameId/value0/value1, htons version word, the string-table title (TEXT_GROUP.DATAGRAM, 0),
     // playerName, htons word0/word1, locationName, htons word2, the version string, longText (max 0x36 chars) and
     // shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xa5.
     /** Builds a type-0x7d game announcement (ids, names, version, texts); returns length. */
@@ -360,7 +361,7 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 0x10, htonl(value1));
       // version word
       wr16(this.payload, 0x14, htons(highUint16(G.versionAndUnlicensedFlag)));
-      const title = G.stringTable.getString(0xb, 0);
+      const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
@@ -407,7 +408,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43f020 at 0x43f020
     // Layout: htonl 0, htons 0, htonl gameId/value0/value1, htons (version word + 1), extraText, htons extraWord,
-    // string-table string (0xb, 0), playerName, htons word0/word1, locationName, htons word2, the version string,
+    // the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons word0/word1, locationName, htons word2, the version string,
     // longText (max 0x36 chars) and shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xb7.
     /** Builds a type-0x7f game announcement (0x7d fields plus extra string/word); returns length. */
     buildMsg7fGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
@@ -427,7 +428,7 @@ export class CDatagram extends CRefItem {
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), extraText);
       wr16(this.payload, 0x26, htons(extraWord));
-      const title = G.stringTable.getString(0xb, 0);
+      const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x28), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)

@@ -5,6 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 
@@ -35,8 +36,7 @@ export class CLobbyPlayer extends CRefItem {
         this.initRefItem(0);                                 // CRefItem tag 0
         setClass(this, CLobbyPlayer);
         this.presentMark = 1;
-        // string table group 2, index 0
-        const defaultName = G.stringTable.getString(2, 0);
+        const defaultName = G.stringTable.getString(TEXT_GROUP.LOBBY_PLAYER, 0);   // "Error"
         this.nameText = cString(defaultName);
         // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
         // overwrites the following fields.

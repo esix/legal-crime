@@ -7,6 +7,8 @@ import { initLayout } from "../runtime/layouts.ts";
 import { idiv32 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
@@ -86,7 +88,7 @@ export class CAppStats {
         }
         // sentinel -1 in a pointer slot (not NULL)
         this.players[row] = -1;
-        const emptyName = G.stringTable.getString(0xf, 0);
+        const emptyName = G.stringTable.getString(TEXT_GROUP.APP_STATS, 0);   // "Unknown"
         this.playerNames[row] = cString(emptyName);
       }
       this.playerCount = 0;
@@ -107,7 +109,7 @@ export class CAppStats {
       if (world.getLocalPlayer() === 0) {
         return;
       }
-      const playerList = world.getCategoryList(2);
+      const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
       let playerObj: CPlayer | 0;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
@@ -184,11 +186,11 @@ export class CAppStats {
             }
           }
           let unitCount = 0;
-          const unitList = world.getCategoryList(1);
+          const unitList = world.getCategoryList(WORLD_LIST.CHARACTERS);
           let unit = unitList.seek(4, 0);
           while (unit !== 0) {
             if (unit.getOwner() === playerObj) {
-              if (unit.getUnitType() !== 7) {
+              if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
                 unitCount = (unitCount + 1) | 0;
               }
             }

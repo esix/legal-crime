@@ -9,6 +9,7 @@ import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
 import { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 
@@ -217,7 +218,7 @@ export class CGameList {
 
         if (G.app.isGameScreenActive() === 0) {
           if (G.app.isAppActive() !== 0) {
-            playGameSound(0x16, 0);
+            playGameSound(MENU_SOUND.NEW_GAME, 0);
           } else {
             Beep(0x3e8, 0xfa);
           }
