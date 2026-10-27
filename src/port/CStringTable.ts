@@ -14,9 +14,8 @@ export class CStringTable {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_466db0 at 0x466db0
-    // Returns this.
-    /** Constructor: sets the language (0 English, 1 Spanish, 2 Russian). */
-    initStringTable(language: number): any {
+    /** Constructor: sets the language (0 English, 1 Spanish, 2 Russian); returns this. */
+    initStringTable(language: number): this {
       this.language = language | 0;
       return this;
     }

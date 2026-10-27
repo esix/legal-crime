@@ -22,7 +22,7 @@ export class CSoundSlot {
     // Original: sub_408550 at 0x408550
     // Used as the vector-constructor callback for the application's slot array.
     /** Constructor: clears the wave path, the format and the sound; returns this. */
-    initSoundSlot(): any {
+    initSoundSlot(): this {
         this.wavePath = "";
         this.waveFormat = 0;
         this.soundBuffer = 0;
@@ -122,7 +122,7 @@ export class CSoundSlot {
 // Original: sub_41ee10 at 0x41ee10
 // Destructor of the application's CSoundSlot[0xcd] array.
 /** Destroys the application's 0xcd sound slots. */
-export function destroySoundSlotArray(slots: any) {
-    crtVecDtor(slots, 0x108, 0xcd, (slot: any, flags: number) => slot.destroySoundSlot(flags));
+export function destroySoundSlotArray(slots: CSoundSlot[]) {
+    crtVecDtor(slots, 0x108, 0xcd, (slot: CSoundSlot, flags: number) => slot.destroySoundSlot(flags));
     return; // the original returns a stale value here
 }

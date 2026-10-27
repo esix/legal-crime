@@ -44,7 +44,7 @@ export class CMapListEntry extends CRefItem {
 
     // Original: sub_426a30 at 0x426a30
     /** Sets the map entry's selected flag; returns the value. */
-    setSelected(selected: any) {
+    setSelected(selected: number) {
       this.selected = selected | 0;
       return selected;
     }
@@ -55,7 +55,7 @@ export class CMapListEntry extends CRefItem {
     // is built in displayText, so it stays there when the map does not load. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo() {
-      let mapCtl = new CMapSetupControl().initMapSetupControlDefault();
+      const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
       if ((mapCtl as CMapSetupControl | 0) === 0) {
         return 0;
       }
@@ -68,12 +68,12 @@ export class CMapListEntry extends CRefItem {
         crtOperatorDelete(mapCtl);
         return 0;
       }
-      const a3 = int16(mapCtl.getStartPointCount());
-      const a2 = int16(mapCtl.getMapHeight());
-      const a1 = int16(mapCtl.getMapWidth());
+      const startPoints = int16(mapCtl.getStartPointCount());
+      const height = int16(mapCtl.getMapHeight());
+      const width = int16(mapCtl.getMapWidth());
       // string table, group 0x24, index 0
       const fmt = G.stringTable.getString(0x24, 0);
-      this.displayText = format(fmt, this.mapName, a1, a2, a3);
+      this.displayText = format(fmt, this.mapName, width, height, startPoints);
       this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);
       return 1;
@@ -82,7 +82,7 @@ export class CMapListEntry extends CRefItem {
     // Original: sub_448200 at 0x448200
     // Copies name into both mapName and displayText.
     /** Constructor (CMapListEntry). */
-    initMapListEntry(name: any): any {
+    initMapListEntry(name: string): this {
       this.initRefItem(1);
       setClass(this, CMapListEntry);
       this.mapName = cString(name);

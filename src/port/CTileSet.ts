@@ -64,18 +64,17 @@ export class CTileSet {
 
     // Original: sub_437693 at 0x437693
     /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
-    initTileSet(): any {
-      const zero = 0;
-      this.imageSurfaces = zero;
-      this.imageCount = zero;
-      this.tiles = zero;
-      this.tileCount = zero;
-      this.globalFrame = zero;
+    initTileSet(): any {   // any: CGameScreen tests the result against 0
+      this.imageSurfaces = 0;
+      this.imageCount = 0;
+      this.tiles = 0;
+      this.tileCount = 0;
+      this.globalFrame = 0;
       this.maxFrameCount = 1;
-      this.clipLeft = zero;
-      this.clipTop = zero;
-      this.clipRight = zero;
-      this.clipBottom = zero;
+      this.clipLeft = 0;
+      this.clipTop = 0;
+      this.clipRight = 0;
+      this.clipBottom = 0;
       this.colorKey = 0xf2;
       return this;
     }
@@ -85,24 +84,24 @@ export class CTileSet {
     // pointers stay in the object.
     /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
     destroyTileSet() {
-      let res: any = this.tiles;
-      if (res !== 0) {
-        const tiles = res as (CTile | 0)[];
+      let result: any = this.tiles;
+      if (result !== 0) {
+        const tiles = result as (CTile | 0)[];
         for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
-          const tileObj = tiles[i];
-          if (tileObj !== 0) {
-            if ((tileObj as CTile | 0) !== 0) {            // redundant second test
-              tileObj.destroyTile();
-              res = crtOperatorDelete(tiles[i]);
+          const tile = tiles[i];
+          if (tile !== 0) {
+            if ((tile as CTile | 0) !== 0) {            // redundant second test
+              tile.destroyTile();
+              result = crtOperatorDelete(tiles[i]);
             }
           }
         }
-        res = crtOperatorDelete(this.tiles);
+        result = crtOperatorDelete(this.tiles);
       }
       if (this.imageSurfaces !== 0) {
-        res = crtOperatorDelete(this.imageSurfaces);
+        result = crtOperatorDelete(this.imageSurfaces);
       }
-      return res;
+      return result;
     }
 
     // Original: sub_437780 at 0x437780

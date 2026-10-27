@@ -13,7 +13,7 @@ export class CCollectorRecord extends CRefItem {
     declare collectorId: number;
     declare collectorActive: number;
     declare timeStamp: CPtr;
-    declare unknown14: number;
+    declare unknown14: number;   // written (0) when a collector is assigned, never read
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
     destroy(flags: number) {

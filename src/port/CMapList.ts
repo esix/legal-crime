@@ -25,7 +25,7 @@ export class CMapList {
 
     // Original: sub_448336 at 0x448336
     /** Constructs the embedded empty list; returns this. */
-    initMapList(): any {
+    initMapList(): this {
       this.maps.initList();
       return this;
     }

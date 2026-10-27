@@ -20,14 +20,13 @@ export class CTile {
 
     // Original: sub_4372c0 at 0x4372c0
     /** Constructor: zeroes size, frame count, image index and frame arrays; returns this. */
-    initTile(): any {
-      const zero = 0;
-      this.width = zero;
-      this.height = zero;
-      this.frameCount = zero;
-      this.imageIndex = zero;
-      this.frameX = zero;
-      this.frameY = zero;
+    initTile(): this {
+      this.width = 0;
+      this.height = 0;
+      this.frameCount = 0;
+      this.imageIndex = 0;
+      this.frameX = 0;
+      this.frameY = 0;
       return this;
     }
 
@@ -101,10 +100,10 @@ export class CTile {
       }
       let pos = 0;
       const next = () => {
-        const t = nextToken(line, pos);
-        if (t === null) return null;
-        pos = t.end;
-        return atoi(t.token) | 0;
+        const found = nextToken(line, pos);
+        if (found === null) return null;
+        pos = found.end;
+        return atoi(found.token) | 0;
       };
       const imageIndex = next();
       if (imageIndex === null) {
