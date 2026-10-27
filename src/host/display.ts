@@ -5,10 +5,10 @@
 //
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by createDisplay). H.canvas is read only.
-import { H } from './state.js';
+import { H } from './state.ts';
 import { findPicture } from './pictures.ts';
-import { cstrToJs } from './text.js';
-import { cssFromPixel } from './colors.js';
+import { cstrToJs } from './text.ts';
+import { cssFromPixel } from './colors.ts';
 
 /** A RECT (the game passes its Rect structs). */
 export interface RectLike {

@@ -42,9 +42,123 @@
 //               with '\' separators and on-disk case, value = Uint8Array; lookups are case-insensitive with
 //               '/' == '\'). Owned by files.js, filled by preloadAssets().
 //   registry    host registry: static table, empty, set by registry.js.
-/** @type {{ [key: string]: any, canvas: HTMLCanvasElement | null, ctx2d: CanvasRenderingContext2D | null,
- *            primary: import('./display.ts').Surface | null, audioCtx: AudioContext | null }} */
-export const H = {
+import type { Surface } from './display.ts';
+
+// The host module object given to the game as hInstance (winmain.ts boot()).
+export interface HostModule {
+  kind: 'module';
+  name: string;
+}
+
+// A window procedure: the game's mainWindowProc, or a child window's host procedure.
+export type WndProc = (hwnd: any, message: number, wParam: any, lParam: any) => any;
+
+interface HostWindowBase {
+  hostId: number;
+  parent: Hwnd;
+  hInstance: any;
+  destroyed: boolean;
+}
+// The main game window (user32.ts CreateWindowExA).
+export interface MainWindow extends HostWindowBase {
+  kind: 'main';
+  className: string;
+  title: string;
+  exStyle: number;
+  style: number;
+  x: number;
+  y: number;
+  cx: number;
+  cy: number;
+  visible: boolean;
+  children: ChildWindow[];
+}
+// A child host window (the MCIWnd video window, mm.ts MCIWndCreateA); see the "hwnd" contract above.
+export interface ChildWindow extends HostWindowBase {
+  kind: string;
+  hostWndProc(hwnd: any, message: number, wParam: any, lParam: any): number;
+  hostDestroy(hwnd: any): number;
+}
+export type HostWindow = MainWindow | ChildWindow;
+// HWND: a host window object, or 0 (NULL).
+export type Hwnd = HostWindow | 0;
+
+export interface WndClassInfo {
+  name: string;
+  style: number;
+  wndProc: WndProc;
+  hInstance: any;
+  hIcon: any;
+  hCursor: any;
+  hbrBackground: any;
+}
+
+// A queued message record (msgqueue.ts header).
+export interface QueuedMessage {
+  hwnd: any;
+  message: number;
+  wParam: any;
+  lParam: any;
+  time: number;
+  x: number;
+  y: number;
+  key: string;
+  ctrl: boolean;
+  alt: boolean;
+}
+
+export interface HostTimer {
+  hwnd: Hwnd;
+  id: number;
+  period: number;
+  proc: any;
+  nextDue: number;
+  ready: boolean;
+}
+
+// Cursor and icon handles (cursor.ts LoadCursorA / LoadIconA).
+export interface CursorHandle {
+  kind: 'cursor';
+  name: string;
+  url: string;
+  hotX: number;
+  hotY: number;
+}
+export interface IconHandle {
+  kind: 'icon';
+  name: string;
+}
+
+// A host registry key (registry.ts): its values by name.
+export interface RegistryKey {
+  values?: Record<string, { type: number, data: Uint8Array }>;
+}
+
+export interface HostState {
+  // core
+  hInstance: HostModule | 0;
+  hwnd: MainWindow | 0;
+  wndProc: WndProc | 0;
+  wndClass: WndClassInfo | null;
+  msgQueue: { posted: QueuedMessage[], input: QueuedMessage[], quitPending: boolean, exitCode: number };
+  timers: Map<string, HostTimer>;
+  keyState: Uint8Array;
+  cursorPos: { x: number, y: number };
+  cursor: CursorHandle | 0;
+  wake: (() => void) | null;
+  lastError: number;
+  // display
+  canvas: HTMLCanvasElement | null;
+  ctx2d: CanvasRenderingContext2D | null;
+  primary: Surface | null;
+  // audio
+  audioCtx: AudioContext | null;
+  // files
+  files: Record<string, Uint8Array> | null;
+  registry: Record<string, RegistryKey> | null;
+}
+
+export const H: HostState = {
   // core
   hInstance: 0,
   hwnd: 0,

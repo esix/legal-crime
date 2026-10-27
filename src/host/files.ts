@@ -4,31 +4,31 @@
 // Keys are paths relative to the game directory with '\' separators, in their on-disk case. Lookup is
 // case-insensitive with '/' == '\', like the Windows file system. Game pictures and sounds are not in this store:
 // see pictures.ts and audio.ts. Port code reads and writes files through port/gameFiles.ts.
-import { H } from './state.js';
-import { ASSET_MANIFEST } from './asset_manifest.js';
+import { H } from './state.ts';
+import { ASSET_MANIFEST } from './asset_manifest.ts';
 
-const files = {};                                      // key -> Uint8Array
+const files: Record<string, Uint8Array> = {};                                      // key -> Uint8Array
 H.files = files;
 
-function normName(name) {
+function normName(name: string): string {
     return name.replace(/\//g, '\\').toLowerCase();
 }
 
 // The store key of an existing file, or '' when there is none.
-function fileKey(name) {
+function fileKey(name: string): string {
     const n = normName(name);
     for (const k of Object.keys(files)) if (normName(k) === n) return k;
     return '';
 }
 
 // The bytes of a file, or null when it does not exist. The array belongs to the store: do not modify it.
-export function readFile(name) {
+export function readFile(name: string): Uint8Array | null {
     const k = fileKey(name);
     return k === '' ? null : files[k];
 }
 
 // Creates or replaces a file (an existing file keeps its key) and saves it in IndexedDB.
-export function writeFile(name, bytes) {
+export function writeFile(name: string, bytes: Uint8Array): void {
     const k = fileKey(name);
     const key = k !== '' ? k : name;
     files[key] = bytes;
@@ -38,7 +38,7 @@ export function writeFile(name, bytes) {
 // Case-insensitive '*' / '?' match of a file name against a pattern.
 // UNVERIFIED: the Win32 8.3 short-name matching (e.g. "*.map" also matching "x.mapx" via "X~1.MAP") and the
 // DOS wildcard quirks are not emulated; no file in assets/ is affected.
-function wildMatch(pat, name) {
+function wildMatch(pat: string, name: string): boolean {
     const p = pat.toLowerCase(), s = name.toLowerCase();
     let pi = 0, si = 0, starP = -1, starS = 0;
     while (si < s.length) {
@@ -53,7 +53,7 @@ function wildMatch(pat, name) {
 
 // Names compared after upper-casing, by code unit: the order of an NTFS directory listing.
 // UNVERIFIED: the exact NTFS upcase-table collation for characters beyond ASCII (all asset names are ASCII).
-function ntfsCompare(a, b) {
+function ntfsCompare(a: string, b: string): number {
     const x = a.toUpperCase(), y = b.toUpperCase();
     return x < y ? -1 : (x > y ? 1 : 0);
 }
@@ -61,9 +61,9 @@ function ntfsCompare(a, b) {
 // The names (without directory, in their on-disk case) of the files in a directory that match a wildcard
 // pattern, in directory listing order. listFiles('Maps', '*.map') is what FindFirstFileA / FindNextFileA gave the
 // original for "Maps\*.map".
-export function listFiles(dir, pattern) {
+export function listFiles(dir: string, pattern: string): string[] {
     const d = normName(dir);
-    const names = [];
+    const names: string[] = [];
     for (const k of Object.keys(files)) {
         const cut = k.lastIndexOf('\\');
         if (normName(cut >= 0 ? k.slice(0, cut) : '') === d && wildMatch(pattern, k.slice(cut + 1))) names.push(k.slice(cut + 1));
@@ -77,11 +77,11 @@ export function listFiles(dir, pattern) {
 
 const IDB_NAME = 'capone-files';
 const IDB_STORE = 'files';
-let idb = null;                                        // IDBDatabase, null when unavailable
+let idb: IDBDatabase | null = null;                                        // IDBDatabase, null when unavailable
 
-function idbOpen() {
+function idbOpen(): Promise<IDBDatabase | null> {
     return new Promise((resolve) => {
-        let req;
+        let req: IDBOpenDBRequest;
         try {
             req = indexedDB.open(IDB_NAME, 1);
         } catch (e) {
@@ -97,10 +97,10 @@ function idbOpen() {
     });
 }
 
-function idbReadAll(db) {
+function idbReadAll(db: IDBDatabase): Promise<[string, any][]> {
     return new Promise((resolve) => {
-        const out = [];
-        let tx;
+        const out: [string, any][] = [];
+        let tx: IDBTransaction;
         try {
             tx = db.transaction(IDB_STORE, 'readonly');
         } catch (e) {
@@ -120,7 +120,7 @@ function idbReadAll(db) {
 }
 
 // Fire-and-forget: IndexedDB applies transactions on one store in creation order.
-function persistFile(key) {
+function persistFile(key: string): void {
     if (!idb) return;
     try {
         const tx = idb.transaction(IDB_STORE, 'readwrite');
@@ -139,7 +139,7 @@ const FETCH_PARALLEL = 8;
 
 // Fetches every manifest file ('assets/<path>', relative to the page) into the store, then lays the persisted
 // files over it (a persisted file replaces the asset of the same name). onProgress(done, total) is optional.
-export async function preloadAssets(onProgress) {
+export async function preloadAssets(onProgress?: (done: number, total: number) => void): Promise<void> {
     const total = ASSET_MANIFEST.length;
     let next = 0, done = 0;
     const worker = async () => {

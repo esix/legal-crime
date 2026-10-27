@@ -11,9 +11,9 @@
 // Audio unlock: H.audioCtx is created lazily inside the first user gesture (or later, when the page already has
 // user activation) and resumed there; until it runs, play requests are dropped while the state machine behaves as
 // if they played. This module owns H.audioCtx.
-import { H } from './state.js';
+import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
-import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from './sound_index.js';
+import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from './sound_index.ts';
 
 // ---------------------------------------------------------------------------------------------
 // AudioContext and master volume

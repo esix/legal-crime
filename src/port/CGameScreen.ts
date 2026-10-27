@@ -9,7 +9,7 @@
 // G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
 // <imports>
-import { rgb565, rgbaFromRgb565 } from "../host/colors.js";
+import { rgb565, rgbaFromRgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { fillRect, frameRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";

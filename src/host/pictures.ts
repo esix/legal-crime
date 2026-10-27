@@ -1,7 +1,7 @@
 // Game pictures: assets/PICS/*.png (with transparency), decoded once at startup by the browser.
 // The game asks for them by their original names ("Pics\MainMenu.bmp"); lookup ignores the folder,
 // the extension and the letter case.
-import { PICTURES } from './asset_manifest.js';
+import { PICTURES } from './asset_manifest.ts';
 
 export interface Picture {
     width: number;

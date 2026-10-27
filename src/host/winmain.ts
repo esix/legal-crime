@@ -20,16 +20,17 @@ import { G, initGlobals } from '../runtime/globals.ts';
 import { HostExit } from '../runtime/hostexit.ts';
 import { csbyte } from '../runtime/mem.ts';
 import { preloadSounds } from './audio.ts';
-import { preloadAssets } from './files.js';
-import { installInput } from './input.js';
-import { WM_TIMER, hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.js';
+import { preloadAssets } from './files.ts';
+import { installInput } from './input.ts';
+import { WM_TIMER, hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.ts';
 import { preloadPictures } from './pictures.ts';
-import { H } from './state.js';
-import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.js';
+import { H } from './state.ts';
+import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.ts';
+import type { HostModule } from './state.ts';
 // </imports>
 
 // WinMain stack frame kept across pump calls (WinMain's locals).
-const F = {
+const F: { msg: WinMsg | null, clientHost: string | 0 } = {
     msg: null,          // MSG
     clientHost: 0,      // the -client host name, or 0
 };
@@ -40,7 +41,7 @@ let winMainResult = 0;
 
 // WinMain up to its message loop. Returns { done: true, ret } when WinMain returns before the loop
 // (option errors, allocation failure, window/display init failure), else { done: false }.
-export function winMainBegin(s0, s1, s2, s3) {
+export function winMainBegin(s0: HostModule | 0, s1: number, s2: Uint8Array, s3: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
     F.clientHost = 0;
     G.hInstance = s0;                                 // hInstance
@@ -52,7 +53,7 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 0: {
                 const firstChar = csbyte(client.value, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // the argument must start with a digit
-                    MessageBoxA(0, G.stringTable.getString(9, 0x44), "«Чикаго, 1932: Дон Капоне»", 0);
+                    MessageBoxA(0, G.stringTable.getString(9, 0x44) as string, "«Чикаго, 1932: Дон Капоне»", 0);
                     return { done: true, ret: 1 };
                 }
                 F.clientHost = client.value;
@@ -64,7 +65,7 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 2:
             case 3:
             case 4:
-                MessageBoxA(0, G.stringTable.getString(9, 0x45), "«Чикаго, 1932: Дон Капоне»", 0);
+                MessageBoxA(0, G.stringTable.getString(9, 0x45) as string, "«Чикаго, 1932: Дон Капоне»", 0);
                 return { done: true, ret: 1 };
             default:                                    // result > 4 (unsigned)
                 break;
@@ -84,7 +85,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         case 2:
         case 3:
         case 4:
-            MessageBoxA(0, G.stringTable.getString(9, 0x46), "«Чикаго, 1932: Дон Капоне»", 0);
+            MessageBoxA(0, G.stringTable.getString(9, 0x46) as string, "«Чикаго, 1932: Дон Капоне»", 0);
             return { done: true, ret: 1 };
         default:                                        // result > 4 (unsigned)
             break;
@@ -92,7 +93,7 @@ export function winMainBegin(s0, s1, s2, s3) {
     const app = new CApp().initApp();
     G.app = app;                                // the global app object
     if (app.initWindowAndDisplay(s0, s3, G.networkFromCommandLine, F.clientHost) === 0) {
-        MessageBoxA(0, G.stringTable.getString(9, 0x47), "«Чикаго, 1932: Дон Капоне»", 0);
+        MessageBoxA(0, G.stringTable.getString(9, 0x47) as string, "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };
     }
     return { done: false };                             // the message loop follows (winMainPump)
@@ -100,22 +101,22 @@ export function winMainBegin(s0, s1, s2, s3) {
 
 // One iteration of WinMain's message loop. Returns PUMP_IDLE (no message: the original blocks in
 // GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
-export function winMainPump() {
+export function winMainPump(): number {
     // GetMessageA, non-blocking host form
-    const r = hostGetMessage(F.msg);
+    const r = hostGetMessage(F.msg as WinMsg);
     if (r < 0) return PUMP_IDLE;
     if (r === 0) {                                      // WM_QUIT
-        winMainResult = winMainEnd(F.msg);
+        winMainResult = winMainEnd(F.msg as WinMsg);
         return PUMP_DONE;
     }
-    const message = F.msg.message;
-    TranslateMessage(F.msg);
-    DispatchMessageA(F.msg);
+    const message = (F.msg as WinMsg).message;
+    TranslateMessage(F.msg as WinMsg);
+    DispatchMessageA(F.msg as WinMsg);
     return message;
 }
 
 // WinMain after the loop.
-export function winMainEnd(msg) {
+export function winMainEnd(msg: WinMsg): number {
     destroyGlobalApp();
     return msg.wParam;                               // MSG.wParam
 }
@@ -127,7 +128,7 @@ export function winMainEnd(msg) {
 // so that clock() counts from the CRT start.
 // UNVERIFIED: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
 // the tick after the preload rather than 0.
-function sub_46a398() {
+function sub_46a398(): void {
     G.crtClockBase = clock();
 }
 
@@ -142,7 +143,7 @@ channel.port1.onmessage = () => {
     runPump();
 };
 
-function requestPump() {
+function requestPump(): void {
     if (stopped || scheduled || running) return;
     if (timerHandle) { clearTimeout(timerHandle); timerHandle = 0; }
     scheduled = true;
@@ -151,7 +152,7 @@ function requestPump() {
 
 // Wait for the earliest timer when nothing is due (yields to the browser until the next input event or the
 // earliest timer due time). Input/posts call H.wake → requestPump.
-function armTimer() {
+function armTimer(): void {
     if (stopped) return;
     const d = hostNextTimerDelay();
     if (d < 0) return;
@@ -162,7 +163,7 @@ function armTimer() {
 // Runs winMainPump while a message or a due timer is available. Yields to the browser after every WM_TIMER
 // dispatch (the frame the WM_TIMER handler flipped is presented when the task returns), so that a
 // handler slower than the timer period cannot starve painting and input.
-function runPump() {
+function runPump(): void {
     if (stopped) return;
     running = true;
     let more = false;
@@ -188,7 +189,7 @@ function runPump() {
 
 // Top level: only HostExit is caught; the canvas keeps its last frame. Any other error stops the
 // pump and propagates.
-function topLevelCatch(e) {
+function topLevelCatch(e: unknown): void {
     stopped = true;
     H.wake = null;
     if (timerHandle) { clearTimeout(timerHandle); timerHandle = 0; }
@@ -197,7 +198,7 @@ function topLevelCatch(e) {
 }
 
 // Host bootstrap.
-export async function boot(canvas) {
+export async function boot(canvas: HTMLCanvasElement): Promise<void> {
     H.canvas = canvas;
     // Step 1: globals.
     initGlobals();

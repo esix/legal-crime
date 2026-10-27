@@ -4,8 +4,8 @@
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
 // match what is drawn.
 import { cbyte } from '../runtime/mem.ts';
-import { cssFromColorref } from './colors.js';
-import { makeFont } from './dc.js';
+import { cssFromColorref } from './colors.ts';
+import { makeFont } from './dc.ts';
 import type { Surface } from './display.ts';
 
 /** A font object (dc.js makeFont): CSS font, ascent and lazily measured advance widths. */

@@ -3,12 +3,13 @@
 import { cbyte } from '../runtime/mem.ts';
 import { decodeCp1251, encodeCp1251 } from '../runtime/cp1251.ts';
 export { cp1251Byte } from '../runtime/cp1251.ts';
+import type { CText } from './draw.ts';
 
 // Bytes of the NUL-terminated string at p (string or byte view), without the NUL. A byte view without a NUL ends at
 // its last element (cbyte would throw past the end).
-export function cstrBytes(p) {
+export function cstrBytes(p: CText): Uint8Array {
     if (typeof p === 'string') return encodeCp1251(p);
-    const out = [];
+    const out: number[] = [];
     for (let i = 0; i < p.length; i++) {
         const b = cbyte(p, i);
         if (b === 0) break;
@@ -18,7 +19,7 @@ export function cstrBytes(p) {
 }
 
 // cp1251 decode of the NUL-terminated string at p.
-export function cstrToJs(p) {
+export function cstrToJs(p: CText): string {
     return typeof p === 'string' ? p : decodeCp1251(cstrBytes(p));
 }
 

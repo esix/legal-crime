@@ -3,7 +3,7 @@
 // current), 6 = insert before the current item (it becomes current), 8 = append after the tail.
 // Original: size 0x10, no vtable.
 // <imports>
-import { listFiles } from "../host/files.js";
+import { listFiles } from "../host/files.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { CMapListEntry } from "./classes.ts";

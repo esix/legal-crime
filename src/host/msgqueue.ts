@@ -11,8 +11,13 @@
 //   time = GetTickCount at enqueue, (x, y) = cursor position at enqueue (MSG.pt, never read by the game),
 //   key/ctrl/alt = KeyboardEvent.key and modifiers captured with a keyboard message (used only by
 //   TranslateMessage).
-import { H } from './state.js';
+import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
+import type { Hwnd, QueuedMessage, WndProc } from './state.ts';
+import type { WinMsg } from '../port/structs.ts';
+
+// An input record before enqueueInput stamps its time and cursor position.
+export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
 
 // Message numbers (Win32 SDK winuser.h values).
 export const WM_CREATE = 0x1;
@@ -39,22 +44,22 @@ export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
 // synchronously. Child host windows (the MCIWnd video window owned by the video module)
 // carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.js).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
-export function hostSend(hwnd, message, wParam, lParam) {
+export function hostSend(hwnd: any, message: number, wParam: any, lParam: any): any {
     if (hwnd === 0 || hwnd.destroyed) return 0;
-    if (hwnd === H.hwnd) return H.wndProc(hwnd, message, wParam, lParam);
+    if (hwnd === H.hwnd) return (H.wndProc as WndProc)(hwnd, message, wParam, lParam);
     if (hwnd.hostWndProc) return hwnd.hostWndProc(hwnd, message, wParam, lParam);
     return 0;
 }
 
 // The pump scheduler (winmain.js) installs H.wake; producers call it after queueing (the scheduler yields to
 // the browser until the next input event or the earliest timer due time).
-export function wakeHost() {
+export function wakeHost(): void {
     if (H.wake) H.wake();
 }
 
 // ---- producers ----
 // Posted FIFO: PostMessageA and TranslateMessage's WM_CHAR.
-export function enqueuePosted(hwnd, message, wParam, lParam) {
+export function enqueuePosted(hwnd: any, message: number, wParam: any, lParam: any): void {
     H.msgQueue.posted.push({
         hwnd, message, wParam, lParam, time: hostTickMs(), x: H.cursorPos.x, y: H.cursorPos.y,
         key: '', ctrl: false, alt: false,
@@ -64,24 +69,24 @@ export function enqueuePosted(hwnd, message, wParam, lParam) {
 
 // Input FIFO, filled by the DOM handlers in input.js.
 // Step 1: if the last queued input message is WM_MOUSEMOVE, a new WM_MOUSEMOVE replaces it.
-export function enqueueInput(rec) {
+export function enqueueInput(rec: InputRecord): void {
     const q = H.msgQueue.input;
     rec.time = hostTickMs();                                  // MSG.time = GetTickCount at enqueue
     rec.x = H.cursorPos.x;                                    // MSG.pt = cursor position at enqueue
     rec.y = H.cursorPos.y;
     if (rec.message === WM_MOUSEMOVE && q.length > 0 && q[q.length - 1].message === WM_MOUSEMOVE) {
-        q[q.length - 1] = rec;
+        q[q.length - 1] = rec as QueuedMessage;
     } else {
-        q.push(rec);
+        q.push(rec as QueuedMessage);
     }
     wakeHost();
 }
 
 // ---- timers: {hwnd, id, period, nextDue, ready} ----
-function timerKey(hwnd, id) {
+function timerKey(hwnd: Hwnd, id: number): string {
     return hwnd === 0 ? '0:' + (id >>> 0) : 'w' + hwnd.hostId + ':' + (id >>> 0);
 }
-export function timerSet(hwnd, id, period, proc) {
+export function timerSet(hwnd: Hwnd, id: number, period: number, proc: any): void {
     const now = hostTickMs();
     // UNVERIFIED: replacing an existing timer clears its pending WM_TIMER flag here; the game always calls
     // KillTimer first (sub_4198a0 @0x4199c4) except for the very first SetTimer (sub_419f10 @0x41a316).
@@ -91,15 +96,15 @@ export function timerSet(hwnd, id, period, proc) {
         ready: false,
     });
 }
-export function timerKill(hwnd, id) {
+export function timerKill(hwnd: Hwnd, id: number): boolean {
     return H.timers.delete(timerKey(hwnd, id));               // removes the timer and its pending WM_TIMER flag
 }
-export function timersKillWindow(hwnd) {
+export function timersKillWindow(hwnd: Hwnd): void {
     for (const [k, t] of H.timers) if (t.hwnd === hwnd) H.timers.delete(k);
 }
 // Step 2: for each timer with now >= nextDue: ready = true; nextDue = now + period (one pending WM_TIMER at
 // most; expirations during a long handler/Sleep coalesce). UNVERIFIED approximation of USER32 internals.
-function updateTimers(now) {
+function updateTimers(now: number): void {
     for (const t of H.timers.values()) {
         if (((now - t.nextDue) | 0) >= 0) {                   // wrap-safe now >= nextDue on the 32-bit tick
             t.ready = true;
@@ -109,7 +114,7 @@ function updateTimers(now) {
 }
 
 // ---- message-time key state (GetKeyState; step 5) ----
-function updateKeyState(rec) {
+function updateKeyState(rec: QueuedMessage): void {
     const vk = rec.wParam & 0xff;
     if (rec.message === WM_KEYDOWN || rec.message === WM_SYSKEYDOWN) {
         // Toggle bit 0 flips on an up→down transition (autorepeat keeps it). Win32 GetKeyState semantics.
@@ -122,14 +127,14 @@ function updateKeyState(rec) {
 
 // The keyboard record most recently returned by hostGetMessage (TranslateMessage reads the KeyboardEvent.key
 // captured with the WM_KEYDOWN).
-let lastRetrieved = null;
-export function lastRetrievedMessage() {
+let lastRetrieved: QueuedMessage | null = null;
+export function lastRetrievedMessage(): QueuedMessage | null {
     return lastRetrieved;
 }
 
 // Fill a W32_MSG struct (zeroInit 'W32_MSG': +0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
 // +0x14 W32_POINT pt).
-function fillMsg(msg, hwnd, message, wParam, lParam, time, x, y) {
+function fillMsg(msg: WinMsg, hwnd: any, message: number, wParam: any, lParam: any, time: number, x: number, y: number): void {
     msg.hwnd = hwnd;
     msg.message = message;
     msg.wParam = wParam;
@@ -141,13 +146,13 @@ function fillMsg(msg, hwnd, message, wParam, lParam, time, x, y) {
 
 // Non-blocking GetMessageA(msg, 0, 0, 0) (steps 1..6). Returns 1 (message filled), 0 (WM_QUIT
 // filled) or -1 (nothing available: the original would block here; the caller yields to the browser).
-export function hostGetMessage(msg) {
+export function hostGetMessage(msg: WinMsg): number {
     const q = H.msgQueue;
     const now = hostTickMs();
     // Step 1: input is already in q.input (DOM handlers enqueue directly on the main thread).
     updateTimers(now);                                        // step 2
     if (q.posted.length > 0) {                                // step 3: posted
-        const r = q.posted.shift();
+        const r = q.posted.shift() as QueuedMessage;
         lastRetrieved = r;
         fillMsg(msg, r.hwnd, r.message, r.wParam, r.lParam, r.time, r.x, r.y);
         return 1;
@@ -159,7 +164,7 @@ export function hostGetMessage(msg) {
         return 0;
     }
     if (q.input.length > 0) {                                 // step 5: input
-        const r = q.input.shift();
+        const r = q.input.shift() as QueuedMessage;
         updateKeyState(r);
         if (r.message >= WM_MOUSEMOVE && r.message <= WM_RBUTTONDOWN) {
             // Mouse message: first send WM_SETCURSOR (wParam = hwnd, lParam = HTCLIENT | msg << 16).
@@ -183,7 +188,7 @@ export function hostGetMessage(msg) {
 
 // True when hostGetMessage would return a message now (a queued message or a due timer). Runs the same timer
 // update as step 2.
-export function hostPeekMessage() {
+export function hostPeekMessage(): boolean {
     const q = H.msgQueue;
     if (q.posted.length > 0 || q.quitPending || q.input.length > 0) return true;
     updateTimers(hostTickMs());
@@ -192,7 +197,7 @@ export function hostPeekMessage() {
 }
 
 // Milliseconds until the earliest timer falls due (0 if one is ready), or -1 if there is no timer.
-export function hostNextTimerDelay() {
+export function hostNextTimerDelay(): number {
     const now = hostTickMs();
     let best = -1;
     for (const t of H.timers.values()) {

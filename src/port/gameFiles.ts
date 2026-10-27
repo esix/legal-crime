@@ -8,7 +8,7 @@
 // stream slots, three of them taken by stdin/stdout/stderr. So after 57 files are left open, opening any file
 // fails. Every open file counts until it is closed.
 // <imports>
-import { readFile, writeFile } from "../host/files.js";
+import { readFile, writeFile } from "../host/files.ts";
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { cbyte } from "../runtime/mem.ts";
 import { scanFields } from "./crt.js";

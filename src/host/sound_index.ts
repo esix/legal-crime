@@ -1,9 +1,15 @@
 // Generated from assets/Sound/*.wav by the sound sprite build: where each original wave file sits in
 // assets/sounds.ogg (start and frames at SOUND_SPRITE_RATE), its original data size in bytes and its 16-byte
 // 'fmt ' chunk (hex), which the game reads back.
+export interface SoundEntry {
+    start: number;
+    frames: number;
+    bytes: number;
+    fmt: string;
+}
 export const SOUND_SPRITE = 'sounds.ogg';
 export const SOUND_SPRITE_RATE = 22050;
-export const SOUNDS = {
+export const SOUNDS: Record<string, SoundEntry> = {
     "bang.wav": { start: 0, frames: 58600, bytes: 58600, fmt: "01000100225600002256000001000800" },
     "BombmanArrive.wav": { start: 64112, frames: 27540, bytes: 55080, fmt: "010001002256000044ac000002001000" },
     "BombmanClick.wav": { start: 97164, frames: 15004, bytes: 30008, fmt: "010001002256000044ac000002001000" },

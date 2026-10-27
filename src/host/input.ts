@@ -8,11 +8,11 @@
 // KeyboardEvent.code (layout-independent US-101 table); lParam = repeat 1 | Set-1 scancode << 16 | KF_EXTENDED
 // (bit 24, read by the game's key handling) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
 // The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (WM_CHAR).
-import { H } from './state.js';
+import { H } from './state.ts';
 import {
     enqueueInput, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN,
-} from './msgqueue.js';
+} from './msgqueue.ts';
 
 const SCREEN_W = 800;   // display mode 800x600
 const SCREEN_H = 600;
@@ -23,7 +23,7 @@ const SCREEN_H = 600;
 // NumLock; extended: grey navigation cluster, arrows, right Ctrl/Alt, numpad Enter and '/'.
 // The remaining US-101 keys (OEM punctuation, Alt, CapsLock, NumLock, numpad operators, Pause, PrintScreen, Win,
 // Menu) use the standard Win32 VK_* / scan code set 1 values (winuser.h; IBM PC AT scan code set 1).
-const KEYMAP = {
+const KEYMAP: Record<string, [number, number, number]> = {
     KeyA: [0x41, 0x1e, 0], KeyB: [0x42, 0x30, 0], KeyC: [0x43, 0x2e, 0], KeyD: [0x44, 0x20, 0],
     KeyE: [0x45, 0x12, 0], KeyF: [0x46, 0x21, 0], KeyG: [0x47, 0x22, 0], KeyH: [0x48, 0x23, 0],
     KeyI: [0x49, 0x17, 0], KeyJ: [0x4a, 0x24, 0], KeyK: [0x4b, 0x25, 0], KeyL: [0x4c, 0x26, 0],
@@ -55,14 +55,14 @@ const KEYMAP = {
 };
 // Numpad digit keys: [VK with NumLock on (0x60..0x69), VK with NumLock off (non-extended navigation keys),
 // scancode]. NumLock state is taken from KeyboardEvent.key (a digit → NumLock on).
-const NUMPAD = {
+const NUMPAD: Record<string, [number, number, number]> = {
     Numpad0: [0x60, 0x2d, 0x52], Numpad1: [0x61, 0x23, 0x4f], Numpad2: [0x62, 0x28, 0x50], Numpad3: [0x63, 0x22, 0x51],
     Numpad4: [0x64, 0x25, 0x4b], Numpad5: [0x65, 0x0c, 0x4c], Numpad6: [0x66, 0x27, 0x4d], Numpad7: [0x67, 0x24, 0x47],
     Numpad8: [0x68, 0x26, 0x48], Numpad9: [0x69, 0x21, 0x49], NumpadDecimal: [0x6e, 0x2e, 0x53],
 };
 
 // → { vk, sc, ext } or null for an unmapped key (no message, as no VK exists for it in the table).
-export function mapKey(code, key) {
+export function mapKey(code: string, key: string): { vk: number, sc: number, ext: number } | null {
     const n = NUMPAD[code];
     if (n) {
         const numOn = key.length === 1 && ((key >= '0' && key <= '9') || key === '.' || key === ',');
@@ -74,12 +74,12 @@ export function mapKey(code, key) {
 
 // Keyboard lParam (WM_KEYDOWN / WM_KEYUP / WM_SYSKEY*): bits 0..15 repeat 1, 16..23 scancode, 24 extended,
 // 29 context (Alt down, SYS messages), 30 previous key state, 31 transition (1 = key up). Win32 keyboard docs.
-export function keyLParam(sc, ext, altCtx, prevDown, up) {
+export function keyLParam(sc: number, ext: number, altCtx: boolean, prevDown: boolean, up: boolean): number {
     return (1 | (sc << 16) | (ext ? 1 << 24 : 0) | (altCtx ? 1 << 29 : 0) | (prevDown ? 1 << 30 : 0) | (up ? 1 << 31 : 0)) | 0;
 }
 
 // Mouse coordinates in 800x600 surface space accounting for CSS scaling, clamped.
-function surfacePos(canvas, e) {
+function surfacePos(canvas: HTMLCanvasElement, e: MouseEvent): [number, number] {
     const r = canvas.getBoundingClientRect();
     let x = Math.floor((e.clientX - r.left) * SCREEN_W / r.width);
     let y = Math.floor((e.clientY - r.top) * SCREEN_H / r.height);
@@ -89,7 +89,7 @@ function surfacePos(canvas, e) {
 }
 
 // MK_ flags (winuser.h): MK_LBUTTON 1, MK_RBUTTON 2, MK_SHIFT 4, MK_CONTROL 8, MK_MBUTTON 0x10.
-function mkFlags(e) {
+function mkFlags(e: MouseEvent): number {
     return ((e.buttons & 1) ? 0x1 : 0) | ((e.buttons & 2) ? 0x2 : 0) | (e.shiftKey ? 0x4 : 0) |
            (e.ctrlKey ? 0x8 : 0) | ((e.buttons & 4) ? 0x10 : 0);
 }
@@ -99,16 +99,16 @@ function mkFlags(e) {
 // would leave the key "down" for good; Win32 resynchronises a thread's key state with the physical keyboard, so the
 // game never sees that. Every DOM mouse / keydown event carries the physical Shift / Ctrl / Alt state, so a
 // modifier the event reports released has its down bit (0x80) cleared; the toggle bit is kept. No message is posted.
-const MOD_VKS = [[0x10, 'shiftKey'], [0x11, 'ctrlKey'], [0x12, 'altKey']];   // VK_SHIFT, VK_CONTROL, VK_MENU
-function resyncModifiers(e) {
+const MOD_VKS: [number, 'shiftKey' | 'ctrlKey' | 'altKey'][] = [[0x10, 'shiftKey'], [0x11, 'ctrlKey'], [0x12, 'altKey']];   // VK_SHIFT, VK_CONTROL, VK_MENU
+function resyncModifiers(e: MouseEvent | KeyboardEvent): void {
     for (const [vk, prop] of MOD_VKS) if (!e[prop]) H.keyState[vk] &= ~0x80;
 }
 
-function windowReady() {
+function windowReady(): boolean {
     return H.hwnd !== 0 && !H.hwnd.destroyed;          // input before CreateWindowExA has no window to go to
 }
 
-function mouseRecord(message, canvas, e) {
+function mouseRecord(message: number, canvas: HTMLCanvasElement, e: MouseEvent): void {
     resyncModifiers(e);
     const [x, y] = surfacePos(canvas, e);
     H.cursorPos.x = x;                                 // real-time position (GetCursorPos)
@@ -121,7 +121,7 @@ function mouseRecord(message, canvas, e) {
 // Install the DOM listeners. Mouse down on the canvas; move/up on the window so that positions outside the
 // canvas clamp to the screen edge (the original popup covers the whole 800x600 screen).
 // Keyboard on the window (the fullscreen popup always has the focus and is never deactivated).
-export function installInput(canvas) {
+export function installInput(canvas: HTMLCanvasElement): void {
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     canvas.addEventListener('mousedown', (e) => {
         if (e.button === 0) mouseRecord(WM_LBUTTONDOWN, canvas, e);
@@ -135,7 +135,7 @@ export function installInput(canvas) {
     window.addEventListener('mousemove', (e) => {
         mouseRecord(WM_MOUSEMOVE, canvas, e);
     });
-    const onKey = (e, up) => {
+    const onKey = (e: KeyboardEvent, up: boolean) => {
         const k = mapKey(e.code, e.key);
         if (!k) return;
         e.preventDefault();                            // the game receives F1..F12, Tab, Backspace, ...

@@ -97,7 +97,7 @@ async function runChild(name, { shots, every, dist }) {
         const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.js');
         await import(pathToFileURL(entry).href);
         const G = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'runtime', 'globals.ts')).href)).G;
-        const H = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'host', 'state.js')).href)).H;
+        const H = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'host', 'state.ts')).href)).H;
         const stops = [...shotAt, { t: sc.duration, label: null }];
         if (G) for (let t = 1000; t < sc.duration; t += 1000) stops.push({ t, label: null, state: true });
         stops.sort((a, b) => a.t - b.t);
