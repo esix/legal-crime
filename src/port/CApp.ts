@@ -30,14 +30,15 @@ import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, ugt, uint16, ule } from "../runtime/mem.ts";
+import { byteN, cadd, cbyte, highUint16, idiv32, int16, int8, setByteN, ugt, uint16, ule } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
 import { createGameScreen, onWorldLoadNotify, teardownGameSession } from "./application/gameSession.ts";
 import { dispatchListCommPackets } from "./application/listServer.ts";
+import { createNetworkGameWorld, processCommPackets, startNetSession, startNetworkFromCommandLine, tryJoinByAddress } from "./application/netSession.ts";
 import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
-import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, prepareStartNetScreen, WndClass } from "./classes.ts";
-import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, strlen } from "./crt.ts";
+import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, prepareStartNetScreen, WndClass } from "./classes.ts";
+import { cString, crtOperatorDelete, ctypeFlags, crtVecCtor, format, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -604,7 +605,7 @@ export class CApp {
         const loadingMsg = G.stringTable.getString(TEXT_GROUP.APP, 0);   // "Initializing screen. Please, wait!"
         this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {
-            if (this.startNetworkFromCommandLine(hostAddress) === 0) {
+            if (startNetworkFromCommandLine(this, hostAddress) === 0) {
                 appendErrorLog("KALI starting failed!", 0x46d);
                 return shutdownAppWindow(hwnd);
             }
@@ -992,10 +993,10 @@ export class CApp {
                     dispatchListCommPackets(this);
                 }
                 if (this.gameComm !== 0) {
-                    this.processCommPackets();
+                    processCommPackets(this);
                 }
                 if (this.isJoinPending !== 0) {
-                    this.tryJoinByAddress();
+                    tryJoinByAddress(this);
                 }
                 const netScreen = this.startNetScreen;
                 if (netScreen) {
@@ -1664,179 +1665,6 @@ export class CApp {
         return DefWindowProcA(hwnd, msg, keyCode, lParam);
     }
 
-    // Original: sub_41c250 at 0x41c250
-    // Host: create the comm object (server or client, per shouldUseServerComm), start it, then the new-game
-    // screen. Join: pick a received packet from the game list, check its version against G.versionAndUnlicensedFlag (low word
-    // a flag, high word the version), then join (CDatagram packet + CJoinGameScreen) or show a CInfoWindow error.
-    // Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
-    /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
-    startNetSession(isHost: number) {
-        this.joinViaServer = 0;
-        this.isHost = isHost;
-        if (isHost !== 0) {
-            this.isJoinPending = 0;
-            this.clearScreen(1, 0, 0);
-            if (this.shouldUseServerComm() !== 0) {
-                this.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
-            } else {
-                this.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
-            }
-            const comm = this.gameComm;
-            if (!comm) {
-                // "Game communication creation failed!"
-                appendErrorLog("Game communication creation failed!", 1);
-                return 3;
-            }
-            if (comm.openSocket() !== 0) {
-                return 4;
-            }
-            Sleep(0x64);
-            if (this.shouldUseServerComm() !== 0) {
-                const cfg = this.config;
-                const port = int16(cfg.getServerPort());
-                const host = cfg.getHostAddress();
-                if (comm.start(host, port) !== 0) {
-                    const str = G.stringTable.getString(TEXT_GROUP.APP, 7);   // "Server setup failed!"
-                    this.clearScreen(1, str, 1);
-                    return 5;
-                }
-            } else {
-                const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-                udpComm.setRetryTimeout(0, 0x12c);
-                udpComm.setRetryTimeout(1, 0x3e8);
-                udpComm.setRetryTimeout(2, 0x7d0);
-                udpComm.setKeepAliveInterval(0x5dc);
-                udpComm.setSendWindow(2);
-                if (udpComm.start(0, 0x2a08) !== 0) {
-                    const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
-                    this.clearScreen(1, str, 1);
-                    return 5;
-                }
-            }
-            if (this.startNetScreen) {
-                this.startNetScreen.destroyStartNetScreen();
-                crtOperatorDelete(this.startNetScreen);
-            }
-            this.startNetScreen = 0;
-            const newGameScreen = new CNewGameScreen().initNewGameScreen();
-            this.newGameScreen = newGameScreen;
-            if (!newGameScreen || newGameScreen.loadMapListAndBitmaps() === 0) {
-                // "New game display creation failed!"
-                appendErrorLog("New game display creation failed!", 1);
-                return 6;
-            }
-            this.clearScreen(0, 0, 0);
-            return 0;
-        }
-
-        // join path
-        const peers = this.gameList;
-        let session = peers.getFirstOrNextItem(1);
-        if (session && session.isSessionChosen() === 0) {
-            for (;;) {
-                session = peers.getFirstOrNextItem(0);
-                if (!session) {
-                    break;
-                }
-                if (session.isSessionChosen() !== 0) {
-                    break;
-                }
-            }
-        }
-        if (!session) {
-            return 1;
-        }
-        // Shared tail (InfoWindow failure): delete it if present, then return 1.
-        const discardInfoWindow = (infoWin: CInfoWindow | 0) => {
-            if (!infoWin) {
-                return 1;
-            }
-            if (!infoWin) {
-                return 1;
-            }
-            infoWin.releaseSurface();
-            crtOperatorDelete(infoWin);
-            return 1;
-        };
-        if (this.kickedGames.isKickedFrom(session) !== 0) {
-            // CInfoWindow with strings (9, 9..0xd)
-            const newWindow = new CInfoWindow();
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
-            const infoWin = newWindow.initInfoWindow(str, 1);
-            if (!infoWin || infoWin.openInfoWindow() === 0) {
-                return discardInfoWindow(infoWin);
-            }
-            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
-            infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0xb));   // "You can't join again to this game within"
-            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0xc));   // "next ten minutes!"
-            infoWin.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0xd));   // "Try another game!"
-            this.replaceInfoWindow(infoWin, 0);
-            (this.startNetScreen as CStartNetScreen).clearChosenButton();
-            return 0;
-        }
-        // Shared block (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
-        const showVersionMismatch = () => {
-            const newWindow = new CInfoWindow();
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
-            const infoWin = newWindow.initInfoWindow(str, 1);
-            if (!infoWin || infoWin.openInfoWindow() === 0) {
-                return discardInfoWindow(infoWin);
-            }
-            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
-            infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x10));   // "compatible! Demo game can't join to server game(..."
-            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x11));   // "Use the same version of the game!"
-            infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x12));   // "Compatible games are listed with yellow or green..."
-            infoWin.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x13));   // "Get current version from our www server."
-            infoWin.setBodyLine(6, G.stringTable.getString(TEXT_GROUP.APP, 0x14));   // "http://www.byteenchanters.net"
-            this.replaceInfoWindow(infoWin, 0);
-            (this.startNetScreen as CStartNetScreen).clearChosenButton();
-            return 0;
-        };
-        if (uint16(session.getVersionCode()) !== highUint16(G.versionAndUnlicensedFlag)) {
-            const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
-            if (nextVersion !== int16(session.getVersionCode())) {
-                return showVersionMismatch();
-            }
-            // signed remainder v % 2
-            const v = int16(session.getVersionCode());
-            const sign = v >> 31;
-            if ((sign + ((v ^ sign) & 1)) !== 0) {
-                return showVersionMismatch();
-            }
-            if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-                return showVersionMismatch();
-            }
-            this.joinViaServer = 1;
-        }
-        // join request packet
-        const datagram = new CDatagram().initDatagram();
-        if (!datagram) {
-            return 1;
-        }
-        const clientId = (this.listCommunication as CCListCommunication).getClientId();
-        const sessionId = session.getSessionId();
-        datagram.buildMsg01(sessionId, clientId);
-        const sessionHost = session.getHostAddress();
-        datagram.setPeerAddress(sessionHost);
-        (this.listCommunication as CCListCommunication).queueOutgoingMessage(datagram);
-        this.hostAddress = "";
-        this.clearScreen(1, 0, 0);
-        if (this.startNetScreen) {
-            this.startNetScreen.destroyStartNetScreen();
-            crtOperatorDelete(this.startNetScreen);
-        }
-        this.startNetScreen = 0;
-        const joinScreen = new CJoinGameScreen().initJoinGameScreen();
-        this.joinGameScreen = joinScreen;
-        if (!joinScreen || joinScreen.prepareSurfaces() === 0) {
-            PostMessageA(G.mainWindow, 0x10, 0, 0);
-            return 7;
-        }
-        this.isJoinPending = 1;
-        this.joinRetryCount = 0;
-        return 0;
-    }
-
     // Original: sub_41c951 at 0x41c951
     // On failure posts WM_CLOSE to hwnd. Returns the result of the last call.
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
@@ -1857,205 +1685,6 @@ export class CApp {
             }
         }
         return PostMessageA(hwnd, 0x10, 0, 0);
-    }
-
-    // Original: sub_41c9c3 at 0x41c9c3
-    // If the host address is set, drops everything up to and including its first '/', creates the client comm
-    // object and connects to (hostAddress, hostPort); on connect failure, or when the retry counter exceeds 3,
-    // shows a CInfoWindow. Returns the original's leftover value on each path (the caller ignores it).
-    /** Creates a client comm object and connects to the host address; shows errors on failure. */
-    tryJoinByAddress() {
-        let textBuf = "";
-        let result: any = this.hostAddress;
-        // Shared tail: delete the InfoWindow, then return.
-        const discardInfoWindow = (infoWin: CInfoWindow) => {
-            infoWin.releaseSurface();
-            crtOperatorDelete(infoWin);
-            // UNVERIFIED: the original returns operator delete's leftover value, not representable; the only
-            // caller does not read it.
-            return;
-        };
-        if (this.hostAddress !== "") {
-            // drop everything up to the first '/'
-            const slash = this.hostAddress.indexOf("/");
-            if (slash >= 0) {
-                this.hostAddress = this.hostAddress.slice(slash + 1);
-            }
-            if (this.shouldUseServerComm() !== 0) {
-                this.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
-            } else {
-                this.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
-            }
-            const comm = this.gameComm;
-            if (!comm || comm.openSocket() !== 0) {
-                return PostMessageA(G.mainWindow, 0x10, 0, 0);
-            }
-            let startError;
-            if (this.shouldUseServerComm() !== 0) {
-                startError = comm.start(this.hostAddress, int16(this.hostPort));
-            } else {
-                const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-                udpComm.setRetryTimeout(0, 0x12c);
-                udpComm.setRetryTimeout(1, 0x3e8);
-                udpComm.setRetryTimeout(2, 0x7d0);
-                udpComm.setKeepAliveInterval(0x5dc);
-                udpComm.setSendWindow(2);
-                startError = udpComm.start(this.hostAddress, int16(this.hostPort));
-            }
-            if (startError !== 0) {
-                // connect failed
-                this.isJoinPending = 0;
-                this.joinViaServer = 0;
-                const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15), 1);   // "Error!"
-                if (infoWin.openInfoWindow() !== 0) {
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), this.hostAddress);   // "Target game in address %s do not answer!"
-                    infoWin.setBodyLine(0, textBuf);
-                    infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
-                    return this.replaceInfoWindow(infoWin, 3);
-                }
-                return discardInfoWindow(infoWin);
-            }
-            result = 0;
-            this.isJoinPending = result;
-            this.joinViaServer = result;
-        }
-        // retry counter
-        if (this.joinRetryCount <= 3) {
-            return result;
-        }
-        this.isJoinPending = 0;
-        this.joinViaServer = 0;
-        const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18), 1);   // "Error!"
-        if (infoWin.openInfoWindow() !== 0) {
-            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
-            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
-            infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
-            return this.replaceInfoWindow(infoWin, 3);
-        }
-        return discardInfoWindow(infoWin);
-    }
-
-    // Original: sub_41cd36 at 0x41cd36
-    // Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
-    // client comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
-    // screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, 0x2a08).
-    // Returns 1 on success, else 0.
-    /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
-    startNetworkFromCommandLine(hostAddress: string | 0) {
-        let msgBuf = "";
-        if (this.listCommunication === 0) {
-            const listComm = new CCListCommunication().initListCommunication(0x31de);
-            this.listCommunication = listComm;
-            if (!listComm) {
-                return 0;
-            }
-            if (listComm.start() !== 0) {
-                return 0;
-            }
-        }
-        if (hostAddress === 0) {
-            this.isHost = 1;
-        } else {
-            this.isHost = 0;
-        }
-        if (this.isHost !== 0) {
-            this.clearScreen(1, 0, 0);
-            const comm = new CCUDPGameCommunication().initCUDPGameCommunication();
-            this.gameComm = comm;
-            if (!comm) {
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x1f);   // "Game communication creation failed!"
-                appendErrorLog(str, 1);
-                return 0;
-            }
-            if (comm.openSocket() !== 0) {
-                return 0;
-            }
-            Sleep(0x64);
-            const hostCfg = this.config;
-            let r = hostCfg.getCommSetting(0);
-            comm.setRetryTimeout(0, r);
-            r = hostCfg.getCommSetting(1);
-            comm.setRetryTimeout(1, r);
-            r = hostCfg.getCommSetting(2);
-            comm.setRetryTimeout(2, r);
-            r = hostCfg.getCommSetting(3);
-            comm.setKeepAliveInterval(r);
-            r = hostCfg.getCommSetting(4);
-            comm.setSendWindow(r);
-            if (comm.start(0, 0x2a08) !== 0) {
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x20);   // "Server setup failed!"
-                this.clearScreen(1, str, 1);
-                return 0;
-            }
-            const newGameScreen = new CNewGameScreen().initNewGameScreen();
-            this.newGameScreen = newGameScreen;
-            if (!newGameScreen || newGameScreen.loadMapListAndBitmaps() === 0) {
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x21);   // "New game display creation failed!"
-                appendErrorLog(str, 1);
-                return 0;
-            }
-            this.clearScreen(0, 0, 0);
-            return 1;
-        }
-
-        // join path
-        this.clearScreen(1, 0, 0);
-        const joinScreen = new CJoinGameScreen().initJoinGameScreen();
-        this.joinGameScreen = joinScreen;
-        if (!joinScreen) {
-            return 0;
-        }
-        if (joinScreen.prepareSurfaces() === 0) {
-            return 0;
-        }
-        this.hostAddress = cString(hostAddress);
-        const comm = new CCUDPGameCommunication().initCUDPGameCommunication();
-        this.gameComm = comm;
-        if (!comm) {
-            return 0;
-        }
-        if (comm.openSocket() !== 0) {
-            return 0;
-        }
-        const joinCfg = this.config;
-        let r = joinCfg.getCommSetting(0);
-        comm.setRetryTimeout(0, r);
-        r = joinCfg.getCommSetting(1);
-        comm.setRetryTimeout(1, r);
-        r = joinCfg.getCommSetting(2);
-        comm.setRetryTimeout(2, r);
-        r = joinCfg.getCommSetting(3);
-        comm.setKeepAliveInterval(r);
-        // the original uses index 2 here (the host path above uses 4)
-        r = joinCfg.getCommSetting(2);
-        comm.setSendWindow(r);
-        if (comm.start(this.hostAddress, 0x2a08) === 0) {
-            this.joinRetryCount = 0;
-            this.isJoinPending = 0;
-            this.joinViaServer = 0;
-            return 1;
-        }
-        // connect failed
-        this.isJoinPending = 0;
-        this.joinViaServer = 0;
-        this.joinRetryCount = 0;
-        const newWindow = new CInfoWindow();
-        const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
-        const infoWin = newWindow.initInfoWindow(str, 1);
-        if (infoWin && infoWin.openInfoWindow() !== 0) {
-            msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), this.hostAddress);   // "Target game in address %s do not answer!"
-            infoWin.setBodyLine(0, msgBuf);
-            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"
-            this.replaceInfoWindow(infoWin, 3);
-            return 0;
-        }
-        if (infoWin) {
-            if (infoWin) {
-                infoWin.releaseSurface();
-                crtOperatorDelete(infoWin);
-            }
-        }
-        return 0;
     }
 
     // Original: sub_41d170 at 0x41d170
@@ -2171,7 +1800,7 @@ export class CApp {
             return res;
         }
         if (res === 2) {
-            res = this.createNetworkGameWorld();
+            res = createNetworkGameWorld(this);
             if (res !== 0) {
                 res = PostMessageA(hwnd, 0x10, 0, 0);
             }
@@ -2196,192 +1825,6 @@ export class CApp {
 
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
     playSound(slotIndex: number, loop: number) { return playSound(this, slotIndex, loop); }
-
-    // Original: sub_41d700 at 0x41d700
-    /** Drains received packets from the comm object and dispatches them by packet type. */
-    processCommPackets() {
-        // The last chat sender and text (char[0x34] and char[0x68] in the original); a chat message that does not
-        // parse keeps what it did not reach.
-        let chatSender = "";
-        let chatText = "";
-        // (only called while there is a comm object)
-        let packet = (this.gameComm as GameCommunication).receiveMessagePacket();
-        while (packet !== 0) {
-            const msgType = packet.getControlMessageType();
-            let deletePacket = true;
-            switch (msgType) {
-                case 0:
-                    if (this.isHost === 0) {
-                        this.createNetworkGameWorld();
-                    }
-                    break;
-                case 5:
-                    if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
-                        const msgPos = pack16(0xffff, 0xffff);
-                        const chat = packet.readChatMessage();
-                        chatSender = chat.senderName ?? chatSender;
-                        chatText = chat.text ?? chatText;
-                        const chatLine = format("%s: %s", chatSender, chatText);
-                        const gameScreen = this.gameScreen;
-                        if (gameScreen) {
-                            gameScreen.addMessage(MESSAGE_KIND.CHAT, chatLine, msgPos);
-                        }
-                        const endScreen = this.gameEndScreen;
-                        if (endScreen) {
-                            endScreen.addChatMessage(chatLine, msgPos);
-                        }
-                    }
-                    break;
-                case 9: {
-                    const gameScreen = this.gameScreen;
-                    if (gameScreen) {
-                        gameScreen.addChatPacketMessage(packet);
-                    }
-                    break;
-                }
-                case 8:
-                    if (this.isInGame !== 0 && this.world !== 0) {
-                        // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
-                        // second number reads as the high half of the first. dropPlayerById reads only low words.
-                        // UNVERIFIED: with both numbers missing the original reads stack garbage; 0 here.
-                        const [playerId = 0, reasonFlag = playerId >> 16] = packet.readValuePairMessage()!;
-                        this.world.dropPlayerById(playerId, reasonFlag);
-                    }
-                    break;
-                case 7:
-                default:
-                    if (this.newGameScreen !== 0) {
-                        this.newGameScreen.handleControlMessage(packet);
-                        deletePacket = false;
-                    } else {
-                        const joinScreen = this.joinGameScreen;
-                        if (joinScreen) {
-                            joinScreen.handleNetworkPacket(packet);
-                            deletePacket = false;
-                        }
-                    }
-                    break;
-            }
-            if (deletePacket) {
-                packet.destroy(1);
-            }
-            packet = (this.gameComm as GameCommunication).receiveMessagePacket();
-        }
-        return 0;
-    }
-
-    // Original: sub_41e140 at 0x41e140
-    /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
-    createNetworkGameWorld() {
-        if (this.isHost === 0) {
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
-            this.clearScreen(1, str, 0);
-            const world = new CWorld().initWorldB(this.gameComm, 0);
-            this.world = world;
-            if (!world) {
-                return 5;
-            }
-            if (world.getInitError() !== 0) {
-                return 6;
-            }
-            (this.world as CWorld).setNotifyCallback(onWorldLoadNotify, this);
-            const slotList = (this.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
-            this.playerList.clearItems();
-            let entry = slotList.popFirstItem();
-            if (entry) {
-                do {
-                    this.playerList.appendItem(entry);
-                    entry = slotList.popFirstItem();
-                } while (entry);
-            }
-            if (this.joinGameScreen) {
-                this.joinGameScreen.destroyJoinGameScreen();
-                crtOperatorDelete(this.joinGameScreen);
-            }
-            this.joinGameScreen = 0;
-            this.clearScreen(0, 0, 0);
-            this.isInGame = 1;
-            return 0;
-        }
-        const map = (this.newGameScreen as CNewGameScreen).getSelectedMapName(0);
-        const mapPath = format("Maps\\%s.map", map);
-        const peerId = (this.newGameScreen as CNewGameScreen).getRegisteredPeerId();
-        const gameKey = (this.newGameScreen as CNewGameScreen).getRegisteredGameKey();
-        if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && this.hasServerReply() !== 0) {
-            const serverMsg = new CDatagram().initDatagram();
-            if (!serverMsg) {
-                return 1;
-            }
-            serverMsg.buildMsg7b(peerId, gameKey);
-            this.packetQueue.enqueuePacket(serverMsg);
-        }
-        const listMsg = new CDatagram().initDatagram();
-        if (!listMsg) {
-            return 1;
-        }
-        const playerEntries = (this.newGameScreen as CNewGameScreen).getPlayerEntryList();
-        // playerEntries is a CLobbyPlayerList; the count is read from its embedded CList
-        const playerCount = playerEntries.items.getSignedCount();
-        listMsg.buildMsg66(playerCount);
-        (this.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
-        const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
-        this.clearScreen(1, str, 1);
-        const quitPacket = new CPacket().initPacket();
-        if (!quitPacket) {
-            return 5;
-        }
-        quitPacket.writeQuitMessage();
-        if ((this.gameComm as GameCommunication).sendPacket(quitPacket) === 0) {   // hosting: there is one
-            if (quitPacket) {
-                quitPacket.destroy(1);
-            }
-            return 6;
-        }
-        const world = new CWorld().initWorld(this.gameComm);
-        this.world = world;
-        if (!world) {
-            appendErrorLog("Game world creation failed!", 1);
-            return 2;
-        }
-        world.setNotifyCallback(onWorldLoadNotify, this);
-        let setupControl;
-        if ((this.newGameScreen as CNewGameScreen).isTickBoxChecked() !== 0) {
-            const control = new CMapSetupControl();
-            const startingMoney = (this.newGameScreen as CNewGameScreen).getStartingMoney();
-            setupControl = control.initMapSetupControl((this.world as CWorld), startingMoney, 1);
-        } else {
-            const control = new CMapSetupControl();
-            const startingMoney = (this.newGameScreen as CNewGameScreen).getStartingMoney();
-            setupControl = control.initMapSetupControl((this.world as CWorld), startingMoney, 0);
-        }
-        if (!setupControl || setupControl.loadMapFile(mapPath) === 0) {
-            appendErrorLog("World creation failed!", 1);
-            return 3;
-        }
-        (this.world as CWorld).issueCommand(setupControl);
-        crtSleep(1);
-        const entryList = (this.newGameScreen as CNewGameScreen).getPlayerEntryList();
-        this.playerList.clearItems();
-        let entry = entryList.popFirstItem();
-        if (entry) {
-            do {
-                const control = new CAddPlayerControl();
-                const playerName = entry.getPlayerName();
-                const playerId = entry.getPlayerId();
-                const addPlayer = control.initAddPlayerControl(playerId, 0, playerName);
-                (this.world as CWorld).issueCommand(addPlayer);
-                this.playerList.appendItem(entry);
-                entry = entryList.popFirstItem();
-            } while (entry);
-        }
-        if (this.newGameScreen) {
-            this.newGameScreen.destroyNewGameScreen();
-            crtOperatorDelete(this.newGameScreen);
-        }
-        this.newGameScreen = 0;
-        this.clearScreen(0, 0, 0);
-        return 0;
-    }
 
     // Original: sub_41e590 at 0x41e590
     /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
@@ -2485,7 +1928,7 @@ export class CApp {
     pollStartNetScreen() {
         let res = (this.startNetScreen as CStartNetScreen).updateAndDraw();
         if (res === 1) {
-            res = this.startNetSession(0);
+            res = startNetSession(this, 0);
             if (res === 0) {
                 return res;
             }
@@ -2493,7 +1936,7 @@ export class CApp {
             return res;
         }
         if (res === 2) {
-            res = this.startNetSession(1);
+            res = startNetSession(this, 1);
             if (res === 0) {
                 return res;
             }
