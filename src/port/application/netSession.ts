@@ -165,7 +165,7 @@ export function startNetSession(app: CApp, isHost: number) {
     }
     const clientId = (app.listCommunication as CCListCommunication).getClientId();
     const sessionId = session.getSessionId();
-    datagram.buildMsg01(sessionId, clientId);
+    datagram.buildJoinRequest(sessionId, clientId);
     const sessionHost = session.getHostAddress();
     datagram.setPeerAddress(sessionHost);
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(datagram);
@@ -499,7 +499,7 @@ export function createNetworkGameWorld(app: CApp) {
         if (!serverMsg) {
             return 1;
         }
-        serverMsg.buildMsg7b(peerId, gameKey);
+        serverMsg.buildListRemove(peerId, gameKey);
         app.packetQueue.enqueuePacket(serverMsg);
     }
     const listMsg = new CDatagram().initDatagram();
@@ -509,7 +509,7 @@ export function createNetworkGameWorld(app: CApp) {
     const playerEntries = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     // playerEntries is a CLobbyPlayerList; the count is read from its embedded CList
     const playerCount = playerEntries.items.getSignedCount();
-    listMsg.buildMsg66(playerCount);
+    listMsg.buildGameStarted(playerCount);
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
     app.clearScreen(1, str, 1);

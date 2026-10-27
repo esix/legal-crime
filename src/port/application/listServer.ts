@@ -39,7 +39,7 @@ export function tickMenusAndNetwork(app: CApp) {
                         const clientId = app.listCommunication.getClientId();
                         // arguments are evaluated last to first, as in the original
                         const licenceId = app.listCommunication.getLicenceId();
-                        packet.buildMsg78(licenceId, clientId, playerName, locationName);
+                        packet.buildServerLogin(licenceId, clientId, playerName, locationName);
                         app.packetQueue.enqueuePacket(packet);
                         app.lastAnnounceTick = readTickCount() | 0;
                     }
@@ -111,7 +111,7 @@ export function dispatchListCommPackets(app: CApp) {
         let deletePacket = false;
         const msgType = message.getMessageType();
         if (msgType === 6) {
-            const server = message.readMsg06TextAndPort();
+            const server = message.readHostAddress();
             if (server !== null) {
                 app.hostAddress = server.host;
                 app.hostPort = server.port;
@@ -202,7 +202,7 @@ export function dispatchListCommPackets(app: CApp) {
                 discardNewInfoWindow();
             }
         } else if (msgType === 0x7a || msgType === 0x7b) {
-            const subType = message.readMsg7aOr7bSubWord();
+            const subType = message.readListRecordKind();
             if (subType === null) {
                 deletePacket = true;
             } else {
@@ -216,7 +216,7 @@ export function dispatchListCommPackets(app: CApp) {
                 }
             }
         } else if (msgType === 0x79) {
-            const reply = message.readMsg79();
+            const reply = message.readServerPresence();
             if (reply !== null) {
                 if (int16(reply.status) === 1) {
                     const netScreen = app.startNetScreen;

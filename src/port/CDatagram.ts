@@ -323,11 +323,11 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ec60 at 0x43ec60
     /** Builds a GAME_STARTED (0x66) holding the player count word at +0xc; length 6. */
-    buildMsg66(word: number) {
+    buildGameStarted(playerCount: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.GAME_STARTED));
       wr16(this.payload, 2, htons(0));
-      wr16(this.payload, 4, htons(word));
+      wr16(this.payload, 4, htons(playerCount));
       this.payloadLength = 6;
       // the original returns no value
       return;
@@ -369,11 +369,11 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43edc7 at 0x43edc7
     /** Builds a JOIN_REQUEST (1): session id and client id; length 0xa. */
-    buildMsg01(value0: number, value1: number) {
+    buildJoinRequest(sessionId: number, clientId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
-      wr32(this.payload, 2, unportedHtonl(value0));
-      wr32(this.payload, 6, unportedHtonl(value1));
+      wr32(this.payload, 2, unportedHtonl(sessionId));
+      wr32(this.payload, 6, unportedHtonl(clientId));
       this.payloadLength = 0xa;
       return; // the original returns no value
     }
@@ -517,30 +517,30 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f328 at 0x43f328
-    // Layout: htonl 0, htons 0, htonl value0/value1.
+    // Layout: htonl 0, htons 0, htonl peerId/gameKey.
     /** Builds a LIST_REMOVE (0x7b): the peer id and game key of the hosted game; length 0x22. */
-    buildMsg7b(value0: number, value1: number) {
+    buildListRemove(peerId: number, gameKey: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LIST_REMOVE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(value0));
-      wr32(this.payload, 0xc, unportedHtonl(value1));
+      wr32(this.payload, 8, unportedHtonl(peerId));
+      wr32(this.payload, 0xc, unportedHtonl(gameKey));
       this.payloadLength = 0x22;
       return; // the original returns no value
     }
 
     // Original: sub_43f386 at 0x43f386
-    // Layout: htonl 0, htons version word, htonl value0/value1, htons 0, playerName, locationName, htons 1.
+    // Layout: htonl 0, htons version word, htonl licenceId/clientId, htons 0, playerName, locationName, htons 1.
     /** Builds a SERVER_LOGIN (0x78): version, licence id, client id, player name and location; length 0x32. */
-    buildMsg78(value0: number, value1: number, playerName: string, locationName: string) {
+    buildServerLogin(licenceId: number, clientId: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.SERVER_LOGIN));
       wr32(this.payload, 2, unportedHtonl(0));
       // version word
       wr16(this.payload, 6, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 8, unportedHtonl(value0));
-      wr32(this.payload, 0xc, unportedHtonl(value1));
+      wr32(this.payload, 8, unportedHtonl(licenceId));
+      wr32(this.payload, 0xc, unportedHtonl(clientId));
       wr16(this.payload, 0x10, unportedHtons(0));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x12), playerName);
@@ -732,7 +732,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fab0 at 0x43fab0
     /** Reads a HOST_ADDRESS (6): the host string and optional port (default 0x2a08), or null. */
-    readMsg06TextAndPort(): { host: string; port: number } | null {
+    readHostAddress(): { host: string; port: number } | null {
       let port: number;
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
@@ -770,7 +770,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fbd4 at 0x43fbd4
     /** Reads a SERVER_PRESENCE (0x79): the status word and the online player count, or null. */
-    readMsg79(): { status: number; count: number } | null {
+    readServerPresence(): { status: number; count: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.SERVER_PRESENCE) return null;
@@ -807,7 +807,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fd95 at 0x43fd95
     /** Reads the sub-word (0 game session, 1 server entry) of a LIST_RECORD / LIST_REMOVE, or null. */
-    readMsg7aOr7bSubWord(): number | null {
+    readListRecordKind(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 8) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD &&

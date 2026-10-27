@@ -69,7 +69,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             if (!packet) {
                 return 1;
             }
-            packet.buildMsg7b(peerId, gameKey);
+            packet.buildListRemove(peerId, gameKey);
             app.packetQueue.enqueuePacket(packet);
         }
         if (app.gameScreen) {

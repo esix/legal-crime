@@ -650,7 +650,7 @@ export class CJoinGameScreen {
         }
         const clientId = listComm.getClientId();
         res = session.getSessionId();
-        request.buildMsg01(res, clientId);
+        request.buildJoinRequest(res, clientId);
         res = session.getHostAddress();
         res = request.setPeerAddress(res);
         res = listComm.queueOutgoingMessage(request);
