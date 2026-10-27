@@ -12,6 +12,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
+import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -26,9 +27,18 @@ const PREFS_BUTTONS = [
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CPreferencesScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare playerNameInput: CTextWidget;
+    declare locationNameInput: CTextWidget;
+    declare viewInsetSlider: CScrollBar;
+    declare soundVolumeSlider: CScrollBar;
+    declare musicVolumeSlider: CScrollBar;
+    declare lastSoundVolume: number;
+    declare lastMusicVolume: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -165,7 +175,7 @@ export class CPreferencesScreen {
       const backBuffer = G.app.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
-      let result = this.musicVolumeSlider.autoRepeatPressedButton();
+      let result: any = this.musicVolumeSlider.autoRepeatPressedButton();
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;

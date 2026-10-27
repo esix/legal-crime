@@ -14,13 +14,19 @@ import { appendErrorLog } from "./textLog.js";
 import { destroyLicenceTextWidgets } from "./textWidgets.js";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
+import type { CTextWidget } from "./classes.ts";
 // </imports>
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CLicenceScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare isLicenceValid: number;
+    declare licenceNumbers: Int32Array;
+    declare numberInputs: CTextWidget[];
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -250,7 +256,7 @@ export class CLicenceScreen {
     // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
     // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and returns 2. Anything else returns 0.
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const primary = G.app.getPrimarySurface();
       const my = uint16(y);
       const mx = uint16(x);
@@ -320,7 +326,7 @@ export class CLicenceScreen {
     // x∈(0x66,0x12c) only when isLicenceValid is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins).
     // Plays sound 9 when the hovered button changes to another button and stores the result (-1 none) in hoveredButton.
     /** Tracks the hovered button and plays a sound when it changes. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       let hover = -1;
       const my = uint16(y);

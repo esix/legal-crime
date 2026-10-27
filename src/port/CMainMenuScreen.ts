@@ -26,9 +26,15 @@ const MENU_BUTTONS = {
 };
 
 export class CMainMenuScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CMainMenuScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare lastAnimTick: number;
+    declare slotAnimFrames: Int32Array;
+    declare slotAnimIds: Int32Array;
+    declare unknown3c: number;                     // only zeroed by the constructor
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

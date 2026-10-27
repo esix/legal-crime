@@ -11,9 +11,13 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 export class CCreditsScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CCreditsScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare unknown10: number;                     // only set by the constructor (-10)
+    declare unknown14: number;                     // only zeroed by the constructor
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

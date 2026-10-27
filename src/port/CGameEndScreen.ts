@@ -17,7 +17,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
-import type { GameCommunication } from "./classes.ts";
+import type { CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -59,10 +59,19 @@ const LINE_COLOR_JUMP_TABLE = [
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen {
-    [key: string]: any;   // fields are not declared yet
-    declare animSurface: Surface | 0;
+    // Fields in layout order (runtime/layouts.js "CGameEndScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare animSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare animFrame: number;
+    declare animId: number;
+    declare lastAnimTick: number;
+    declare chatInput: CTextWidget;
+    declare chatLog: CMsgLog;
+    declare graphMode: number;
+    declare graphMaxValue: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -642,7 +651,7 @@ export class CGameEndScreen {
     // player name and the text and sends it; if the send returns 0 the packet is deleted. Always clears the text
     // box to "". Returns setText()'s result.
     /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
-    submitChatText(cancel: any) {
+    submitChatText(cancel: number) {
       const commObj = G.app.getCommObject();
       if (cancel === 0) {
         const input = this.chatInput;
@@ -668,7 +677,7 @@ export class CGameEndScreen {
 
     // Original: sub_43ccb0 at 0x43ccb0
     /** Appends a kind-4 (chat) message to the screen's message log. */
-    addChatMessage(text: any, location: any) {
+    addChatMessage(text: string, location: number) {
       return this.chatLog.addMessage(text, location, 4);
     }
 

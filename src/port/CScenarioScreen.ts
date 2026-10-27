@@ -17,6 +17,7 @@ import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
+import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -39,9 +40,15 @@ const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
 export class CScenarioScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CScenarioScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare selectedScenario: number;
+    declare mapList: CMapList;
+    declare unknown24: number;                     // only zeroed by the constructor
+    declare scrollBar: CScrollBar;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
