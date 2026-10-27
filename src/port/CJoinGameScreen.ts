@@ -443,7 +443,7 @@ export class CJoinGameScreen {
       const comm = G.app.getCommObject();
       const kickedGames = G.app.getKickedGames();
       const peers = G.app.getGameList();
-      // res holds values of several types (one register in the original); the function returns its last value.
+      // res holds values of several types (one register in the original); most paths return its last value.
       let res: any = packet.getControlMessageType();
       const typeIndex = (res - 2) | 0;
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
@@ -650,7 +650,7 @@ export class CJoinGameScreen {
         }
         const clientId = listComm.getClientId();
         res = session.getSessionId();
-        request.buildJoinRequest(res, clientId);
+        request.buildListJoinRequest(res, clientId);
         res = session.getHostAddress();
         res = request.setPeerAddress(res);
         res = listComm.queueOutgoingMessage(request);

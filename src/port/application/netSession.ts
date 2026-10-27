@@ -165,7 +165,7 @@ export function startNetSession(app: CApp, isHost: number) {
     }
     const clientId = (app.listCommunication as CCListCommunication).getClientId();
     const sessionId = session.getSessionId();
-    datagram.buildJoinRequest(sessionId, clientId);
+    datagram.buildListJoinRequest(sessionId, clientId);
     const sessionHost = session.getHostAddress();
     datagram.setPeerAddress(sessionHost);
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(datagram);

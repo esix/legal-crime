@@ -369,7 +369,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43edc7 at 0x43edc7
     /** Builds a JOIN_REQUEST (1): session id and client id; length 0xa. */
-    buildJoinRequest(sessionId: number, clientId: number) {
+    buildListJoinRequest(sessionId: number, clientId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
       wr32(this.payload, 2, unportedHtonl(sessionId));
