@@ -24,8 +24,10 @@ import { readTickCount } from "./gameTime.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
-import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CWorld } from "./classes.ts";
+import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CPlayer, CWorld } from "./classes.ts";
 import type { Display, PixelRect, Surface } from "../host/display.ts";
+import type { CText } from "../host/draw.ts";
+import type { ElemPtr } from "../runtime/mem.ts";
 
 // ---- HUD layout and constants (read-only data of the original executable) ----
 
@@ -216,16 +218,16 @@ export class CGameScreen {
     /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
     initGameScreen(): any {
       // Construct the 6 large buttons (elements 0..5).
-      crtVecCtor(this.hudButtons, 0x78, 6, (button: any) => button.initHudButton(), 0);
+      crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, (button: any) => button.initHudButton(), 0);
+      crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the embedded selection list.
       const selList = this.selectionList;
       selList.items.initList();
       setClass(selList, CObList);
       this.messageLog.initMsgLog();
       // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, 0xa, (list: any) => list.initObList(), 0);
+      crtVecCtor(this.unitGroups, 0x14, 0xa, (list: CObList) => list.initObList(), 0);
       this.backSurface = 0;
       this.buttonSurface = 0;
       this.minimapSurface = 0;
@@ -270,9 +272,9 @@ export class CGameScreen {
       this.colorTable[8] = 0xfb;
       this.colorTable[9] = 0xfd;
       this.isMinimapTerrainReady = 0;
-      let value: any = G.app.getConfig().getViewInset();
-      this.mapViewLeft = value | 0;
-      this.mapViewTop = ((value | 0) / 2) | 0;
+      const viewInset = G.app.getConfig().getViewInset();
+      this.mapViewLeft = viewInset | 0;
+      this.mapViewTop = ((viewInset | 0) / 2) | 0;
       this.mapViewWidth = (0x320 - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
       this.mapViewHeight = (0x190 - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
       if (this.mapViewWidth < 0x190) {
@@ -307,8 +309,8 @@ export class CGameScreen {
       this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
       this.syncWaitStartTick = readTickCount() >>> 0;
       this.isSyncWindowShown = 1;
-      value = G.stringTable.getString(5, 0);
-      this.syncWindowText = cString(value);
+      const syncText = G.stringTable.getString(5, 0);
+      this.syncWindowText = cString(syncText);
       this.isBannerShown = 0;
       G.app.loadSoundSlots(1);
       this.moneyWindow = 0;
@@ -435,7 +437,7 @@ export class CGameScreen {
     // UNVERIFIED: changedIndex outside 0..4 makes the original read/write other stack locals; that cannot be
     // represented here (callers pass activeSlider).
     /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
-    rebalanceSliders(changedIndex: any, pushToWorld: any) {
+    rebalanceSliders(changedIndex: number, pushToWorld: number) {
       let retVal = 0;                                        // tracked for the return value only
       let st;
       let total = toFloat32(fromInt32(0));
@@ -704,7 +706,7 @@ export class CGameScreen {
       const backBuffer = G.app.getBackBuffer() as Surface;
       const localPlayer = this.world.getLocalPlayer();
       const netIncome = (localPlayer as CLocalPlayer).getNetIncome();
-      let tmp = (localPlayer as CLocalPlayer).getCash();
+      const cash = (localPlayer as CLocalPlayer).getCash();
       const barRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       barRect.top = 0x2b;
       barRect.right = 0x94;
@@ -752,16 +754,16 @@ export class CGameScreen {
         backBuffer.drawSurface(this.buttonSurface, barRect, SLIDERS[4].left, SLIDERS[4].top);
       }
       let textBuf = "";
-      let res = formatNumberWithSpaces(netIncome);
-      textBuf = res;
+      let formatted = formatNumberWithSpaces(netIncome);
+      textBuf = formatted;
       drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, 3, 2);
-      if (tmp >= 0x1312d00) {
+      if (cash >= 0x1312d00) {
         // truncating signed division
-        res = formatNumberWithSpaces((tmp / 0x3e8) | 0);
-        textBuf = format("%sK", res);
+        formatted = formatNumberWithSpaces((cash / 0x3e8) | 0);
+        textBuf = format("%sK", formatted);
       } else {
-        res = formatNumberWithSpaces(tmp);
-        textBuf = res;
+        formatted = formatNumberWithSpaces(cash);
+        textBuf = formatted;
       }
       drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, 2, 2);
       let i = 1;                                            // slider index 1..4
@@ -808,34 +810,35 @@ export class CGameScreen {
     drawCommandPanel() {
       const backBuffer = G.app.getBackBuffer() as Surface;
       let shiftHeld = 0;
-      let tmp: any = this.world.getLocalPlayer();
+      const localPlayer = this.world.getLocalPlayer();
       let res = GetKeyState(0x10);
       res = int16(res) >>> 16;
       if (uint16(res) !== 0) {
         shiftHeld = 1;
       }
       (this.sprites as CTileSet).setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
-      if (tmp !== 0) {
-        tmp.fillRecruitMenu(this.sprites, shiftHeld);
-        const recruitProgress = fromDouble(tmp.getRecruitProgress());
+      if (localPlayer !== 0) {
+        localPlayer.fillRecruitMenu((this.sprites as CTileSet), shiftHeld);
+        const recruitProgress = fromDouble(localPlayer.getRecruitProgress());
         const progress = toFloat32(recruitProgress);
         // skipped when progress < 0
         if (x87Ge(recruitProgress, fromInt32(0))) {
           const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
           srcRect.left = Math.imul(this.bloodAnimFrame, 0x3c);
           srcRect.right = (srcRect.left + 0x3c) | 0;
-          tmp = crtFtol(mul(fromDouble(progress), fromDouble(BLOOD_METER_SCALE)));
-          if (tmp > 0xc8) {
-            tmp = (tmp - 0xc8) | 0;
-            srcRect.top = tmp;
-            srcRect.bottom = (tmp + 0xc8) | 0;
-            tmp = 0;
+          // the meter height in pixels, then (reused) the source row offset or the destination y offset
+          let meterPx = crtFtol(mul(fromDouble(progress), fromDouble(BLOOD_METER_SCALE)));
+          if (meterPx > 0xc8) {
+            meterPx = (meterPx - 0xc8) | 0;
+            srcRect.top = meterPx;
+            srcRect.bottom = (meterPx + 0xc8) | 0;
+            meterPx = 0;
           } else {
             srcRect.top = 0;
-            srcRect.bottom = tmp;
-            tmp = (0xc8 - tmp) | 0;
+            srcRect.bottom = meterPx;
+            meterPx = (0xc8 - meterPx) | 0;
           }
-          backBuffer.drawSurface(this.bloodSurface, srcRect, (HUD.recruitPanel.left + 2) | 0, (HUD.recruitPanel.top + tmp) | 0);
+          backBuffer.drawSurface(this.bloodSurface, srcRect, (HUD.recruitPanel.left + 2) | 0, (HUD.recruitPanel.top + meterPx) | 0);
           if (this.recruitIconSprite > -1 && this.recruitButtonSlot > -1) {
             this.isRecruitInProgress = 1;
             const iconPos = SMALL_BUTTONS[this.recruitButtonSlot];
@@ -927,17 +930,17 @@ export class CGameScreen {
         return;
       }
       const shiftHeld = uint16(int16(GetKeyState(0x10)) >>> 16) !== 0 ? 1 : 0;
-      const obj = this.selectionList.seek(4, 0);
+      const selected = this.selectionList.seek(4, 0);
       (this.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
       if (int16(this.selectionList.items.getCount()) > 1) {
         (this.sprites as CTileSet).drawSprite(0xdba, 0x113, 0x1e8, -1);
-        obj.drawGroupPanel(this.sprites, shiftHeld);
+        selected.drawGroupPanel(this.sprites, shiftHeld);
         return;
       }
-      obj.drawInfoPanel(this.sprites, shiftHeld);
+      selected.drawInfoPanel(this.sprites, shiftHeld);
       let textBuf = "";
-      textBuf = format("%s", obj.getTypeName());
-      const nameRelation = obj.getRelation();
+      textBuf = format("%s", selected.getTypeName());
+      const nameRelation = selected.getRelation();
       const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
       let barColor = 0;
       let progress = 0;
@@ -964,19 +967,19 @@ export class CGameScreen {
             pc = 0x40aabf;
             continue;
           case 0x40aabf:
-            if (obj.isMobileObject() !== 0) {
+            if (selected.isMobileObject() !== 0) {
               pc = 0x40b103;
               continue;
             }
-            if (obj.getKind() === 0) {
+            if (selected.getKind() === 0) {
               pc = 0x40b5fd;
               continue;
             }
-            if (obj.getKind() !== 9) {
+            if (selected.getKind() !== 9) {
               pc = 0x40ad3e;
               continue;
             }
-            if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            if (selected.getOwner() !== this.world.getLocalPlayer()) {
               pc = 0x40acc8;
               continue;
             }
@@ -997,7 +1000,7 @@ export class CGameScreen {
             pc = 0x40ad3e;
             continue;
           case 0x40acc8: {
-            const relation = obj.getRelation();
+            const relation = selected.getRelation();
             if (relation === 1) {
               drawShadowedText(backBuf, G.stringTable.getString(5, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);
             } else if (relation === 2) {
@@ -1007,11 +1010,11 @@ export class CGameScreen {
             continue;
           }
           case 0x40ad3e: {
-            if (obj.getMaxHitPoints() === 0) {
+            if (selected.getMaxHitPoints() === 0) {
               healthPercent = 0x64;
             } else {
-              const scaledHitPoints = Math.imul(obj.getHitPoints(), 0x64);
-              healthPercent = udiv32(scaledHitPoints, obj.getMaxHitPoints(), 0x40ad70);
+              const scaledHitPoints = Math.imul(selected.getHitPoints(), 0x64);
+              healthPercent = udiv32(scaledHitPoints, selected.getMaxHitPoints(), 0x40ad70);
             }
             // health bar: green above 50 %, yellow above 25 %, else red, on a black box
             if (ugt(healthPercent, 0x32)) {
@@ -1031,15 +1034,15 @@ export class CGameScreen {
             boxRect.bottom = 0x1f4;
             boxRect.right = (Math.floor((Math.imul(healthPercent, 0x51) >>> 0) / 0x64) + boxRect.left) | 0;
             fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, barColor);
-            if (obj.getOwner() === this.world.getLocalPlayer()) {
+            if (selected.getOwner() === this.world.getLocalPlayer()) {
               pc = 0x40b37b;
               continue;
             }
-            if (obj.getRelation() === 5) {
+            if (selected.getRelation() === 5) {
               pc = 0x40af11;
               continue;
             }
-            const owner = obj.getOwner();
+            const owner = selected.getOwner();
             if (owner === 0) {
               pc = 0x40af11;
               continue;
@@ -1055,19 +1058,19 @@ export class CGameScreen {
             continue;
           }
           case 0x40af11: {
-            if (obj.getKind() !== 0) {
+            if (selected.getKind() !== 0) {
               return;
             }
-            if (obj.getOwner() !== this.world.getLocalPlayer()) {
+            if (selected.getOwner() !== this.world.getLocalPlayer()) {
               return;
             }
-            if (obj.getCurrentCommand() === 0) {
+            if (selected.getCurrentCommand() === 0) {
               return;
             }
-            if ((obj.getCurrentCommand().getFactoryId() & 0xff) === 0x16) {
+            if ((selected.getCurrentCommand().getFactoryId() & 0xff) === 0x16) {
               return;
             }
-            const commandProgress = fromDouble(obj.getCurrentCommand().getProgress());
+            const commandProgress = fromDouble(selected.getCurrentCommand().getProgress());
             progress = toFloat32(commandProgress);
             if (x87Eq(fromDouble(NO_PROGRESS), commandProgress)) {
               progress = toFloat32(fromDouble(DEFAULT_PROGRESS));
@@ -1085,9 +1088,9 @@ export class CGameScreen {
             return;
           }
           case 0x40b103: {
-            const kind = obj.getKind();
+            const kind = selected.getKind();
             if (kind === 5) {
-              const unitType = obj.getUnitType();
+              const unitType = selected.getUnitType();
               pc = ugt(unitType, 0xc) ? 0x40b2ad : INFO_BY_UNIT_TYPE[unitType];
               continue;
             }
@@ -1148,7 +1151,7 @@ export class CGameScreen {
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
-            if (obj.isDisguised() !== 0) {
+            if (selected.isDisguised() !== 0) {
               textBuf += cString(G.stringTable.getString(5, 0xc));
             }
             pc = 0x40b337;
@@ -1162,7 +1165,7 @@ export class CGameScreen {
             pc = 0x40b337;
             continue;
           case 0x40b337:
-            jumpIndex = obj.getRelation();
+            jumpIndex = selected.getRelation();
             pc = ugt(jumpIndex, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[jumpIndex];
             continue;
           case 0x40b34f:
@@ -1170,28 +1173,28 @@ export class CGameScreen {
             pc = 0x40ad3e;
             continue;
           case 0x40b37b:
-            if (obj.isMobileObject() !== 0) {
+            if (selected.isMobileObject() !== 0) {
               pc = 0x40b6d8;
               continue;
             }
-            if (obj.getKind() !== 9) {
-              const income = formatNumberWithSpaces(obj.computeIncome());
+            if (selected.getKind() !== 9) {
+              const income = formatNumberWithSpaces(selected.computeIncome());
               textBuf = format(G.stringTable.getString(5, 0x22), income);
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
             continue;
           case 0x40b3f1: {
-            if (obj.getKind() !== 0) {
+            if (selected.getKind() !== 0) {
               pc = 0x40b4f0;
               continue;
             }
-            const accumulated = formatNumberWithSpaces(obj.getAccumulatedIncome());
+            const accumulated = formatNumberWithSpaces(selected.getAccumulatedIncome());
             textBuf = format(G.stringTable.getString(5, 0x23), accumulated);
-            if (obj.getIllegalKind() !== 5) {
+            if (selected.getIllegalKind() !== 5) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
-            jumpIndex = (obj.getIllegalKind() - 1) | 0;
+            jumpIndex = (selected.getIllegalKind() - 1) | 0;
             if (ugt(jumpIndex, 3)) {
               pc = 0x40b4f0;
               continue;
@@ -1200,15 +1203,15 @@ export class CGameScreen {
             continue;
           }
           case 0x40b482:
-            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(obj.getIllegalKind())), fromDouble(PERCENT_SCALE)));
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT_SCALE)));
             textBuf = format(G.stringTable.getString(5, 0x24), sharePercent);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
           case 0x40b4f0:
-            if (obj.getKind() === 5) {
-              if (obj.getUnitType() === 7) {
-                const carried = formatNumberWithSpaces(obj.getCarriedMoney());
+            if (selected.getKind() === 5) {
+              if (selected.getUnitType() === 7) {
+                const carried = formatNumberWithSpaces(selected.getCarriedMoney());
                 textBuf = format(G.stringTable.getString(5, 0x25), carried);
                 drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
@@ -1216,46 +1219,46 @@ export class CGameScreen {
             pc = 0x40b567;
             continue;
           case 0x40b567: {
-            if (obj.getKind() !== 5) {
+            if (selected.getKind() !== 5) {
               pc = 0x40af11;
               continue;
             }
-            if (obj.getUnitType() !== 0xb) {
+            if (selected.getUnitType() !== 0xb) {
               pc = 0x40af11;
               continue;
             }
-            if (obj.getCarriedMoney() <= 0) {
+            if (selected.getCarriedMoney() <= 0) {
               pc = 0x40af11;
               continue;
             }
-            const carried = formatNumberWithSpaces(obj.getCarriedMoney());
+            const carried = formatNumberWithSpaces(selected.getCarriedMoney());
             textBuf = format(G.stringTable.getString(5, 0x26), carried);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
           }
           case 0x40b5fd:
-            if (obj.getRelation() === 0) {
+            if (selected.getRelation() === 0) {
               pc = 0x40b748;
               continue;
             }
-            if (obj.getRelation() === 4) {
+            if (selected.getRelation() === 4) {
               pc = 0x40b748;
               continue;
             }
-            if (obj.getRelation() === 1) {
+            if (selected.getRelation() === 1) {
               pc = 0x40b748;
               continue;
             }
-            if (obj.getRelation() === 3) {
+            if (selected.getRelation() === 3) {
               pc = 0x40b748;
               continue;
             }
-            textBuf = format("%s", obj.getTypeName());
+            textBuf = format("%s", selected.getTypeName());
             pc = 0x40b664;
             continue;
           case 0x40b664:
-            jumpIndex = obj.getRelation();
+            jumpIndex = selected.getRelation();
             pc = ugt(jumpIndex, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[jumpIndex];
             continue;
           case 0x40b680:
@@ -1267,22 +1270,22 @@ export class CGameScreen {
             pc = 0x40ad3e;
             continue;
           case 0x40b6d8: {
-            if (obj.getSalary() === 0) {
+            if (selected.getSalary() === 0) {
               pc = 0x40b3f1;
               continue;
             }
-            const salary = formatNumberWithSpaces(obj.getSalary());
+            const salary = formatNumberWithSpaces(selected.getSalary());
             textBuf = format(G.stringTable.getString(5, 0x21), salary);
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
           }
           case 0x40b748:
-            jumpIndex = obj.getIllegalKind();
+            jumpIndex = selected.getIllegalKind();
             pc = ugt(jumpIndex, 5) ? 0x40b8c5 : INFO_DETAIL_BY_ILLEGAL_KIND[jumpIndex];
             continue;
           case 0x40b764: {
-            const districtClass = obj.getParentBlock().getDistrictClass();
+            const districtClass = selected.getParentBlock().getDistrictClass();
             if (districtClass === 0) {
               textBuf = cString(G.stringTable.getString(5, 0xf));
             } else if (districtClass === 1) {
@@ -1598,10 +1601,10 @@ export class CGameScreen {
       GetCursorPos(cursor);
       let labelX = 0;
       let labelY = 0;
-      L_c7e5: {
+      L_hoverText: {
         if (cursor.y < 0x17c) {
           const hovered = this.findObjectAtScreen(cursor.x, cursor.y, 0);
-          if (hovered === 0) break L_c7e5;
+          if (hovered === 0) break L_hoverText;
           // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
           // call at the end.
           let tail = -1;
@@ -1864,9 +1867,9 @@ export class CGameScreen {
           if (tail !== -1) {
             drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, 3, tail);
           }
-          break L_c7e5;
+          break L_hoverText;
         }
-        if (this.tooltipButtonIndex !== -1) break L_c7e5;
+        if (this.tooltipButtonIndex !== -1) break L_hoverText;
         const localPlayer = this.world.getLocalPlayer();
         let category = 5;
         do {
@@ -2318,7 +2321,7 @@ export class CGameScreen {
         } else {
             stepX = 0;
         }
-        let edi2;
+        let stepCellObj;
         do {
             if (stepX !== 0) {
                 cell = setLo16(cell, int16(cell) + 1);
@@ -2337,14 +2340,14 @@ export class CGameScreen {
                         candidate = obj;
                     }
                 }
-                edi2 = obj;
+                stepCellObj = obj;
                 if (skipContents === 0) {
                     const occupants = obj.getOccupantList();
                     obj = occupants.seek(4, 0);
                     while (obj !== 0) {
                         if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
                             && (obj.getRelation() | 0) !== 5
-                            && edi2.isVisible() !== 0) {
+                            && stepCellObj.isVisible() !== 0) {
                             if ((obj.getKind() | 0) !== 5) {
                                 return obj;
                             }
@@ -2448,7 +2451,7 @@ export class CGameScreen {
     // object of world list 4 is used; kind 4 plays sound 0x42. Appends the message to messageLog and returns its
     // result.
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
-    addMessage(kind: number, text: any, position: number) {
+    addMessage(kind: number, text: CText | 0, position: number) {
       let zero = 0;
       if (int16(position) < 0 || highInt16(position) < 0) {
         const list = this.world.getCategoryList(4);
@@ -2627,7 +2630,7 @@ export class CGameScreen {
         } while (character !== 0);
       }
       G.app.getStats().recordSamples(this.world);
-      L_410981: {
+      L_restartSyncWait: {
         if (this.isSyncWindowShown !== 0) {
           if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
             if (this.syncSurface === 0) {
@@ -2635,7 +2638,7 @@ export class CGameScreen {
             } else {
               this.releaseSyncWindow();
             }
-            break L_410981;
+            break L_restartSyncWait;
           }
           if (this.syncSurface === 0) {
             this.loadSyncWindow();
@@ -2692,7 +2695,7 @@ export class CGameScreen {
           drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
         }
         if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
-          break L_410981;
+          break L_restartSyncWait;
         }
         if ((readTickCount() | 0) <= ((this.syncWaitStartTick + 0x1388) | 0)) {
           return;
@@ -2715,7 +2718,7 @@ export class CGameScreen {
       const menuHover = this.hoveredMenuButton;
 
       // Shared tail 0x412421: delete the CInfoWindow (or 0) and return 1.
-      const tail_412421 = (infoWindow: any) => {
+      const discardInfoWindow = (infoWindow: CInfoWindow | 0) => {
         if (infoWindow) {
           if (infoWindow) {
             infoWindow.releaseSurface();
@@ -2726,14 +2729,14 @@ export class CGameScreen {
       };
 
       // Shared tail 0x412884: no command selected — scroll the map view to the clicked cell.
-      const tail_412884 = (clickCell: any) => {
+      const scrollToClickedCell = (clickCell: number) => {
         playGameSound(0, 0);
         this.centerViewOnCell(clickCell);
         return 0;
       };
 
-      // Shared tail 0x412ee7: clear the pending command and look up the object at the target cell.
-      const tail_412ee7 = (clickCell: any) => {
+      // Shared tail 0x412ee7: clear the pending command and mark the object at the target cell.
+      const markTargetCell = (clickCell: number) => {
         this.armedButtonIndex = -1;
         this.markedObject = this.world.getObjectById(this.world.getCellObjectId(clickCell));
         this.markerAnimFrame = 0;
@@ -2889,10 +2892,10 @@ export class CGameScreen {
           this.hoveredMenuButton = noButton;
           const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
           if (!confirmWindow) {
-            return tail_412421(confirmWindow);
+            return discardInfoWindow(confirmWindow);
           }
           if (confirmWindow.openInfoWindow() === 0) {
-            return tail_412421(confirmWindow);
+            return discardInfoWindow(confirmWindow);
           }
           confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
           confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
@@ -2905,10 +2908,10 @@ export class CGameScreen {
         this.hoveredMenuButton = noButton;
         const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
         if (!confirmWindow) {
-          return tail_412421(confirmWindow);
+          return discardInfoWindow(confirmWindow);
         }
         if (confirmWindow.openInfoWindow() === 0) {
-          return tail_412421(confirmWindow);
+          return discardInfoWindow(confirmWindow);
         }
         confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
         confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
@@ -3129,7 +3132,7 @@ export class CGameScreen {
             return 0;
           }
           if (this.armedButtonIndex === -1) {
-            return tail_412884(clickCell);
+            return scrollToClickedCell(clickCell);
           }
           G.app.setCursor(0);
           const selList = this.selectionList;
@@ -3139,7 +3142,7 @@ export class CGameScreen {
             unit.issueCommandAtCell(this.armedButtonIndex, clickCell);
             unit = selList.seek(5, 0);
           }
-          return tail_412ee7(clickCell);
+          return markTargetCell(clickCell);
         }
         // ---- map width > 100 ----
         const minimapWidth = (minimapRight - minimapLeft) | 0;
@@ -3199,13 +3202,13 @@ export class CGameScreen {
           return 0;
         }
         if (this.armedButtonIndex === -1) {
-          return tail_412884(clickCell);
+          return scrollToClickedCell(clickCell);
         }
         G.app.setCursor(0);
         const selList = this.selectionList;
         let unit = selList.seek(4, 0);
         if (!unit) {
-          return tail_412ee7(clickCell);
+          return markTargetCell(clickCell);
         }
         do {
           const bi = int16(this.armedButtonIndex);
@@ -3217,7 +3220,7 @@ export class CGameScreen {
           unit.issueCommandAtCell(commandCode, clickCell);
           unit = selList.seek(5, 0);
         } while (unit);
-        return tail_412ee7(clickCell);
+        return markTargetCell(clickCell);
       }
 
       // click on a message icon
@@ -3259,14 +3262,14 @@ export class CGameScreen {
       const selList = this.selectionList;
       let unit = selList.seek(4, 0);
       if (!unit) {
-        return tail_412ee7(clickCell);
+        return markTargetCell(clickCell);
       }
       do {
         // the original passes armedButtonIndex itself here, not the armed button's command code
         unit.issueCommandAtCell(this.armedButtonIndex, clickCell);
         unit = selList.seek(5, 0);
       } while (unit);
-      return tail_412ee7(clickCell);
+      return markTargetCell(clickCell);
     }
 
     // Original: sub_413350 at 0x413350
@@ -3525,9 +3528,9 @@ export class CGameScreen {
         if (value < 0) {
           value = 0;
         }
-        const c = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-        if (c < value) {
-          value = c;
+        const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
+        if (sliderMax < value) {
+          value = sliderMax;
         }
         this.sliderValues[this.activeSlider] = value;
         this.rebalanceSliders(this.activeSlider, 1);
@@ -3565,24 +3568,18 @@ export class CGameScreen {
           if (mx < this.mapViewLeft) {
             this.rubberBandEndX = this.mapViewLeft;
           }
-          {
-            const c = (this.mapViewLeft + this.mapViewWidth) | 0;
-            if (c < this.rubberBandEndX) {
-              this.rubberBandEndX = c;
-            }
+          const viewRight = (this.mapViewLeft + this.mapViewWidth) | 0;
+          if (viewRight < this.rubberBandEndX) {
+            this.rubberBandEndX = viewRight;
           }
-          {
-            const c = uint16(mouseY);
-            this.rubberBandEndY = c;
-            if (c < this.mapViewTop) {
-              this.rubberBandEndY = this.mapViewTop;
-            }
+          const my = uint16(mouseY);
+          this.rubberBandEndY = my;
+          if (my < this.mapViewTop) {
+            this.rubberBandEndY = this.mapViewTop;
           }
-          {
-            const c = (this.mapViewTop + this.mapViewHeight) | 0;
-            if (c < this.rubberBandEndY) {
-              this.rubberBandEndY = c;
-            }
+          const viewBottom = (this.mapViewTop + this.mapViewHeight) | 0;
+          if (viewBottom < this.rubberBandEndY) {
+            this.rubberBandEndY = viewBottom;
           }
         } else {
           this.rubberBandState = 0;
@@ -3645,18 +3642,18 @@ export class CGameScreen {
           if (relX >= mapSpan) return;
           if (relY >= mapSpan) return;
           if (int16(this.world.getMapHeight()) > relY) {
-            let c = (int16(this.world.getMapHeight()) - relY) | 0;
-            c = (((relX - c) | 0) / 2) | 0;
-            const rowY = (relY - c) | 0;
+            let half = (int16(this.world.getMapHeight()) - relY) | 0;
+            half = (((relX - half) | 0) / 2) | 0;
+            const rowY = (relY - half) | 0;
             cellY = int16(rowY);
             cellX = int16((relY - rowY) | 0);
           } else {
             const overflow = (relY - (int16(this.world.getMapHeight()) - 1)) | 0;
-            const t = this.world.getMapHeight();
-            const c = (((relX - overflow) | 0) / 2) | 0;
+            const mapHeight = this.world.getMapHeight();
+            const half = (((relX - overflow) | 0) / 2) | 0;
             // UNVERIFIED: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
             // pointer); only the low 16 bits are stored below.
-            const rowY = (t - c) | 0;
+            const rowY = (mapHeight - half) | 0;
             cellY = int16(rowY);
             cellX = int16((relY - rowY) | 0);
           }
@@ -3671,17 +3668,17 @@ export class CGameScreen {
           relX = (relX + relX) | 0;
           relY = (relY + relY) | 0;
           if (int16(this.world.getMapHeight()) > relY) {
-            let c = (int16(this.world.getMapHeight()) - relY) | 0;
-            c = (((relX - c) | 0) / 2) | 0;
-            const rowY = (relY - c) | 0;
+            let half = (int16(this.world.getMapHeight()) - relY) | 0;
+            half = (((relX - half) | 0) / 2) | 0;
+            const rowY = (relY - half) | 0;
             cellY = int16(rowY);
             cellX = int16((relY - rowY) | 0);
           } else {
             const overflow = (relY - (int16(this.world.getMapHeight()) - 1)) | 0;
-            const t = this.world.getMapHeight();
-            const c = (((relX - overflow) | 0) / 2) | 0;
+            const mapHeight = this.world.getMapHeight();
+            const half = (((relX - overflow) | 0) / 2) | 0;
             // UNVERIFIED: same upper-16-bit garbage as above.
-            const rowY = (t - c) | 0;
+            const rowY = (mapHeight - half) | 0;
             cellY = int16(rowY);
             cellX = int16((relY - rowY) | 0);
           }
@@ -3739,8 +3736,8 @@ export class CGameScreen {
     // Original: sub_4143e8 at 0x4143e8
     // flags is tested in its low byte and in its second byte.
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-    handleObjectNotification(flags: any, object: any) {
-      let retVal = flags;
+    handleObjectNotification(flags: number, object: any) {
+      let retVal: any = flags;
       if ((retVal & 0x48) !== 0) {
         this.deselectObject(object);
         retVal = flags;
@@ -3748,18 +3745,18 @@ export class CGameScreen {
           let groupOffset = 0;                                  // byte offset into unitGroups
           do {
             const group = this.unitGroups[(groupOffset / 0x14) | 0];
-            let obj = group.seek(4, 0);
-            retVal = obj;
-            if (obj !== 0) {
+            let member = group.seek(4, 0);
+            retVal = member;
+            if (member !== 0) {
               do {
-                if (obj === object) {
+                if (member === object) {
                   const groupIdx = (groupOffset / 0x14) | 0;
                   const hitGroup = this.unitGroups[groupIdx];
                   return hitGroup.removeCurrent();
                 }
-                obj = group.seek(5, 0);
-                retVal = obj;
-              } while (obj !== 0);
+                member = group.seek(5, 0);
+                retVal = member;
+              } while (member !== 0);
             }
             groupOffset = groupOffset + 0x14;
           } while (ult(groupOffset, 0xc8));
@@ -3768,10 +3765,10 @@ export class CGameScreen {
       if ((byteN(flags, 1) & 0x10) !== 0) {
         this.notifyFlag910 = 1;
         retVal = G.app.getCommObject();
-        const obj = retVal;
-        if (obj !== 0) {
-          const r = object.getPlayerNumber();
-          retVal = obj.deactivatePlayer(r);
+        const comm = retVal;
+        if (comm !== 0) {
+          const playerNumber = object.getPlayerNumber();
+          retVal = comm.deactivatePlayer(playerNumber);
         }
       }
       return retVal;
@@ -3804,7 +3801,7 @@ export class CGameScreen {
     // Original: sub_414683 at 0x414683
     // Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
     /** Sets command, sprite, tooltip text and hotkey of HUD button buttonIndex (0..17). */
-    setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: any, hotkey: number) {
+    setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       const btnIndex = buttonIndex | 0;
       if (btnIndex < 6) {
         // UNVERIFIED: a negative index addresses memory before hudButtons in the original (not representable; the
@@ -3850,11 +3847,11 @@ export class CGameScreen {
       }
       if (mode !== 0) {
         let wnd = new CInfoWindow();
-        const t = G.app.getConfig();
-        const episode = t.getCurrentEpisode();
-        const s_a0 = EPISODE_TIP_INDEX[episode];
+        const config = G.app.getConfig();
+        const episode = config.getCurrentEpisode();
+        const tipIndex = EPISODE_TIP_INDEX[episode];
         const str = G.stringTable.getString(5, 0x55);
-        wnd = wnd.initTipWindow(str, 1, s_a0);
+        wnd = wnd.initTipWindow(str, 1, tipIndex);
         this.infoWindow = wnd;
       } else {
         let wnd = new CInfoWindow();
@@ -3922,7 +3919,7 @@ export class CGameScreen {
 
     // Original: sub_408df0 at 0x408df0
     /** Copies the banner text into bannerText and sets the banner-visible flag. */
-    setBannerText(text: any) {
+    setBannerText(text: CText) {
       this.bannerText = cString(text);
       this.isBannerShown = 1;
       return this;
@@ -3933,7 +3930,7 @@ export class CGameScreen {
     // the widget and, when cancel == 0 and the text is not empty, sends the text as CPacket(s) through the comm
     // object. textEntryMode selects the recipients.
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
-    toggleChatEntry(cancel: any) {
+    toggleChatEntry(cancel: number) {
         const comm = G.app.getCommObject();
         if (comm === 0) {
             return 0;
@@ -3959,14 +3956,14 @@ export class CGameScreen {
         const text = this.textEntryWidget.getText();
         // char buffer for sprintf (0x78 bytes in the original stack frame)
         let message = "";
-        let packet: any = 0;                                            // set on every path below before it is read
+        let packet: CPacket | 0 = 0;                                    // set on every path below before it is read
         if (cancel === 0 && cbyte(text, 0) !== 0) {
             if (!(int16(this.textEntryMode) > 0)) {
                 packet = new CPacket().initPacket();
                 if (packet !== 0) {
                     packet.writeChatMessage(G.app.getConfig().getPlayerName(), text);
                     if (comm.sendPacket(packet) === 0) {
-                        if (packet !== 0) {
+                        if ((packet as CPacket | 0) !== 0) {
                             packet.destroy(1);
                         }
                     }
@@ -3978,7 +3975,7 @@ export class CGameScreen {
                 if (chatPacket !== 0) {
                     chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                     const players = this.world.getCategoryList(2);
-                    let player: any = players.seek(4, 0);
+                    let player: CPlayer | 0 = players.seek(4, 0);
                     if (player !== 0) {
                         do {
                             let isRecipient = 0;
@@ -4003,9 +4000,10 @@ export class CGameScreen {
                             if (this.world.getLocalPlayer() === player) {
                                 isRecipient = 1;
                             }
-                            if (isRecipient !== 0 && packet.appendChatRecipientId(player.getPlayerNumber()) === 0) {
+                            // packet is non-zero here: it was tested when created and every replacement is tested too
+                            if (isRecipient !== 0 && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
                                 let cont = 0;                   // 1 = continue with the next player
-                                if (comm.sendPacket(packet) !== 0) {
+                                if (comm.sendPacket(packet as CPacket) !== 0) {
                                     packet = new CPacket().initPacket();
                                     if (packet === 0) {
                                         // same cleanup as at the end
@@ -4041,7 +4039,7 @@ export class CGameScreen {
                         } while (player !== 0);
                     }
                     if (packet !== 0 && comm.sendPacket(packet) === 0) {
-                        if (packet !== 0) {
+                        if ((packet as CPacket | 0) !== 0) {
                             packet.destroy(1);
                         }
                     }
@@ -4063,22 +4061,21 @@ export class CGameScreen {
     // Splits the message into sender and text; on success formats "%s: %s" and appends it as a kind-4
     // message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
-    addChatPacketMessage(packet: any) {
+    addChatPacketMessage(packet: CPacket) {
       let message = "";
       const localPlayer = this.world.getLocalPlayer();
-      let res = (localPlayer as CLocalPlayer).getPlayerNumber();
+      const playerNumber = (localPlayer as CLocalPlayer).getPlayerNumber();
       // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
-      const chat = packet.readTargetedChatMessage(res);
+      const chat = packet.readTargetedChatMessage(playerNumber);
       if (chat.ok === 0) {
         return 0;
       }
-      res = -1;
-      const posLo = res & 0xffff;
-      const posHi = res & 0xffff;
+      const noPosition = -1;
+      const posLo = noPosition & 0xffff;
+      const posHi = noPosition & 0xffff;
       message = format("%s: %s", chat.sender, chat.text);
       // packed posLo | posHi<<16
-      res = this.addMessage(4, message, pack16(posLo, posHi));
-      return res;
+      return this.addMessage(4, message, pack16(posLo, posHi));
     }
 
     // Original: sub_410ae5 at 0x410ae5
@@ -4086,7 +4083,7 @@ export class CGameScreen {
     // CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (world list 2), and store
     // the key in textEntryMode.
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
-    openPrivateChatEntry(keyCode: any) {
+    openPrivateChatEntry(keyCode: number) {
       let retVal: any = G.app.getCommObject();
       if (retVal === 0) {
         return retVal;
@@ -4095,192 +4092,90 @@ export class CGameScreen {
         return retVal;
       }
       retVal = int16(keyCode);
+      // The three keys run the same code (one copy per key in the original); they differ only in the message group
+      // of the addressee and the x position of the text-entry widget.
+      let messageGroup;
+      let widgetX;
       if (retVal === 9) {
-        if (this.textEntryWidget !== 0) {
-          return retVal;
-        }
-
-        const players = this.world.getCategoryList(2);
-        let obj = players.seek(4, 0);
-        retVal = obj;
-        if (obj !== 0) {
-          let found = false;
-          retVal = obj.getMessageGroup();
-          if ((retVal & 0xffff) === 1) {
-            retVal = obj.isAlive();
-            if (retVal !== 0) found = true;
-          }
-          if (!found) {
-            for (;;) {
-              obj = players.seek(5, 0);
-              retVal = obj;
-              if (obj === 0) break;
-              retVal = obj.getMessageGroup();
-              if ((retVal & 0xffff) !== 1) continue;
-              retVal = obj.isAlive();
-              if (retVal !== 0) break;
-            }
-          }
-        }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        retVal = this.world.getLocalPlayer();
-        if (retVal === obj) {
-          for (;;) {
-            obj = players.seek(5, 0);
-            retVal = obj;
-            if (obj === 0) break;
-            retVal = obj.getMessageGroup();
-            if ((retVal & 0xffff) !== 1) continue;
-            retVal = obj.isAlive();
-            if (retVal !== 0) break;
-          }
-        }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        obj = new CTextWidget().initTextWidget();
-        retVal = obj;
-        this.textEntryWidget = obj;
-        if (obj === 0) {
-          return retVal;                                       // operator new / ctor result
-        }
-
-        obj.initLayout(0x5f, 0x64, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        (this.textEntryWidget as CTextWidget).setFocused(1);
-        retVal = G.app.setFocusedWidget(this.textEntryWidget);
-        this.textEntryMode = 9;
-        return retVal;
+        messageGroup = 1;
+        widgetX = 0x64;
       } else if (retVal === 0xb) {
-        if (this.textEntryWidget !== 0) {
-          return retVal;
-        }
-
-        const players = this.world.getCategoryList(2);
-        let obj = players.seek(4, 0);
-        retVal = obj;
-        if (obj !== 0) {
-          let found = false;
-          retVal = obj.getMessageGroup();
-          if ((retVal & 0xffff) === 2) {
-            retVal = obj.isAlive();
-            if (retVal !== 0) found = true;
-          }
-          if (!found) {
-            for (;;) {
-              obj = players.seek(5, 0);
-              retVal = obj;
-              if (obj === 0) break;
-              retVal = obj.getMessageGroup();
-              if ((retVal & 0xffff) !== 2) continue;
-              retVal = obj.isAlive();
-              if (retVal !== 0) break;
-            }
-          }
-        }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        retVal = this.world.getLocalPlayer();
-        if (retVal === obj) {
-          for (;;) {
-            obj = players.seek(5, 0);
-            retVal = obj;
-            if (obj === 0) break;
-            retVal = obj.getMessageGroup();
-            if ((retVal & 0xffff) !== 2) continue;
-            retVal = obj.isAlive();
-            if (retVal !== 0) break;
-          }
-        }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        obj = new CTextWidget().initTextWidget();
-        retVal = obj;
-        this.textEntryWidget = obj;
-        if (obj === 0) {
-          return retVal;                                       // operator new / ctor result
-        }
-
-        obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        (this.textEntryWidget as CTextWidget).setFocused(1);
-        retVal = G.app.setFocusedWidget(this.textEntryWidget);
-        this.textEntryMode = 0xb;
-        return retVal;
+        messageGroup = 2;
+        widgetX = 0x69;
       } else if (retVal === 0xc) {
-        if (this.textEntryWidget !== 0) {
-          return retVal;
-        }
+        messageGroup = 3;
+        widgetX = 0x69;
+      } else {
+        return retVal;                                         // no case matched
+      }
+      const mode = retVal;
+      if (this.textEntryWidget !== 0) {
+        return retVal;
+      }
 
-        const players = this.world.getCategoryList(2);
-        let obj = players.seek(4, 0);
-        retVal = obj;
-        if (obj !== 0) {
-          let found = false;
-          retVal = obj.getMessageGroup();
-          if ((retVal & 0xffff) === 3) {
-            retVal = obj.isAlive();
-            if (retVal !== 0) found = true;
-          }
-          if (!found) {
-            for (;;) {
-              obj = players.seek(5, 0);
-              retVal = obj;
-              if (obj === 0) break;
-              retVal = obj.getMessageGroup();
-              if ((retVal & 0xffff) !== 3) continue;
-              retVal = obj.isAlive();
-              if (retVal !== 0) break;
-            }
-          }
+      // the first live player of the message group
+      const players = this.world.getCategoryList(2);
+      let player = players.seek(4, 0);
+      retVal = player;
+      if (player !== 0) {
+        let found = false;
+        retVal = player.getMessageGroup();
+        if ((retVal & 0xffff) === messageGroup) {
+          retVal = player.isAlive();
+          if (retVal !== 0) found = true;
         }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        retVal = this.world.getLocalPlayer();
-        if (retVal === obj) {
+        if (!found) {
           for (;;) {
-            obj = players.seek(5, 0);
-            retVal = obj;
-            if (obj === 0) break;
-            retVal = obj.getMessageGroup();
-            if ((retVal & 0xffff) !== 3) continue;
-            retVal = obj.isAlive();
+            player = players.seek(5, 0);
+            retVal = player;
+            if (player === 0) break;
+            retVal = player.getMessageGroup();
+            if ((retVal & 0xffff) !== messageGroup) continue;
+            retVal = player.isAlive();
             if (retVal !== 0) break;
           }
         }
-        if (obj === 0) {
-          return retVal;                                       // the list call result
-        }
-
-        obj = new CTextWidget().initTextWidget();
-        retVal = obj;
-        this.textEntryWidget = obj;
-        if (obj === 0) {
-          return retVal;                                       // operator new / ctor result
-        }
-
-        obj.initLayout(0x5f, 0x69, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
-        (this.textEntryWidget as CTextWidget).setFocused(1);
-        retVal = G.app.setFocusedWidget(this.textEntryWidget);
-        this.textEntryMode = 0xc;
-        return retVal;                                         // the setFocusedWidget result
       }
-      return retVal;                                         // no case matched
+      if (player === 0) {
+        return retVal;                                         // the list call result
+      }
+
+      // the local player itself: the next one
+      retVal = this.world.getLocalPlayer();
+      if (retVal === player) {
+        for (;;) {
+          player = players.seek(5, 0);
+          retVal = player;
+          if (player === 0) break;
+          retVal = player.getMessageGroup();
+          if ((retVal & 0xffff) !== messageGroup) continue;
+          retVal = player.isAlive();
+          if (retVal !== 0) break;
+        }
+      }
+      if (player === 0) {
+        return retVal;                                         // the list call result
+      }
+
+      const widget = new CTextWidget().initTextWidget();
+      retVal = widget;
+      this.textEntryWidget = widget;
+      if (widget === 0) {
+        return retVal;                                         // operator new / ctor result
+      }
+
+      widget.initLayout(0x5f, widgetX, (HUD.minimap.top + -0x1e) | 0, 0x26c, 3, 0xa);
+      (this.textEntryWidget as CTextWidget).setFocused(1);
+      retVal = G.app.setFocusedWidget(this.textEntryWidget);
+      this.textEntryMode = mode;
+      return retVal;                                           // the setFocusedWidget result
     }
 
     // Original: sub_410ec3 at 0x410ec3
     // Only the low 16 bits of keyCode are used; unused1 is never read. The only caller ignores the result, so the
     // port returns nothing.
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
-    onKeyDown(keyCode: any, unused1: any) {
+    onKeyDown(keyCode: number, unused1: number) {
       const localPlayer = this.world.getLocalPlayer();
       if (this.infoWindow !== 0) {
         return;
@@ -4307,6 +4202,47 @@ export class CGameScreen {
       if (ugt(keyIndex, 0x44)) {
         return;
       }
+      // The recruit and large-button hotkeys below each ran their own copy of one of these two blocks in the
+      // original.
+      // Recruit hotkey: orders the unit of small button 6 + slot unless a recruit is pending.
+      const orderRecruitSlot = (slot: number) => {
+        if (!(this.recruitButtonSlot < 0)) {
+          return;
+        }
+        if (this.hudButtons[6 + slot].hasCommand() === 0) {
+          return;
+        }
+        const button = this.hudButtons[6 + slot];
+        if (localPlayer !== 0) {
+          this.recruitButtonSlot = slot;
+          this.recruitIconSprite = (this.hudButtons[6 + slot].getSpriteIndex() + 1) | 0;
+          localPlayer.orderRecruit(button.getCommandCode());
+        }
+        playGameSound(0, 0);
+        this.hudButtons[6 + slot].setPressed(1);
+      };
+      // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
+      // sets cursor cursorIndex.
+      const armLargeButton = (buttonIndex: number, cursorIndex: number) => {
+        const unit = this.selectionList.seek(4, 0);
+        if (unit === 0) {
+          return;
+        }
+        if (unit.isMobileObject() === 0) {
+          return;
+        }
+        if (unit.getOwner() !== this.world.getLocalPlayer()) {
+          return;
+        }
+        if (this.hudButtons[buttonIndex].hasCommand() === 0) {
+          return;
+        }
+        const button = this.hudButtons[buttonIndex];
+        playGameSound(0, 0);
+        button.setPressed(1);
+        this.armedButtonIndex = (button.getCommandCode() << 16) >> 16;
+        G.app.setCursor(cursorIndex);
+      };
       switch (KEY_HANDLERS[keyIndex]) {
         case 0x410f60: {                                    // 'H' / 'h'
           // world list 4
@@ -4330,37 +4266,11 @@ export class CGameScreen {
           return;
         }
         case 0x410fd7: {                                    // 'T' / 't': recruit slot 0
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[6].hasCommand() === 0) {
-            return;
-          }
-          const btnT = this.hudButtons[6];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 0;
-            this.recruitIconSprite = (this.hudButtons[6].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnT.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[6].setPressed(1);
+          orderRecruitSlot(0);
           return;
         }
         case 0x411060: {                                    // 'P' / 'p': recruit slot 1
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[7].hasCommand() === 0) {
-            return;
-          }
-          const btnP = this.hudButtons[7];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 1;
-            this.recruitIconSprite = (this.hudButtons[7].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnP.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[7].setPressed(1);
+          orderRecruitSlot(1);
           return;
         }
         case 0x4110e9: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
@@ -4384,105 +4294,27 @@ export class CGameScreen {
             this.messageSendWindow = 0;
             return;
           }
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[8].hasCommand() === 0) {
-            return;
-          }
-          const btnM = this.hudButtons[8];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 2;
-            this.recruitIconSprite = (this.hudButtons[8].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnM.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[8].setPressed(1);
+          orderRecruitSlot(2);
           return;
         }
         case 0x411186: {                                    // 'S' / 's': recruit slot 4
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[10].hasCommand() === 0) {
-            return;
-          }
-          const btnS = this.hudButtons[10];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 4;
-            this.recruitIconSprite = (this.hudButtons[10].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnS.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[10].setPressed(1);
+          orderRecruitSlot(4);
           return;
         }
         case 0x41120e: {                                    // 'B' / 'b': recruit slot 3
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[9].hasCommand() === 0) {
-            return;
-          }
-          const btnB = this.hudButtons[9];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 3;
-            this.recruitIconSprite = (this.hudButtons[9].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnB.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[9].setPressed(1);
+          orderRecruitSlot(3);
           return;
         }
         case 0x411296: {                                    // 'K' / 'k': recruit slot 6
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[12].hasCommand() === 0) {
-            return;
-          }
-          const btnK = this.hudButtons[12];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 6;
-            this.recruitIconSprite = (this.hudButtons[12].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnK.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[12].setPressed(1);
+          orderRecruitSlot(6);
           return;
         }
         case 0x41131e: {                                    // 'L' / 'l': recruit slot 5
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[11].hasCommand() === 0) {
-            return;
-          }
-          const btnL = this.hudButtons[11];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 5;
-            this.recruitIconSprite = (this.hudButtons[11].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnL.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[11].setPressed(1);
+          orderRecruitSlot(5);
           return;
         }
         case 0x4113a6: {                                    // 'C' / 'c': recruit slot 7
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[13].hasCommand() === 0) {
-            return;
-          }
-          const btnC = this.hudButtons[13];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 7;
-            this.recruitIconSprite = (this.hudButtons[13].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnC.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[13].setPressed(1);
+          orderRecruitSlot(7);
           return;
         }
         case 0x41142e: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
@@ -4506,20 +4338,7 @@ export class CGameScreen {
             this.rankWindow = 0;
             return;
           }
-          if (!(this.recruitButtonSlot < 0)) {
-            return;
-          }
-          if (this.hudButtons[14].hasCommand() === 0) {
-            return;
-          }
-          const btnI = this.hudButtons[14];
-          if (localPlayer !== 0) {
-            this.recruitButtonSlot = 8;
-            this.recruitIconSprite = (this.hudButtons[14].getSpriteIndex() + 1) | 0;
-            localPlayer.orderRecruit(btnI.getCommandCode());
-          }
-          playGameSound(0, 0);
-          this.hudButtons[14].setPressed(1);
+          orderRecruitSlot(8);
           return;
         }
         case 0x4114cb: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
@@ -4543,24 +4362,7 @@ export class CGameScreen {
             this.moneyWindow = 0;
             return;
           }
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
-            return;
-          }
-          if (obj.isMobileObject() === 0) {
-            return;
-          }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
-            return;
-          }
-          if (this.hudButtons[0].hasCommand() === 0) {
-            return;
-          }
-          const btnG = this.hudButtons[0];
-          playGameSound(0, 0);
-          btnG.setPressed(1);
-          this.armedButtonIndex = (btnG.getCommandCode() << 16) >> 16;
-          G.app.setCursor(1);
+          armLargeButton(0, 1);
           return;
         }
         case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
@@ -4584,66 +4386,15 @@ export class CGameScreen {
             this.allyWindow = 0;
             return;
           }
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
-            return;
-          }
-          if (obj.isMobileObject() === 0) {
-            return;
-          }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
-            return;
-          }
-          if (this.hudButtons[1].hasCommand() === 0) {
-            return;
-          }
-          const btnA = this.hudButtons[1];
-          playGameSound(0, 0);
-          btnA.setPressed(1);
-          this.armedButtonIndex = (btnA.getCommandCode() << 16) >> 16;
-          G.app.setCursor(2);
+          armLargeButton(1, 2);
           return;
         }
         case 0x411660: {                                    // 'E' / 'e': large button 2
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
-            return;
-          }
-          if (obj.isMobileObject() === 0) {
-            return;
-          }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
-            return;
-          }
-          if (this.hudButtons[2].hasCommand() === 0) {
-            return;
-          }
-          const btnE = this.hudButtons[2];
-          playGameSound(0, 0);
-          btnE.setPressed(1);
-          this.armedButtonIndex = (btnE.getCommandCode() << 16) >> 16;
-          G.app.setCursor(3);
+          armLargeButton(2, 3);
           return;
         }
         case 0x411717: {                                    // 'O' / 'o': large button 5
-          const obj = this.selectionList.seek(4, 0);
-          if (obj === 0) {
-            return;
-          }
-          if (obj.isMobileObject() === 0) {
-            return;
-          }
-          if (obj.getOwner() !== this.world.getLocalPlayer()) {
-            return;
-          }
-          if (this.hudButtons[5].hasCommand() === 0) {
-            return;
-          }
-          const btnO = this.hudButtons[5];
-          playGameSound(0, 0);
-          btnO.setPressed(1);
-          this.armedButtonIndex = (btnO.getCommandCode() << 16) >> 16;
-          G.app.setCursor(1);
+          armLargeButton(5, 1);
           return;
         }
         case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
@@ -4809,7 +4560,7 @@ export class CGameScreen {
     // Original: sub_413725 at 0x413725
     // Scrolls the view by half its size: 0 = up, 1 = right, 2 = down, 3 = left, clamped to the map.
     /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
-    scrollViewHalfPage(direction: any) {
+    scrollViewHalfPage(direction: number) {
       if (ugt(direction, 3)) {
         return; // the original returns a stale value here
       }
@@ -4867,7 +4618,7 @@ export class CGameScreen {
     // Only the low 16 bits of keyCode are used.
     // Sets the map view rectangle (mapViewLeft/Top/Width/Height) for keys 0x21..0x24.
     /** Resizes the map view rectangle for view-size keys 0x21..0x24. */
-    zoomViewByKey(keyCode: any) {
+    zoomViewByKey(keyCode: number) {
       const keyIndex = uint16(keyCode) - 0x21;
       if (ugt(keyIndex, 3)) {
         return; // the original returns a stale value here
@@ -4947,9 +4698,9 @@ export class CGameScreen {
       if (current !== 0) {
         let keep = false;
         if (current.isMobileObject() !== 0) {
-          const t = current.getOwner();
-          const w = this.world.getLocalPlayer();
-          if (t === w) {
+          const owner = current.getOwner();
+          const localPlayer = this.world.getLocalPlayer();
+          if (owner === localPlayer) {
             if (current.isAlive() !== 0) {
               keep = true;
             }
@@ -5008,15 +4759,15 @@ export class CGameScreen {
         return 0;
       }
       this.selectOnly(candidate);
-      const r = candidate.getPosition();
-      return this.centerViewOnCell(r);
+      const position = candidate.getPosition();
+      return this.centerViewOnCell(position);
     }
 
 }
 
 // Minimap colour of a building (world list 0) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
 // buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
-function minimapBuildingColor(building: any, colors: number[]) {
+function minimapBuildingColor(building: CMapObject, colors: number[]) {
     const relation = building.getRelation();
     if ((relation >>> 0) > 4) {
         return null;
@@ -5040,7 +4791,7 @@ function minimapBuildingColor(building: any, colors: number[]) {
 // for unit type 7; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is drawn
 // only when it is kind 0xc (cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
 // drawn. Shared by sub_40e665 and sub_40ebd0.
-function minimapUnitColor(unit: any, world: any, colors: number[]) {
+function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
     if (unit.isVisible() !== 0) {
         if (unit.getOwner() === world.getLocalPlayer()) {
@@ -5056,7 +4807,7 @@ function minimapUnitColor(unit: any, world: any, colors: number[]) {
             return colors[7];
         }
         const owner = unit.getOwner();
-        return world.getLocalPlayer().getRelation(owner) === 2 ? colors[8] : colors[2];
+        return (world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2 ? colors[8] : colors[2];
     }
     if (unit.getKind() !== 0xc) {
         return null;
@@ -5089,23 +4840,23 @@ function qwordSlots(x: number) {
 // Original: sub_414be0 at 0x414be0
 // Array destructor of the game screen's 10 unit-group lists.
 /** Destroys the game screen's 10 unit-group CObList elements. */
-export function destroyUnitGroupLists(groupLists: any) {
-  crtVecDtor(groupLists, 0x14, 0xa, (list: any, flags: number) => list.destroyList(flags));
+export function destroyUnitGroupLists(groupLists: CObList[]) {
+  crtVecDtor(groupLists, 0x14, 0xa, (list: CObList, flags: number) => list.destroyList(flags));
   return; // the original returns a stale value here
 }
 
 // Original: sub_414c00 at 0x414c00
 // Array destructor of the 12 small buttons (elements 6..17 of the button array).
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
-export function destroySmallHudButtons(buttons: any) {
-  crtVecDtor(buttons, 0x78, 0xc, (button: any, flags: number) => button.destroyHudButton(flags));
+export function destroySmallHudButtons(buttons: ElemPtr) {
+  crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
   return; // the original returns a stale value here
 }
 
 // Original: sub_414c20 at 0x414c20
 // Array destructor of the 6 large buttons (elements 0..5).
 /** Destroys the 6 large HUD buttons (elements 0..5 of the button array). */
-export function destroyLargeHudButtons(buttons: any) {
-  crtVecDtor(buttons, 0x78, 6, (button: any, flags: number) => button.destroyHudButton(flags));
+export function destroyLargeHudButtons(buttons: CHudButton[]) {
+  crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
   return; // the original returns a stale value here
 }
