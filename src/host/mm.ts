@@ -98,9 +98,9 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
 // ---------------------------------------------------------------------------------------------
 
 const MCI_MODE_NOT_READY = 0x20c;             // mmsystem.h MCI_STRING_OFFSET (512) + 12
-const MCI_MODE_STOP = 0x20d;                  // mmsystem.h MCI_STRING_OFFSET (512) + 13; the game's handler tests for it
-const MCIWNDM_NOTIFYMODE = 0x4c8;             // vfw.h WM_USER + 200
-const MCI_PLAY = 0x806;                       // MCIWndPlay = SendMessage(hwnd, MCI_PLAY, 0, 0)
+export const MCI_MODE_STOP = 0x20d;           // mmsystem.h MCI_STRING_OFFSET (512) + 13; the game's handler tests for it
+export const MCIWNDM_NOTIFYMODE = 0x4c8;      // vfw.h WM_USER + 200
+export const MCI_PLAY = 0x806;                // MCIWndPlay = SendMessage(hwnd, MCI_PLAY, 0, 0)
 
 // MCIWndCreateA (MSVFW32) — sole call site sub_468215: MCIWndCreateA(parent HWND, hInstance, 0x10a, szFile).
 // The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later

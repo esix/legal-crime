@@ -2,6 +2,7 @@
 // registry. Holds the MCI window handle and the file name.
 // Original: size 0x8, no vtable.
 // <imports>
+import { MCI_PLAY } from "../host/mm.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, localRef } from "../runtime/mem.ts";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.ts";
@@ -35,7 +36,7 @@ export class CVideoPlayer {
 
     // Original: sub_468215 at 0x468215
     // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
-    // window for "<dir><file>", centres it on (0x190, 0x12c) and sends message 0x806. Returns 1 / 0.
+    // window for "<dir><file>", centres it on (0x190, 0x12c) and starts it (MCI_PLAY). Returns 1 / 0.
     /** Creates and centres the MCI window for the video from the registry path; returns 1/0. */
     openVideoWindow(parentHwnd: MainWindow | 0, hInstance: any) {
       // cbData (out-param of RegQueryValueExA)
@@ -77,7 +78,7 @@ export class CVideoPlayer {
       if (MoveWindow(this.hwnd, winX, int16(winY), width, height, 0) === 0) {
         return 0;
       }
-      SendMessageA(this.hwnd, 0x806, 0, 0);
+      SendMessageA(this.hwnd, MCI_PLAY, 0, 0);            // MCIWndPlay
       return 1;
     }
 }

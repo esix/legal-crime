@@ -32,6 +32,8 @@
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
+import { MCIWNDM_NOTIFYMODE } from "../host/mm.ts";
+import { WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER } from "../host/msgqueue.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
@@ -57,6 +59,9 @@ import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CL
 
 // Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
 const WM_WORLD_NOTIFY = 0x3e9;
+// Messages windowProc handles that host/ does not name (winuser.h, mmsystem.h).
+const WM_DEADCHAR = 0x103;
+const MM_MCINOTIFY = 0x3b9;
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
 
@@ -564,7 +569,7 @@ export class CApp {
 
     // Original: sub_41adb0 at 0x41adb0
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
-    // lParam is a number, except for message 0x3e9 (posted by forwardWorldNotify), where it is a CGameObject.
+    // lParam is a number, except for WM_WORLD_NOTIFY (posted by forwardWorldNotify), where it is a CGameObject.
     // The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
     windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any) {
         let keyCode = wParam;
@@ -574,17 +579,17 @@ export class CApp {
         const mouseY = highUint16(lParam);
 
         dflt: {
-            if (msg === 0x1c) {                              // WM_ACTIVATEAPP
+            if (msg === WM_ACTIVATEAPP) {
                 this.isActive = keyCode;
                 if (keyCode !== 0) {
                     break dflt;
                 }
                 break dflt;
             }
-            if (msg === 1) {                               // WM_CREATE
+            if (msg === WM_CREATE) {
                 break dflt;
             }
-            if (msg === 0x20) {                              // WM_SETCURSOR
+            if (msg === WM_SETCURSOR) {
                 const cursor = this.cursorIndex;
                 if (ugt(cursor, 3)) {
                     SetCursor(this.arrowCursor);
@@ -606,30 +611,30 @@ export class CApp {
                 }
                 return 1;
             }
-            if (msg === 0x113) {                             // WM_TIMER
+            if (msg === WM_TIMER) {
                 onTimerMessage(this, hwnd);
                 break dflt;
             }
-            if (msg === 0x102 || msg === 0x103) {             // WM_CHAR / WM_DEADCHAR
+            if (msg === WM_CHAR || msg === WM_DEADCHAR) {
                 if (this.isCharTranslationOn !== 0) {
                     keyCode = translateCharCode(keyCode);
                 }
                 onCharMessage(this, keyCode, lParam);
                 break dflt;
             }
-            if (msg === 0x100) {                             // WM_KEYDOWN
+            if (msg === WM_KEYDOWN) {
                 onKeyDownMessage(this, hwnd, keyCode, lParam);
                 break dflt;
             }
-            if (msg === 0x201) {                             // WM_LBUTTONDOWN
+            if (msg === WM_LBUTTONDOWN) {
                 onLButtonDownMessage(this, hwnd, lParam, mouseY);
                 break dflt;
             }
-            if (msg === 0x202) {                             // WM_LBUTTONUP
+            if (msg === WM_LBUTTONUP) {
                 onLButtonUpMessage(this, keyCode, lParam, mouseY);
                 break dflt;
             }
-            if (msg === 0x204) {                             // WM_RBUTTONDOWN
+            if (msg === WM_RBUTTONDOWN) {
                 if (this.infoWindow !== 0) {
                     break dflt;
                 }
@@ -642,7 +647,7 @@ export class CApp {
                 }
                 break dflt;
             }
-            if (msg === 0x200) {                             // WM_MOUSEMOVE
+            if (msg === WM_MOUSEMOVE) {
                 onMouseMoveMessage(this, lParam, mouseY);
                 break dflt;
             }
@@ -656,18 +661,18 @@ export class CApp {
                 }
                 break dflt;
             }
-            if (msg === 2) {                               // WM_DESTROY
+            if (msg === WM_DESTROY) {
                 G.mainWindow = 0;
                 CCDAudio.prototype.stop.call(G.cdAudio);
                 loadSoundSlots(this, 2);
                 PostQuitMessage(0);
                 break dflt;
             }
-            if (msg === 0x4c8) {                             // MCIWNDM_NOTIFYMODE from the video window
+            if (msg === MCIWNDM_NOTIFYMODE) {                // from the video window
                 onVideoNotifyMessage(this, hwnd, lParam);
                 break dflt;
             }
-            if (msg === 0x3b9) {                             // MM_MCINOTIFY
+            if (msg === MM_MCINOTIFY) {                      // from the CD audio device
                 if (keyCode !== 1) {
                     break dflt;
                 }

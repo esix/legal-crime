@@ -1,6 +1,8 @@
 // The message handlers of CApp.windowProc (one per window message, plus the shared tail blocks of the original
 // function) and the frame timer tuning. windowProc itself, the dispatcher, stays in CApp.ts.
 // <imports>
+import { MCI_MODE_STOP } from "../../host/mm.ts";
+import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int16, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
 import { GetKeyState, KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
@@ -25,12 +27,12 @@ import type { CApp, CTextWidget } from "../classes.ts";
 // ends the message (it is followed by `return` in the handlers below, by `break dflt` in windowProc).
 // 0x41b063: WM_CLOSE to hwnd
 function postCloseToHwnd(hwnd: Hwnd) {
-    PostMessageA(hwnd, 0x10, 0, 0);
+    PostMessageA(hwnd, WM_CLOSE, 0, 0);
 }
 
 // 0x41be41: WM_CLOSE to the main window
 function postCloseToMainWindow() {
-    PostMessageA(G.mainWindow, 0x10, 0, 0);
+    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
 }
 
 // 0x41bb74: CD music level from the config, then Welcome.wav
@@ -68,7 +70,7 @@ function applySoundVolume(app: CApp) {
     }
 }
 
-// Opens a new main menu (WM_KEYDOWN while the video plays, and message 0x4c8), then
+// Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
 // applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
 function openMainMenu(app: CApp, hwnd: Hwnd) {
     const menu = new CMainMenuScreen().initMainMenu();
@@ -77,7 +79,7 @@ function openMainMenu(app: CApp, hwnd: Hwnd) {
         applyMusicVolumeAndWelcome(app);
         return;
     }
-    PostMessageA(hwnd, 0x10, 0, 0);
+    PostMessageA(hwnd, WM_CLOSE, 0, 0);
     applyMusicVolumeAndWelcome(app);
 }
 
@@ -262,7 +264,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     if (keyCode === 0x1b) {                         // VK_ESCAPE
         if (app.mainMenu !== 0) {
-            PostMessageA(hwnd, 0x10, 0, 0);
+            PostMessageA(hwnd, WM_CLOSE, 0, 0);
         }
         if (app.gameScreen) {
             app.gameScreen.toggleChatEntry(1);
@@ -443,7 +445,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
         const menuScreen = new CMainMenuScreen().initMainMenu();
         app.mainMenu = menuScreen;
         if (!(menuScreen && menuScreen.openScreen() !== 0)) {
-            PostMessageA(hwnd, 0x10, 0, 0);
+            PostMessageA(hwnd, WM_CLOSE, 0, 0);
         }
         const r = app.config.getMusicVolume();
         G.cdAudio.setMusicLevel(r);
@@ -626,7 +628,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             if (!world) {
                 // "Game world creation failed!"
                 appendErrorLog("Game world creation failed!", 1);
-                PostMessageA(hwnd, 0x10, 0, 0);
+                PostMessageA(hwnd, WM_CLOSE, 0, 0);
                 return;
             }
             world.setNotifyCallback(onWorldLoadNotify, app);
@@ -641,7 +643,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             if (clickResult === 0) {
                 // "Episode initialization failed!"
                 appendErrorLog("Episode initialization failed!", 0x8b0);
-                PostMessageA(hwnd, 0x10, 0, 0);
+                PostMessageA(hwnd, WM_CLOSE, 0, 0);
                 return;
             }
             app.clearScreen(0, 0, 0);
@@ -741,9 +743,9 @@ export function onMouseMoveMessage(app: CApp, lParam: any, mouseY: number) {
     }
 }
 
-/** Message 0x4c8 from the video window: when it reports mode 0x20d (the video stopped), opens the main menu. */
+/** MCIWNDM_NOTIFYMODE from the video window: when the new mode (lParam) is MCI_MODE_STOP, opens the main menu. */
 export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: any) {
-    if (lParam !== 0x20d) {
+    if (lParam !== MCI_MODE_STOP) {
         return;
     }
     const player = app.videoPlayer;

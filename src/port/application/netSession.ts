@@ -1,6 +1,7 @@
 // Network game startup: hosting or joining a session, connecting by address or from the command line,
 // processing the game comm packets and creating the network game world.
 // <imports>
+import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
@@ -178,7 +179,7 @@ export function startNetSession(app: CApp, isHost: number) {
     const joinScreen = new CJoinGameScreen().initJoinGameScreen();
     app.joinGameScreen = joinScreen;
     if (!joinScreen || joinScreen.prepareSurfaces() === 0) {
-        PostMessageA(G.mainWindow, 0x10, 0, 0);
+        PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return 7;
     }
     app.isJoinPending = 1;
@@ -215,7 +216,7 @@ export function tryJoinByAddress(app: CApp) {
         }
         const comm = app.gameComm;
         if (!comm || comm.openSocket() !== 0) {
-            return PostMessageA(G.mainWindow, 0x10, 0, 0);
+            return PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         }
         let startError;
         if (app.shouldUseServerComm() !== 0) {

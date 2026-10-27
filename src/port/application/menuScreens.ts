@@ -1,6 +1,7 @@
 // Menu screen navigation: the click handlers of the open screen (each one opens the next screen and deletes
 // the old one) and the polling of the start-net screen.
 // <imports>
+import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { ugt } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
@@ -52,7 +53,7 @@ export function handleLicenceScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
             }
         }
     }
-    return PostMessageA(hwnd, 0x10, 0, 0);
+    return PostMessageA(hwnd, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_41e590 at 0x41e590
@@ -76,7 +77,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
         if (!world) {
             // "Game world creation failed!"
             appendErrorLog("Game world creation failed!", 1);
-            res = PostMessageA(hwnd, 0x10, 0, 0);
+            res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
             return res;
         }
         world.setNotifyCallback(onWorldLoadNotify, app);
@@ -92,7 +93,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
         if (loaded === 0) {
             // "Episode initialization failed!"
             appendErrorLog("Episode initialization failed!", 0xe0f);
-            res = PostMessageA(hwnd, 0x10, 0, 0);
+            res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
             return res;
         }
         res = app.clearScreen(0, 0, 0);
@@ -114,7 +115,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
                 return res;
             }
         }
-        res = PostMessageA(hwnd, 0x10, 0, 0);
+        res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
         return res;
     }
     return res;
@@ -244,11 +245,11 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
             app.listCommunication = 0;
         }
         CCDAudio.prototype.stop.call(G.cdAudio);
-        res = PostMessageA(hwnd, 0x10, 0, 0);
+        res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
         return res;
     }
     }
-    res = PostMessageA(hwnd, 0x10, 0, 0);
+    res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
     return res;
 }
 
@@ -276,7 +277,7 @@ export function handleCreditsClick(app: CApp, hwnd: Hwnd, x: number, y: number) 
             return res;
         }
     }
-    return PostMessageA(hwnd, 0x10, 0, 0);
+    return PostMessageA(hwnd, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_41e790 at 0x41e790
@@ -307,7 +308,7 @@ export function handlePreferencesScreenClick(app: CApp, hwnd: Hwnd, x: number, y
         res = app.clearScreen(0, 0, 0);
         return res;
     }
-    res = PostMessageA(hwnd, 0x10, 0, 0);
+    res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
     return res;
 }
 
@@ -321,7 +322,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     if (res === 2) {
         res = createNetworkGameWorld(app);
         if (res !== 0) {
-            res = PostMessageA(hwnd, 0x10, 0, 0);
+            res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
         }
         return res;
     }
@@ -329,7 +330,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         return res;
     }
     if (teardownGameSession(app, 0) !== 0) {
-        PostMessageA(hwnd, 0x10, 0, 0);
+        PostMessageA(hwnd, WM_CLOSE, 0, 0);
     }
     let screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
@@ -339,7 +340,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
             return res;
         }
     }
-    return PostMessageA(G.mainWindow, 0x10, 0, 0);
+    return PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_41c951 at 0x41c951
@@ -361,7 +362,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
             }
         }
     }
-    return PostMessageA(hwnd, 0x10, 0, 0);
+    return PostMessageA(hwnd, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_41abb0 at 0x41abb0
@@ -412,7 +413,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
                 return res;
             }
         }
-        res = PostMessageA(hwnd, 0x10, 0, 0);
+        res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
         return res;
     }
     let skipToPost = false;                             // skip straight to the WM_CLOSE post below
@@ -439,7 +440,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
             }
         }
     }
-    res = PostMessageA(hwnd, 0x10, 0, 0);
+    res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
     return res;
 }
 
@@ -448,7 +449,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
 export function handleGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     let res = (app.gameScreen as CGameScreen).onLeftButtonDown(x, y);
     if (res === 1) {
-        res = PostMessageA(hwnd, 0x10, 0, 0);
+        res = PostMessageA(hwnd, WM_CLOSE, 0, 0);
     }
     return res;
 }
@@ -462,7 +463,7 @@ export function pollStartNetScreen(app: CApp) {
         if (res === 0) {
             return res;
         }
-        res = PostMessageA(G.mainWindow, 0x10, 0, 0);
+        res = PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return res;
     }
     if (res === 2) {
@@ -470,7 +471,7 @@ export function pollStartNetScreen(app: CApp) {
         if (res === 0) {
             return res;
         }
-        res = PostMessageA(G.mainWindow, 0x10, 0, 0);
+        res = PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return res;
     }
     if (res === 3) {
@@ -489,7 +490,7 @@ export function pollStartNetScreen(app: CApp) {
                 return res;
             }
         }
-        res = PostMessageA(G.mainWindow, 0x10, 0, 0);
+        res = PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return res;
     }
     return res;

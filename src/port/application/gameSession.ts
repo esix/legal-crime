@@ -1,6 +1,7 @@
 // Game session start and end: the world notification callbacks, creating the game screen once the world is
 // loaded, and tearing the session down (screens, world, comm object).
 // <imports>
+import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { codePointer } from "../../runtime/codePointer.ts";
 import { G } from "../../runtime/globals.ts";
 import { PostMessageA } from "../../runtime/win32.ts";
@@ -39,7 +40,7 @@ export function createGameScreen(app: CApp) {
             return res;
         }
     }
-    return PostMessageA(G.mainWindow, 0x10, 0, 0);
+    return PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_419d00 at 0x419d00
