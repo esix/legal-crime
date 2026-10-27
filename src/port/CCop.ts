@@ -6,7 +6,10 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
-import { CGameObject, CMobileObject, setClass } from "./classes.ts";
+import { CGameObject, CMobileObject, COP_REPORT, setClass } from "./classes.ts";
+import { FACTORY_ID, KIND } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
 
@@ -22,36 +25,36 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b04 at 0x423b04
-    /** Plays police sound 0x1a and raids the business: it gets a new random type and loses its owner. */
+    /** Plays PoliceRaid.wav and raids the business: it gets a new random type and loses its owner. */
     raidBuilding(building: CBusinessBuilding) {
-      playGameSound(0x1a, 0);
+      playGameSound(SOUND.POLICE_RAID, 0);
       return building.rerollBusinessType();
     }
 
     // Original: sub_423b22 at 0x423b22
-    /** Plays police sound 0x1b and calls the target's arrest slot (vt1a0). */
+    /** Plays PoliceArrest1.wav and calls the target's arrest slot (vt1a0). */
     arrestTarget(target: any) {
-      playGameSound(0x1b, 0);
-      // The original calls vt1a0 with the sound id 0x1b still on the stack as its argument.
+      playGameSound(SOUND.POLICE_ARREST1, 0);
+      // The original calls vt1a0 with the sound id (0x1b) still on the stack as its argument.
       // UNVERIFIED: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
       // CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument. CBusinessBuilding
       // takes it as a float* out-param and stores through it: an access violation at address 0x1b, an original
       // crash path (CBusinessBuilding.vt1a0 throws there). Which one occurs depends on the assigned command's target.
-      return target.vt1a0(0x1b);
+      return target.vt1a0(SOUND.POLICE_ARREST1);
     }
 
     // Original: sub_423b40 at 0x423b40
     setCurrentCommand(command: CCopMoveCommand | 0) {
       if (command === 0) {
-        // Clearing the command: when it was a 0x1c command and the cop is within one cell of its target, raid, arrest
-        // or report the target; otherwise ask the station for order 1.
+        // Clearing the command: when it was a cop move command and the cop is within one cell of its target, raid,
+        // arrest or report the target; otherwise report ORDER_DONE to the station.
         handled: {
           defaultOrder: {
             const current = this.assignedCommand;
             if (!current) {
               break defaultOrder;
             }
-            if ((current.getFactoryId() & 0xff) !== 0x1c) {
+            if ((current.getFactoryId() & 0xff) !== FACTORY_ID.COP_MOVE) {
               break defaultOrder;
             }
             const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;
@@ -61,29 +64,29 @@ export class CCop extends CMobileObject {
             if (x87LtOrUnordered(fromInt32(1), fromDouble(distance))) {
               break defaultOrder;
             }
-            if (!target.getKind()) {
+            if (!target.getKind()) {                                    // KIND.BUSINESS
               if (target.getOwner()) {
-                if ((target as CBusinessBuilding).getIllegalKind()) {   // kind 0 is a CBusinessBuilding
+                if ((target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
                   this.raidBuilding(target as CBusinessBuilding);
-                  this.policeStation.issueCopOrders(this, 3, 0);
+                  this.policeStation.issueCopOrders(this, COP_REPORT.RAID_DONE, 0);
                   break handled;
                 }
               }
             }
-            if (target.getKind() === 0xb) {
+            if (target.getKind() === KIND.POLICE_STATION) {
               this.pursuitState = 0;
-              this.policeStation.issueCopOrders(this, 4, 0);
+              this.policeStation.issueCopOrders(this, COP_REPORT.PATROL, 0);
               break handled;
             }
             if (!target.isUnderAttack()) {
               break defaultOrder;
             }
             this.arrestTarget(target);
-            this.policeStation.issueCopOrders(this, 6, 0);
+            this.policeStation.issueCopOrders(this, COP_REPORT.ARREST_DONE, 0);
             this.pursuitState = 0;
             break handled;
           }
-          this.policeStation.issueCopOrders(this, 1, 0);
+          this.policeStation.issueCopOrders(this, COP_REPORT.ORDER_DONE, 0);
           this.pursuitState = 0;
         }
       }
@@ -126,22 +129,22 @@ export class CCop extends CMobileObject {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
               const cellObj = this.world.getObjectById(objectId);
-              // an owned illegal business (kind 0) in range
+              // an owned illegal business (KIND.BUSINESS) in range
               if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
                   !cellObj.getKind() &&
                   cellObj.getOwner() &&
                   cellObj.getIllegalKind() &&
                   cellObj.unusedQuery1b8()) {
-                this.policeStation.issueCopOrders(this, 2, cellObj);
+                this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
                 this.pursuitState = 1;
                 return this;
               }
               const occupant = cellObj.getFirstOccupant();
               if (occupant) {
                 if (occupant.isUnderAttack()) {
-                  this.policeStation.issueCopOrders(this, 5, occupant);
+                  this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
                   this.pursuitState = 2;
-                  playGameSound(0x1b, 0);
+                  playGameSound(SOUND.POLICE_ARREST1, 0);
                   // UNVERIFIED: the original returns whatever playGameSound left as its return value.
                   return;
                 }
@@ -169,7 +172,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423e61 at 0x423e61
     onDestroyed(killer: CMapObject | 0): any {
-      playGameSound(2, 0);
+      playGameSound(2, 0);                      // slot 2 has no wave file, so this is silent
       return;                                   // the original returns no value
     }
 
@@ -185,12 +188,12 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423fc0 at 0x423fc0
     getKind() {
-      return 0xc;
+      return KIND.COP;
     }
 
     // Original: sub_423fe0 at 0x423fe0
     getTypeName() {
-      return G.stringTable.getString(0x20, 0);
+      return G.stringTable.getString(TEXT_GROUP.COP_NAME, 0);   // "Cop"
     }
 
     // Original: sub_424000 at 0x424000

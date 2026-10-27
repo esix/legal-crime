@@ -5,8 +5,29 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { KIND, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
+
+// Timer event that spawns the station's two cops.
+const SPAWN_COPS_EVENT = 0x3ea;
+
+/** Event codes of issueCopOrders: what a cop reports to its station, which picks the cop's next order. */
+export const COP_REPORT = {
+    /** The order ended without a raid or an arrest: go back to the station. */
+    ORDER_DONE: 1,
+    /** The cop saw an owned racket: cancel the current order and go after it. */
+    SAW_RACKET: 2,
+    /** The cop raided a business: go back to the station. */
+    RAID_DONE: 3,
+    /** Start a patrol: a new cop, or a cop back at the station. */
+    PATROL: 4,
+    /** The cop saw a unit under attack: cancel the current order and go after it. */
+    SAW_FIGHT: 5,
+    /** The cop made an arrest: start a patrol. */
+    ARREST_DONE: 6,
+} as const;
 
 // Jump table of the patrol destination switch (code addresses of the case blocks), indexed by direction 0..3.
 const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
@@ -17,7 +38,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_420a10 at 0x420a10
     getKind() {
-      return 0xb;
+      return KIND.POLICE_STATION;
     }
 
     // Original: sub_420a40 at 0x420a40
@@ -33,14 +54,14 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429c40 at 0x429c40
     onAddedToWorld() {
       super.onAddedToWorld();
-      return this.world.addToCategoryList(this, 0xd);
+      return this.world.addToCategoryList(this, WORLD_LIST.POLICE_STATIONS);
     }
 
     // Original: sub_429c60 at 0x429c60
-    // The event code is read as int16. Event 0x3ea spawns the station's two cops and sends them on patrol; other
-    // events go to the base class.
+    // The event code is read as int16. SPAWN_COPS_EVENT spawns the station's two cops and sends them on patrol;
+    // other events go to the base class.
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) !== 0x3ea) {
+      if (int16(eventCode) !== SPAWN_COPS_EVENT) {
         return super.onTimerEvent(eventCode);
       }
       let cop1 = new CCop();
@@ -51,8 +72,8 @@ export class CPoliceStation extends CStaticObject {
       cop2 = cop2.initCop(this.world, cell2, this);
       this.world.registerObject(cop1);
       this.world.registerObject(cop2);
-      this.issueCopOrders(cop1, 4, 0);
-      this.issueCopOrders(cop2, 4, 0);
+      this.issueCopOrders(cop1, COP_REPORT.PATROL, 0);
+      this.issueCopOrders(cop2, COP_REPORT.PATROL, 0);
       return 1;
     }
 
@@ -70,7 +91,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d40 at 0x429d40
     getTypeName() {
-      return G.stringTable.getString(0x1a, 0);
+      return G.stringTable.getString(TEXT_GROUP.POLICE_NAME, 0);   // "Police"
     }
 
     // Original: sub_429d53 at 0x429d53
@@ -109,12 +130,13 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429e02 at 0x429e02
-    // The event code is read as int16. Events 4 / 6 send the cop to a random cell about 25 cells away, 1 / 3 back
-    // to the station, 2 / 5 cancel its order and send it after target (a building or a unit under attack).
+    // The event code (a COP_REPORT) is read as int16. PATROL / ARREST_DONE send the cop to a random cell about 25
+    // cells away, ORDER_DONE / RAID_DONE back to the station, SAW_RACKET / SAW_FIGHT cancel its order and send it
+    // after target (a building or a unit under attack).
     /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
     issueCopOrders(cop: CCop, eventCode: number, target: CMapObject | 0) {
       const code = int16(eventCode);
-      if ((code === 4 || code === 6) && int16(this.isCancellingOrder) === 0) {
+      if ((code === COP_REPORT.PATROL || code === COP_REPORT.ARREST_DONE) && int16(this.isCancellingOrder) === 0) {
         // destX / destY are uninitialised stack words in the original, but every jump-table case writes both and
         // randomBelow(4) is always 0..3, so the uninitialised values are never observed.
         let destX = 0;
@@ -169,7 +191,7 @@ export class CPoliceStation extends CStaticObject {
         this.world.scheduleEvent(cmd1, 1, when1);
         return;
       }
-      if (code === 2) {
+      if (code === COP_REPORT.SAW_RACKET) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
           (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
@@ -180,13 +202,13 @@ export class CPoliceStation extends CStaticObject {
         this.world.scheduleEvent(cmd2, 1, when2);
         return;
       }
-      if ((code === 3 || code === 1) && int16(this.isCancellingOrder) === 0) {
+      if ((code === COP_REPORT.RAID_DONE || code === COP_REPORT.ORDER_DONE) && int16(this.isCancellingOrder) === 0) {
         const cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
         const when3 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd3, 1, when3);
         return;
       }
-      if (code === 5) {
+      if (code === COP_REPORT.SAW_FIGHT) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
           (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
@@ -205,7 +227,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_420a50 at 0x420a50
     getStructureKind() {
-      return 5;
+      return STRUCTURE_KIND.POLICE_STATION;
     }
 
     // Original: sub_420910 at 0x420910

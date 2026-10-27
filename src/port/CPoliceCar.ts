@@ -6,6 +6,8 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
+import { KIND } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCityBlock, CMapObject, CTileSet, CWorld } from "./classes.ts";
 // </imports>
 
@@ -165,12 +167,12 @@ export class CPoliceCar extends CMobileObject {
 
     // Original: sub_446650 at 0x446650
     getKind() {
-      return 0xc;
+      return KIND.COP;
     }
 
     // Original: sub_446660 at 0x446660
     getTypeName() {
-      return G.stringTable.getString(0x22, 0);
+      return G.stringTable.getString(TEXT_GROUP.POLICE_CAR_NAME, 0);   // "Cop"
     }
 
     // Original: sub_446680 at 0x446680
