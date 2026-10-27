@@ -125,134 +125,18 @@ export class CCListCommunication {
     }
 
     // Original: sub_4401e1 at 0x4401e1
-    // Builds a CNetAddress for the (host, port) in the message and appends it unless an item with the same address
-    // (sinAddr) and port (sinPort) is already there. The message is always deleted. Returns the result of the
-    // last call (no caller reads it).
-    /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
+    // The message carries (host, port). Returns the result of the last call (no caller reads it).
+    /** Adds the server address in the message to the server address list if new; frees the message. */
     addServerAddressFromMessage(message: CDatagram) {
-      const address = message.readDiscoveryServer();
-      let result: any = address !== null ? 1 : 0;
-      let addrItem;
-      let item;
-      let pc = 0x4401fd;
-      for (;;) {
-        switch (pc) {
-          case 0x4401fd:
-            if (result === 0) { pc = 0x44023c; break; }
-            addrItem = new CNetAddress();
-            result = addrItem;
-            result = addrItem.initNetAddress();
-            addrItem = result;
-            if (addrItem === 0) { pc = 0x44023c; break; }
-            // address is not null here: result was 1
-            result = addrItem.resolveAddress(address!.host, address!.port);
-            if (result !== 0) { pc = 0x440254; break; }
-            if (addrItem !== 0) {
-              result = addrItem.destroy(1);
-            }
-            pc = 0x44023c; break;
-          case 0x44023c:
-            if ((message as CDatagram | 0) !== 0) {
-              result = message.destroy(1);
-            }
-            return result;
-          case 0x440254: {
-            const list = this.serverAddressList;
-            result = list.moveFirst();
-            item = result;
-            if (item !== 0) {
-              let found = false;
-              do {
-                if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
-                  found = true;
-                  break;
-                }
-                result = list.moveNext();
-                item = result;
-              } while (item !== 0);
-              if (found) { pc = 0x440284; break; }
-            }
-            pc = 0x44026d; break;
-          }
-          case 0x44026d:
-            result = this.serverAddressList.insertItem(LIST_INSERT.BACK, addrItem);
-            if ((result & 0xffff) === 1) { pc = 0x44023c; break; }
-            pc = 0x440284; break;
-          case 0x440284:
-            if (addrItem !== 0) {
-              result = addrItem.destroy(1);
-            }
-            if ((message as CDatagram | 0) !== 0) {
-              result = message.destroy(1);
-            }
-            return result;
-        }
-      }
+      return addAddressIfNew(this.serverAddressList, message, message.readDiscoveryServer());
     }
 
     // Original: sub_4402e0 at 0x4402e0
-    // Same as addServerAddressFromMessage, but the message carries (name, host, port) and the item goes to the peer
-    // list. The message is always deleted. Returns the result of the last call (no caller reads it).
-    /** Parses name/host/port from the message and adds it to the peer list if new. */
+    // The same as addServerAddressFromMessage, but the message carries (name, host, port) and the item goes to the
+    // peer list. Returns the result of the last call (no caller reads it).
+    /** Adds the peer address in the message to the peer list if new; frees the message. */
     addPeerAddressFromMessage(message: CDatagram) {
-      const address = message.readDiscoveryPeer();
-      let result: any = address !== null ? 1 : 0;
-      let addrItem;
-      let item;
-      let pc = 0x440300;
-      for (;;) {
-        switch (pc) {
-          case 0x440300:
-            if (result === 0) { pc = 0x44033f; break; }
-            addrItem = new CNetAddress();
-            result = addrItem;
-            result = addrItem.initNetAddress();
-            addrItem = result;
-            if (addrItem === 0) { pc = 0x44033f; break; }
-            // address is not null here: result was 1
-            result = addrItem.resolveAddress(address!.host, address!.port);
-            if (result !== 0) { pc = 0x440357; break; }
-            if (addrItem !== 0) {
-              result = addrItem.destroy(1);
-            }
-            pc = 0x44033f; break;
-          case 0x44033f:
-            if ((message as CDatagram | 0) !== 0) {
-              result = message.destroy(1);
-            }
-            return result;
-          case 0x440357: {
-            const list = this.peerList;
-            result = list.moveFirst();
-            item = result;
-            if (item !== 0) {
-              let found = false;
-              do {
-                if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
-                  found = true;
-                  break;
-                }
-                result = list.moveNext();
-                item = result;
-              } while (item !== 0);
-              if (found) { pc = 0x440387; break; }
-            }
-            pc = 0x440370; break;
-          }
-          case 0x440370:
-            result = this.peerList.insertItem(LIST_INSERT.BACK, addrItem);
-            if ((result & 0xffff) === 1) { pc = 0x44033f; break; }
-            pc = 0x440387; break;
-          case 0x440387:
-            if (addrItem !== 0) {
-              result = addrItem.destroy(1);
-            }
-            if ((message as CDatagram | 0) !== 0) {
-              result = message.destroy(1);
-            }
-            return result;
-        }
-      }
+      return addAddressIfNew(this.peerList, message, message.readDiscoveryPeer());
     }
 
     // Original: sub_4405f8 at 0x4405f8
@@ -630,88 +514,76 @@ export class CCListCommunication {
         port = (port & 0xffff0000) | ((port + 1) & 0xffff);
         if ((isBound & 0xffff) !== 0) break;
       } while ((port & 0xffff) < 0x29ff);
-      let secondaryHost: any = 0;                              // the config's local address string
-      let pc;
+      // The failure exits after the socket exists: close it, clean up Winsock and return the failure code.
+      const closeAndFail = (code: number) => {
+        closesocket(this.socket);
+        WSACleanup();
+        this.socket = -1;
+        return code;
+      };
       if ((isBound & 0xffff) === 0) {
-        pc = 0x440fa8;
-      } else {
-        pc = 0x440d80;
+        return closeAndFail(6);
       }
-      for (;;) {
-        switch (pc) {
-          case 0x440d80: {
-            let firstChar = csbyte(this.serverHostName, 0);
-            if (firstChar < 0x30 || firstChar > 0x39) {
-              result = gethostbyname(this.serverHostName);
-              hostEnt = result;
-              if (result === 0) { pc = 0x440e37; break; }
-            }
-            this.serverAddress.sinFamily = 2;
-            firstChar = csbyte(this.serverHostName, 0);
-            if (firstChar < 0x30 || firstChar > 0x39) {
-              // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
-              memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
-            } else {
-              this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
-            }
-            this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
-            secondaryHost = G.app.getConfig().getLocalAddress();
-            if (cbyte(secondaryHost, 0) === 0) { pc = 0x440eec; break; }
-            let ch = csbyte(secondaryHost, 0);
-            if (ch < 0x30 || ch > 0x39) {
-              result = gethostbyname(secondaryHost);
-              hostEnt = result;
-              if (result === 0) { pc = 0x440e37; break; }
-            }
-            pc = 0x440e55; break;
-          }
-          case 0x440e37:
-            closesocket(this.socket);
-            WSACleanup();
-            this.socket = -1;
-            return 4;
-          case 0x440e55: {
-            this.secondaryServerAddress.sinFamily = 2;
-            const ch = csbyte(secondaryHost, 0);
-            if (ch < 0x30 || ch > 0x39) {
-              // h_addr_list[0] into sin_addr, as above
-              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
-            } else {
-              this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
-            }
-            this.secondaryServerAddress.sinPort = htons(0x31dc) & 0xffff;
-            const peerAddr = new CNetAddress().initNetAddress();
-            if ((peerAddr as CNetAddress | 0) === 0) { pc = 0x440eec; break; }
-            result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
-            if (result !== 0) {
-              result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
-              if ((result & 0xffff) === 1) { pc = 0x440eec; break; }
-            }
-            if ((peerAddr as CNetAddress | 0) !== 0) {
-              peerAddr.destroy(1);
-            }
-            pc = 0x440eec; break;
-          }
-          case 0x440eec:
-            result = setSocketNonBlocking(this.socket);
-            if ((result | 0) === -1) {
-              closesocket(this.socket);
-              WSACleanup();
-              this.socket = -1;
-              return 5;
-            }
-            // address of the thread procedure
-            result = crtBeginThread(listCommReceiveThreadMain, 0, this);
-            this.receiveThread = result;
-            if ((result | 0) === -1) { pc = 0x440fa8; break; }
-            return 0;
-          case 0x440fa8:
-            closesocket(this.socket);
-            WSACleanup();
-            this.socket = -1;
-            return 6;
+      let firstChar = csbyte(this.serverHostName, 0);
+      if (firstChar < 0x30 || firstChar > 0x39) {
+        result = gethostbyname(this.serverHostName);
+        hostEnt = result;
+        if (result === 0) {
+          return closeAndFail(4);
         }
       }
+      this.serverAddress.sinFamily = 2;
+      firstChar = csbyte(this.serverHostName, 0);
+      if (firstChar < 0x30 || firstChar > 0x39) {
+        // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
+        memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+      } else {
+        this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
+      }
+      this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
+      const secondaryHost: any = G.app.getConfig().getLocalAddress();   // the config's local address string
+      if (cbyte(secondaryHost, 0) !== 0) {
+        let ch = csbyte(secondaryHost, 0);
+        if (ch < 0x30 || ch > 0x39) {
+          result = gethostbyname(secondaryHost);
+          hostEnt = result;
+          if (result === 0) {
+            return closeAndFail(4);
+          }
+        }
+        this.secondaryServerAddress.sinFamily = 2;
+        ch = csbyte(secondaryHost, 0);
+        if (ch < 0x30 || ch > 0x39) {
+          // h_addr_list[0] into sin_addr, as above
+          memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        } else {
+          this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
+        }
+        this.secondaryServerAddress.sinPort = htons(0x31dc) & 0xffff;
+        const peerAddr = new CNetAddress().initNetAddress();
+        if ((peerAddr as CNetAddress | 0) !== 0) {
+          result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
+          let inserted = false;
+          if (result !== 0) {
+            result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
+            inserted = (result & 0xffff) === 1;
+          }
+          if (!inserted) {
+            peerAddr.destroy(1);
+          }
+        }
+      }
+      result = setSocketNonBlocking(this.socket);
+      if ((result | 0) === -1) {
+        return closeAndFail(5);
+      }
+      // address of the thread procedure
+      result = crtBeginThread(listCommReceiveThreadMain, 0, this);
+      this.receiveThread = result;
+      if ((result | 0) === -1) {
+        return closeAndFail(6);
+      }
+      return 0;
     }
 
     // Original: sub_440fe0 at 0x440fe0
@@ -1473,3 +1345,44 @@ export class CCListCommunication {
     }
 }
 
+// The body of addServerAddressFromMessage and addPeerAddressFromMessage (the original has two identical copies):
+// builds a CNetAddress for the address read from the message and appends it to the list unless an item with the
+// same address (sinAddr) and port (sinPort) is already there; otherwise deletes it. The message is always deleted.
+// Returns the result of the last call.
+function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null) {
+  let result: any = address !== null ? 1 : 0;
+  if (address !== null) {
+    const addrItem = new CNetAddress().initNetAddress();
+    result = addrItem;
+    if ((addrItem as CNetAddress | 0) !== 0) {
+      result = addrItem.resolveAddress(address.host, address.port);
+      if (result !== 0) {
+        let found = false;
+        result = list.moveFirst();
+        let item = result;
+        while (item !== 0) {
+          if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
+            found = true;
+            break;
+          }
+          result = list.moveNext();
+          item = result;
+        }
+        let inserted = false;
+        if (!found) {
+          result = list.insertItem(LIST_INSERT.BACK, addrItem);
+          inserted = (result & 0xffff) === 1;
+        }
+        if (!inserted) {
+          result = addrItem.destroy(1);
+        }
+      } else {
+        result = addrItem.destroy(1);
+      }
+    }
+  }
+  if ((message as CDatagram | 0) !== 0) {
+    result = message.destroy(1);
+  }
+  return result;
+}
