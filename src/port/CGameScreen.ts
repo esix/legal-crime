@@ -19,7 +19,7 @@
 // only the recruit command (a CObjectActionCommand to the HQ, code 0xd); CAllyWindow and CMoneyWindow issue their
 // own.
 // <imports>
-import { rgb565, rgbaFromRgb565 } from "../host/colors.ts";
+import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { fillRect, frameRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
@@ -31,6 +31,7 @@ import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
 import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { HUD, LARGE_BUTTONS, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
+import { drawMinimap } from "./gameScreen/minimap.ts";
 import { readTickCount } from "./gameTime.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -39,7 +40,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CPlayer, CStaticObject, CWorld } from "./classes.ts";
-import type { Display, PixelRect, Surface } from "../host/display.ts";
+import type { Display, Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
 
@@ -1936,259 +1937,6 @@ export class CGameScreen {
       return 0;
     }
 
-    // Original: sub_40dd60 at 0x40dd60
-    // Returns the new value of G.blinkPhase (toggled each call; it makes flashing objects blink).
-    // Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
-    // minimap layer (objects and the viewport frame) straight into the back buffer.
-    // A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
-    // or not at all when even the half-scale diamond does not fit.
-    /** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
-    drawMinimap() {
-      const backBuf = G.app.getBackBuffer() as Surface;
-      (this.sprites as CTileSet).setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
-      const mapWidth = int16(this.world.getMapWidth());
-      const mapHeight = int16(this.world.getMapHeight());
-      const mapSpan = mapWidth + mapHeight;
-      const halfMapSpan = Math.trunc(mapSpan / 2);
-      if (this.isMinimapTerrainReady === 0) {
-        const terrain = (this.minimapSurface as Surface).readPixels(0, 0, 0xc8, 0xc8);
-        if (mapSpan > terrain.width || mapSpan > terrain.height) {
-          if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
-            this.renderMinimapTerrainHalfScale(terrain);
-          }
-        } else {
-          this.renderMinimapTerrain(terrain);
-        }
-        terrain.commit();
-        this.isMinimapTerrainReady = 1;
-      }
-      const srcRect = new Rect();
-      srcRect.left = 0;
-      srcRect.top = 0;
-      srcRect.right = 0xc8;
-      srcRect.bottom = 0xc8;
-      backBuf.drawSurface(this.minimapSurface, srcRect, HUD.minimap.left, HUD.minimap.top);
-      // the minimap area of the back buffer
-      const left = HUD.minimap.left;
-      const top = HUD.minimap.top;
-      const live = backBuf.readPixels(left, top, (HUD.minimap.right - left) | 0, (HUD.minimap.bottom - top) | 0);
-      if (live.width < mapSpan || live.height < mapSpan) {
-        if (halfMapSpan <= live.width && halfMapSpan <= live.height) {
-          this.plotMinimapObjectsHalfScale(live);
-        }
-      } else {
-        this.plotMinimapObjects(live);
-      }
-      live.commit();
-      const value = (1 - G.blinkPhase) | 0;
-      G.blinkPhase = value;
-      return value;
-    }
-
-    // Original: sub_40df43 at 0x40df43
-    // Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
-    // (cellX, cellY) and (cellX + 1, cellY). Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; a
-    // cell that is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor. Row `row` of
-    // the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal starting at cell
-    // (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
-    /** Draws map cells into the minimap pixels at half scale (two cells per pixel). */
-    renderMinimapTerrainHalfScale(pixels: PixelRect) {
-      const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const fogColor = rgbaFromRgb565(G.fogColor);
-      const mapWidth = int16(this.world.getMapWidth());
-      const mapHeight = int16(this.world.getMapHeight());
-      const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
-      const originX = Math.trunc((pixels.width - mapSpan) / 2);
-      const originY = Math.trunc((pixels.height - mapSpan) / 2);
-      const halfSpan = Math.trunc(mapSpan / 2);
-      const halfHeight = Math.trunc(mapHeight / 2);
-      // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
-      const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
-        let cellObj: CStaticObject | 0;
-        let kind;
-        if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-          cellObj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
-          kind = cellObj.getKind();
-        } else {
-          cellObj = 0;
-          kind = KIND.ROAD;
-        }
-        const nextX = (cellX + 1) & 0xffff;
-        if (this.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
-          const nextObj = this.world.getObjectById(this.world.getCellObjectId(pack16(nextX, cellY))) as CStaticObject;
-          if (!cellObj) {
-            cellObj = nextObj;
-          }
-          if (nextObj.getKind() !== KIND.ROAD && kind !== KIND.POLICE_STATION) {
-            kind = nextObj.getKind();
-            cellObj = nextObj;
-          }
-        }
-        if (!cellObj) {
-          return;
-        }
-        if (kind === KIND.ROAD) {
-          pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
-        } else if (kind === KIND.POLICE_STATION) {
-          pixels.set(x, y, colors[4]);
-        } else {
-          pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
-        }
-      };
-      for (let row = 0; row < mapSpan; row++) {
-        const y = originY + row;
-        if (halfHeight > row) {
-          // steps -1 .. 2 * row
-          let x = originX + halfSpan - row;
-          let cellX = 0;
-          let cellY = (row * 2) & 0xffff;
-          for (let step = -1; step <= row * 2; step++) {
-            plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
-            cellX = (cellX + 1) & 0xffff;
-            cellY = (cellY - 1) & 0xffff;
-            x++;
-          }
-        } else {
-          let x = originX + row - (halfHeight - 1);
-          let cellX = (row * 2 - (mapHeight - 1)) & 0xffff;      // only the low 16 bits are kept
-          let cellY = (mapWidth - 1) & 0xffff;
-          const rowLength = (mapSpan - row) * 2;
-          for (let step = 0; step < rowLength; step++) {
-            plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
-            cellX = (cellX + 1) & 0xffff;
-            cellY = (cellY - 1) & 0xffff;
-            x++;
-          }
-        }
-      }
-    }
-
-    // Original: sub_40e378 at 0x40e378
-    // Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
-    // Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; the right pixel of a cell that is not
-    // visible (fogged) is the fog colour G.fogColor (police station cells are never fogged). Row `row` of the diamond
-    // is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal starting at cell (0, row); the
-    // lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
-    /** Draws map cells into the minimap pixels at full scale (map fits the rect). */
-    renderMinimapTerrain(pixels: PixelRect) {
-      const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const fogColor = rgbaFromRgb565(G.fogColor);
-      const mapWidth = int16(this.world.getMapWidth());
-      const mapHeight = int16(this.world.getMapHeight());
-      const mapSpan = mapWidth + mapHeight;
-      const originX = Math.trunc((pixels.width - mapSpan) / 2);
-      const originY = Math.trunc((pixels.height - mapSpan) / 2);
-      const halfSpan = Math.trunc(mapSpan / 2);
-      const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-        const cell = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
-        const kind = cell.getKind();
-        if (kind === KIND.ROAD) {
-          pixels.set(x, y, colors[5]);
-          pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[5] : fogColor);
-        } else if (kind === KIND.POLICE_STATION) {
-          pixels.set(x, y, colors[4]);
-          pixels.set(x + 1, y, colors[4]);
-        } else {
-          pixels.set(x, y, colors[1]);
-          pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[1] : fogColor);
-        }
-      };
-      for (let row = 0; row < mapSpan; row++) {
-        const y = originY + row;
-        if (mapHeight > row) {
-          let x = originX + halfSpan - row;
-          let cellX = 0;
-          let cellY = row & 0xffff;
-          for (let step = 0; step <= row; step++) {
-            plotCell(x, y, cellX, cellY);
-            cellX = (cellX + 1) & 0xffff;
-            cellY = (cellY - 1) & 0xffff;
-            x += 2;
-          }
-        } else {
-          let x = originX + row - (mapHeight - 2);
-          let cellX = (row - (mapHeight - 1)) & 0xffff;          // only the low 16 bits are kept
-          let cellY = (mapWidth - 1) & 0xffff;
-          const rowLength = mapSpan - (row + 1);
-          for (let step = 0; step < rowLength; step++) {
-            plotCell(x, y, cellX, cellY);
-            cellX = (cellX + 1) & 0xffff;
-            cellY = (cellY - 1) & 0xffff;
-            x += 2;
-          }
-        }
-      }
-    }
-
-    // Original: sub_40e665 at 0x40e665
-    // Plots one pixel per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at half scale,
-    // then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
-    // in colour G.minimapFrameColor.
-    /** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
-    plotMinimapObjectsHalfScale(pixels: PixelRect) {
-      const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const mapWidth = int16(this.world.getMapWidth());
-      const mapHeight = int16(this.world.getMapHeight());
-      const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
-      const originX = Math.trunc((pixels.width - mapSpan) / 2);
-      const originY = Math.trunc((pixels.height - mapSpan) / 2);
-      const halfSpan = Math.trunc(mapSpan / 2);
-      for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
-        const objList = this.world.getCategoryList(list);
-        for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
-          const pos = mapObject.getPosition();
-          const halfCellY = Math.trunc(highInt16(pos) / 2);
-          const halfCellX = Math.trunc(int16(pos) / 2);
-          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, this.world, colors);
-          if (color !== null) {
-            pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
-          }
-        }
-      }
-      // viewport rectangle: scroll position and view size divided by the tile step (signed division)
-      const left = (idiv32(this.scrollX, TILE.stepX, 0x40e71a) + originX) | 0;
-      const top = (idiv32(this.scrollY, TILE.height, 0x40e732) + originY) | 0;
-      const right = (idiv32(this.mapViewWidth, TILE.stepX, 0x40e74a) + left) | 0;
-      const bottom = (idiv32(this.mapViewHeight, TILE.height, 0x40e762) + top) | 0;
-      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
-    }
-
-    // Original: sub_40ebd0 at 0x40ebd0
-    // Plots two horizontal pixels per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at
-    // full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
-    // TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
-    /** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
-    plotMinimapObjects(pixels: PixelRect) {
-      const colors = Array.from(this.colorTable, rgbaFromRgb565);
-      const mapWidth = int16(this.world.getMapWidth());
-      const mapHeight = int16(this.world.getMapHeight());
-      const mapSpan = mapWidth + mapHeight;
-      const originX = Math.trunc((pixels.width - mapSpan) / 2);
-      const originY = Math.trunc((pixels.height - mapSpan) / 2);
-      const halfSpan = Math.trunc(mapSpan / 2);
-      for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
-        const objList = this.world.getCategoryList(list);
-        for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
-          const pos = mapObject.getPosition();
-          const cellX = int16(pos);
-          const cellY = highInt16(pos);
-          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, this.world, colors);
-          if (color !== null) {
-            const x = originX + halfSpan - cellY + cellX;
-            const y = originY + cellX + cellY;
-            pixels.set(x, y, color);
-            pixels.set(x + 1, y, color);
-          }
-        }
-      }
-      // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
-      const left = (originX + 2 * idiv32(this.scrollX, TILE.stepX, 0x40ec80)) | 0;
-      const top = (idiv32(this.scrollY, TILE.halfHeight, 0x40ec9b) + originY) | 0;
-      const right = (left + 2 * idiv32(this.mapViewWidth, TILE.stepX, 0x40ecb3)) | 0;
-      const bottom = (idiv32(this.mapViewHeight, TILE.halfHeight, 0x40ecce) + top) | 0;
-      drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
-    }
-
     // Original: sub_40f290 at 0x40f290
     /** Clears the SyncWin surface field and isSyncWindowShown. */
     releaseSyncWindow() {
@@ -2471,7 +2219,7 @@ export class CGameScreen {
       this.drawSelectionInfo();
       this.drawCommandPanel();
       this.drawMapView();
-      this.drawMinimap();
+      drawMinimap(this);
       if (((this.world.getLocalPlayer() as CLocalPlayer).isBribePanelEnabled() & 0xffff) !== 0) {
         this.drawBudgetPanel();
       }
@@ -4696,71 +4444,6 @@ export class CGameScreen {
       return this.centerViewOnCell(position);
     }
 
-}
-
-// Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
-// buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
-function minimapBuildingColor(building: CMapObject, colors: number[]) {
-    const relation = building.getRelation();
-    if ((relation >>> 0) > 4) {
-        return null;
-    }
-    if (G.blinkPhase !== 0 && building.shouldFlashOnMinimap() !== 0) {
-        return colors[7];
-    }
-    switch (relation) {
-    case 1:
-        return colors[2];
-    case 2:
-        return colors[8];
-    case 3:
-        return colors[4];
-    default:                                                // 0 and 4
-        return colors[3];
-    }
-}
-
-// Minimap colour of a unit (WORLD_LIST.CHARACTERS): visible units are coloured by owner (local player: green, or dark
-// green for a collector; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is
-// drawn only when it is a cop (KIND.COP, cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
-// drawn. Shared by sub_40e665 and sub_40ebd0.
-function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
-    const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
-    if (unit.isVisible() !== 0) {
-        if (unit.getOwner() === world.getLocalPlayer()) {
-            if (flashing()) {
-                return colors[7];
-            }
-            return unit.getUnitType() === UNIT_TYPE.COLLECTOR ? colors[9] : colors[3];
-        }
-        if (unit.getOwner() === 0) {
-            return flashing() ? colors[7] : colors[6];
-        }
-        if (flashing()) {
-            return colors[7];
-        }
-        const owner = unit.getOwner();
-        return (world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2 ? colors[8] : colors[2];
-    }
-    if (unit.getKind() !== KIND.COP) {
-        return null;
-    }
-    return flashing() ? colors[7] : colors[6];
-}
-
-// The minimap viewport frame: top row y = top and bottom row y = bottom from x = left to right + 1, and the side
-// columns x = left and x = right + 1 for the rows in between. Shared by sub_40e665 and sub_40ebd0.
-function drawMinimapViewportFrame(pixels: PixelRect, left: number, top: number, right: number, bottom: number, color: number) {
-    for (let x = left; x < right + 2; x++) {
-        pixels.set(x, top, color);
-    }
-    for (let y = top + 1; y < bottom; y++) {
-        pixels.set(left, y, color);
-        pixels.set(right + 1, y, color);
-    }
-    for (let x = left; x < right + 2; x++) {
-        pixels.set(x, bottom, color);
-    }
 }
 
 // The two 32-bit halves (low, high) of a double, for crtFloor, which takes them as separate arguments.
