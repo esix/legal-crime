@@ -36,7 +36,7 @@ export class CExtortCommand extends CUnitOrderCommand {
         return super.finishCommand();
       }
       this.attemptCount = ((this.attemptCount + 1) << 16) >> 16;
-      (this.actor as CCharacter).attack(this.destination);
+      (this.actor as CCharacter).attack(this.destination as CBusinessBuilding);
       const alive = (this.actor as CCharacter).isAlive();
       if (!alive) {
         return alive;
