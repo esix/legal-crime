@@ -10,6 +10,9 @@ import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setCl
 import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
 
@@ -22,6 +25,8 @@ const HOTEL_NAMES = [
 const ACTION_RANGE = 2.1;
 // Message position "none".
 const NO_MESSAGE_POS = -1;
+// Timer event of the periodic scan (onTimerEvent does not read the code).
+const PERIODIC_EVENT = 1;
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -32,21 +37,21 @@ export class CHotelHQ extends CStaticObject {
     declare hotelNameIndex: number;
 
     // Original: sub_4150d2 at 0x4150d2
-    // Starts at full HP, schedules the periodic event and joins world list 0 (and list 4 when the local player owns
-    // it).
+    // Starts at full HP, schedules the periodic event and joins WORLD_LIST.BUILDINGS (and LOCAL_BUILDINGS when the
+    // local player owns it).
     onAddedToWorld() {
       super.onAddedToWorld();
       // HP, stored as u16
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
       const now = this.world.getGameTimeValue();
-      this.world.scheduleEvent(this, 1, now);
+      this.world.scheduleEvent(this, PERIODIC_EVENT, now);
       this.currentCommand = 0;
-      this.world.addToCategoryList(this, 0);
+      this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       const localPlayer = this.world.getLocalPlayer();
       if (localPlayer !== this.owner) {
         return localPlayer;
       }
-      this.world.addToCategoryList(this, 4);
+      this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
       return this.updateRelation();
     }
 
@@ -67,7 +72,7 @@ export class CHotelHQ extends CStaticObject {
       const nowVal = this.world.getGameTimeValue();
       const sum = addGameTime(nowVal, intervalVal);
       const nextTime = sum >>> 0;
-      this.world.scheduleEvent(this, 1, nextTime);
+      this.world.scheduleEvent(this, PERIODIC_EVENT, nextTime);
       return 1;
     }
 
@@ -80,11 +85,11 @@ export class CHotelHQ extends CStaticObject {
         return oldOwner;
       }
       if (this.world.getLocalPlayer() === this.owner) {
-        const msg = G.stringTable.getString(0x11, 0);
+        const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0);   // "You have just lost your headquarters."
         postGameMessage(1, this.cellPos, msg);
       } else {
         const ownerName = this.owner.getName();
-        const fmt = G.stringTable.getString(0x11, 1);
+        const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 1);   // "You've just conquered %s's headquarters."
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
         postGameMessage(0, this.cellPos, message);
@@ -101,13 +106,13 @@ export class CHotelHQ extends CStaticObject {
       }
       if (this.parentBlock !== 0) {
         const districtClass = this.parentBlock.getDistrictClass();
-        if (districtClass === 0) {
+        if (districtClass === DISTRICT_CLASS.SLUM) {
           return 0xc1e;
         }
-        if (districtClass === 1) {
+        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
           return 0xc1d;
         }
-        if (districtClass === 2) {
+        if (districtClass === DISTRICT_CLASS.CENTER) {
           return 0xc1b;
         }
       }
@@ -120,7 +125,7 @@ export class CHotelHQ extends CStaticObject {
       if (this.isNameRevealed !== 0) {
         return HOTEL_NAMES[int16(this.hotelNameIndex)];
       }
-      return G.stringTable.getString(0x11, 2);
+      return G.stringTable.getString(TEXT_GROUP.HQ, 2);   // "Building"
     }
 
     // Original: sub_4152f0 at 0x4152f0
@@ -136,129 +141,129 @@ export class CHotelHQ extends CStaticObject {
       if (this.currentCommand === 0 && this.world.getLocalPlayer() === this.owner) {
         // ---- the local player owns this HQ and no command is pending ----
         const plrFav17 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrFav17.hasFavoursFor(0x17)) {
+        if (plrFav17.hasFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {
           // favour cost, truncated to int32
-          const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x17].points));
+          const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.BRIBING_INVESTIGATION].points));
           if (favourCost > 1) {
-            line = format(G.stringTable.getString(0x11, 3), favourCost);
+            line = format(G.stringTable.getString(TEXT_GROUP.HQ, 3), favourCost);   // "Ask Mayor to start bribing investigations"
           } else {
-            line = format(G.stringTable.getString(0x11, 4));
+            line = format(G.stringTable.getString(TEXT_GROUP.HQ, 4));
           }
           setGameHudButton(0x19, 0, 0xdb7, line, 0x72);
         }
         const plrCat1Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat1Lv0.hasFavoursFor(0x1b)) {
-          if (uint16(this.world.getCategoryLevel(1)) === 0) {
+        if (plrCat1Lv0.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL1)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING)) === 0) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL1].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 5), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 5), favourCost);   // "Ask Mayor to legalize beer"
             } else {
-              line = format(G.stringTable.getString(0x11, 6));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 6));
             }
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat1Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat1Lv1.hasFavoursFor(0x1e)) {
-          if (uint16(this.world.getCategoryLevel(1)) === 1) {
+        if (plrCat1Lv1.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL2)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING)) === 1) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL2].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 7), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 7), favourCost);   // "Ask Mayor to legalize wines"
             } else {
-              line = format(G.stringTable.getString(0x11, 8));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 8));
             }
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat1Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat1Lv2.hasFavoursFor(0x21)) {
-          if (uint16(this.world.getCategoryLevel(1)) === 2) {
+        if (plrCat1Lv2.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL3)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING)) === 2) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL3].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 9), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 9), favourCost);   // "Ask Mayor to legalize spirits"
             } else {
-              line = format(G.stringTable.getString(0x11, 0xa));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xa));
             }
             setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
           }
         }
         const plrCat2Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat2Lv0.hasFavoursFor(0x1b)) {
-          if (uint16(this.world.getCategoryLevel(2)) === 0) {
+        if (plrCat2Lv0.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL1)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT)) === 0) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL1].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0xb), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xb), favourCost);   // "Ask Mayor to legalize dirty magazines"
             } else {
-              line = format(G.stringTable.getString(0x11, 0xc));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xc));
             }
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat2Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat2Lv1.hasFavoursFor(0x1e)) {
-          if (uint16(this.world.getCategoryLevel(2)) === 1) {
+        if (plrCat2Lv1.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL2)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT)) === 1) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL2].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0xd), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xd), favourCost);   // "Ask Mayor to legalize peep shows"
             } else {
-              line = format(G.stringTable.getString(0x11, 0xe));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xe));
             }
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat2Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat2Lv2.hasFavoursFor(0x21)) {
-          if (uint16(this.world.getCategoryLevel(2)) === 2) {
+        if (plrCat2Lv2.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL3)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT)) === 2) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL3].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0xf), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xf), favourCost);   // "Ask Mayor to legalize bordellos"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x10));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x10));
             }
             setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
           }
         }
         const plrCat3Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat3Lv0.hasFavoursFor(0x1b)) {
-          if (uint16(this.world.getCategoryLevel(3)) === 0) {
+        if (plrCat3Lv0.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL1)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING)) === 0) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1b].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL1].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x11), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x11), favourCost);   // "Ask Mayor to legalize lottery"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x12));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x12));
             }
             setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
         const plrCat3Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat3Lv1.hasFavoursFor(0x1e)) {
-          if (uint16(this.world.getCategoryLevel(3)) === 1) {
+        if (plrCat3Lv1.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL2)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING)) === 1) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1e].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL2].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x13), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x13), favourCost);   // "Ask Mayor to legalize bookmaking"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x14));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x14));
             }
             setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
         }
         const plrCat3Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (plrCat3Lv2.hasFavoursFor(0x21)) {
-          if (uint16(this.world.getCategoryLevel(3)) === 2) {
+        if (plrCat3Lv2.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL3)) {
+          if (uint16(this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING)) === 2) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x21].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.LEGALIZE_LEVEL3].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x15), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x15), favourCost);   // "Ask Mayor to legalize gambling"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x16));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x16));
             }
             setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
           }
@@ -267,7 +272,7 @@ export class CHotelHQ extends CStaticObject {
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
           if (ult(hp, maxHp)) {
-            repairText = format(G.stringTable.getString(0x11, 0x17));
+            repairText = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x17));   // "Repair"
             setGameHudButton(1, 5, 0xad6, repairText, 0x72);
           }
         }
@@ -277,86 +282,86 @@ export class CHotelHQ extends CStaticObject {
             showMsg = true;
           } else {
             const cmd = this.getCurrentCommand() as CCommand;
-            if ((cmd.getFactoryId() & 0xff) === 0x16) {
+            if ((cmd.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
               showMsg = true;
             }
           }
           if (showMsg) {
-            const label = G.stringTable.getString(0x11, 0x18);
+            const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
             setGameHudButton(0xc, 4, 0xd45, label, 0x70);
           }
         }
       } else {
         if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== 5) {
           const plrFbiRaid = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrFbiRaid.hasFavoursFor(0x11)) {
+          if (plrFbiRaid.hasFavoursFor(FAVOUR.FBI_TALK_TO_BOSS)) {
             if (!this.owner.isFbiRaidActive()) {
               // favour cost, truncated to int32
-              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x11].points));
+              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.FBI_TALK_TO_BOSS].points));
               if (favourCost > 1) {
-                line = format(G.stringTable.getString(0x11, 0x19), favourCost);
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x19), favourCost);   // "Ask FBI to "talk" to boss"
               } else {
-                line = format(G.stringTable.getString(0x11, 0x1a));
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1a));
               }
               setGameHudButton(0x14, 0, 0xdb5, line, 0x72);
             }
           }
           const plrInvestig = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrInvestig.hasFavoursFor(0x16)) {
+          if (plrInvestig.hasFavoursFor(FAVOUR.INVESTIGATION)) {
             if (!this.owner.isInvestigationActive()) {
               // favour cost, truncated to int32
-              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x16].points));
+              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.INVESTIGATION].points));
               if (favourCost > 1) {
-                line = format(G.stringTable.getString(0x11, 0x1b), favourCost);
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1b), favourCost);   // "Ask Mayor to start investigations"
               } else {
-                line = format(G.stringTable.getString(0x11, 0x1c));
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1c));
               }
               setGameHudButton(0x15, 1, 0xdb7, line, 0x72);
             }
           }
           const plrRumour = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrRumour.hasFavoursFor(0x1a)) {
+          if (plrRumour.hasFavoursFor(FAVOUR.EVIL_RUMOUR)) {
             if (!this.owner.isRumourActive()) {
               // favour cost, truncated to int32
-              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x1a].points));
+              const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.EVIL_RUMOUR].points));
               if (favourCost > 1) {
-                line = format(G.stringTable.getString(0x11, 0x1d), favourCost);
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1d), favourCost);   // "Ask Mayor to start an evil rumour"
               } else {
-                line = format(G.stringTable.getString(0x11, 0x1e));
+                line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1e));
               }
               setGameHudButton(0x16, 2, 0xdb7, line, 0x72);
             }
           }
           const plrFav20 = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrFav20.hasFavoursFor(0x20)) {
+          if (plrFav20.hasFavoursFor(FAVOUR.SNITCH_RUMOUR)) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x20].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.SNITCH_RUMOUR].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x1f), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1f), favourCost);   // "Ask Mayor to start a snitch rumour"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x20));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x20));
             }
             setGameHudButton(0x17, 3, 0xdb7, line, 0x72);
           }
           const plrFav22 = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrFav22.hasFavoursFor(0x22)) {
+          if (plrFav22.hasFavoursFor(FAVOUR.ANNOUNCE_DEATH)) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0x22].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.ANNOUNCE_DEATH].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x21), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x21), favourCost);   // "Ask Mayor to announce player death"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x22));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x22));
             }
             setGameHudButton(0x18, 4, 0xdb7, line, 0x72);
           }
           const plrFavE = this.world.getLocalPlayer() as CLocalPlayer;
-          if (plrFavE.hasFavoursFor(0xe)) {
+          if (plrFavE.hasFavoursFor(FAVOUR.FBI_SNITCH)) {
             // favour cost, truncated to int32
-            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[0xe].points));
+            const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.FBI_SNITCH].points));
             if (favourCost > 1) {
-              line = format(G.stringTable.getString(0x11, 0x23), favourCost);
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x23), favourCost);   // "Ask FBI for snitch"
             } else {
-              line = format(G.stringTable.getString(0x11, 0x24));
+              line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x24));
             }
             setGameHudButton(0x1d, 5, 0xdb5, line, 0x72);
           }
@@ -440,16 +445,16 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415f20 at 0x415f20
     // killer is not read.
     onDestroyed(killer: CCharacter | 0): any {
-      playGameSound(1, 0);
+      playGameSound(SOUND.CRASH, 0);
       const localPlayer = this.world.getLocalPlayer();
       const hqOwner = this.getOwner();
       if (localPlayer === hqOwner) {
-        const msg = G.stringTable.getString(0x11, 0x25);
+        const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0x25);   // "Your headquarter has been destroyed."
         postGameMessage(1, this.cellPos, msg);
       } else {
         const owner = this.getOwner() as CPlayer;
         const ownerName = owner.getName();
-        const fmt = G.stringTable.getString(0x11, 0x26);
+        const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 0x26);   // "%s's headquater has been destroyed!"
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
         postGameMessage(0, this.cellPos, message);
@@ -484,7 +489,7 @@ export class CHotelHQ extends CStaticObject {
         const command = this.currentCommand;
         if (command !== 0) {
           retVal = command.getFactoryId();
-          if ((retVal & 0xff) === 0x16) {
+          if ((retVal & 0xff) === FACTORY_ID.RECRUIT) {
             retVal = (this.currentCommand as CCommand).cancelCommand();
             this.currentCommand = 0;
             return retVal;
@@ -501,7 +506,7 @@ export class CHotelHQ extends CStaticObject {
       if (code === 0x14) {
         retVal = this.owner.isFbiRaidActive();
         if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(0x11);
+        retVal = player.spendFavoursFor(FAVOUR.FBI_TALK_TO_BOSS);
         if (retVal === 0) return retVal;
         retVal = this.owner.startFbiRaid();
         return retVal;
@@ -509,7 +514,7 @@ export class CHotelHQ extends CStaticObject {
       if (code === 0x15) {
         retVal = this.owner.isInvestigationActive();
         if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(0x16);
+        retVal = player.spendFavoursFor(FAVOUR.INVESTIGATION);
         if (retVal === 0) return retVal;
         retVal = this.owner.startInvestigation();
         return retVal;
@@ -517,129 +522,129 @@ export class CHotelHQ extends CStaticObject {
       if (code === 0x16) {
         retVal = this.owner.isRumourActive();
         if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(0x1a);
+        retVal = player.spendFavoursFor(FAVOUR.EVIL_RUMOUR);
         if (retVal === 0) return retVal;
         retVal = this.owner.startBlackmailRumour();
         return retVal;
       }
       if (code === 0x17) {
-        retVal = player.spendFavoursFor(0x20);
+        retVal = player.spendFavoursFor(FAVOUR.SNITCH_RUMOUR);
         if (retVal === 0) return retVal;
         retVal = this.owner.exposeAsSnitch();
         return retVal;
       }
       if (code === 0x18) {
-        retVal = player.spendFavoursFor(0x22);
+        retVal = player.spendFavoursFor(FAVOUR.ANNOUNCE_DEATH);
         if (retVal === 0) return retVal;
         retVal = this.owner.announceDeath();
         return retVal;
       }
       if (code === 0x1a) {
-        retVal = this.world.getCategoryLevel(1);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING);
         if ((retVal & 0xffff) === 0) {
-          retVal = player.spendFavoursFor(0x1b);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(1, 1);
-            message = G.stringTable.getString(0x11, 0x27);
+            this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 1);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x27);   // "Beer has been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(1);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING);
         if ((retVal & 0xffff) === 1) {
-          retVal = player.spendFavoursFor(0x1e);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL2);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(1, 2);
-            message = G.stringTable.getString(0x11, 0x28);
+            this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 2);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x28);   // "Wine has been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(1);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING);
         if ((retVal & 0xffff) !== 2) return retVal;
-        retVal = player.spendFavoursFor(0x21);
+        retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL3);
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
-        this.world.setCategoryLevel(1, 3);
-        message = G.stringTable.getString(0x11, 0x29);
+        this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 3);
+        message = G.stringTable.getString(TEXT_GROUP.HQ, 0x29);   // "Spirits have been legalized."
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === 0x1b) {
-        retVal = this.world.getCategoryLevel(2);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT);
         if ((retVal & 0xffff) === 0) {
-          retVal = player.spendFavoursFor(0x1b);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(2, 1);
-            message = G.stringTable.getString(0x11, 0x2a);
+            this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 1);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2a);   // "Porn magazines have been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(2);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT);
         if ((retVal & 0xffff) === 1) {
-          retVal = player.spendFavoursFor(0x1e);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL2);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(2, 2);
-            message = G.stringTable.getString(0x11, 0x2b);
+            this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 2);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2b);   // "Peep shows have been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(2);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT);
         if ((retVal & 0xffff) !== 2) return retVal;
-        retVal = player.spendFavoursFor(0x21);
+        retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL3);
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
-        this.world.setCategoryLevel(2, 3);
-        message = G.stringTable.getString(0x11, 0x2c);
+        this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 3);
+        message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2c);   // "Bordellos have been legalized."
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === 0x1c) {
-        retVal = this.world.getCategoryLevel(3);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING);
         if ((retVal & 0xffff) === 0) {
-          retVal = player.spendFavoursFor(0x1b);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(3, 1);
-            message = G.stringTable.getString(0x11, 0x2d);
+            this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 1);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2d);   // "Lottery has been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(3);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING);
         if ((retVal & 0xffff) === 1) {
-          retVal = player.spendFavoursFor(0x1e);
+          retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL2);
           if (retVal !== 0) {
             messagePos = NO_MESSAGE_POS;
-            this.world.setCategoryLevel(3, 2);
-            message = G.stringTable.getString(0x11, 0x2e);
+            this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 2);
+            message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2e);   // "Bookmaking has been legalized."
             postGameMessage(0, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
-        retVal = this.world.getCategoryLevel(3);
+        retVal = this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING);
         if ((retVal & 0xffff) !== 2) return retVal;
-        retVal = player.spendFavoursFor(0x21);
+        retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL3);
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
-        this.world.setCategoryLevel(3, 3);
-        message = G.stringTable.getString(0x11, 0x2f);
+        this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 3);
+        message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2f);   // "Gambling has been legalized."
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === 0x19) {
-        retVal = player.spendFavoursFor(0x17);
+        retVal = player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION);
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
-        message = G.stringTable.getString(0x11, 0x30);
+        message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
         postGameMessage(1, messagePos, message);
-        const players = this.world.getCategoryList(2);
+        const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
         let rival: CPlayer | 0 = players.seek(4, 0);
         retVal = rival;
         if (rival === 0) return retVal;
@@ -654,11 +659,11 @@ export class CHotelHQ extends CStaticObject {
         }
       }
       if (code !== 0x1d) return retVal;
-      retVal = player.spendFavoursFor(0xe);
+      retVal = player.spendFavoursFor(FAVOUR.FBI_SNITCH);
       if (retVal === 0) return retVal;
       retVal = this.world.getLocalPlayer();
       if (retVal !== player) return retVal;
-      const units = this.world.getCategoryList(1);
+      const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit: CCharacter | 0 = units.seek(4, 0);
       retVal = unit;
       if (unit === 0) return retVal;
@@ -666,14 +671,14 @@ export class CHotelHQ extends CStaticObject {
         retVal = unit.isAlive();
         if (retVal !== 0) {
           retVal = unit.getUnitType();
-          if (retVal !== 7) {
+          if (retVal !== UNIT_TYPE.COLLECTOR) {
             retVal = unit.getOwner();
             if (retVal === this.owner) {
               retVal = unit.isExposed();
               if (retVal === 0) {
-                playGameSound(0x15, 0);
+                playGameSound(SOUND.FBI_INFORMS, 0);
                 unit.setExposedTime(0x1e8480);
-                message = G.stringTable.getString(0x11, 0x31);
+                message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
                 retVal = unit.getPosition();
                 postGameMessage(0, retVal, message);
                 return;                                        // the original returns a stale value here
@@ -691,9 +696,9 @@ export class CHotelHQ extends CStaticObject {
     setSelected(selected: number) {
       this.selected = selected | 0;
       if (this.localRelation !== 5 && selected === 1) {
-        playGameSound(0x43, 0);
+        playGameSound(SOUND.HQ, 0);
       } else if (selected === 1) {
-        playGameSound(9, 0);
+        playGameSound(SOUND.SELECT, 0);
       }
       this.selectionMarkerFrame = 0;
       return;                                                  // the original returns a stale value here
@@ -701,7 +706,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4166b0 at 0x4166b0
     getKind() {
-      return 9;
+      return KIND.HQ;
     }
 
     // Original: sub_4166e0 at 0x4166e0
@@ -733,7 +738,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_416770 at 0x416770
     getStructureKind() {
-      return 3;
+      return STRUCTURE_KIND.HQ;
     }
 
     // Original: sub_416780 at 0x416780
