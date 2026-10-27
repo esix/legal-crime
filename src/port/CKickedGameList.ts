@@ -4,13 +4,14 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { CKickedGameEntry } from "./classes.ts";
+import type { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
 export class CKickedGameList {
-    [key: string]: any;   // fields are not declared yet
+    declare entries: CList;   // of CKickedGameEntry
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -41,7 +42,7 @@ export class CKickedGameList {
     // Original: sub_464213 at 0x464213
     // Returns the result of the last call made (0 when the record could not be built).
     /** Records being kicked from the session (id, host name, port). */
-    recordKick(session: any) {
+    recordKick(session: CGameSessionInfo) {
       let result;
       let entry: any = new CKickedGameEntry();
       result = entry;
@@ -63,7 +64,7 @@ export class CKickedGameList {
 
     // Original: sub_464280 at 0x464280
     /** Returns 1 if the session (id, host name, port) is on the kicked list, else 0. */
-    isKickedFrom(session: any) {
+    isKickedFrom(session: CGameSessionInfo) {
       let entry = this.entries.moveFirst();
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();

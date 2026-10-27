@@ -8,11 +8,12 @@ import { int16 } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
 import { playGameSound } from "./app.js";
 import { CGameSetupPlayer } from "./classes.ts";
+import type { CList, CPacket } from "./classes.ts";
 // </imports>
 
 // CLobbyPlayerList has no vtable; its member functions are methods of this class (create one with new CLobbyPlayerList()).
 export class CLobbyPlayerList {
-    [key: string]: any;   // fields are not declared yet
+    declare items: CList;   // of CGameSetupPlayer
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -86,10 +87,10 @@ export class CLobbyPlayerList {
     // Original: sub_444980 at 0x444980
     // Returns the result of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
-    appendItem(item: any) {
-      let result = this.items.insertItem(8, item);
+    appendItem(item: CGameSetupPlayer) {
+      let result: any = this.items.insertItem(8, item);
       if ((result & 0xffff) !== 1) {
-        if (item !== 0) {
+        if ((item as CGameSetupPlayer | 0) !== 0) {
           result = item.destroy(1);
         }
       }
@@ -118,8 +119,8 @@ export class CLobbyPlayerList {
     // appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
     // Returns the result of the last call made on the exit path taken.
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
-    applyPlayerPacket(packet: any) {
-      let msg = packet;
+    applyPlayerPacket(packet: CPacket) {
+      let msg: CPacket | 0 = packet;
       // UNVERIFIED: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
       // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
       // garbage. It is kept as 0 here, so every type-7 packet fails the id >= 1 check and is deleted.
@@ -155,7 +156,7 @@ export class CLobbyPlayerList {
               item = res;
             }
             if (item === 0) {
-              if (msg !== 0) {
+              if ((msg as CPacket | 0) !== 0) {
                 res = msg.destroy(1);
               }
               return res;
@@ -180,7 +181,7 @@ export class CLobbyPlayerList {
             res = item.destroy(1);
             return res;
           }
-          res = msg.getControlMessageType();
+          res = (msg as CPacket).getControlMessageType();
           if (res !== 7) {
             res = item.updateFromPacket(msg);
             if (res !== 0) {
@@ -205,7 +206,7 @@ export class CLobbyPlayerList {
           item = res;
         }
       }
-      if (msg !== 0) {
+      if ((msg as CPacket | 0) !== 0) {
         res = msg.destroy(1);
       }
       return res;

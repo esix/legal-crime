@@ -5,11 +5,13 @@
 import { initLayout } from "../runtime/layouts.js";
 import { CGameServerEntry, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // CServerList has no vtable; its member functions are methods of this class (create one with new CServerList()).
 export class CServerList {
-    [key: string]: any;   // fields are not declared yet
+    declare records: CList;   // of CGameServerEntry
+    declare sortMode: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -41,7 +43,7 @@ export class CServerList {
     // Original: sub_45efb3 at 0x45efb3
     // Returns the result of the last call made (the insert result, or the item's destroy result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
-    insertSorted(item: any) {
+    insertSorted(item: CGameServerEntry) {
       let atHead = 1;
       let result;
       let target;                           // insert to make, labelled by original address: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
@@ -98,7 +100,7 @@ export class CServerList {
         }
 
       }
-      if (item !== 0) {
+      if ((item as CGameServerEntry | 0) !== 0) {
         result = item.destroy(1);
       }
       return result;
@@ -106,8 +108,8 @@ export class CServerList {
 
     // Original: sub_45f0f8 at 0x45f0f8
     /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
-    processGameListPacket(packet: any) {
-      let pkt = packet;
+    processGameListPacket(packet: CDatagram) {
+      let pkt: CDatagram | 0 = packet;
       let record;
       const msgType = pkt.getMessageType();
       if (msgType !== 0x7a) {
@@ -148,7 +150,7 @@ export class CServerList {
         this.insertSorted(record);
         return; // the original returns a stale value here
       }
-      if (pkt !== 0) {
+      if ((pkt as CDatagram | 0) !== 0) {
         pkt.destroy(1);
       }
       return; // the original returns a stale value here
@@ -157,7 +159,7 @@ export class CServerList {
     // Original: sub_45f1e8 at 0x45f1e8
     // Moves every item into a temporary CList, then re-inserts each with insertSorted.
     /** Changes the sort mode and re-sorts all records by reinserting them. */
-    setSortMode(mode: any) {
+    setSortMode(mode: number) {
       const tmpList = new CList();
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
@@ -190,7 +192,7 @@ export class CServerList {
 
     // Original: sub_45f0b6 at 0x45f0b6
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
-    iterateEntries(restart: any) {
+    iterateEntries(restart: number) {
       if (restart !== 0) {
         return this.records.moveFirst();
       }

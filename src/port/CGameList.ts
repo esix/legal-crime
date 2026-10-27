@@ -9,6 +9,7 @@ import { Beep } from "../runtime/win32.js";
 import { playGameSound } from "./app.js";
 import { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.js";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // Jump table of the sort switch (code addresses of the case blocks), indexed by sort mode 0..5.
@@ -16,7 +17,8 @@ const SORT_JUMP_TABLE = [0x43e16d, 0x43e1f9, 0x43e21a, 0x43e25c, 0x43e27e, 0x43e
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList {
-    [key: string]: any;   // fields are not declared yet
+    declare gameRecords: CList;   // of CGameSessionInfo
+    declare sortMode: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -62,7 +64,7 @@ export class CGameList {
     // Original: sub_43e113 at 0x43e113
     // Returns the result of the last call made (the list insert or the item's deleting destructor).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
-    insertSorted(item: any) {
+    insertSorted(item: CGameSessionInfo) {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x43e139 (insert mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
@@ -161,7 +163,7 @@ export class CGameList {
         }
 
       }
-      if (item !== 0) {
+      if ((item as CGameSessionInfo | 0) !== 0) {
         result = item.destroy(1);
       }
       return result;
@@ -175,7 +177,7 @@ export class CGameList {
 
     // Original: sub_43e305 at 0x43e305
     /** Returns the first record when first is nonzero, otherwise the next record. */
-    getFirstOrNextItem(first: any) {
+    getFirstOrNextItem(first: number) {
       if (first !== 0) {
         return this.gameRecords.moveFirst();
       }
@@ -186,10 +188,10 @@ export class CGameList {
     // Type 0x7a: update matching items or insert a new CGameSessionInfo (with a sound / Beep); type 0x7b: remove
     // matching items; the packet is deleted unless it was consumed. Returns the result of the last call made.
     /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
-    handleGameListPacket(packet: any) {
-      let pkt = packet;
+    handleGameListPacket(packet: CDatagram) {
+      let pkt: CDatagram | 0 = packet;
       let record;
-      let result = pkt.getMessageType();
+      let result: any = pkt.getMessageType();
       if (result === 0x7a) {
         record = this.gameRecords.moveFirst();
         result = record;
@@ -244,7 +246,7 @@ export class CGameList {
         }
       }
       // any other packet type falls through to here
-      if (pkt !== 0) {
+      if ((pkt as CDatagram | 0) !== 0) {
         result = pkt.destroy(1);
       }
       return result;
@@ -253,7 +255,7 @@ export class CGameList {
     // Original: sub_43e465 at 0x43e465
     // Moves every item into a temporary list, then re-inserts each through insertSorted.
     /** Changes the sort mode and re-inserts every record in the new order. */
-    setSortMode(mode: any) {
+    setSortMode(mode: number) {
       const tmpList = new CList(); // stack-local CList in the original
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
