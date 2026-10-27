@@ -8,7 +8,7 @@ import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>
-import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -23,7 +23,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423b04 at 0x423b04
     /** Plays police sound 0x1a and triggers the building's raid handler (vt1b0). */
-    raidBuilding(building: any) {
+    raidBuilding(building: CBusinessBuilding) {
       playGameSound(0x1a, 0);
       return building.rerollBusinessType();
     }
@@ -43,43 +43,45 @@ export class CCop extends CMobileObject {
     // Original: sub_423b40 at 0x423b40
     setCurrentCommand(command: CCopMoveCommand | 0) {
       if (command === 0) {
-        L_423c0a: {
-          L_423bf3: {
+        // Clearing the command: when it was a 0x1c command and the cop is within one cell of its target, raid, arrest
+        // or report the target; otherwise ask the station for order 1.
+        handled: {
+          defaultOrder: {
             const current = this.assignedCommand;
             if (!current) {
-              break L_423bf3;
+              break defaultOrder;
             }
             if ((current.getFactoryId() & 0xff) !== 0x1c) {
-              break L_423bf3;
+              break defaultOrder;
             }
             const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;
             // float local written by getDistanceTo before it is read; it returns that reference.
             const distance = this.getDistanceTo(target);
             // more than one cell away from the target (or unordered)
             if (x87LtOrUnordered(fromInt32(1), fromDouble(distance))) {
-              break L_423bf3;
+              break defaultOrder;
             }
             if (!target.getKind()) {
               if (target.getOwner()) {
                 if ((target as CBusinessBuilding).getIllegalKind()) {   // kind 0 is a CBusinessBuilding
-                  this.raidBuilding(target);
+                  this.raidBuilding(target as CBusinessBuilding);
                   this.policeStation.issueCopOrders(this, 3, 0);
-                  break L_423c0a;
+                  break handled;
                 }
               }
             }
             if (target.getKind() === 0xb) {
               this.pursuitState = 0;
               this.policeStation.issueCopOrders(this, 4, 0);
-              break L_423c0a;
+              break handled;
             }
             if (!target.isUnderAttack()) {
-              break L_423bf3;
+              break defaultOrder;
             }
             this.arrestTarget(target);
             this.policeStation.issueCopOrders(this, 6, 0);
             this.pursuitState = 0;
-            break L_423c0a;
+            break handled;
           }
           this.policeStation.issueCopOrders(this, 1, 0);
           this.pursuitState = 0;
@@ -109,31 +111,32 @@ export class CCop extends CMobileObject {
       if (state === 2) {
         return this;
       }
-      const x_1 = int16(this.mobileCellPos);
-      let cellX = int16(x_1 - 0xc);
-      if ((x_1 + 0xc) < cellX) {
+      const centerX = int16(this.mobileCellPos);
+      let cellX = int16(centerX - 0xc);
+      if ((centerX + 0xc) < cellX) {
         return this;
       }
       let cellY = 0;                           // written before its first use
       let xEnd;
       do {
-        const y_1 = highInt16(this.mobileCellPos);
-        cellY = int16(y_1 - 0xc);
-        if (!((y_1 + 0xc) < cellY)) {
+        const centerY = highInt16(this.mobileCellPos);
+        cellY = int16(centerY - 0xc);
+        if (!((centerY + 0xc) < cellY)) {
           do {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
-              const obj = this.world.getObjectById(objectId);
-              if (obj.isInRangeOfCell(this.mobileCellPos) &&
-                  !obj.getKind() &&
-                  obj.getOwner() &&
-                  obj.getIllegalKind() &&
-                  obj.unusedQuery1b8()) {
-                this.policeStation.issueCopOrders(this, 2, obj);
+              const cellObj = this.world.getObjectById(objectId);
+              // an owned illegal business (kind 0) in range
+              if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
+                  !cellObj.getKind() &&
+                  cellObj.getOwner() &&
+                  cellObj.getIllegalKind() &&
+                  cellObj.unusedQuery1b8()) {
+                this.policeStation.issueCopOrders(this, 2, cellObj);
                 this.pursuitState = 1;
                 return this;
               }
-              const occupant = obj.getFirstOccupant();
+              const occupant = cellObj.getFirstOccupant();
               if (occupant) {
                 if (occupant.isUnderAttack()) {
                   this.policeStation.issueCopOrders(this, 5, occupant);
@@ -154,7 +157,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423e20 at 0x423e20
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       let i = 0;
       do {
         clearGameHudButton(i);
@@ -165,7 +168,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423e61 at 0x423e61
-    onDestroyed(killer: any): any {
+    onDestroyed(killer: CMapObject | 0): any {
       playGameSound(2, 0);
       return;                                   // the original returns no value
     }
@@ -176,7 +179,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423e90 at 0x423e90
-    getHitChance(distance: any) {
+    getHitChance(distance: number) {
       return 0x32;
     }
 
@@ -211,7 +214,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_424160 at 0x424160
-    setCellPosition(packedPos: any) {
+    setCellPosition(packedPos: number) {
       this.mobileCellPos = packedPos | 0;
       return packedPos;
     }

@@ -1606,11 +1606,11 @@ export class CCharacter extends CMobileObject {
     getMinDamage(target: CMapObject) {
       if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
+          // fired within the last 30 base intervals
           const now = this.world.getGameTimeValue();
-          const c1 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
-          const readyTime = addGameTime(this.lastShotTime.value, c1);
-          const v = readyTime >>> 0;
-          if (isUnsignedGreater(v, now) !== 0) {
+          const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
+          const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+          if (isUnsignedGreater(windowEnd, now) !== 0) {
             return 0x14;
           }
         }
@@ -1627,11 +1627,11 @@ export class CCharacter extends CMobileObject {
     getMaxDamage(target: CMapObject) {
       if (target && target.getKind() === 5 && (target as CCharacter).getUnitType() !== 5) {
         if (this.getUnitType() === 9) {
+          // fired within the last 30 base intervals
           const now = this.world.getGameTimeValue();
-          const c1 = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
-          const readyTime = addGameTime(this.lastShotTime.value, c1);
-          const v = readyTime >>> 0;
-          if (isUnsignedGreater(v, now) !== 0) {
+          const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
+          const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+          if (isUnsignedGreater(windowEnd, now) !== 0) {
             return 0x1e;
           }
         }
@@ -2740,10 +2740,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
-    // Draws the unit at (screenX, screenY) with its walk offset; attacking units pick their frame from the
+    // Draws the unit at (drawX, drawY) with its walk offset; attacking units pick their frame from the
     // per-type attack tables or the shot effect counter. animate is never read.
-    drawMobile(tileSet: CTileSet, screenX: number, screenY: number, animate: number) {
-      let baseY = screenY;
+    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
+      let baseY = drawY;
       if ((this.getAnimationKind() & 0xffff) === 3) {
         baseY = (baseY + -4) | 0;
       } else {
@@ -2813,7 +2813,7 @@ export class CCharacter extends CMobileObject {
           case 0x42eb06: {
             // every draw block ends here
             const y = (baseY + offset.dy) | 0;
-            const x = (screenX + offset.dx) | 0;
+            const x = (drawX + offset.dx) | 0;
             const spriteId = this.getSpriteId();
             return tileSet.drawSprite(int16(spriteId), x, y, frame);
           }
@@ -2829,7 +2829,7 @@ export class CCharacter extends CMobileObject {
           case 0x42eb41: {
             frame = this.shotEffectFrame;
             const y = (baseY + offset.dy) | 0;
-            const x = (screenX + offset.dx) | 0;
+            const x = (drawX + offset.dx) | 0;
             const spriteId = this.getSpriteId();
             const result = tileSet.drawSprite(int16(spriteId), x, y, frame);
             this.shotEffectFrame = (this.shotEffectFrame + 1) | 0;

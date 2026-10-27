@@ -85,12 +85,12 @@ export function pointToLineDistance(packedLineA: number, packedLineB: number, pa
     const t15 = sub(t14, fromDouble(intercept));
     const t16 = div(t15, fromDouble(slope));
     const footX = toFloat32(t16);
-    const x1 = toDouble(sub(fromInt32(e), fromDouble(footX)));
-    const st0_1 = pow(x1, 2.0);                   // X87 result
-    const x2 = toDouble(sub(fromInt32(f), fromDouble(footY)));
-    // the first pow result is kept as the full X87 value
-    const st0_2 = pow(x2, 2.0);
-    return sqrt(add(st0_2, st0_1));
+    const dx = toDouble(sub(fromInt32(e), fromDouble(footX)));
+    // the first pow result stays on the x87 stack as the full X87 value
+    const dxSquared = pow(dx, 2.0);
+    const dy = toDouble(sub(fromInt32(f), fromDouble(footY)));
+    const dySquared = pow(dy, 2.0);
+    return sqrt(add(dySquared, dxSquared));
 }
 
 // Original: sub_429b50 at 0x429b50

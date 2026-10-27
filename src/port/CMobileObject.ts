@@ -27,15 +27,14 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424040 at 0x424040
-    isInRangeOfCell(cellPos: any) {
+    isInRangeOfCell(cellPos: number) {
       return 0;
     }
 
     // Original: sub_424080 at 0x424080
     // Forwards to the host.
     getParentBlock() {
-      const hostObj = this.hostObject;
-      return hostObj.getParentBlock();
+      return this.hostObject.getParentBlock();
     }
 
     // Original: sub_4240b0 at 0x4240b0
@@ -64,7 +63,7 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_4241f0 at 0x4241f0
     // The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
     /** Returns the pixel offset of the in-progress step. */
-    getDrawOffset(flag: any): { dx: number; dy: number } {
+    getDrawOffset(flag: number): { dx: number; dy: number } {
       return { dx: 0, dy: 0 };
     }
 
@@ -82,7 +81,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_424250 at 0x424250
     /** Stores the packed {x,y} map cell position. */
-    setCellPosition(packedPos: any) {
+    setCellPosition(packedPos: number) {
       const cellPos = packedPos | 0;
       this.mobileCellPos = cellPos;
       return cellPos;
@@ -103,14 +102,14 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_439620 at 0x439620
     // Event 5: while alive, scan the surroundings and reschedule after the base time interval.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (uint16(eventCode) === 5) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
           const baseInterval = getBaseTimeInterval();
           const delay = baseInterval >>> 0;
-          const s0b = this.world.getGameTimeValue();
-          const wakeTime = addGameTime(s0b, delay);
+          const now = this.world.getGameTimeValue();
+          const wakeTime = addGameTime(now, delay);
           const wakeValue = wakeTime >>> 0;
           this.world.scheduleEvent(this, 5, wakeValue);
         }
@@ -165,7 +164,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_439764 at 0x439764
     /** Per-tick update: decrements step countdown and advances the animation frame. */
-    advanceAnimation(tileSet: any, force: any) {
+    advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
@@ -182,18 +181,18 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_4397b4 at 0x4397b4
     /** Draws the mobile's sprite at screen x,y with its movement offset. */
-    drawMobile(tileSet: any, x: any, y: any, animate: any) {
-      const arg_y = (y + -8) | 0;
+    drawMobile(tileSet: CTileSet, x: number, y: number, animate: number) {
+      const baseY = (y + -8) | 0;
       const offset = this.getDrawOffset(0);
       const visible = this.isVisible();
       if (visible === 0) {
         return visible;
       }
-      const p3 = this.animFrame;
-      const p2 = (arg_y + offset.dy) | 0;
-      const p1 = (x + offset.dx) | 0;
-      const p0 = int16(this.getSpriteId());
-      return tileSet.drawSprite(p0, p1, p2, p3);
+      const frame = this.animFrame;
+      const drawY = (baseY + offset.dy) | 0;
+      const drawX = (x + offset.dx) | 0;
+      const spriteId = int16(this.getSpriteId());
+      return tileSet.drawSprite(spriteId, drawX, drawY, frame);
     }
 
     // Original: sub_423f80 at 0x423f80

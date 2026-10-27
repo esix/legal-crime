@@ -10,7 +10,7 @@ import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setCl
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 // </imports>
-import type { CCityBlock, CLocalPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CLocalPlayer, CMapObject, CPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 
 // Jump tables of the original's switches (code addresses of the case blocks).
 // Indexed by command 0..9.
@@ -24,7 +24,7 @@ export class CCadillac extends CCharacter {
     declare passengers: (CCharacter | 0)[];
     // Original: sub_42ee30 at 0x42ee30..0x42ee86
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
-    canBoard(passenger: any) {
+    canBoard(passenger: CCharacter) {
       const passengerOwner = passenger.getOwner();
       const myOwner = this.getOwner();
       if (passengerOwner !== myOwner) {
@@ -44,7 +44,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42ee90 at 0x42ee90..0x42ef04
     // Returns 1 if the passenger was taken in.
     /** Detaches passenger from its host and seats it in the car. */
-    boardPassenger(passenger: any) {
+    boardPassenger(passenger: CCharacter) {
       if (this.canBoard(passenger) === 0) {
         return 0;
       }
@@ -88,7 +88,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f003 at 0x42f003..0x42f0db
     // Command panel without portrait. shiftHeld is never read.
-    drawGroupPanel(surface: any, shiftHeld: any) {
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
@@ -113,7 +113,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f0e0
     // Command request; commandId is a 16-bit value. Command 9 (unload) queues a CObjectActionCommand.
-    issueCommand(commandId: any) {
+    issueCommand(commandId: number) {
       const cmd = int16(commandId);
       const result = this.canExecuteCommand(cmd);
       if (result === 0) {
@@ -125,7 +125,7 @@ export class CCadillac extends CCharacter {
       const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
       switch (tgt) {
         case 0x42f10a: {                      // table entry 9
-          let command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
+          const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
         }
         case 0x42f131:                        // table entries 0-8
@@ -140,8 +140,7 @@ export class CCadillac extends CCharacter {
     // world.issueCommand result when a CUnitOrderCommand was queued.
     issueCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
-      const w = this.world;
-      const target = w.getObjectById(objectId);
+      const target = this.world.getObjectById(objectId);
       const result = this.canExecuteCommand(commandId);
       if (result === 0) {
         return result;
@@ -149,7 +148,7 @@ export class CCadillac extends CCharacter {
       if (int16(commandId) !== 0) {
         return result;
       }
-      let command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 0);
+      const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 0);
       return this.world.issueCommand(command);
     }
 
@@ -211,21 +210,21 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f270 at 0x42f270..0x42f367
     // killer is the attacker or 0. Plays the death sound if visible, schedules event 6, damages the passengers
     // and unloads them.
-    onDestroyed(killer: any) {
+    onDestroyed(killer: CMapObject | 0): any {
       const host = this.getHostObject();
-      let toC9 = false;
+      let visible = false;
       if (host.isVisible() !== 0) {
-        toC9 = true;
+        visible = true;
       // killer is not null-checked here
-      } else if (killer.isVisible() !== 0) {
-        toC9 = true;
-      } else if (killer.getKind() === 5) {
-        const killerHost = killer.getHostObject();
+      } else if ((killer as CMapObject).isVisible() !== 0) {
+        visible = true;
+      } else if ((killer as CMapObject).getKind() === 5) {
+        const killerHost = (killer as CCharacter).getHostObject();
         if (killerHost.isVisible() !== 0) {
-          toC9 = true;
+          visible = true;
         }
       }
-      if (toC9) {
+      if (visible) {
         playGameSound(1, 0);
       }
       const now = this.world.getGameTimeValue();
@@ -233,15 +232,15 @@ export class CCadillac extends CCharacter {
       this.world.scheduleEvent(this, 6, due);
       this.actionState = 0xc;
       this.animFrame = 0;
-      let to3f = true;
+      let randomDamage = true;                // false: killed by a unit of type 3, passengers take 1000
       if (killer) {
         if (killer.getKind() === 5) {
-          if (killer.getUnitType() === 3) {
-            to3f = false;
+          if ((killer as CCharacter).getUnitType() === 3) {
+            randomDamage = false;
           }
         }
       }
-      if (to3f) {
+      if (randomDamage) {
         const roll = randomBelow(0x50);
         this.damagePassengers((roll + 0x14) | 0);
       } else {
@@ -255,15 +254,13 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f370 at 0x42f370..0x42f3bf
     // amount is a 16-bit value.
     /** Applies damage (adjustHitPoints with -amount) to every passenger aboard. */
-    damagePassengers(amount: any) {
+    damagePassengers(amount: number) {
       // In the original only the low 16 bits of the negated value are defined; every possible passenger's
       // adjustHitPoints reads only those.
       const delta = (-int16(amount)) | 0;
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
-        const occupant = this.passengers[slot];
-        if (occupant) {
-          const target = this.passengers[slot] as CCharacter;
-          target.adjustHitPoints(delta, 0);
+        if (this.passengers[slot]) {
+          (this.passengers[slot] as CCharacter).adjustHitPoints(delta, 0);
         }
       }
       return;                                 // the original returns a stale value here
@@ -278,16 +275,13 @@ export class CCadillac extends CCharacter {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
+        // (The original re-reads the seat and the host for every step.)
         const host = this.getHostObject();
-        const p1 = this.passengers[slot] as CCharacter;
-        p1.setHostObject(host);
-        const rider = this.passengers[slot];
-        const host2 = this.getHostObject();
-        host2.addOccupant(rider);
-        const host3 = this.getHostObject();
-        const pos = host3.getPosition();
-        const p2 = this.passengers[slot] as CCharacter;
-        p2.setCellPosition(pos);
+        (this.passengers[slot] as CCharacter).setHostObject(host);
+        const rider = this.passengers[slot] as CCharacter;
+        this.getHostObject().addOccupant(rider);
+        const pos = this.getHostObject().getPosition();
+        (this.passengers[slot] as CCharacter).setCellPosition(pos);
         this.passengers[slot] = 0;
       }
       return;                                 // the original returns a stale value here
@@ -295,7 +289,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f475 at 0x42f475..0x42f491
     // On event 9 it unloads the passengers. sender is never read.
-    handleNotification(eventCode: any, sender: any) {
+    handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) === 9) {
         this.unloadPassengers();
       }
@@ -334,8 +328,7 @@ export class CCadillac extends CCharacter {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
-        const p = this.passengers[slot] as CCharacter;
-        if (p.isUnderAttack() !== 0) {
+        if ((this.passengers[slot] as CCharacter).isUnderAttack() !== 0) {
           return 1;
         }
       }
@@ -347,14 +340,9 @@ export class CCadillac extends CCharacter {
     getDrawOffset(flag: number): { dx: number; dy: number } {
       let dx = 0;
       let dy = 0;
-      const t1 = Math.imul(this.stepCountdown, 0x14);
-      const d1 = getAppTicksPerSecond();
-      // The divisor is never 0: getAppTicksPerSecond returns 3..10.
-      const offX = idiv32(t1, d1, 0x42f55f);
-      const t2 = (this.stepCountdown * 5 * 2) | 0;
-      const d2 = getAppTicksPerSecond();
-      // Divisor never 0 (see above).
-      const offY = idiv32(t2, d2, 0x42f577);
+      // The divisors are never 0: getAppTicksPerSecond returns 3..10.
+      const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42f55f);
+      const offY = idiv32((this.stepCountdown * 5 * 2) | 0, getAppTicksPerSecond(), 0x42f577);
       const stateIdx = (this.actionState - 1) | 0;
       if (!ugt(stateIdx, 3)) {
         const tgt = DRAW_OFFSET_JUMP_TABLE[stateIdx];
@@ -370,8 +358,7 @@ export class CCadillac extends CCharacter {
           }
           case 0x42f5c4: {                    // actionState 3
             dx = (offX + 0xb) | 0;
-            const negY = (-offY) | 0;
-            dy = negY;
+            dy = (-offY) | 0;
             if (flag === 0 && offX > 0xa) {
               dx = (dx + -0x14) | 0;
               dy = (dy + 0xa) | 0;
@@ -380,8 +367,7 @@ export class CCadillac extends CCharacter {
           }
           case 0x42f5f5: {                    // actionState 2
             dx = (-((offX + 0xc) | 0)) | 0;
-            const negY = (-offY) | 0;
-            dy = negY;
+            dy = (-offY) | 0;
             if (flag === 0 && offX > 0xa) {
               dx = (dx + 0x14) | 0;
               dy = (dy + 0xa) | 0;
@@ -401,28 +387,23 @@ export class CCadillac extends CCharacter {
             throw new Error('sub_42f540: unexpected jump-table target 0x' + tgt.toString(16));
         }
       }
-      const host = this.hostObject;
-      const block = host.getParentBlock() as CCityBlock;
+      // Not walking (actionState outside 1..4): the side of the block the car is on picks the offset.
+      const block = this.hostObject.getParentBlock() as CCityBlock;
       // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
       const [rectXs, rectYs] = block.getBlockRect();
       // The block is always a CCityBlock. A null block crashes the original and throws here.
-      let toCe;
       const rightX = highInt16(rectXs);
-      let lhs = rightX - int16(this.mobileCellPos);
-      let rhs = highInt16(rectYs) - highInt16(this.mobileCellPos);
-      if (lhs > rhs) {
-        lhs = (lhs + rhs) | 0;
-        rhs = rightX - int16(rectXs);
-        toCe = lhs >= rhs;
+      const toRight = rightX - int16(this.mobileCellPos);
+      const toBottom = highInt16(rectYs) - highInt16(this.mobileCellPos);
+      const width = rightX - int16(rectXs);
+      let offsetRight;
+      // (The original's else branch recomputes the same distances from the same values.)
+      if (toRight > toBottom) {
+        offsetRight = ((toRight + toBottom) | 0) >= width;
       } else {
-        const rightX2 = highInt16(rectXs);
-        lhs = rightX2 - int16(this.mobileCellPos);
-        rhs = highInt16(rectYs) - highInt16(this.mobileCellPos);
-        lhs = (lhs + rhs) | 0;
-        rhs = (rightX2 - int16(rectXs)) + 1;
-        toCe = !(lhs >= rhs);
+        offsetRight = !(((toRight + toBottom) | 0) >= width + 1);
       }
-      if (toCe) {
+      if (offsetRight) {
         dx = 0xb;
         dy = 0;
         return { dx, dy };

@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 export class CGameObject {
     declare objectId: number;
@@ -68,7 +68,7 @@ export class CGameObject {
     // Original: sub_404ac0 at 0x404ac0
     // Empty in the base class.
     /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
         return; // the original returns a stale value here
     }
 
@@ -98,7 +98,7 @@ export class CGameObject {
 
     // Original: sub_414f40 at 0x414f40
     /** Handles a scheduled world event (commands: execute); nonzero result removes the event. */
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
         return 1;
     }
 
@@ -114,13 +114,13 @@ export class CGameObject {
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld() {
         let i = 0;                         // 16-bit counter
-        let res;
+        let result;
         do {
             const category = int16(i);
-            res = (this.world as CWorld).removeFromCategoryList(this, category);
+            result = (this.world as CWorld).removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
         } while (i < 0xf);
-        return res;
+        return result;
     }
 
     // Original: sub_414f80 at 0x414f80
@@ -131,7 +131,7 @@ export class CGameObject {
 
     // Original: sub_414fa0 at 0x414fa0
     /** Sets the int32 auxiliary flag (set to 1 for local-player-related objects). */
-    setAuxFlag(value: any) {
+    setAuxFlag(value: number) {
         this.auxFlag = value | 0;
         return value;
     }

@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {
@@ -47,13 +47,13 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4029e0 at 0x4029e0
     /** Reacts to a notification event code sent by another object or player. */
-    handleNotification(eventCode: any, sender: any) {
+    handleNotification(eventCode: number, sender: CPlayer | 0) {
         return; // the original returns a stale, unset value
     }
 
     // Original: sub_4029f0 at 0x4029f0
     /** Stores the command currently assigned to or targeting this object. */
-    setCurrentCommand(command: any) {
+    setCurrentCommand(command: CCommand | 0) {
         return; // the original returns a stale, unset value
     }
 
@@ -65,13 +65,13 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402a10 at 0x402a10
     /** Returns whether the given command button is available. */
-    isCommandEnabled(commandId: any) {
+    isCommandEnabled(commandId: number) {
         return 0;
     }
 
     // Original: sub_402a20 at 0x402a20
     /** Draws the command panel for a multi-object selection (no portrait). */
-    drawGroupPanel(surface: any, shiftHeld: any) {
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) {
         return; // the original returns a stale, unset value
     }
 
@@ -83,19 +83,19 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402a40 at 0x402a40
     /** Executes a command-button request, creating and issuing a command object. */
-    issueCommand(commandId: any) {
+    issueCommand(commandId: number) {
         return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a50 at 0x402a50
     /** Executes a command targeting a map cell. */
-    issueCommandAtCell(commandId: any, cellPos: any) {
+    issueCommandAtCell(commandId: number, cellPos: number) {
         return; // the original returns a stale, unset value
     }
 
     // Original: sub_402a70 at 0x402a70
     /** Issues the default right-click order against a target object. */
-    issueOrderOnTarget(target: any, modifier: any) {
+    issueOrderOnTarget(target: CMapObject, modifier: number) {
         return; // the original returns a stale, unset value
     }
 
@@ -125,13 +125,13 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402ae0 at 0x402ae0
     /** Returns the minimum damage dealt to the given target. */
-    getMinDamage(target: any) {
+    getMinDamage(target: CMapObject) {
         return 0;
     }
 
     // Original: sub_402af0 at 0x402af0
     /** Returns the maximum damage dealt to the given target. */
-    getMaxDamage(target: any) {
+    getMaxDamage(target: CMapObject) {
         return 0;
     }
 
@@ -161,7 +161,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_424050 at 0x424050
     /** Adds a unit to this static object's occupant list. */
-    addOccupant(occupant: any) {
+    addOccupant(occupant: CMobileObject) {
         return; // the original returns a stale, unset value
     }
 
@@ -185,13 +185,13 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4240e0 at 0x4240e0
     /** Draws the object on the map view at screen x, y. */
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       return; // the original returns a stale, unset value
     }
 
     // Original: sub_4240f0 at 0x4240f0
     /** Draws just the current sprite (and first occupant) if visible. */
-    drawSprite(tileDrawer: any, x: any, y: any) {
+    drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       return; // the original returns a stale, unset value
     }
 
@@ -342,7 +342,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4387e0 at 0x4387e0
     // The base version just sets hit points to 1. Returns this.
     /** Handles death/destruction when HP reaches zero. */
-    onDestroyed(killer: any) {
+    onDestroyed(killer: CMapObject | 0) {
       this.hitPoints = 1;
       return this;
     }
@@ -354,14 +354,14 @@ export abstract class CMapObject extends CGameObject {
     getDistanceTo(other: CMapObject): number {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
-      const deltaX = int16(otherPos) - int16(ownPos);
-      const st0_1 = pow(deltaX, 2.0);
+      const dx = int16(otherPos) - int16(ownPos);
+      const dxSquared = pow(dx, 2.0);
       const dy = highInt16(otherPos) - highInt16(ownPos);
-      const st0_2 = pow(dy, 2.0);
+      const dySquared = pow(dy, 2.0);
       // x87 add: one rounding
-      const r = sqrt(add(st0_2, st0_1));
+      const distance = sqrt(add(dySquared, dxSquared));
       // one rounding to float32
-      return toFloat32(r);
+      return toFloat32(distance);
     }
 
     // Original: sub_438873 at 0x438873
@@ -372,7 +372,7 @@ export abstract class CMapObject extends CGameObject {
     // unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
     // adjusted by -min - rand(max - min) (getMinDamage / getMaxDamage of the victim).
     /** Performs an attack volley against the target and its area. */
-    attack(target: any) {
+    attack(target: CMapObject) {
       let shotsLeft = int16(this.getShotsPerAttack());
       if (shotsLeft < 1) {
         shotsLeft = 1;
@@ -422,9 +422,9 @@ export abstract class CMapObject extends CGameObject {
                           }
                         }
                       }
-                    } while ((found) === 0);
+                    } while (found === 0);
                     // always true here
-                    if ((found) !== 0) {
+                    if (found !== 0) {
                       const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
                       victim = this.world.getObjectById(scatterObjectId);
                       if (victim.getFirstOccupant()) {
@@ -437,13 +437,10 @@ export abstract class CMapObject extends CGameObject {
                     const hitRoll = randomBelow(0x64);
                     const hitChance = this.getHitChance(dist);
                     if (!(int16(hitRoll) > int16(hitChance))) {
-                      const a = this.getMinDamage(victim);
-                      const negA = (-a) | 0;
-                      const b = this.getMaxDamage(victim);
-                      const c = this.getMinDamage(victim);
-                      const d = (b - c) | 0;
-                      const rr = randomBelow(d);
-                      const delta = (negA - rr) | 0;
+                      // damage = min + rand(max - min)
+                      const negMinDamage = (-this.getMinDamage(victim)) | 0;
+                      const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;
+                      const delta = (negMinDamage - randomBelow(damageRange)) | 0;
                       victim.adjustHitPoints(delta, this);
                     }
                   }
@@ -467,13 +464,13 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438af7 at 0x438af7
     /** Returns 1 if the target is visible, alive and within attack range. */
-    isTargetInRange(target: any) {
+    isTargetInRange(target: CMapObject | 0) {
       return 0;
     }
 
     // Original: sub_438b00 at 0x438b00
     // Clears the six HUD buttons and draws the object's sprite. shiftHeld is never read.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       let buttonIndex = 0;
       do {
         clearGameHudButton(int16(buttonIndex));
@@ -494,13 +491,12 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438b80 at 0x438b80
     /** True if seen within the last 0x3d ticks or owned by the local player. */
     isVisible() {
-      let value: any = this.world.getGameTimeValue();
+      const now = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + 0x3d) | 0;
-      if ((value | 0) < visibleUntil) {
+      if ((now | 0) < visibleUntil) {
         return 1;
       }
-      value = this.world.getLocalPlayer();
-      if (value === this.owner) {
+      if (this.world.getLocalPlayer() === this.owner) {
         return 1;
       }
       return 0;
@@ -514,19 +510,19 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_439820 at 0x439820
     /** Draws and animates the selection marker sprite 0xad2 when selected. */
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
+    drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       return; // the original returns a stale, unset value
     }
 
     // Original: sub_402970 at 0x402970
     /** Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never). */
-    isInRangeOfCell(cellPos: any) {
+    isInRangeOfCell(cellPos: number) {
       return 1;
     }
 
     // Original: sub_402b00 at 0x402b00
     /** Returns hit chance percent at the given distance. */
-    getHitChance(distance: any) {
+    getHitChance(distance: number) {
       return -1;
     }
 
