@@ -10,6 +10,8 @@ import type { CWorld } from "./classes.ts";
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {

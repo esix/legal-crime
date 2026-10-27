@@ -14,12 +14,14 @@ const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_4294b0 at 0x4294b0
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
       const payer = this.getIssuingPlayer();
-      const payee = this.world.getObjectById(this.targetIds[0]);
-      const amount = this.params[0] | 0;
+      const payee = this.world.getObjectById(this.targetId(0));
+      const amount = this.param(0) | 0;
       if (!payer) {
         return 1;
       }
@@ -74,8 +76,8 @@ export class CGiveMoneyCommand extends CCommand {
       setClass(this, CGiveMoneyCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, 1 target, 1 param
       const targetId = targetObj.getObjectId();
-      this.targetIds[0] = (targetId << 16) >> 16;
-      this.params[0] = amount | 0;
+      this.setTargetId(0, targetId);
+      this.setParam(0, amount);
       return this;
     }
 

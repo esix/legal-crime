@@ -11,6 +11,8 @@ const SOUND_JUMP_TABLE = [0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x44
 
 // vtable 0x485a64
 export class CVoiceMessageCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_430520 at 0x430520
     // Factory type id.
     getFactoryId() {
@@ -20,7 +22,7 @@ export class CVoiceMessageCommand extends CCommand {
     // Original: sub_447962
     // Execute. The event code is never read.
     onTimerEvent(eventCode: any) {
-      const soundIndex = this.params[0];
+      const soundIndex = this.param(0);
       if (!((soundIndex >>> 0) > 7)) {
         // The original dispatches through an 8-entry jump table.
         switch (SOUND_JUMP_TABLE[soundIndex]) {
@@ -71,7 +73,7 @@ export class CVoiceMessageCommand extends CCommand {
       this.initCommand(world);                  // CCommand ctor(world)
       setClass(this, CVoiceMessageCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // n14=0, n18=0, n1c=1
-      this.params[0] = soundIndex | 0;
+      this.setParam(0, soundIndex);
       return this;
     }
 }

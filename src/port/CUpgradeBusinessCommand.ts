@@ -12,6 +12,8 @@ import { BUSINESS_TYPES } from "./gameData.js";
 // </imports>
 
 export class CUpgradeBusinessCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_427050 at 0x427050
     // Only the low 16 bits of eventCode are read. Business type table (stride 0x30, base 0x4817f4) columns used:
     // +0x8 (0x4817fc) int32, +0x14 (0x481808) int32 duration, +0x1c (0x481810) int32 class,
@@ -19,7 +21,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     onTimerEvent(eventCode: any) {
       if ((eventCode & 0xffff) === 1) {
         const player = this.getIssuingPlayer();
-        this.targetBuilding = this.world.getObjectById(this.actorIds[0]);
+        this.targetBuilding = this.world.getObjectById(this.actorId(0));
         if (player === 0) {
           return 1;
         }
@@ -32,7 +34,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (this.targetBuilding.getCurrentCommand()) {
           return 1;
         }
-        this.newBusinessType = this.params[0] | 0;
+        this.newBusinessType = this.param(0) | 0;
         this.startTime.setValue(this.world.getGameTimeValue());
         const now = this.world.getGameTimeValue();
         const endValue = (now + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
@@ -153,8 +155,8 @@ export class CUpgradeBusinessCommand extends CCommand {
       setClass(this, CUpgradeBusinessCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor, no targets, 1 param
       const id = obj.getObjectId();
-      this.actorIds[0] = (id << 16) >> 16;
-      this.params[0] = index | 0;
+      this.setActorId(0, id);
+      this.setParam(0, index);
       return this;
     }
 

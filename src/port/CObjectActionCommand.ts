@@ -7,15 +7,17 @@ import { CCommand, setClass } from "./classes.ts";
 
 // vtable 0x483af4
 export class CObjectActionCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_428793 at 0x428793
     // Execute. The event code is never read.
     onTimerEvent(eventCode: any) {
-      const object = this.world.getObjectById(this.targetIds[0]);
+      const object = this.world.getObjectById(this.targetId(0));
       if (!object) {
         return 1;
       }
       const player = this.getIssuingPlayer();
-      object.handleNotification(this.params[0], player);
+      object.handleNotification(this.param(0), player);
       this.finishCommand();
       return 1;
     }
@@ -38,8 +40,8 @@ export class CObjectActionCommand extends CCommand {
       setClass(this, CObjectActionCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, one target id, one param
       const id = target.getObjectId();      // 16-bit id
-      this.targetIds[0] = (id << 16) >> 16;
-      this.params[0] = (notifyCode << 16) >> 16;
+      this.setTargetId(0, id);
+      this.setParam(0, (notifyCode << 16) >> 16);
       return this;
     }
 

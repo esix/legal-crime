@@ -7,6 +7,8 @@ import { CCommand, setClass } from "./classes.ts";
 
 // vtable 0x485af0
 export class CSetAllianceCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_430560 at 0x430560
     // Command type id. The original sets only the low byte of the return value.
     getFactoryId() {
@@ -17,11 +19,11 @@ export class CSetAllianceCommand extends CCommand {
     // Execute. eventCode is never read.
     onTimerEvent(eventCode: any) {
       const player = this.getIssuingPlayer();
-      const target = this.world.getObjectById(this.targetIds[0]);
+      const target = this.world.getObjectById(this.targetId(0));
       if (!player || !target || !player.isAlive() || !target.isAlive()) {
         return 1;
       }
-      player.setRelation(target, this.params[0]);
+      player.setRelation(target, this.param(0));
       return 1;
     }
 
@@ -41,8 +43,8 @@ export class CSetAllianceCommand extends CCommand {
       setClass(this, CSetAllianceCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // n14=0, n18=1, n1c=1
       const id = object.getObjectId();
-      this.targetIds[0] = (id << 16) >> 16;
-      this.params[0] = relation | 0;
+      this.setTargetId(0, id);
+      this.setParam(0, relation);
       return this;
     }
 }

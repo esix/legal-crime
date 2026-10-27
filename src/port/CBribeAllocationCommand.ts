@@ -13,6 +13,8 @@ import type { CWorld } from "./classes.ts";
 const PARAM_SCALE = 1000;
 
 export class CBribeAllocationCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_428851 at 0x428851
     // Execute: applies the five shares to the issuing player. eventCode is never read.
     onTimerEvent(eventCode: number) {
@@ -23,7 +25,7 @@ export class CBribeAllocationCommand extends CCommand {
       let i = 0;                            // 16-bit loop index
       do {
         const idx = (i << 16) >> 16;
-        const st0 = div(fromInt32(this.params[idx]), fromDouble(PARAM_SCALE));
+        const st0 = div(fromInt32(this.param(idx)), fromDouble(PARAM_SCALE));
         const share = toFloat32(st0);            // passed as float32
         player.setBribeShare(i, share);
         i = (i + 1) & 0xffff;
@@ -50,7 +52,7 @@ export class CBribeAllocationCommand extends CCommand {
         const idx = (i << 16) >> 16;
         const st0 = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
         const scaled = crtFtol(st0);          // truncates
-        this.params[idx] = scaled | 0;
+        this.setParam(idx, scaled);
         i = (i + 1) & 0xffff;
       } while (i < 5);
       return this;

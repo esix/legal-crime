@@ -7,11 +7,13 @@ import { CCommand, setClass } from "./classes.ts";
 
 // vtable 0x4838bc
 export class CBuyBusinessCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_426f98 at 0x426f98
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
       const player = this.getIssuingPlayer();
-      const building = this.world.getObjectById(this.targetIds[0]);
+      const building = this.world.getObjectById(this.targetId(0));
       const price = building.getBusinessPrice();
       if (player.canAfford(price)) {
         building.setOwner(player);

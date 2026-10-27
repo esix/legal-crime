@@ -8,12 +8,14 @@ import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 
 // vtable 0x483c0c
 export class CBuildHQCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_428901 at 0x428901
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
-      if (this.params[0] === 1) {
+      if (this.param(0) === 1) {
         const player = this.getIssuingPlayer();
-        const building = this.world.getObjectById(this.targetIds[0]);
+        const building = this.world.getObjectById(this.targetId(0));
         if (player.canAfford(0xf4240)) {
           player.spendMoney(0xf4240);
           let hq = new CHotelHQ();

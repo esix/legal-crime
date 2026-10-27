@@ -16,12 +16,14 @@ const RECRUIT_FAVOURS = [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13];
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_427505 at 0x427505
     // Execute. The event code is read as a word.
     // Unit table at 0x480e38 (stride 0x34): +0 int32 cost, +8 int16 duration.
     onTimerEvent(eventCode: number) {
       // getObjectById reads only the low word of the id
-      if (!this.world.getObjectById(this.actorIds[0])) {
+      if (!this.world.getObjectById(this.actorId(0))) {
         return 1;
       }
       if (!this.getIssuingPlayer()) {
@@ -29,7 +31,7 @@ export class CRecruitCommand extends CCommand {
       }
       const code = eventCode & 0xffff;
       if (code === 1) {
-        this.recruitSite = this.world.getObjectById(this.actorIds[0]);
+        this.recruitSite = this.world.getObjectById(this.actorId(0));
         const player = this.getIssuingPlayer();
         if (!player.isAlive()) {
           return 1;
@@ -40,7 +42,7 @@ export class CRecruitCommand extends CCommand {
         if (this.recruitSite.getCurrentCommand()) {
           return 1;
         }
-        this.recruitUnitType = this.params[0] | 0;
+        this.recruitUnitType = this.param(0) | 0;
         this.startTime.setValue(this.world.getGameTimeValue());
         const now = this.world.getGameTimeValue();
         const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
@@ -164,8 +166,8 @@ export class CRecruitCommand extends CCommand {
       setClass(this, CRecruitCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor id, 0 target ids, 1 param
       const id = obj.getObjectId();      // 16-bit id
-      this.actorIds[0] = (id << 16) >> 16;
-      this.params[0] = type | 0;
+      this.setActorId(0, id);
+      this.setParam(0, type);
       return this;
     }
 

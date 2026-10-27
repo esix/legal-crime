@@ -7,14 +7,24 @@ import { fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CLocalPlayer, CWorld } from "./classes.ts";
 
 // Progress reported by commands without a duration (float32).
 const NO_PROGRESS = -1;
 
 // vtable 0x483830
 export class CCommand extends CFactoryObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    // The default constructors (used by the stream reader) pass 0, but the reader sets the world right after
+    // creating the command, before any method runs.
+    declare world: CWorld;
+    declare issuingPlayerId: number;
+    declare actorIds: Int16Array | 0;   // allocated by allocArgLists / readFromStream
+    declare targetIds: Int16Array | 0;
+    declare params: Int32Array | 0;
+    declare actorCount: number;
+    declare targetCount: number;
+    declare paramCount: number;
+
     // Original: sub_424280 at 0x424280
     executesImmediately() {
       return 0;
@@ -40,7 +50,7 @@ export class CCommand extends CFactoryObject {
     // The pointers are not cleared after the free (the original leaves them dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
     freeArgLists() {
-      let ptr = this.actorIds;
+      let ptr: any = this.actorIds;
       if (ptr) {
         ptr = crtOperatorDelete(ptr);
       }
@@ -225,6 +235,36 @@ export class CCommand extends CFactoryObject {
       return paramLen;
     }
 
+    // Element access to the argument lists. A command only reads and writes the lists it has: its constructor
+    // allocates them (allocArgLists) or readFromStream does.
+    /** Actor id i. */
+    actorId(i: number) {
+      return (this.actorIds as Int16Array)[i];
+    }
+
+    /** Target id i. */
+    targetId(i: number) {
+      return (this.targetIds as Int16Array)[i];
+    }
+
+    /** Parameter i. */
+    param(i: number) {
+      return (this.params as Int32Array)[i];
+    }
+
+    // The setters store as the list's element type (int16 ids, int32 params).
+    setActorId(i: number, id: number) {
+      (this.actorIds as Int16Array)[i] = id;
+    }
+
+    setTargetId(i: number, id: number) {
+      (this.targetIds as Int16Array)[i] = id;
+    }
+
+    setParam(i: number, value: number) {
+      (this.params as Int32Array)[i] = value;
+    }
+
     // Original: sub_426f10 at 0x426f10
     /** Looks up the issuing player object in the world by stored player id. */
     getIssuingPlayer() {
@@ -246,12 +286,12 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426a90 at 0x426a90
     /** Constructor (CCommand). */
-    initCommand(world: any): any {
+    initCommand(world: CWorld | 0): any {
       this.initFactoryObject();                       // base constructor
       setClass(this, CCommand);
-      this.world = world;
+      this.world = world as CWorld;                   // 0 only until setWorld (see above)
       if (world && world.getLocalPlayer()) {
-        const localPlayer = this.world.getLocalPlayer();
+        const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
         this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
       } else {
         this.issuingPlayerId = 0;

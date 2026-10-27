@@ -13,10 +13,12 @@ const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_429658 at 0x429658
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
-      const loser = this.world.getObjectById(this.targetIds[0]);
+      const loser = this.world.getObjectById(this.targetId(0));
       if (loser) {
         const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, 0x1000);
@@ -56,7 +58,7 @@ export class CDemoTimeoutCommand extends CCommand {
       setClass(this, CDemoTimeoutCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // one target id
       const targetId = targetObj.getObjectId();
-      this.targetIds[0] = (targetId << 16) >> 16;
+      this.setTargetId(0, targetId);
       return this;
     }
 

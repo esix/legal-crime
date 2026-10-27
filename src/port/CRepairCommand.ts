@@ -9,11 +9,13 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
 
 export class CRepairCommand extends CCommand {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
     // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
     onTimerEvent(eventCode: any) {
-      const building = this.world.getObjectById(this.actorIds[0]);
+      const building = this.world.getObjectById(this.actorId(0));
       const player = this.getIssuingPlayer();
       if (!building || !player) {
         return 1;
@@ -82,7 +84,7 @@ export class CRepairCommand extends CCommand {
       setClass(this, CRepairCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // one actor, no targets or params
       const id = obj.getObjectId();
-      this.actorIds[0] = (id << 16) >> 16;
+      this.setActorId(0, id);
       return this;
     }
 

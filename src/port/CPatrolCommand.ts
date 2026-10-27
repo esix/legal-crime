@@ -13,8 +13,8 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Execute.
     onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === 1) {
-        this.waypointA = this.world.getObjectById(this.targetIds[1]);
-        const pointB = this.world.getObjectById(this.targetIds[2]);
+        this.waypointA = this.world.getObjectById(this.targetId(1));
+        const pointB = this.world.getObjectById(this.targetId(2));
         this.waypointB = pointB;
         if (this.waypointA === 0) {
           return 1;
@@ -67,14 +67,14 @@ export class CPatrolCommand extends CUnitOrderCommand {
       CCommand.prototype.freeArgLists.call(this);                       // free the base class's argument lists
       CCommand.prototype.allocArgLists.call(this, 1, 3, 1);              // 1 actor, 3 targets, 1 param
       const unitId = unit.getObjectId();
-      this.actorIds[0] = (unitId << 16) >> 16;
+      this.setActorId(0, unitId);
       const secondId = secondPoint.getObjectId();
-      this.targetIds[0] = (secondId << 16) >> 16;
+      this.setTargetId(0, secondId);
       const firstId = firstPoint.getObjectId();
-      this.targetIds[1] = (firstId << 16) >> 16;
+      this.setTargetId(1, firstId);
       const secondId2 = secondPoint.getObjectId();
-      this.targetIds[2] = (secondId2 << 16) >> 16;
-      this.params[0] = 3;
+      this.setTargetId(2, secondId2);
+      this.setParam(0, 3);
       return this;
     }
 

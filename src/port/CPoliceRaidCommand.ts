@@ -55,7 +55,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     onTimerEvent(eventCode: any) {
       const code = (eventCode << 16) >> 16;
       if (code === 1) {
-        const target = this.world.getObjectById(this.targetIds[0]);
+        const target = this.world.getObjectById(this.targetId(0));
         this.destination = target;
         if (!target) {
           return 1;
@@ -63,7 +63,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         if (!target.isAlive()) {
           return 1;
         }
-        if (this.params[0] !== 0) {
+        if (this.param(0) !== 0) {
           const district = this.destination.getDistrictClass();
           const bizType = this.destination.getBusinessType();
           const tier = getBusinessValueTier(bizType);
@@ -108,7 +108,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
             }
           }
         }
-        if (this.params[0] !== 0) {
+        if (this.param(0) !== 0) {
           playGameSound(0x1d, 0);
         }
         const business = this.destination;
@@ -188,8 +188,8 @@ export class CPoliceRaidCommand extends CMovementCommand {
       this.destination = target;
       this.raidPhase = 1;
       const id = target.getObjectId();
-      this.targetIds[0] = (id << 16) >> 16;
-      this.params[0] = a3 | 0;
+      this.setTargetId(0, id);
+      this.setParam(0, a3);
       return this;
     }
 }
