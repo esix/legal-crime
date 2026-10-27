@@ -3,10 +3,18 @@
 // Original: size 0x80, no vtable (static array of 1000 entries).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
+import type { CRelayGame } from "./classes.ts";
 // </imports>
 
 export class CRelayPlayer {
-    [key: string]: any;   // fields are not declared yet
+    declare session: CRelayGame | 0;
+    declare sentOffset: number;
+    declare prevNode: CRelayPlayer | 0;
+    declare nextNode: CRelayPlayer | 0;
+    declare nodeState: number;   // 0 free, 1 joining, 2 active, 3 disconnected
+    declare ackedTurn: number;
+    declare playerId: number;
+    declare startOffset: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -33,7 +41,7 @@ export class CRelayPlayer {
     // Original: sub_4428b0 at 0x4428b0
     // Returns next.
     /** Sets the next-node link of a player node. */
-    setNext(next: any) {
+    setNext(next: CRelayPlayer | 0) {
       this.nextNode = next;
       return next;
     }
@@ -41,7 +49,7 @@ export class CRelayPlayer {
     // Original: sub_4428d0 at 0x4428d0
     // Returns prev.
     /** Sets the previous-node link of a player node. */
-    setPrev(prev: any) {
+    setPrev(prev: CRelayPlayer | 0) {
       this.prevNode = prev;
       return prev;
     }
@@ -64,7 +72,7 @@ export class CRelayPlayer {
     // Original: sub_442ab2 at 0x442ab2
     // Returns state.
     /** Sets a player node's state (0 free, 1 joining, 2 active, 3 disconnected). */
-    setState(state: any) {
+    setState(state: number) {
       this.nodeState = state | 0;
       return state;
     }

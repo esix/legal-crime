@@ -6,11 +6,24 @@ import { initLayout } from "../runtime/layouts.js";
 import { cbyte } from "../runtime/mem.js";
 import { printf } from "./crt.js";
 import { formatTurnMessage } from "./packets.js";
+import type { CRelayPlayer } from "./classes.ts";
+import type { BinaryFile } from "./gameFiles.ts";
 // </imports>
 
 // CRelayGame has no vtable; its member functions are methods of this class. zeroInit(obj, 'CRelayGame') gives an object its prototype.
 export class CRelayGame {
-    [key: string]: any;   // fields are not declared yet
+    declare logFile: BinaryFile | 0;
+    declare firstPlayer: CRelayPlayer | 0;
+    declare lastPlayer: CRelayPlayer | 0;
+    declare playerNodeCount: number;
+    declare connectedPlayerCount: number;
+    declare turnDoneCount: number;
+    declare currentTurn: number;
+    declare lastPlayerId: number;
+    declare logLength: number;
+    declare unknown80: number;
+    declare unknown84: number;
+    declare useState: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -31,13 +44,13 @@ export class CRelayGame {
           this.unlinkPlayer(this.firstPlayer);
         } while (this.firstPlayer);
       }
-      this.logFile.close();
+      (this.logFile as BinaryFile).close();
       return 0;
     }
 
     // Original: sub_442538 at 0x442538
     /** Removes a player node from a game session's linked list and resets its state. */
-    unlinkPlayer(player: any) {
+    unlinkPlayer(player: CRelayPlayer) {
       const prev = player.getPrev();
       const next = player.getNext();
       if (prev) {
@@ -58,7 +71,7 @@ export class CRelayGame {
     // Original: sub_442593 at 0x442593
     // Returns the last callee's result (printf or advanceTurn); no caller uses it.
     /** Removes or marks a session player gone; closes the session when none remain. */
-    dropPlayer(player: any, markDisconnected: any) {
+    dropPlayer(player: CRelayPlayer, markDisconnected: number) {
       if (markDisconnected !== 1) {
         this.unlinkPlayer(player);
         this.playerNodeCount = ((this.playerNodeCount - 1) << 16) >> 16;
@@ -79,9 +92,9 @@ export class CRelayGame {
     // Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new end
     // offset in logLength (returned).
     /** Writes a Pascal-style message at the session log's end offset and updates it. */
-    appendRecord(message: any) {
+    appendRecord(message: Uint8Array) {
       const recordLen = (cbyte(message, 0) + 1) | 0;
-      this.logLength = this.logFile.writeAt(this.logLength, message, recordLen);
+      this.logLength = (this.logFile as BinaryFile).writeAt(this.logLength, message, recordLen);
       return this.logLength;
     }
 
