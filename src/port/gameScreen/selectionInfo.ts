@@ -16,32 +16,24 @@ import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 
 const PERCENT_SCALE = 100;                  // fraction to percent in the info texts
-
 const NO_PROGRESS = -1;                     // command progress value meaning "none"
-
 const DEFAULT_PROGRESS = 50;                // progress shown instead of NO_PROGRESS
-
 const PROGRESS_BAR_WIDTH = 252;             // command progress bar width in pixels at progress 1
 
 // Jump tables of the original's goto-heavy code (block addresses, used as state-machine states).
 // drawSelectionInfo: by relation (0..4), table at 0x476db0.
 const INFO_NAME_BY_RELATION = [0x40b07f, 0x40b0ab, 0x40b0d7, 0x40aa98, 0x40b07f];
-
 // drawSelectionInfo: by unit type (0..12), table at 0x476dc4.
 const INFO_BY_UNIT_TYPE = [
   0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d, 0x40b24d, 0x40b2ad,
   0x40b26d, 0x40b28d,
 ];
-
 // drawSelectionInfo: status line by relation (0..4), table at 0x476df8.
 const INFO_STATUS_BY_RELATION = [0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8];
-
 // drawSelectionInfo: market share line by illegal kind - 1 (0..3), table at 0x476e0c.
 const INFO_SHARE_BY_ILLEGAL_KIND = [0x40b482, 0x40b482, 0x40b482, 0x40b482];
-
 // drawSelectionInfo: building status line by relation (0..5), table at 0x476e1c.
 const INFO_BUILDING_STATUS_BY_RELATION = [0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8, 0x40ad3e];
-
 // drawSelectionInfo: detail lines by illegal kind (0..5), table at 0x476e34.
 const INFO_DETAIL_BY_ILLEGAL_KIND = [0x40b764, 0x40b816, 0x40b839, 0x40b85c, 0x40b87f, 0x40b8a2];
 

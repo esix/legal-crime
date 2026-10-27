@@ -1,5 +1,6 @@
 // Game screen minimap: the terrain is rendered once into minimapSurface (at full or half scale, depending on
 // the map size) and blitted; the live objects and the viewport frame are plotted over it every frame.
+// The minimap is drawn pixel by pixel into an RGBA copy of the surface rectangle (PixelRect) with x/y coordinates.
 // <imports>
 import { rgbaFromRgb565 } from "../../host/colors.ts";
 import { G } from "../../runtime/globals.ts";

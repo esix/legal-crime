@@ -1,10 +1,11 @@
-// The in-game screen: map view and objects, HUD panels and buttons, minimap, message log, selection and
-// unit groups, and the mouse/keyboard handlers of the game screen.
+// The in-game screen: its state (the fields below), creation and destruction, screen resources and the per-frame
+// update (runFrame). Its parts are functions over the screen in gameScreen/: layout (HUD geometry), mapView,
+// minimap, hudPanels, selectionInfo, budget, messages, chatEntry, selection, keyboard and mouse. The methods that
+// other classes call delegate to those functions.
 // hudButtons is one array of 18 CHudButton: [0..5] are the large buttons, [6..17] the small ones (the
 // original constructs and destroys the two ranges separately; elemPtr(this.hudButtons, 6, 0x78) is element 6).
 // unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(4, 0) = first,
 // seek(5, 0) = next. colorTable is the u16[10] colour table.
-// The minimap is drawn pixel by pixel into an RGBA copy of the surface rectangle (PixelRect) with x/y coordinates.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
 // G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
@@ -50,7 +51,7 @@ import type { Display, Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
 
-// ---- HUD layout and constants (read-only data of the original executable) ----
+// ---- Constants (read-only data of the original executable; the HUD layout is in gameScreen/layout.ts) ----
 
 // TIPTEXT row shown by the help menu item, per episode 0..20. Table at 0x476cb8.
 const EPISODE_TIP_INDEX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];

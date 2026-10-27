@@ -1,7 +1,5 @@
 // HUD layout and isometric tile geometry of the game screen (read-only data of the original executable),
 // shared by CGameScreen.ts and the other gameScreen modules.
-// <imports>
-// </imports>
 
 // Isometric tile geometry of the map view, in pixels.
 export const TILE = {
