@@ -31,7 +31,7 @@ import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -1032,12 +1032,12 @@ export class CWorld {
         this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
-                postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
+                postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
             } else {
                 const playerName = player.getName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 2);   // "%s has been eliminated."
                 const message = format(fmt, playerName);
-                postGameMessage(5, msgPos, message);
+                postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
             }
         }
         return this.removePlayerAndCheckVictory(player);
@@ -1076,7 +1076,7 @@ export class CWorld {
                     }
                 }
                 if (print) {
-                    postGameMessage(3, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
+                    postGameMessage(MESSAGE_KIND.VICTORY, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
                 }
             }
             this.gameRunning = 0;
@@ -1136,7 +1136,7 @@ export class CWorld {
             return 0;
         }
         if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
-            postGameMessage(3, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
+            postGameMessage(MESSAGE_KIND.VICTORY, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -1357,7 +1357,7 @@ export class CWorld {
         const playerName = (localPlayer as CLocalPlayer).getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
         const message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
-        postGameMessage(0, hqPos, message);
+        postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
         return; // the original returns a stale value here
     }
 
@@ -1433,11 +1433,11 @@ export class CWorld {
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
             // UNVERIFIED: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); empty here.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(3, msgParam, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
+            postGameMessage(MESSAGE_KIND.VICTORY, msgParam, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         } else {
             // UNVERIFIED: likewise without a FAILURETEXT.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(2, msgParam, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
+            postGameMessage(MESSAGE_KIND.DEFEAT, msgParam, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -2253,12 +2253,12 @@ export class CWorld {
             const name = player.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 6);   // "%s has quit the game."
             const kickMsg = format(fmt, name);
-            postGameMessage(1, msgParam, kickMsg);
+            postGameMessage(MESSAGE_KIND.WARNING, msgParam, kickMsg);
         } else {
             const name = player.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 7);   // "%s has been dropped."
             const leaveMsg = format(fmt, name);
-            postGameMessage(1, msgParam, leaveMsg);
+            postGameMessage(MESSAGE_KIND.WARNING, msgParam, leaveMsg);
         }
 
         return this.removePlayerAndCheckVictory(player);

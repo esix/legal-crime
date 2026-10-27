@@ -13,7 +13,7 @@ import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
 import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -1196,7 +1196,7 @@ export class CCharacter extends CMobileObject {
             const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
             message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
-            postGameMessage(0, pos, message);
+            postGameMessage(MESSAGE_KIND.INFO, pos, message);
           } else {
             const localPl = this.world.getLocalPlayer();
             const myOwner = this.owner;
@@ -1215,7 +1215,7 @@ export class CCharacter extends CMobileObject {
                 message2 = format(fmt, nameStr, moneyStr);
               }
               const pos = this.getPosition();
-              postGameMessage(1, pos, message2);
+              postGameMessage(MESSAGE_KIND.WARNING, pos, message2);
             }
           }
         }
@@ -1644,7 +1644,7 @@ export class CCharacter extends CMobileObject {
         message = format(fmt, name);
         const pos = this.getPosition();
         // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
-        postGameMessage(0, pos, message, message, fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name);
       }
       this.setOwner(sender);
       return sender.spendMoney(0x30d40);

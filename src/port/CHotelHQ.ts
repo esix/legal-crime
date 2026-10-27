@@ -11,7 +11,7 @@ import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import { BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -87,13 +87,13 @@ export class CHotelHQ extends CStaticObject {
       }
       if (this.world.getLocalPlayer() === this.owner) {
         const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0);   // "You have just lost your headquarters."
-        postGameMessage(1, this.cellPos, msg);
+        postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
       } else {
         const ownerName = this.owner.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 1);   // "You've just conquered %s's headquarters."
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
-        postGameMessage(0, this.cellPos, message);
+        postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
         this.updateRelation();
       }
       return this.world.eliminatePlayerWithMessage(this.owner);
@@ -454,14 +454,14 @@ export class CHotelHQ extends CStaticObject {
       const hqOwner = this.getOwner();
       if (localPlayer === hqOwner) {
         const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0x25);   // "Your headquarter has been destroyed."
-        postGameMessage(1, this.cellPos, msg);
+        postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
       } else {
         const owner = this.getOwner() as CPlayer;
         const ownerName = owner.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 0x26);   // "%s's headquater has been destroyed!"
         // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
         const message = format(fmt, ownerName);
-        postGameMessage(0, this.cellPos, message);
+        postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
       }
       this.world.eliminatePlayerWithMessage(this.getOwner() as CPlayer);
       return this.world.replaceBuildingWithEmptyLots(this);
@@ -551,7 +551,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 1);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x27);   // "Beer has been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -562,7 +562,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 2);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x28);   // "Wine has been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -573,7 +573,7 @@ export class CHotelHQ extends CStaticObject {
         messagePos = NO_MESSAGE_POS;
         this.world.setCategoryLevel(ILLEGAL_KIND.BOOTLEGGING, 3);
         message = G.stringTable.getString(TEXT_GROUP.HQ, 0x29);   // "Spirits have been legalized."
-        postGameMessage(0, messagePos, message);
+        postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT) {
@@ -584,7 +584,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 1);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2a);   // "Porn magazines have been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -595,7 +595,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 2);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2b);   // "Peep shows have been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -606,7 +606,7 @@ export class CHotelHQ extends CStaticObject {
         messagePos = NO_MESSAGE_POS;
         this.world.setCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT, 3);
         message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2c);   // "Bordellos have been legalized."
-        postGameMessage(0, messagePos, message);
+        postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === BUILDING_COMMAND.LEGALIZE_GAMBLING) {
@@ -617,7 +617,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 1);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2d);   // "Lottery has been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -628,7 +628,7 @@ export class CHotelHQ extends CStaticObject {
             messagePos = NO_MESSAGE_POS;
             this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 2);
             message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2e);   // "Bookmaking has been legalized."
-            postGameMessage(0, messagePos, message);
+            postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
             return;                                            // the original returns a stale value here
           }
         }
@@ -639,7 +639,7 @@ export class CHotelHQ extends CStaticObject {
         messagePos = NO_MESSAGE_POS;
         this.world.setCategoryLevel(ILLEGAL_KIND.GAMBLING, 3);
         message = G.stringTable.getString(TEXT_GROUP.HQ, 0x2f);   // "Gambling has been legalized."
-        postGameMessage(0, messagePos, message);
+        postGameMessage(MESSAGE_KIND.INFO, messagePos, message);
         return;                                                // the original returns a stale value here
       }
       if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {
@@ -647,7 +647,7 @@ export class CHotelHQ extends CStaticObject {
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
         message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
-        postGameMessage(1, messagePos, message);
+        postGameMessage(MESSAGE_KIND.WARNING, messagePos, message);
         const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
         let rival: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
         retVal = rival;
@@ -684,7 +684,7 @@ export class CHotelHQ extends CStaticObject {
                 unit.setExposedTime(0x1e8480);
                 message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
                 retVal = unit.getPosition();
-                postGameMessage(0, retVal, message);
+                postGameMessage(MESSAGE_KIND.INFO, retVal, message);
                 return;                                        // the original returns a stale value here
               }
             }

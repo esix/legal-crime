@@ -14,7 +14,7 @@ import type { Hwnd } from "../host/state.ts";
 
 // Original: sub_408a70 at 0x408a70
 // Callers pass up to 9 arguments; only the first three are read.
-/** Forwards a message of the given kind to the app's game-message display, if the app exists. */
+/** Forwards a message of the given kind (MESSAGE_KIND) to the app's game-message display, if the app exists. */
 export function postGameMessage(kind: number, position: number, text: CText | 0, unused1?: any, unused2?: any, unused3?: any,
                                 unused4?: any, unused5?: any, unused6?: any): void {
     if ((G.app as CApp | 0) !== 0) {

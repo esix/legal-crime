@@ -8,7 +8,7 @@ import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, KIND } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, KIND, MESSAGE_KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -73,7 +73,7 @@ export class CStealCommand extends CUnitOrderCommand {
           const fmtStr = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x16);   // "%s brought $%ld."
           const message = format(fmtStr, typeName, carried);
           const pos = (this.destination as CMapObject).getPosition();
-          postGameMessage(0, pos, message);
+          postGameMessage(MESSAGE_KIND.INFO, pos, message);
           break end;
         }
         let amount = 0;
@@ -108,7 +108,7 @@ export class CStealCommand extends CUnitOrderCommand {
           const message2 = format(fmtStr2, ownerName, amountStr);
           playGameSound(SOUND.THIEF_STEAL, 0);
           const pos2 = (this.destination as CMapObject).getPosition();
-          postGameMessage(1, pos2, message2);
+          postGameMessage(MESSAGE_KIND.WARNING, pos2, message2);
           break end;
         }
         const amountStr2 = formatNumberWithSpaces(amount);
@@ -118,7 +118,7 @@ export class CStealCommand extends CUnitOrderCommand {
         const message3 = format(fmtStr3, ownerName2, amountStr2);
         playGameSound(SOUND.THIEF_STEAL, 0);
         const pos3 = (this.destination as CMapObject).getPosition();
-        postGameMessage(0, pos3, message3);
+        postGameMessage(MESSAGE_KIND.INFO, pos3, message3);
       }
       return super.finishCommand();
     }

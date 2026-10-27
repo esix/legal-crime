@@ -9,7 +9,7 @@ import { postGameMessage } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
 // </imports>
@@ -51,7 +51,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
             const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 1);   // "Not enough money ..."
-            postGameMessage(1, this.targetBuilding.getPosition(), message);
+            postGameMessage(MESSAGE_KIND.WARNING, this.targetBuilding.getPosition(), message);
           }
           return 1;
         }
@@ -103,7 +103,7 @@ export class CUpgradeBusinessCommand extends CCommand {
           if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== ILLEGAL_KIND.SUPPORT) {
             if (this.world.getLocalPlayer() === player) {
               const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 0);   // "Not enough IOU points ..."
-              postGameMessage(1, this.targetBuilding.getPosition(), message);
+              postGameMessage(MESSAGE_KIND.WARNING, this.targetBuilding.getPosition(), message);
             }
             return 1;
           }

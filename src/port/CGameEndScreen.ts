@@ -13,6 +13,7 @@ import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { MESSAGE_KIND } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -325,10 +326,10 @@ export class CGameEndScreen {
           const tgt = ugt(kindIndex, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[kindIndex];
           // The jump table picks the text colour by message kind.
           switch (tgt) {
-            case 0x43d558:                                // entry 2 (kind 4)
+            case 0x43d558:                                // entry 2 (MESSAGE_KIND.CHAT)
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 0);
               break;
-            case 0x43d57d:                                // entries 0, 1, 3 (kinds 2, 3, 5)
+            case 0x43d57d:                                // entries 0, 1, 3 (DEFEAT, VICTORY, ELIMINATED)
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 1);
               break;
             case 0x43d5a2:                                // default (kind out of range)
@@ -684,7 +685,7 @@ export class CGameEndScreen {
     // Original: sub_43ccb0 at 0x43ccb0
     /** Appends a kind-4 (chat) message to the screen's message log. */
     addChatMessage(text: string, location: number) {
-      return this.chatLog.addMessage(text, location, 4);
+      return this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
     }
 
 }

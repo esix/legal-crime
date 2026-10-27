@@ -38,7 +38,7 @@ import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDP
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
-import { NOTIFY } from "./ids.ts";
+import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -2343,8 +2343,8 @@ export class CApp {
     /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
     showGameMessage(kind: number, text: CText | 0, position: number) {
         const lineBuf = new Uint8Array(0x100);
-        if ((kind === 2 || kind === 3) && this.infoWindow === 0) {
-            if (kind === 3) {
+        if ((kind === MESSAGE_KIND.DEFEAT || kind === MESSAGE_KIND.VICTORY) && this.infoWindow === 0) {
+            if (kind === MESSAGE_KIND.VICTORY) {
                 this.hasWon = 1;
             } else {
                 this.hasWon = 0;
@@ -2480,7 +2480,7 @@ export class CApp {
                         const chatLine = format("%s: %s", chatSender, chatText);
                         const gameScreen = this.gameScreen;
                         if (gameScreen) {
-                            gameScreen.addMessage(4, chatLine, msgPos);
+                            gameScreen.addMessage(MESSAGE_KIND.CHAT, chatLine, msgPos);
                         }
                         const endScreen = this.gameEndScreen;
                         if (endScreen) {

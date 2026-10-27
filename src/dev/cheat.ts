@@ -28,7 +28,7 @@ import { playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.ts';
-import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
+import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
 import { SOUND } from '../port/soundIds.ts';
 import { TEXT_GROUP } from '../port/textGroups.ts';
 import { G } from '../runtime/globals.ts';
@@ -221,7 +221,7 @@ function win() {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check (sub_43c1b2).
         const fileName = EPISODE_FILE_NAMES[int16(world.field_0x50a)];
-        postGameMessage(3, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
+        postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         world.field_0x16e = 0;
         world.field_0x17a = 0;
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');

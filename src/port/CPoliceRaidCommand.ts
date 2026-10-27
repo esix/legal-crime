@@ -10,7 +10,7 @@ import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, LIST_OP, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
@@ -149,7 +149,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
           playGameSound(SOUND.POLICE_RAID, 0);
           const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 0);   // "Cops raid your business !"
           const pos = (this.raidTarget as CBusinessBuilding).getPosition();
-          postGameMessage(1, pos, msg);
+          postGameMessage(MESSAGE_KIND.WARNING, pos, msg);
         }
         const now = this.world.getGameTimeValue();
         const interval = getBaseTimeInterval();

@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { FACTORY_ID, NOTIFY } from "./ids.ts";
+import { FACTORY_ID, MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
@@ -24,21 +24,21 @@ export class CDemoTimeoutCommand extends CCommand {
         const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, NOTIFY.PLAYER_ELIMINATED);
         if (this.world.getLocalPlayer() === loser) {
-          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 5));   // "Game over. Your demo time ..."
-          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 6));   // "Register Legal Crime ..."
-          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 7));   // "More details at ..."
+          postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 5));   // "Game over. Your demo time ..."
+          postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 6));   // "Register Legal Crime ..."
+          postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 7));   // "More details at ..."
         } else {
           const name1 = loser.getName();
           const fmt1 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 8);   // "%s's demo limit is up !"
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           let message = format(fmt1, name1);
-          postGameMessage(5, msgPos, message);
+          postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
           const name2 = loser.getName();
           const fmt2 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 9);   // "%s has been eliminated."
           // same buffer
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           message = format(fmt2, name2);
-          postGameMessage(5, msgPos, message);
+          postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
         }
         this.world.removePlayerAndCheckVictory(loser);
       }

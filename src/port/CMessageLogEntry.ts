@@ -27,7 +27,7 @@ export class CMessageLogEntry extends CRefItem {
     }
 
     // Original: sub_43c790 at 0x43c790
-    /** Returns the message kind/category used to pick its color. */
+    /** Returns the message kind (MESSAGE_KIND) used to pick its color. */
     getMessageKind() {
         return this.messageKind;
     }

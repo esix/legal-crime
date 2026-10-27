@@ -13,7 +13,7 @@ import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from 
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -183,7 +183,7 @@ export class CBusinessBuilding extends CStaticObject {
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, changed);
               // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
               const message = format(fmt, typeName);
-              postGameMessage(1, this.cellPos, message);
+              postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
               changed = 1;
             }
           }
@@ -658,11 +658,11 @@ export class CBusinessBuilding extends CStaticObject {
           }
           if (this.world.getLocalPlayer() === sender) {
             const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x14);   // "Building has been demolished ..."
-            postGameMessage(0, this.cellPos, msg);
+            postGameMessage(MESSAGE_KIND.INFO, this.cellPos, msg);
           } else {
             if (this.world.getLocalPlayer() === this.owner) {
               const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x15);   // "Building has been demolished ..."
-              postGameMessage(1, this.cellPos, msg);
+              postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
             }
           }
           this.hitPoints = 0;
@@ -708,7 +708,7 @@ export class CBusinessBuilding extends CStaticObject {
           const message = format(fmt, ownerName, name);
           const pos = this.getPosition();
           // The original passes sprintf's leftover arguments along as extra arguments.
-          postGameMessage(1, pos, message, message, fmt, ownerName, name);
+          postGameMessage(MESSAGE_KIND.WARNING, pos, message, message, fmt, ownerName, name);
         }
       }
       return BUSINESS_TYPES[businessType].price;
@@ -1174,7 +1174,7 @@ export class CBusinessBuilding extends CStaticObject {
             const message = format(fmt, name);
             const pos = this.getPosition();
             // The original passes sprintf's leftover arguments along as extra arguments.
-            postGameMessage(1, pos, message, message, fmt, name);
+            postGameMessage(MESSAGE_KIND.WARNING, pos, message, message, fmt, name);
           }
         } else {
           const alarmAttempts2 = this.getAttemptsBeforeAlarm(attacker.getUnitType());   // asked again

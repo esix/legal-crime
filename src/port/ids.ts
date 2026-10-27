@@ -410,3 +410,23 @@ export const NOTIFY = {
     /** A player was eliminated (or ran out of demo time): a network game deactivates the player's slot. */
     PLAYER_ELIMINATED: 0x1000,
 } as const;
+
+// ---- Game message kinds ----
+// Source of truth: CApp.showGameMessage (DEFEAT and VICTORY open the "Game Over!" window), the game screen's addMessage
+// (CHAT plays Message.wav) and the two message log drawers (the game screen and CGameEndScreen pick the text colour by
+// kind - 2; INFO and WARNING look the same there). The kinds of the senders: postGameMessage calls.
+/** Kinds of the on-screen game messages: postGameMessage, CApp.showGameMessage, CMsgLog.addMessage. */
+export const MESSAGE_KIND = {
+    /** News for everyone or good news ("Beer has been legalized.", FBI reports). */
+    INFO: 0,
+    /** Bad news about the local player's own things ("Cops raid your business !", "You're out of funds."). */
+    WARNING: 1,
+    /** The local player has lost: opens the "Game Over!" window. */
+    DEFEAT: 2,
+    /** The local player has won: opens the "Game Over!" window. */
+    VICTORY: 3,
+    /** A chat line ("sender: text"); plays Message.wav. */
+    CHAT: 4,
+    /** Another player was eliminated ("%s has been eliminated."). */
+    ELIMINATED: 5,
+} as const;

@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { FACTORY_ID } from "./ids.ts";
+import { FACTORY_ID, MESSAGE_KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -48,7 +48,7 @@ export class CGiveMoneyCommand extends CCommand {
         const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 3);   // "$%s given to %s."
         // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
         const message = format(fmt, name, amountText);
-        postGameMessage(0, msgPos, message);
+        postGameMessage(MESSAGE_KIND.INFO, msgPos, message);
         playGameSound(SOUND.BUSINESS, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
@@ -58,7 +58,7 @@ export class CGiveMoneyCommand extends CCommand {
           const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 4);   // "$%s received from %s."
           // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
           const message2 = format(fmt, name, amountText);
-          postGameMessage(0, msgPos2, message2);
+          postGameMessage(MESSAGE_KIND.INFO, msgPos2, message2);
           playGameSound(SOUND.BUSINESS, 0);
         }
       }

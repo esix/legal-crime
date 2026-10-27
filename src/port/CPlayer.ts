@@ -13,7 +13,7 @@ import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, 
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
@@ -155,7 +155,7 @@ export class CPlayer extends CGameObject {
         if (this.isLocalPlayer()) {
           playGameSound(SOUND.OUT_OF_FUNDS, 0);
           const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
-          postGameMessage(1, msgPos, msg);
+          postGameMessage(MESSAGE_KIND.WARNING, msgPos, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
         doSub = 0;
@@ -665,7 +665,7 @@ export class CPlayer extends CGameObject {
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
                         // reads only the first three
-                        postGameMessage(0, pos, message7, message7, fmt, name, SOUND.FBI_INFORMS, 0);
+                        postGameMessage(MESSAGE_KIND.INFO, pos, message7, message7, fmt, name, SOUND.FBI_INFORMS, 0);
                         return;             // the original returns a stale value here
                       }
                     }
@@ -693,7 +693,7 @@ export class CPlayer extends CGameObject {
                     const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
                     message8 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(0, noPos8, message8, message8, fmt, name, numStr);
+                    postGameMessage(MESSAGE_KIND.INFO, noPos8, message8, message8, fmt, name, numStr);
                   }
                   item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
@@ -718,7 +718,7 @@ export class CPlayer extends CGameObject {
                     const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
                     message9 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(0, noPos9, message9, message9, fmt, name, numStr);
+                    postGameMessage(MESSAGE_KIND.INFO, noPos9, message9, message9, fmt, name, numStr);
                   }
                   item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
@@ -756,7 +756,7 @@ export class CPlayer extends CGameObject {
                     const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
                     message10 = format(fmt, name, gangCount);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(0, noPos10, message10, message10, fmt, name, gangCount);
+                    postGameMessage(MESSAGE_KIND.INFO, noPos10, message10, message10, fmt, name, gangCount);
                   }
                   rival = playerList.seek(LIST_OP.NEXT, 0);
                   if (rival === 0) {
@@ -786,7 +786,7 @@ export class CPlayer extends CGameObject {
                     message11 = format(fmt, str, name, dbl);
                     // the extra arguments are stale stack slots left by sprintf (the double is one argument);
                     // postGameMessage reads only the first three
-                    postGameMessage(0, noPos11, message11, message11, fmt, str, name, dbl);
+                    postGameMessage(MESSAGE_KIND.INFO, noPos11, message11, message11, fmt, str, name, dbl);
                   }
                   item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
@@ -840,7 +840,7 @@ export class CPlayer extends CGameObject {
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
                         // reads only the first three
-                        postGameMessage(0, pos, message13, message13, fmt, name, SOUND.FBI_INFORMS, 0);
+                        postGameMessage(MESSAGE_KIND.INFO, pos, message13, message13, fmt, name, SOUND.FBI_INFORMS, 0);
                         return;             // the original returns a stale value here
                       }
                     }
@@ -864,7 +864,7 @@ export class CPlayer extends CGameObject {
                     const pos = item.getPosition();
                     // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
                     // first three
-                    postGameMessage(0, pos, fmt, SOUND.FBI_INFORMS, 0);
+                    postGameMessage(MESSAGE_KIND.INFO, pos, fmt, SOUND.FBI_INFORMS, 0);
                     return;                 // the original returns a stale value here
                   }
                   item = buildings.seek(LIST_OP.NEXT, 0);
@@ -1154,7 +1154,7 @@ export class CPlayer extends CGameObject {
       const message = format(fmt, name);
       // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
       // the first three
-      postGameMessage(0, msgPos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+      postGameMessage(MESSAGE_KIND.INFO, msgPos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
       const now = this.world.getGameTimeValue();
       this.rumourStartTime = now | 0;
       return now;
@@ -1168,7 +1168,7 @@ export class CPlayer extends CGameObject {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
       const message = format(fmt, name);
-      postGameMessage(0, msgPos, message);
+      postGameMessage(MESSAGE_KIND.INFO, msgPos, message);
       const now = this.world.getGameTimeValue();
       this.investigationStartTime = now | 0;
       return now;
@@ -1183,7 +1183,7 @@ export class CPlayer extends CGameObject {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
       const message = format(fmt, name);
-      postGameMessage(0, msgParam, message);
+      postGameMessage(MESSAGE_KIND.INFO, msgParam, message);
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let entry = list.seek(LIST_OP.FIRST, 0);
       if (entry !== 0) {
@@ -1211,7 +1211,7 @@ export class CPlayer extends CGameObject {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
       const message = format(fmt, name);
-      postGameMessage(0, msgParam, message);
+      postGameMessage(MESSAGE_KIND.INFO, msgParam, message);
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let character = characters.seek(LIST_OP.FIRST, 0);
       if (character !== 0) {

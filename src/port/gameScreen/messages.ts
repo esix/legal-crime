@@ -8,7 +8,7 @@ import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloor, format } from "../crt.ts";
-import { KIND, LIST_OP, RELATION, WORLD_LIST } from "../ids.ts";
+import { KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -23,9 +23,9 @@ const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the sec
 
 // Original: sub_40ffd0 at 0x40ffd0
 // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
-// (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; message kind 4 plays Message.wav. Appends the message to
+// (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; MESSAGE_KIND.CHAT plays Message.wav. Appends the message to
 // messageLog and returns its result.
-/** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
+/** Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line. */
 export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: number) {
   let zero = 0;
   if (int16(position) < 0 || highInt16(position) < 0) {
@@ -45,14 +45,14 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
       position = setHi16(position, zero);
     }
   }
-  if (kind === 4) {
+  if (kind === MESSAGE_KIND.CHAT) {
     playGameSound(SOUND.MESSAGE, 0);
   }
   return screen.messageLog.addMessage(text, position, kind);
 }
 
 // Original: sub_410080 at 0x410080
-// Splits the message into sender and text; on success formats "%s: %s" and appends it as a kind-4
+// Splits the message into sender and text; on success formats "%s: %s" and appends it as a MESSAGE_KIND.CHAT
 // message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
 /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
 export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
@@ -69,7 +69,7 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   const posHi = noPosition & 0xffff;
   message = format("%s: %s", chat.sender, chat.text);
   // packed posLo | posHi<<16
-  return addMessage(screen, 4, message, pack16(posLo, posHi));
+  return addMessage(screen, MESSAGE_KIND.CHAT, message, pack16(posLo, posHi));
 }
 
 // Original: sub_40c2c2 at 0x40c2c2
@@ -87,14 +87,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     do {
       const msgText = msg.text;
       const kindIndex = (msg.kind - 2) | 0;
-      if (ugt(kindIndex, 3)) {
+      if (ugt(kindIndex, 3)) {                              // INFO, WARNING
         drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 2);
       } else {
         switch (kindIndex) {
-          case 2:
+          case 2:                                         // CHAT
             drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 0);
             break;
-          case 0: case 1: case 3:
+          case 0: case 1: case 3:                         // DEFEAT, VICTORY, ELIMINATED
             if (screen.world.isCommandRelayEnabled() !== 0) {
               drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 1);
             }

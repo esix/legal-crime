@@ -9,7 +9,7 @@ import { fromDouble, fromInt32, toFloat32, x87Ge, x87Le, x87Lt } from "../runtim
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, randomBelow, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
-import { FACTORY_ID, FAVOUR, LIST_OP, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
@@ -184,7 +184,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           if (this.world.getLocalPlayer() === owner) {
             const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);   // "Cops release the gangster."
             const pos = this.suspect.getPosition();
-            postGameMessage(0, pos, msg);
+            postGameMessage(MESSAGE_KIND.INFO, pos, msg);
           }
         }
       }
