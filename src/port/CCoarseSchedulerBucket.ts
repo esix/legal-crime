@@ -36,8 +36,8 @@ export class CCoarseSchedulerBucket {
     // CList insertItem result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
-        let refItem = new CScheduledEvent().initScheduledEvent(target, code, time);
-        return this.items.insertItem(8, refItem);
+        const record = new CScheduledEvent().initScheduledEvent(target, code, time);
+        return this.items.insertItem(8, record);
     }
 
     // Original: sub_4174c0 at 0x4174c0
@@ -75,9 +75,9 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417810 at 0x417810
-    // Deleting destructor (callback of the bucket array's vector destructor).
-    /** Destructor (CCoarseSchedulerBucket); does not free the object. */
-    destructCoarseSchedulerBucket(flags: number): any {
+    // Callback of the bucket array's vector destructor.
+    /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
+    destructCoarseSchedulerBucket(flags: number): this {
         setClass(this, CCoarseSchedulerBucket);
         this.items.destroyList();     // CList destroy
         if ((flags & 1) !== 0) {
@@ -87,9 +87,9 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417840 at 0x417840
-    // Callback of the bucket array's vector constructor. Returns this.
+    // Callback of the bucket array's vector constructor.
     /** Constructor (CCoarseSchedulerBucket). */
-    initCoarseSchedulerBucket(): any {
+    initCoarseSchedulerBucket(): this {
         this.items.initList();         // CList init
         setClass(this, CCoarseSchedulerBucket);
         return this;

@@ -30,8 +30,8 @@ export class CScheduler {
     /** Return the first event record of the current bucket */
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        const list = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
-        return list.seekRecord(4, 0);
+        const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
+        return bucket.seekRecord(4, 0);
     }
 
     // Original: sub_416b60 at 0x416b60
@@ -46,10 +46,10 @@ export class CScheduler {
         if (minuteIdx < 0x3c) {
             do {
                 // re-read every iteration
-                const dayLists = this.pages[this.cursorPage][this.cursorDay];
-                if (dayLists) {
+                const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
+                if (dayBuckets) {
                     const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
-                    result = (result + int16(dayLists[idx].items.getCount())) | 0;
+                    result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
                 }
                 minuteIdx = int16(minuteIdx + 1);
             } while (minuteIdx < 0x3c);
@@ -79,15 +79,15 @@ export class CScheduler {
     // Original: sub_416c16 at 0x416c16
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
     advanceToNextEvent() {
-        let result;
-        const dayLists = this.pages[0][this.currentDay];
-        if (dayLists) {
+        let count: number;
+        const dayBuckets = this.pages[0][this.currentDay];
+        if (dayBuckets) {
             const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-            result = dayLists[idx].items.getCount();
+            count = dayBuckets[idx].items.getCount();
             // UNVERIFIED: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
             // modelled here. No caller uses the return value.
-            if (int16(result) !== 0) {
-                return result;
+            if (int16(count) !== 0) {
+                return count;
             }
         }
         for (;;) {
@@ -113,22 +113,22 @@ export class CScheduler {
             }
             if (this.pages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-                result = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount();
-                if (int16(result) !== 0) {
+                count = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount();
+                if (int16(count) !== 0) {
                     break;
                 }
             }
         }
-        return result;
+        return count;
     }
 
     // Original: sub_416d62 at 0x416d62
     /** Delete the current bucket's first event, then advance to the next event */
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        const list = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
-        if (list.seek(4, 0)) {
-            list.removeCurrent();
+        const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
+        if (bucket.seek(4, 0)) {
+            bucket.removeCurrent();
         }
         return this.advanceToNextEvent();
     }
@@ -144,8 +144,8 @@ export class CScheduler {
                     let k = 0;
                     do {
                         // re-read every iteration
-                        const list = (this.pages[i][j] as CSchedulerBucket[])[k];
-                        list.removeAll(target);
+                        const bucket = (this.pages[i][j] as CSchedulerBucket[])[k];
+                        bucket.removeAll(target);
                         k = int16(k + 1);
                     } while (uint16(k) < 0x5a0);
                 }
@@ -170,15 +170,15 @@ export class CScheduler {
         const yday = int16(tm.tm_yday);
         if (!this.pages[0][yday]) {
             // new[] of 0x5a0 CSchedulerBucket, constructed by the vector constructor below.
-            const dayLists = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
-            if (dayLists) {                                // always true; kept as in the original
-                crtVecCtor(dayLists, 0x14, 0x5a0, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
+            const dayBuckets = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
+            if (dayBuckets) {                                // always true; kept as in the original
+                crtVecCtor(dayBuckets, 0x14, 0x5a0, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
             }
-            this.pages[0][yday] = dayLists;
+            this.pages[0][yday] = dayBuckets;
         }
         const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.tm_hour, 0x3c)) | 0;
-        const list = this.pages[0][yday][idx];
-        return list.addEvent(target, code, time);
+        const bucket = this.pages[0][yday][idx];
+        return bucket.addEvent(target, code, time);
     }
 
     // Original: sub_416ef8 at 0x416ef8
@@ -189,7 +189,7 @@ export class CScheduler {
 
     // Original: sub_416a97 at 0x416a97
     /** Constructor (CScheduler). */
-    initScheduler(): any {
+    initScheduler(): this {
         setClass(this, CScheduler);
         this.yearOverflowCount = 0;
         this.currentDay = 0;
@@ -219,7 +219,7 @@ export class CScheduler {
 }
 
 // Original: sub_417760 at 0x417760
-/** Destroys the scheduler's 0x5a0 per-slot event lists. */
-export function destroySchedulerDayLists(dayLists: CSchedulerBucket[]) {
-    return crtVecDtor(dayLists, 0x14, 0x5a0, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
+/** Destroys a day's 0x5a0 per-minute buckets. */
+export function destroySchedulerDayLists(dayBuckets: CSchedulerBucket[]) {
+    return crtVecDtor(dayBuckets, 0x14, 0x5a0, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
 }

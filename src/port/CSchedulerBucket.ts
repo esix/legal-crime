@@ -37,9 +37,7 @@ export class CSchedulerBucket {
     // Only the low 16 bits of code are used. Appends the record (insert mode 8); returns the insertItem result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
-        let record = new CScheduledEvent();
-        const timeVal = time >>> 0;
-        record = record.initScheduledEvent(target, code, timeVal);
+        const record = new CScheduledEvent().initScheduledEvent(target, code, time >>> 0);
         return this.items.insertItem(8, record);
     }
 
@@ -69,11 +67,11 @@ export class CSchedulerBucket {
         const record = this.seekRecord(3, 0);
         // UNVERIFIED: if the list is empty, CList.removeCurrent returns nothing (JS: undefined); the original then
         // returns a stale value, the seekRecord() result. Callers using this result must be marked.
-        let res: any = this.items.removeCurrent();
+        let result: any = this.items.removeCurrent();
         if (record) {
-            res = record.destroy(1);
+            result = record.destroy(1);
         }
-        return res;                         // result of the last call
+        return result;                      // result of the last call
     }
 
     // Original: sub_417790 at 0x417790
@@ -91,7 +89,7 @@ export class CSchedulerBucket {
     // Original: sub_4177c0 at 0x4177c0
     // Used as the vector-constructor callback for the day array.
     /** Constructor (CSchedulerBucket). */
-    initSchedulerBucket(): any {
+    initSchedulerBucket(): this {
         this.items.initList();
         setClass(this, CSchedulerBucket);
         return this;
