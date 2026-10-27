@@ -236,10 +236,6 @@ const IDLE_VOICE_SOUNDS = [
     SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.SHOTGUN_IDLE1, SOUND.HITMAN_IDLE1, SOUND.THUG_IDLE1,
     SOUND.THIEF_IDLE1,
 ];
-// Indexed by unit type 0..9.
-const ATTACK_DRAW_JUMP_TABLE = [
-    0x42e947, 0x42e98b, 0x42e9cf, 0x42eaea, 0x42ea13, 0x42eaea, 0x42eaea, 0x42eaea, 0x42eb14, 0x42ea65,
-];
 // Indexed by unit type 0..12.
 const PORTRAIT_JUMP_TABLE = [
     0x42eb8d, 0x42ebbf, 0x42ebc9, 0x42eb97, 0x42ebd3, 0x42ebab, 0x42ebfb, 0x42ebe7, 0x42ebb5, 0x42ebdd, 0x42ebfb,
@@ -2292,7 +2288,7 @@ export class CCharacter extends CMobileObject {
             this.animFrame = 0;
           }
           return;
-        case 1: {                             // attacking (0x42e6be): steps once fireAnimCounter reaches the fire interval
+        case 1: {                             // attacking (0x42e6be): steps once fireAnimCounter reaches the interval
           this.idleFidgetCount = 0;
           if (getAppTicksPerSecond() <= this.animFrame || int16(this.getFireInterval()) > this.fireAnimCounter) {
             this.animFrame = 0;
@@ -2375,91 +2371,72 @@ export class CCharacter extends CMobileObject {
       if (visible === 0) {
         return visible;
       }
-      let L;
+      let frame: number;
+      let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
       if (int16(this.getAnimationKind()) === 1) {
-        const unitKind = this.unitType;
-        L = ugt(unitKind, 9) ? 0x42eaea : ATTACK_DRAW_JUMP_TABLE[unitKind];
-      } else {
-        L = 0x42eaa6;
-      }
-      let frame = 0;                      // every block sets it before 0x42eb06
-      for (;;) {
-        switch (L) {
-          case 0x42e947:
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            frame = ATTACK_FRAMES_TYPE0[getAppTicksPerSecond()][this.animFrame];
-            L = 0x42eb06; continue;
-          case 0x42e98b:
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            frame = ATTACK_FRAMES_TYPE1[getAppTicksPerSecond()][this.animFrame];
-            L = 0x42eb06; continue;
-          case 0x42e9cf:
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            frame = ATTACK_FRAMES_TYPE2[getAppTicksPerSecond()][this.animFrame];
-            L = 0x42eb06; continue;
-          case 0x42ea13:
+        switch (this.unitType) {              // attacking: a jump table for types 0..9
+          case UNIT_TYPE.THUG:                // 0x42e947
+            frame = this.attackFrame(ATTACK_FRAMES_TYPE0);
+            break;
+          case UNIT_TYPE.PISTOL_MAN:          // 0x42e98b
+            frame = this.attackFrame(ATTACK_FRAMES_TYPE1);
+            break;
+          case UNIT_TYPE.THOMPSON_MAN:        // 0x42e9cf
+            frame = this.attackFrame(ATTACK_FRAMES_TYPE2);
+            break;
+          case UNIT_TYPE.HITMAN:              // 0x42ea65
+            frame = this.attackFrame(ATTACK_FRAMES_TYPE9);
+            break;
+          case UNIT_TYPE.SNIPER:              // 0x42ea13
             if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             if (this.shotEffectFrame > 0xb) {
               this.shotEffectFrame = -1;
             }
-            if (this.shotEffectFrame > 0) { L = 0x42eb41; continue; }
-            L = 0x42ea40; continue;
-          case 0x42ea40:
-            frame = 0;
-            L = 0x42eb06; continue;
-          case 0x42ea65:
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            frame = ATTACK_FRAMES_TYPE9[getAppTicksPerSecond()][this.animFrame];
-            L = 0x42eb06; continue;
-          case 0x42eaa6: {
-            const state = this.actionState;
-            if (state < 0xc) { L = 0x42eaea; continue; }
-            if (state > 0x1b) { L = 0x42eaea; continue; }
-            frame = DEATH_FRAMES[getAppTicksPerSecond()][this.animFrame];
-            L = 0x42eb06; continue;
-          }
-          case 0x42eaea:
-            frame = this.animFrame;
-            L = 0x42eb06; continue;
-          case 0x42eb06: {
-            // every draw block ends here
-            const y = (baseY + offset.dy) | 0;
-            const x = (drawX + offset.dx) | 0;
-            const spriteId = this.getSpriteId();
-            return tileSet.drawSprite(int16(spriteId), x, y, frame);
-          }
-          case 0x42eb14:
+            showsShotEffect = this.shotEffectFrame > 0;
+            frame = showsShotEffect ? this.shotEffectFrame : 0;
+            break;
+          case UNIT_TYPE.SHOTGUN_MAN:         // 0x42eb14
             if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             if (this.shotEffectFrame > 2) {
               this.shotEffectFrame = -1;
             }
-            if (this.shotEffectFrame <= 0) { L = 0x42ea40; continue; }
-            L = 0x42eb41; continue;
-          case 0x42eb41: {
-            frame = this.shotEffectFrame;
-            const y = (baseY + offset.dy) | 0;
-            const x = (drawX + offset.dx) | 0;
-            const spriteId = this.getSpriteId();
-            const result = tileSet.drawSprite(int16(spriteId), x, y, frame);
-            this.shotEffectFrame = (this.shotEffectFrame + 1) | 0;
-            return result;
-          }
-          default:
-            throw new Error('sub_42e8d0: no block at 0x' + (L >>> 0).toString(16));
+            showsShotEffect = this.shotEffectFrame > 0;
+            frame = showsShotEffect ? this.shotEffectFrame : 0;
+            break;
+          default:                            // 0x42eaea: the other types (and types past 9)
+            frame = this.animFrame;
+            break;
+        }
+      } else {
+        // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
+        const state = this.actionState;
+        if (state < 0xc || state > 0x1b) {
+          frame = this.animFrame;
+        } else {
+          frame = DEATH_FRAMES[getAppTicksPerSecond()][this.animFrame];
         }
       }
+      // 0x42eb06 (0x42eb41 with the muzzle flash)
+      const y = (baseY + offset.dy) | 0;
+      const x = (drawX + offset.dx) | 0;
+      const spriteId = this.getSpriteId();
+      const result = tileSet.drawSprite(int16(spriteId), x, y, frame);
+      if (showsShotEffect) {
+        this.shotEffectFrame = (this.shotEffectFrame + 1) | 0;
+      }
+      return result;
+    }
+
+    /** drawMobile's attack frame from a per-type table, indexed [ticksPerSecond][animFrame]; animFrame wraps past 9. */
+    attackFrame(frames: number[][]): number {
+      if (this.animFrame > 9) {
+        this.animFrame = 0;
+      }
+      return frames[getAppTicksPerSecond()][this.animFrame];
     }
 
     // Original: sub_42eb70 at 0x42eb70
