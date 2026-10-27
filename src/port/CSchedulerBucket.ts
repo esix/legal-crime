@@ -7,11 +7,11 @@ import { initLayout } from "../runtime/layouts.js";
 import { CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CGameObject } from "./classes.ts";
+import type { CGameObject, CList } from "./classes.ts";
 
 // vtable 0x477828
 export class CSchedulerBucket {
-    [key: string]: any;   // fields are not declared yet
+    declare items: CList<CScheduledEvent>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -69,7 +69,7 @@ export class CSchedulerBucket {
         const record = this.seekRecord(3, 0);
         // UNVERIFIED: if the list is empty, CList.removeCurrent returns nothing (JS: undefined); the original then
         // returns a stale value, the seekRecord() result. Callers using this result must be marked.
-        let res = this.items.removeCurrent();
+        let res: any = this.items.removeCurrent();
         if (record) {
             res = record.destroy(1);
         }

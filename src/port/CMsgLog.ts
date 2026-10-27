@@ -8,10 +8,11 @@ import { cbyte, int16, uint16 } from "../runtime/mem.js";
 import { CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
+import type { CList } from "./classes.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {
-    [key: string]: any;   // fields are not declared yet
+    declare messages: CList<CMessageLogEntry>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -29,7 +30,7 @@ export class CMsgLog {
       if (msgItem !== 0) {
         do {
           this.messages.removeCurrent();
-          if (msgItem !== 0) {
+          if ((msgItem as CMessageLogEntry | 0) !== 0) {
             msgItem.destroy(1);
           }
           msgItem = this.messages.moveFirst();
@@ -96,14 +97,14 @@ export class CMsgLog {
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages() {
       const now = readTickCount();
-      let value = this.messages.moveFirst();
-      let msgItem = value;
+      let value: any = this.messages.moveFirst();
+      let msgItem: CMessageLogEntry | 0 = value;
       if (msgItem !== 0) {
         do {
           value = (msgItem.getCreationTick() + 0x3a98) | 0;
           if (value >= (now | 0)) break;
           this.messages.removeCurrent();
-          if (msgItem !== 0) {
+          if ((msgItem as CMessageLogEntry | 0) !== 0) {
             msgItem.destroy(1);
           }
           value = this.messages.moveFirst();

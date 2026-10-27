@@ -5,10 +5,12 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
 import { CTickerText } from "./classes.ts";
 // </imports>
+import type { CList } from "./classes.ts";
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
 export class CTickerTextList {
-    [key: string]: any;   // fields are not declared yet
+    declare names: CList<CTickerText>;
+    declare selectedIndex: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -37,7 +39,7 @@ export class CTickerTextList {
       if (nameItem !== 0) {
         do {
           this.names.removeCurrent();
-          if (nameItem !== 0) {
+          if ((nameItem as CTickerText | 0) !== 0) {
             nameItem.destroy(1);
           }
           nameItem = this.names.moveFirst();
@@ -72,12 +74,12 @@ export class CTickerTextList {
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any) {
       let record = item;
-      let value = this.names.moveFirst();
-      let nameItem = value;
+      let value: any = this.names.moveFirst();
+      let nameItem: CTickerText | 0 = value;
       let state = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
       for (;;) {
         if (state === 0x45c536) {
-          value = nameItem.matchesRecord(record);
+          value = (nameItem as CTickerText).matchesRecord(record);
           if (value === 0) {
             value = this.names.moveNext();
             nameItem = value;
@@ -92,7 +94,7 @@ export class CTickerTextList {
           return value;
         }
         nameItem = new CTickerText().initTickerText(record);
-        return this.names.appendOrDeleteItem(nameItem);
+        return this.names.appendOrDeleteItem(nameItem as CTickerText);
       }
     }
 

@@ -63,7 +63,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.world.scheduleEvent(this, 2, due);
       const now3 = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, 4, now3);
-      let result = this.world.addToCategoryList(this, 0);
+      let result: any = this.world.addToCategoryList(this, 0);
       if (this.owner === 0) {
         return result;
       }

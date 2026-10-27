@@ -7,13 +7,18 @@ import { int16, ule } from "../runtime/mem.js";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
+import type { CRefItem } from "./classes.ts";
 
 // Jump table of insert's switch (code addresses of the case blocks), indexed by mode - 4 (0..4).
 const INSERT_JUMP_TABLE = [0x41f446, 0x41f49b, 0x41f4f9, 0x41f55b, 0x41f46f];
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
-export class CList {
-    [key: string]: any;   // fields are not declared yet
+// T is the item class (a CRefItem subclass); it defaults to any for the lists whose items are not typed yet.
+export class CList<T extends CRefItem = any> {
+    declare head: CListNode | 0;
+    declare tail: CListNode | 0;
+    declare cursor: CListNode | 0;
+    declare itemCount: number;   // int16
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -38,15 +43,15 @@ export class CList {
     // Original: sub_41f2c7 at 0x41f2c7
     /** Unlinks and deletes every node starting from the head. */
     destroyList() {
-        let node = this.head;
+        let node: CListNode | 0 = this.head;
         if (node !== 0) {
             do {
-                const next = node.getNext();
+                const next: CListNode | 0 = node.getNext();
                 this.head = next;
                 if (next !== 0) {
                     next.setPrev(0);
                 }
-                if (node !== 0) {
+                if ((node as CListNode | 0) !== 0) {
                     node.destroy(1);
                 }
                 node = this.head;
@@ -58,33 +63,33 @@ export class CList {
     // Original: sub_41f300 at 0x41f300
     // Op 3 of the table 0x478f30.
     /** Returns the item at the cursor, or 0 if the list is empty. */
-    getCurrentItem() {
+    getCurrentItem(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
         }
-        return this.cursor.getItem();
+        return (this.cursor as CListNode).getItem() as T;
     }
 
     // Original: sub_41f320 at 0x41f320
     // Op 4 of the table 0x478f30.
     /** Moves the cursor to the head and returns its item, or 0 if empty. */
-    moveFirst() {
+    moveFirst(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
         }
         this.cursor = this.head;
-        return this.head.getItem();
+        return (this.head as CListNode).getItem() as T;
     }
 
     // Original: sub_41f340 at 0x41f340
     // Op 5 of the table 0x478f30.
     /** Advances the cursor and returns its item, or 0 at the end (cursor unchanged). */
-    moveNext() {
+    moveNext(): T | 0 {
         if (this.itemCount !== 0) {
-            const node = this.cursor.getNext();
+            const node = (this.cursor as CListNode).getNext();
             if (node !== 0) {
                 this.cursor = node;
-                return node.getItem();
+                return node.getItem() as T;
             }
         }
         return 0;
@@ -93,23 +98,23 @@ export class CList {
     // Original: sub_41f370 at 0x41f370
     // Op 8 of the table 0x478f30.
     /** Moves the cursor to the tail and returns its item, or 0 if empty. */
-    moveLast() {
+    moveLast(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
         }
         this.cursor = this.tail;
-        return this.tail.getItem();
+        return (this.tail as CListNode).getItem() as T;
     }
 
     // Original: sub_41f391 at 0x41f391
     // Op 6 of the table 0x478f30.
     /** Steps the cursor back and returns its item, or 0 at the start (cursor unchanged). */
-    movePrev() {
+    movePrev(): T | 0 {
         if (this.itemCount !== 0) {
-            const node = this.cursor.getPrev();
+            const node = (this.cursor as CListNode).getPrev();
             if (node !== 0) {
                 this.cursor = node;
-                return node.getItem();
+                return node.getItem() as T;
             }
         }
         return 0;
@@ -119,7 +124,7 @@ export class CList {
     // Only the low 16 bits of op are used. Callers pass 3..8; the original has no handler for 7 (or anything else)
     // and would call a null pointer.
     /** Cursor op: 3 current item, 4 first, 5 next, 6 previous, 8 last. */
-    navigate(op: number) {
+    navigate(op: number): T | 0 {
         switch (op & 0xffff) {
             case 3: return this.getCurrentItem();
             case 4: return this.moveFirst();
@@ -133,8 +138,8 @@ export class CList {
     // Original: sub_41f3e0 at 0x41f3e0
     // Only the low 16 bits of mode are used. Returns 0xa if the node allocation fails, else 1.
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
-    insertItem(mode: any, item: any) {
-        let cur = item;
+    insertItem(mode: number, item: T) {
+        let cur: any = item;
         let node: any = new CListNode();
         const key = cur.getSortKey();
         node = node.initListNode(9, cur, key);
@@ -154,17 +159,17 @@ export class CList {
                 case 0x41f446: {            // mode 4: push front
                     this.cursor = node;
                     node.setNext(this.head);
-                    this.head.setPrev(this.cursor);
+                    (this.head as CListNode).setPrev(this.cursor);
                     this.head = this.cursor;
                     break;
                 }
                 case 0x41f49b: {            // mode 5: insert after cursor
-                    node.setNext(this.cursor.getNext());
-                    if (this.cursor.getNext() !== 0) {
-                        this.cursor.getNext().setPrev(node);
+                    node.setNext((this.cursor as CListNode).getNext());
+                    if ((this.cursor as CListNode).getNext() !== 0) {
+                        ((this.cursor as CListNode).getNext() as CListNode).setPrev(node);
                     }
                     node.setPrev(this.cursor);
-                    this.cursor.setNext(node);
+                    (this.cursor as CListNode).setNext(node);
                     if (this.cursor === this.tail) {
                         this.tail = node;
                     }
@@ -172,12 +177,12 @@ export class CList {
                     break;
                 }
                 case 0x41f4f9: {            // mode 6: insert before cursor
-                    node.setPrev(this.cursor.getPrev());
-                    if (this.cursor.getPrev() !== 0) {
-                        this.cursor.getPrev().setNext(node);
+                    node.setPrev((this.cursor as CListNode).getPrev());
+                    if ((this.cursor as CListNode).getPrev() !== 0) {
+                        ((this.cursor as CListNode).getPrev() as CListNode).setNext(node);
                     }
                     node.setNext(this.cursor);
-                    this.cursor.setPrev(node);
+                    (this.cursor as CListNode).setPrev(node);
                     if (this.cursor === this.head) {
                         this.head = node;
                     }
@@ -199,7 +204,7 @@ export class CList {
                                 if (cur === 0) {
                                     break;
                                 }
-                                const c = this.cursor;
+                                const c = this.cursor as CListNode;
                                 const k3 = c.getSortKey();
                                 const k2 = cur.getSortKey();
                                 r = strcmp(k2, k3);
@@ -207,18 +212,18 @@ export class CList {
                         }
                     }
                     if (cur === 0) {
-                        this.tail.setNext(this.cursor);
-                        this.cursor.setPrev(this.tail);
-                        this.cursor.setNext(0);
+                        (this.tail as CListNode).setNext(this.cursor);
+                        (this.cursor as CListNode).setPrev(this.tail);
+                        (this.cursor as CListNode).setNext(0);
                         this.tail = this.cursor;
                         break;
                     }
-                    this.cursor.setNext(cur);
+                    (this.cursor as CListNode).setNext(cur);
                     if (cur.getPrev() !== 0) {
                         cur.getPrev().setNext(this.cursor);
-                        this.cursor.setPrev(cur.getPrev());
+                        (this.cursor as CListNode).setPrev(cur.getPrev());
                     } else {
-                        this.cursor.setPrev(0);
+                        (this.cursor as CListNode).setPrev(0);
                         this.head = this.cursor;
                     }
                     cur.setPrev(this.cursor);
@@ -227,7 +232,7 @@ export class CList {
                 case 0x41f46f: {            // mode 8: push back
                     this.cursor = node;
                     node.setPrev(this.tail);
-                    this.tail.setNext(this.cursor);
+                    (this.tail as CListNode).setNext(this.cursor);
                     this.tail = this.cursor;
                     break;
                 }
@@ -248,14 +253,14 @@ export class CList {
         }
         if (this.cursor === this.tail) {
             // tail case
-            this.tail = this.cursor.getPrev();
+            this.tail = (this.cursor as CListNode).getPrev();
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
             const oldTail = this.cursor;
             if (oldTail !== 0) {
                 oldTail.destroy(1);
             }
             if (this.itemCount !== 0) {
-                this.tail.setNext(0);
+                (this.tail as CListNode).setNext(0);
                 const newCursor = this.tail;
                 this.cursor = newCursor;
                 return newCursor;
@@ -263,12 +268,12 @@ export class CList {
         } else if (this.cursor !== this.head) {
             // middle case
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
-            const n1 = this.cursor.getNext();
-            this.cursor.getPrev().setNext(n1);
-            const p2 = this.cursor.getPrev();
-            this.cursor.getNext().setPrev(p2);
+            const n1 = (this.cursor as CListNode).getNext();
+            ((this.cursor as CListNode).getPrev() as CListNode).setNext(n1);
+            const p2 = (this.cursor as CListNode).getPrev();
+            ((this.cursor as CListNode).getNext() as CListNode).setPrev(p2);
             const oldNode = this.cursor;
-            const newCursor = oldNode.getPrev();
+            const newCursor = (oldNode as CListNode).getPrev();
             this.cursor = newCursor;
             if (oldNode === 0) {
                 return newCursor;
@@ -276,14 +281,14 @@ export class CList {
             return oldNode.destroy(1);
         } else {
             // head case
-            this.head = this.cursor.getNext();
+            this.head = (this.cursor as CListNode).getNext();
             this.itemCount = ((this.itemCount - 1) << 16) >> 16;
             const oldHead = this.cursor;
             if (oldHead !== 0) {
                 oldHead.destroy(1);
             }
             if (this.itemCount !== 0) {
-                this.head.setPrev(0);
+                (this.head as CListNode).setPrev(0);
                 const newCursor = this.head;
                 this.cursor = newCursor;
                 return newCursor;
@@ -306,10 +311,10 @@ export class CList {
     // Original: sub_45c443 at 0x45c443
     // Called on the CList at the start of a CTickerTextList.
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
-    appendOrDeleteItem(item: any) {
-      let res = this.insertItem(8, item);
+    appendOrDeleteItem(item: T) {
+      let res: any = this.insertItem(8, item);
       if ((res & 0xffff) !== 1) {
-        if (item !== 0) {
+        if ((item as T | 0) !== 0) {
           res = item.destroy(1);
         }
       }
@@ -332,7 +337,7 @@ export class CList {
         if (first !== 0) {
             do {
                 this.removeCurrent();
-                if (first !== 0) {
+                if ((first as T | 0) !== 0) {
                     first.destroy(1);
                 }
                 res = this.moveFirst();

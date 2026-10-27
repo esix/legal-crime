@@ -9,9 +9,10 @@ import { int16, uint16 } from "../runtime/mem.js";
 import { CMapListEntry } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
+import type { CList } from "./classes.ts";
 
 export class CMapList {
-    [key: string]: any;   // fields are not declared yet
+    declare maps: CList<CMapListEntry>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -36,7 +37,7 @@ export class CMapList {
       if (mapItem !== 0) {
         do {
           this.maps.removeCurrent();
-          if (mapItem !== 0) {
+          if ((mapItem as CMapListEntry | 0) !== 0) {
             mapItem.destroy(1);
           }
           mapItem = this.maps.moveFirst();
@@ -100,7 +101,7 @@ export class CMapList {
       if (int16(this.maps.getCount()) < 1) {
         return 0;
       }
-      this.maps.moveFirst().setSelected(1);
+      (this.maps.moveFirst() as CMapListEntry).setSelected(1);
       return 1;
     }
 }

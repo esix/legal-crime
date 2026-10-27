@@ -7,17 +7,18 @@ import { initLayout } from "../runtime/layouts.js";
 import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>
-import type { CMapObject, CPlayer } from "./classes.ts";
+import type { CGameObject, CList, CMapObject, CPlayer } from "./classes.ts";
 
 export class CObList {
-    [key: string]: any;   // fields are not declared yet
+    declare items: CList<CObjectRef>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4169b0 at 0x4169b0
     // unused is never read.
     /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
-    seek(op: number, unused: number) {
+    // Returns any: callers use the result as whichever map object class the list holds.
+    seek(op: number, unused: number): any {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
@@ -28,7 +29,7 @@ export class CObList {
     // Original: sub_4169e4 at 0x4169e4
     // Returns the CList insertItem result.
     /** Wrap pointer in a new list element and insert it with the given mode */
-    insert(mode: number, item: any) {
+    insert(mode: number, item: CGameObject) {
         let refItem = new CObjectRef().initObjectRef(item);
         return this.items.insertItem(mode, refItem);
     }
@@ -57,7 +58,7 @@ export class CObList {
     removeCurrent() {
         const list = this.items;
         const current = list.getCurrentItem();
-        let result = list.removeCurrent();
+        let result: any = list.removeCurrent();
         // UNVERIFIED: if the list is empty, the original CList removeCurrent returns without setting a result,
         // so the original returns 0 (the navigate result) where the port returns undefined.
         if (current) {

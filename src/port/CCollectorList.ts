@@ -4,10 +4,10 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 // </imports>
-import type { CCollectorRecord } from "./classes.ts";
+import type { CCollectorRecord, CList } from "./classes.ts";
 
 export class CCollectorList {
-    [key: string]: any;   // fields are not declared yet
+    declare items: CList<CCollectorRecord>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

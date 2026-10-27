@@ -256,7 +256,7 @@ export class CCharacter extends CMobileObject {
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
       }
-      let res = this.world.getLocalPlayer();
+      let res: any = this.world.getLocalPlayer();
       if (res === this.owner) {
         res = this.world.addToCategoryList(this, 3);
         this.auxFlag = 1;

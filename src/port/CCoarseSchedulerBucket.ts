@@ -6,16 +6,17 @@ import { initLayout } from "../runtime/layouts.js";
 import { CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CGameObject, CList } from "./classes.ts";
 
 export class CCoarseSchedulerBucket {
-    [key: string]: any;   // fields are not declared yet
+    declare items: CList<CScheduledEvent>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4173b8 at 0x4173b8
     // unused is never read. Returns the event's target or 0.
     /** Move cursor by CList op; return the event's target object or 0 */
-    seek(op: any, unused: any) {
+    seek(op: number, unused: number) {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
@@ -26,7 +27,7 @@ export class CCoarseSchedulerBucket {
     // Original: sub_417464 at 0x417464
     // unused is never read. Returns the raw list item (the event record).
     /** Move cursor by CList op; return the raw event record */
-    seekRecord(op: any, unused: any) {
+    seekRecord(op: number, unused: number) {
         return this.items.navigate(op);
     }
 
@@ -34,7 +35,7 @@ export class CCoarseSchedulerBucket {
     // Appends a new event record (insert mode 8); only the low 16 bits of code are used. Returns the
     // CList insertItem result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
-    addEvent(target: any, code: any, time: any) {
+    addEvent(target: CGameObject, code: number, time: number) {
         let refItem = new CScheduledEvent().initScheduledEvent(target, code, time);
         return this.items.insertItem(8, refItem);
     }
@@ -42,7 +43,7 @@ export class CCoarseSchedulerBucket {
     // Original: sub_4174c0 at 0x4174c0
     // Returns the 16-bit count of removed events.
     /** Remove every event whose target is item; return removed count */
-    removeAll(item: any) {
+    removeAll(item: CGameObject) {
         let removedCount = 0;
         let entry = this.seek(4, removedCount);
         if (entry) {
@@ -65,7 +66,7 @@ export class CCoarseSchedulerBucket {
         // If the list is empty, the original CList removeCurrent returns without setting a result, so the
         // function still holds the seekRecord result.
         const listEmpty = this.items.itemCount === 0;
-        let result = this.items.removeCurrent();
+        let result: any = this.items.removeCurrent();
         if (listEmpty) result = current;
         if (current) {
             result = current.destroy(1);
@@ -76,7 +77,7 @@ export class CCoarseSchedulerBucket {
     // Original: sub_417810 at 0x417810
     // Deleting destructor (callback of the bucket array's vector destructor).
     /** Destructor (CCoarseSchedulerBucket); does not free the object. */
-    destructCoarseSchedulerBucket(flags: any): any {
+    destructCoarseSchedulerBucket(flags: number): any {
         setClass(this, CCoarseSchedulerBucket);
         this.items.destroyList();     // CList destroy
         if ((flags & 1) !== 0) {
