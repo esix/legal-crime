@@ -2,6 +2,7 @@
 // Original: vtable 0x47d230, size 0x44.
 // <imports>
 import { CRoad, setClass } from "./classes.ts";
+import { KIND, UNIT_TYPE } from "./ids.ts";
 // </imports>
 import type { CCharacter, CMobileObject, CWorld } from "./classes.ts";
 
@@ -14,12 +15,12 @@ export class CRoad_S extends CRoad {
 
     // Original: sub_432e80 at 0x432e80
     canBeEnteredBy(mobile: CMobileObject) {
-      if (mobile.getKind() === 5) {
-        if ((mobile as CCharacter).getUnitType() === 5) {   // kind 5 is a CCharacter
+      if (mobile.getKind() === KIND.CHARACTER) {
+        if ((mobile as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {   // KIND.CHARACTER is a CCharacter
           return 0;
         }
       }
-      if (mobile.getKind() === 0xc) {
+      if (mobile.getKind() === KIND.COP) {
         return 0;
       }
       return super.canBeEnteredBy(mobile);

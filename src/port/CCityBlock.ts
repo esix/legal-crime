@@ -6,6 +6,7 @@
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.ts";
+import { DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "./classes.ts";
 
@@ -137,9 +138,9 @@ export class CCityBlock extends CBlockBase {
     }
 
     // Original: sub_4202a0 at 0x4202a0
-    // districtKey is compared with the type's districtClass (3 = any; callers pass getDistrictClass()), sizeKey
-    // (1/2/3) with its tier (0 = any). Draws random business types 0..160 until one matches and is legal
-    // (illegalKind 0); returns its index.
+    // districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
+    // getDistrictClass()), sizeKey (1/2/3) with its tier (0 = any). Draws random business types 0..160 until one
+    // matches and is legal (ILLEGAL_KIND.LEGAL); returns its index.
     /** Draws random business types until one matches the district/size keys and is legal. */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
         let found = 0;
@@ -148,10 +149,10 @@ export class CCityBlock extends CBlockBase {
             const pick = randomBelow(0xa1);
             const bizType = BUSINESS_TYPES[int16(pick)];
             let key = bizType.districtClass;
-            if (key === 3 || key === (districtKey | 0)) {
+            if (key === DISTRICT_CLASS.ANY || key === (districtKey | 0)) {
                 key = bizType.tier;
                 if (key === 0 || key === (sizeKey | 0)) {
-                    if (bizType.illegalKind === 0) {
+                    if (bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
                         result = int16(pick);
                         found = 1;
                     }

@@ -8,11 +8,15 @@ import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
+import { DISTRICT_CLASS, FAVOUR, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
 import type { CBusinessBuilding, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
 
-// Favour cooldown after favour action 0x15, in days (double 3.5).
+// Timer event of the weekly collector check (onTimerEvent does not read the code).
+const COLLECTOR_CHECK_EVENT = 1;
+
+// Favour cooldown after FAVOUR.BROWNOUT_HALF_WEEK, in days (double 3.5).
 const FAVOUR_15_COOLDOWN_DAYS = 3.5;
 
 // The two dwords [lo, hi] of a double, as the original reloads a stored qword.
@@ -38,12 +42,12 @@ export class CBlockBase extends CStaticObject {
       const now = this.world.getGameTimeValue();
       const wakeTime = addGameTime(now, delayTime);
       const wakeValue = wakeTime >>> 0;
-      this.world.scheduleEvent(this, 1, wakeValue);
+      this.world.scheduleEvent(this, COLLECTOR_CHECK_EVENT, wakeValue);
       this.favourCooldownUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
     // Original: sub_41fc15 at 0x41fc15
-    /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
+    /** Registers the building owner's money collector, spawning a UNIT_TYPE.COLLECTOR unit from HQ if absent. */
     ensureCollectorFor(building: CBusinessBuilding) {
       if (building.getOwner() === 0) {
         return 0;
@@ -64,7 +68,7 @@ export class CBlockBase extends CStaticObject {
       const hqOwner = building.getOwner();
       const hq = this.findHeadquartersOfOwner(hqOwner);
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
-      collector = collector.initCharacter(this.world, spawnCell, 7, owner);
+      collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
       this.world.registerObject(collector);
       const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const gameTime = this.world.getGameTimeValue();
@@ -200,7 +204,7 @@ export class CBlockBase extends CStaticObject {
                 collector = new CCharacter();
                 const hq = this.findHeadquartersOfOwner(owner);
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
-                collector = collector.initCharacter(this.world, spawnCell, 7, owner);
+                collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
                 this.world.registerObject(collector);
                 const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
                 const startTime = this.world.getGameTimeValue();
@@ -219,7 +223,7 @@ export class CBlockBase extends CStaticObject {
       const nextNow = this.world.getGameTimeValue();
       const nextWake = addGameTime(nextNow, nextDelay);
       const nextWakeValue = nextWake >>> 0;
-      this.world.scheduleEvent(this, 1, nextWakeValue);
+      this.world.scheduleEvent(this, COLLECTOR_CHECK_EVENT, nextWakeValue);
       return 1;
     }
 
@@ -236,8 +240,9 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420150 at 0x420150
-    // On event 1, once the cooldown has expired, the sender tries to spend favours 0x1c, 0x19, then 0x15; the first
-    // that succeeds sets a cooldown of two weeks, one week or 3.5 days. Returns nothing.
+    // On event 1, once the cooldown has expired, the sender tries to spend the favours BROWNOUT_TWO_WEEKS,
+    // BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds sets a cooldown of two weeks, one week or
+    // 3.5 days. Returns nothing.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) !== 1) {
         return;                               // the original returns a stale value
@@ -248,7 +253,7 @@ export class CBlockBase extends CStaticObject {
       if (!this.isBlockTimerExpired()) {
         return;                               // the original returns a stale value
       }
-      if (sender.spendFavoursFor(0x1c)) {
+      if (sender.spendFavoursFor(FAVOUR.BROWNOUT_TWO_WEEKS)) {
         let minutes = getMinutesPerWeek();
         minutes = (minutes + minutes) | 0;
         const duration = minutes >>> 0;
@@ -257,7 +262,7 @@ export class CBlockBase extends CStaticObject {
         this.favourCooldownUntil.setValue(v);
         return;
       }
-      if (sender.spendFavoursFor(0x19)) {
+      if (sender.spendFavoursFor(FAVOUR.BROWNOUT_ONE_WEEK)) {
         const minutes = getMinutesPerWeek();
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
@@ -265,7 +270,7 @@ export class CBlockBase extends CStaticObject {
         this.favourCooldownUntil.setValue(v);
         return;
       }
-      if (sender.spendFavoursFor(0x15)) {
+      if (sender.spendFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK)) {
         const dayMinutes = getMinutesPerDay();
         // (double)(uint32) dayMinutes, loaded as an X87 value
         const dayMinutesX87 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
@@ -282,7 +287,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_420960 at 0x420960
     getKind() {
-      return 3;
+      return KIND.EMPTY_LOT;
     }
 
     // Original: sub_420970 at 0x420970
@@ -307,8 +312,8 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_4209c0 at 0x4209c0
-    getDistrictClass() {
-      return 1;
+    getDistrictClass(): number {
+      return DISTRICT_CLASS.MIDDLE_CLASS;
     }
 
     // Original: sub_4209d0 at 0x4209d0
@@ -325,15 +330,15 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_41fef0 at 0x41fef0
-    /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
+    /** Returns the first world object of KIND.HQ owned by owner, else 0. */
     findHeadquartersOfOwner(owner: CPlayer | 0) {
-      const list = this.world.getCategoryList(0);
+      const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let candidate = list.seek(4, 0);   // op 4 = first
       if (candidate === 0) {
         return 0;
       }
       for (;;) {
-        if (candidate.getKind() === 9) {
+        if (candidate.getKind() === KIND.HQ) {
           if (candidate.getOwner() === owner) {
             return candidate;
           }

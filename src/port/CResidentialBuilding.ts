@@ -12,8 +12,13 @@ import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./cl
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
+import { DISTRICT_CLASS, KIND, WORLD_LIST } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
+
+// Timer event of the weekly shopping (onTimerEvent does not read the code).
+const SHOPPING_EVENT = 1;
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
@@ -28,7 +33,7 @@ export class CResidentialBuilding extends CStaticObject {
       const weekValue = roundDownToWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
-      return this.world.scheduleEvent(this, 1, v);
+      return this.world.scheduleEvent(this, SHOPPING_EVENT, v);
     }
 
     // Original: sub_402490 at 0x402490
@@ -41,15 +46,15 @@ export class CResidentialBuilding extends CStaticObject {
       const weekValue = roundUpToNextWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
-      this.world.scheduleEvent(this, 1, v);
+      this.world.scheduleEvent(this, SHOPPING_EVENT, v);
       return 1;
     }
 
     // Original: sub_4024f4 at 0x4024f4
     // Ties on price are broken by a random coin flip.
-    /** Finds the cheapest eligible business in world list 0 and transfers resident spending. */
+    /** Finds the cheapest eligible business in WORLD_LIST.BUILDINGS and transfers resident spending. */
     spendAtCheapestBusiness() {
-      // UNVERIFIED: the only objects inserted into world list 0 are CHotelHQ and CBusinessBuilding.
+      // UNVERIFIED: the only objects inserted into WORLD_LIST.BUILDINGS are CHotelHQ and CBusinessBuilding.
       //  - CHotelHQ has no methods at the vtable slots used here (the original would jump into string bytes);
       //    in JS the call throws.
       //  - For CBusinessBuilding these vtable slots are setBusinessName, getFirstLinkedObject and getBusinessPrice:
@@ -62,7 +67,7 @@ export class CResidentialBuilding extends CStaticObject {
       let found = 0;
       let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0
       let price = 0;                            // uninitialised in the original
-      const list = this.world.getCategoryList(0);
+      const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let business = list.seek(4, 0);
       if (business !== 0) {
         do {
@@ -99,13 +104,13 @@ export class CResidentialBuilding extends CStaticObject {
       }
       const p = this.parentBlock;
       const districtClass = p.getDistrictClass();
-      if (districtClass === 0) {
+      if (districtClass === DISTRICT_CLASS.SLUM) {
         return 0xc1e;
       }
-      if (districtClass === 1) {
+      if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
         return 0xc1d;
       }
-      if (districtClass === 2) {
+      if (districtClass === DISTRICT_CLASS.CENTER) {
         return 0xc1b;
       }
       return 0xc19;
@@ -148,8 +153,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402880 at 0x402880
     getTypeName() {
-      // string table
-      return G.stringTable.getString(0x15, 0);
+      return G.stringTable.getString(TEXT_GROUP.RESIDENTIAL_NAME, 0);   // "Building"
     }
 
     // Original: sub_402c40 at 0x402c40
@@ -165,7 +169,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4025e0 at 0x4025e0
     getKind() {
-      return 1;
+      return KIND.RESIDENTIAL;
     }
 
     // Original: sub_402673 at 0x402673

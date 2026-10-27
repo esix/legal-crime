@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.ts";
+import { DISTRICT_CLASS } from "./ids.ts";
 // </imports>
 
 
@@ -73,7 +74,7 @@ export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Arr
 /** Returns a 0/1/2 value tier for a business from its category and price. */
 export function getBusinessValueTier(businessIndex: number): number {
     const category = BUSINESS_TYPES[businessIndex].districtClass;
-    const isCategory0 = (category === 0) ? 1 : 0;
+    const isCategory0 = (category === DISTRICT_CLASS.SLUM) ? 1 : 0;
     const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
     if (isCategory0 !== 0) {
         if (ult(price, 0x186a0)) return 0;
@@ -81,8 +82,8 @@ export function getBusinessValueTier(businessIndex: number): number {
     if (isCategory0 !== 0) {
         if (ult(price, 0x30d40)) return 1;
     }
-    if (category === 0) return 2;
-    let expected = 1;
+    if (category === DISTRICT_CLASS.SLUM) return 2;
+    let expected = 1;                     // DISTRICT_CLASS.MIDDLE_CLASS, then CENTER
     if (category === expected) {
         if (ult(price, 0xb71b0)) return 0;
     }

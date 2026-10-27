@@ -6,6 +6,7 @@ import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
+import { STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -47,7 +48,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402d70 at 0x402d70
     // vtable slot +0x158.
     getStructureKind() {
-      return 2;
+      return STRUCTURE_KIND.RESIDENTIAL_2;
     }
 
     // Original: sub_402753 at 0x402753

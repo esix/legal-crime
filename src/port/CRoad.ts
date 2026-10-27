@@ -3,6 +3,8 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { CStaticObject, setClass } from "./classes.ts";
+import { KIND, STRUCTURE_KIND } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CMobileObject, CWorld } from "./classes.ts";
 
@@ -10,7 +12,7 @@ import type { CMobileObject, CWorld } from "./classes.ts";
 export class CRoad extends CStaticObject {
     // Original: sub_420c10 at 0x420c10
     getTypeName() {
-      return G.stringTable.getString(0x17, 0);
+      return G.stringTable.getString(TEXT_GROUP.ROAD_NAME, 0);   // "Road"
     }
 
     // Original: sub_420c30 at 0x420c30
@@ -20,7 +22,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_420c40 at 0x420c40
     getStructureKind() {
-      return 1;
+      return STRUCTURE_KIND.ROAD;
     }
 
     // Original: sub_420c50 at 0x420c50
@@ -31,7 +33,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_432de0 at 0x432de0
     getKind() {
-      return 2;
+      return KIND.ROAD;
     }
 
     // Original: sub_432df0 at 0x432df0

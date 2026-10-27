@@ -5,6 +5,7 @@ import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.ts";
+import { KIND } from "./ids.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -12,7 +13,7 @@ import type { CTileSet, CWorld } from "./classes.ts";
 export class CEmptyLot extends CStaticObject {
     // Original: sub_409430 at 0x409430
     getKind() {
-      return 3;
+      return KIND.EMPTY_LOT;
     }
 
     // Original: sub_409450 at 0x409450

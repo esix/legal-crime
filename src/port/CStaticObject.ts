@@ -6,6 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, setClass } from "./classes.ts";
+import { KIND, STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -48,8 +49,8 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_402c00 at 0x402c00
     /** Structure kind: 0 generic, 1 road, 2 residential, 3 hotel/HQ, 4 business, 5 police. */
-    getStructureKind() {
-      return 0;
+    getStructureKind(): number {
+      return STRUCTURE_KIND.OTHER;
     }
 
     // Original: sub_402c10 at 0x402c10
@@ -117,7 +118,7 @@ export abstract class CStaticObject extends CMapObject {
       result = parent.getCellSpriteIndex(blockSpriteArg);
       tileDrawer.drawSprite(int16(result), x, y, -1);
       result = this.getKind();
-      if (result === 2) {
+      if (result === KIND.ROAD) {
         result = this.isVisible();
         if (result === 0) {
           tileDrawer.drawSprite(0x49, x, y, -1);
