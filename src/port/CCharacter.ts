@@ -1,7 +1,8 @@
 // A gangster or other unit walking the city: movement, combat, orders, vision, animation and its HUD panel
 // (base CMobileObject). Cell positions are packed: low 16 bits x, high 16 bits y. Per-type stats are read
-// from UNIT_TYPES (gameData.ts); the original's per-type switches are the tables below. The target scan lives in character/perception.ts, the sprite choice in character/sprites.ts and
-// the animation and drawing in character/animation.ts.
+// from UNIT_TYPES (gameData.ts); the original's per-type switches are the tables below. The target scan lives
+// in character/perception.ts, the sprite choice in character/sprites.ts and the animation and drawing in
+// character/animation.ts.
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -11,7 +12,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { CBoardCarCommand, CExtortCommand, CGameObject, FACTORY_EVENT, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -169,7 +170,7 @@ const PORTRAIT_SPRITES: TypeTable = {
 /**
  * A per-type stat read the way the original returns it: the original loads the 16-bit stat into the low half of a
  * register that still holds type * 0x34 (the offset of the type's row in the stats table), so the upper 16 bits of
- * the result are those of type * 0x34. Callers use only the low 16 bits.
+ * the result are those of type * 0x34 (0 for every valid type, so the full value equals the stat).
  */
 function withTypeRowHighBits(unitType: number, stat: number): number {
     return (Math.imul(unitType, 0x34) & 0xffff0000) | stat;
@@ -222,7 +223,6 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
  * the favours for this unit type's arrest.
  */
 function canAskCopsToArrest(character: CCharacter) {
-    // Ask the cops to arrest a rival unit: the favour cost depends on the unit type.
     let type = character.unitType;
     if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
       if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW) !== 0) return 1;
