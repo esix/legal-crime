@@ -45,7 +45,7 @@ export class CGameSessionInfo extends CRefItem {
     initGameSessionInfo(packet: CDatagram): this {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
-      const record = packet.readMsg7aGameRecord();
+      const record = packet.readGameRecord();
       this.isValid = record !== null ? 1 : 0;
       if (record !== null) {
         Object.assign(this, record);                      // the record's fields are named after this class's
@@ -133,7 +133,7 @@ export class CGameSessionInfo extends CRefItem {
         return 0;
       }
       // the record's fields are named after CGameSessionInfo's (see initGameSessionInfo)
-      const record = packet.readMsg7aGameRecord();
+      const record = packet.readGameRecord();
       if (record !== null) {
         Object.assign(this, record);
       }

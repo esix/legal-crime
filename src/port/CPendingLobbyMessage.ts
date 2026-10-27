@@ -51,7 +51,7 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f315 at 0x45f315
     /** Returns 1 if the packet is a type-0x40 record whose id equals this item's id. */
     matchesAckPacket(packet: CDatagram) {
-        const ackId = packet.readMsg40();
+        const ackId = packet.readLobbyAck();
         if (ackId !== null) {
             if (this.ackId === ackId) {
                 return 1;

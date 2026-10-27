@@ -31,7 +31,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45ec80 at 0x45ec80
-    // Constructor from a CDatagram holding a type-0x7a record. The packet is deleted only when readMsg7aTexts
+    // Constructor from a CDatagram holding a type-0x7a record. The packet is deleted only when readServerEntryTexts
     // succeeds (the early-out keeps it).
     /** Constructor (CGameServerEntry). */
     initGameServerEntry(packet: CDatagram): this {
@@ -41,7 +41,7 @@ export class CGameServerEntry extends CRefItem {
         this.flagB0 = 1;
         this.nameText = "No name given";
         this.commentText = "Have fun!";
-        const texts = packet.readMsg7aTexts();
+        const texts = packet.readServerEntryTexts();
         this.isValid = texts !== null ? 1 : 0;
         if (texts === null) {
             return this;
@@ -49,8 +49,8 @@ export class CGameServerEntry extends CRefItem {
         this.nameText = texts.name;
         this.commentText = texts.comment;
         this.entryNumber = int16(texts.port);
-        // readMsg7aHostPort cannot fail here: it makes the checks readMsg7aTexts already passed.
-        const hostPort = packet.readMsg7aHostPort()!;
+        // readServerEntryHost cannot fail here: it makes the checks readServerEntryTexts already passed.
+        const hostPort = packet.readServerEntryHost()!;
         this.isValid = 1;
         if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
@@ -125,11 +125,11 @@ export class CGameServerEntry extends CRefItem {
     // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: CDatagram) {
-        // UNVERIFIED: in the original the host and port are uninitialised locals when readMsg7bHostKey fails; ""
+        // UNVERIFIED: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
         // and 0 here.
         const addr = new SockAddrIn();
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
-        const hostKey = packet.readMsg7bHostKey() ?? { hostName: "", port: 0 };
+        const hostKey = packet.readListRemoveKey() ?? { hostName: "", port: 0 };
         const host = hostKey.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
@@ -170,11 +170,11 @@ export class CGameServerEntry extends CRefItem {
     // deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
     refreshHostFromPacket(packet: CDatagram) {
-      // UNVERIFIED: in the original the port and host are uninitialised locals when readMsg7aHostPort fails; 0 and
+      // UNVERIFIED: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
       // "" here.
       const addr = new SockAddrIn();
       let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
-      const hostPort = packet.readMsg7aHostPort() ?? { port: 0, hostName: "" };
+      const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
       const host = hostPort.hostName;
       let firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
@@ -205,7 +205,7 @@ export class CGameServerEntry extends CRefItem {
         return 0;
       }
       // the fields are CGameServerEntry's
-      const texts = packet.readMsg7aTexts();
+      const texts = packet.readServerEntryTexts();
       this.flagB0 = texts !== null ? 1 : 0;
       if (texts !== null) {
         this.nameText = texts.name;

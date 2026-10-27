@@ -130,7 +130,7 @@ export class CCListCommunication {
     // last call (no caller reads it).
     /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
     addServerAddressFromMessage(message: CDatagram) {
-      const address = message.readMsg2b();
+      const address = message.readDiscoveryServer();
       let result: any = address !== null ? 1 : 0;
       let addrItem;
       let item;
@@ -195,7 +195,7 @@ export class CCListCommunication {
     // list. The message is always deleted. Returns the result of the last call (no caller reads it).
     /** Parses name/host/port from the message and adds it to the peer list if new. */
     addPeerAddressFromMessage(message: CDatagram) {
-      const address = message.readMsg2a();
+      const address = message.readDiscoveryPeer();
       let result: any = address !== null ? 1 : 0;
       let addrItem;
       let item;
@@ -331,7 +331,7 @@ export class CCListCommunication {
           pc = 0x44088d;
         } else {
           msg = new CDatagram().initDatagram();
-          msg.buildMsg102();                                // no null check
+          msg.buildLicenceInvalid();                                // no null check
           do {
             result = this.lockQueues();
           } while (result === 0);
@@ -357,7 +357,7 @@ export class CCListCommunication {
             if (((retryCount % 4) | 0) !== 2) { pc = 0x440b59; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x440b59; break; }
-            msg.buildMsg100(1);
+            msg.buildConnectStatus(1);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b30; break; }
             if (msg !== 0) {
@@ -370,7 +370,7 @@ export class CCListCommunication {
             if (result === 0) { pc = 0x440b91; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x440b91; break; }
-            msg.buildMsg100(2);
+            msg.buildConnectStatus(2);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b68; break; }
             if (msg !== 0) {
@@ -379,7 +379,7 @@ export class CCListCommunication {
             pc = 0x440b91; break;
           case 0x44083e:
             msg = new CDatagram().initDatagram();
-            msg.buildMsg101();                              // no null check
+            msg.buildLicenceUnverified();                              // no null check
             do {
               result = this.lockQueues();
             } while (result === 0);
@@ -405,10 +405,10 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x440764; break; }
             if (stage === 0) {
-              msg.buildMsg85(this.licenceId);
+              msg.buildLicenceRequest(this.licenceId);
               msg.setPeerAddress(this.licenceServerAddress);
             } else if (stage === 1 || stage === 2) {
-              msg.buildMsg80(this.licenceId, challenge, response);
+              msg.buildLicenceResponse(this.licenceId, challenge, response);
               msg.setPeerAddress(this.licenceServerAddress);
             }
             result = this.sendToServer(msg);
@@ -428,7 +428,7 @@ export class CCListCommunication {
             if (result === DATAGRAM_TYPE.LICENCE_REPLY) { pc = 0x440a43; break; }
             pc = 0x440720; break;
           case 0x4409d3:
-            const challengeReply = msg.readMsg86();
+            const challengeReply = msg.readLicenceChallenge();
             if (challengeReply === null) { pc = 0x440a2a; break; }
             status = challengeReply.status;
             challenge = challengeReply.challenge;
@@ -439,19 +439,19 @@ export class CCListCommunication {
             response = result;
             pc = 0x440a9f; break;
           case 0x440a11:
-            msg.buildMsg102();
+            msg.buildLicenceInvalid();
             do {
               result = this.lockQueues();
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a2a:
-            msg.buildMsg102();
+            msg.buildLicenceInvalid();
             do {
               result = this.lockQueues();
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a43:
-            const loginReply = msg.readMsg15();
+            const loginReply = msg.readLicenceReply();
             if (loginReply !== null) {
               status = loginReply.status;
               this.clientId = loginReply.clientId;
@@ -460,7 +460,7 @@ export class CCListCommunication {
             }
             pc = 0x440a5d; break;
           case 0x440a5d:
-            msg.buildMsg102();
+            msg.buildLicenceInvalid();
             pc = 0x440a65; break;
           case 0x440a65:
             do {
@@ -486,7 +486,7 @@ export class CCListCommunication {
             result = new CDatagram();
             msg = result.initDatagram();
             if (msg === 0) { pc = 0x440c27; break; }
-            msg.buildMsg100(1);
+            msg.buildConnectStatus(1);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440bfe; break; }
             if (msg !== 0) {
@@ -524,7 +524,7 @@ export class CCListCommunication {
               return result;
             }
             if (statusWord === 2) {
-              msg.buildMsg104();
+              msg.buildLicenceInUse();
               pc = 0x440a65; break;
             }
             if (statusWord === 3) {
@@ -795,7 +795,7 @@ export class CCListCommunication {
             do {
               result = this.lockQueues();
             } while (result === 0);
-            msg.buildMsg100(3);
+            msg.buildConnectStatus(3);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -844,7 +844,7 @@ export class CCListCommunication {
             lastKeepAlive = readTickCount() | 0;
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x441552; break; }
-            msg.buildMsg64();
+            msg.buildKeepalive();
             if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
               this.sendToSecondaryServer(msg, 0);
             } else {
@@ -900,7 +900,7 @@ export class CCListCommunication {
             if (result === 0) { pc = 0x441564; break; }
             msg = new CDatagram().initDatagram();
             if (msg !== 0) {
-              msg.buildMsg101();
+              msg.buildLicenceUnverified();
               result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
               if ((result & 0xffff) !== 1 && msg !== 0) {
                 msg.destroy(1);
@@ -937,7 +937,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4417ee; break; }
             // challengeWord is int16; the callee uses 16 bits
-            msg.buildMsg17(this.challengeWord, this.licenceId);
+            msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
             this.sendToServer(msg);
             if (msg !== 0) {
@@ -977,7 +977,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg !== 0) {
               resendCounter = 0;
-              msg.buildMsg28();
+              msg.buildDiscoveryRequest();
               this.sendToServer(msg);
               if (msg !== 0) {
                 msg.destroy(1);
@@ -986,14 +986,14 @@ export class CCListCommunication {
             if (!ult(phase1Ticks, 0x5dc)) { pc = 0x4415bc; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4415bc; break; }
-            msg.buildMsg100(0);
+            msg.buildConnectStatus(0);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415bc; break; }
             pc = 0x4419a9; break;
           case 0x44193d: {
             const msgType = msg.getMessageType();
             if (msgType === DATAGRAM_TYPE.DISCOVERY_COUNTS) {
-              const counts = msg.readMsg29();
+              const counts = msg.readDiscoveryCounts();
               if (counts === null) { pc = 0x4419a9; break; }
               expectedAddrs = (counts.peerCount + counts.serverCount) | 0;
               pc = 0x4419a9; break;
@@ -1018,7 +1018,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4415e5; break; }
             pollCount = 0;
-            msg.buildMsg100(0);
+            msg.buildConnectStatus(0);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415e5; break; }
             if (msg === 0) { pc = 0x4415e5; break; }
@@ -1026,11 +1026,11 @@ export class CCListCommunication {
             pc = 0x4415e5; break;
           // ---------------------------------------------------------------- phase 2: message 0x16
           case 0x441a27:
-            const challengeWord = msg.readMsg16Word();
+            const challengeWord = msg.readLicenceCheck();
             if (challengeWord !== null) {
               this.challengeWord = challengeWord;
             }
-            msg.buildMsg17(this.challengeWord, this.licenceId);
+            msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
             this.sendToServer(msg);
             if (msg !== 0) {
@@ -1292,7 +1292,7 @@ export class CCListCommunication {
         msg = new CDatagram().initDatagram();
         result = msg;
         if (msg !== 0) {
-          msg.buildMsg79(0);
+          msg.buildServerPresence(0);
           result = packetQueue.enqueuePacket(msg);
           result = packetQueue.updateQueue();
         }
@@ -1335,7 +1335,7 @@ export class CCListCommunication {
           msg = new CDatagram().initDatagram();
           result = msg;
           if (msg !== 0) {
-            msg.buildMsg18(this.licenceId, this.sessionId);
+            msg.buildLogout(this.licenceId, this.sessionId);
             result = msg.setPeerAddress(licenceAddr);
             result = this.sendToServer(msg);
             if (msg !== 0) {
@@ -1424,12 +1424,12 @@ export class CCListCommunication {
         if ((datagram.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return datagram;
         if ((datagram.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return datagram;
         if ((datagram.getMessageType() | 0) === DATAGRAM_TYPE.SERVER_ACK) return datagram;
-        // UNVERIFIED: readMsg78to7fDword returns nothing when the payload is shorter than 6 bytes; the original
+        // UNVERIFIED: readServerSequence returns nothing when the payload is shorter than 6 bytes; the original
         // then sends stack garbage, the port sends 0.
-        const sequence = datagram.readMsg78to7fDword() ?? 0;
+        const sequence = datagram.readServerSequence() ?? 0;
         const ack = new CDatagram().initDatagram();
         if (ack === 0) return datagram;
-        ack.buildMsg7e(sequence);
+        ack.buildServerAck(sequence);
         const len = ack.getPayloadLength();
         const buf = ack.getPayloadBytes();
         sendto(this.socket, buf, len, 0, fromAddr, 0x10);
@@ -1449,7 +1449,7 @@ export class CCListCommunication {
         if (sender === 0) return datagram;
       }
       // The flag and level keep 0 and 0x7530 when the message is too short.
-      const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
+      const peerState = datagram.readPeerStatus() ?? { flag: 0, level: 0x7530 };
       if (int16(peerState.level) > highInt16(G.versionAndUnlicensedFlag) || int16(peerState.flag) !== 1) {
         sender.isActive = 0;
         return datagram;

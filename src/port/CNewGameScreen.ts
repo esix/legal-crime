@@ -1047,7 +1047,7 @@ export class CNewGameScreen {
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
+          announce.buildGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
         } else if (G.app.shouldUseServerComm() !== 0) {
           const a11 = announceConfig.getServerPort();
           const a10 = announceConfig.getHostAddress();
@@ -1061,7 +1061,7 @@ export class CNewGameScreen {
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildMsg7fGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
+          announce.buildGameAnnounceWithHost(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
         } else {
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
@@ -1073,7 +1073,7 @@ export class CNewGameScreen {
           const a2 = this.registeredGameKey;
           const a1 = this.registeredPeerId;
           const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildMsg7dGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
+          announce.buildGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
         }
         packetQueue.enqueuePacket(announce);
         this.lastAnnounceTick = readTickCount() | 0;
@@ -1175,7 +1175,7 @@ export class CNewGameScreen {
 export function handleNewGameScreenMessage(screen: CNewGameScreen, message: CDatagram) {
   let result: any = message.getMessageType();       // the message type, then the destructor's result
   if (result === 0x7c) {
-    const registration = message.readMsg7c();
+    const registration = message.readGameRegistered();
     if (registration !== null) {
       screen.registeredPeerId = registration.peerId;
       screen.registeredGameKey = registration.gameKey;

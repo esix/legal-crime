@@ -255,7 +255,7 @@ export class CStartNetScreen {
           const seq = this.nextMessageSequence();
           const location = config.getLocationName();
           const playerName = config.getPlayerName();
-          msg.buildMsg3fPlayerInfo(seq, int16(this.joinedSlot), playerName, location, text);
+          msg.buildLobbyChat(seq, int16(this.joinedSlot), playerName, location, text);
           msg.setPeerAddress(this.hostSockAddr);
           addPendingPacket(this.pendingMessages, msg, seq);
         }
@@ -337,7 +337,7 @@ export class CStartNetScreen {
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
         const slot = this.getJoinedSlot();
-        msg.buildMsg3d(seq, slot);
+        msg.buildLobbyLeave(seq, slot);
         msg.setPeerAddress(this.hostSockAddr);
         result = addPendingPacket(this.pendingMessages, msg, seq);
         if (result !== 0) {
@@ -1116,15 +1116,15 @@ export class CStartNetScreen {
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
     handleNetworkPacket(packet: CDatagram) {
       const listComm = G.app.getListCommunication();
-      // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the packet is shorter than 4 bytes, and the original
+      // UNVERIFIED: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
       const peerAddr = new SockAddrIn();
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
-          const senderId = packet.readMsg3cTo40PlayerId();
+          const senderId = packet.readLobbySequence();
           packet.copyPeerAddressTo(peerAddr);
-          reply.buildMsg40(senderId ?? 0);
+          reply.buildLobbyAck(senderId ?? 0);
           reply.setPeerAddress(peerAddr);
           if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
@@ -1138,7 +1138,7 @@ export class CStartNetScreen {
         if (this.hasServerReply === 0) {
           this.silentTickCount = 0;
         }
-        const status = packet.readMsg100Word();
+        const status = packet.readConnectStatus();
         if (status !== null) {
           this.serverStatus = status;
         }
@@ -1149,7 +1149,7 @@ export class CStartNetScreen {
       } else if (result === 0x3e) {
         return addOrUpdatePlayer(this.lobbyPlayers, packet);
       } else if (result === 0x3f) {
-        const info = packet.readMsg3fPlayerInfo();
+        const info = packet.readLobbyChat();
         if (info !== null) {
           const chatList = this.chatLines;
           if (hasChatMessageId(chatList, info.playerId) === 0) {
@@ -1192,7 +1192,7 @@ export class CStartNetScreen {
             const seq = this.nextMessageSequence();
             const locationName = config.getLocationName();
             const playerName = config.getPlayerName();
-            keepalive.buildMsg3ePlayerInfo(seq, int16(this.joinedSlot), playerName, locationName);
+            keepalive.buildLobbyPlayer(seq, int16(this.joinedSlot), playerName, locationName);
             keepalive.setPeerAddress(this.hostSockAddr);
             result = addPendingPacket(this.pendingMessages, keepalive, seq);
           }
@@ -1235,7 +1235,7 @@ export class CStartNetScreen {
         const seq = this.nextMessageSequence();
         const locationName = config.getLocationName();
         const playerName = config.getPlayerName();
-        msg.buildMsg3cPlayerInfo(seq, playerName, locationName);
+        msg.buildLobbyJoin(seq, playerName, locationName);
         msg.setPeerAddress(hostAddr);
         result = addPendingPacket(this.pendingMessages, msg, seq);
       }

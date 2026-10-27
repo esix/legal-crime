@@ -40,7 +40,7 @@ export class CLobbyPlayer extends CRefItem {
         this.nameText = cString(defaultName);
         // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
         // overwrites the following fields.
-        const info = packet.readMsg3ePlayerInfo();
+        const info = packet.readLobbyPlayer();
         this.isValid = info !== null ? 1 : 0;
         if (info !== null) {
             this.playerId = info.playerId;
@@ -84,7 +84,7 @@ export class CLobbyPlayer extends CRefItem {
     // info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
     /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
     updateFromPacket(packet: CDatagram) {
-        const info = packet.readMsg3ePlayerInfo();
+        const info = packet.readLobbyPlayer();
         if (info === null) {
             return 0;
         }

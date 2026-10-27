@@ -78,7 +78,7 @@ export class CListServerLink {
     // Returns 1 (record allocation failed), 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
     enqueuePacket(packet: CDatagram) {
-      packet.patchPayloadDwordAt0a(this.sequenceNumber);
+      packet.stampServerSequence(this.sequenceNumber);
       this.sequenceNumber = (this.sequenceNumber + 1) | 0;
       if (this.sequenceNumber < 0) {
         this.sequenceNumber = 1;
@@ -166,7 +166,7 @@ export class CListServerLink {
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
           const keepalive = new CDatagram().initDatagram();
           if (keepalive !== 0) {
-            keepalive.buildMsg79(1);
+            keepalive.buildServerPresence(1);
             rc = this.enqueuePacket(keepalive);
             if (rc === 0) {
               this.lastKeepaliveTick = readTickCount() | 0;

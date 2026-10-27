@@ -27,7 +27,7 @@ export class CTickerText extends CRefItem {
     initTickerText(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
-        this.nameText = packet.readMsg0bText() ?? this.nameText;
+        this.nameText = packet.readTickerName() ?? this.nameText;
         if ((packet as CDatagram | 0) !== 0) {
             packet.destroy(1);
         }
@@ -43,7 +43,7 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c2f8 at 0x45c2f8
     /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
     matchesRecord(record: CDatagram) {
-      const name = record.readMsg0bText();
+      const name = record.readTickerName();
       if (name !== null && name === this.nameText) {
         return 1;
       }
