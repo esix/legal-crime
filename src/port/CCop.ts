@@ -36,7 +36,7 @@ export class CCop extends CMobileObject {
       // UNVERIFIED: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
       // CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument. CBusinessBuilding
       // takes it as a float* out-param and stores through it: an access violation at address 0x1b, an original
-      // crash path (in JS the .set on the number throws). Which one occurs depends on the assigned command's target.
+      // crash path (CBusinessBuilding.vt1a0 throws there). Which one occurs depends on the assigned command's target.
       return target.vt1a0(0x1b);
     }
 
