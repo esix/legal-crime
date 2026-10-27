@@ -1098,11 +1098,11 @@ export class CNewGameScreen {
           }
         }
       } else {
-        const b5 = (listComm as CCListCommunication).getClientId();
-        const b3 = this.playerInfoTextInput.getText();
-        const b1 = config.getPlayerName();
+        const clientId = (listComm as CCListCommunication).getClientId();
+        const infoText = this.playerInfoTextInput.getText();
+        const playerName = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
-        statusPacket.writePlayerInfoMessage(this.localPlayerId, b1, 0, b3, 1, b5);
+        statusPacket.writePlayerInfoMessage(this.localPlayerId, playerName, 0, infoText, 1, clientId);
         result = (comm as GameCommunication).sendPacket(statusPacket);
         if (result === 0) {
           if (statusPacket !== 0) {
@@ -1114,22 +1114,22 @@ export class CNewGameScreen {
           return 0;
         }
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-          const c5 = this.tickBoxState;
+          const tickBoxState = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
-          const c4 = Math.imul(result, 0xc350);
-          const c3 = this.gameDescriptionInput.getText();
-          const c2 = this.getSelectedMapName(1);
-          const c1 = this.maxPlayersSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(5, c1, c2, c3, c4, c5);
+          const startingMoney = Math.imul(result, 0xc350);
+          const description = this.gameDescriptionInput.getText();
+          const mapName = this.getSelectedMapName(1);
+          const maxPlayers = this.maxPlayersSpinner.getValue();
+          settingsPacket.writeGameSettingsMessage(5, maxPlayers, mapName, description, startingMoney, tickBoxState);
         } else {
-          const c5 = this.tickBoxState;
+          const tickBoxState = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();
-          const c4 = Math.imul(result, 0xc350);
-          const c3 = this.gameDescriptionInput.getText();
-          const c2 = this.getSelectedMapName(1);
-          const c1 = this.maxPlayersSpinner.getValue();
-          const c0 = this.newGameOptionSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(c0, c1, c2, c3, c4, c5);
+          const startingMoney = Math.imul(result, 0xc350);
+          const description = this.gameDescriptionInput.getText();
+          const mapName = this.getSelectedMapName(1);
+          const maxPlayers = this.maxPlayersSpinner.getValue();
+          const gameMode = this.newGameOptionSpinner.getValue();
+          settingsPacket.writeGameSettingsMessage(gameMode, maxPlayers, mapName, description, startingMoney, tickBoxState);
         }
         result = (comm as GameCommunication).sendPacket(settingsPacket);
         if (result === 0) {
