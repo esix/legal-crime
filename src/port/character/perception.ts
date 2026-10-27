@@ -1,7 +1,7 @@
 // CCharacter's periodic scan: the vision mask and map reveal, the search for the nearest target, and what the
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
-import { highInt16, int16, pack16, rd16s, ugt, uint16, wr32 } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
 import { ACTION_STATE, CUnitOrderCommand, ORDER_ACTION, ORDER_MODE, randomBelow } from "../classes.ts";
 import { FACTORY_ID, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
@@ -13,8 +13,10 @@ const FAR_DISTANCE = 10000;
 // Distance up to which a unit in ORDER_MODE.DEFAULT (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;
 
-// Direction table copied onto the stack (4 dwords; as int16: dy = 0, 1, 0, -1, then dx = -1, 0, 1, 0).
-const DIR_TABLE_DWORDS = [0x10000, 0xffff0000, 0xffff, 0x1];
+// moveOffCrowdedCell's steps for directions 0..3 (x - 1, y + 1, x + 1, y - 1), as stepInDirection moves. The original
+// copies them onto the stack as four dwords holding the int16 values dy[0..3], dx[0..3].
+const DIRECTION_DX = [-1, 0, 1, 0];
+const DIRECTION_DY = [0, 1, 0, -1];
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
 // Periodic vision and target scan: rebuilds the vision mask when the unit moved, reveals what it sees, and
@@ -419,12 +421,6 @@ function moveOffCrowdedCell(character: CCharacter) {
   }
   const roll = randomBelow(4);
   const startDir = int16(roll);
-  // Direction table copied onto the stack. As int16: [0..3] = dy = (0, 1, 0, -1), [4..7] = dx = (-1, 0, 1, 0).
-  const dirTable = new Uint8Array(16);
-  wr32(dirTable, 0, DIR_TABLE_DWORDS[0]);
-  wr32(dirTable, 4, DIR_TABLE_DWORDS[1]);
-  wr32(dirTable, 8, DIR_TABLE_DWORDS[2]);
-  wr32(dirTable, 12, DIR_TABLE_DWORDS[3]);
   let i = 0;
   let dir = 0;                                 // direction index, set in the loop
   let found = false;
@@ -434,9 +430,9 @@ function moveOffCrowdedCell(character: CCharacter) {
     dir = ((i + startDir) % 4) | 0;
     const k = (dir << 16) >> 16;
     // k is always 0..3: both i and startDir are 0..3.
-    const newX = ((cellX + rd16s(dirTable, 8 + 2 * k)) << 16) >> 16;
+    const newX = ((cellX + DIRECTION_DX[k]) << 16) >> 16;
     const cellY = highInt16(character.mobileCellPos);
-    const newY = ((cellY + rd16s(dirTable, 2 * k)) << 16) >> 16;
+    const newY = ((cellY + DIRECTION_DY[k]) << 16) >> 16;
     const newPos = pack16(newX, newY);
     result = character.world.isCellInMapBounds(newPos);
     if (result !== 0) {
@@ -460,9 +456,9 @@ function moveOffCrowdedCell(character: CCharacter) {
       const cellX = int16(character.mobileCellPos);
       dir = ((i + startDir) % 4) | 0;
       const k = (dir << 16) >> 16;
-      const newX = ((cellX + rd16s(dirTable, 8 + 2 * k)) << 16) >> 16;
+      const newX = ((cellX + DIRECTION_DX[k]) << 16) >> 16;
       const cellY = highInt16(character.mobileCellPos);
-      const newY = ((cellY + rd16s(dirTable, 2 * k)) << 16) >> 16;
+      const newY = ((cellY + DIRECTION_DY[k]) << 16) >> 16;
       const newPos = pack16(newX, newY);
       result = character.world.isCellInMapBounds(newPos);
       if (result !== 0) {

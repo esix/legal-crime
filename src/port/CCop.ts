@@ -66,7 +66,7 @@ export class CCop extends CMobileObject {
             if (x87LtOrUnordered(fromInt32(1), fromDouble(distance))) {
               break defaultOrder;
             }
-            if (!target.getKind()) {                                    // KIND.BUSINESS
+            if (target.getKind() === KIND.BUSINESS) {
               if (target.getOwner()) {
                 if ((target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
                   this.raidBuilding(target as CBusinessBuilding);
@@ -135,7 +135,7 @@ export class CCop extends CMobileObject {
               const cellObj = this.world.getObjectById(objectId) as CStaticObject;
               // an owned illegal business (KIND.BUSINESS) in range
               if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
-                  !cellObj.getKind() &&
+                  cellObj.getKind() === KIND.BUSINESS &&
                   cellObj.getOwner() &&
                   (cellObj as CBusinessBuilding).getIllegalKind() &&
                   (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0

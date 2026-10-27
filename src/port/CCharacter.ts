@@ -166,6 +166,15 @@ const PORTRAIT_SPRITES: TypeTable = {
     other: USE_SPRITE_ID,
 };
 
+/**
+ * A per-type stat read the way the original returns it: the original loads the 16-bit stat into the low half of a
+ * register that still holds type * 0x34 (the offset of the type's row in the stats table), so the upper 16 bits of
+ * the result are those of type * 0x34. Callers use only the low 16 bits.
+ */
+function withTypeRowHighBits(unitType: number, stat: number): number {
+    return (Math.imul(unitType, 0x34) & 0xffff0000) | stat;
+}
+
 export class CCharacter extends CMobileObject {
     declare unitName: string;
     declare salary: number;
@@ -416,9 +425,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42aa68 at 0x42aa68
     /** Returns per-type movement step delay (UNIT_TYPES[type].stepDuration). */
     getStepDuration() {
-      const row = Math.imul(this.unitType, 0x34);
-      // The original writes only the low 16 bits of the result; the upper 16 bits stay those of type * 0x34.
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].stepDuration;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].stepDuration);
     }
 
     /** Periodic vision and target scan (character/perception.ts). */
@@ -490,7 +497,7 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       const targetPos = target.getPosition();
-      this.getVisionRadius();
+      this.getVisionRadius();                 // result unused (kept: the original makes this virtual call)
       const maskX = ((int16(targetPos) - this.visionCenterX + this.visionMaskRadius) << 16) >> 16;
       const maskY = ((highInt16(targetPos) - this.visionCenterY + this.visionMaskRadius) << 16) >> 16;
       if (maskX < 0) {
@@ -569,19 +576,18 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (killedByLocalPlayer) {
-            let message = "";
             const moneyStr = formatNumberWithSpaces(this.carriedMoney);
             const victimOwner = this.owner as CPlayer;
             const nameStr = victimOwner.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
-            message = format(fmt, nameStr, moneyStr);
+            const message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
             postGameMessage(MESSAGE_KIND.INFO, pos, message);
           } else {
             const localPl = this.world.getLocalPlayer();
             const myOwner = this.owner;
             if (localPl === myOwner && myOwner !== 0) {
-              let message2 = "";
+              let message2: string;
               if (killer.getOwner() === 0) {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const nameStr = killer.getTypeName();
@@ -946,7 +952,6 @@ export class CCharacter extends CMobileObject {
     // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
     // sender buy the unit for SNITCH_PRICE.
     handleNotification(eventCode: number, sender: CPlayer | 0): any {
-      let message = "";
       const code = eventCode & 0xffff;
       if (code === UNIT_COMMAND.STAND_GROUND) {
         let result = this.currentCommand;
@@ -1011,7 +1016,7 @@ export class CCharacter extends CMobileObject {
       if (show) {
         const name = this.getTypeName();
         const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x13);   // "%s switches sides."
-        message = format(fmt, name);
+        const message = format(fmt, name);
         const pos = this.getPosition();
         // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
         postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name);
@@ -1072,12 +1077,9 @@ export class CCharacter extends CMobileObject {
             return 0x14;
           }
         }
-        // the original keeps the upper 16 bits of type * 0x34
-        const row = Math.imul(this.unitType, 0x34);
-        return (row & 0xffff0000) | UNIT_TYPES[this.unitType].minDamageVsPerson;
+        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].minDamageVsPerson);
       }
-      const row2 = Math.imul(this.unitType, 0x34);
-      return (row2 & 0xffff0000) | UNIT_TYPES[this.unitType].minDamage;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].minDamage);
     }
 
     // Original: sub_42c960 at 0x42c960
@@ -1093,12 +1095,9 @@ export class CCharacter extends CMobileObject {
             return 0x1e;
           }
         }
-        // the original keeps the upper 16 bits of type * 0x34
-        const row = Math.imul(this.unitType, 0x34);
-        return (row & 0xffff0000) | UNIT_TYPES[this.unitType].maxDamageVsPerson;
+        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].maxDamageVsPerson);
       }
-      const row2 = Math.imul(this.unitType, 0x34);
-      return (row2 & 0xffff0000) | UNIT_TYPES[this.unitType].maxDamage;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].maxDamage);
     }
 
     // Original: sub_42ca30 at 0x42ca30
@@ -1109,9 +1108,7 @@ export class CCharacter extends CMobileObject {
         const hitChance = UNIT_TYPES[this.unitType].hitChance;
         return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
       }
-      // the original keeps the upper 16 bits of type * 0x34
-      const row = Math.imul(this.unitType, 0x34);
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].hitChance;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].hitChance);
     }
 
     // Original: sub_42ca90 at 0x42ca90
@@ -1121,16 +1118,12 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42cab0 at 0x42cab0
     getAttackRadius() {
-      const row = Math.imul(this.unitType, 0x34);
-      // the original keeps the upper 16 bits of type * 0x34
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].attackRadius;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].attackRadius);
     }
 
     // Original: sub_42cad0 at 0x42cad0
     getScatterChance() {
-      const row = Math.imul(this.unitType, 0x34);
-      // the original keeps the upper 16 bits of type * 0x34
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].scatterChance;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].scatterChance);
     }
 
     // Original: sub_42caf0 at 0x42caf0
@@ -1409,14 +1402,10 @@ export class CCharacter extends CMobileObject {
       const state = this.actionState;
       if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
           state === ACTION_STATE.WALK_X_PLUS) {
-        const row = Math.imul(this.unitType, 0x34);
-        // the original keeps the upper 16 bits of type * 0x34
-        return (row & 0xffff0000) | UNIT_TYPES[this.unitType].walkVisionRadius;
+        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].walkVisionRadius);
       }
       if (this.actionState < ACTION_STATE.DYING_FIRST) {
-        const row = Math.imul(this.unitType, 0x34);
-        // the original keeps the upper 16 bits of type * 0x34
-        return (row & 0xffff0000) | UNIT_TYPES[this.unitType].visionRadius;
+        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].visionRadius);
       }
       let scaled = sub(fromDouble(DEATH_END_STATE), fromInt32(this.actionState));   // 27 - actionState
       scaled = div(scaled, fromDouble(DEATH_STATE_SPAN));
@@ -1438,9 +1427,7 @@ export class CCharacter extends CMobileObject {
         // UNVERIFIED: the original's upper 16 bits are garbage here; only the 16-bit value is returned.
         return maxRadius & 0xffff;
       }
-      const row = Math.imul(this.unitType, 0x34);
-      // the original keeps the upper 16 bits of type * 0x34
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].visionRadius;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].visionRadius);
     }
 
     // Original: sub_42e454 at 0x42e454
@@ -1475,9 +1462,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e4f3 at 0x42e4f3
     /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
     canFireFromCar() {
-      const row = Math.imul(this.unitType, 0x34);
-      // the original keeps the upper 16 bits of type * 0x34
-      return (row & 0xffff0000) | UNIT_TYPES[this.unitType].canFireFromCar;
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].canFireFromCar);
     }
 
     // Original: sub_42e511 at 0x42e511
@@ -1780,10 +1765,8 @@ export class CCharacter extends CMobileObject {
       this.fireAnimCounter = 0;
       this.idleFidgetCount = 0;
       this.lastVoiceTick = -1000;
-      const hitInit = (-0xa) >>> 0;
-      this.lastHitTime.setValue(hitInit);
-      const shotInit = 0;
-      this.lastShotTime.setValue(shotInit);
+      this.lastHitTime.setValue((-0xa) >>> 0);
+      this.lastShotTime.setValue(0);
       this.disguiseStartTime = (-Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) - 1) | 0;
       this.exposedTime = -62;
       this.isActive = 1;
