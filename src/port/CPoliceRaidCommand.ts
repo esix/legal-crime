@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { ult } from "../runtime/mem.ts";
-import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
+import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";
@@ -30,7 +30,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_445cf1 at 0x445cf1
     // Returns the object of world list 0xd with the smallest distance to the raid target (strictly below
     // 10000.0f), or 0.
-    /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
+    /** Returns the police station (world list 0xd) nearest the raid target, within 10000. */
     findNearestPoliceStation() {
       let best: CPoliceStation | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
@@ -43,9 +43,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const distance = (this.raidTarget as CBusinessBuilding).getDistanceTo(station);
         const st0 = fromDouble(distance);  // float32 value, exact
         const dist = toFloat32(st0);
-        const sw = fcomSW(st0, fromDouble(bestDist));
-        // dist < bestDist (C0 set, not unordered)
-        if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+        if (x87Lt(st0, fromDouble(bestDist))) {
           bestDist = toFloat32(fromDouble(dist));
           best = station;
         }
@@ -124,7 +122,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-        let car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
+        const car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
         this.policeCar = car;
         this.world.registerObject(car);
         (this.policeCar as CPoliceCar).setMinimapFlash(1);
@@ -187,7 +185,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
 
     // Original: sub_445ca4 at 0x445ca4
     /** Constructor (CPoliceRaidCommand). */
-    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, a3: number): this {
+    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, payWithFavours: number): this {
       this.initMovementCommand(world);                  // CMovementCommand ctor
       setClass(this, CPoliceRaidCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // one target id, one param
@@ -195,7 +193,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
       this.raidPhase = 1;
       const id = target.getObjectId();
       this.setTargetId(0, id);
-      this.setParam(0, a3);
+      this.setParam(0, payWithFavours);
       return this;
     }
 }

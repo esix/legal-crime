@@ -4,7 +4,7 @@
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
-import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, toFloat32, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
@@ -35,9 +35,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const distance = (this.actor as CCharacter).getDistanceTo(this.destination);
         const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);
-        // compare 1.0 with the distance
-        const sw = fcomSW(st0, st1);
-        if ((sw & 0x100) !== 0) {             // 1.0 < distance, or unordered
+        // 1.0 < distance, or unordered
+        if (x87LtOrUnordered(st0, st1)) {
           pc = 0x428f20;
         } else if (this.destination.getKind() === 9) {
           pc = 0x428fe6;
@@ -231,9 +230,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             const distance = (this.actor as CCharacter).getDistanceTo(obj);
             const st0 = fromDouble(distance);
             const dist = toFloat32(st0);
-            const sw = fcomSW(st0, fromDouble(bestDist));
-            // dist < bestDist and not unordered
-            if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+            if (x87Lt(st0, fromDouble(bestDist))) {
               bestDist = toFloat32(fromDouble(dist));
               best = obj;
             }

@@ -4,13 +4,13 @@
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CRoad_S, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4855a8
 export class CStealCommand extends CUnitOrderCommand {
@@ -28,18 +28,17 @@ export class CStealCommand extends CUnitOrderCommand {
         const distance = (this.actor as CCharacter).getDistanceTo(dest);
         const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);
-        // compare 1.0 with the distance
-        const sw = fcomSW(st0, st1);
-        // C0 is set when 1.0 < distance or unordered.
-        if ((sw & 0x100) !== 0) {
+        // 1.0 < distance, or unordered
+        if (x87LtOrUnordered(st0, st1)) {
           break end;
         }
-        l857: {
+        // Leaving this block early means the destination belongs to someone else: steal from it.
+        depositAtOwnDepot: {
           if ((this.destination as CMapObject).getOwner()) {
             const destOwner = (this.destination as CMapObject).getOwner();
             const actorOwner = (this.actor as CCharacter).getOwner();
             if (destOwner !== actorOwner) {
-              break l857;
+              break depositAtOwnDepot;
             }
           }
           const destOwner2 = (this.destination as CMapObject).getOwner();
@@ -81,12 +80,11 @@ export class CStealCommand extends CUnitOrderCommand {
         } else if ((this.destination as CMapObject).getKind() === 9) {
           let victim = (this.destination as CMapObject).getOwner() as CPlayer;
           amount = victim.getCash();
-          const zero = 0;
-          if (amount > zero) {
+          if (amount > 0) {
             victim = (this.destination as CMapObject).getOwner() as CPlayer;
             victim.spendMoney(amount);
           } else {
-            amount = zero;
+            amount = 0;
           }
         }
         if (!amount) {
@@ -131,7 +129,7 @@ export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42fc60 at 0x42fc60
     // The fourth argument is never read.
     /** Constructor (CStealCommand). */
-    initStealCommand(world: CWorld, target: CRoad_S, actor: CCharacter, arg5: number): this {
+    initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
       // mode 0
       this.initUnitOrderCommand(world, target, actor, 0);
       setClass(this, CStealCommand);

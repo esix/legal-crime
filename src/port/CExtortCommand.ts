@@ -2,7 +2,7 @@
 // capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
-import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
@@ -22,14 +22,11 @@ export class CExtortCommand extends CUnitOrderCommand {
       if (!target) {
         return super.finishCommand();
       }
-      // getDistanceTo writes the float distance into this out-buffer and returns it.
       const distance = (this.actor as CCharacter).getDistanceTo(target);
       const st1 = fromDouble(distance);    // float32 value, exact
       const st0 = fromInt32(1);
-      // compare 1.0 with the distance
-      const sw = fcomSW(st0, st1);
-      // C0 is set when 1.0 < distance or unordered.
-      if ((sw & 0x100) !== 0) {
+      // 1.0 < distance, or unordered
+      if (x87LtOrUnordered(st0, st1)) {
         return super.finishCommand();
       }
       if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {

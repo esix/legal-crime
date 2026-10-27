@@ -2,7 +2,7 @@
 // Base CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>
-import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.ts";
+import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
@@ -19,17 +19,12 @@ export class CMarketShareCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(2);
       const playerObj = objList.seek(4, 0);
-      // Float local written by the callee, which returns the same reference
-      // (the original does not test for NULL here; an empty list 2 dereferences NULL, ported literally)
+      // The original does not test for NULL here; an empty list 2 dereferences NULL, ported literally.
       const shareOut = playerObj.getMarketShare(this.marketIndex);
       const st1 = fromDouble(shareOut);
       const st0 = fromDouble(this.marketShareThreshold);
-      const sw = fcomSW(st0, st1);                        // st0 vs st1
-      // PF = C2, unordered -> 0; CF = C0 -> 1
-      if ((sw & 0x400) === 0) {
-        if ((sw & 0x100) !== 0) {
-          return 1;
-        }
+      if (x87Lt(st0, st1)) {                              // threshold < share
+        return 1;
       }
       return 0;
     }
