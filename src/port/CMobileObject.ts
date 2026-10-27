@@ -15,7 +15,7 @@ const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
 
 /** Timer event codes of CMobileObject. CCharacter handles SCAN itself and adds its own (CHARACTER_EVENT). */
 export const MOBILE_EVENT = {
-    /** While alive, scan the surroundings and reschedule after the base time interval. */
+    /** While alive, scan the surroundings and reschedule after one game hour (getBaseTimeInterval()). */
     SCAN: 5,
 } as const;
 
@@ -95,7 +95,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4395c0 at 0x4395c0
-    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below the base time interval.
+    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getBaseTimeInterval()).
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
@@ -108,7 +108,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439620 at 0x439620
-    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after the base time interval.
+    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getBaseTimeInterval()).
     onTimerEvent(eventCode: number) {
       if (uint16(eventCode) === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {

@@ -63,7 +63,7 @@ export const ACTION_STATE = {
     ATTACK_Y_PLUS: 7,
     /** Attacking a target at smaller x. */
     ATTACK_X_MINUS: 8,
-    /** First state of the death animation (onDestroyed); it advances one state per base time interval. */
+    /** First state of the death animation (onDestroyed); it advances one state per game hour. */
     DYING_FIRST: 0xc,
     /** The death animation is over and the unit has been unregistered. */
     GONE: 0x1b,
@@ -359,6 +359,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a8c0 at 0x42a8c0
+    // Cancels the current command. The original calls CGameObject's version (sub_414f55) directly and so skips
+    // CMapObject.onRemovedFromWorld: removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this
+    // into super.onRemovedFromWorld().
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       let result = this.currentCommand;
@@ -1437,7 +1440,8 @@ export class CCharacter extends CMobileObject {
         }
       } else {
         if (this.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
-          // (the force-go-to sprite, label and hotkey, as in the original)
+          // The original's quirk, not a port slip: it passes the FORCE_GO_TO sprite, label and hotkey here, while
+          // drawInfoPanel shows HUD_SPRITE.POLICE and the "Ask cops to arrest" label.
           setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
         } else {
           clearGameHudButton(0);
@@ -1509,7 +1513,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e454 at 0x42e454
-    // 1 while attacking (actionState 5..8) or when the last hit is no older than one base time interval,
+    // 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getBaseTimeInterval()),
     // else 0.
     isUnderAttack() {
       const state = this.actionState;
@@ -1820,8 +1824,8 @@ export class CCharacter extends CMobileObject {
     /** Constructor (CCharacter). */
     initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
       this.initMobileObject(world, host);
-      this.lastHitTime.clearValue();           // CPtr init
-      this.lastShotTime.clearValue();           // CPtr init
+      this.lastHitTime.clearValue();
+      this.lastShotTime.clearValue();
       setClass(this, CCharacter);
       // command button labels from the string table
       G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);

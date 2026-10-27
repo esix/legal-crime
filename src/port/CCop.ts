@@ -96,6 +96,8 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423c50 at 0x423c50
+    // Cancels the assigned command. As in CCharacter, the original calls CGameObject's version (sub_414f55) directly,
+    // skipping CMapObject.onRemovedFromWorld (no NOTIFY.SELECTION_REMOVED). Do not turn this into super.
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const cmd = this.assignedCommand;
@@ -231,7 +233,6 @@ export class CCop extends CMobileObject {
     // Original: sub_423aa0 at 0x423aa0
     /** Constructor (CCop). */
     initCop(world: CWorld, host: CMapObject, station: CPoliceStation): any {
-      // CMobileObject ctor
       this.initMobileObject(world, host);
       setClass(this, CCop);
       this.assignedCommand = 0;
