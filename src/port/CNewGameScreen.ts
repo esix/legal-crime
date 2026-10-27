@@ -1149,7 +1149,6 @@ export class CNewGameScreen {
       if (peer === 0) {
         return 0;
       }
-      // registeredPeerId is re-read on every iteration.
       do {
         result = peer.getSessionId();
         if (result === this.registeredPeerId) {

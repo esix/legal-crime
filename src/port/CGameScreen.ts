@@ -459,13 +459,14 @@ export class CGameScreen {
         return 1;
     }
 
-    /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
+    /** Appends a message to the log, defaulting position to the HQ and playing a sound for MESSAGE_KIND.CHAT. */
     addMessage(kind: number, text: CText | 0, position: number) { return addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
     // Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
-    // lists, draws the panels, ticks the dialogs, scrolls the map, updates list-1 objects, draws the sync/banner
-    // windows and handles the sync-timeout banner. Called once per frame.
+    // lists, draws the panels, ticks the dialogs, scrolls the map, advances the animation of every character
+    // (WORLD_LIST.CHARACTERS), draws the sync/banner windows and handles the sync-timeout banner. Called once per
+    // frame.
     /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
     runFrame(clearFlag: number) {
       const backBuffer = G.app.getBackBuffer() as Surface;

@@ -61,12 +61,12 @@ export class CAllyWindow {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_45b796 at 0x45b796
-    // Builds one list item per CWorld list-2 entry that is not the local player and is alive; each item gets a
+    // Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a
     // start position from one of four 13-entry tables chosen by the two mutual ENEMY tests (one counter per
     // table, each advanced mod 13). Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by mutual alliance zone. */
     initAllyWin(world: CWorld): this {
-      this.playerItems.initList();                      // CList ctor
+      this.playerItems.initList();
       this.surface = 0;
       this.hoveredButton = -1;
       this.world = world;
@@ -217,7 +217,6 @@ export class CAllyWindow {
       const iconList = this.playerItems;
       item = iconList.moveFirst();
       if (item !== 0) {
-        // draggedItem is re-read per pass
         do {
           if (this.draggedItem === item) {
             srcRect.left = 0xf0;

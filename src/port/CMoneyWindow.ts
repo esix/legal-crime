@@ -28,8 +28,8 @@ export class CMoneyWindow {
     // Original: sub_4629a6 at 0x4629a6
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */
     initMoneyWin(world: CWorld): this {
-      this.amountSlider.initScrollBar();                       // CScrollBar ctor
-      this.recipientItems.initList();                      // CList init
+      this.amountSlider.initScrollBar();
+      this.recipientItems.initList();
       const localPlayer = world.getLocalPlayer();
       this.surface = 0;
       this.hoveredButton = 0;

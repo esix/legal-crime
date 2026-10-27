@@ -45,11 +45,11 @@ export class CPreferencesScreen {
     // Returns this.
     /** Constructs the two name text boxes and three volume/speed sliders from the app config. */
     initPreferencesScreen(): this {
-      this.playerNameInput.initTextWidget();                         // CTextWidget ctor
-      this.locationNameInput.initTextWidget();                         // CTextWidget ctor
-      this.viewInsetSlider.initScrollBar();                         // CScrollBar ctor
-      this.soundVolumeSlider.initScrollBar();                        // CScrollBar ctor
-      this.musicVolumeSlider.initScrollBar();                        // CScrollBar ctor
+      this.playerNameInput.initTextWidget();
+      this.locationNameInput.initTextWidget();
+      this.viewInsetSlider.initScrollBar();
+      this.soundVolumeSlider.initScrollBar();
+      this.musicVolumeSlider.initScrollBar();
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
@@ -213,14 +213,13 @@ export class CPreferencesScreen {
           dstX = PREFS_BUTTONS[1].left;
           dstY = PREFS_BUTTONS[1].top;
         }
-        // buttonSurface is re-read every pass
         hr = backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
       }
       this.playerNameInput.draw();
       this.locationNameInput.draw();
       this.viewInsetSlider.draw();
       const soundSlider = this.soundVolumeSlider;
-      soundSlider.draw();                           // CScrollBar slot 0
+      soundSlider.draw();
       this.musicVolumeSlider.draw();
       result = soundSlider.getValue();
       if ((result | 0) !== this.lastSoundVolume) {

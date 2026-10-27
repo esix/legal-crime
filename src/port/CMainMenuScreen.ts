@@ -128,7 +128,6 @@ export class CMainMenuScreen {
         blitRect.top = Math.imul(this.hoveredButton, 0x2a);
         blitRect.right = 0x11b;
         blitRect.bottom = (blitRect.top + 0x2a) | 0;
-        // hoveredButton is re-read on every pass.
         backBuffer.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[this.hoveredButton].top);
       }
       if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc8) | 0)) {
