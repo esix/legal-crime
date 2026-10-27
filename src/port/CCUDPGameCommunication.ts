@@ -24,7 +24,7 @@ const CONTROL_PACKET_JUMP_TABLE = [0x458d08, 0x458e4f, 0x458ec8, 0x458edc, 0x458
 
 // Original: sub_4584a0 at 0x4584a0
 /** Receive thread entry: runs the communication object's loop, then ends the thread. */
-export function runUdpCommReceiveThread(comm: any) {
+export function runUdpCommReceiveThread(comm: CCUDPGameCommunication) {
   comm.runThreadLoop();
   crtEndThread();
   // unreachable after _endthread
@@ -55,7 +55,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     declare keepAlivesSent: number;
     declare unusedPacketList: CList;
     declare gamePacketQueue: CList<CPacketAck>;
-    declare messagePacketQueue: CList;   // of CPacketAck and CPacket
+    declare messagePacketQueue: CList<CPacket>;   // of CPacketAck and CPacket
     declare playerSlots: CList<CNetPlayerSlot>;
     declare nextPlayerId: number;
     declare playerTableParam: number;
@@ -105,12 +105,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         if (rc === 0) fail = true;
       }
       if (!fail) {
-        let family = 2;
-        this.localAddress.sinFamily = family;
+        this.localAddress.sinFamily = 2;
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), rc.h_addr_list[0], int16(rc.h_length));
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         bindAddr.sinFamily = 2;
         bindAddr.sinAddr = 0;
         // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
@@ -220,8 +219,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_458900 at 0x458900
     // Under the mutex, takes the first item of gamePacketQueue, copies its payload into a new CPacket and deletes
     // the item. Returns the packet, or 0. (The original stores the packet through a pointer and returns 1.)
-    receiveGamePacket(): any {
-      let locked = this.lock();
+    receiveGamePacket(): CPacket | 0 {
+      const locked = this.lock();
       if (locked === 0) {
         return 0;
       }
@@ -245,8 +244,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_4589b0 at 0x4589b0
     // Same as receiveGamePacket for messagePacketQueue.
-    receiveMessagePacket(): any {
-      let locked = this.lock();
+    receiveMessagePacket(): CPacket | 0 {
+      const locked = this.lock();
       if (locked === 0) {
         return 0;
       }
@@ -261,7 +260,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const data = queued.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       queue.removeCurrent();
-      if (queued !== 0) {
+      if ((queued as CPacket | 0) !== 0) {
         queued.destroy(1);
       }
       this.unlock();
@@ -346,13 +345,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Returns a pointer to isThreadRunning (fieldPtr), as the original does.
     runThreadLoop() {
       this.isThreadRunning = 1;
-      let packet: any = 0;
+      let packet: CPacketAck | 0 = 0;
       const srcAddr = new SockAddrIn();
       const addrOut = new SockAddrIn();
       let activeCount = 0;                                     // int16 count (always set before use)
-      let dropQuorum: any = 0;
-      let slot: any = 0;
-      let slots: any = 0;
+      let dropQuorum = 0;
+      let slot: CNetPlayerSlot | 0 = 0;
+      let slots: CList<CNetPlayerSlot> | 0 = 0;
       do {
         if (this.lock() !== 0) {
           if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
@@ -384,12 +383,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               if (slot === 0) {
                 if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === 0xa) {
                   this.dispatchControlPacket(packet);
-                } else if (packet !== 0) {
+                } else if ((packet as CPacketAck | 0) !== 0) {
                   packet.destroy(1);
                 }
               } else if ((slot.isConnected() & 0xffff) !== 0) {
                 slot.receivePacket(packet);
-              } else if (packet !== 0) {
+              } else if ((packet as CPacketAck | 0) !== 0) {
                 packet.destroy(1);
               }
             } while ((packet = this.receiveDatagram()) !== 0);
@@ -458,18 +457,18 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               const now = readTickCount();
               const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
               if ((now | 0) > keepAliveDue) {
-                packet = new CPacketAck().initPacketAck();
+                const keepAlive = new CPacketAck().initPacketAck();
                 const ackSeq = slot.getAckSequence();
                 // localPlayerId is used as a byte
-                packet.setHeader(0, this.localPlayerId, ackSeq);
+                keepAlive.setHeader(0, this.localPlayerId, ackSeq);
                 if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                   this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
                 }
-                if (this.transmitPacketToSlot(packet, slot) !== 0) {
+                if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
                   slot.touchSendTime();
                 }
-                if (packet !== 0) {
-                  packet.destroy(1);
+                if (keepAlive !== 0) {
+                  keepAlive.destroy(1);
                 }
               }
               slot = this.playerSlots.moveNext();
@@ -501,7 +500,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
                 dropNotice.writeValuePairMessage(playerId, dropReason);
                 this.messagePacketQueue.insertItem(8, dropNotice);
                 slots.removeCurrent();
-                if (slot !== 0) {
+                if ((slot as CNetPlayerSlot | 0) !== 0) {
                   slot.destroy(1);
                 }
                 slot = slots.moveFirst();
@@ -670,7 +669,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // byte 9. Datagrams from other players add (length + 0x14) to bytesReceived and count in packetsReceived.
     // (The original stores the packet through a pointer and returns 1.)
     /** Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0. */
-    receiveDatagram(): any {
+    receiveDatagram(): CPacketAck | 0 {
       const fromLenRef = localRef(0x10);
       const fromAddr = new SockAddrIn();
       const recvBuf = new Uint8Array(0x10a);
@@ -824,21 +823,22 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               result = droppedSlot.setDropTurn(this.turnSequence);
             }
             const curTurn = int8(this.turnSequence);
-            const b27 = int8(drop.dropTurn);                 // signed compares below
-            if (curTurn === b27) break;
-            let toFf6;
-            if (b27 === 0x7f && curTurn === 0) {
-              toFf6 = true;
-            } else if (curTurn <= b27) {
-              toFf6 = false;
-            } else if (b27 !== 0) {
-              toFf6 = true;
+            const dropTurn = int8(drop.dropTurn);            // signed compares below
+            if (curTurn === dropTurn) break;
+            // Relay the archived turn packets when this player is past the drop turn (modulo 0x80).
+            let relayArchived;
+            if (dropTurn === 0x7f && curTurn === 0) {
+              relayArchived = true;
+            } else if (curTurn <= dropTurn) {
+              relayArchived = false;
+            } else if (dropTurn !== 0) {
+              relayArchived = true;
             } else if (curTurn === 0x7f) {
-              toFf6 = false;
+              relayArchived = false;
             } else {
-              toFf6 = true;
+              relayArchived = true;
             }
-            if (toFf6) {
+            if (relayArchived) {
               result = droppedSlot.nextArchivedPacket(1);
               let archived: any = result;
               if (result === 0) break;
@@ -909,11 +909,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
       result = packet.getControlMessageType();
       if (result === 0) {
-        result = this;
         this.isPingEnabled = 0;
       }
       result = packet.getControlMessageType();
-      let slot;
+      let slot: CNetPlayerSlot | 0;
       if (result === 0 && (this.localPlayerId & 0xff) === 1) {
         // ---- host, message 0
         const slots = this.playerSlots;
@@ -1001,7 +1000,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       // UNVERIFIED: if no turn-end packet was found, the original reads an uninitialised local here; the port uses 0.
       let turnSequence = 0;                                    // the last turn-end sequence read
       const slots = this.playerSlots;
-      let item: any = slots.moveFirst();
+      let item = slots.moveFirst();
       if (item !== 0) {
         do {
           if ((item.isTurnReady() & 0xffff) === 0) {
@@ -1027,15 +1026,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         const queue = this.gamePacketQueue;
         do {
           if ((item.isInGame() & 0xffff) !== 0) {
-            let turnPacket = item.popTurnPacket();
+            // A ready slot holds a turn-end packet; the original pops without NULL tests.
+            let turnPacket = item.popTurnPacket() as CPacketAck;
             while (turnPacket.isTurnEndMessage() === 0) {
               item.archiveTurnPacket(turnPacket);
               queue.insertItem(8, turnPacket);
-              turnPacket = item.popTurnPacket();
+              turnPacket = item.popTurnPacket() as CPacketAck;
             }
             item.archiveTurnPacket(turnPacket);
             turnSequence = turnPacket.readTurnEndSequence();
-            if (turnPacket !== 0) {
+            if ((turnPacket as CPacketAck | 0) !== 0) {
               turnPacket.destroy(1);
             }
           }
@@ -1043,10 +1043,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         } while (item !== 0);
       }
       this.turnSequence = int8(turnSequence);
-      item = new CPacketAck().initPacketAck();
+      const turnSequencePacket = new CPacketAck().initPacketAck();
       const nextSeq = ((int8(turnSequence) + 1) % 0x80) | 0;
-      item.buildTurnSequenceMessage(uint8(this.localPlayerId), nextSeq);
-      this.gamePacketQueue.insertItem(8, item);
+      turnSequencePacket.buildTurnSequenceMessage(uint8(this.localPlayerId), nextSeq);
+      this.gamePacketQueue.insertItem(8, turnSequencePacket);
       this.turnCount = (this.turnCount + 1) | 0;
       if (((readTickCount() - this.creationTick) | 0) > (this.maxTurnElapsed | 0)) {
         this.maxTurnElapsed = (readTickCount() - this.creationTick) | 0;
@@ -1073,11 +1073,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       memmove(sendBuf.subarray(9), src, len);
       const addrOut = new SockAddrIn();
       const to = addressSource.copyAddressTo(addrOut);
-      const n = (packet.getPayloadLength() + 9) | 0;
-      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, to, 0x10);
+      const sendLength = (packet.getPayloadLength() + 9) | 0;
+      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, to, 0x10);
       // carry = sent != 0
-      const cf = (sent | 0) !== 0 ? 1 : 0;
-      return ((((-(sent | 0)) | 0) - cf) >>> 31);
+      const carry = (sent | 0) !== 0 ? 1 : 0;
+      return ((((-(sent | 0)) | 0) - carry) >>> 31);
     }
 
     // Original: sub_458200 at 0x458200
@@ -1138,62 +1138,57 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     destructCUDPGameCommunication(): any {
       setClass(this, CCUDPGameCommunication);
       CCUDPGameCommunication.prototype.stop.call(this);
-      let queue;
       // ---- unusedPacketList
       const unusedList = this.unusedPacketList;
       let item = unusedList.moveFirst();
       if (item !== 0) {
-        queue = unusedList;
         do {
-          queue.removeCurrent();
+          unusedList.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.moveFirst();
+          item = unusedList.moveFirst();
         } while (item !== 0);
       }
       // ---- gamePacketQueue
       const gameQueue = this.gamePacketQueue;
       item = gameQueue.moveFirst();
       if (item !== 0) {
-        queue = gameQueue;
         do {
-          queue.removeCurrent();
+          gameQueue.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.moveFirst();
+          item = gameQueue.moveFirst();
         } while (item !== 0);
       }
       // ---- messagePacketQueue
       const msgQueue = this.messagePacketQueue;
       item = msgQueue.moveFirst();
       if (item !== 0) {
-        queue = msgQueue;
         do {
-          queue.removeCurrent();
+          msgQueue.removeCurrent();
           if (item !== 0) {
             item.destroy(1);
           }
-          item = queue.moveFirst();
+          item = msgQueue.moveFirst();
         } while (item !== 0);
       }
-      let retVal = this.socket;
-      if ((retVal | 0) !== -1) {
-        Ordinal_WSOCK32_3(retVal);
+      const sock = this.socket;
+      if ((sock | 0) !== -1) {
+        Ordinal_WSOCK32_3(sock);
         this.socket = -1;
       }
-      retVal = this.mutex;
-      if (retVal !== 0) {
-        CloseHandle(retVal);
+      const mutex = this.mutex;
+      if (mutex !== 0) {
+        CloseHandle(mutex);
         this.mutex = 0;
       }
       this.playerSlots.destroyList();
       this.messagePacketQueue.destroyList();
       this.gamePacketQueue.destroyList();
       this.unusedPacketList.destroyList();
-      retVal = this.destructGameCommunication();
-      return retVal;
+      return this.destructGameCommunication();
     }
 
     // Original: sub_459340 at 0x459340
@@ -1233,8 +1228,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       // UNVERIFIED: the original can overflow the 0x103-byte payload area of its stack buffer when len > 0x103.
       memmove(sendBuf.subarray(9), src, len);
       const to = slot.getAddress();
-      const n = (packet.getPayloadLength() + 9) | 0;
-      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, to, 0x10);
+      const sendLength = (packet.getPayloadLength() + 9) | 0;
+      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, to, 0x10);
       if (!((sent | 0) > 0)) {
         return 0;
       }
