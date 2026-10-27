@@ -13,6 +13,8 @@ const NO_PROGRESS = -1;
 
 // vtable 0x483830
 export class CCommand extends CFactoryObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_424280 at 0x424280
     executesImmediately() {
       return 0;

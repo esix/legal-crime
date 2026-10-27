@@ -7,8 +7,6 @@ import { CGameObject, setClass } from "./classes.ts";
 
 // vtable 0x475f30
 export class CFactoryObject extends CGameObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_404aa0 at 0x404aa0
     // Returns the object kind.
     getKind() {
