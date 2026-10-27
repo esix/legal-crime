@@ -40,7 +40,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
     /** Set last in-order received sequence (+0x5c). */
-    setAckSequence(seq: any) {
+    setAckSequence(seq: number) {
       this.lastInOrderSeq = seq | 0;
       return seq;
     }
@@ -80,35 +80,35 @@ export class CNetPlayerSlot extends CRefItem {
       let walked = 0;
       const list = this.unackedList;
       let packet = list.moveFirst();
-      L8d: {
-        if (packet === 0) break L8d;
+      walk: {
+        if (packet === 0) break walk;
         {
           const tick = readTickCount();
-          const v = packet.getLastSendTick();
+          const lastSend = packet.getLastSendTick();
           const resends = packet.getResendCount() & 0xff;
-          const r = comm.getRetryTimeout(resends);
-          const deadline = (v + r) | 0;
-          if ((tick | 0) > deadline) break L8d;              // signed; GetTickCount is u32
+          const timeout = comm.getRetryTimeout(resends);
+          const deadline = (lastSend + timeout) | 0;
+          if ((tick | 0) > deadline) break walk;             // signed; GetTickCount is u32
         }
         {
           const window = comm.getSendWindow();
           const prevWalked = walked;
           walked = (walked + 1) | 0;
-          if ((window | 0) <= prevWalked) break L8d;
+          if ((window | 0) <= prevWalked) break walk;
         }
         for (;;) {
           packet = list.moveNext();
-          if (packet === 0) break L8d;
+          if (packet === 0) break walk;
           const tick = readTickCount();
-          const v = packet.getLastSendTick();
+          const lastSend = packet.getLastSendTick();
           const resends = packet.getResendCount() & 0xff;
-          const r = comm.getRetryTimeout(resends);
-          const deadline = (v + r) | 0;
-          if ((tick | 0) > deadline) break L8d;              // signed; GetTickCount is u32
+          const timeout = comm.getRetryTimeout(resends);
+          const deadline = (lastSend + timeout) | 0;
+          if ((tick | 0) > deadline) break walk;             // signed; GetTickCount is u32
           const window = comm.getSendWindow();
           const prevWalked = walked;
           walked = (walked + 1) | 0;
-          if (!((window | 0) > prevWalked)) break L8d;
+          if (!((window | 0) > prevWalked)) break walk;
         }
       }
       const window = comm.getSendWindow();
@@ -122,7 +122,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Pops and deletes every item at the head of the unacknowledged list whose sequence is <= ackSeq (unsigned),
     // formatting the debug text "Msg %ld (player %d) acknowledged." into a local buffer for each (never shown).
     /** Delete awaiting-ack packets with sequence <= ackSeq. */
-    acknowledgeUpTo(ackSeq: any) {
+    acknowledgeUpTo(ackSeq: number) {
       const unacked = this.unackedList;
       let packet = unacked.moveFirst();
       if (packet === 0) {
@@ -164,26 +164,26 @@ export class CNetPlayerSlot extends CRefItem {
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
       let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
-      L86: {
-        if ((result & 0xffff) !== 0) break L86;
+      deliver: {
+        if ((result & 0xffff) !== 0) break deliver;
         const scanList = this.receivedList;
         let item = scanList.moveFirst();
-        L03: {
-          if (item === 0) break L03;
+        findInsertPos: {
+          if (item === 0) break findInsertPos;
           let seqCmp = this.isSeqBefore(item.getSequence(), sequence);
-          if ((seqCmp & 0xffff) === 0) break L03;
+          if ((seqCmp & 0xffff) === 0) break findInsertPos;
           for (;;) {
             item = scanList.moveNext();
-            if (item === 0) break L03;
+            if (item === 0) break findInsertPos;
             seqCmp = this.isSeqBefore(item.getSequence(), sequence);
-            if ((seqCmp & 0xffff) === 0) break L03;
+            if ((seqCmp & 0xffff) === 0) break findInsertPos;
           }
         }
         if (item === 0) {
           this.receivedList.insertItem(8, packet);
         } else {
           result = item.getSequence();
-          if (result === sequence) break L86;
+          if (result === sequence) break deliver;
           this.receivedList.insertItem(6, packet);
         }
         const runList = this.receivedList;
@@ -276,7 +276,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b130 at 0x45b130
     // Only the low word of restart is tested. Returns 0 if there is no item.
     /** Iterate archived turn list: first if restart nonzero, else next. */
-    nextArchivedPacket(restart: any) {
+    nextArchivedPacket(restart: number) {
       let packet;
       if ((restart & 0xffff) !== 0) {
         packet = this.archivedTurnList.moveFirst();
@@ -291,7 +291,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b170 at 0x45b170
     /** Returns 1 if seq <= ref (unsigned). */
-    isSeqAtOrBefore(seq: any, ref: any) {
+    isSeqAtOrBefore(seq: number, ref: number) {
       if (ule(seq, ref)) {
         return 1;
       }
@@ -300,14 +300,14 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b186 at 0x45b186
     /** Returns 1 if seq < ref (unsigned). */
-    isSeqBefore(seq: any, ref: any) {
+    isSeqBefore(seq: number, ref: number) {
       return ult(seq, ref) ? 1 : 0;
     }
 
     // Original: sub_45b1a0 at 0x45b1a0
     // seq == ref + 1, or the wrap case seq == 0 && ref == -2.
     /** Returns 1 if seq is the successor of ref (with wrap). */
-    isNextSeq(seq: any, ref: any) {
+    isNextSeq(seq: number, ref: number) {
       if (!((seq | 0) !== 0) && (ref | 0) === -2) {
         return 1;
       }
@@ -350,7 +350,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b230 at 0x45b230
     // The original sets only the low byte of the return value.
     /** Set own player id byte stamped into packets sent to this slot. */
-    setSenderId(id: any) {
+    setSenderId(id: number) {
       const idByte = id & 0xff;
       this.localPlayerId = (idByte << 24) >> 24;
       return idByte;
@@ -389,7 +389,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Stores timestamp into pingSendTimes at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % 10.
     // Returns the division quotient ((pingRingIndex + 1) / 10).
     /** Store ping timestamp into the 10-entry ring and advance index. */
-    recordPingSent(timestamp: any) {
+    recordPingSent(timestamp: number) {
       const idx = this.pingRingIndex;
       // No bounds check in the original.
       this.pingSendTimes[idx] = timestamp | 0;
@@ -407,11 +407,11 @@ export class CNetPlayerSlot extends CRefItem {
     // roundTripSamples and resets the entry to -1000. Returns that difference; if nothing matches, returns the last
     // entry read (pingSendTimes[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
-    recordPingReply(timestamp: any) {
+    recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
       let i = 0;                                      // index into pingSendTimes
       const end = 10;
-      let value;
+      let value: number;
       do {
         value = this.pingSendTimes[i];
         if ((value | 0) === stamp) {
@@ -488,7 +488,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b500 at 0x45b500
     // The original sets only the low 16 bits of the return value.
     /** Set the in-game flag word (+0x6a). */
-    setInGame(value: any) {
+    setInGame(value: number) {
       const flag = int16(value);
       this.inGameFlag = flag;
       return flag;
@@ -505,7 +505,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b540 at 0x45b540
     // The original sets only the low 16 bits of the return value.
     /** Set the connected flag word (+0x6c); cleared on drop. */
-    setConnected(value: any) {
+    setConnected(value: number) {
       const flag = int16(value);
       this.connectedFlag = flag;
       return flag;
@@ -529,7 +529,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b5a0 at 0x45b5a0
     // The original sets only the low byte of the return value.
     /** Record turn sequence byte at which the player dropped (+0x70). */
-    setDropTurn(turn: any) {
+    setDropTurn(turn: number) {
       const turnByte = turn & 0xff;
       this.dropTurn = (turnByte << 24) >> 24;
       return turnByte;
@@ -554,7 +554,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b600 at 0x45b600
     // Stores the low byte of id. The original sets only the low byte of the return value (the stored byte).
     /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
-    setRecoveryPeerId(id: any) {
+    setRecoveryPeerId(id: number) {
       const idByte = (id << 24) >> 24;
       this.recoveryPeerId = idByte;
       return idByte;
@@ -579,7 +579,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b660 at 0x45b660
     // Stores the low word of reason. The original sets only the low 16 bits of the return value (the stored word).
     /** Store drop reason word (+0x72). */
-    setDropReason(reason: any) {
+    setDropReason(reason: number) {
       const reasonWord = int16(reason);
       this.dropReason = reasonWord;
       return reasonWord;
@@ -602,7 +602,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b6c0 at 0x45b6c0
     // Stores the low word of value. The original sets only the low 16 bits of the return value (the stored word).
     /** Set player-table mark word (+0x74); unmarked slots get deleted. */
-    setListed(value: any) {
+    setListed(value: number) {
       const flag = int16(value);
       this.listedMark = flag;
       return flag;
@@ -612,7 +612,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
     // the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlotFromHost(id: any, host: any, port: any, senderId: any): any {
+    initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): any {
       this.initRefItem(0);                               // CRefItem ctor
       this.outgoingQueue.initList();                        // CList ctor
       this.unackedList.initList();
@@ -651,7 +651,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
     // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlot(id: any, familyPort: any, addr: any, zero0: any, zero1: any, senderId: any): any {
+    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): any {
       this.initRefItem(0);                            // CRefItem ctor
       this.outgoingQueue.initList();                     // CList ctor
       this.unackedList.initList();
