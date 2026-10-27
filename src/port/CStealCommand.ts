@@ -10,7 +10,7 @@ import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CCharacter, CRoad_S, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CRoad_S, CWorld } from "./classes.ts";
 
 // vtable 0x4855a8
 export class CStealCommand extends CUnitOrderCommand {
@@ -18,14 +18,14 @@ export class CStealCommand extends CUnitOrderCommand {
     // Acts only when the actor is alive and within distance 1 of the destination; always finishes the command.
     finishCommand() {
       end: {
-        if (!this.actor.isAlive()) {
+        if (!(this.actor as CCharacter).isAlive()) {
           break end;
         }
         const dest = this.destination;
         if (!dest) {
           break end;
         }
-        const distance = this.actor.getDistanceTo(dest);
+        const distance = (this.actor as CCharacter).getDistanceTo(dest);
         const st1 = fromDouble(distance);  // float32 value, exact
         const st0 = fromInt32(1);
         // compare 1.0 with the distance
@@ -35,31 +35,31 @@ export class CStealCommand extends CUnitOrderCommand {
           break end;
         }
         l857: {
-          if (this.destination.getOwner()) {
-            const destOwner = this.destination.getOwner();
-            const actorOwner = this.actor.getOwner();
+          if ((this.destination as CMapObject).getOwner()) {
+            const destOwner = (this.destination as CMapObject).getOwner();
+            const actorOwner = (this.actor as CCharacter).getOwner();
             if (destOwner !== actorOwner) {
               break l857;
             }
           }
-          const destOwner2 = this.destination.getOwner();
-          const actorOwner2 = this.actor.getOwner();
+          const destOwner2 = (this.destination as CMapObject).getOwner();
+          const actorOwner2 = (this.actor as CCharacter).getOwner();
           if (destOwner2 !== actorOwner2) {
             break end;
           }
-          if (this.destination.getKind() !== 9) {
-            if (this.destination.getKind()) {
+          if ((this.destination as CMapObject).getKind() !== 9) {
+            if ((this.destination as CMapObject).getKind()) {
               break end;
             }
-            if (this.destination.getBusinessCategory() !== 3) {
+            if ((this.destination as CBusinessBuilding).getBusinessCategory() !== 3) {
               break end;
             }
           }
-          const carried = this.actor.getCarriedMoney();
-          const owner = this.actor.getOwner();
+          const carried = (this.actor as CCharacter).getCarriedMoney();
+          const owner = (this.actor as CCharacter).getOwner() as CPlayer;
           owner.addIncome(carried);
-          this.actor.clearCarriedMoney();
-          const owner2 = this.actor.getOwner();
+          (this.actor as CCharacter).clearCarriedMoney();
+          const owner2 = (this.actor as CCharacter).getOwner();
           const localPlayer = this.world.getLocalPlayer();
           if (owner2 !== localPlayer) {
             break end;
@@ -68,22 +68,22 @@ export class CStealCommand extends CUnitOrderCommand {
             break end;
           }
           // format: string group 0x1d entry 0x16 ("%s ... $%ld")
-          const typeName = this.actor.getTypeName();
+          const typeName = (this.actor as CCharacter).getTypeName();
           const fmtStr = G.stringTable.getString(0x1d, 0x16);
           const message = format(fmtStr, typeName, carried);
-          const pos = this.destination.getPosition();
+          const pos = (this.destination as CMapObject).getPosition();
           postGameMessage(0, pos, message);
           break end;
         }
         let amount = 0;
-        if (!this.destination.getKind()) {
-          amount = this.destination.collectIncome();
-        } else if (this.destination.getKind() === 9) {
-          let victim = this.destination.getOwner();
+        if (!(this.destination as CMapObject).getKind()) {
+          amount = (this.destination as CBusinessBuilding).collectIncome();
+        } else if ((this.destination as CMapObject).getKind() === 9) {
+          let victim = (this.destination as CMapObject).getOwner() as CPlayer;
           amount = victim.getCash();
           const zero = 0;
           if (amount > zero) {
-            victim = this.destination.getOwner();
+            victim = (this.destination as CMapObject).getOwner() as CPlayer;
             victim.spendMoney(amount);
           } else {
             amount = zero;
@@ -92,32 +92,32 @@ export class CStealCommand extends CUnitOrderCommand {
         if (!amount) {
           break end;
         }
-        this.actor.addCarriedMoney(amount);
-        const owner3 = this.actor.getOwner();
+        (this.actor as CCharacter).addCarriedMoney(amount);
+        const owner3 = (this.actor as CCharacter).getOwner();
         const localPlayer2 = this.world.getLocalPlayer();
         if (owner3 !== localPlayer2) {
-          const destOwner3 = this.destination.getOwner();
+          const destOwner3 = (this.destination as CMapObject).getOwner();
           const localPlayer3 = this.world.getLocalPlayer();
           if (destOwner3 !== localPlayer3) {
             break end;
           }
           const amountStr = formatNumberWithSpaces(amount);
-          const owner4 = this.actor.getOwner();
+          const owner4 = (this.actor as CCharacter).getOwner() as CPlayer;
           const ownerName = owner4.getName();
           const fmtStr2 = G.stringTable.getString(0x1d, 0x15);
           const message2 = format(fmtStr2, ownerName, amountStr);
           playGameSound(0x35, 0);
-          const pos2 = this.destination.getPosition();
+          const pos2 = (this.destination as CMapObject).getPosition();
           postGameMessage(1, pos2, message2);
           break end;
         }
         const amountStr2 = formatNumberWithSpaces(amount);
-        const destOwner4 = this.destination.getOwner();
+        const destOwner4 = (this.destination as CMapObject).getOwner() as CPlayer;
         const ownerName2 = destOwner4.getName();
         const fmtStr3 = G.stringTable.getString(0x1d, 0x14);
         const message3 = format(fmtStr3, ownerName2, amountStr2);
         playGameSound(0x35, 0);
-        const pos3 = this.destination.getPosition();
+        const pos3 = (this.destination as CMapObject).getPosition();
         postGameMessage(0, pos3, message3);
       }
       return super.finishCommand();

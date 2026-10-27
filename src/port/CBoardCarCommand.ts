@@ -3,6 +3,7 @@
 // Original: vtable 0x485514, size 0x60.
 // <imports>
 import { CUnitOrderCommand, setClass } from "./classes.ts";
+import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x485514
@@ -13,9 +14,9 @@ export class CBoardCarCommand extends CUnitOrderCommand {
       const mover = this.actor;
       if (mover) {
         if (mover.isAlive()) {
-          let obj = this.actor.getHostObject();
+          let obj: any = (this.actor as CCharacter).getHostObject();
           if (obj.getKind() !== 5) {
-            obj = this.actor.getHostObject();
+            obj = (this.actor as CCharacter).getHostObject();
             const occupants = obj.getOccupantList();
             if (occupants) {
               let boarded = 0;
@@ -50,7 +51,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
 
     // Original: sub_42fc30 at 0x42fc30
     /** Constructor (CBoardCarCommand). */
-    initBoardCarCommand(world: any, target: any, actor: any, mode: any): any {
+    initBoardCarCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): any {
       this.initUnitOrderCommand(world, target, actor, mode);
       setClass(this, CBoardCarCommand);
       return this;

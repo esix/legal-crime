@@ -9,6 +9,8 @@ import type { CBusinessBuilding, CCharacter, CMapObject, CWorld } from "./classe
 
 // vtable 0x483e54
 export class CPatrolCommand extends CUnitOrderCommand {
+    declare waypointA: CMapObject | 0;      // resolved from targetIds[1] at the start
+    declare waypointB: CMapObject | 0;      // resolved from targetIds[2] at the start
     // Original: sub_429375 at 0x429375
     // Execute.
     onTimerEvent(eventCode: number) {
@@ -30,7 +32,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Called when the unit arrives: swaps to the other waypoint and reschedules itself.
     finishCommand() {
       this.resetPositionHistory();
-      if (!this.actor.isAlive()) {
+      if (!(this.actor as CCharacter).isAlive()) {
         return super.finishCommand();
       }
       if (this.destination === this.waypointB) {

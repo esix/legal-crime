@@ -6,12 +6,24 @@
 import { highInt16, highUint16, int16 } from "../runtime/mem.js";
 import { CCommand, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CCharacter, CMapObject, CMobileObject, CPtr, CWorld } from "./classes.ts";
+
+/** One entry of a movement command's position history (-1, -1 when empty). */
+export interface PositionHistoryEntry {
+    x: number;
+    y: number;
+}
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare actor: CMobileObject | 0;
+    declare destination: CMapObject | 0;
+    declare actorStartPos: number;          // packed x | y << 16
+    declare isDetouring: number;
+    declare detourWaypoint: number;         // packed x | y << 16
+    declare positionHistory: PositionHistoryEntry[];   // the last 6 positions, newest first
+    declare moveStartTime: CPtr;
+    declare resumeStepPending: number;
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {
@@ -23,19 +35,19 @@ export class CMovementCommand extends CCommand {
     // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === 1) {
-        this.actorStartPos = this.actor.getPosition() | 0;
+        this.actorStartPos = (this.actor as CMobileObject).getPosition() | 0;
       }
       const now = this.world.getGameTimeValue();
       this.moveStartTime.setValue(now);
-      const curPos = this.actor.getPosition();
+      const curPos = (this.actor as CMobileObject).getPosition();
       let tmp;
       if (this.isDetouring !== 0) {
         tmp = this.detourWaypoint;
       } else {
-        tmp = this.destination.getPosition();
+        tmp = (this.destination as CMapObject).getPosition();
       }
-      let step = this.destination.getPosition();
-      step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+      let step = (this.destination as CMapObject).getPosition();
+      step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
       let dir = (step << 16) >> 16;
       L_427b8b: {
         if (((step << 16) >> 16) === 4) {
@@ -43,9 +55,9 @@ export class CMovementCommand extends CCommand {
             break L_427b8b;
           }
           this.isDetouring = 0;
-          tmp = this.destination.getPosition();
-          step = this.destination.getPosition();
-          step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+          tmp = (this.destination as CMapObject).getPosition();
+          step = (this.destination as CMapObject).getPosition();
+          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
           dir = (step << 16) >> 16;
         }
         if (dir === 5) {
@@ -56,7 +68,7 @@ export class CMovementCommand extends CCommand {
           if (((visits << 16) >> 16) > 1) {
             break L_427b8b;
           }
-          const waypoint = this.world.findDetourWaypoint(this.actor, curPos, tmp, this);
+          const waypoint = this.world.findDetourWaypoint(this.actor as CMobileObject, curPos, tmp, this);
           if (waypoint === null) {
             break L_427b8b;
           }
@@ -65,21 +77,21 @@ export class CMovementCommand extends CCommand {
           tmp = this.detourWaypoint;
           this.pushPositionHistory(tmp);
           this.pushPositionHistory(curPos);
-          step = this.destination.getPosition();
-          step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+          step = (this.destination as CMapObject).getPosition();
+          step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, tmp, this.actorStartPos, step);
           dir = (step << 16) >> 16;
         }
         // UNVERIFIED: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits
         // are stack garbage (the callee forwards the whole dword); here it is passed as the int16 value.
         if (this.resumeStepPending !== 0) {
-          if (this.actor.getKind() === 5) {
-            tmp = this.actor.getStepDuration();
+          if ((this.actor as CMobileObject).getKind() === 5) {
+            tmp = (this.actor as CCharacter).getStepDuration();   // kind 5 is a CCharacter
           } else {
-            tmp = this.actor.stepInDirection(dir, 0);
+            tmp = (this.actor as CMobileObject).stepInDirection(dir, 0);
           }
           this.resumeStepPending = 0;
         } else {
-          tmp = this.actor.stepInDirection(dir, 0);
+          tmp = (this.actor as CMobileObject).stepInDirection(dir, 0);
         }
         if (((tmp << 16) >> 16) === 0) {
           this.finishCommand();

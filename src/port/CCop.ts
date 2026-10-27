@@ -8,7 +8,7 @@ import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { clearGameHudButton, playGameSound } from "./app.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 // </imports>
-import type { CCopMoveCommand, CMapObject, CPoliceStation, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCopMoveCommand, CMapObject, CPoliceStation, CWorld } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -52,7 +52,7 @@ export class CCop extends CMobileObject {
             if ((current.getFactoryId() & 0xff) !== 0x1c) {
               break L_423bf3;
             }
-            const target = (this.assignedCommand as CCopMoveCommand).getTargetObject();
+            const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;
             // float local written by getDistanceTo before it is read; it returns that reference.
             const distance = this.getDistanceTo(target);
             const st1 = fromDouble(distance); // float32 value, exact
@@ -64,7 +64,7 @@ export class CCop extends CMobileObject {
             }
             if (!target.getKind()) {
               if (target.getOwner()) {
-                if (target.getIllegalKind()) {
+                if ((target as CBusinessBuilding).getIllegalKind()) {   // kind 0 is a CBusinessBuilding
                   this.raidBuilding(target);
                   this.policeStation.issueCopOrders(this, 3, 0);
                   break L_423c0a;

@@ -9,6 +9,7 @@ import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.js";
+import type { CCharacter, CMapObject, CPoliceStation, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
 // Initial "nearest so far" distance of the police station search (float32).
@@ -17,10 +18,17 @@ const FAR_DISTANCE = 10000;
 const ARREST_DISTANCE = 5;
 
 export class CPoliceArrestCommand extends CMovementCommand {
+    declare suspect: CCharacter;            // set by the constructor, never cleared
+    declare policeCar: CPoliceCar | 0;      // created at the start
+    declare policeStation: CPoliceStation | 0;  // found at the start (0 when there is none)
+    declare bypassFavours: number;
+    declare hasSuspectAboard: number;
+    declare arrestPhase: number;            // 0xa, 0xb or 0xc
+    declare phaseStartTime: number;
     // Original: sub_446123 at 0x446123
     /** Returns the police station (world list 0xd) nearest the target, within 10000. */
     findNearestPoliceStation() {
-      let nearest = 0;
+      let nearest: CPoliceStation | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let dist = 0;                          // float32
       const stations = this.world.getCategoryList(0xd);
@@ -29,7 +37,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         return nearest;
       }
       do {
-        const distance = this.destination.getDistanceTo(station);
+        const distance = (this.destination as CMapObject).getDistanceTo(station);
         const st0 = fromDouble(distance);
         dist = toFloat32(st0);
         const sw = fcomSW(st0, fromDouble(bestDist));
@@ -48,13 +56,13 @@ export class CPoliceArrestCommand extends CMovementCommand {
       // Only the low 16 bits of the event are used, also when passed on to the base class.
       const evt = int16(eventCode);
       if (evt === 1) {
-        const station = this.findNearestPoliceStation();
+        const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
         let car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
         this.policeCar = car;
         this.world.registerObject(car);
-        this.policeCar.setMinimapFlash(1);
+        (this.policeCar as CPoliceCar).setMinimapFlash(1);
         playGameSound(8, 1);
         this.actor = this.policeCar;
         return super.onTimerEvent(evt);
@@ -63,7 +71,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         return 1;
       }
       if (this.arrestPhase === 0xb) {
-        const distance = this.policeCar.getDistanceTo(this.suspect);
+        const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const st1 = fromDouble(distance);
         const st0 = fromInt32(1);
         // compare 1.0 with the distance
@@ -92,14 +100,14 @@ export class CPoliceArrestCommand extends CMovementCommand {
     finishCommand() {
       this.resetPositionHistory();
       if (this.arrestPhase === 0xa) {
-        const distance = this.policeCar.getDistanceTo(this.suspect);
+        const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const st0 = fromDouble(distance);
         const sw = fcomSW(st0, fromDouble(ARREST_DISTANCE));
         // distance > 5.0 (C0 and C3 clear) or unordered (C2 set)
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
           stopGameSound(8);
           this.arrestPhase = 0xc;
-          this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
+          this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
           const timeVal2 = this.world.getGameTimeValue();
           const wake2 = timeVal2 >>> 0;
           return this.world.scheduleEvent(this, 0x3ea, wake2);
@@ -113,7 +121,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       if (this.arrestPhase === 0xb) {
         stopGameSound(8);
-        const distance2 = this.policeCar.getDistanceTo(this.suspect);
+        const distance2 = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const st1 = fromDouble(distance2);
         const st0b = fromInt32(1);
         // compare 1.0 with the distance
@@ -135,15 +143,15 @@ export class CPoliceArrestCommand extends CMovementCommand {
           const captive = this.suspect;
           const host = captive.getHostObject();
           host.removeOccupant(captive);
-          this.suspect.setHostObject(this.policeCar);
+          this.suspect.setHostObject(this.policeCar as CPoliceCar);
           if (this.suspect.getCurrentCommand()) {
-            const cmd = this.suspect.getCurrentCommand();
+            const cmd = this.suspect.getCurrentCommand() as CUnitOrderCommand;
             cmd.cancelCommand();
           }
           this.hasSuspectAboard = 1;
         }
         this.arrestPhase = 0xc;
-        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
         const timeVal3 = this.world.getGameTimeValue();
         const wake3 = timeVal3 >>> 0;
         return this.world.scheduleEvent(this, 0x3ea, wake3);
@@ -172,12 +180,12 @@ export class CPoliceArrestCommand extends CMovementCommand {
         if ((doArrest) !== 0) {
           this.suspect.arrest();
         } else {
-          const carHost = this.policeCar.getHostObject();
+          const carHost = (this.policeCar as CPoliceCar).getHostObject();
           this.suspect.setHostObject(carHost);
           const s_5c = this.suspect;
-          const carHost2 = this.policeCar.getHostObject();
+          const carHost2 = (this.policeCar as CPoliceCar).getHostObject();
           carHost2.addOccupant(s_5c);
-          const carPos = this.policeCar.getPosition();
+          const carPos = (this.policeCar as CPoliceCar).getPosition();
           this.suspect.setCellPosition(carPos);
           if (this.world.getLocalPlayer() === owner) {
             const msg = G.stringTable.getString(0x1c, 1);
@@ -187,7 +195,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         }
       }
       super.finishCommand();
-      this.world.unregisterObject(this.policeCar);
+      this.world.unregisterObject(this.policeCar as CPoliceCar);
       return this.world.addToCategoryList(this.policeCar, 0xf);
     }
 
@@ -198,10 +206,10 @@ export class CPoliceArrestCommand extends CMovementCommand {
 
     // Original: sub_4460c5 at 0x4460c5
     /** Constructor (CPoliceArrestCommand). */
-    initPoliceArrestCommand(world: any, obj: any, a3: any): any {
+    initPoliceArrestCommand(world: CWorld, obj: CCharacter, a3: number): any {
       this.initMovementCommand(world);
       setClass(this, CPoliceArrestCommand);
-      let cell = obj.getPosition();
+      let cell: any = obj.getPosition();
       cell = world.getCellObjectId(cell);
       cell = world.getObjectById(cell);
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cell);

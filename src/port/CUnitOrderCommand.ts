@@ -6,10 +6,12 @@
 import { ugt } from "../runtime/mem.js";
 import { CCommand, CMovementCommand, setClass } from "./classes.ts";
 // </imports>
-import type { CPtr, CWorld } from "./classes.ts";
+import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
 
 // vtable 0x483a60
 export class CUnitOrderCommand extends CMovementCommand {
+    declare actor: CCharacter | 0;          // unit orders are given to characters
+    declare actionMode: number;             // copied from params[0] at the start
     // Original: sub_428500 at 0x428500
     // Execute. Event 1 resolves the ids, replaces the actor's current command with this one and sets its
     // order target and mode; then the movement runs until the target or actor dies.
@@ -36,16 +38,17 @@ export class CUnitOrderCommand extends CMovementCommand {
           }
         }
         if (this.actor.getCurrentCommand()) {
-          const previous = this.actor.getCurrentCommand();
+          const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
           if ((previous.getFactoryId() & 0xff) === 0x22) {
             if ((this.getFactoryId() & 0xff) === 0x22) {
               if (previous.getTargetObject() === this.destination) {
-                const attempts = previous.getAttemptCount();
-                this.setAttemptCount(attempts);
+                // factory id 0x22 is CExtortCommand
+                const attempts = (previous as CExtortCommand).getAttemptCount();
+                (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
               }
             }
           }
-          this.actor.getCurrentCommand().cancelCommand();
+          (this.actor.getCurrentCommand() as CUnitOrderCommand).cancelCommand();
           this.resumeStepPending = 1;
         }
         this.actor.setCurrentCommand(this);
@@ -75,7 +78,7 @@ export class CUnitOrderCommand extends CMovementCommand {
       const target = this.destination;
       if (target) {
         if (target.isAlive()) {
-          if (this.actor.isAlive()) {
+          if ((this.actor as CCharacter).isAlive()) {
             return super.onTimerEvent(eventCode);
           }
         }
@@ -87,7 +90,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_4286f0 at 0x4286f0
     finishCommand() {
       this.world.addToCategoryList(this, 0xf);
-      return this.actor.setCurrentCommand(0);
+      return (this.actor as CCharacter).setCurrentCommand(0);
     }
 
     // Original: sub_428711 at 0x428711
@@ -125,7 +128,7 @@ export class CUnitOrderCommand extends CMovementCommand {
 
     // Original: sub_4284b0 at 0x4284b0
     /** Constructor (CUnitOrderCommand). */
-    initUnitOrderCommand(world: CWorld, target: any, actor: any, mode: number): any {
+    initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): any {
       this.initMovementCommand(world);
       setClass(this, CUnitOrderCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 1, 1);               // 1 actor, 1 target, 1 param

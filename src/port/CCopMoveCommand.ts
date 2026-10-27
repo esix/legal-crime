@@ -3,16 +3,19 @@
 // <imports>
 import { CMovementCommand, setClass } from "./classes.ts";
 // </imports>
+import type { CCop, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x480b1c
 export class CCopMoveCommand extends CMovementCommand {
+    declare actor: CCop;                    // set by the constructor, never cleared
+    declare destination: CMapObject;        // set by the constructor, never changed
     // Original: sub_423ee0 at 0x423ee0
     // Execute.
     onTimerEvent(eventCode: any) {
       if (((eventCode << 16) >> 16) === 1) {
         // replace the actor's current command
         if (this.actor.getCurrentCommand()) {
-          const cmd = this.actor.getCurrentCommand();
+          const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;
           // cancelCommand is an empty method in the original command classes
           cmd.cancelCommand();
         }
@@ -39,7 +42,7 @@ export class CCopMoveCommand extends CMovementCommand {
 
     // Original: sub_423eb0 at 0x423eb0
     /** Constructor (CCopMoveCommand). */
-    initCopMoveCommand(world: any, dest: any, actor: any): any {
+    initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): any {
       this.initMovementCommand(world);                 // CMovementCommand ctor
       setClass(this, CCopMoveCommand);
       this.actor = actor;

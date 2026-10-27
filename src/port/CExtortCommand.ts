@@ -10,11 +10,12 @@ import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x483d24
 export class CExtortCommand extends CUnitOrderCommand {
+    declare attemptCount: number;           // failed capture attempts
     // Original: sub_428c11 at 0x428c11
     // Called when the unit arrives: attempts the capture if within 1.0 of the building, else attacks and
     // reschedules itself.
     finishCommand() {
-      if (!this.actor.isAlive()) {
+      if (!(this.actor as CCharacter).isAlive()) {
         return super.finishCommand();
       }
       const target = this.destination;
@@ -22,7 +23,7 @@ export class CExtortCommand extends CUnitOrderCommand {
         return super.finishCommand();
       }
       // getDistanceTo writes the float distance into this out-buffer and returns it.
-      const distance = this.actor.getDistanceTo(target);
+      const distance = (this.actor as CCharacter).getDistanceTo(target);
       const st1 = fromDouble(distance);    // float32 value, exact
       const st0 = fromInt32(1);
       // compare 1.0 with the distance
@@ -31,12 +32,12 @@ export class CExtortCommand extends CUnitOrderCommand {
       if ((sw & 0x100) !== 0) {
         return super.finishCommand();
       }
-      if (this.destination.attemptCapture(this.actor, this.attemptCount)) {
+      if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {
         return super.finishCommand();
       }
       this.attemptCount = ((this.attemptCount + 1) << 16) >> 16;
-      this.actor.attack(this.destination);
-      const alive = this.actor.isAlive();
+      (this.actor as CCharacter).attack(this.destination);
+      const alive = (this.actor as CCharacter).isAlive();
       if (!alive) {
         return alive;
       }
@@ -65,7 +66,7 @@ export class CExtortCommand extends CUnitOrderCommand {
 
     // Original: sub_429ac0 at 0x429ac0
     /** Sets the failed-attempt counter. */
-    setAttemptCount(count: any) {
+    setAttemptCount(count: number) {
       this.attemptCount = (count << 16) >> 16;
       return this.attemptCount;
     }

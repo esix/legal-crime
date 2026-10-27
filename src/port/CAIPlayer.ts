@@ -152,7 +152,7 @@ export class CAIPlayer extends CPlayer {
         toBusinessSearch = true;
       } else {
         if (this.isAttackingIntruder !== 0) {
-          cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget, unit, 3);
+          cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, 3);
           const issuerId = this.getObjectId();
           cmd.setIssuingPlayerId(issuerId);
           return this.world.issueCommand(cmd);

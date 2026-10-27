@@ -10,6 +10,7 @@ import { playGameSound, postGameMessage, stopGameSound } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, CMovementCommand, CPoliceCar, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.js";
+import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 // </imports>
 
 // Initial "nearest so far" distance of the police station search (float32).
@@ -17,6 +18,10 @@ const FAR_DISTANCE = 10000;
 
 // vtable 0x4859d0
 export class CPoliceRaidCommand extends CMovementCommand {
+    declare policeCar: CPoliceCar | 0;      // created at the start
+    declare policeStation: CPoliceStation | 0;  // found at the start (0 when there is none)
+    declare raidTarget: CBusinessBuilding | 0;  // the target business, from the start
+    declare raidPhase: number;              // 1..3
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
       return 0x21;
@@ -27,7 +32,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // 10000.0f), or 0.
     /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
     findNearestPoliceStation() {
-      let best = 0;
+      let best: CPoliceStation | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       const list = this.world.getCategoryList(0xd);
       let station = list.seek(4, 0);
@@ -35,7 +40,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         return best;
       }
       do {
-        const distance = this.raidTarget.getDistanceTo(station);
+        const distance = (this.raidTarget as CBusinessBuilding).getDistanceTo(station);
         const st0 = fromDouble(distance);  // float32 value, exact
         const dist = toFloat32(st0);
         const sw = fcomSW(st0, fromDouble(bestDist));
@@ -64,8 +69,8 @@ export class CPoliceRaidCommand extends CMovementCommand {
           return 1;
         }
         if (this.param(0) !== 0) {
-          const district = this.destination.getDistrictClass();
-          const bizType = this.destination.getBusinessType();
+          const district = (this.destination as CBusinessBuilding).getDistrictClass();
+          const bizType = (this.destination as CBusinessBuilding).getBusinessType();
           const tier = getBusinessValueTier(bizType);
           const player = this.getIssuingPlayer();
           if (!player) {
@@ -111,17 +116,17 @@ export class CPoliceRaidCommand extends CMovementCommand {
         if (this.param(0) !== 0) {
           playGameSound(0x1d, 0);
         }
-        const business = this.destination;
+        const business = this.destination as CBusinessBuilding;
         this.raidTarget = business;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
         this.raidPhase = 1;
-        const station = this.findNearestPoliceStation();
+        const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
         let car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
         this.policeCar = car;
         this.world.registerObject(car);
-        this.policeCar.setMinimapFlash(1);
+        (this.policeCar as CPoliceCar).setMinimapFlash(1);
         playGameSound(8, 1);
         this.actor = this.policeCar;
         return super.onTimerEvent(eventCode);
@@ -131,12 +136,12 @@ export class CPoliceRaidCommand extends CMovementCommand {
       }
       if (code === 3) {
         stopGameSound(8);
-        const owner = this.raidTarget.getOwner();
+        const owner = (this.raidTarget as CBusinessBuilding).getOwner();
         const localPlayer = this.world.getLocalPlayer();
         if (owner === localPlayer) {
           playGameSound(0x1a, 0);
           const msg = G.stringTable.getString(0x1c, 0);
-          const pos = this.raidTarget.getPosition();
+          const pos = (this.raidTarget as CBusinessBuilding).getPosition();
           postGameMessage(1, pos, msg);
         }
         const now = this.world.getGameTimeValue();
@@ -150,10 +155,10 @@ export class CPoliceRaidCommand extends CMovementCommand {
       if (code !== 4) {
         return 1;
       }
-      this.raidTarget.rerollBusinessType();
-      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
+      (this.raidTarget as CBusinessBuilding).rerollBusinessType();
+      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
       this.raidPhase = 3;
-      this.policeCar.setMinimapFlash(0);
+      (this.policeCar as CPoliceCar).setMinimapFlash(0);
       return super.onTimerEvent(eventCode);
     }
 
@@ -166,7 +171,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         return this.world.scheduleEvent(this, 3, wake);
       }
       super.finishCommand();
-      this.world.unregisterObject(this.policeCar);
+      this.world.unregisterObject(this.policeCar as CPoliceCar);
       return this.world.addToCategoryList(this.policeCar, 0xf);
     }
 
@@ -181,7 +186,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
 
     // Original: sub_445ca4 at 0x445ca4
     /** Constructor (CPoliceRaidCommand). */
-    initPoliceRaidCommand(world: any, target: any, a3: any): any {
+    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, a3: number): any {
       this.initMovementCommand(world);                  // CMovementCommand ctor
       setClass(this, CPoliceRaidCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // one target id, one param
