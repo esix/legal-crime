@@ -8,6 +8,8 @@ import { initLayout } from "../runtime/layouts.ts";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
+import { KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
@@ -37,9 +39,9 @@ export class CRankWindow {
 
     // Original: sub_45fd50 at 0x45fd50
     // Constructor. The world is only used here (not stored). Returns this.
-    // Phase 1 scans every live player (world list 2) and records the min and max over players of: cash, net
-    // income, the count of their units (list 1) whose unit type is not 7, and the counts of their legal and
-    // illegal businesses (list 0, kind 0). Phase 2 places the local player on each range as a bar length.
+    // Phase 1 scans every live player (WORLD_LIST.PLAYERS) and records the min and max over players of: cash, net
+    // income, the count of their units (CHARACTERS) that are not collectors, and the counts of their legal and
+    // illegal businesses (BUILDINGS of KIND.BUSINESS). Phase 2 places the local player on each range as a bar length.
     /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
     initGameRank(world: CWorld): this {
       this.surface = 0;
@@ -55,7 +57,7 @@ export class CRankWindow {
         mmIdx = mmIdx + 2;
         slot = slot + 1;
       } while (mmIdx < 11);
-      const playerList = world.getCategoryList(2);
+      const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(4, 0);
       if (player !== 0) {
         do {
@@ -73,11 +75,11 @@ export class CRankWindow {
               mm[0] = player.getCash();
             }
             let unitCount = 0;
-            const units = world.getCategoryList(1);
+            const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
             let unit = units.seek(4, 0);
             if (unit !== 0) {
               do {
-                if (unit.getOwner() === player && (unit.getUnitType() | 0) !== 7) {
+                if (unit.getOwner() === player && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                   unitCount = (unitCount + 1) | 0;
                 }
                 unit = units.seek(5, 0);
@@ -91,11 +93,11 @@ export class CRankWindow {
             }
             let illegalCount = 0;
             let legalCount = 0;
-            const buildings = world.getCategoryList(0);
+            const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
             let building = buildings.seek(4, 0);
             if (building !== 0) {
               do {
-                if (building.getOwner() === player && building.getKind() === 0) {
+                if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
                   if (building.isIllegal() !== 0) {
                     illegalCount = (illegalCount + 1) | 0;
                   } else {
@@ -148,11 +150,11 @@ export class CRankWindow {
             }
             case 2: {
               let tally = 0;
-              const units = world.getCategoryList(1);
+              const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
               let unit = units.seek(4, 0);
               if (unit !== 0) {
                 do {
-                  if (unit.getOwner() === localPlayer && (unit.getUnitType() | 0) !== 7) {
+                  if (unit.getOwner() === localPlayer && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                     tally = (tally + 1) | 0;
                   }
                   unit = units.seek(5, 0);
@@ -165,11 +167,11 @@ export class CRankWindow {
             }
             case 3: {
               let tally = 0;
-              const buildings = world.getCategoryList(0);
+              const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
               let building = buildings.seek(4, 0);
               if (building !== 0) {
                 do {
-                  if (building.getOwner() === localPlayer && building.getKind() === 0 && building.isIllegal() === 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && building.isIllegal() === 0) {
                     tally = (tally + 1) | 0;
                   }
                   building = buildings.seek(5, 0);
@@ -181,11 +183,11 @@ export class CRankWindow {
             }
             case 4: {
               let tally = 0;
-              const buildings = world.getCategoryList(0);
+              const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
               let building = buildings.seek(4, 0);
               if (building !== 0) {
                 do {
-                  if (building.getOwner() === localPlayer && building.getKind() === 0 && building.isIllegal() !== 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && building.isIllegal() !== 0) {
                     tally = (tally + 1) | 0;
                   }
                   building = buildings.seek(5, 0);
@@ -296,7 +298,7 @@ export class CRankWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.app.playSound(9, 0);
+        return G.app.playSound(SOUND.SELECT, 0);
       }
       return hover;
     }

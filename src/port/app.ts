@@ -5,6 +5,7 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
 import { atexit, crtOperatorDelete, cString, strstr } from "./crt.ts";
+import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
 import type { CText } from "../host/draw.ts";
@@ -254,7 +255,7 @@ export function setGameHudButton(commandCode: number, buttonIndex: number, sprit
 const RANK_CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 
 // Original: sub_4603a2 at 0x4603a2
-// Only the low 16 bits of x and y are used. If the point lies strictly inside RANK_CLOSE_BOX, plays sound 0 and
+// Only the low 16 bits of x and y are used. If the point lies strictly inside RANK_CLOSE_BOX, plays Click.wav and
 // returns 1; else returns 0.
 /** If the point is inside the game-rank window's close box, plays a click and returns 1. */
 export function handleRankWindowCloseClick(x: number, y: number): number {
@@ -264,6 +265,6 @@ export function handleRankWindowCloseClick(x: number, y: number): number {
     coord = x & 0xffff;
     if (coord <= RANK_CLOSE_BOX.left) return 0;
     if (coord >= RANK_CLOSE_BOX.right) return 0;
-    G.app.playSound(0, 0);
+    G.app.playSound(SOUND.CLICK, 0);
     return 1;
 }

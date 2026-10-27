@@ -11,6 +11,7 @@ import { uge, uint16, ult } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
@@ -162,13 +163,13 @@ export class CInfoWindow {
       }
       drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, 2, 2);
       if (this.buttonMode === 1) {
-        const okLabel = G.stringTable.getString(7, 0);
+        const okLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0);   // "OK"
         drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, 2, 2);
       }
       if (this.buttonMode === 2) {
-        const leftLabel = G.stringTable.getString(7, 1);
+        const leftLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1);   // "OK"
         drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, 1, 2);
-        const rightLabel = G.stringTable.getString(7, 2);
+        const rightLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2);   // "Cancel"
         drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, 1, 2);
       }
       if (this.tipIndex === -1) {
@@ -200,7 +201,8 @@ export class CInfoWindow {
 
     // Original: sub_448010 at 0x448010
     // x and y are compared as unsigned 16-bit values. Returns 1 (OK / first button), 2 (second button) or 0.
-    // Plays sound 0 on a hit.
+    // Plays sound 0 on a hit. The window opens both in the menus and in the game, so the id stays a number: it plays
+    // ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
     /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
     handleClick(x: number, y: number) {
       const mx = uint16(x);
@@ -230,6 +232,7 @@ export class CInfoWindow {
     // Original: sub_4480c1 at 0x4480c1
     // x and y are compared as unsigned 16-bit values. Sets hoveredButton (0..3); plays sound 9 when it becomes a
     // different non-zero value. Returns playSound's result when the sound is played, else hoveredButton.
+    // Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
     /** Sets the hovered button from the mouse position, playing a sound when it changes. */
     updateHoveredButton(x: number, y: number) {
       const mx = uint16(x);

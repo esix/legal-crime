@@ -7,6 +7,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
@@ -40,7 +42,7 @@ export class CMoneyWindow {
       slider.setDecButtonSrcRects(0xc8, 0x12c, 0xdc, 0x140, 0x14);
       slider.setIncButtonSrcRects(0x104, 0x12c, 0x118, 0x140, 0x14);
       slider.setValue(0);
-      const playerList = this.world.getCategoryList(2);
+      const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(4, 0);
       if (player === 0) {
         return this;
@@ -254,12 +256,12 @@ export class CMoneyWindow {
             recipItem = okList.moveNext();
           } while (recipItem !== 0);
         }
-        G.app.playSound(0, 0);
+        G.app.playSound(SOUND.CLICK, 0);
         return 1;
       }
       // Cancel button
       if (x > 0x1c2 && x < 0x226 && my > 0x1a2 && my < 0x1bb) {
-        G.app.playSound(0, 0);
+        G.app.playSound(SOUND.CLICK, 0);
         return 2;
       }
       let recipItem;                                            // used by the common tail below
@@ -376,7 +378,7 @@ export class CMoneyWindow {
       }
       let res = this.hoveredButton;
       if (res > 0 && res !== prevHovered) {
-        res = G.app.playSound(9, 0);
+        res = G.app.playSound(SOUND.SELECT, 0);
       }
       return res;
     }

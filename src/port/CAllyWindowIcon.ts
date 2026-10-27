@@ -3,6 +3,7 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -29,7 +30,7 @@ export class CAllyWindowIcon extends CRefItem {
       if (this.player === 0) {
         return 0;
       }
-      const list = this.world.getCategoryList(2);
+      const list = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let item = list.seek(4, 0);
       if (item !== 0 && this.player !== item) {
         do {

@@ -8,6 +8,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
 import { CMessageSendIcon, Rect } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
@@ -55,7 +57,7 @@ export class CMessageSendWindow {
         zoneCounters[k] = 0;
         k = k + 1;
       } while (k < 4);
-      const playerList = this.world.getCategoryList(2);
+      const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let otherPlayer = playerList.seek(4, 0);
       if (otherPlayer !== 0) {
         const items = this.playerItems;
@@ -237,12 +239,12 @@ export class CMessageSendWindow {
         if (coord > OK_BUTTON.x && coord < OK_BUTTON.x2) {
           okClicked = true;
         } else if (coord > CANCEL_BUTTON.x && coord < CANCEL_BUTTON.x2) {
-          G.app.playSound(0, 0);
+          G.app.playSound(SOUND.CLICK, 0);
           return 2;
         }
       }
       if (okClicked) {
-        G.app.playSound(0, 0);
+        G.app.playSound(SOUND.CLICK, 0);
         const okList = this.playerItems;
         let item = okList.moveFirst();
         if (item !== 0) {
@@ -362,7 +364,7 @@ export class CMessageSendWindow {
 
     // Original: sub_45da20 at 0x45da20
     // x and y are read as 16 bits. While dragging: clamps (x-0xf, y-0xf) into the zone of x and moves the icon.
-    // Otherwise updates hoveredButton and plays sound 9 when it changes to a button.
+    // Otherwise updates hoveredButton and plays select.wav when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
     handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
@@ -445,7 +447,7 @@ export class CMessageSendWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.app.playSound(9, 0);
+        return G.app.playSound(SOUND.SELECT, 0);
       }
       return hover;
     }

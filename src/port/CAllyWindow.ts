@@ -8,6 +8,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
@@ -75,7 +77,7 @@ export class CAllyWindow {
         zoneCounters[i] = 0;
         i = i + 1;
       } while (i < 4);
-      const playerList = this.world.getCategoryList(2);
+      const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(4, 0);
       if (player === 0) {
         return this;
@@ -249,9 +251,9 @@ export class CAllyWindow {
     }
 
     // Original: sub_45bd30 at 0x45bd30
-    // x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays sound 0 and issues a
+    // x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays Click.wav and issues a
     // CSetAllianceCommand per item (relation 1 if the item's x < split, else 2) to CWorld; returns 1. Button 2
-    // plays sound 0 and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
+    // plays Click.wav and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
     /** OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0). */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
@@ -260,7 +262,7 @@ export class CAllyWindow {
       const splitX = (((t / 2) | 0) + ZONES[0].x2 + 0x1e) | 0;
       if (clickY > 0x1f2 && clickY < 0x20b) {
         if (clickX > 0xfa && clickX < 0x15e) {
-          G.app.playSound(0, 0);
+          G.app.playSound(SOUND.CLICK, 0);
           const okList = this.playerItems;
           let item = okList.moveFirst();
           if (item === 0) {
@@ -287,7 +289,7 @@ export class CAllyWindow {
           return 1;
         }
         if (clickX > 0x1c2 && clickX < 0x226) {
-          G.app.playSound(0, 0);
+          G.app.playSound(SOUND.CLICK, 0);
           return 2;
         }
       }
@@ -383,7 +385,7 @@ export class CAllyWindow {
     // Original: sub_45c0a0 at 0x45c0a0
     // x and y are read as 16-bit values. Resets the hovered button to -1. While dragging, moves the item to
     // (x-15, y-15) clamped to the window; otherwise sets the hovered button to the one under the cursor and plays
-    // sound 9 when it changed to a button.
+    // select.wav when it changed to a button.
     /** Moves the dragged icon within the window, or updates the hovered button with a sound. */
     handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
@@ -429,7 +431,7 @@ export class CAllyWindow {
       }
       let retVal = this.hoveredButton;
       if ((retVal | 0) > -1 && retVal !== oldHover) {
-        retVal = G.app.playSound(9, 0);
+        retVal = G.app.playSound(SOUND.SELECT, 0);
       }
       return retVal;
     }

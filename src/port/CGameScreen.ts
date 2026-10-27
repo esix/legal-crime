@@ -21,7 +21,10 @@ import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Point, Rect, setClass } from "./classes.ts";
 import { cString, crtFloor, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMobileObject, CMsgLog, CPlayer, CWorld } from "./classes.ts";
@@ -309,7 +312,7 @@ export class CGameScreen {
       this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
       this.syncWaitStartTick = readTickCount() >>> 0;
       this.isSyncWindowShown = 1;
-      const syncText = G.stringTable.getString(5, 0);
+      const syncText = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0);   // "Game initializing!"
       this.syncWindowText = cString(syncText);
       this.isBannerShown = 0;
       G.app.loadSoundSlots(1);
@@ -672,7 +675,8 @@ export class CGameScreen {
 
     // Original: sub_40a160 at 0x40a160
     // Creates the 0xc8x0xc8 off-screen surface (minimapSurface), loads the screen resources, selects the first object
-    // of world list 4 (or list 3), centres the view on it and starts the game. Returns 1, or 0 on failure.
+    // of WORLD_LIST.LOCAL_BUILDINGS (or LOCAL_CHARACTERS), centres the view on it and starts the game. Returns 1, or 0
+    // on failure.
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
     startScreen(display: Display) {
       this.minimapSurface = display.createSurface(0xc8, 0xc8);
@@ -681,10 +685,10 @@ export class CGameScreen {
       if (retVal === 0) {
         return 0;
       }
-      let list = this.world.getCategoryList(4);
+      let list = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
       let first = list.seek(4, 0);
       if (first === 0) {
-        list = this.world.getCategoryList(3);
+        list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
         first = list.seek(4, 0);
       }
       this.selectOnly(first);
@@ -943,11 +947,11 @@ export class CGameScreen {
               pc = 0x40b103;
               continue;
             }
-            if (selected.getKind() === 0) {
+            if (selected.getKind() === KIND.BUSINESS) {
               pc = 0x40b5fd;
               continue;
             }
-            if (selected.getKind() !== 9) {
+            if (selected.getKind() !== KIND.HQ) {
               pc = 0x40ad3e;
               continue;
             }
@@ -955,28 +959,28 @@ export class CGameScreen {
               pc = 0x40acc8;
               continue;
             }
-            drawShadowedText(backBuf, G.stringTable.getString(5, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);
-            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(1)), fromDouble(PERCENT_SCALE)));
+            drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);   // "Headquarters"
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT_SCALE)));
             // sprintf(buf, fmt, double)
-            textBuf = format(G.stringTable.getString(5, 0x1b), sharePercent);
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(2)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.stringTable.getString(5, 0x1c), sharePercent);
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(3)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.stringTable.getString(5, 0x1d), sharePercent);
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
-            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(4)), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.stringTable.getString(5, 0x1e), sharePercent);
+            sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT_SCALE)));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
           case 0x40acc8: {
             const relation = selected.getRelation();
             if (relation === 1) {
-              drawShadowedText(backBuf, G.stringTable.getString(5, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);
+              drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);   // "Headquarters"
             } else if (relation === 2) {
-              drawShadowedText(backBuf, G.stringTable.getString(5, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);
+              drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);   // "Headquarters"
             }
             pc = 0x40ad3e;
             continue;
@@ -1020,7 +1024,7 @@ export class CGameScreen {
               continue;
             }
             const ownerName = owner.getName();
-            textBuf = format(G.stringTable.getString(5, 0x27), ownerName);
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x27), ownerName);   // "Owner: %s"
             if ((this.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
@@ -1030,7 +1034,7 @@ export class CGameScreen {
             continue;
           }
           case 0x40af11: {
-            if (selected.getKind() !== 0) {
+            if (selected.getKind() !== KIND.BUSINESS) {
               return;
             }
             if (selected.getOwner() !== this.world.getLocalPlayer()) {
@@ -1039,7 +1043,7 @@ export class CGameScreen {
             if (selected.getCurrentCommand() === 0) {
               return;
             }
-            if ((selected.getCurrentCommand().getFactoryId() & 0xff) === 0x16) {
+            if ((selected.getCurrentCommand().getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
               return;
             }
             const commandProgress = fromDouble(selected.getCurrentCommand().getProgress());
@@ -1061,12 +1065,12 @@ export class CGameScreen {
           }
           case 0x40b103: {
             const kind = selected.getKind();
-            if (kind === 5) {
+            if (kind === KIND.CHARACTER) {
               const unitType = selected.getUnitType();
               pc = ugt(unitType, 0xc) ? 0x40b2ad : INFO_BY_UNIT_TYPE[unitType];
               continue;
             }
-            if (kind === 0xc) {
+            if (kind === KIND.COP) {
               pc = 0x40b2f9;
               continue;
             }
@@ -1075,65 +1079,65 @@ export class CGameScreen {
           }
           case 0x40b138:
             // sprintf with the string as format, no arguments
-            textBuf = format(G.stringTable.getString(5, 1));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 1));   // "Thug"
             pc = 0x40b2cb;
             continue;
           case 0x40b15b:
-            textBuf = format(G.stringTable.getString(5, 2));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 2));   // "Pistol man"
             pc = 0x40b2cb;
             continue;
           case 0x40b17e:
-            textBuf = format(G.stringTable.getString(5, 3));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 3));   // "Thompson man"
             pc = 0x40b2cb;
             continue;
           case 0x40b1a1:
-            textBuf = format(G.stringTable.getString(5, 4));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 4));   // "Terrorist"
             pc = 0x40b2cb;
             continue;
           case 0x40b1c4:
-            textBuf = format(G.stringTable.getString(5, 5));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 5));   // "Sniper"
             pc = 0x40b2cb;
             continue;
           case 0x40b1e7:
-            textBuf = format(G.stringTable.getString(5, 6));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 6));   // "Collector"
             pc = 0x40b2cb;
             continue;
           case 0x40b20a:
-            textBuf = format(G.stringTable.getString(5, 7));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 7));   // "Cadillac"
             pc = 0x40b2cb;
             continue;
           case 0x40b22d:
-            textBuf = format(G.stringTable.getString(5, 8));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 8));   // "Shotgun man"
             pc = 0x40b2cb;
             continue;
           case 0x40b24d:
-            textBuf = format(G.stringTable.getString(5, 9));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 9));   // "Hit man"
             pc = 0x40b2cb;
             continue;
           case 0x40b26d:
-            textBuf = format(G.stringTable.getString(5, 0xa));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xa));   // "Thief"
             pc = 0x40b2cb;
             continue;
           case 0x40b28d:
-            textBuf = format(G.stringTable.getString(5, 0x57));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x57));   // "Godfather"
             pc = 0x40b2cb;
             continue;
           case 0x40b2ad:
-            textBuf = format(G.stringTable.getString(5, 0xb));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xb));   // "Unknown"
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
             if (selected.isDisguised() !== 0) {
-              textBuf += cString(G.stringTable.getString(5, 0xc));
+              textBuf += cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xc));   // "(Disguised)"
             }
             pc = 0x40b337;
             continue;
           case 0x40b2f9:
-            textBuf = format(G.stringTable.getString(5, 0xd));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xd));   // "Sergeant"
             pc = 0x40b337;
             continue;
           case 0x40b319:
-            textBuf = format(G.stringTable.getString(5, 0xe));
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xe));   // "Unkonwn"
             pc = 0x40b337;
             continue;
           case 0x40b337:
@@ -1149,21 +1153,21 @@ export class CGameScreen {
               pc = 0x40b6d8;
               continue;
             }
-            if (selected.getKind() !== 9) {
+            if (selected.getKind() !== KIND.HQ) {
               const income = formatNumberWithSpaces(selected.computeIncome());
-              textBuf = format(G.stringTable.getString(5, 0x22), income);
+              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x22), income);   // "Income: $%s"
               drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
             pc = 0x40b3f1;
             continue;
           case 0x40b3f1: {
-            if (selected.getKind() !== 0) {
+            if (selected.getKind() !== KIND.BUSINESS) {
               pc = 0x40b4f0;
               continue;
             }
             const accumulated = formatNumberWithSpaces(selected.getAccumulatedIncome());
-            textBuf = format(G.stringTable.getString(5, 0x23), accumulated);
-            if (selected.getIllegalKind() !== 5) {
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x23), accumulated);   // "Uncollected: $%s"
+            if (selected.getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
               drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
             jumpIndex = (selected.getIllegalKind() - 1) | 0;
@@ -1176,26 +1180,26 @@ export class CGameScreen {
           }
           case 0x40b482:
             sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT_SCALE)));
-            textBuf = format(G.stringTable.getString(5, 0x24), sharePercent);
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
           case 0x40b4f0:
-            if (selected.getKind() === 5) {
-              if (selected.getUnitType() === 7) {
+            if (selected.getKind() === KIND.CHARACTER) {
+              if (selected.getUnitType() === UNIT_TYPE.COLLECTOR) {
                 const carried = formatNumberWithSpaces(selected.getCarriedMoney());
-                textBuf = format(G.stringTable.getString(5, 0x25), carried);
+                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
                 drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
             }
             pc = 0x40b567;
             continue;
           case 0x40b567: {
-            if (selected.getKind() !== 5) {
+            if (selected.getKind() !== KIND.CHARACTER) {
               pc = 0x40af11;
               continue;
             }
-            if (selected.getUnitType() !== 0xb) {
+            if (selected.getUnitType() !== UNIT_TYPE.THIEF) {
               pc = 0x40af11;
               continue;
             }
@@ -1204,7 +1208,7 @@ export class CGameScreen {
               continue;
             }
             const carried = formatNumberWithSpaces(selected.getCarriedMoney());
-            textBuf = format(G.stringTable.getString(5, 0x26), carried);
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x26), carried);   // "Money carried: $%s"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
             continue;
@@ -1247,7 +1251,7 @@ export class CGameScreen {
               continue;
             }
             const salary = formatNumberWithSpaces(selected.getSalary());
-            textBuf = format(G.stringTable.getString(5, 0x21), salary);
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"
             drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
             continue;
@@ -1258,40 +1262,40 @@ export class CGameScreen {
             continue;
           case 0x40b764: {
             const districtClass = selected.getParentBlock().getDistrictClass();
-            if (districtClass === 0) {
-              textBuf = cString(G.stringTable.getString(5, 0xf));
-            } else if (districtClass === 1) {
-              textBuf = cString(G.stringTable.getString(5, 0x10));
-            } else if (districtClass === 2) {
-              textBuf = cString(G.stringTable.getString(5, 0x11));
+            if (districtClass === DISTRICT_CLASS.SLUM) {
+              textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xf));   // "Legal/Slum"
+            } else if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
+              textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x10));   // "Legal/Middle class"
+            } else if (districtClass === DISTRICT_CLASS.CENTER) {
+              textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x11));   // "Legal/Center"
             } else {
-              textBuf = cString(G.stringTable.getString(5, 0x12));
+              textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x12));   // "Legal"
             }
             pc = 0x40b664;
             continue;
           }
           case 0x40b816:
-            textBuf = cString(G.stringTable.getString(5, 0x13));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x13));   // "Bootlegging"
             pc = 0x40b664;
             continue;
           case 0x40b839:
-            textBuf = cString(G.stringTable.getString(5, 0x14));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x14));   // "Entertainment"
             pc = 0x40b664;
             continue;
           case 0x40b85c:
-            textBuf = cString(G.stringTable.getString(5, 0x15));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x15));   // "Gambling"
             pc = 0x40b664;
             continue;
           case 0x40b87f:
-            textBuf = cString(G.stringTable.getString(5, 0x16));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x16));   // "Troubleshooting"
             pc = 0x40b664;
             continue;
           case 0x40b8a2:
-            textBuf = cString(G.stringTable.getString(5, 0x17));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x17));   // "Support"
             pc = 0x40b664;
             continue;
           case 0x40b8c5:
-            textBuf = cString(G.stringTable.getString(5, 0x18));
+            textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x18));   // "Unknown"
             pc = 0x40b664;
             continue;
           case 0x40b8e8:
@@ -1581,7 +1585,7 @@ export class CGameScreen {
           // call at the end.
           let tail = -1;
           L_tail: {
-            if (hovered.getKind() === 0 || hovered.getKind() === 9) {
+            if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
               ({ x: labelX, y: labelY } = this.cellToScreen(hovered.getPosition()));
               labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
               labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
@@ -1610,30 +1614,30 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (hovered.getKind() === 9) {
+                      if (hovered.getKind() === KIND.HQ) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x28), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x28), name);   // "Attack %s"
                       } else {
                         // same with string (5, 0x29)
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x29), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x29), name);   // "Extort %s"
                       }
                       break;
                     case 1: case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x2a), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2a), name);   // "Attack %s"
                       break;
                     }
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x2b), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2b), name);   // "Extort %s"
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x2c), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2c), name);   // "Destroy %s"
                       break;
                     }
                   }
@@ -1652,29 +1656,29 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (hovered.getKind() === 9) {
+                      if (hovered.getKind() === KIND.HQ) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x2d), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2d), name);   // "Attack %s"
                       } else {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x2e), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2e), name);   // "Extort %s"
                       }
                       break;
                     case 1: case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x2f), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2f), name);   // "Attack %s"
                       break;
                     }
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x30), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x30), name);   // "Extort %s"
                       break;
                     }
                     case 3:
                       break;
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x31), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x31), name);   // "Destroy %s"
                       break;
                     }
                   }
@@ -1693,29 +1697,29 @@ export class CGameScreen {
                   if (ugt(t, 6)) break;
                   switch (t) {
                     case 0: case 5:
-                      if (hovered.getKind() === 9) {
+                      if (hovered.getKind() === KIND.HQ) {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x32), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x32), name);   // "Attack %s"
                       } else {
                         const name = hovered.getTypeName();
-                        textBuf = format(G.stringTable.getString(5, 0x33), name);
+                        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x33), name);   // "Extort %s"
                       }
                       break;
                     case 1: case 3:
                       break;
                     case 2: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x35), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x35), name);   // "Extort %s"
                       break;
                     }
                     case 4: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x36), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x36), name);   // "Destroy %s"
                       break;
                     }
                     case 6: {
                       const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(5, 0x34), name);
+                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x34), name);   // "Attack %s"
                       break;
                     }
                   }
@@ -1723,7 +1727,7 @@ export class CGameScreen {
                 }
               }
             } else {
-              if (hovered.getKind() === 0xb) {
+              if (hovered.getKind() === KIND.POLICE_STATION) {
                 ({ x: labelX, y: labelY } = this.cellToScreen(hovered.getPosition()));
                 labelX = (((labelX - this.scrollX) | 0) + this.mapViewLeft) | 0;
                 labelY = (((labelY - this.scrollY) | 0) + this.mapViewTop) | 0;
@@ -1766,24 +1770,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x37), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x37), name);   // "Attack %s"
                           break;
                         }
                         case 1: case 6: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x38), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x38), name);   // "Attack %s"
                           break;
                         }
                         case 2: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x39), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x39), name);   // "Attack %s"
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x3a), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3a), name);   // "Terminate %s"
                           break;
                         }
                       }
@@ -1805,24 +1809,24 @@ export class CGameScreen {
                       switch (t) {
                         case 0: case 5: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x3b), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3b), name);   // "Attack %s"
                           break;
                         }
                         case 1: case 6: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x3c), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3c), name);   // "Attack %s"
                           break;
                         }
                         case 2: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x3d), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3d), name);   // "Attack %s"
                           break;
                         }
                         case 3:
                           break;
                         case 4: {
                           const name = hovered.getTypeName();
-                          textBuf = format(G.stringTable.getString(5, 0x3e), name);
+                          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3e), name);   // "Terminate %s"
                           break;
                         }
                       }
@@ -1861,24 +1865,24 @@ export class CGameScreen {
                 case 0: {
                   const p = this.world.getCategoryFactor(0);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(5, 0x3f), d);
+                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3f), d);   // "%1.0f%% of income goes to savings"
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   break;
                 }
                 case 1: {
                   const p = this.world.getCategoryFactor(1);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(5, 0x40), d);
+                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x40), d);   // "%1.0f%% of income is used to bribe army"
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   favourFloor = crtFloor(lo, hi);
                   favour = toDouble(favourFloor);
                   if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(5, 0x41), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x41), favour);   // "Army own %1.0f points worth of favour"
                   } else {
                     // same with string (5, 0x42)
-                    textBuf = format(G.stringTable.getString(5, 0x42), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x42), favour);   // "Army own %1.0f point worth of favour"
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1886,16 +1890,16 @@ export class CGameScreen {
                 case 2: {
                   const p = this.world.getCategoryFactor(2);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(5, 0x43), d);
+                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x43), d);   // "%1.0f%% of income is used to bribe FBI"
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   favourFloor = crtFloor(lo, hi);
                   favour = toDouble(favourFloor);
                   if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(5, 0x44), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x44), favour);   // "FBI own %1.0f points worth of favour"
                   } else {
-                    textBuf = format(G.stringTable.getString(5, 0x45), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x45), favour);   // "FBI own %1.0f point worth of favour"
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1903,16 +1907,16 @@ export class CGameScreen {
                 case 3: {
                   const p = this.world.getCategoryFactor(3);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(5, 0x46), d);
+                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x46), d);   // "%1.0f%% of income is used to bribe politician"
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   favourFloor = crtFloor(lo, hi);
                   favour = toDouble(favourFloor);
                   if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(5, 0x47), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x47), favour);   // "Politician own %1.0f points worth of favour"
                   } else {
-                    textBuf = format(G.stringTable.getString(5, 0x48), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x48), favour);   // "Politician own %1.0f point worth of favour"
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1920,16 +1924,16 @@ export class CGameScreen {
                 case 4: {
                   const p = this.world.getCategoryFactor(4);
                   const d = toDouble(fromDouble(p));
-                  textBuf = format(G.stringTable.getString(5, 0x49), d);
+                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x49), d);   // "%1.0f%% of income is used to bribe police"
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
                   const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
                   [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
                   favourFloor = crtFloor(lo, hi);
                   favour = toDouble(favourFloor);
                   if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                    textBuf = format(G.stringTable.getString(5, 0x4a), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4a), favour);   // "Police own %1.0f points worth of favour"
                   } else {
-                    textBuf = format(G.stringTable.getString(5, 0x4b), favour);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4b), favour);   // "Police own %1.0f point worth of favour"
                   }
                   drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
                   break;
@@ -1941,16 +1945,16 @@ export class CGameScreen {
         } while (ult(category, 0xa));
       }
       if (this.textEntryWidget !== 0) {
-        textBuf = format(G.stringTable.getString(5, 0x4c));
+        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4c));   // "Message:"
         const mode = this.textEntryMode;
         if (mode === 0) {
-          textBuf = format(G.stringTable.getString(5, 0x4d));
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4d));   // "Message (enter):"
         } else if (mode === 9) {
-          textBuf = format(G.stringTable.getString(5, 0x4e));
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4e));   // "Message (F9):"
         } else if (mode === 0xb) {
-          textBuf = format(G.stringTable.getString(5, 0x4f));
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4f));   // "Message (F11):"
         } else if (mode === 0xc) {
-          textBuf = format(G.stringTable.getString(5, 0x50));
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
         }
         drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
       }
@@ -2028,10 +2032,10 @@ export class CGameScreen {
 
     // Original: sub_40df43 at 0x40df43
     // Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
-    // (cellX, cellY) and (cellX + 1, cellY). Grey = kind 2, blue = kind 0xb, silver = everything else; a cell that
-    // is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor.
-    // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal
-    // starting at cell (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
+    // (cellX, cellY) and (cellX + 1, cellY). Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; a
+    // cell that is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor. Row `row` of
+    // the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal starting at cell
+    // (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
     /** Draws map cells into the minimap pixels at half scale (two cells per pixel). */
     renderMinimapTerrainHalfScale(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
@@ -2052,7 +2056,7 @@ export class CGameScreen {
           kind = cellObj.getKind();
         } else {
           cellObj = 0;
-          kind = 2;
+          kind = KIND.ROAD;
         }
         const nextX = (cellX + 1) & 0xffff;
         if (this.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
@@ -2060,7 +2064,7 @@ export class CGameScreen {
           if (!cellObj) {
             cellObj = nextObj;
           }
-          if (nextObj.getKind() !== 2 && kind !== 0xb) {
+          if (nextObj.getKind() !== KIND.ROAD && kind !== KIND.POLICE_STATION) {
             kind = nextObj.getKind();
             cellObj = nextObj;
           }
@@ -2068,9 +2072,9 @@ export class CGameScreen {
         if (!cellObj) {
           return;
         }
-        if (kind === 2) {
+        if (kind === KIND.ROAD) {
           pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
-        } else if (kind === 0xb) {
+        } else if (kind === KIND.POLICE_STATION) {
           pixels.set(x, y, colors[4]);
         } else {
           pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
@@ -2106,10 +2110,10 @@ export class CGameScreen {
 
     // Original: sub_40e378 at 0x40e378
     // Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
-    // Grey = kind 2, blue = kind 0xb, silver = everything else; the right pixel of a cell that is not visible (fogged)
-    // is the fog colour G.fogColor (kind 0xb cells are never fogged).
-    // Row `row` of the diamond is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal
-    // starting at cell (0, row); the lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
+    // Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; the right pixel of a cell that is not
+    // visible (fogged) is the fog colour G.fogColor (police station cells are never fogged). Row `row` of the diamond
+    // is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal starting at cell (0, row); the
+    // lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
     /** Draws map cells into the minimap pixels at full scale (map fits the rect). */
     renderMinimapTerrain(pixels: PixelRect) {
       const colors = Array.from(this.colorTable, rgbaFromRgb565);
@@ -2123,10 +2127,10 @@ export class CGameScreen {
       const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
         const cell = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
         const kind = cell.getKind();
-        if (kind === 2) {
+        if (kind === KIND.ROAD) {
           pixels.set(x, y, colors[5]);
           pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[5] : fogColor);
-        } else if (kind === 0xb) {
+        } else if (kind === KIND.POLICE_STATION) {
           pixels.set(x, y, colors[4]);
           pixels.set(x + 1, y, colors[4]);
         } else {
@@ -2162,7 +2166,7 @@ export class CGameScreen {
     }
 
     // Original: sub_40e665 at 0x40e665
-    // Plots one pixel per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at half scale,
+    // Plots one pixel per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at half scale,
     // then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
     // in colour G.minimapFrameColor.
     /** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
@@ -2174,13 +2178,13 @@ export class CGameScreen {
       const originX = Math.trunc((pixels.width - mapSpan) / 2);
       const originY = Math.trunc((pixels.height - mapSpan) / 2);
       const halfSpan = Math.trunc(mapSpan / 2);
-      for (const list of [0, 1]) {
+      for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
         const objList = this.world.getCategoryList(list);
         for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
           const pos = mapObject.getPosition();
           const halfCellY = Math.trunc(highInt16(pos) / 2);
           const halfCellX = Math.trunc(int16(pos) / 2);
-          const color = list === 0 ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
+          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
           if (color !== null) {
             pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
           }
@@ -2195,7 +2199,7 @@ export class CGameScreen {
     }
 
     // Original: sub_40ebd0 at 0x40ebd0
-    // Plots two horizontal pixels per object of world lists 0 (buildings) and 1 (units) into the minimap pixels at
+    // Plots two horizontal pixels per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at
     // full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
     // TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
     /** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
@@ -2207,13 +2211,13 @@ export class CGameScreen {
       const originX = Math.trunc((pixels.width - mapSpan) / 2);
       const originY = Math.trunc((pixels.height - mapSpan) / 2);
       const halfSpan = Math.trunc(mapSpan / 2);
-      for (const list of [0, 1]) {
+      for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
         const objList = this.world.getCategoryList(list);
         for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
           const pos = mapObject.getPosition();
           const cellX = int16(pos);
           const cellY = highInt16(pos);
-          const color = list === 0 ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
+          const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject, this.world, colors);
           if (color !== null) {
             const x = originX + halfSpan - cellY + cellX;
             const y = originY + cellX + cellY;
@@ -2263,10 +2267,10 @@ export class CGameScreen {
             return cellObj;
         }
         let obj = this.world.getObjectById(this.world.getCellObjectId(cell));
-        if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5) {
+        if ((obj.getKind() | 0) === KIND.HQ && (obj.getRelation() | 0) !== 5) {
             candidate = obj;
         }
-        if (obj.getKind() === 0 && (obj.getRelation() | 0) !== 5) {
+        if (obj.getKind() === KIND.BUSINESS && (obj.getRelation() | 0) !== 5) {
             candidate = obj;
         }
         cellObj = obj;
@@ -2275,8 +2279,8 @@ export class CGameScreen {
             obj = occupants.seek(4, 0);
             while (obj !== 0) {
                 if ((obj.getRelation() | 0) !== 5) {
-                    if ((obj.getKind() | 0) === 5) {
-                        if ((obj.getUnitType() | 0) !== 7) {
+                    if ((obj.getKind() | 0) === KIND.CHARACTER) {
+                        if ((obj.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                             return obj;
                         }
                         candidate = obj;
@@ -2305,10 +2309,10 @@ export class CGameScreen {
                 obj = this.world.getObjectById(this.world.getCellObjectId(cell));
                 ({ x: cellScreenX, y: cellScreenY } = this.cellToScreen(cell));
                 if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
-                    if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5 && candidate === 0) {
+                    if ((obj.getKind() | 0) === KIND.HQ && (obj.getRelation() | 0) !== 5 && candidate === 0) {
                         candidate = obj;
                     }
-                    if (obj.getKind() === 0 && (obj.getRelation() | 0) !== 5 && candidate === 0) {
+                    if (obj.getKind() === KIND.BUSINESS && (obj.getRelation() | 0) !== 5 && candidate === 0) {
                         candidate = obj;
                     }
                 }
@@ -2320,10 +2324,10 @@ export class CGameScreen {
                         if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
                             && (obj.getRelation() | 0) !== 5
                             && stepCellObj.isVisible() !== 0) {
-                            if ((obj.getKind() | 0) !== 5) {
+                            if ((obj.getKind() | 0) !== KIND.CHARACTER) {
                                 return obj;
                             }
-                            if ((obj.getUnitType() | 0) !== 7) {
+                            if ((obj.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                                 return obj;
                             }
                             candidate = obj;
@@ -2419,20 +2423,20 @@ export class CGameScreen {
     }
 
     // Original: sub_40ffd0 at 0x40ffd0
-    // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first kind-9
-    // object of world list 4 is used; kind 4 plays sound 0x42. Appends the message to messageLog and returns its
-    // result.
+    // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
+    // (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; message kind 4 plays Message.wav. Appends the message to
+    // messageLog and returns its result.
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
     addMessage(kind: number, text: CText | 0, position: number) {
       let zero = 0;
       if (int16(position) < 0 || highInt16(position) < 0) {
-        const list = this.world.getCategoryList(4);
+        const list = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
         let object = list.seek(4, zero);
-        if (object !== 0 && object.getKind() !== 9) {
+        if (object !== 0 && object.getKind() !== KIND.HQ) {
           do {
             object = list.seek(5, 0);
             if (object === 0) break;
-          } while (object.getKind() !== 9);
+          } while (object.getKind() !== KIND.HQ);
         }
         if (object !== 0) {
           position = object.getPosition();
@@ -2443,7 +2447,7 @@ export class CGameScreen {
         }
       }
       if (kind === 4) {
-        playGameSound(0x42, 0);
+        playGameSound(SOUND.MESSAGE, 0);
       }
       return this.messageLog.addMessage(text, position, kind);
     }
@@ -2592,11 +2596,12 @@ export class CGameScreen {
           this.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
         }
       }
-      const chars = this.world.getCategoryList(1);
+      const chars = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let character = chars.seek(4, 0);
       if (character !== 0) {
         do {
-          // World list 1 holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites, flag).
+          // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
+          // flag).
           character.advanceAnimation(this.sprites, this.isAnimFrameDue);
           character = chars.seek(5, 0);
         } while (character !== 0);
@@ -2673,7 +2678,7 @@ export class CGameScreen {
           return;
         }
         this.isSyncWindowShown = 1;
-        this.syncWindowText = cString(G.stringTable.getString(5, 0x51));
+        this.syncWindowText = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x51));   // "Waiting player!"
         return;
       }
       this.syncWaitStartTick = readTickCount() >>> 0;
@@ -2702,7 +2707,7 @@ export class CGameScreen {
 
       // Shared tail 0x412884: no command selected — scroll the map view to the clicked cell.
       const scrollToClickedCell = (clickCell: number) => {
-        playGameSound(0, 0);
+        playGameSound(SOUND.CLICK, 0);
         this.centerViewOnCell(clickCell);
         return 0;
       };
@@ -2862,15 +2867,15 @@ export class CGameScreen {
       if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
         if (this.world.isCommandRelayEnabled() === 0) {
           this.hoveredMenuButton = noButton;
-          const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
+          const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
           if (!confirmWindow) {
             return discardInfoWindow(confirmWindow);
           }
           if (confirmWindow.openInfoWindow() === 0) {
             return discardInfoWindow(confirmWindow);
           }
-          confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
-          confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
+          confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
+          confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
           G.app.replaceInfoWindow(confirmWindow, 8);
           return 0;
         }
@@ -2878,15 +2883,15 @@ export class CGameScreen {
       // menu item: quit
       if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
         this.hoveredMenuButton = noButton;
-        const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(5, 0x52), 2);
+        const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
         if (!confirmWindow) {
           return discardInfoWindow(confirmWindow);
         }
         if (confirmWindow.openInfoWindow() === 0) {
           return discardInfoWindow(confirmWindow);
         }
-        confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
-        confirmWindow.setBodyLine(4, G.stringTable.getString(5, 0x54));
+        confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
+        confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
         G.app.replaceInfoWindow(confirmWindow, 5);
         return 0;
       }
@@ -2915,7 +2920,7 @@ export class CGameScreen {
               this.recruitIconSprite = -1;
               const command = new CObjectActionCommand().initObjectActionCommand(this.world, localPlayer.findHeadquarters(), 0xd);
               this.world.issueCommand(command);
-              playGameSound(0, 0);
+              playGameSound(SOUND.CLICK, 0);
               return 0;
             }
           }
@@ -2934,7 +2939,7 @@ export class CGameScreen {
                 (localPlayer as CLocalPlayer).orderRecruit(commandCode);
                 this.recruitOrderTick = readTickCount() >>> 0;
               }
-              playGameSound(0, 0);
+              playGameSound(SOUND.CLICK, 0);
               this.hudButtons[6 + k].setPressed(1);
             } else {
               slotBtn.setPressed(0);
@@ -2982,7 +2987,7 @@ export class CGameScreen {
               // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
               // the low 16 bits.
               if (unit.isCommandEnabled(commandCode) !== 0) {
-                playGameSound(0, 0);
+                playGameSound(SOUND.CLICK, 0);
                 btn.setPressed(1);
                 const armedCode = btn.getCommandCode();
                 this.armedButtonIndex = int16(armedCode);
@@ -3333,7 +3338,7 @@ export class CGameScreen {
           } else {
             canAddToSelection = 0;
           }
-          if (clicked.getKind() === 2 || clicked.getKind() === 3) {
+          if (clicked.getKind() === KIND.ROAD || clicked.getKind() === KIND.EMPTY_LOT) {
             canAddToSelection = 0;
             clicked = 0;
           }
@@ -3386,7 +3391,7 @@ export class CGameScreen {
       this.rubberBandEndX = (this.rubberBandEndX + ((this.scrollX - this.mapViewLeft) | 0)) | 0;
       this.rubberBandStartY = (this.rubberBandStartY + ((this.scrollY - this.mapViewTop) | 0)) | 0;
       this.rubberBandEndY = (this.rubberBandEndY + ((this.scrollY - this.mapViewTop) | 0)) | 0;
-      const units = this.world.getCategoryList(3);
+      const units = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
       let unit = units.seek(4, 0);
       if (unit !== 0) {
         do {
@@ -3395,7 +3400,7 @@ export class CGameScreen {
               && this.rubberBandEndX > screenX
               && this.rubberBandStartY < screenY
               && ((unit.getPickHeight() + this.rubberBandEndY) | 0) > screenY
-              && unit.getUnitType() !== 7) {
+              && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
             if (selectedAny !== 0) {
               this.toggleObjectSelection(unit);
             } else {
@@ -3822,12 +3827,12 @@ export class CGameScreen {
         const config = G.app.getConfig();
         const episode = config.getCurrentEpisode();
         const tipIndex = EPISODE_TIP_INDEX[episode];
-        const str = G.stringTable.getString(5, 0x55);
+        const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
         wnd = wnd.initTipWindow(str, 1, tipIndex);
         this.infoWindow = wnd;
       } else {
         let wnd = new CInfoWindow();
-        const str = G.stringTable.getString(5, 0x55);
+        const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
         wnd = wnd.initInfoWindow(str, 1);
         this.infoWindow = wnd;
       }
@@ -3946,7 +3951,7 @@ export class CGameScreen {
                 packet = chatPacket;
                 if (chatPacket !== 0) {
                     chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
-                    const players = this.world.getCategoryList(2);
+                    const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                     let player: CPlayer | 0 = players.seek(4, 0);
                     if (player !== 0) {
                         do {
@@ -4052,7 +4057,7 @@ export class CGameScreen {
 
     // Original: sub_410ae5 at 0x410ae5
     // In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
-    // CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (world list 2), and store
+    // CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (WORLD_LIST.PLAYERS), and store
     // the key in textEntryMode.
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
     openPrivateChatEntry(keyCode: number) {
@@ -4086,7 +4091,7 @@ export class CGameScreen {
       }
 
       // the first live player of the message group
-      const players = this.world.getCategoryList(2);
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = players.seek(4, 0);
       retVal = player;
       if (player !== 0) {
@@ -4190,7 +4195,7 @@ export class CGameScreen {
           this.recruitIconSprite = (this.hudButtons[6 + slot].getSpriteIndex() + 1) | 0;
           localPlayer.orderRecruit(button.getCommandCode());
         }
-        playGameSound(0, 0);
+        playGameSound(SOUND.CLICK, 0);
         this.hudButtons[6 + slot].setPressed(1);
       };
       // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
@@ -4210,31 +4215,31 @@ export class CGameScreen {
           return;
         }
         const button = this.hudButtons[buttonIndex];
-        playGameSound(0, 0);
+        playGameSound(SOUND.CLICK, 0);
         button.setPressed(1);
         this.armedButtonIndex = (button.getCommandCode() << 16) >> 16;
         G.app.setCursor(cursorIndex);
       };
       switch (KEY_HANDLERS[keyIndex]) {
         case 0x410f60: {                                    // 'H' / 'h'
-          // world list 4
-          const list = this.world.getCategoryList(4);
+          // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
+          const list = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
           let headquarters = list.seek(4, 0);
           if (headquarters !== 0) {
-            if (headquarters.getKind() !== 9) {
+            if (headquarters.getKind() !== KIND.HQ) {
               do {
                 headquarters = list.seek(5, 0);
                 if (headquarters === 0) {
                   break;
                 }
-              } while (headquarters.getKind() !== 9);
+              } while (headquarters.getKind() !== KIND.HQ);
             }
           }
           if (headquarters === 0) {
             return;
           }
           this.centerViewOnCell(headquarters.getPosition());
-          playGameSound(0, 0);
+          playGameSound(SOUND.CLICK, 0);
           return;
         }
         case 0x410fd7: {                                    // 'T' / 't': recruit slot 0
@@ -4384,7 +4389,7 @@ export class CGameScreen {
             return;
           }
           const btnD = this.hudButtons[4];
-          playGameSound(0, 0);
+          playGameSound(SOUND.CLICK, 0);
           btnD.setPressed(1);
           selected.issueCommand(btnD.getCommandCode());
           G.app.setCursor(0);
@@ -4399,7 +4404,7 @@ export class CGameScreen {
           if (selected === 0) {
             return;
           }
-          if (selected.getKind() !== 0) {
+          if (selected.getKind() !== KIND.BUSINESS) {
             return;
           }
           if (selected.getOwner() !== this.world.getLocalPlayer()) {
@@ -4412,7 +4417,7 @@ export class CGameScreen {
             return;
           }
           const btnR = this.hudButtons[5];
-          playGameSound(0, 0);
+          playGameSound(SOUND.CLICK, 0);
           selected.issueCommand(btnR.getCommandCode());
           return;
         }
@@ -4426,8 +4431,8 @@ export class CGameScreen {
             }
             if (entry.isMobileObject() !== 0) {
               if (entry.getOwner() === this.world.getLocalPlayer()) {
-                if (entry.getUnitType() !== 7) {
-                  playGameSound(0, 0);
+                if (entry.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+                  playGameSound(SOUND.CLICK, 0);
                   const grp = this.unitGroups[groupIdx];
                   if (grp.seek(4, 0) !== 0) {
                     do {
@@ -4477,7 +4482,7 @@ export class CGameScreen {
             if (entry.isStaticObject() === 0) {
               return;
             }
-            playGameSound(0, 0);
+            playGameSound(SOUND.CLICK, 0);
             const staticGroup = this.unitGroups[groupIdx];
             if (staticGroup.seek(4, 0) !== 0) {
               do {
@@ -4492,7 +4497,7 @@ export class CGameScreen {
           if (int16(this.unitGroups[groupIdx].items.getCount()) <= 0) {
             return;
           }
-          playGameSound(0, 0);
+          playGameSound(SOUND.CLICK, 0);
           const curSel = this.selectionList;
           let entry = curSel.seek(4, 0);
           if (entry !== 0) {
@@ -4653,8 +4658,8 @@ export class CGameScreen {
     }
 
     // Original: sub_414855 at 0x414855
-    // Selects the next eligible object of world list 3 after the current selection (wrapping around once), and
-    // centres the view on it.
+    // Selects the next eligible object of WORLD_LIST.LOCAL_CHARACTERS after the current selection (wrapping around
+    // once), and centres the view on it.
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
     selectNextObject() {
       let passedCurrent = 0;
@@ -4685,7 +4690,7 @@ export class CGameScreen {
       } else {
         passedCurrent = 1;
       }
-      const list = this.world.getCategoryList(3);
+      const list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
       let candidate = list.seek(4, 0);
       if (candidate !== 0 && passedCurrent === 0) {
         for (;;) {
@@ -4704,7 +4709,7 @@ export class CGameScreen {
       wrapped = 0;
       if (candidate !== 0) {
         for (;;) {
-          if (candidate.getUnitType() === 7) {
+          if (candidate.getUnitType() === UNIT_TYPE.COLLECTOR) {
             candidate = list.seek(5, 0);
             if (candidate === 0 && wrapped === 0) {
               // 0x477220 = "Next search Courier! Roll over"
@@ -4737,7 +4742,7 @@ export class CGameScreen {
 
 }
 
-// Minimap colour of a building (world list 0) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
+// Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
 // buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by sub_40e665 and sub_40ebd0.
 function minimapBuildingColor(building: CMapObject, colors: number[]) {
     const relation = building.getRelation();
@@ -4759,9 +4764,9 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
     }
 }
 
-// Minimap colour of a unit (world list 1): visible units are coloured by owner (local player: green, or dark green
-// for unit type 7; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is drawn
-// only when it is kind 0xc (cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
+// Minimap colour of a unit (WORLD_LIST.CHARACTERS): visible units are coloured by owner (local player: green, or dark
+// green for a collector; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is
+// drawn only when it is a cop (KIND.COP, cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
 // drawn. Shared by sub_40e665 and sub_40ebd0.
 function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
@@ -4770,7 +4775,7 @@ function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
             if (flashing()) {
                 return colors[7];
             }
-            return unit.getUnitType() === 7 ? colors[9] : colors[3];
+            return unit.getUnitType() === UNIT_TYPE.COLLECTOR ? colors[9] : colors[3];
         }
         if (unit.getOwner() === 0) {
             return flashing() ? colors[7] : colors[6];
@@ -4781,7 +4786,7 @@ function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
         const owner = unit.getOwner();
         return (world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2 ? colors[8] : colors[2];
     }
-    if (unit.getKind() !== 0xc) {
+    if (unit.getKind() !== KIND.COP) {
         return null;
     }
     return flashing() ? colors[7] : colors[6];

@@ -1,4 +1,4 @@
-// One row of the money-transfer window: a player from world list 2 plus its checked flag. Base CRefItem.
+// One row of the money-transfer window: a player from WORLD_LIST.PLAYERS plus its checked flag. Base CRefItem.
 // Original: vtable 0x491358, size 0x10.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
