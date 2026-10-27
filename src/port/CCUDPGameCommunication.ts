@@ -872,7 +872,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             }
             result = droppedSlot.getRecoveryPeerId();
             if ((result & 0xff) === (relayed.recoveryPeerId & 0xff)) {
-              result = droppedSlot.queueTurnPacket(turnPacket as CPacketAck);
+              result = droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
               break;
             }
             if (turnPacket === 0) break;
