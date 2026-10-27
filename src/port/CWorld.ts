@@ -10,13 +10,15 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.ts";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32, x87Eq, x87Le, x87Lt } from "../runtime/x87.ts";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.ts";
-import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
+import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
+import { FACTORY_ID, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
@@ -257,7 +259,7 @@ export class CWorld {
         }
         const occupantCount = uint16(cellObj.countLiveOccupants());
         if (occupantCount === 0) {
-            if (cellObj.getKind() === 2) {
+            if (cellObj.getKind() === KIND.ROAD) {
                 return 5;
             }
             return 4;
@@ -270,7 +272,7 @@ export class CWorld {
         if (!command) {
             return 2;
         }
-        if ((command.getFactoryId() & 0xff) === 0x17) {
+        if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
             const nextPeriod = roundUpToNextPeriod(this.getGameTimeValue());
             const interval = getBaseTimeInterval() >>> 0;
             const deadline = addGameTime(command.getTimestamp(), interval) >>> 0;
@@ -786,7 +788,7 @@ export class CWorld {
                         name = NAME_TABLES.gangsters[(rand() % 0xc6) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(1).containsNamedObjectOfOwner(name, owner);
+                        const taken = this.getCategoryList(WORLD_LIST.CHARACTERS).containsNamedObjectOfOwner(name, owner);
                         if (taken === 0) break;
                     }
                     break;
@@ -795,7 +797,7 @@ export class CWorld {
                         name = NAME_TABLES.kind2[(rand() % 8) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
+                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
                         if (taken === 0) break;
                     }
                     break;
@@ -804,7 +806,7 @@ export class CWorld {
                         name = NAME_TABLES.kind3[(rand() % 0xa) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
+                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
                         if (taken === 0) break;
                     }
                     break;
@@ -813,7 +815,7 @@ export class CWorld {
                         name = NAME_TABLES.kind4[(rand() % 0x1c) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
+                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
                         if (taken === 0) break;
                     }
                     break;
@@ -822,7 +824,7 @@ export class CWorld {
                         name = NAME_TABLES.kind5[(rand() % 0x10) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(0).containsNamedObjectOfOwner(name, owner);
+                        const taken = this.getCategoryList(WORLD_LIST.BUILDINGS).containsNamedObjectOfOwner(name, owner);
                         if (taken === 0) break;
                     }
                     break;
@@ -831,7 +833,7 @@ export class CWorld {
                         name = NAME_TABLES.bosses[(rand() % 5) | 0];
                         tries = (tries - 1) & 0xffff;
                         if (tries === 0) break;
-                        const taken = this.getCategoryList(2).containsTypeName(name);
+                        const taken = this.getCategoryList(WORLD_LIST.PLAYERS).containsTypeName(name);
                         if (taken === 0) break;
                     }
                     break;
@@ -881,7 +883,7 @@ export class CWorld {
     }
 
     // Original: sub_43b297 at 0x43b297
-    // A scheduled command gets event code 1.
+    // A scheduled command gets FACTORY_EVENT.EXECUTE.
     /** Relays the command to the output channel or executes it now / schedules it next hour */
     issueCommand(command: CFactoryObject) {
         if (this.isRelayMode !== 0) {
@@ -894,7 +896,7 @@ export class CWorld {
         command.setWorld(this);
         command.onBeforeIssue();
         if (command.executesImmediately() !== 0) {
-            const eventResult = command.onTimerEvent(1);
+            const eventResult = command.onTimerEvent(FACTORY_EVENT.EXECUTE);
             // onAfterIssue returns nothing, so the result is onTimerEvent's
             command.onAfterIssue();
             if (eventResult !== 0) {
@@ -905,7 +907,7 @@ export class CWorld {
         const gameTime = this.getGameTimeValue();
         // next whole hour
         const nextPeriod = roundUpToNextPeriod(gameTime);
-        const result = this.scheduleEvent(command, 1, nextPeriod);
+        const result = this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, nextPeriod);
         command.onAfterIssue();
         return result;
     }
@@ -928,13 +930,13 @@ export class CWorld {
             return 0;
         }
         if (cmd.executesImmediately() !== 0) {
-            if (cmd.onTimerEvent(1) !== 0) {
+            if (cmd.onTimerEvent(FACTORY_EVENT.EXECUTE) !== 0) {
                 crtOperatorDelete(cmd);
             }
         } else {
             const gameTime = this.getGameTimeValue();
             const nextPeriod = roundUpToNextPeriod(gameTime);
-            this.scheduleEvent(cmd, 1, nextPeriod);
+            this.scheduleEvent(cmd, FACTORY_EVENT.EXECUTE, nextPeriod);
         }
         return 1;
     }
@@ -993,10 +995,10 @@ export class CWorld {
         this.invokeNotifyCallback(player, 0x1000);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
-                postGameMessage(2, msgPos, G.stringTable.getString(0x13, 1));
+                postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
             } else {
                 const playerName = player.getName();
-                const fmt = G.stringTable.getString(0x13, 2);
+                const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 2);   // "%s has been eliminated."
                 const message = format(fmt, playerName);
                 postGameMessage(5, msgPos, message);
             }
@@ -1005,8 +1007,8 @@ export class CWorld {
     }
 
     // Original: sub_43b711 at 0x43b711
-    // In relay mode it then checks the remaining players (list 2) for the end of the game (messages 0x13/3 and
-    // 0x13/4).
+    // In relay mode it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
+    // TEXT_GROUP.WORLD 3 and 4).
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
     removePlayerAndCheckVictory(player: CPlayer) {
         const msgPos = NO_MESSAGE_POS;
@@ -1015,7 +1017,7 @@ export class CWorld {
             return this;
         }
         let n = 0;                         // 16-bit counter
-        const players = this.getCategoryList(2);
+        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
         let cand = players.seek(4, 0);
         if (cand !== 0) {
             do {
@@ -1037,7 +1039,7 @@ export class CWorld {
                     }
                 }
                 if (print) {
-                    postGameMessage(3, msgPos, G.stringTable.getString(0x13, 3));
+                    postGameMessage(3, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
                 }
             }
             this.gameRunning = 0;
@@ -1097,7 +1099,7 @@ export class CWorld {
             return 0;
         }
         if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
-            postGameMessage(3, msgPos, G.stringTable.getString(0x13, 4));
+            postGameMessage(3, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -1124,8 +1126,8 @@ export class CWorld {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
                                 const road = this.getObjectById(this.getCellObjectId(cell));
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return structure kind 1.
-                                if ((road.getStructureKind() | 0) === 1 && road.getFirstOccupant() === 0) {
+                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
+                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
                                     return road;
                                 }
                             }
@@ -1160,8 +1162,8 @@ export class CWorld {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
                                 const road = this.getObjectById(this.getCellObjectId(cell));
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return structure kind 1.
-                                if ((road.getStructureKind() | 0) === 1 && road.getFirstOccupant() === 0 &&
+                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
+                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
                                     road.isRestrictedRoad() === 0) {
                                     return road;
                                 }
@@ -1196,8 +1198,8 @@ export class CWorld {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
                                 const road = this.getObjectById(this.getCellObjectId(cell));
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return structure kind 1.
-                                if ((road.getStructureKind() | 0) === 1 && road.getFirstOccupant() === 0) {
+                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
+                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0) {
                                     return road;
                                 }
                             }
@@ -1296,16 +1298,16 @@ export class CWorld {
     }
 
     // Original: sub_43bee0 at 0x43bee0
-    // The message is string 0x13/5 with the local player's name, shown at the local player's kind-9 object.
+    // The message is string TEXT_GROUP.WORLD 5 with the local player's name, shown at the local player's HQ.
     /** Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position. */
     showWelcomeMessageAtLocalHq() {
         this.gameRunning = 1;
         let hqPos = NO_HQ_POS;
         if (this.getLocalPlayer() !== 0) {
-            const list = this.getCategoryList(0);
+            const list = this.getCategoryList(WORLD_LIST.BUILDINGS);
             let object = list.seek(4, 0);
             while (object !== 0) {
-                if ((object.getKind() | 0) === 9) {
+                if ((object.getKind() | 0) === KIND.HQ) {
                     const owner = object.getOwner();
                     if (owner === this.getLocalPlayer()) {
                         hqPos = object.getPosition();
@@ -1316,7 +1318,7 @@ export class CWorld {
         }
         const localPlayer = this.getLocalPlayer();
         const playerName = (localPlayer as CLocalPlayer).getName();
-        const fmt = G.stringTable.getString(0x13, 5);
+        const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
         const message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(0, hqPos, message);
         return; // the original returns a stale value here
@@ -1364,24 +1366,25 @@ export class CWorld {
     }
 
     // Original: sub_43c198 at 0x43c198
-    /** Inserts a victory-condition object into object list 0xe. */
+    /** Inserts a victory-condition object into WORLD_LIST.VICTORY_CONDITIONS. */
     addVictoryCondition(condition: CVictoryCondition) {
-        return this.addToCategoryList(condition, 0xe);
+        return this.addToCategoryList(condition, WORLD_LIST.VICTORY_CONDITIONS);
     }
 
     // Original: sub_43c1b2 at 0x43c1b2
-    // Walks the victory conditions (list 0xe) until one reports the episode end; whether it is a victory for the
-    // local player selects SUCCESSTEXT (message type 3) or FAILURETEXT (type 2) from the current episode file.
+    // Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
+    // a victory for the local player selects SUCCESSTEXT (message type 3) or FAILURETEXT (type 2) from the current
+    // episode file.
     /** On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks. */
     checkVictoryConditionsAndEndEpisode() {
         crtChkstk();
-        const list = this.getCategoryList(0xe);
+        const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
         let cond = list.seek(4, 0);
         if (cond === 0) {
             return cond;
         }
         for (;;) {
-            // List 0xe holds only victory conditions (added by addVictoryCondition).
+            // The list holds only victory conditions (added by addVictoryCondition).
             const met = cond.isEpisodeEndMet(this);
             if (met !== 0) break;
             cond = list.seek(5, 0);
@@ -1661,10 +1664,10 @@ export class CWorld {
     }
 
     // Original: sub_467050 at 0x467050
-    /** Returns the first player in list 2 whose episode-file id equals episodeId, or 0. */
+    /** Returns the first player in WORLD_LIST.PLAYERS whose episode-file id equals episodeId, or 0. */
     findPlayerByEpisodeId(episodeId: number) {
       const wantedId = uint16(episodeId);
-      const players = this.getCategoryList(2);
+      const players = this.getCategoryList(WORLD_LIST.PLAYERS);
       let player = players.seek(4, 0);
       for (;;) {
         if (player === 0) {
@@ -1812,8 +1815,8 @@ export class CWorld {
             word = readWord(" %s ");
         }
 
-        // UNIT <type> <player id> <x> <y> <paid> <AI control disabled> [name]; a Cadillac (type 5) comes with four
-        // passengers of type 2.
+        // UNIT <type> <player id> <x> <y> <paid> <AI control disabled> [name]; a Cadillac comes with four
+        // thompson men as passengers.
         while (word === "UNIT" && !epFile.eof) {
             const unit = epFile.scanValues(" %d %d %d %d %d %d");
             if (unit.count !== 6) {
@@ -1821,7 +1824,7 @@ export class CWorld {
             }
             const [unitType, playerId, x, y, paid, aiControlDisabled] = unit.values;
             let created;
-            if (int16(unitType) === 5) {
+            if (int16(unitType) === UNIT_TYPE.CADILLAC) {
                 const car = new CCadillac();
                 const owner = this.findPlayerByEpisodeId(playerId);
                 car.initCadillac(this, this.findFreeRoadCellNearXY(x, y), owner);
@@ -1833,7 +1836,7 @@ export class CWorld {
                 for (let i = 0; i < 4; i++) {
                     const passenger = new CCharacter();
                     const owner = this.findPlayerByEpisodeId(playerId);
-                    passenger.initCharacter(this, this.findFreeRoadCellNearXY(x, y), 2, owner);
+                    passenger.initCharacter(this, this.findFreeRoadCellNearXY(x, y), UNIT_TYPE.THOMPSON_MAN, owner);
                     if (int16(paid) === 0) {
                         passenger.setSalary(0);
                     }
@@ -1952,7 +1955,7 @@ export class CWorld {
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
-        this.scheduleEvent(this.timerObject, 1, startRef);
+        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
         this.scheduler.seekFirstEvent();
         this.localPlayerNumber = 1;
         this.syncPhase = 0;
@@ -2021,7 +2024,7 @@ export class CWorld {
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
-        this.scheduleEvent(this.timerObject, 1, startRef);
+        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
         this.scheduler.seekFirstEvent();
         this.localPlayerNumber = 0;
         this.syncPhase = 0;
@@ -2088,7 +2091,7 @@ export class CWorld {
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
-        this.scheduleEvent(this.timerObject, 1, startRef);
+        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, startRef);
         this.scheduler.seekFirstEvent();
         if (relayFlag === 0) {
             this.isRelayMode = 0;
@@ -2169,21 +2172,21 @@ export class CWorld {
     }
 
     // Original: sub_43b626 at 0x43b626
-    // The command is scheduled with event code 1 at getBaseTimeInterval() * 0x384 from time 0.
+    // The command is scheduled with FACTORY_EVENT.EXECUTE at getBaseTimeInterval() * 0x384 from time 0.
     /** Schedules a CDemoTimeoutCommand for the player 0x3c*0x384 time units from time 0. */
     schedulePlayerTimeoutCommand(player: CPlayer) {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
         const ticks = Math.imul(getBaseTimeInterval(), 0x384);
         const delay = ticks >>> 0;
-        return this.scheduleEvent(command, 1, delay);
+        return this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
     }
 
     // Original: sub_43bff1 at 0x43bff1
-    /** Returns the first list-2 object whose player number matches (16-bit), or 0. */
+    /** Returns the first WORLD_LIST.PLAYERS object whose player number matches (16-bit), or 0. */
     findPlayerById(playerId: number) {
         const wantedId = uint16(playerId);
-        const players = this.getCategoryList(2);
+        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
         let player = players.seek(4, 0);
         while (player !== 0) {
             if (uint16(player.getPlayerNumber()) === wantedId) {
@@ -2195,7 +2198,7 @@ export class CWorld {
     }
 
     // Original: sub_43c052 at 0x43c052
-    // The message is 0x13/6 when reasonFlag is set, else 0x13/7.
+    // The message is TEXT_GROUP.WORLD 6 when reasonFlag is set, else 7.
     /** Prints a left/dropped message for a live player with that id and removes it. */
     dropPlayerById(playerId: number, reasonFlag: number) {
         const player = this.findPlayerById(playerId);
@@ -2211,12 +2214,12 @@ export class CWorld {
 
         if (uint16(reasonFlag) !== 0) {
             const name = player.getName();
-            const fmt = G.stringTable.getString(0x13, 6);
+            const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 6);   // "%s has quit the game."
             const kickMsg = format(fmt, name);
             postGameMessage(1, msgParam, kickMsg);
         } else {
             const name = player.getName();
-            const fmt = G.stringTable.getString(0x13, 7);
+            const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 7);   // "%s has been dropped."
             const leaveMsg = format(fmt, name);
             postGameMessage(1, msgParam, leaveMsg);
         }
