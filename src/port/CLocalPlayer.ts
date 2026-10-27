@@ -7,31 +7,36 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
-// Timer event: issue a bribe allocation command (every 30 base intervals).
-const BRIBE_ALLOCATION_EVENT = 0x65;
+/** Timer event codes of CLocalPlayer. */
+const LOCAL_PLAYER_EVENT = {
+    /** Issue a bribe allocation command, every BRIBE_ALLOCATION_HOURS. */
+    BRIBE_ALLOCATION: 0x65,
+} as const;
+// Game hours between two bribe allocation commands.
+const BRIBE_ALLOCATION_HOURS = 0x1e;
 
 export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438437 at 0x438437
-    // vtable slot +0x24.
+    // vtable slot +0x24. Schedules the first bribe allocation within the first BRIBE_ALLOCATION_HOURS.
     onAddedToWorld() {
       const now = this.world.getGameTimeValue();
       // UNVERIFIED: the dividend is (uint32)this, the heap address of the object.
       // JS objects have no address; 0 is used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
       const baseInterval = getBaseTimeInterval();           // returns 0x3c
-      const period = Math.imul(baseInterval, 0x1e);
+      const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
       const phase = urem32(thisAddr, period, 0x438462);
       const wakeTime = (now + phase) | 0;
       const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, BRIBE_ALLOCATION_EVENT, wakeTimeRef);
+      this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);
       return super.onAddedToWorld();
     }
 
     // Original: sub_438490 at 0x438490
     // vtable slot +0x2c. eventCode is compared as a 16-bit value.
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) !== BRIBE_ALLOCATION_EVENT) {
+      if (int16(eventCode) !== LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION) {
         // the base class result is returned (not 1)
         return super.onTimerEvent(eventCode);
       }
@@ -40,19 +45,18 @@ export class CLocalPlayer extends CPlayer {
       command = command.initBribeAllocationCommand(this.world, categoryFactors);
       this.world.issueCommand(command);
       const baseInterval = getBaseTimeInterval();           // returns 0x3c
-      const period = Math.imul(baseInterval, 0x1e);
+      const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
       const delay = period >>> 0;
       const gameTime = this.world.getGameTimeValue();
       const wakeTime = addGameTime(gameTime, delay);
       const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, BRIBE_ALLOCATION_EVENT, wakeTimeRef);
+      this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);
       return 1;
     }
 
     // Original: sub_4383e0 at 0x4383e0
     /** Constructor (CLocalPlayer). */
     initLocalPlayer(cash: number, world: CWorld, index: number): this {
-      // CPlayer ctor
       this.initPlayer(cash, world, index);
       setClass(this, CLocalPlayer);
       this.auxFlag = 1;

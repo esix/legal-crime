@@ -21,8 +21,8 @@ export function getMinutesPerWeek(): number {
 // Original: sub_402d20
 /** Returns the 32-bit sum of a time value and a delta. */
 export function addGameTime(time: number, delta: number): number {
-  // 32-bit add, wraps
-  return (time + delta) | 0;
+    // 32-bit add, wraps
+    return (time + delta) | 0;
 }
 
 // Original: sub_408b87 at 0x408b87
@@ -41,7 +41,9 @@ export function getAppTicksPerSecond(): number {
 }
 
 // Original: sub_416790 at 0x416790
-/** Returns the constant time interval 0x3c (60). */
+// The game's base time interval is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
+// durations in game hours are written as Math.imul(getBaseTimeInterval(), hours).
+/** Returns 0x3c (60), the number of game minutes in one game hour. */
 export function getBaseTimeInterval(): number {
     return 0x3c;
 }
@@ -78,26 +80,26 @@ export function isGameTimeEqual(firstTime: number, secondTime: number): number {
 // and stores the result in another.)
 /** Returns the next multiple of 60 minutes strictly above a game time. */
 export function roundUpToNextPeriod(time: number): number {
-  const periodA = getBaseTimeIntervalIndirect();
-  const periodB = getBaseTimeIntervalIndirect();
-  const q = udiv32(time, periodB, 0x42988d);
-  return Math.imul(periodA, (q + 1) | 0) >>> 0;
+    const periodA = getBaseTimeIntervalIndirect();
+    const periodB = getBaseTimeIntervalIndirect();
+    const q = udiv32(time, periodB, 0x42988d);
+    return Math.imul(periodA, (q + 1) | 0) >>> 0;
 }
 
 // Original: sub_402ce0 at 0x402ce0 (a CPtr method)
 // (time / P) * P with P = getWeekLengthMinutes(), unsigned.
 /** Returns a game time rounded down to a multiple of one week (10080 minutes). */
 export function roundDownToWeek(time: number): number {
-  const t0 = getWeekLengthMinutes();
-  const d = getWeekLengthMinutes();
-  return Math.imul(t0, udiv32(time, d, 0x402cfd)) >>> 0;
+    const weekLength = getWeekLengthMinutes();
+    const divisor = getWeekLengthMinutes();
+    return Math.imul(weekLength, udiv32(time, divisor, 0x402cfd)) >>> 0;
 }
 
 // Original: sub_402d30 at 0x402d30 (a CPtr method)
 // As roundDownToWeek but (time / P + 1) * P.
 /** Returns the next multiple of one week (10080 minutes) strictly above a game time. */
 export function roundUpToNextWeek(time: number): number {
-  const t0 = getWeekLengthMinutes();
-  const d = getWeekLengthMinutes();
-  return Math.imul(t0, (udiv32(time, d, 0x402d4d) + 1) | 0) >>> 0;
+    const weekLength = getWeekLengthMinutes();
+    const divisor = getWeekLengthMinutes();
+    return Math.imul(weekLength, (udiv32(time, divisor, 0x402d4d) + 1) | 0) >>> 0;
 }
