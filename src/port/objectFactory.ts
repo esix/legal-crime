@@ -16,7 +16,7 @@ const TYPE_ID_JUMP_TABLE = [
 ];
 
 // Original: sub_42fe20 at 0x42fe20
-// Only the low byte of typeId is used. The switch dispatches on the targets of the original's 50-entry jump
+// typeId is a FACTORY_ID (ids.ts); only its low byte is used. The switch dispatches on the targets of the original's 50-entry jump
 // table (TYPE_ID_JUMP_TABLE, index id-1). Unknown ids hit assert("0", "World\\OBJCREAT.CPP", 0x103).
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
 export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
@@ -24,88 +24,88 @@ export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
     const caseIndex = (typeId & 0xff) - 1;
     const target = ugt(caseIndex, 0x31) ? 0x4301bc : TYPE_ID_JUMP_TABLE[caseIndex];
     switch (target) {
-        case 0x42fe3f:                                   // id 1
+        case 0x42fe3f:                                   // id 1 = FACTORY_ID.MAP_SETUP
             obj = new CMapSetupControl().initMapSetupControlDefault();
             break;
-        case 0x42fe62:                                   // id 2
+        case 0x42fe62:                                   // id 2 = FACTORY_ID.ADD_PLAYER
             obj = new CAddPlayerControl().initAddPlayerControlDefault();
             break;
-        case 0x42fe82:                                   // id 3
+        case 0x42fe82:                                   // id 3 = FACTORY_ID.START_GAME
             obj = new CStartGameControl().initStartGameControl();
             break;
-        case 0x42fea2:                                   // id 4
+        case 0x42fea2:                                   // id 4 = FACTORY_ID.TURN_ACK
             obj = new CTurnAckControl().initTurnAckControlDefault();
             break;
-        case 0x42fec2:                                   // id 5
+        case 0x42fec2:                                   // id 5 = FACTORY_ID.TURN_BEGIN
             obj = new CTurnBeginControl().initTurnBeginControlDefault();
             break;
-        case 0x42fee2:                                   // id 6
+        case 0x42fee2:                                   // id 6 = FACTORY_ID.JOIN_REQUEST
             obj = new CJoinRequestControl().initJoinRequestControlDefault();
             break;
-        case 0x42ff02:                                   // id 7
+        case 0x42ff02:                                   // id 7 = FACTORY_ID.ASSIGN_PLAYER_NUMBER
             obj = new CAssignPlayerNumberControl().initAssignPlayerNumberControlDefault();
             break;
-        case 0x42ff22:                                   // id 19
+        case 0x42ff22:                                   // id 19 = FACTORY_ID.JOIN_CONFIRMED
             obj = new CJoinConfirmedControl().initJoinConfirmedControlDefault();
             break;
-        case 0x42ff42:                                   // id 20
+        case 0x42ff42:                                   // id 20 = FACTORY_ID.BUY_BUSINESS
             obj = new CBuyBusinessCommand().initBuyBusinessCommandDefault();
             break;
-        case 0x42ff62:                                   // id 21
+        case 0x42ff62:                                   // id 21 = FACTORY_ID.UPGRADE_BUSINESS
             obj = new CUpgradeBusinessCommand().initUpgradeBusinessCommandDefault();
             break;
-        case 0x42ff82:                                   // id 22
+        case 0x42ff82:                                   // id 22 = FACTORY_ID.RECRUIT
             obj = new CRecruitCommand().initRecruitCommandDefault();
             break;
-        case 0x42ffa2:                                   // id 23
+        case 0x42ffa2:                                   // id 23 = FACTORY_ID.UNIT_ORDER
             obj = new CUnitOrderCommand().initUnitOrderCommandDefault();
             break;
-        case 0x42ffc2:                                   // id 24
+        case 0x42ffc2:                                   // id 24 = FACTORY_ID.OBJECT_ACTION
             obj = new CObjectActionCommand().initObjectActionCommandDefault();
             break;
-        case 0x42ffe2:                                   // id 26
+        case 0x42ffe2:                                   // id 26 = FACTORY_ID.BRIBE_ALLOCATION
             obj = new CBribeAllocationCommand().initBribeAllocationCommandDefault();
             break;
-        case 0x430002:                                   // id 27
+        case 0x430002:                                   // id 27 = FACTORY_ID.BUILD_HQ
             obj = new CBuildHQCommand().initBuildHQCommandDefault();
             break;
-        case 0x430022:                                   // id 30
+        case 0x430022:                                   // id 30 = FACTORY_ID.REPAIR
             obj = new CRepairCommand().initRepairCommandDefault();
             break;
-        case 0x430042:                                   // id 31
+        case 0x430042:                                   // id 31 = FACTORY_ID.MAP_BLOCK_CHUNK
             obj = new CMapBlockChunkControl().initMapBlockChunkControlDefault();
             break;
-        case 0x430065:                                   // id 32
+        case 0x430065:                                   // id 32 = FACTORY_ID.MAP_START_POINT_CHUNK
             obj = new CMapStartPointChunkControl().initMapStartPointChunkControlDefault();
             break;
-        case 0x430088:                                   // id 33
+        case 0x430088:                                   // id 33 = FACTORY_ID.POLICE_RAID
             obj = new CPoliceRaidCommand().initPoliceRaidCommandDefault();
             break;
-        case 0x4300a8:                                   // id 34
+        case 0x4300a8:                                   // id 34 = FACTORY_ID.EXTORT
             obj = new CExtortCommand().initExtortCommandDefault();
             break;
-        case 0x4300c8:                                   // id 36
+        case 0x4300c8:                                   // id 36 = FACTORY_ID.VOICE_MESSAGE
             obj = new CVoiceMessageCommand().initVoiceMessageCommandDefault();
             break;
-        case 0x4300e8:                                   // id 37
+        case 0x4300e8:                                   // id 37 = FACTORY_ID.SET_ALLIANCE
             obj = new CSetAllianceCommand().initSetAllianceCommandDefault();
             break;
-        case 0x430108:                                   // id 38
+        case 0x430108:                                   // id 38 = FACTORY_ID.BOARD_CAR
             obj = new CBoardCarCommand().initBoardCarCommandDefault();
             break;
-        case 0x430128:                                   // id 39
+        case 0x430128:                                   // id 39 = FACTORY_ID.PATROL
             obj = new CPatrolCommand().initPatrolCommandDefault();
             break;
-        case 0x430148:                                   // id 40
+        case 0x430148:                                   // id 40 = FACTORY_ID.STEAL
             obj = new CStealCommand().initStealCommandDefault();
             break;
-        case 0x430165:                                   // id 41
+        case 0x430165:                                   // id 41 = FACTORY_ID.GIVE_MONEY
             obj = new CGiveMoneyCommand().initGiveMoneyCommandDefault();
             break;
-        case 0x430182:                                   // id 42
+        case 0x430182:                                   // id 42 = FACTORY_ID.DEMO_TIMEOUT
             obj = new CDemoTimeoutCommand().initDemoTimeoutCommandDefault();
             break;
-        case 0x43019f:                                   // id 50
+        case 0x43019f:                                   // id 50 = FACTORY_ID.NO_OP
             obj = new CNoOpControl().initNoOpControl();
             break;
         case 0x4301bc:                                   // default (ids 8..18, 25, 28, 29, 35, 43..49, other)
