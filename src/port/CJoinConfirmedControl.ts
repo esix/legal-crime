@@ -4,13 +4,14 @@
 // <imports>
 import { uint16 } from "../runtime/mem.ts";
 import { CAssignPlayerNumberControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 
 // vtable 0x485964
 export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     // Original: sub_404a10 at 0x404a10
     getFactoryId() {
-      return 0x13;
+      return FACTORY_ID.JOIN_CONFIRMED;
     }
 
     // Original: sub_404a17 at 0x404a17

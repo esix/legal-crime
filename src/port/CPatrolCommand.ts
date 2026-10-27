@@ -2,8 +2,9 @@
 // waypointA/waypointB are resolved from targetIds[1]/[2] when the command starts; neither constructor sets them.
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
-import { CCommand, CUnitOrderCommand, setClass } from "./classes.ts";
+import { CCommand, CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CMapObject, CWorld } from "./classes.ts";
 
@@ -14,7 +15,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_429375 at 0x429375
     // Execute.
     onTimerEvent(eventCode: number) {
-      if (((eventCode << 16) >> 16) === 1) {
+      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
         this.waypointA = this.world.getObjectById(this.targetId(1));
         const pointB = this.world.getObjectById(this.targetId(2));
         this.waypointB = pointB;
@@ -45,7 +46,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
       const nowTime = this.world.getGameTimeValue();
       const wakeTime = addGameTime(nowTime, intervalTime);
       const wakeAt = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, 0x3ea, wakeAt);
+      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wakeAt);
     }
 
     // Original: sub_429450 at 0x429450
@@ -56,7 +57,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
 
     // Original: sub_429b70 at 0x429b70
     getFactoryId() {
-      return 0x27;
+      return FACTORY_ID.PATROL;
     }
 
     // Original: sub_4292e0 at 0x4292e0

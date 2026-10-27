@@ -6,7 +6,10 @@ import { G } from "../runtime/globals.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
@@ -42,21 +45,21 @@ export class CGiveMoneyCommand extends CCommand {
         const msgPos = NO_MESSAGE_POS;
         const amountText = formatNumberWithSpaces(amount);
         const name = payee.getName();
-        const fmt = G.stringTable.getString(0x19, 3);
+        const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 3);   // "$%s given to %s."
         // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
         const message = format(fmt, name, amountText);
         postGameMessage(0, msgPos, message);
-        playGameSound(4, 0);
+        playGameSound(SOUND.BUSINESS, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
           const msgPos2 = NO_MESSAGE_POS;
           const amountText = formatNumberWithSpaces(amount);
           const name = payer.getName();
-          const fmt = G.stringTable.getString(0x19, 4);
+          const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 4);   // "$%s received from %s."
           // UNVERIFIED: the original sprintf into a 0x100-byte stack buffer is unbounded and can overflow.
           const message2 = format(fmt, name, amountText);
           postGameMessage(0, msgPos2, message2);
-          playGameSound(4, 0);
+          playGameSound(SOUND.BUSINESS, 0);
         }
       }
       this.finishCommand();
@@ -65,7 +68,7 @@ export class CGiveMoneyCommand extends CCommand {
 
     // Original: sub_429bc0 at 0x429bc0
     getFactoryId() {
-      return 0x29;
+      return FACTORY_ID.GIVE_MONEY;
     }
 
     // Original: sub_429470 at 0x429470

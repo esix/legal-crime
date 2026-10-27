@@ -6,13 +6,31 @@
 import { idiv32, int16 } from "../runtime/mem.ts";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
-import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
+import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
 import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.ts";
+import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CHotelHQ, CWorld } from "./classes.ts";
 
-// Favour action required to recruit each unit type 0..11 (table at 0x483790); 0x36 = none.
-const RECRUIT_FAVOURS = [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13];
+// Favour action required to recruit each unit type 0..11 (table at 0x483790); FAVOUR.NONE = none.
+const RECRUIT_FAVOURS = [
+    FAVOUR.NONE,                    // THUG
+    FAVOUR.RECRUIT_PISTOL_MAN,      // PISTOL_MAN
+    FAVOUR.RECRUIT_THOMPSON_MAN,    // THOMPSON_MAN
+    FAVOUR.RECRUIT_TERRORIST,       // TERRORIST
+    FAVOUR.RECRUIT_SNIPER,          // SNIPER
+    FAVOUR.RECRUIT_CADILLAC,        // CADILLAC
+    FAVOUR.NONE,                    // 6
+    FAVOUR.NONE,                    // COLLECTOR
+    FAVOUR.RECRUIT_SHOTGUN_MAN,     // SHOTGUN_MAN
+    FAVOUR.RECRUIT_HITMAN,          // HITMAN
+    FAVOUR.NONE,                    // 10
+    FAVOUR.RECRUIT_THIEF            // THIEF
+];
+
+// Timer event: the recruit time is over; pay and create the unit.
+const RECRUIT_READY_EVENT = 0x3e8;
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
@@ -32,7 +50,7 @@ export class CRecruitCommand extends CCommand {
         return 1;
       }
       const code = eventCode & 0xffff;
-      if (code === 1) {
+      if (code === FACTORY_EVENT.EXECUTE) {
         this.recruitSite = this.world.getObjectById(this.actorId(0));
         const player = this.getIssuingPlayer();
         if (!player.isAlive()) {
@@ -57,15 +75,15 @@ export class CRecruitCommand extends CCommand {
         this.endTime.setValue(endValue >>> 0);
         this.recruitSite.setCurrentCommand(this);
         const end = this.endTime.getValue();
-        this.world.scheduleEvent(this, 0x3e8, (end >>> 0));
+        this.world.scheduleEvent(this, RECRUIT_READY_EVENT, (end >>> 0));
         return 1;
       }
-      if (code !== 0x3e8) {
+      if (code !== RECRUIT_READY_EVENT) {
         return 1;
       }
       const player = this.getIssuingPlayer();
       if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
-        // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; 0x36 = none
+        // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; FAVOUR.NONE = none
         const favourTable = new Int32Array(12);
         for (let i = 0; i < 12; i++) {
           favourTable[i] = RECRUIT_FAVOURS[i];
@@ -73,7 +91,7 @@ export class CRecruitCommand extends CCommand {
         // UNVERIFIED: no bounds check in the original; a type >= 12 reads past the stack copy.
         const favourId = favourTable[this.recruitUnitType];
         let ok = true;
-        if (favourId !== 0x36) {
+        if (favourId !== FAVOUR.NONE) {
           if (!player.spendFavoursFor(favourId)) {
             ok = false;
           }
@@ -81,7 +99,7 @@ export class CRecruitCommand extends CCommand {
         if (ok) {
           player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
           let unit;
-          if (this.recruitUnitType !== 5) {
+          if (this.recruitUnitType !== UNIT_TYPE.CADILLAC) {
             let newUnit = new CCharacter();
             const owner = this.getIssuingPlayer();
             // type, read before the cell search
@@ -103,28 +121,28 @@ export class CRecruitCommand extends CCommand {
             const target = (type >>> 0) > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[type];
             switch (target) {
               case 0x42767d:
-                playGameSound(0xc1, 0);
+                playGameSound(SOUND.THUG_ARRIVE, 0);
                 break;
               case 0x4277c9:
-                playGameSound(0x38, 0);
+                playGameSound(SOUND.NEW_CAR, 0);
                 break;
               case 0x4277da:
-                playGameSound(0x7c, 0);
+                playGameSound(SOUND.PISTOL_ARRIVE, 0);
                 break;
               case 0x4277eb:
-                playGameSound(0x91, 0);
+                playGameSound(SOUND.SHOTGUN_ARRIVE, 0);
                 break;
               case 0x4277ff:
-                playGameSound(0x70, 0);
+                playGameSound(SOUND.HITMAN_ARRIVE, 0);
                 break;
               case 0x427810:
-                playGameSound(0x9d, 0);
+                playGameSound(SOUND.SNIPER_ARRIVE, 0);
                 break;
               case 0x427824:
-                playGameSound(0xb5, 0);
+                playGameSound(SOUND.THOMPSON_ARRIVE, 0);
                 break;
               case 0x427838:
-                playGameSound(0x5c, 0);
+                playGameSound(SOUND.BOMBMAN_ARRIVE, 0);
                 break;
               default:
                 throw new Error('sub_427505: unexpected jump-table target 0x' + target.toString(16));
@@ -155,7 +173,7 @@ export class CRecruitCommand extends CCommand {
     // Original: sub_429830 at 0x429830
     // Factory type id.
     getFactoryId() {
-      return 0x16;
+      return FACTORY_ID.RECRUIT;
     }
 
     // Original: sub_4274b5 at 0x4274b5

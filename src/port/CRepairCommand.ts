@@ -4,24 +4,28 @@
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { CCommand, CPtr, setClass } from "./classes.ts";
+import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
+
+// Timer event: the next repair step.
+const REPAIR_STEP_EVENT = 0x3eb;
 
 export class CRepairCommand extends CCommand {
     declare repairStartTime: CPtr;
     declare repairEndTime: CPtr;
     // Original: sub_4289e8 at 0x4289e8
-    // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
-    // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
+    // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
+    // (REPAIR_STEP_EVENT) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.
     onTimerEvent(eventCode: number) {
       const building = this.world.getObjectById(this.actorId(0));
       const player = this.getIssuingPlayer();
       if (!building || !player) {
         return 1;
       }
-      if (((eventCode << 16) >> 16) === 1) {
+      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
         const start = this.world.getGameTimeValue();
         this.repairStartTime.setValue(start);
         building.setCurrentCommand(this);
@@ -51,7 +55,7 @@ export class CRepairCommand extends CCommand {
       const interval2 = getBaseTimeInterval();
       const wakeTime = (now2 + interval2) | 0;
       const wake = wakeTime >>> 0;
-      this.world.scheduleEvent(this, 0x3eb, wake);
+      this.world.scheduleEvent(this, REPAIR_STEP_EVENT, wake);
       return 1;
     }
 
@@ -73,7 +77,7 @@ export class CRepairCommand extends CCommand {
     // Original: sub_429a10 at 0x429a10
     // Factory type id.
     getFactoryId() {
-      return 0x1e;
+      return FACTORY_ID.REPAIR;
     }
 
     // Original: sub_4289a0 at 0x4289a0

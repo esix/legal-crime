@@ -2,6 +2,7 @@
 // Original: vtable 0x476284, size 0x14.
 // <imports>
 import { CControl, randomBelow, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -14,7 +15,7 @@ export class CTurnBeginControl extends CControl {
 
     // Original: sub_404756 at 0x404756
     getFactoryId() {
-      return 5;
+      return FACTORY_ID.TURN_BEGIN;
     }
 
     // Original: sub_404760 at 0x404760

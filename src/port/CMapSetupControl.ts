@@ -9,6 +9,7 @@ import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTyp
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
 import { clock, memmove, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
+import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -41,7 +42,7 @@ export class CMapSetupControl extends CControl {
 
     // Original: sub_403450 at 0x403450
     getFactoryId() {
-      return 1;
+      return FACTORY_ID.MAP_SETUP;
     }
 
     // Original: sub_403457 at 0x403457
@@ -113,7 +114,7 @@ export class CMapSetupControl extends CControl {
       this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
-        (this.world as CWorld).addToCategoryList(this, 0xf);
+        (this.world as CWorld).addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       }
       // the original returns a stale value here
       return;

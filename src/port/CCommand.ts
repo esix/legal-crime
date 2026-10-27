@@ -6,6 +6,7 @@
 import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CLocalPlayer, CWorld } from "./classes.ts";
 
@@ -283,7 +284,7 @@ export class CCommand extends CFactoryObject {
     /** Completes the command: queues it on world delete list, clears actor's current command. */
     // Returns any: subclasses return other values (the original returns whatever the last call left).
     finishCommand(): any {
-      return this.world.addToCategoryList(this, 0xf);
+      return this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_426a90 at 0x426a90

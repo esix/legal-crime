@@ -4,6 +4,7 @@
 // Original: vtable 0x483c0c, size 0x28.
 // <imports>
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 
 // The price of a hotel HQ.
@@ -31,7 +32,7 @@ export class CBuildHQCommand extends CCommand {
 
     // Original: sub_4299d0 at 0x4299d0
     getFactoryId() {
-      return 0x1b;
+      return FACTORY_ID.BUILD_HQ;
     }
 
     // Original: sub_430380 at 0x430380

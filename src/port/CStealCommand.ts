@@ -1,5 +1,5 @@
 // Order for a unit to steal money: at an enemy business or HQ the unit takes the money; at its own HQ (or own
-// category-3 business) it hands the carried money to its owner. Extends CUnitOrderCommand, no fields of its own;
+// collection centre) it hands the carried money to its owner. Extends CUnitOrderCommand, no fields of its own;
 // Execute is inherited. Factory id 0x28.
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
@@ -8,7 +8,10 @@ import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, KIND } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CWorld } from "./classes.ts";
 
@@ -46,11 +49,11 @@ export class CStealCommand extends CUnitOrderCommand {
           if (destOwner2 !== actorOwner2) {
             break end;
           }
-          if ((this.destination as CMapObject).getKind() !== 9) {
-            if ((this.destination as CMapObject).getKind()) {
+          if ((this.destination as CMapObject).getKind() !== KIND.HQ) {
+            if ((this.destination as CMapObject).getKind()) {          // not KIND.BUSINESS
               break end;
             }
-            if ((this.destination as CBusinessBuilding).getBusinessCategory() !== 3) {
+            if ((this.destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
               break end;
             }
           }
@@ -66,18 +69,17 @@ export class CStealCommand extends CUnitOrderCommand {
           if (carried <= 0) {
             break end;
           }
-          // format: string group 0x1d entry 0x16 ("%s ... $%ld")
           const typeName = (this.actor as CCharacter).getTypeName();
-          const fmtStr = G.stringTable.getString(0x1d, 0x16);
+          const fmtStr = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x16);   // "%s brought $%ld."
           const message = format(fmtStr, typeName, carried);
           const pos = (this.destination as CMapObject).getPosition();
           postGameMessage(0, pos, message);
           break end;
         }
         let amount = 0;
-        if (!(this.destination as CMapObject).getKind()) {
+        if (!(this.destination as CMapObject).getKind()) {           // KIND.BUSINESS
           amount = (this.destination as CBusinessBuilding).collectIncome();
-        } else if ((this.destination as CMapObject).getKind() === 9) {
+        } else if ((this.destination as CMapObject).getKind() === KIND.HQ) {
           let victim = (this.destination as CMapObject).getOwner() as CPlayer;
           amount = victim.getCash();
           if (amount > 0) {
@@ -102,9 +104,9 @@ export class CStealCommand extends CUnitOrderCommand {
           const amountStr = formatNumberWithSpaces(amount);
           const owner4 = (this.actor as CCharacter).getOwner() as CPlayer;
           const ownerName = owner4.getName();
-          const fmtStr2 = G.stringTable.getString(0x1d, 0x15);
+          const fmtStr2 = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x15);   // "%s stole $%s."
           const message2 = format(fmtStr2, ownerName, amountStr);
-          playGameSound(0x35, 0);
+          playGameSound(SOUND.THIEF_STEAL, 0);
           const pos2 = (this.destination as CMapObject).getPosition();
           postGameMessage(1, pos2, message2);
           break end;
@@ -112,9 +114,9 @@ export class CStealCommand extends CUnitOrderCommand {
         const amountStr2 = formatNumberWithSpaces(amount);
         const destOwner4 = (this.destination as CMapObject).getOwner() as CPlayer;
         const ownerName2 = destOwner4.getName();
-        const fmtStr3 = G.stringTable.getString(0x1d, 0x14);
+        const fmtStr3 = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);   // "$%s stolen from %s."
         const message3 = format(fmtStr3, ownerName2, amountStr2);
-        playGameSound(0x35, 0);
+        playGameSound(SOUND.THIEF_STEAL, 0);
         const pos3 = (this.destination as CMapObject).getPosition();
         postGameMessage(0, pos3, message3);
       }
@@ -123,7 +125,7 @@ export class CStealCommand extends CUnitOrderCommand {
 
     // Original: sub_42fce0 at 0x42fce0
     getFactoryId() {
-      return 0x28;
+      return FACTORY_ID.STEAL;
     }
 
     // Original: sub_42fc60 at 0x42fc60

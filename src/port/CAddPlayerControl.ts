@@ -6,6 +6,7 @@
 import { isNetPlayerStatusNegative } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -20,7 +21,7 @@ export class CAddPlayerControl extends CControl {
     // Original: sub_404091 at 0x404091
     // Factory type id.
     getFactoryId() {
-      return 2;
+      return FACTORY_ID.ADD_PLAYER;
     }
 
     // Original: sub_404098 at 0x404098

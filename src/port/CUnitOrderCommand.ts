@@ -4,7 +4,8 @@
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
 import { ugt } from "../runtime/mem.ts";
-import { CCommand, CMovementCommand, setClass } from "./classes.ts";
+import { CCommand, CMovementCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
 
@@ -13,10 +14,10 @@ export class CUnitOrderCommand extends CMovementCommand {
     declare actor: CCharacter | 0;          // unit orders are given to characters
     declare actionMode: number;             // copied from params[0] at the start
     // Original: sub_428500 at 0x428500
-    // Execute. Event 1 resolves the ids, replaces the actor's current command with this one and sets its
-    // order target and mode; then the movement runs until the target or actor dies.
+    // Execute. FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
+    // its order target and mode; then the movement runs until the target or actor dies.
     onTimerEvent(eventCode: number) {
-      if (((eventCode << 16) >> 16) === 1) {
+      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
         this.actor = this.world.getObjectById(this.actorId(0));
         this.destination = this.world.getObjectById(this.targetId(0));
         this.actionMode = this.param(0) | 0;
@@ -29,20 +30,20 @@ export class CUnitOrderCommand extends CMovementCommand {
         if (this.world.isCommandRelayEnabled() === 0) {
           const host = this.actor.getHostObject();
           if (host) {
-            if (host.getKind() === 0xc) {
+            if (host.getKind() === KIND.COP) {
               return 1;
             }
-            if (host.getKind() === 5) {
+            if (host.getKind() === KIND.CHARACTER) {
               return 1;
             }
           }
         }
         if (this.actor.getCurrentCommand()) {
           const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
-          if ((previous.getFactoryId() & 0xff) === 0x22) {
-            if ((this.getFactoryId() & 0xff) === 0x22) {
+          if ((previous.getFactoryId() & 0xff) === FACTORY_ID.EXTORT) {
+            if ((this.getFactoryId() & 0xff) === FACTORY_ID.EXTORT) {
               if (previous.getTargetObject() === this.destination) {
-                // factory id 0x22 is CExtortCommand
+                // FACTORY_ID.EXTORT is CExtortCommand
                 const attempts = (previous as CExtortCommand).getAttemptCount();
                 (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
               }
@@ -90,7 +91,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_4286f0 at 0x4286f0
     // Returns any: subclasses return other values (the original returns whatever the last call left).
     finishCommand(): any {
-      this.world.addToCategoryList(this, 0xf);
+      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       return (this.actor as CCharacter).setCurrentCommand(0);
     }
 
@@ -110,8 +111,8 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4298e0 at 0x4298e0
-    getFactoryId() {
-      return 0x17;
+    getFactoryId(): number {
+      return FACTORY_ID.UNIT_ORDER;
     }
 
     // Original: sub_429930 at 0x429930

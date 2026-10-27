@@ -7,8 +7,11 @@ import { G } from "../runtime/globals.ts";
 import { int16, ule } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, toFloat32, x87Ge, x87Le, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
-import { CMovementCommand, CPoliceCar, randomBelow, setClass } from "./classes.ts";
+import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, randomBelow, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
+import { FACTORY_ID, FAVOUR, WORLD_LIST } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
@@ -26,12 +29,12 @@ export class CPoliceArrestCommand extends CMovementCommand {
     declare arrestPhase: number;            // 0xa, 0xb or 0xc
     declare phaseStartTime: number;
     // Original: sub_446123 at 0x446123
-    /** Returns the police station (world list 0xd) nearest the target, within 10000. */
+    /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
     findNearestPoliceStation() {
       let nearest: CPoliceStation | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let dist = 0;                          // float32
-      const stations = this.world.getCategoryList(0xd);
+      const stations = this.world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
       let station = stations.seek(4, 0);
       if (station === 0) {
         return nearest;
@@ -53,7 +56,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
     onTimerEvent(eventCode: number) {
       // Only the low 16 bits of the event are used, also when passed on to the base class.
       const evt = int16(eventCode);
-      if (evt === 1) {
+      if (evt === FACTORY_EVENT.EXECUTE) {
         // The original assumes a station exists; with none, the next call throws.
         const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
@@ -62,11 +65,11 @@ export class CPoliceArrestCommand extends CMovementCommand {
         this.policeCar = car;
         this.world.registerObject(car);
         (this.policeCar as CPoliceCar).setMinimapFlash(1);
-        playGameSound(8, 1);
+        playGameSound(SOUND.POLICE_S, 1);
         this.actor = this.policeCar;
         return super.onTimerEvent(evt);
       }
-      if (evt !== 0x3ea) {
+      if (evt !== MOVEMENT_EVENT.STEP) {
         return 1;
       }
       if (this.arrestPhase === 0xb) {
@@ -101,22 +104,22 @@ export class CPoliceArrestCommand extends CMovementCommand {
         const distanceFp = fromDouble(distance);
         // distance > 5.0, or unordered
         if (!x87Le(distanceFp, fromDouble(ARREST_DISTANCE))) {
-          stopGameSound(8);
+          stopGameSound(SOUND.POLICE_S);
           this.arrestPhase = 0xc;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
           const timeVal2 = this.world.getGameTimeValue();
           const wake2 = timeVal2 >>> 0;
-          return this.world.scheduleEvent(this, 0x3ea, wake2);
+          return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake2);
         }
         this.arrestPhase = 0xb;
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
         const timeVal = this.world.getGameTimeValue();
         const wake = timeVal >>> 0;
-        return this.world.scheduleEvent(this, 0x3ea, wake);
+        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
       }
       if (this.arrestPhase === 0xb) {
-        stopGameSound(8);
+        stopGameSound(SOUND.POLICE_S);
         const distance2 = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const distanceFp = fromDouble(distance2);
         const one = fromInt32(1);
@@ -126,9 +129,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
           if (suspectOwner === localPlayer) {
             // The original tests tick % 2 (signed), which is non-zero exactly when the tick count is odd.
             if ((readTickCount() & 1) !== 0) {
-              playGameSound(0x1b, 0);
+              playGameSound(SOUND.POLICE_ARREST1, 0);
             } else {
-              playGameSound(0x1c, 0);
+              playGameSound(SOUND.POLICE_ARREST2, 0);
             }
           }
           const captive = this.suspect;
@@ -145,24 +148,24 @@ export class CPoliceArrestCommand extends CMovementCommand {
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
         const timeVal3 = this.world.getGameTimeValue();
         const wake3 = timeVal3 >>> 0;
-        return this.world.scheduleEvent(this, 0x3ea, wake3);
+        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake3);
       }
       if (this.hasSuspectAboard !== 0) {
         let doArrest = 1;
         const owner = this.suspect.getOwner();
         if (owner && this.bypassFavours === 0) {
-          if (owner.hasFavoursFor(0x29)) {
-            owner.spendFavoursFor(0x29);
+          if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_HIGH)) {
+            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_HIGH);
             if (!(((randomBelow(0x64) << 16) >> 16) > 0x46)) {
               doArrest = 0;
             }
-          } else if (owner.hasFavoursFor(0x27)) {
-            owner.spendFavoursFor(0x27);
+          } else if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_MID)) {
+            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_MID);
             if (!(((randomBelow(0x64) << 16) >> 16) > 0x32)) {
               doArrest = 0;
             }
-          } else if (owner.hasFavoursFor(0x24)) {
-            owner.spendFavoursFor(0x24);
+          } else if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_LOW)) {
+            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_LOW);
             if (!(((randomBelow(0x64) << 16) >> 16) > 0x1e)) {
               doArrest = 0;
             }
@@ -179,7 +182,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           const carPos = (this.policeCar as CPoliceCar).getPosition();
           this.suspect.setCellPosition(carPos);
           if (this.world.getLocalPlayer() === owner) {
-            const msg = G.stringTable.getString(0x1c, 1);
+            const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);   // "Cops release the gangster."
             const pos = this.suspect.getPosition();
             postGameMessage(0, pos, msg);
           }
@@ -187,12 +190,12 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       super.finishCommand();
       this.world.unregisterObject(this.policeCar as CPoliceCar);
-      return this.world.addToCategoryList(this.policeCar as CPoliceCar, 0xf);
+      return this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_4466d0 at 0x4466d0
     getFactoryId() {
-      return 0x21;
+      return FACTORY_ID.POLICE_RAID;              // shared with CPoliceRaidCommand
     }
 
     // Original: sub_4460c5 at 0x4460c5

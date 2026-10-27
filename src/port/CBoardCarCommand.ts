@@ -3,6 +3,7 @@
 // Original: vtable 0x485514, size 0x60.
 // <imports>
 import { CUnitOrderCommand, setClass } from "./classes.ts";
+import { FACTORY_ID, KIND, UNIT_TYPE } from "./ids.ts";
 import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 // </imports>
 
@@ -15,16 +16,16 @@ export class CBoardCarCommand extends CUnitOrderCommand {
       if (mover) {
         if (mover.isAlive()) {
           const host = (this.actor as CCharacter).getHostObject();
-          if (host.getKind() !== 5) {
+          if (host.getKind() !== KIND.CHARACTER) {
             const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
             if (occupants) {
               let boarded = 0;
               let occupant = occupants.seek(4, boarded);
               if (occupant) {
                 do {
-                  if (occupant.getKind() === 5) {
-                    if (occupant.getUnitType() === 5) {
-                      // Kind 5 with unit type 5 is always a CCadillac, the only class with boardPassenger.
+                  if (occupant.getKind() === KIND.CHARACTER) {
+                    if (occupant.getUnitType() === UNIT_TYPE.CADILLAC) {
+                      // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
                       if (occupant.boardPassenger(this.actor)) {
                         boarded = 1;
                       }
@@ -45,7 +46,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
 
     // Original: sub_42fc90 at 0x42fc90
     getFactoryId() {
-      return 0x26;
+      return FACTORY_ID.BOARD_CAR;
     }
 
     // Original: sub_42fc30 at 0x42fc30

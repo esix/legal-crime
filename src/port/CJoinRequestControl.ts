@@ -2,6 +2,7 @@
 // Original: vtable 0x4762f0, size 0x18, factory id 6.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -15,7 +16,7 @@ export class CJoinRequestControl extends CControl {
 
     // Original: sub_404808 at 0x404808
     getFactoryId() {
-      return 6;
+      return FACTORY_ID.JOIN_REQUEST;
     }
 
     // Original: sub_404810 at 0x404810

@@ -1,13 +1,14 @@
 // The order driving a money collector: it walks the owned income businesses of one city block
-// (collectionBlock), collects their income, and carries the money to the nearest HQ or category-3 business.
+// (collectionBlock), collects their income, and carries the money to the nearest HQ or collection centre.
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, toFloat32, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, setClass } from "./classes.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CWorld } from "./classes.ts";
@@ -38,12 +39,12 @@ export class CCollectorCommand extends CUnitOrderCommand {
         // 1.0 < distance, or unordered
         if (x87LtOrUnordered(one, distanceFp)) {
           pc = 0x428f20;
-        } else if (this.destination.getKind() === 9) {
+        } else if (this.destination.getKind() === KIND.HQ) {
           pc = 0x428fe6;
-        } else if (this.destination.getKind() === 0 &&
-                   (this.destination as CBusinessBuilding).getBusinessCategory() === 3) {
+        } else if (this.destination.getKind() === KIND.BUSINESS &&
+                   (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
           pc = 0x428fe6;
-        } else if (this.destination.getKind() !== 0) {
+        } else if (this.destination.getKind() !== KIND.BUSINESS) {
           pc = 0x428ec2;
         } else {
           const targetOwner = this.destination.getOwner();
@@ -67,7 +68,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             const now1 = this.world.getGameTimeValue();
             const interval1 = getBaseTimeInterval();
             const wakeTime1 = (now1 + interval1) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, (wakeTime1 >>> 0));
+            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime1 >>> 0));
           }
         }
       }
@@ -86,7 +87,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             const now2 = this.world.getGameTimeValue();
             const interval2 = getBaseTimeInterval();
             const wakeTime2 = (now2 + interval2) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, (wakeTime2 >>> 0));
+            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime2 >>> 0));
           }
           case 0x428f20:
             this.destination = this.findNextIncomeBusinessInBlock();
@@ -107,14 +108,14 @@ export class CCollectorCommand extends CUnitOrderCommand {
             this.collectionBlock.removeCollectorEntry(owner);
             super.finishCommand();
             (this.actor as CCharacter).markForRemoval();
-            this.world.addToCategoryList(this.actor as CCharacter, 0xf);
+            this.world.addToCategoryList(this.actor as CCharacter, WORLD_LIST.DELETE_QUEUE);
             return this.world.unregisterObject(this.actor as CCharacter);
           }
           case 0x428f90: {
             const now3 = this.world.getGameTimeValue();
             const interval3 = getBaseTimeInterval();
             const wakeTime3 = (now3 + interval3) | 0;
-            return this.world.scheduleEvent(this, 0x3ea, (wakeTime3 >>> 0));
+            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime3 >>> 0));
           }
           case 0x428fcc:
             this.collectionBlock.onCollectorLost(this.actor as CCharacter);
@@ -149,7 +150,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
               nextRound = addGameTime(this.collectionRoundTime.value, quarterWeekAgain >>> 0) >>> 0;
             }
             this.collectionRoundTime.setValue(nextRound);
-            return this.world.scheduleEvent(this, 0x3ea, nextRound);
+            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, nextRound);
           }
           default:
             throw new Error('sub_428d62: bad pc 0x' + pc.toString(16));
@@ -159,12 +160,12 @@ export class CCollectorCommand extends CUnitOrderCommand {
 
     // Original: sub_429b00 at 0x429b00
     getFactoryId() {
-      return 0x17;
+      return FACTORY_ID.UNIT_ORDER;               // its base CUnitOrderCommand's id
     }
 
     // Original: sub_429146 at 0x429146
-    // Scans the block's cells starting at blockScanIndex for a business (kind 0) owned by the actor's owner whose
-    // business type has a non-zero entry in the business table at 0x4817f4 (stride 0x30). Returns it or 0.
+    // Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
+    // whose business type has a non-zero entry in the business table at 0x4817f4 (stride 0x30). Returns it or 0.
     /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.
@@ -186,7 +187,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const objId = this.world.getCellObjectId(cellPos);
         const obj = this.world.getObjectById(objId);
         this.blockScanIndex = ((this.blockScanIndex + 1) << 16) >> 16;
-        if (obj.getKind()) {
+        if (obj.getKind()) {                        // not KIND.BUSINESS
           continue;
         }
         const objOwner = obj.getOwner();
@@ -204,12 +205,13 @@ export class CCollectorCommand extends CUnitOrderCommand {
 
     // Original: sub_429221 at 0x429221
     // Iterates world list 0 and returns the object nearest to the actor among those owned by the actor's owner
-    // whose kind is 9, or kind 0 with business category 3. Returns 0 if none is nearer than 10000.0.
-    /** Returns the owner's HQ or category-3 business nearest the actor (under 10000), or 0. */
+    // whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
+    // than 10000.0.
+    /** Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0. */
     findNearestCashDepot() {
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let best: CBusinessBuilding | CHotelHQ | 0 = 0;
-      const list = this.world.getCategoryList(0);
+      const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = list.seek(4, 0);
       if (!obj) {
         return best;
@@ -219,10 +221,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const actorOwner = (this.actor as CCharacter).getOwner();
         if (objOwner === actorOwner) {
           let match = false;
-          if (obj.getKind() === 9) {
+          if (obj.getKind() === KIND.HQ) {
             match = true;
-          } else if (obj.getKind() === 0) {
-            if (obj.getBusinessCategory() === 3) {
+          } else if (obj.getKind() === KIND.BUSINESS) {
+            if (obj.getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
               match = true;
             }
           }

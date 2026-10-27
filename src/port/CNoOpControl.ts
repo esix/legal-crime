@@ -2,6 +2,7 @@
 // Original: vtable 0x4763c8, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CGameInput, CGameOutput } from "./classes.ts";
 // </imports>
 
@@ -10,7 +11,7 @@ export class CNoOpControl extends CControl {
     // Original: sub_404a56 at 0x404a56
     // Returns the factory type id.
     getFactoryId() {
-      return 0x32;
+      return FACTORY_ID.NO_OP;
     }
 
     // Original: sub_404a60 at 0x404a60

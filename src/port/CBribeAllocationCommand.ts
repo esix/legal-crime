@@ -6,6 +6,7 @@
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -35,7 +36,7 @@ export class CBribeAllocationCommand extends CCommand {
     // Original: sub_429990 at 0x429990
     // Factory type id.
     getFactoryId() {
-      return 0x1a;
+      return FACTORY_ID.BRIBE_ALLOCATION;
     }
 
     // Original: sub_4287f0 at 0x4287f0

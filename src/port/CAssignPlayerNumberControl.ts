@@ -2,6 +2,7 @@
 // Original: vtable 0x47635c, size 0x18.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -14,8 +15,8 @@ export class CAssignPlayerNumberControl extends CControl {
     declare playerNumber: number;
 
     // Original: sub_404927 at 0x404927
-    getFactoryId() {
-      return 7;
+    getFactoryId(): number {
+      return FACTORY_ID.ASSIGN_PLAYER_NUMBER;
     }
 
     // Original: sub_404930 at 0x404930

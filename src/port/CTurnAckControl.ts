@@ -3,6 +3,7 @@
 // Original: vtable 0x476218, size 0x14, factory id 4.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -16,7 +17,7 @@ export class CTurnAckControl extends CControl {
     // Original: sub_404680 at 0x404680
     // vtable slot +0x50 (type id). The original returns only a byte.
     getFactoryId() {
-      return 4;
+      return FACTORY_ID.TURN_ACK;
     }
 
     // Original: sub_404687 at 0x404687

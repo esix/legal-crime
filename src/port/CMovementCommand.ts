@@ -4,7 +4,8 @@
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CPtr, CWorld } from "./classes.ts";
 
@@ -13,6 +14,12 @@ export interface PositionHistoryEntry {
     x: number;
     y: number;
 }
+
+/** Timer event codes of the movement commands. */
+export const MOVEMENT_EVENT = {
+    /** The next step: the commands reschedule themselves with it (any code but FACTORY_EVENT.EXECUTE steps). */
+    STEP: 0x3ea,
+} as const;
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
@@ -34,7 +41,7 @@ export class CMovementCommand extends CCommand {
     // Execute: one path-following step. Asks the world for the move direction toward the destination, looks for a
     // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) === 1) {
+      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.actorStartPos = (this.actor as CMobileObject).getPosition() | 0;
       }
       const now = this.world.getGameTimeValue();
@@ -90,8 +97,8 @@ export class CMovementCommand extends CCommand {
         // Every branch below sets stepTime (the step's duration; 0 ends the movement).
         let stepTime;
         if (this.resumeStepPending !== 0) {
-          if ((this.actor as CMobileObject).getKind() === 5) {
-            stepTime = (this.actor as CCharacter).getStepDuration();   // kind 5 is a CCharacter
+          if ((this.actor as CMobileObject).getKind() === KIND.CHARACTER) {
+            stepTime = (this.actor as CCharacter).getStepDuration();   // KIND.CHARACTER is a CCharacter
           } else {
             stepTime = (this.actor as CMobileObject).stepInDirection(dir, 0);
           }
@@ -105,7 +112,7 @@ export class CMovementCommand extends CCommand {
           const nowVal = this.world.getGameTimeValue();
           const wakeTime = (nowVal + ((stepTime << 16) >> 16)) | 0;
           const wake = wakeTime >>> 0;
-          this.world.scheduleEvent(this, 0x3ea, wake);
+          this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
         }
         return 1;
       }
@@ -124,7 +131,7 @@ export class CMovementCommand extends CCommand {
     // Original: sub_428490 at 0x428490
     // Returns any: subclasses return other values (the original returns whatever the last call left).
     finishCommand(): any {
-      return this.world.addToCategoryList(this, 0xf);
+      return this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_427910 at 0x427910

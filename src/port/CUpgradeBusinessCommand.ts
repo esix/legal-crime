@@ -7,10 +7,15 @@ import { G } from "../runtime/globals.ts";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { postGameMessage } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPtr, CWorld } from "./classes.ts";
 // </imports>
+
+// Timer event: the upgrade time is over; convert the building.
+const UPGRADE_DONE_EVENT = 0x3e8;
 
 export class CUpgradeBusinessCommand extends CCommand {
     declare targetBuilding: CBusinessBuilding | 0;  // resolved from actorIds[0] at the start
@@ -18,11 +23,11 @@ export class CUpgradeBusinessCommand extends CCommand {
     declare startTime: CPtr;
     declare endTime: CPtr;
     // Original: sub_427050 at 0x427050
-    // Execute. Event 1 checks the price, spends the favour needed for the new type's district and value tier, pays and
-    // schedules event 0x3e8 after the type's upgrade time; event 0x3e8 converts the building (and can spend favour
-    // 0x1f). Only the low 16 bits of eventCode are read.
+    // Execute. FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
+    // tier, pays and schedules UPGRADE_DONE_EVENT after the type's upgrade time; UPGRADE_DONE_EVENT converts the
+    // building (and can spend favour PERMIT_CENTER_TIER2). Only the low 16 bits of eventCode are read.
     onTimerEvent(eventCode: number) {
-      if ((eventCode & 0xffff) === 1) {
+      if ((eventCode & 0xffff) === FACTORY_EVENT.EXECUTE) {
         const player = this.getIssuingPlayer();
         this.targetBuilding = this.world.getObjectById(this.actorId(0));
         if (player === 0) {
@@ -45,59 +50,59 @@ export class CUpgradeBusinessCommand extends CCommand {
         const price = this.targetBuilding.getPriceOfType(this.newBusinessType);
         if (!player.canAfford(price)) {
           if (this.world.getLocalPlayer() === player) {
-            const message = G.stringTable.getString(0x19, 1);
+            const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 1);   // "Not enough money ..."
             postGameMessage(1, this.targetBuilding.getPosition(), message);
           }
           return 1;
         }
         let take = false;                     // true: the favour requirement is met
-        if (BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 0) {
+        if (BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 0) {
           take = true;
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(0x23)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 1) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_SLUM_TIER1)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 0 && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(0x28)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 2) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_SLUM_TIER2)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 0) {
-          if (player.spendFavoursFor(0x25)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 0) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER0)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(0x2a)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 1) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER1)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 1 && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(0x30)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 2) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER2)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 0) {
-          if (player.spendFavoursFor(0x2e)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 0) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER0)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(0x33)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 1) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER1)) {
             take = true;
           }
         }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === 2 && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(0x1f)) {
+        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 2) {
+          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
             take = true;
           }
         }
         if (!take) {
-          if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== 5) {
+          if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== ILLEGAL_KIND.SUPPORT) {
             if (this.world.getLocalPlayer() === player) {
-              const message = G.stringTable.getString(0x19, 0);
+              const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 0);   // "Not enough IOU points ..."
               postGameMessage(1, this.targetBuilding.getPosition(), message);
             }
             return 1;
@@ -108,10 +113,10 @@ export class CUpgradeBusinessCommand extends CCommand {
         this.targetBuilding.setCurrentCommand(this);
         const now2 = this.world.getGameTimeValue();
         const wakeTime = (now2 + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.world.scheduleEvent(this, 0x3e8, (wakeTime >>> 0));
+        this.world.scheduleEvent(this, UPGRADE_DONE_EVENT, (wakeTime >>> 0));
         return 1;
       }
-      if ((eventCode & 0xffff) !== 0x3e8) {
+      if ((eventCode & 0xffff) !== UPGRADE_DONE_EVENT) {
         return 1;
       }
       if (this.targetBuilding === 0) {
@@ -119,7 +124,7 @@ export class CUpgradeBusinessCommand extends CCommand {
       }
       if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
         const player2 = this.getIssuingPlayer();
-        if (!player2.spendFavoursFor(0x1f)) {
+        if (!player2.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
           return 1;
         }
       }
@@ -146,7 +151,7 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_4297f0 at 0x4297f0
     getFactoryId() {
-      return 0x15;
+      return FACTORY_ID.UPGRADE_BUSINESS;
     }
 
     // Original: sub_427000 at 0x427000

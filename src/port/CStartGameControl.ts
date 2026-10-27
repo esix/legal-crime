@@ -3,6 +3,7 @@
 // Original: vtable 0x4761ac, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -14,7 +15,7 @@ export class CStartGameControl extends CControl {
     // Original: sub_404622 at 0x404622
     // Factory type id.
     getFactoryId() {
-      return 3;
+      return FACTORY_ID.START_GAME;
     }
 
     // Original: sub_404630 at 0x404630

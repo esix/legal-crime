@@ -3,6 +3,7 @@
 // Original: vtable 0x4838bc, size 0x28.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 
 // vtable 0x4838bc
@@ -24,7 +25,7 @@ export class CBuyBusinessCommand extends CCommand {
 
     // Original: sub_4297b0 at 0x4297b0
     getFactoryId() {
-      return 0x14;
+      return FACTORY_ID.BUY_BUSINESS;
     }
 
     // Original: sub_4302c0 at 0x4302c0

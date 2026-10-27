@@ -7,6 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CGameInput, CGameOutput, CMapSetupControl, MapStartPoint } from "./classes.ts";
 // </imports>
 
@@ -57,7 +58,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_404bf0 at 0x404bf0
     // Returns the factory type id.
     getFactoryId() {
-        return 0x20;
+        return FACTORY_ID.MAP_START_POINT_CHUNK;
     }
 
     // Original: sub_403f30 at 0x403f30

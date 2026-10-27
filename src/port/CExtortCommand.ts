@@ -3,8 +3,9 @@
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
 import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, setClass } from "./classes.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
@@ -41,7 +42,7 @@ export class CExtortCommand extends CUnitOrderCommand {
       const now = this.world.getGameTimeValue();
       const wakeTime = (now + getBaseTimeInterval()) | 0;
       const wake = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, 0x3ea, wake);
+      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
     }
 
     // Original: sub_428cd5 at 0x428cd5
@@ -52,7 +53,7 @@ export class CExtortCommand extends CUnitOrderCommand {
 
     // Original: sub_429a50 at 0x429a50
     getFactoryId() {
-      return 0x22;
+      return FACTORY_ID.EXTORT;
     }
 
     // Original: sub_429aa0 at 0x429aa0

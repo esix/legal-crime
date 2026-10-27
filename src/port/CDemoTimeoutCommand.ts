@@ -6,6 +6,8 @@ import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
@@ -22,17 +24,17 @@ export class CDemoTimeoutCommand extends CCommand {
         const msgPos = NO_MESSAGE_POS;
         this.world.invokeNotifyCallback(loser, 0x1000);
         if (this.world.getLocalPlayer() === loser) {
-          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 5));
-          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 6));
-          postGameMessage(2, msgPos, G.stringTable.getString(0x19, 7));
+          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 5));   // "Game over. Your demo time ..."
+          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 6));   // "Register Legal Crime ..."
+          postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 7));   // "More details at ..."
         } else {
           const name1 = loser.getName();
-          const fmt1 = G.stringTable.getString(0x19, 8);
+          const fmt1 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 8);   // "%s's demo limit is up !"
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           let message = format(fmt1, name1);
           postGameMessage(5, msgPos, message);
           const name2 = loser.getName();
-          const fmt2 = G.stringTable.getString(0x19, 9);
+          const fmt2 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 9);   // "%s has been eliminated."
           // same buffer
           // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
           message = format(fmt2, name2);
@@ -46,7 +48,7 @@ export class CDemoTimeoutCommand extends CCommand {
 
     // Original: sub_429c00 at 0x429c00
     getFactoryId() {
-      return 0x2a;
+      return FACTORY_ID.DEMO_TIMEOUT;
     }
 
     // Original: sub_429620 at 0x429620

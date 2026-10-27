@@ -3,6 +3,7 @@
 // Original: vtable 0x485af0, size 0x28.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
@@ -11,7 +12,7 @@ export class CSetAllianceCommand extends CCommand {
     // Original: sub_430560 at 0x430560
     // Command type id. The original sets only the low byte of the return value.
     getFactoryId() {
-      return 0x25;
+      return FACTORY_ID.SET_ALLIANCE;
     }
 
     // Original: sub_432ae0 at 0x432ae0

@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CGameInput, CGameOutput, CMapSetupControl, MapBlockRecord } from "./classes.ts";
 // </imports>
 
@@ -57,7 +58,7 @@ export class CMapBlockChunkControl extends CControl {
     // Returns the factory type id.
     getFactoryId() {
         // The original sets only the low byte; the upper 24 bits are stale.
-        return 0x1f;
+        return FACTORY_ID.MAP_BLOCK_CHUNK;
     }
 
     // Original: sub_403da1 at 0x403da1

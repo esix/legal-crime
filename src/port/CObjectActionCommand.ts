@@ -3,6 +3,7 @@
 // Original: vtable 0x483af4, size 0x28, factory id 0x18.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
 import type { CGameObject, CWorld } from "./classes.ts";
 // </imports>
 
@@ -29,7 +30,7 @@ export class CObjectActionCommand extends CCommand {
     // Original: sub_429950 at 0x429950
     // Returns the factory type id.
     getFactoryId() {
-      return 0x18;
+      return FACTORY_ID.OBJECT_ACTION;
     }
 
     // Original: sub_428752 at 0x428752

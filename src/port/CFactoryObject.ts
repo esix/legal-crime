@@ -3,14 +3,21 @@
 // Original: vtable 0x475f30.
 // <imports>
 import { CGameObject, setClass } from "./classes.ts";
+import { KIND } from "./ids.ts";
 // </imports>
+
+/** Timer event codes of commands and controls. */
+export const FACTORY_EVENT = {
+    /** Execute: CWorld runs an issued command or control with this code, at once or scheduled to the next hour. */
+    EXECUTE: 1,
+} as const;
 
 // vtable 0x475f30
 export class CFactoryObject extends CGameObject {
     // Original: sub_404aa0 at 0x404aa0
     // Returns the object kind.
     getKind() {
-      return 7;
+      return KIND.FACTORY_OBJECT;
     }
 
     // Original: sub_4055e0 at 0x4055e0

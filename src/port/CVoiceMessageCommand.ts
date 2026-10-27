@@ -4,6 +4,8 @@
 // <imports>
 import { playGameSound } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
+import { FACTORY_ID } from "./ids.ts";
+import { SOUND } from "./soundIds.ts";
 import type { CWorld } from "./classes.ts";
 // </imports>
 
@@ -15,7 +17,7 @@ export class CVoiceMessageCommand extends CCommand {
     // Original: sub_430520 at 0x430520
     // Factory type id.
     getFactoryId() {
-      return 0x24;
+      return FACTORY_ID.VOICE_MESSAGE;
     }
 
     // Original: sub_447962
@@ -26,28 +28,28 @@ export class CVoiceMessageCommand extends CCommand {
         // The original dispatches through an 8-entry jump table.
         switch (SOUND_JUMP_TABLE[soundIndex]) {
           case 0x44797e:
-            playGameSound(0xb, 0);
+            playGameSound(SOUND.MESSAGE1, 0);
             break;
           case 0x44798c:
-            playGameSound(0xc, 0);
+            playGameSound(SOUND.MESSAGE2, 0);
             break;
           case 0x44799a:
-            playGameSound(0xd, 0);
+            playGameSound(SOUND.MESSAGE3, 0);
             break;
           case 0x4479a8:
-            playGameSound(0xe, 0);
+            playGameSound(SOUND.MESSAGE4, 0);
             break;
           case 0x4479b6:
-            playGameSound(0xf, 0);
+            playGameSound(SOUND.MESSAGE5, 0);
             break;
           case 0x4479c4:
-            playGameSound(0x10, 0);
+            playGameSound(SOUND.MESSAGE6, 0);
             break;
           case 0x4479d2:
-            playGameSound(0xa, 0);
+            playGameSound(SOUND.MESSAGE7, 0);
             break;
           case 0x4479e0:
-            playGameSound(0x16, 0);
+            playGameSound(SOUND.MESSAGE8, 0);
             break;
           default:
             // not reachable: the image table at 0x48db54 holds only the eight targets above
