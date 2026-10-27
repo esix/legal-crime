@@ -12,7 +12,7 @@ import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.js";
 import { getBaseTimeInterval } from "./gameTime.js";
 import { aiRand } from "./random.js";
 // </imports>
-import type { CCharacter, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
@@ -322,7 +322,7 @@ export class CAIPlayer extends CPlayer {
     // that type.
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq() {
-      let bestBuilding = 0;
+      let bestBuilding: CBusinessBuilding | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let bestType = 0;
       const hq = this.findHeadquarters();

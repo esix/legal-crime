@@ -529,7 +529,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case 8: {
           let command = new CObjectActionCommand();
-          const block = this.getParentBlock();
+          const block = this.getParentBlock() as CCityBlock;
           command = command.initObjectActionCommand(this.world, block, 1);
           return this.world.issueCommand(command);
         }

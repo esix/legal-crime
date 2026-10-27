@@ -16,8 +16,10 @@ const RECRUIT_FAVOURS = [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13];
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare recruitSite: CHotelHQ | 0;      // resolved from actorIds[0] at the start
+    declare recruitUnitType: number;        // index into UNIT_TYPES
+    declare startTime: CPtr;
+    declare endTime: CPtr;
     // Original: sub_427505 at 0x427505
     // Execute. The event code is read as a word.
     // Unit table at 0x480e38 (stride 0x34): +0 int32 cost, +8 int16 duration.
@@ -84,13 +86,13 @@ export class CRecruitCommand extends CCommand {
             const owner = this.getIssuingPlayer();
             // type, read before the cell search
             const type = this.recruitUnitType;
-            const cell = this.world.findFreeRoadCellNearObject(this.recruitSite);
+            const cell = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ);
             newUnit = newUnit.initCharacter(this.world, cell, type, owner);
             unit = newUnit;
           } else {
             let newUnit = new CCadillac();
             const owner2 = this.getIssuingPlayer();
-            const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite);
+            const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ);
             newUnit = newUnit.initCadillac(this.world, cell2, owner2);
             unit = newUnit;
           }
@@ -131,7 +133,7 @@ export class CRecruitCommand extends CCommand {
         }
       }
       this.finishCommand();
-      this.recruitSite.setCurrentCommand(0);
+      (this.recruitSite as CHotelHQ).setCurrentCommand(0);
       return 1;
     }
 

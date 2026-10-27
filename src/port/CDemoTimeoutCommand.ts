@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";
+import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
 // Message position "none".
@@ -13,8 +14,6 @@ const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_429658 at 0x429658
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
@@ -53,7 +52,7 @@ export class CDemoTimeoutCommand extends CCommand {
 
     // Original: sub_429620 at 0x429620
     /** Constructor (CDemoTimeoutCommand). */
-    initDemoTimeoutCommand(world: any, targetObj: any): any {
+    initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): any {
       this.initCommand(world);
       setClass(this, CDemoTimeoutCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // one target id

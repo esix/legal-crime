@@ -8,8 +8,6 @@ import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 
 // vtable 0x483c0c
 export class CBuildHQCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_428901 at 0x428901
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {

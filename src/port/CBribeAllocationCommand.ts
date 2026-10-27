@@ -13,8 +13,6 @@ import type { CWorld } from "./classes.ts";
 const PARAM_SCALE = 1000;
 
 export class CBribeAllocationCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_428851 at 0x428851
     // Execute: applies the five shares to the issuing player. eventCode is never read.
     onTimerEvent(eventCode: number) {

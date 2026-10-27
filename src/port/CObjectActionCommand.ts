@@ -3,12 +3,11 @@
 // Original: vtable 0x483af4, size 0x28, factory id 0x18.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
+import type { CGameObject, CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x483af4
 export class CObjectActionCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_428793 at 0x428793
     // Execute. The event code is never read.
     onTimerEvent(eventCode: any) {
@@ -35,7 +34,7 @@ export class CObjectActionCommand extends CCommand {
 
     // Original: sub_428752 at 0x428752
     /** Constructor (CObjectActionCommand). */
-    initObjectActionCommand(world: any, target: any, notifyCode: any): any {
+    initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): any {
       this.initCommand(world);                 // base constructor
       setClass(this, CObjectActionCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, one target id, one param

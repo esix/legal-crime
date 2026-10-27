@@ -7,8 +7,6 @@ import { CCommand, setClass } from "./classes.ts";
 
 // vtable 0x4838bc
 export class CBuyBusinessCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_426f98 at 0x426f98
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {

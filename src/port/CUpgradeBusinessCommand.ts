@@ -9,11 +9,14 @@ import { postGameMessage } from "./app.js";
 import { getBusinessValueTier } from "./cityMap.js";
 import { CCommand, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.js";
+import type { CBusinessBuilding, CPtr, CWorld } from "./classes.ts";
 // </imports>
 
 export class CUpgradeBusinessCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare targetBuilding: CBusinessBuilding | 0;  // resolved from actorIds[0] at the start
+    declare newBusinessType: number;        // index into BUSINESS_TYPES
+    declare startTime: CPtr;
+    declare endTime: CPtr;
     // Original: sub_427050 at 0x427050
     // Only the low 16 bits of eventCode are read. Business type table (stride 0x30, base 0x4817f4) columns used:
     // +0x8 (0x4817fc) int32, +0x14 (0x481808) int32 duration, +0x1c (0x481810) int32 class,
@@ -148,7 +151,7 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_427000 at 0x427000
     /** Constructor (CUpgradeBusinessCommand). */
-    initUpgradeBusinessCommand(world: any, obj: any, index: any): any {
+    initUpgradeBusinessCommand(world: CWorld, obj: CBusinessBuilding, index: number): any {
       this.initCommand(world);
       this.startTime.clearValue();
       this.endTime.clearValue();

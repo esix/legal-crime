@@ -7,6 +7,7 @@ import { playGameSound, postGameMessage } from "./app.js";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.js";
 import { formatNumberWithSpaces } from "./text.js";
+import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
 // Message position "none".
@@ -14,8 +15,6 @@ const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
     // Original: sub_4294b0 at 0x4294b0
     // Execute. The event code is not used.
     onTimerEvent(eventCode: any) {
@@ -71,7 +70,7 @@ export class CGiveMoneyCommand extends CCommand {
 
     // Original: sub_429470 at 0x429470
     /** Constructor (CGiveMoneyCommand). */
-    initGiveMoneyCommand(world: any, targetObj: any, amount: any): any {
+    initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): any {
       this.initCommand(world);
       setClass(this, CGiveMoneyCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, 1 target, 1 param

@@ -6,11 +6,12 @@
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
+import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
 
 export class CRepairCommand extends CCommand {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare repairStartTime: CPtr;
+    declare repairEndTime: CPtr;
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
     // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
@@ -77,7 +78,7 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_4289a0 at 0x4289a0
     /** Constructor (CRepairCommand). */
-    initRepairCommand(world: any, obj: any): any {
+    initRepairCommand(world: CWorld, obj: CStaticObject): any {
       this.initCommand(world);                  // CCommand ctor
       this.repairStartTime.clearValue();             // CPtr init
       this.repairEndTime.clearValue();             // CPtr init
