@@ -16,7 +16,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CLobbyPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSessionInfo, CLobbyPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -443,12 +443,13 @@ export class CJoinGameScreen {
       const comm = G.app.getCommObject();
       const kickedGames = G.app.getKickedGames();
       const peers = G.app.getGameList();
+      // res holds values of several types (one register in the original); the function returns its last value.
       let res: any = packet.getControlMessageType();
-      let obj: any = (res - 2) | 0;
+      const typeIndex = (res - 2) | 0;
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
       let target = 0x418af8;
-      if (!ugt(obj, 8)) {
-        target = PACKET_JUMP_TABLE[obj];
+      if (!ugt(typeIndex, 8)) {
+        target = PACKET_JUMP_TABLE[typeIndex];
       }
       switch (target) {
         case 0x418828: {                                  // type 2
@@ -484,79 +485,78 @@ export class CJoinGameScreen {
           const kickedId = packet.readKickPlayerMessage();
           if (kickedId === null) break;
           if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
-          obj = new CInfoWindow();
-          res = obj;
+          const kickWindow = new CInfoWindow();
+          res = kickWindow;
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
-          obj = obj.initInfoWindow(str, 1);
-          res = obj;
-          infoWin = obj;
-          if (obj === 0) break;
-          res = obj.openInfoWindow();
+          infoWin = kickWindow.initInfoWindow(str, 1);
+          res = infoWin;
+          if ((infoWin as CInfoWindow | 0) === 0) break;
+          res = infoWin.openInfoWindow();
           if (res === 0) {
             res = discardPacketInfoWindow(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 9));   // "You were kicked out from game!"
-          obj.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xa));   // "Click OK to return to game list"
-          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+          infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 9));   // "You were kicked out from game!"
+          infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xa));   // "Click OK to return to game list"
+          res = G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           if (comm !== 0) {
-            obj = new CPacket();
-            res = obj;
-            obj = obj.initPacket();
-            res = obj;
-            if (obj !== 0) {
+            const newPacket = new CPacket();
+            res = newPacket;
+            const notice: CPacket | 0 = newPacket.initPacket();
+            res = notice;
+            if (notice !== 0) {
               const slotId = int16(this.playerSlotId);           // signed 16-bit test below
               if (slotId > 0) {
                 const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xb);   // "Neah, leaving!"
                 const playerName = G.app.getConfig().getPlayerName();
-                res = obj.writeNoticeMessage(playerName, str, slotId);
+                res = notice.writeNoticeMessage(playerName, str as string, slotId);
               } else {
                 const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xc);   // "Neah, leaving!"
                 const playerName = G.app.getConfig().getPlayerName();
-                res = obj.writeNoticeMessage(playerName, str, 0);
+                res = notice.writeNoticeMessage(playerName, str as string, 0);
               }
-              res = comm.sendPacket(obj);
+              res = comm.sendPacket(notice);
               if (res === 0) {
-                if (obj !== 0) {
-                  res = obj.destroy(1);
+                if ((notice as CPacket | 0) !== 0) {
+                  res = notice.destroy(1);
                 }
               }
             }
           }
-          obj = peers.getFirstOrNextItem(1);
-          res = obj;
-          if (obj !== 0) {
-            res = obj.isSessionChosen();
+          // the chosen game is the one we were kicked from
+          let session: CGameSessionInfo | 0 = peers.getFirstOrNextItem(1);
+          res = session;
+          if (session !== 0) {
+            res = session.isSessionChosen();
             if (res === 0) {
               do {
-                obj = peers.getFirstOrNextItem(0);
-                res = obj;
-                if (obj === 0) break;
-                res = obj.isSessionChosen();
+                session = peers.getFirstOrNextItem(0);
+                res = session;
+                if (session === 0) break;
+                res = session.isSessionChosen();
               } while (res === 0);
             }
           }
-          if (obj === 0) break;
-          res = kickedGames.recordKick(obj);
+          if (session === 0) break;
+          res = kickedGames.recordKick(session);
           break;
         }
         case 0x418a57: {                                  // type 10
-          obj = new CInfoWindow();
-          res = obj;
+          const fullWindow = new CInfoWindow();
+          res = fullWindow;
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
-          obj = obj.initInfoWindow(str, 1);
-          res = obj;
-          infoWin = obj;
-          if (obj === 0) break;
-          res = obj.openInfoWindow();
+          infoWin = fullWindow.initInfoWindow(str, 1);
+          res = infoWin;
+          if ((infoWin as CInfoWindow | 0) === 0) break;
+          res = infoWin.openInfoWindow();
           if (res === 0) {
             res = discardPacketInfoWindow(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));   // "You can't join game. Maximum"
-          obj.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));   // "player amount exceeded!"
-          obj.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));   // "Click OK to return to game list!"
-          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+          infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));   // "You can't join game. Maximum"
+          infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));   // "player amount exceeded!"
+          infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));   // "Click OK to return to game list!"
+          res = G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           break;
         }
         default:                                          // types 5, 8, 9 and out-of-range
@@ -572,94 +572,89 @@ export class CJoinGameScreen {
     // Returns the last value computed on each path; the only caller ignores it.
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
     updateJoinHandshake() {
-      // res, obj and ptr each hold values of several types (one register each in the original); self holds this,
-      // then the info window.
-      let self: any = this;
+      // res holds values of several types (one register in the original); each path returns its last value.
       let res: any;
-      let obj: any;
-      let ptr: any;
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
       const listComm = G.app.getListCommunication();
       res = G.app.getGameList();
-      ptr = res;
+      const gameList: CGameList = res;
       if (comm === 0) {
-        if (self.pollAttempts > 5) {
+        if (this.pollAttempts > 5) {
           res = G.app.hasInfoWindow();
           if (res !== 0) {
             return res;
           }
           res = new CInfoWindow();
-          obj = res;
-          if (obj) {
+          let errorWindow: CInfoWindow | 0 = res;
+          if (errorWindow) {
             res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11);   // "Error"
-            res = obj.initInfoWindow(res, 1);
-            obj = res;
+            res = errorWindow.initInfoWindow(res, 1);
+            errorWindow = res;
           }
-          self = obj;                                        // this is no longer kept
-          if (obj === 0) {
+          if (errorWindow === 0) {
             return res;
           }
-          res = obj.openInfoWindow();
+          res = errorWindow.openInfoWindow();
           if (res === 0) {
-            return discardHandshakeInfoWindow(self, res);
+            return discardHandshakeInfoWindow(errorWindow, res);
           }
           res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12);   // "Problem with list server!"
-          res = obj.setBodyLine(0, res);
+          res = errorWindow.setBodyLine(0, res);
           res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13);   // "Can't get game's ip address!"
-          res = obj.setBodyLine(1, res);
+          res = errorWindow.setBodyLine(1, res);
           res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14);   // "Click OK to return to game list"
-          res = obj.setBodyLine(3, res);
-          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+          res = errorWindow.setBodyLine(3, res);
+          res = G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           return res;
         }
         res = readTickCount();
-        let deadline = (self.lastPollTick + 0x1388) | 0;
+        let deadline = (this.lastPollTick + 0x1388) | 0;
         if ((res | 0) <= deadline) {
           return res;
         }
         res = readTickCount();
-        self.lastPollTick = res >>> 0;
+        this.lastPollTick = res >>> 0;
         if (listComm === 0) {
           return res;
         }
-        res = ptr.getFirstOrNextItem(1);
-        obj = res;
-        if (obj !== 0) {
-          res = obj.isSessionChosen();
+        res = gameList.getFirstOrNextItem(1);
+        let session: CGameSessionInfo | 0 = res;
+        if (session !== 0) {
+          res = session.isSessionChosen();
           if (res === 0) {
             for (;;) {
-              res = ptr.getFirstOrNextItem(0);
-              obj = res;
-              if (obj === 0) {
+              res = gameList.getFirstOrNextItem(0);
+              session = res as CGameSessionInfo | 0;
+              if (session === 0) {
                 break;
               }
-              res = obj.isSessionChosen();
+              res = session.isSessionChosen();
               if (res !== 0) {
                 break;
               }
             }
           }
         }
-        if (obj === 0) {
+        if (session === 0) {
           return res;
         }
         res = new CDatagram();
-        ptr = res;
-        if (ptr) {
-          res = ptr.initDatagram();
-          ptr = res;
+        let request: CDatagram | 0 = res;
+        if (request) {
+          res = request.initDatagram();
+          request = res;
         }
-        if (ptr === 0) {
+        if (request === 0) {
           return res;
         }
         const clientId = listComm.getClientId();
-        res = obj.getSessionId();
-        ptr.buildMsg01(res, clientId);
-        res = obj.getHostAddress();
-        res = ptr.setPeerAddress(res);
-        res = listComm.queueOutgoingMessage(ptr);
-        self.pollAttempts = (self.pollAttempts + 1) | 0;
+        res = session.getSessionId();
+        request.buildMsg01(res, clientId);
+        res = session.getHostAddress();
+        res = request.setPeerAddress(res);
+        res = listComm.queueOutgoingMessage(request);
+        this.pollAttempts = (this.pollAttempts + 1) | 0;
         return res;
       }
       res = G.app.hasInfoWindow();
@@ -667,83 +662,83 @@ export class CJoinGameScreen {
         return res;
       }
       res = readTickCount();
-      let deadline = (self.lastPollTick + 0x3e8) | 0;
+      let deadline = (this.lastPollTick + 0x3e8) | 0;
       if ((res | 0) <= deadline) {
         return res;
       }
       res = readTickCount();
-      self.lastPollTick = res >>> 0;
+      this.lastPollTick = res >>> 0;
       res = new CPacket();
-      obj = res;
-      if (obj) {
-        res = obj.initPacket();
-        obj = res;
+      let packet: CPacket | 0 = res;
+      if (packet) {
+        res = packet.initPacket();
+        packet = res;
       }
-      if (obj === 0) {
+      if (packet === 0) {
         return res;
       }
-      if (self.playerSlotId >= 1) {
+      if (this.playerSlotId >= 1) {
         const myClientId = (listComm as CCListCommunication).getClientId();
         // the callee reads only the low word
-        const readyFlag = self.isReady;
-        const inputText = self.nameInput.getText();
+        const readyFlag = this.isReady;
+        const inputText = this.nameInput.getText();
         const playerName = config.getPlayerName();
         // the callee reads only the low word of playerSlotId
-        res = obj.writePlayerInfoMessage(self.playerSlotId, playerName, 0, inputText, readyFlag, myClientId);
-        res = comm.sendPacket(obj);
+        res = packet.writePlayerInfoMessage(this.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);
+        res = comm.sendPacket(packet);
         if (res === 0) {
-          if (obj !== 0) {
-            res = obj.destroy(1);
+          if ((packet as CPacket | 0) !== 0) {
+            res = packet.destroy(1);
           }
         }
-        if (self.pruneCounter > 0xf) {
-          res = self.playerList.pruneStaleItems();
-          self.pruneCounter = 0;
+        if (this.pruneCounter > 0xf) {
+          res = this.playerList.pruneStaleItems();
+          this.pruneCounter = 0;
           return res;
         }
-        self.pruneCounter = (self.pruneCounter + 1) | 0;
+        this.pruneCounter = (this.pruneCounter + 1) | 0;
         return res;
       }
-      if (self.pollAttempts > 0x19) {
+      if (this.pollAttempts > 0x19) {
         res = G.app.hasInfoWindow();
         if (res !== 0) {
           return res;
         }
+        // the packet is not deleted on this path
         res = new CInfoWindow();
-        obj = res;
-        if (obj) {
+        let errorWindow: CInfoWindow | 0 = res;
+        if (errorWindow) {
           res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15);   // "Error"
-          res = obj.initInfoWindow(res, 1);
-          obj = res;
+          res = errorWindow.initInfoWindow(res, 1);
+          errorWindow = res;
         }
-        self = obj;                                          // this is no longer kept
-        if (obj === 0) {
+        if (errorWindow === 0) {
           return res;
         }
-        res = obj.openInfoWindow();
+        res = errorWindow.openInfoWindow();
         if (res === 0) {
-          return discardHandshakeInfoWindow(self, res);
+          return discardHandshakeInfoWindow(errorWindow, res);
         }
         res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x16);   // "Can't get connection to game!"
-        res = obj.setBodyLine(0, res);
+        res = errorWindow.setBodyLine(0, res);
         res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x17);   // "Click OK to return to game list"
-        res = obj.setBodyLine(2, res);
-        res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+        res = errorWindow.setBodyLine(2, res);
+        res = G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
         return res;
       }
-      self.pollAttempts = (self.pollAttempts + 1) | 0;
-      if (self.joinRequestSent === 0) {
-        res = obj.writeJoinRequestMessage();
-        res = comm.sendPacket(obj);
+      this.pollAttempts = (this.pollAttempts + 1) | 0;
+      if (this.joinRequestSent === 0) {
+        res = packet.writeJoinRequestMessage();
+        res = comm.sendPacket(packet);
         if (res !== 0) {
-          self.joinRequestSent = 1;
+          this.joinRequestSent = 1;
           return res;
         }
       }
-      if (obj === 0) {
+      if ((packet as CPacket | 0) === 0) {
         return res;
       }
-      res = obj.destroy(1);
+      res = packet.destroy(1);
       return res;
     }
 
