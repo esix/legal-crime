@@ -8,7 +8,6 @@ import { setClass } from "./classes.ts";
 
 // vtable 0x47654c
 export class CGameOutput {
-    [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -20,19 +19,19 @@ export class CGameOutput {
 
     // Original: sub_405275 at 0x405275
     /** Writes an int8 value as a decimal text token. */
-    writeInt8(value: any) {
+    writeInt8(value: number) {
         return; // the original returns a stale value here
     }
 
     // Original: sub_405280 at 0x405280
     /** Writes an int16 value as a decimal text token. */
-    writeInt16(value: any) {
+    writeInt16(value: number) {
         return; // the original returns a stale value here
     }
 
     // Original: sub_405287 at 0x405287
     /** Writes an int32 value as a decimal text token. */
-    writeInt32(value: any) {
+    writeInt32(value: number) {
         return; // the original returns a stale value here
     }
 

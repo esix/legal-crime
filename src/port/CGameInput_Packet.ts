@@ -8,9 +8,13 @@ import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.js"
 import { createObjectByTypeId } from "./objectFactory.js";
 import { measureNextToken } from "./text.js";
 // </imports>
+import type { CWorld, GameCommunication } from "./classes.ts";
 
 // vtable 0x476514
 export class CGameInput_Packet extends CGameInput {
+    declare comm: GameCommunication;   // set by the constructor and never cleared
+    declare packetData: Int8Array;
+    declare readCursor: number;
     // Original: sub_404f58 at 0x404f58
     // Fetches the next packet into packetData.
     beginRead() {
@@ -85,7 +89,7 @@ export class CGameInput_Packet extends CGameInput {
 
     // Original: sub_405176 at 0x405176
     /** Constructor (CGameInput_Packet). */
-    initGameInputPacket(world: any, gameComm: any): any {
+    initGameInputPacket(world: CWorld, gameComm: GameCommunication): any {
         this.initGameInput(world);
         setClass(this, CGameInput_Packet);
         this.comm = gameComm;

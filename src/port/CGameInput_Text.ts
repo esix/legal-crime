@@ -7,6 +7,7 @@ import { CGameInput_File } from "./classes.ts";
 
 // vtable 0x4764ec
 export class CGameInput_Text extends CGameInput_File {
+    declare maxStringLen: number;
     readString(..._args: any[]) { return deadCode('sub_404ef3'); }   // not ported (dead code)
 
 }

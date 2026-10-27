@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.js";
 import { spreadVisibility } from "./visibility.js";
 // </imports>
-import type { CApp, CFactoryObject, CGameInput, CGameObject, CGameOutput, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -107,8 +107,8 @@ export class CWorld {
     declare startPositions: Uint32Array;
     declare startPositionCount: number;
     declare isRandomStart: number;
-    declare commandOutput: CGameOutput;
-    declare commandInput: CGameInput;
+    declare commandOutput: CGameOutput_Text;   // the only output class the constructors create
+    declare commandInput: CGameInput_Packet;   // the only input class the constructors create
     declare categoryFactorTable: Float32Array;
     declare isAlliedVictory: number;
     declare initError: number;

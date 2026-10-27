@@ -5,10 +5,11 @@
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x4764a0
 export class CGameInput {
-    [key: string]: any;   // fields are not declared yet
+    declare world: CWorld;   // set by the constructor and never cleared
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -61,7 +62,7 @@ export class CGameInput {
     // Original: sub_404ca0 at 0x404ca0
     // Returns this.
     /** Constructor (CGameInput). */
-    initGameInput(gameWorld: any): any {
+    initGameInput(gameWorld: CWorld): any {
       setClass(this, CGameInput);
       this.world = gameWorld;
       return this;

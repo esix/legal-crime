@@ -8,9 +8,13 @@ import { CGameOutput, CPacket, setClass } from "./classes.ts";
 import { cString, format, strlen } from "./crt.js";
 import { storeText } from "./packets.js";
 // </imports>
+import type { CFactoryObject, GameCommunication } from "./classes.ts";
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
+    declare comm: GameCommunication;   // set by the constructor and never cleared
+    declare packetText: Int8Array;     // [0] is the length byte
+    declare writeCursor: number;
     // Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor.
     appendText(text: string) {
         this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;
@@ -19,19 +23,19 @@ export class CGameOutput_Text extends CGameOutput {
 
     // Original: sub_405400 at 0x405400
     // Writes a signed byte as text. Returns the new cursor.
-    writeInt8(value: any) {
+    writeInt8(value: number) {
         return this.appendText(format("%d ", int8(value)));
     }
 
     // Original: sub_405450 at 0x405450
     // Writes an int16 as text. Returns the new cursor.
-    writeInt16(value: any) {
+    writeInt16(value: number) {
         return this.appendText(format("%d ", int16(value)));
     }
 
     // Original: sub_405498 at 0x405498
     // Writes an int32 as text. Returns the new cursor.
-    writeInt32(value: any) {
+    writeInt32(value: number) {
         return this.appendText(format("%ld ", value | 0));
     }
 
@@ -79,7 +83,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_4053d4 at 0x4053d4
     // Returns this.
     /** Constructor (CGameOutput_Text). */
-    initGameOutputText(gameComm: any): any {
+    initGameOutputText(gameComm: GameCommunication): any {
         this.initGameOutput();
         setClass(this, CGameOutput_Text);
         this.comm = gameComm;
@@ -90,7 +94,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_415044 at 0x415044
     // Called on the world's output stream. Returns this.
     /** Writes the command type byte and command body to the stream if its type is nonzero. */
-    writeCommand(command: any) {
+    writeCommand(command: CFactoryObject) {
         let factoryId = command.getFactoryId();
         if ((factoryId & 0xff) !== 0) {
             this.beginWrite();
