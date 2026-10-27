@@ -59,7 +59,9 @@ export class CListServerLink {
 
     // Original: sub_41ee90 at 0x41ee90
     /** Returns the 16-byte server address block. */
-    getServerAddress(): any {   // any: CStartNetScreen reads it as a SOCKADDR_IN
+    // any: CStartNetScreen reads .sinAddr from it, which is undefined on these bytes, so the comment of the matching
+    // server is never drawn. The original compares the dword at offset 4. The reference port has the same bug.
+    getServerAddress(): any {
       return this.serverAddressBlock;
     }
 
