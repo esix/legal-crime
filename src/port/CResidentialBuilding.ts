@@ -36,8 +36,8 @@ export class CResidentialBuilding extends CStaticObject {
       const delayValue = this.rollShoppingDelay();
       const weekValue = roundDownToWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
-      const v = eventTime >>> 0;
-      return this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, v);
+      const eventTimeValue = eventTime >>> 0;
+      return this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTimeValue);
     }
 
     // Original: sub_402490 at 0x402490
@@ -49,8 +49,8 @@ export class CResidentialBuilding extends CStaticObject {
       const delayValue = this.rollShoppingDelay();
       const weekValue = roundUpToNextWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
-      const v = eventTime >>> 0;
-      this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, v);
+      const eventTimeValue = eventTime >>> 0;
+      this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTimeValue);
       return 1;
     }
 
@@ -107,8 +107,8 @@ export class CResidentialBuilding extends CStaticObject {
       if (this.parentBlock === 0) {
         return 0xc19;
       }
-      const p = this.parentBlock;
-      const districtClass = p.getDistrictClass();
+      const parent = this.parentBlock;
+      const districtClass = parent.getDistrictClass();
       if (districtClass === DISTRICT_CLASS.SLUM) {
         return 0xc1e;
       }

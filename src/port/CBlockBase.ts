@@ -254,16 +254,16 @@ export class CBlockBase extends CStaticObject {
         minutes = (minutes + minutes) | 0;
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const v = addGameTime(now, duration) >>> 0;
-        this.favourCooldownUntil.setValue(v);
+        const cooldownEnd = addGameTime(now, duration) >>> 0;
+        this.favourCooldownUntil.setValue(cooldownEnd);
         return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_ONE_WEEK)) {
         const minutes = getMinutesPerWeek();
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const v = addGameTime(now, duration) >>> 0;
-        this.favourCooldownUntil.setValue(v);
+        const cooldownEnd = addGameTime(now, duration) >>> 0;
+        this.favourCooldownUntil.setValue(cooldownEnd);
         return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK)) {
@@ -275,8 +275,8 @@ export class CBlockBase extends CStaticObject {
         const duration = crtDoubleToUint32(hi, lo) >>> 0;
         const now = this.world.getGameTimeValue();
         const endTime = addGameTime(now, duration);
-        const v = endTime >>> 0;
-        this.favourCooldownUntil.setValue(v);
+        const cooldownEnd = endTime >>> 0;
+        this.favourCooldownUntil.setValue(cooldownEnd);
       }
       return;                                 // the original returns the last callee's result
     }

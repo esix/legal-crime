@@ -291,8 +291,8 @@ export class CHotelHQ extends CStaticObject {
     // Draws the ground sprite, then the HQ overlay for relations 0..2 (sprite 0xdcc while the block's favour cooldown
     // runs). animate is not read.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      const p = this.parentBlock as CCityBlock;
-      const cellSprite = p.getCellSpriteIndex(blockSpriteArg);
+      const parent = this.parentBlock as CCityBlock;
+      const cellSprite = parent.getCellSpriteIndex(blockSpriteArg);
       const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
       if (this.localRelation === RELATION.SELF) {
         if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {

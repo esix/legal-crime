@@ -380,9 +380,9 @@ export class CBusinessBuilding extends CStaticObject {
           const maxHp2 = this.getMaxHitPoints();
           if (hp2 === maxHp2) {
             if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-              const st0 = fromInt32(BUSINESS_TYPES[this.businessType].price);
+              const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
               // float64 0.5; truncated to int32
-              const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
+              const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
               const message = format(fmt, salePrice);
               setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
@@ -391,8 +391,8 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
             break tail;
           }
-          const own3 = this.owner as CPlayer;
-          if (own3.findRecruitBase() === this) {
+          const ownerPlayer = this.owner as CPlayer;
+          if (ownerPlayer.findRecruitBase() === this) {
             break tail;
           }
           if (this.getCurrentCommand() !== 0) {
@@ -557,9 +557,9 @@ export class CBusinessBuilding extends CStaticObject {
           if (ownerPlayer === 0) {
             return;
           }
-          const st0 = fromInt32(BUSINESS_TYPES[this.businessType].price);
+          const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
           // float64 0.5; truncated to int32
-          const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
+          const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
           ownerPlayer.addIncome(salePrice);
           const bizClass = BUSINESS_TYPES[this.businessType].tier;
           const blk = this.parentBlock as CCityBlock;
@@ -676,20 +676,20 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
         if (this.localRelation !== RELATION.UNSEEN) {
-          const t = BUSINESS_TYPES[this.businessType].tier;
-          if (t === 3) return 0xc13;
-          if (t === 2) return 0xc16;
-          if (t === 1) return 0xc1c;
+          const tier = BUSINESS_TYPES[this.businessType].tier;
+          if (tier === 3) return 0xc13;
+          if (tier === 2) return 0xc16;
+          if (tier === 1) return 0xc1c;
           return 0xc1d;
         }
         return 0xc1d;
       }
       if (districtClass === DISTRICT_CLASS.CENTER) {
         if (this.localRelation !== RELATION.UNSEEN) {
-          const t = BUSINESS_TYPES[this.businessType].tier;
-          if (t === 4) return 0xc1b;
-          if (t === 3) return 0xc17;
-          if (t === 2) return 0xc15;
+          const tier = BUSINESS_TYPES[this.businessType].tier;
+          if (tier === 4) return 0xc1b;
+          if (tier === 3) return 0xc17;
+          if (tier === 2) return 0xc15;
           return 0xc16;
         }
         return 0xc1b;
@@ -719,8 +719,8 @@ export class CBusinessBuilding extends CStaticObject {
     // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
     // when animate is set. Returns the result of the last drawSprite call.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      const blk0 = this.parentBlock as CCityBlock;
-      let baseResult = blk0.getCellSpriteIndex(blockSpriteArg);
+      const parent = this.parentBlock as CCityBlock;
+      let baseResult = parent.getCellSpriteIndex(blockSpriteArg);
       baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
 
       if (this.localRelation === RELATION.NO_OWNER) {
@@ -853,10 +853,10 @@ export class CBusinessBuilding extends CStaticObject {
         if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL) {
           playGameSound(SOUND.BUSINESS, 0);
         } else {
-          const t = BUSINESS_TYPES[this.displayedBusinessType].category;
-          if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
+          const category = BUSINESS_TYPES[this.displayedBusinessType].category;
+          if (category === BUSINESS_CATEGORY.TRAINING_CENTER) {
             playGameSound(SOUND.TRAINING_CENTER, 0);
-          } else if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+          } else if (category === BUSINESS_CATEGORY.COLLECTION_CENTER) {
             playGameSound(SOUND.COLLECTION_CENTER, 0);
           } else {
             const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
@@ -888,10 +888,10 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.world.getLocalPlayer() !== this.owner) {
         this.localRelation = RELATION.UNSEEN;
       }
-      const t = BUSINESS_TYPES[this.businessType].tier;
+      const tier = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock as CCityBlock;
-      const r = blk.getDistrictClass();
-      const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(r, t);
+      const districtClass = blk.getDistrictClass();
+      const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, tier);
       this.setBusinessType(newType);
       this.collectIncome();
       return this.setOwner(0);
@@ -1120,14 +1120,13 @@ export class CBusinessBuilding extends CStaticObject {
       }
       let value = CAPTURE_CHANCE_CURVE[tier].chance;
       value = (value - CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;
-      let tmp = CAPTURE_CHANCE_CURVE[tier + 1].income;
-      const upperThreshold = tmp;
-      tmp = (tmp - income) | 0;
-      value = Math.imul(value, tmp);                          // low 32 bits
-      tmp = (upperThreshold - CAPTURE_CHANCE_CURVE[tier].income) | 0;
-      // tmp is never 0: the thresholds 0, 25000, 100000, 1000000, 0x7fffffff strictly increase and the scan above
-      // stops at the last one.
-      value = idiv32(value, tmp, 0x4233a4);
+      const upperThreshold = CAPTURE_CHANCE_CURVE[tier + 1].income;
+      const belowUpper = (upperThreshold - income) | 0;
+      value = Math.imul(value, belowUpper);                   // low 32 bits
+      const bracketWidth = (upperThreshold - CAPTURE_CHANCE_CURVE[tier].income) | 0;
+      // bracketWidth is never 0: the thresholds 0, 25000, 100000, 1000000, 0x7fffffff strictly increase and the scan
+      // above stops at the last one.
+      value = idiv32(value, bracketWidth, 0x4233a4);
       value = (value + CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;   // the original reads the int16 value as a dword here
       let chance = int16(value);
       const attackerOwner = attacker.getOwner();
@@ -1225,11 +1224,11 @@ export class CBusinessBuilding extends CStaticObject {
                 const idx = ((2 * radius + 1) * gridY) + gridX;
                 if (cbyte(G.businessVisionGrid, idx) !== 0) {
                   const objectId = this.world.getCellObjectId(pack16(x, y));
-                  const obj = this.world.getObjectById(objectId) as CStaticObject;
-                  const occupant = obj.getFirstOccupant();
+                  const cellObj = this.world.getObjectById(objectId) as CStaticObject;
+                  const occupant = cellObj.getFirstOccupant();
                   if (this.world.getLocalPlayer() === this.owner) {
-                    obj.markSeen();
-                    obj.updateRelation();
+                    cellObj.markSeen();
+                    cellObj.updateRelation();
                     if (occupant !== 0) {
                       occupant.markSeen();
                       occupant.updateRelation();
@@ -1238,7 +1237,7 @@ export class CBusinessBuilding extends CStaticObject {
                   if (occupant !== 0) {
                     if (occupant.getKind() === KIND.CHARACTER) {
                       if (occupant.isAlive() !== 0) {
-                        if (occupant.isVisibleTo(0) !== 0) {
+                        if (occupant.isVisibleTo(0) !== 0) {   // isVisibleTo does not read its argument
                           let take = false;
                           if (this.owner !== 0) {
                             const occupantOwner = occupant.getOwner();
@@ -1550,22 +1549,22 @@ function scheduleNextIncomeSlot(building: CBusinessBuilding, nowValue: number, s
 // Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame
 // count. faultAddress is the original's idiv site, for the divide fault.
 function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet, spriteId: number, faultAddress: number) {
-  const n = (building.buildingAnimFrame + 1) | 0;
-  building.buildingAnimFrame = irem32(n, surface.getTileFrameCount(spriteId), faultAddress);
+  const nextFrame = (building.buildingAnimFrame + 1) | 0;
+  building.buildingAnimFrame = irem32(nextFrame, surface.getTileFrameCount(spriteId), faultAddress);
 }
 
 // Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
 // business (0x422aac is the shared copy for the block's favour cooldown). Picks the sprite by business category,
 // then by illegal kind, and returns the drawSprite result.
 function drawIllegalBuilding(building: CBusinessBuilding, surface: CTileSet, x: number, y: number, sprites: IllegalBuildingSprites, frame: number) {
-  const t = BUSINESS_TYPES[building.displayedBusinessType].category;
-  if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
+  const category = BUSINESS_TYPES[building.displayedBusinessType].category;
+  if (category === BUSINESS_CATEGORY.TRAINING_CENTER) {
     return surface.drawSprite(sprites.trainingCenter, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
-  if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+  if (category === BUSINESS_CATEGORY.COLLECTION_CENTER) {
     return surface.drawSprite(sprites.collectionCenter, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
-  if (t === BUSINESS_CATEGORY.FORTIFICATION) {
+  if (category === BUSINESS_CATEGORY.FORTIFICATION) {
     return surface.drawSprite(sprites.fortification, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
   const idx = (BUSINESS_TYPES[building.displayedBusinessType].illegalKind - 1) | 0;
