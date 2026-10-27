@@ -8,8 +8,10 @@ import { readTickCount } from "./gameTime.js";
 // </imports>
 
 export class CKickedGameEntry extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare sessionId: number;
     declare hostName: string;
+    declare port: number;
+    declare timestamp: number;
     // Original: sub_464370 at 0x464370
     // Deleting destructor.
     destroy(flags: any) {

@@ -8,7 +8,10 @@ import { crtOperatorDelete } from "./crt.js";
 import type { CAIPlayer, CWorld } from "./classes.ts";
 
 export class CMessageSendIcon extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare player: CAIPlayer | 0;
+    declare world: CWorld;   // set by the constructor, never cleared
+    declare iconX: number;
+    declare iconY: number;
     // Original: sub_45dca0 at 0x45dca0
     // Deleting destructor.
     destroy(flags: number) {

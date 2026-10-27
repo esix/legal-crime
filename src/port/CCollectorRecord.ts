@@ -4,11 +4,16 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import type { CPtr } from "./classes.ts";
 // </imports>
 
 // vtable 0x47cf20
 export class CCollectorRecord extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare ownerId: number;
+    declare collectorId: number;
+    declare collectorActive: number;
+    declare timeStamp: CPtr;
+    declare unknown14: number;
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
     destroy(flags: any) {

@@ -10,8 +10,10 @@ import { readTickCount } from "./gameTime.js";
 
 // vtable 0x48d48c
 export class CMessageLogEntry extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
     declare text: string;
+    declare creationTick: number;
+    declare location: number;      // two 16-bit words
+    declare messageKind: number;
     // Original: sub_43c740 at 0x43c740
     // Deleting destructor.
     destroy(flags: number) {

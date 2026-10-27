@@ -8,7 +8,8 @@ import type { CAIPlayer } from "./classes.ts";
 
 // vtable 0x491358
 export class CMoneyRecipient extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare player: CAIPlayer;   // set by the constructor, never cleared
+    declare checked: number;
     // Original: sub_463520 at 0x463520
     // Deleting destructor.
     destroy(flags: any) {

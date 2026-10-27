@@ -11,9 +11,11 @@ import { cString, crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e4bc
 export class CLobbyChatLine extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
-    declare lines: string[];
     declare text: string;
+    declare lineOffsets: Int32Array;
+    declare lineCount: number;
+    declare messageId: number;
+    declare lines: string[];
     // Original: sub_45f980 at 0x45f980
     // Deleting destructor.
     destroy(flags: any) {
