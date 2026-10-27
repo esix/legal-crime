@@ -18,8 +18,11 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
-// Timer event of the weekly shopping (onTimerEvent does not read the code).
-const SHOPPING_EVENT = 1;
+/** Timer event codes of CResidentialBuilding (onTimerEvent does not read the code). */
+const RESIDENTIAL_EVENT = {
+    /** The weekly shopping. */
+    SHOPPING: 1,
+} as const;
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
@@ -34,7 +37,7 @@ export class CResidentialBuilding extends CStaticObject {
       const weekValue = roundDownToWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
-      return this.world.scheduleEvent(this, SHOPPING_EVENT, v);
+      return this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, v);
     }
 
     // Original: sub_402490 at 0x402490
@@ -47,7 +50,7 @@ export class CResidentialBuilding extends CStaticObject {
       const weekValue = roundUpToNextWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const v = eventTime >>> 0;
-      this.world.scheduleEvent(this, SHOPPING_EVENT, v);
+      this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, v);
       return 1;
     }
 

@@ -4,15 +4,18 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
-import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, randomBelow, setClass } from "./classes.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
-// Timer event that spawns the station's two cops.
-const SPAWN_COPS_EVENT = 0x3ea;
+/** Timer event codes of CPoliceStation (other codes go to the base class). */
+const POLICE_STATION_EVENT = {
+    /** Spawn the station's two cops. */
+    SPAWN_COPS: 0x3ea,
+} as const;
 
 /** Event codes of issueCopOrders: what a cop reports to its station, which picks the cop's next order. */
 export const COP_REPORT = {
@@ -59,10 +62,10 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429c60 at 0x429c60
-    // The event code is read as int16. SPAWN_COPS_EVENT spawns the station's two cops and sends them on patrol;
+    // The event code is read as int16. POLICE_STATION_EVENT.SPAWN_COPS spawns the station's two cops and sends them on patrol;
     // other events go to the base class.
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) !== SPAWN_COPS_EVENT) {
+      if (int16(eventCode) !== POLICE_STATION_EVENT.SPAWN_COPS) {
         return super.onTimerEvent(eventCode);
       }
       let cop1 = new CCop();
@@ -189,7 +192,7 @@ export class CPoliceStation extends CStaticObject {
         const destObj = this.world.getObjectById(destId) as CStaticObject;
         const cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
         const when1 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd1, 1, when1);
+        this.world.scheduleEvent(cmd1, FACTORY_EVENT.EXECUTE, when1);
         return;
       }
       if (code === COP_REPORT.SAW_RACKET) {
@@ -200,13 +203,13 @@ export class CPoliceStation extends CStaticObject {
         this.isCancellingOrder = 0;
         const cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
         const when2 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd2, 1, when2);
+        this.world.scheduleEvent(cmd2, FACTORY_EVENT.EXECUTE, when2);
         return;
       }
       if ((code === COP_REPORT.RAID_DONE || code === COP_REPORT.ORDER_DONE) && int16(this.isCancellingOrder) === 0) {
         const cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
         const when3 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd3, 1, when3);
+        this.world.scheduleEvent(cmd3, FACTORY_EVENT.EXECUTE, when3);
         return;
       }
       if (code === COP_REPORT.SAW_FIGHT) {
@@ -217,7 +220,7 @@ export class CPoliceStation extends CStaticObject {
         this.isCancellingOrder = 0;
         const cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
         const when4 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd4, 1, when4);
+        this.world.scheduleEvent(cmd4, FACTORY_EVENT.EXECUTE, when4);
       }
     }
 

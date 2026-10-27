@@ -5,7 +5,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
-import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, FACTORY_EVENT, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";
@@ -14,8 +14,11 @@ import { isUnsignedLess } from "./math.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
 
-// Timer event of the weekly collector check (onTimerEvent does not read the code).
-const COLLECTOR_CHECK_EVENT = 1;
+/** Timer event codes of CBlockBase (onTimerEvent does not read the code). */
+const BLOCK_EVENT = {
+    /** The weekly collector check. */
+    COLLECTOR_CHECK: 1,
+} as const;
 
 // Favour cooldown after FAVOUR.BROWNOUT_HALF_WEEK, in days (double 3.5).
 const FAVOUR_15_COOLDOWN_DAYS = 3.5;
@@ -43,7 +46,7 @@ export class CBlockBase extends CStaticObject {
       const now = this.world.getGameTimeValue();
       const wakeTime = addGameTime(now, delayTime);
       const wakeValue = wakeTime >>> 0;
-      this.world.scheduleEvent(this, COLLECTOR_CHECK_EVENT, wakeValue);
+      this.world.scheduleEvent(this, BLOCK_EVENT.COLLECTOR_CHECK, wakeValue);
       this.favourCooldownUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
@@ -73,7 +76,7 @@ export class CBlockBase extends CStaticObject {
       this.world.registerObject(collector);
       const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const gameTime = this.world.getGameTimeValue();
-      this.world.scheduleEvent(command, 1, gameTime);
+      this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, gameTime);
       record.ownerId = ownerId;
       record.collectorId = int16(collector.getObjectId());
       record.collectorActive = 1;
@@ -209,7 +212,7 @@ export class CBlockBase extends CStaticObject {
                 this.world.registerObject(collector);
                 const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
                 const startTime = this.world.getGameTimeValue();
-                this.world.scheduleEvent(command, 1, startTime);
+                this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, startTime);
                 const collectorId = collector.getObjectId();
                 record.collectorId = int16(collectorId);
               }
@@ -224,7 +227,7 @@ export class CBlockBase extends CStaticObject {
       const nextNow = this.world.getGameTimeValue();
       const nextWake = addGameTime(nextNow, nextDelay);
       const nextWakeValue = nextWake >>> 0;
-      this.world.scheduleEvent(this, COLLECTOR_CHECK_EVENT, nextWakeValue);
+      this.world.scheduleEvent(this, BLOCK_EVENT.COLLECTOR_CHECK, nextWakeValue);
       return 1;
     }
 

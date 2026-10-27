@@ -26,8 +26,11 @@ const HOTEL_NAMES = [
 const ACTION_RANGE = 2.1;
 // Message position "none".
 const NO_MESSAGE_POS = -1;
-// Timer event of the periodic scan (onTimerEvent does not read the code).
-const PERIODIC_EVENT = 1;
+/** Timer event codes of CHotelHQ (onTimerEvent does not read the code). */
+const HQ_EVENT = {
+    /** The periodic scan. */
+    PERIODIC_SCAN: 1,
+} as const;
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -45,7 +48,7 @@ export class CHotelHQ extends CStaticObject {
       // HP, stored as u16
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
       const now = this.world.getGameTimeValue();
-      this.world.scheduleEvent(this, PERIODIC_EVENT, now);
+      this.world.scheduleEvent(this, HQ_EVENT.PERIODIC_SCAN, now);
       this.currentCommand = 0;
       this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       const localPlayer = this.world.getLocalPlayer();
@@ -73,7 +76,7 @@ export class CHotelHQ extends CStaticObject {
       const nowVal = this.world.getGameTimeValue();
       const sum = addGameTime(nowVal, intervalVal);
       const nextTime = sum >>> 0;
-      this.world.scheduleEvent(this, PERIODIC_EVENT, nextTime);
+      this.world.scheduleEvent(this, HQ_EVENT.PERIODIC_SCAN, nextTime);
       return 1;
     }
 

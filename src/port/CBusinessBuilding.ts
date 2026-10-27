@@ -8,7 +8,7 @@ import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udi
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
-import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, randomBelow, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, FACTORY_EVENT, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
@@ -20,13 +20,18 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
-// Timer events of CBusinessBuilding.
-// Income slot (business types with a nonzero income): see onIncomeSlotEvent.
-const INCOME_SLOT_EVENT = 1;
-// Weekly reset of the income percentage.
-const WEEKLY_RESET_EVENT = 2;
-// Periodic collector flag refresh, scan and repair.
-const SCAN_EVENT = 4;
+/** Timer event codes of CBusinessBuilding. */
+const BUSINESS_EVENT = {
+    /** Income slot (business types with a nonzero income): see onIncomeSlotEvent. */
+    INCOME_SLOT: 1,
+    /** Weekly reset of the income percentage. */
+    WEEKLY_RESET: 2,
+    /** Periodic collector flag refresh, scan and repair. */
+    SCAN: 4,
+} as const;
+
+// The week is split into this many income slots (onIncomeSlotEvent).
+const INCOME_SLOTS_PER_WEEK = 0x1b9;
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -62,19 +67,19 @@ export class CBusinessBuilding extends CStaticObject {
     declare displayedBusinessType: number;
 
     // Original: sub_420d80 at 0x420d80
-    // Schedules the timer events INCOME_SLOT_EVENT, WEEKLY_RESET_EVENT and SCAN_EVENT.
+    // Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN.
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
-      this.world.scheduleEvent(this, INCOME_SLOT_EVENT, now);
+      this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, now);
       const minutesPerWeek = getMinutesPerWeek();
       const week = minutesPerWeek >>> 0;
       const now2 = this.world.getGameTimeValue();
       const dueTime = addGameTime(now2, week);
       const due = dueTime >>> 0;
-      this.world.scheduleEvent(this, WEEKLY_RESET_EVENT, due);
+      this.world.scheduleEvent(this, BUSINESS_EVENT.WEEKLY_RESET, due);
       const now3 = this.world.getGameTimeValue();
-      this.world.scheduleEvent(this, SCAN_EVENT, now3);
+      this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, now3);
       const added = this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       if (this.owner === 0) {
         return added;
@@ -113,12 +118,12 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420ed5 at 0x420ed5
-    // SCAN_EVENT: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and reschedule.
-    // INCOME_SLOT_EVENT: income tick (onIncomeSlotEvent). WEEKLY_RESET_EVENT: weekly reset of the income percentage.
+    // BUSINESS_EVENT.SCAN: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and reschedule.
+    // BUSINESS_EVENT.INCOME_SLOT: income tick (onIncomeSlotEvent). BUSINESS_EVENT.WEEKLY_RESET: weekly reset of the income percentage.
     // Returns 1.
     onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
-      if (code === SCAN_EVENT) {
+      if (code === BUSINESS_EVENT.SCAN) {
         const blk = this.parentBlock as CCityBlock;
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;
         this.scanSurroundings();
@@ -139,15 +144,15 @@ export class CBusinessBuilding extends CStaticObject {
         const now = this.world.getGameTimeValue();
         const dueTime = addGameTime(now, intervalVal);
         const due = dueTime >>> 0;
-        this.world.scheduleEvent(this, SCAN_EVENT, due);
+        this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, due);
         return 1;
       }
-      if (code === INCOME_SLOT_EVENT) {
+      if (code === BUSINESS_EVENT.INCOME_SLOT) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           return onIncomeSlotEvent(this);
         }
       }
-      if (code === WEEKLY_RESET_EVENT) {
+      if (code === BUSINESS_EVENT.WEEKLY_RESET) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           this.incomePercent = 0x64;
           // float32 100.0
@@ -160,7 +165,7 @@ export class CBusinessBuilding extends CStaticObject {
           const now2 = this.world.getGameTimeValue();
           const dueTime2 = addGameTime(now2, week);
           const due2 = dueTime2 >>> 0;
-          this.world.scheduleEvent(this, WEEKLY_RESET_EVENT, due2);
+          this.world.scheduleEvent(this, BUSINESS_EVENT.WEEKLY_RESET, due2);
         }
       }
       return 1;
@@ -1164,7 +1169,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (int16(alarmAttempts) === attempts) {
           const alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, attacker, 0);
           const tick = this.world.getGameTimeValue();
-          this.world.scheduleEvent(alarmCmd, 1, tick);
+          this.world.scheduleEvent(alarmCmd, FACTORY_EVENT.EXECUTE, tick);
           chance = int16(chance + -0x64);
           const attackerOwner = attacker.getOwner();
           if (attackerOwner === this.world.getLocalPlayer()) {
@@ -1626,15 +1631,15 @@ export class CBusinessBuilding extends CStaticObject {
 
 }
 
-// INCOME_SLOT_EVENT of onTimerEvent (business types with a nonzero income), split out only for readability (from 0x42101f).
-// The week is split into 0x1b9 slots: positive income accrues 1/0x1b9 per slot (while the block timer has expired,
+// BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability (from 0x42101f).
+// The week is split into INCOME_SLOTS_PER_WEEK slots: positive income accrues 1/INCOME_SLOTS_PER_WEEK per slot (while the block timer has expired,
 // no command runs and a collector is active); negative income is paid by the owner. Reschedules for the next slot
 // with a random jitter. Returns 1.
 function onIncomeSlotEvent(building: CBusinessBuilding) {
   const nowValue = building.world.getGameTimeValue() >>> 0;
   const minutesPerWeek = getMinutesPerWeek();
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
-  const slotLen = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
+  const slotLen = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
   const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
   if (BUSINESS_TYPES[building.businessType].income > 0) {
     const blk = building.parentBlock as CCityBlock;
@@ -1642,7 +1647,7 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
       if (building.getCurrentCommand() === 0) {
         if (building.collectorActive !== 0) {
           const income = building.computeIncome();
-          building.accumulatedIncome = (building.accumulatedIncome + (((income >>> 0) / 0x1b9) >>> 0)) | 0;
+          building.accumulatedIncome = (building.accumulatedIncome + (((income >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0)) | 0;
         }
       }
     }
@@ -1653,20 +1658,20 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
     const weeks = udiv32(curTime, weekLen2, 0x4210e6);
     // low 32 bits kept
     const weekStart = Math.imul(weekLen, weeks) >>> 0;
-    const slotLen2 = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
+    const slotLen2 = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
     const nextSlot = (slot + 1) | 0;
     const slotOffset = Math.imul(slotLen2, nextSlot) >>> 0;
     const nextSlotTime = (weekStart + slotOffset) | 0;
-    const jitterRange = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
+    const jitterRange = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
     const jitter = randomBelow(jitterRange);
     const wakeTime = (nextSlotTime + int16(jitter)) | 0;
     const wakeValue = wakeTime >>> 0;
-    building.world.scheduleEvent(building, INCOME_SLOT_EVENT, wakeValue);
+    building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
     return 1;
   }
   const netIncome = building.computeIncome();
   // signed, truncates toward 0
-  const upkeep = (((-netIncome) | 0) / 0x1b9) | 0;
+  const upkeep = (((-netIncome) | 0) / INCOME_SLOTS_PER_WEEK) | 0;
   const owner = building.owner;
   if (owner) {
     owner.spendMoney(upkeep);
@@ -1678,15 +1683,15 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
   const weeksN = udiv32(curTimeN, weekLen2N, 0x421187);
   // low 32 bits kept
   const weekStartN = Math.imul(weekLenN, weeksN) >>> 0;
-  const slotLenN = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
+  const slotLenN = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
   const nextSlotN = (slot + 1) | 0;
   const slotOffsetN = Math.imul(slotLenN, nextSlotN) >>> 0;
   const nextSlotTimeN = (weekStartN + slotOffsetN) | 0;
-  const jitterRangeN = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
+  const jitterRangeN = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
   const jitterN = randomBelow(jitterRangeN);
   const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
   const wakeValueN = wakeTimeN >>> 0;
-  building.world.scheduleEvent(building, INCOME_SLOT_EVENT, wakeValueN);
+  building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValueN);
   return 1;
 }
 
