@@ -8,7 +8,7 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.ts";
-import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.ts";
+import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32, x87Eq, x87Le, x87Lt } from "../runtime/x87.ts";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.ts";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove, pow, rand } from "./crt.ts";
@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
-import type { CApp, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition } from "./classes.ts";
+import type { CApp, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -224,9 +224,9 @@ export class CWorld {
     /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
     canObjectEnterCell(mover: CMobileObject, packedCell: number) {
         if (this.isCellInMapBounds(packedCell) !== 0) {
-            const eax1 = this.getCellObjectId(packedCell);
-            const blk = this.getObjectById(eax1);
-            if (blk.canBeEnteredBy(mover) !== 0) {
+            const objectId = this.getCellObjectId(packedCell);
+            const cellObj = this.getObjectById(objectId);
+            if (cellObj.canBeEnteredBy(mover) !== 0) {
                 return 1;
             }
         }
@@ -383,19 +383,15 @@ export class CWorld {
         const cellA = stepCellInDirection(pos, pack16(w[0], w[1]));
         const cellB = stepCellInDirection(pos, pack16(w[1], w[2]));
         const distA = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, cellA));
-        const st0 = pointToLineDistance(packedLineStart, packedLineEnd, cellB);
-        const distB = toFloat32(st0);
+        const distBUnrounded = pointToLineDistance(packedLineStart, packedLineEnd, cellB);
+        const distB = toFloat32(distBUnrounded);
         // compares the rounded first distance with the unrounded second result
-        const sw = fcomSW(fromDouble(distA), st0);
-        if ((sw & 0x4000) !== 0 && (sw & 0x400) === 0) {
+        if (x87Eq(fromDouble(distA), distBUnrounded)) {
             const pick = randomBelow(2);                 // 0 or 1
             return w[int16(pick)];
         }
-        const sw_2 = fcomSW(fromDouble(distA), fromDouble(distB));
-        if ((sw_2 & 0x400) === 0) {
-            if ((sw_2 & 0x100) !== 0) {                      // C0
-                return w[0];
-            }
+        if (x87Lt(fromDouble(distA), fromDouble(distB))) {
+            return w[0];
         }
         return w[1];
     }
@@ -410,7 +406,7 @@ export class CWorld {
     // (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
     // or 0 when there is none.)
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
-    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: any): number | null {
+    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null {
       const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
       const stopped = [0, 0, 0, 0];                         // per probe
       const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
@@ -857,9 +853,9 @@ export class CWorld {
     // Original: sub_43b210 at 0x43b210
     /** Sets ready flag C; notifies callback(0,0x400) when all three ready flags are set */
     markMapLoaded() {
+        this.isMapLoaded = 1;
         let result = 1;
-        this.isMapLoaded = result;
-        if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0 && result !== 0) {
+        if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
             result = this.invokeNotifyCallback(0, 0x400);
         }
         return result;
@@ -953,7 +949,7 @@ export class CWorld {
                 if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
                     if (this.isLocalTurnDone !== 0) {
                         const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                        let cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
+                        const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
                         this.issueCommand(cmd);
                     }
                 }
@@ -979,11 +975,10 @@ export class CWorld {
     /** In net mode sets local-ready; if all players acked, issues CTurnBeginControl with the next turn index. */
     markLocalTurnDoneAndBroadcastNext() {
         if (this.isHost !== 0) {
-            const doneFlag: number = 1;
-            this.isLocalTurnDone = doneFlag;
-            if (uint16(this.phaseAckCount) === uint16(this.playerCount) && doneFlag !== 0) {
+            this.isLocalTurnDone = 1;
+            if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
                 const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                let control = new CTurnBeginControl().initTurnBeginControl(nextPhase);
+                const control = new CTurnBeginControl().initTurnBeginControl(nextPhase);
                 this.issueCommand(control);
             }
         }
@@ -994,7 +989,6 @@ export class CWorld {
     // The callback gets code 0x1000; messages are posted only in relay mode.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CPlayer) {
-        let message = "";
         const msgPos = NO_MESSAGE_POS;
         this.invokeNotifyCallback(player, 0x1000);
         if (this.isRelayMode !== 0) {
@@ -1003,7 +997,7 @@ export class CWorld {
             } else {
                 const playerName = player.getName();
                 const fmt = G.stringTable.getString(0x13, 2);
-                message = format(fmt, playerName);
+                const message = format(fmt, playerName);
                 postGameMessage(5, msgPos, message);
             }
         }
@@ -1038,7 +1032,7 @@ export class CWorld {
                 if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getBaseTimeInterval(), 0x384);
-                    if ((gameTime | 0) === (endTime)) {
+                    if ((gameTime | 0) === endTime) {
                         print = 0;
                     }
                 }
@@ -1231,7 +1225,7 @@ export class CWorld {
                         let lotPos = building.getPosition();
                         lotPos = setLo16(lotPos, int16(lotPos) - offX);
                         lotPos = setHi16(lotPos, highInt16(lotPos) - offY);
-                        let lot = new CEmptyLot().initEmptyLot(this, lotPos);
+                        const lot = new CEmptyLot().initEmptyLot(this, lotPos);
                         this.registerObject(lot);
                         offY = int16(offY + 1);
                     } while (int16(building.getFootprintSize()) > offY);
@@ -1305,7 +1299,6 @@ export class CWorld {
     // The message is string 0x13/5 with the local player's name, shown at the local player's kind-9 object.
     /** Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position. */
     showWelcomeMessageAtLocalHq() {
-        let message = "";
         this.gameRunning = 1;
         let hqPos = NO_HQ_POS;
         if (this.getLocalPlayer() !== 0) {
@@ -1324,7 +1317,7 @@ export class CWorld {
         const localPlayer = this.getLocalPlayer();
         const playerName = (localPlayer as CLocalPlayer).getName();
         const fmt = G.stringTable.getString(0x13, 5);
-        message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
+        const message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(0, hqPos, message);
         return; // the original returns a stale value here
     }
@@ -1332,8 +1325,8 @@ export class CWorld {
     // Original: sub_43bfb0 at 0x43bfb0
     /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
     isCellInMapBounds(packedCell: number) {
-        let ax = int16(packedCell);
-        if (ax < 0) {
+        const x = int16(packedCell);
+        if (x < 0) {
             return 0;
         }
         const y = highInt16(packedCell);
@@ -1341,11 +1334,11 @@ export class CWorld {
             return 0;
         }
         const width = int16(this.mapWidth);
-        if (width <= ax) {
+        if (width <= x) {
             return 0;
         }
-        ax = int16(this.mapHeight);
-        if (ax > y) {
+        const height = int16(this.mapHeight);
+        if (height > y) {
             return 1;
         }
         return 0;
@@ -1425,12 +1418,12 @@ export class CWorld {
     /** Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0. */
     isVisibilityCellLit(visBuffer: Uint8Array, packedCenter: number, dx: number, dy: number, radius: number) {
       const rad = int16(radius);
-      let idx = int16(dy);
-      idx = (idx + rad) | 0;
+      let bufIdx = int16(dy);
+      bufIdx = (bufIdx + rad) | 0;
       const rowStride = 2 * rad + 1;
-      idx = Math.imul(idx, rowStride);
-      idx = (idx + int16(dx)) | 0;
-      if (cbyte(visBuffer, (idx + rad) | 0) !== 1) {
+      bufIdx = Math.imul(bufIdx, rowStride);
+      bufIdx = (bufIdx + int16(dx)) | 0;
+      if (cbyte(visBuffer, (bufIdx + rad) | 0) !== 1) {
         return 0;
       }
       const cellX = (int16(packedCenter) + dx) & 0xffff;
@@ -1439,19 +1432,15 @@ export class CWorld {
       if (this.isCellInMapBounds(pos) === 0) {
         return 0;
       }
-      idx = this.getCellObjectId(pos);
-      const cell = this.getObjectById(idx);
+      const cellId = this.getCellObjectId(pos);
+      const cell = this.getObjectById(cellId);
       if (cell.isSeeThrough() === 0) {
         return 0;
       }
-      const st0_1 = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
-      const st0_2 = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
-      const st = sqrt(add(st0_2, st0_1));
-      const sw = fcomSW(st, fromInt32(rad));
-      if ((sw & 0x4100) === 0) {
-        return 0;
-      }
-      if ((sw & 0x400) !== 0) {
+      const dxSquared = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
+      const dySquared = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
+      const distance = sqrt(add(dySquared, dxSquared));
+      if (!x87Le(distance, fromInt32(rad))) {       // farther than the radius, or unordered
         return 0;
       }
       return 1;
@@ -1913,9 +1902,10 @@ export class CWorld {
 
     // Original: sub_43a100 at 0x43a100
     /** Constructor (CWorld). */
-    initWorld(comm: any): this {
+    // comm is the app's communication object (0 only outside network games, which never create this world).
+    initWorld(comm: GameCommunication | 0): this {
         // 16 CObLists, constructor at 0x414bc0
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -1950,16 +1940,16 @@ export class CWorld {
             j = int16(j + 1);
         } while (uint16(j) < 6);
         if (uint16(queryCommError()) === 0) {
-            let sched = new CScheduler().initScheduler();
+            const sched = new CScheduler().initScheduler();
             this.scheduler = sched;
         } else {
-            let sched = new CCoarseScheduler().initCoarseScheduler();
+            const sched = new CCoarseScheduler().initCoarseScheduler();
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
+        const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
         this.scheduleEvent(this.timerObject, 1, startRef);
@@ -1970,11 +1960,11 @@ export class CWorld {
         this.phaseAckCount = 0;
         this.isLocalTurnDone = 0;
         this.localSessionId = 0;
-        let input = new CGameInput_Packet().initGameInputPacket(this, comm);
+        const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
         this.commandInput = input;
-        let output = new CGameOutput_Text().initGameOutputText(comm);
+        const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
         this.commandOutput = output;
-        let control = new CNoOpControl().initNoOpControl();
+        const control = new CNoOpControl().initNoOpControl();
         this.issueCommand(control);
         return this;
     }
@@ -1982,8 +1972,9 @@ export class CWorld {
     // Original: sub_43a365 at 0x43a365
     // The second argument is never read (the only caller passes 0).
     /** Constructor (CWorld). */
-    initWorldB(comm: any, unused: any): this {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
+    // comm is the app's communication object (0 only outside network games, which never create this world).
+    initWorldB(comm: GameCommunication | 0, unused: number): this {
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -2018,16 +2009,16 @@ export class CWorld {
             j = int16(j + 1);
         } while (uint16(j) < 6);
         if (uint16(queryCommError()) === 0) {
-            let sched = new CScheduler().initScheduler();
+            const sched = new CScheduler().initScheduler();
             this.scheduler = sched;
         } else {
-            let sched = new CCoarseScheduler().initCoarseScheduler();
+            const sched = new CCoarseScheduler().initCoarseScheduler();
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
+        const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
         this.scheduleEvent(this.timerObject, 1, startRef);
@@ -2038,9 +2029,9 @@ export class CWorld {
         this.phaseAckCount = 0;
         this.isLocalTurnDone = 0;
         this.localSessionId = 0;
-        let input = new CGameInput_Packet().initGameInputPacket(this, comm);
+        const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
         this.commandInput = input;
-        let output = new CGameOutput_Text().initGameOutputText(comm);
+        const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
         this.commandOutput = output;
         // sleep one second
         crtSleep(1);
@@ -2051,7 +2042,7 @@ export class CWorld {
     // The second argument is never read.
     /** Constructor (CWorld). */
     initWorldC(hostFlag: number, unused: number, relayFlag: number): this {
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -2085,16 +2076,16 @@ export class CWorld {
             j = int16(j + 1);
         } while (uint16(j) < 6);
         if (uint16(queryCommError()) === 0) {
-            let sched = new CScheduler().initScheduler();
+            const sched = new CScheduler().initScheduler();
             this.scheduler = sched;
         } else {
-            let sched = new CCoarseScheduler().initCoarseScheduler();
+            const sched = new CCoarseScheduler().initCoarseScheduler();
             this.scheduler = sched;
         }
         // object table: 60000 object pointers, not initialised in the original
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer = new CTurnSyncTimer().initTurnSyncTimer(this);
+        const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
         const startRef = 0;
         this.scheduleEvent(this.timerObject, 1, startRef);
@@ -2124,7 +2115,7 @@ export class CWorld {
 
     // Original: sub_414cb0 at 0x414cb0
     /** Stores a float32 factor into the per-category factor array. */
-    setCategoryFactor(category: any, factor: any) {
+    setCategoryFactor(category: number, factor: number) {
         const st0 = fromDouble(factor);       // factor holds a float32 value; exact
         this.categoryFactorTable[int16(category)] = toFloat32(st0);
         // no caller uses the result
@@ -2140,9 +2131,9 @@ export class CWorld {
     // Original: sub_43b1a0 at 0x43b1a0
     /** Sets ready flag B; notifies callback(0, 0x400) when all three ready flags are set. */
     markLocalPlayerJoined() {
+        this.isLocalPlayerJoined = 1;
         let result = 1;
-        this.isLocalPlayerJoined = result;
-        if (this.isEpisodeLoaded !== 0 && result !== 0 && this.isMapLoaded !== 0) {
+        if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
             result = this.invokeNotifyCallback(0, 0x400);
         }
         return result;
@@ -2152,23 +2143,23 @@ export class CWorld {
     // Issues CAssignPlayerNumberControl, CAddPlayerControl ("Player") and CJoinConfirmedControl with the
     // incremented player counter.
     /** Host only: issues player-creation commands with the next player number for a session. */
-    addNetworkPlayer(sessionId: any) {
+    addNetworkPlayer(sessionId: number) {
         if (this.isHost !== 0) {
-            let cmd07 = new CAssignPlayerNumberControl();
+            const assignNumber = new CAssignPlayerNumberControl();
             this.playerCount = int16(this.playerCount + 1);
-            cmd07 = cmd07.initAssignPlayerNumberControl(sessionId, this.playerCount);
-            this.issueCommand(cmd07);
-            let cmd02 = new CAddPlayerControl().initAddPlayerControl(this.playerCount, 0, "Player");
-            this.issueCommand(cmd02);
-            let cmd19 = new CJoinConfirmedControl().initJoinConfirmedControl(sessionId, this.playerCount);
-            this.issueCommand(cmd19);
+            assignNumber.initAssignPlayerNumberControl(sessionId, this.playerCount);
+            this.issueCommand(assignNumber);
+            const addPlayer = new CAddPlayerControl().initAddPlayerControl(this.playerCount, 0, "Player");
+            this.issueCommand(addPlayer);
+            const confirmJoin = new CJoinConfirmedControl().initJoinConfirmedControl(sessionId, this.playerCount);
+            this.issueCommand(confirmJoin);
         }
         return; // the original returns a stale value here
     }
 
     // Original: sub_43b5b0 at 0x43b5b0
     /** Client only: stores the player number when the session id matches the local one. */
-    assignLocalPlayerNumber(sessionId: any, playerNumber: any) {
+    assignLocalPlayerNumber(sessionId: number, playerNumber: number) {
         if (this.isHost === 0) {
             if ((this.localSessionId | 0) === (sessionId | 0)) {
                 this.localPlayerNumber = int16(playerNumber);
@@ -2180,8 +2171,8 @@ export class CWorld {
     // Original: sub_43b626 at 0x43b626
     // The command is scheduled with event code 1 at getBaseTimeInterval() * 0x384 from time 0.
     /** Schedules a CDemoTimeoutCommand for the player 0x3c*0x384 time units from time 0. */
-    schedulePlayerTimeoutCommand(player: any) {
-        let command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
+    schedulePlayerTimeoutCommand(player: CPlayer) {
+        const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
         const ticks = Math.imul(getBaseTimeInterval(), 0x384);
         const delay = ticks >>> 0;
@@ -2190,7 +2181,7 @@ export class CWorld {
 
     // Original: sub_43bff1 at 0x43bff1
     /** Returns the first list-2 object whose player number matches (16-bit), or 0. */
-    findPlayerById(playerId: any) {
+    findPlayerById(playerId: number) {
         const wantedId = uint16(playerId);
         const players = this.getCategoryList(2);
         let player = players.seek(4, 0);
@@ -2206,9 +2197,7 @@ export class CWorld {
     // Original: sub_43c052 at 0x43c052
     // The message is 0x13/6 when reasonFlag is set, else 0x13/7.
     /** Prints a left/dropped message for a live player with that id and removes it. */
-    dropPlayerById(playerId: any, reasonFlag: any) {
-        let kickMsg = "";
-        let leaveMsg = "";
+    dropPlayerById(playerId: number, reasonFlag: number) {
         const player = this.findPlayerById(playerId);
         const msgParam = NO_MESSAGE_POS;
         if (player === 0) {
@@ -2223,12 +2212,12 @@ export class CWorld {
         if (uint16(reasonFlag) !== 0) {
             const name = player.getName();
             const fmt = G.stringTable.getString(0x13, 6);
-            kickMsg = format(fmt, name);
+            const kickMsg = format(fmt, name);
             postGameMessage(1, msgParam, kickMsg);
         } else {
             const name = player.getName();
             const fmt = G.stringTable.getString(0x13, 7);
-            leaveMsg = format(fmt, name);
+            const leaveMsg = format(fmt, name);
             postGameMessage(1, msgParam, leaveMsg);
         }
 
@@ -2237,7 +2226,7 @@ export class CWorld {
 
     // Original: sub_43c130 at 0x43c130
     /** Stores a 16-bit level into the per-category level array. */
-    setCategoryLevel(category: any, level: any) {
+    setCategoryLevel(category: number, level: number) {
         const level16 = int16(level);
         this.categoryLevels[category] = level16;
         return uint16(level16);
@@ -2264,7 +2253,7 @@ export function randomBelow(limit: number) {
 // Original: sub_43c300 at 0x43c300
 // Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
 /** Destroys the world's 16 embedded CObList elements. */
-export function destroyWorldObListArray(obLists: any) {
-    crtVecDtor(obLists, 0x14, 0x10, (list: any, flags: number) => list.destroyList(flags));
+export function destroyWorldObListArray(obLists: CObList[]) {
+    crtVecDtor(obLists, 0x14, 0x10, (list: CObList, flags: number) => list.destroyList(flags));
     return; // the original returns a stale value here
 }
