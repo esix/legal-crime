@@ -1,5 +1,5 @@
 // A city block of the map (base CBlockBase): a rectangle of cells built from one of the 38 static block
-// types (BLOCK_TYPES in gameData.js: width, height, sprite base, district class, character grid).
+// types (BLOCK_TYPES in gameData.ts: width, height, sprite base, district class, character grid).
 // cellRangeX / cellRangeY each pack two int16 values: low half = first cell, high half = last cell.
 // Original: vtable 0x47cf28, size 0x68.
 // <imports>

@@ -94,7 +94,7 @@ async function runChild(name, { shots, every, dist }) {
 
     const out = { name, frames: [], cursor: '', audio: [], state: dist ? null : [], error: null };
     try {
-        const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.js');
+        const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.ts');
         await import(pathToFileURL(entry).href);
         const G = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'runtime', 'globals.ts')).href)).G;
         const H = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'host', 'state.ts')).href)).H;
@@ -270,7 +270,7 @@ function hashStr(s) {
 }
 
 // Scenario steps: { t, move:[x,y] } | { t, click:[x,y] } | { t, rclick:[x,y] } | { t, drag:[x1,y1,x2,y2] } | { t, key:"KeyA", char?:"a",
-// shift?:true } | { t, cheat:"addMoney", args?:[...] } (developer console, src/dev/cheat.js) | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
+// shift?:true } | { t, cheat:"addMoney", args?:[...] } (developer console, src/dev/cheat.ts) | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
 function buildInputs(sc, env) {
     const inputs = [], shotAt = [];
     let x = 0, y = 0, shift = false;

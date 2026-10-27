@@ -9,7 +9,7 @@
 // Exports (Win32 imports): mciSendCommandA, MCIWndCreateA.
 // Exports (USER32 imports whose only call sites take the MCIWnd window, sub_468215): GetWindowRect, MoveWindow.
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
-// through user32.js SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.js DestroyWindow).
+// through user32.ts SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.ts DestroyWindow).
 import { H } from './state.ts';
 import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
 import { cbyte } from '../runtime/mem.ts';
@@ -113,13 +113,13 @@ export function MCIWndCreateA(hwndParent: Hwnd, hInstance: any, dwStyle: number,
         // native size is taken as 0x0, so the window is 2x2. Affects only the video player's centring arithmetic.
         x: 0, y: 0, w: 2, h: 2,
         destroyed: false,
-        // Child-window contract of user32.js (state.js "hwnd"): SendMessageA / DispatchMessageA route here,
+        // Child-window contract of user32.ts (state.ts "hwnd"): SendMessageA / DispatchMessageA route here,
         // DestroyWindow calls hostDestroy (also when the main window is destroyed).
         hostWndProc: mciWndSendMessage,
         hostDestroy: mciWndDestroyWindow,
     };
     // Registered as a child of the parent window
-    // (hostId / parent / destroyed set by user32.js; kind 'MCIWnd' is kept).
+    // (hostId / parent / destroyed set by user32.ts; kind 'MCIWnd' is kept).
     return hostRegisterChildWindow(hwndParent, w) as MciWindow;
 }
 

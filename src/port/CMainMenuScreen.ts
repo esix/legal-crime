@@ -26,7 +26,7 @@ const MENU_BUTTONS = {
 };
 
 export class CMainMenuScreen {
-    // Fields in layout order (runtime/layouts.js "CMainMenuScreen").
+    // Fields in layout order (runtime/layouts.ts "CMainMenuScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

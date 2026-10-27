@@ -15,7 +15,7 @@ import type { Font } from "../host/draw.ts";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
-    // Fields in layout order (runtime/layouts.js "CTextWidget").
+    // Fields in layout order (runtime/layouts.ts "CTextWidget").
     declare text: string | 0;
     declare capacity: number;
     declare x: number;

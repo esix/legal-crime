@@ -32,7 +32,7 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
-    // Fields in layout order (runtime/layouts.js "CScrollBar").
+    // Fields in layout order (runtime/layouts.ts "CScrollBar").
     declare minValue: number;
     declare maxValue: number;
     declare currentValue: number;

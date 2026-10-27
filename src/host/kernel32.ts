@@ -1,5 +1,5 @@
 // KERNEL32 time / sync / misc imports and the unused WINMM timer imports of Capone.EXE for the main-thread host.
-// Each export has the exact import name used by src/runtime/win32.js.
+// Each export has the exact import name used by src/runtime/win32.ts.
 //
 import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
@@ -14,7 +14,7 @@ interface GlobalHandleObject {
 
 // ---- time ----
 
-// GetTickCount — used by the game's tick getter. hostTickMs() (src/runtime/hosttime.js): exact milliseconds,
+// GetTickCount — used by the game's tick getter. hostTickMs() (src/runtime/hosttime.ts): exact milliseconds,
 // 1 ms resolution, unsigned 32-bit.
 export function GetTickCount(): number {
     return hostTickMs();

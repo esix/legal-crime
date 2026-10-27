@@ -11,7 +11,7 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 export class CCreditsScreen {
-    // Fields in layout order (runtime/layouts.js "CCreditsScreen").
+    // Fields in layout order (runtime/layouts.ts "CCreditsScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

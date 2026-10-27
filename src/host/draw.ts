@@ -8,7 +8,7 @@ import { cssFromColorref } from './colors.ts';
 import { makeFont } from './dc.ts';
 import type { Surface } from './display.ts';
 
-/** A font object (dc.js makeFont): CSS font, ascent and lazily measured advance widths. */
+/** A font object (dc.ts makeFont): CSS font, ascent and lazily measured advance widths. */
 export interface Font {
     gdi: 'font';
     cellH: number;
@@ -21,7 +21,7 @@ export interface Font {
     adv: Int32Array | null;
 }
 
-/** A C string: a JS string or a cp1251 byte view (read with runtime/mem.js cbyte). */
+/** A C string: a JS string or a cp1251 byte view (read with runtime/mem.ts cbyte). */
 export type CText = string | Uint8Array | Int8Array;
 
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).

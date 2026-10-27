@@ -1,5 +1,5 @@
 // A 32-bit unsigned value member (mostly game times in minutes), held as a nested object (CWorld,
-// CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.js.
+// CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.ts.
 // Original: size 0x4, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

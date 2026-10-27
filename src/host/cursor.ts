@@ -1,5 +1,5 @@
 // The game's mouse cursors and window icon (the cursor and icon resources of the original executable), behind
-// LoadCursorA / LoadIconA / SetCursor (user32.js). The cursors are PNG files in assets/cursors/ and are shown as
+// LoadCursorA / LoadIconA / SetCursor (user32.ts). The cursors are PNG files in assets/cursors/ and are shown as
 // CSS cursors; the window icon is the page icon (index.html links assets/icon.png).
 
 import type { CursorHandle, IconHandle } from './state.ts';

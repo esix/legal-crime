@@ -7,7 +7,7 @@ import { setClass } from "./classes.ts";
 
 // vtable 0x476648
 export class CTextWidgetBase {
-    // Fields in layout order (runtime/layouts.js "CTextWidgetBase").
+    // Fields in layout order (runtime/layouts.ts "CTextWidgetBase").
     declare widgetKind: number;
     declare nextWidget: CTextWidgetBase;           // set by the constructor (a lone widget links to itself)
     declare prevWidget: CTextWidgetBase;

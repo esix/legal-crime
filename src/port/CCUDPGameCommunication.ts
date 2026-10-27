@@ -4,7 +4,7 @@
 // 20 sendto, 23 socket, 52 gethostbyname, 57 gethostname, 115 WSAStartup, 116 WSACleanup.
 // SOCKADDR_IN values are struct objects (+0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8]); one passed by value is
 // passed as pack16(family, port), addr and the two sin_zero dwords. A HOSTENT has h_length (int16) and h_addr_list
-// (Array of buffers). Out-params are refs from mem.js.
+// (Array of buffers). Out-params are refs from mem.ts.
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";

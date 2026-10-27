@@ -1,5 +1,5 @@
 // A business building on a city block (extends CStaticObject): its business type (an index into BUSINESS_TYPES,
-// gameData.js), owner, name, income, hit points and current command.
+// gameData.ts), owner, name, income, hit points and current command.
 // Handles income timers, capture attempts, the info-panel buttons and drawing.
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>

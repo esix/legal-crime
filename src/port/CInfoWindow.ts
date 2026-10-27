@@ -25,7 +25,7 @@ const EPISODE_FILE_NAME_PTRS = [
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
-    // Fields in layout order (runtime/layouts.js "CInfoWindow").
+    // Fields in layout order (runtime/layouts.ts "CInfoWindow").
     declare surface: Surface | 0;
     declare buttonMode: number;
     declare title: string;

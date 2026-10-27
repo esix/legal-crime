@@ -1,9 +1,9 @@
 // Browser emulation of the USER32 functions the game imports: window, message, timer, input-state and cursor.
-// Each export has the exact import name used by src/runtime/win32.js.
+// Each export has the exact import name used by src/runtime/win32.ts.
 //
-// Not implemented here (owned by other host modules): FillRect / FrameRect (gdi.js), GetWindowRect /
-// MoveWindow / MCIWndCreateA (mm.js). SendMessageA / DestroyWindow / DispatchMessageA forward to a child window's
-// host procedure (contract in state.js) for the MCIWnd video window (mm.js registers it as a child).
+// Not implemented here (owned by other host modules): FillRect / FrameRect (gdi.ts), GetWindowRect /
+// MoveWindow / MCIWndCreateA (mm.ts). SendMessageA / DestroyWindow / DispatchMessageA forward to a child window's
+// host procedure (contract in state.ts) for the MCIWnd video window (mm.ts registers it as a child).
 import { H } from './state.ts';
 import { int16 } from '../runtime/mem.ts';
 import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.ts';
@@ -18,7 +18,7 @@ let nextWindowId = 1;   // host window identity (timer keys); not visible to the
 // Child host windows (the MCIWnd video window) are created by the video module, which calls this helper so
 // that DestroyWindow of the main window also destroys them.
 // Required child shape: { destroyed: false, hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }.
-// A child that already carries a `kind` (mm.js MCIWndCreateA: kind 'MCIWnd', tested by mm.js isMciWnd) keeps it.
+// A child that already carries a `kind` (mm.ts MCIWndCreateA: kind 'MCIWnd', tested by mm.ts isMciWnd) keeps it.
 export function hostRegisterChildWindow(parent: any, child: any): ChildWindow {
     child.hostId = nextWindowId++;
     if (!child.kind) child.kind = 'child';
@@ -130,8 +130,8 @@ export function DefWindowProcA(hWnd: any, Msg: number, wParam: any, lParam: any)
     return 0;
 }
 
-// GetMessageA — called only by WinMain. Replaced by the inverted loop in src/host/winmain.js (hostGetMessage in
-// msgqueue.js); a direct call cannot block on the main thread.
+// GetMessageA — called only by WinMain. Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in
+// msgqueue.ts); a direct call cannot block on the main thread.
 export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wMsgFilterMax: number): never {
     throw new Error('GetMessageA: use winmain pump');
 }
@@ -247,7 +247,7 @@ let lastCursorCss = '';
 // LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and
 // LoadCursorA(NULL, "ARRORCUR") for the window class. hInst = game module → case-insensitive lookup of the game's
 // cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
-// cursor.js loadCursor.
+// cursor.ts loadCursor.
 export function LoadCursorA(hInstance: any, lpCursorName: any): CursorHandle | 0 {
     // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
@@ -255,7 +255,7 @@ export function LoadCursorA(hInstance: any, lpCursorName: any): CursorHandle | 0
 }
 
 // LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only. Returns an icon object (the
-// page shows the icon as its favicon). See cursor.js loadIcon.
+// page shows the icon as its favicon). See cursor.ts loadIcon.
 export function LoadIconA(hInstance: any, lpIconName: any): IconHandle | 0 {
     // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
@@ -287,5 +287,5 @@ export function MessageBoxA(hWnd: Hwnd, lpText: CText, lpCaption: CText, uType: 
     return 1;                                              // IDOK
 }
 
-// The non-blocking replacement of GetMessageA used by winmain.js (implemented in msgqueue.js).
+// The non-blocking replacement of GetMessageA used by winmain.ts (implemented in msgqueue.ts).
 export { hostGetMessage, hostPeekMessage } from './msgqueue.ts';

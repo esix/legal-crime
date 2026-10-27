@@ -28,7 +28,7 @@ const ZONES = [
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow {
-    // Fields in layout order (runtime/layouts.js "CMessageSendWindow").
+    // Fields in layout order (runtime/layouts.ts "CMessageSendWindow").
     declare surface: Surface | 0;
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor

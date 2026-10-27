@@ -27,7 +27,7 @@ const PREFS_BUTTONS = [
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
-    // Fields in layout order (runtime/layouts.js "CPreferencesScreen").
+    // Fields in layout order (runtime/layouts.ts "CPreferencesScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

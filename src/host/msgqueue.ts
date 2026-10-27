@@ -1,8 +1,8 @@
 // The USER32 message queue and timers (GetMessageA, PostMessageA, SetTimer) emulated on the browser main thread.
 //
 // The original GetMessageA blocks; here the game runs on the browser main thread and WinMain's loop is
-// inverted (winmain.js). This module provides the non-blocking retrieval `hostGetMessage(msg)` (steps 1..6
-// below; the final "wait" step is replaced by the scheduler in winmain.js yielding to the browser), plus
+// inverted (winmain.ts). This module provides the non-blocking retrieval `hostGetMessage(msg)` (steps 1..6
+// below; the final "wait" step is replaced by the scheduler in winmain.ts yielding to the browser), plus
 // `hostPeekMessage()` and `hostNextTimerDelay()` for that scheduler. These are host helpers, not original
 // functions.
 //
@@ -42,7 +42,7 @@ export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
 // ---- window send (SendMessage semantics) ----
 // Main game window: the registered window procedure (mainWindowProc, from RegisterClassA @0x419fe4) called
 // synchronously. Child host windows (the MCIWnd video window owned by the video module)
-// carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.js).
+// carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
 export function hostSend(hwnd: any, message: number, wParam: any, lParam: any): any {
     if (hwnd === 0 || hwnd.destroyed) return 0;
@@ -51,7 +51,7 @@ export function hostSend(hwnd: any, message: number, wParam: any, lParam: any): 
     return 0;
 }
 
-// The pump scheduler (winmain.js) installs H.wake; producers call it after queueing (the scheduler yields to
+// The pump scheduler (winmain.ts) installs H.wake; producers call it after queueing (the scheduler yields to
 // the browser until the next input event or the earliest timer due time).
 export function wakeHost(): void {
     if (H.wake) H.wake();
@@ -67,7 +67,7 @@ export function enqueuePosted(hwnd: any, message: number, wParam: any, lParam: a
     wakeHost();
 }
 
-// Input FIFO, filled by the DOM handlers in input.js.
+// Input FIFO, filled by the DOM handlers in input.ts.
 // Step 1: if the last queued input message is WM_MOUSEMOVE, a new WM_MOUSEMOVE replaces it.
 export function enqueueInput(rec: InputRecord): void {
     const q = H.msgQueue.input;

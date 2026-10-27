@@ -32,7 +32,7 @@ const PACKET_JUMP_TABLE = [0x418828, 0x418853, 0x41883c, 0x418af8, 0x4188b1, 0x4
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
-    // Fields in layout order (runtime/layouts.js "CJoinGameScreen").
+    // Fields in layout order (runtime/layouts.ts "CJoinGameScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

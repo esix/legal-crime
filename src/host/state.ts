@@ -1,47 +1,47 @@
 // Shared host state.
 //
-// A single mutable object shared by every host module (src/host/*.js). Each module
+// A single mutable object shared by every host module (src/host/*.ts). Each module
 // owns only the keys documented for it below and must not write another module's keys.
 // Values start as 0/null/empty; the owning module fills them during bootstrap or at the
 // first call of the owning import. NULL handles are 0.
 //
-// Owner: core (user32.js / kernel32.js / msgqueue.js / input.js / cursor.js / winmain.js)
+// Owner: core (user32.ts / kernel32.ts / msgqueue.ts / input.ts / cursor.ts / winmain.ts)
 //   hInstance   host module object { kind: 'module', name } passed as WinMain hInstance; non-zero,
-//               also the resource module for LoadCursorA/LoadIconA (set by winmain.js boot()).
+//               also the resource module for LoadCursorA/LoadIconA (set by winmain.ts boot()).
 //   hwnd        the main game window created by CreateWindowExA, 0 before. Shape:
 //               { hostId, kind: 'main', className, title, style, x, y, cx, cy, visible, destroyed, children: [] }.
 //               HWND values given to the game are these objects; NULL = 0.
-//               Child windows (the MCIWnd video window, mm.js MCIWndCreateA, kind 'MCIWnd') are created with user32.js
+//               Child windows (the MCIWnd video window, mm.ts MCIWndCreateA, kind 'MCIWnd') are created with user32.ts
 //               hostRegisterChildWindow(parent, child) and must provide
 //               { hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }; the core then routes
 //               SendMessageA / DispatchMessageA / DestroyWindow for them, and fills hostId/kind/parent/destroyed.
 //               Notifications to the game (MCIWNDM_NOTIFYMODE 0x4c8, MM_MCINOTIFY 0x3b9) are posted with
-//               user32.js PostMessageA(H.hwnd, ...).
+//               user32.ts PostMessageA(H.hwnd, ...).
 //   wndProc     lpfnWndProc from RegisterClassA (mainWindowProc); hostSend calls it.
 //   wndClass    { name, style, wndProc, hInstance, hIcon, hCursor, hbrBackground } registered class.
 //   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }. Records:
-//               { hwnd, message, wParam, lParam, time, x, y, key, ctrl, alt } (msgqueue.js header).
+//               { hwnd, message, wParam, lParam, time, x, y, key, ctrl, alt } (msgqueue.ts header).
 //   timers      Map key -> { hwnd, id, period, proc, nextDue, ready }.
 //   keyState    Uint8Array(256) message-time key state: bit 0x80 down, bit 0x01 toggle (GetKeyState).
 //   cursorPos   { x, y } real-time cursor in 800x600 surface coordinates (GetCursorPos).
 //   cursor      current cursor handle (SetCursor): a cursor object from LoadCursorA, or 0 = hidden.
-//   wake        function() installed by winmain.js; producers (input, PostMessageA, PostQuitMessage, SetTimer)
+//   wake        function() installed by winmain.ts; producers (input, PostMessageA, PostQuitMessage, SetTimer)
 //               call it through msgqueue.wakeHost() so the inverted WinMain pump runs.
-//   lastError   value returned by GetLastError (kernel32.js); nothing sets it.
+//   lastError   value returned by GetLastError (kernel32.ts); nothing sets it.
 //
 // Owner: display.ts
-//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.js, read by display.ts/input).
+//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.ts, read by display.ts/input).
 //   ctx2d       canvas 2D context (display.ts).
 //   primary     primary (front) surface (display.ts).
 //
-// Owner: audio (audio.ts) and MCI / MCIWnd (mm.js)
+// Owner: audio (audio.ts) and MCI / MCIWnd (mm.ts)
 //   audioCtx    WebAudio AudioContext (audio.ts; created on the first user gesture).
 //
-// Owner: files (file store / registry: files.js, registry.js)
+// Owner: files (file store / registry: files.ts, registry.ts)
 //   files       the game directory's file store (plain object: key = path relative to the game directory
 //               with '\' separators and on-disk case, value = Uint8Array; lookups are case-insensitive with
-//               '/' == '\'). Owned by files.js, filled by preloadAssets().
-//   registry    host registry: static table, empty, set by registry.js.
+//               '/' == '\'). Owned by files.ts, filled by preloadAssets().
+//   registry    host registry: static table, empty, set by registry.ts.
 import type { Surface } from './display.ts';
 
 // The host module object given to the game as hInstance (winmain.ts boot()).

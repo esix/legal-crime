@@ -2,7 +2,7 @@
 //
 // README
 // ======
-// Attached as `window.cheat` by src/port_main.js. Open the browser console during a mission and type e.g.
+// Attached as `window.cheat` by src/port_main.ts. Open the browser console during a mission and type e.g.
 //     cheat.help()
 //     cheat.addMoney(1000000)          // alias: cheat.money(1000000)
 //     cheat.troopTypes()               // unit type index -> name
@@ -15,7 +15,7 @@
 //   * It never edits src/port or src/host. It only calls game methods from src/port in the same order the original
 //     code calls them, or writes a field exactly the way an original instruction does. Comments name the original
 //     routine (sub_xxxxxx) each step mirrors.
-//   * Console input runs between host pump tasks (src/host/winmain.js), never inside a game message handler, so
+//   * Console input runs between host pump tasks (src/host/winmain.ts), never inside a game message handler, so
 //     calling game functions directly is safe. Nothing here draws or flips: the HUD/map refresh on the game's next
 //     WM_TIMER as usual. The two "keep on" cheats (revealMap, instantBuild) re-apply from a setInterval, which
 //     also runs between pump tasks.
@@ -33,12 +33,12 @@ import { int16, pack16 } from '../runtime/mem.ts';
 
 // The CApp and the string table under the port's global names, or under the reference tree's address names, so the
 // cheats run in both trees.
-const appObj = () => G.app ?? G.data_477994;
-const strings = () => G.stringTable ?? G.data_4a0cc0;
+const appObj = (): any => G.app ?? (G as any).data_477994;
+const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 
 const TAG = '[cheat]';
-const log = (...a) => console.log(TAG, ...a);
-const err = (...a) => { console.error(TAG, ...a); return false; };
+const log = (...a: any[]) => console.log(TAG, ...a);
+const err = (...a: any[]) => { console.error(TAG, ...a); return false; };
 
 // ---------------------------------------------------------------------------------------------------------------
 // State access
@@ -46,7 +46,7 @@ const err = (...a) => { console.error(TAG, ...a); return false; };
 
 // appObj() is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
 // running.
-function game(needAliveLocal = true) {
+function game(needAliveLocal = true): { app: any, world: any, local: any } | null {
     const app = appObj();
     if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
     const world = app.world;
@@ -59,27 +59,27 @@ function game(needAliveLocal = true) {
 
 // Iterates CWorld list k exactly as the game does: seek(4, 0) = first, seek(5, 0) = next. Returns a JS array
 // snapshot so callers may change the world.
-function worldList(world, k) {
+function worldList(world: any, k: number): any[] {
     const list = world.getCategoryList(k);
-    const out = [];
+    const out: any[] = [];
     for (let o = list.seek(4, 0); o; o = list.seek(5, 0)) out.push(o);
     return out;
 }
 
-function isInt(v) { return typeof v === 'number' && Number.isInteger(v); }
+function isInt(v: unknown): v is number { return typeof v === 'number' && Number.isInteger(v); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Unit types
 // ---------------------------------------------------------------------------------------------------------------
 
-// Unit stats: UNIT_TYPES (gameData.js) has rows for unit types 0..12.
+// Unit stats: UNIT_TYPES (gameData.ts) has rows for unit types 0..12.
 const UNIT_TYPE_MAX = 12;
 // Recruit cost (read by the recruit command, sub_427505).
-const unitCost = (t) => UNIT_TYPES[t].cost;
+const unitCost = (t: number) => UNIT_TYPES[t].cost;
 
 // Type -> display name: the unit info panel (CGameScreen) switches on the unit type through the jump table below
 // (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5 at this index for each case target:
-const NAME_CASE_TO_INDEX = {
+const NAME_CASE_TO_INDEX: Record<number, number> = {
     0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
     0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
 };
@@ -88,13 +88,13 @@ const UNIT_NAME_JUMP_TABLE = [
     0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d, 0x40b24d, 0x40b2ad, 0x40b26d,
     0x40b28d,
 ];
-function unitTypeName(t) {
+function unitTypeName(t: number): string {
     const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
     const idx = NAME_CASE_TO_INDEX[target];
     return strings().getString(5, idx);
 }
 
-function parseType(type) {
+function parseType(type: unknown): number {
     if (typeof type === 'string') {
         const want = type.trim().toLowerCase();
         for (let t = 0; t <= UNIT_TYPE_MAX; t++) if (unitTypeName(t).toLowerCase() === want) return t;
@@ -104,7 +104,7 @@ function parseType(type) {
 }
 
 // Recruit voice (local player only), as in sub_427505: RECRUIT_VOICE_JUMP_TABLE for type <= 9, else 0x42767d.
-const RECRUIT_SOUND = {
+const RECRUIT_SOUND: Record<number, number> = {
     0x42767d: 0xc1, 0x4277c9: 0x38, 0x4277da: 0x7c, 0x4277eb: 0x91, 0x4277ff: 0x70, 0x427810: 0x9d, 0x427824: 0xb5,
     0x427838: 0x5c,
 };
@@ -113,7 +113,7 @@ const RECRUIT_SOUND = {
 // Cheats
 // ---------------------------------------------------------------------------------------------------------------
 
-function addMoney(amount) {
+function addMoney(amount: unknown) {
     if (!isInt(amount)) return err('addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)');
     const g = game(); if (!g) return false;
     const p = g.local;
@@ -140,7 +140,7 @@ function troopTypes() {
 
 // Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
 // CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
-function troopAnchor(g) {
+function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what: string } | null {
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
         const sel = scr.field_0x8b8;
@@ -152,7 +152,7 @@ function troopAnchor(g) {
     return hq ? { obj: hq, what: 'HQ' } : null;
 }
 
-function addTroop(type, count = 1) {
+function addTroop(type: unknown, count: unknown = 1) {
     if (!isInt(count) || count < 1 || count > 100) return err('addTroop: count must be an integer 1..100');
     const g = game(); if (!g) return false;   // also guarantees the string table is loaded (for names)
     const t = parseType(type);
@@ -163,7 +163,7 @@ function addTroop(type, count = 1) {
     // Creation = the completion branch of the HQ recruit command (CRecruitCommand Execute(0x3e8), sub_427505),
     // without its cost / requirement checks.
     for (let i = 0; i < count; i++) {
-        let unit;
+        let unit: any;
         if (t !== 5) {                                       // type 5 is the car
             unit = new CCharacter();
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // free road cell near the anchor
@@ -225,13 +225,13 @@ function win() {
 }
 
 // Characters/cars (list 1, getKind 5 = CCharacter/CCadillac) owned by a player.
-function ownedUnits(world, pred) {
+function ownedUnits(world: any, pred: (owner: any) => any): any[] {
     return worldList(world, 1).filter((u) => u.getKind() === 5 && u.isAlive() && pred(u.getOwner()));
 }
 
 function killEnemyUnits() {
     const g = game(false); if (!g) return false;
-    const victims = ownedUnits(g.world, (owner) => owner && owner !== g.local);
+    const victims = ownedUnits(g.world, (owner: any) => owner && owner !== g.local);
     for (const u of victims) {
         // The unit's own damage path; at 0 HP it dies (killer 0 is handled there).
         let guard = 4;
@@ -243,7 +243,7 @@ function killEnemyUnits() {
 
 function heal() {
     const g = game(); if (!g) return false;
-    const units = ownedUnits(g.world, (owner) => owner === g.local);
+    const units = ownedUnits(g.world, (owner: any) => owner === g.local);
     let n = 0;
     for (const u of units) {
         const max = u.getMaxHitPoints();
@@ -262,13 +262,13 @@ function heal() {
 // relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
 // obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
 // cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
-let revealTimer = 0;
-function revealPass(quiet) {
+let revealTimer: any = 0;
+function revealPass(quiet: boolean): boolean {
     const app = appObj();
     const world = app && app.field_0xd878;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
-    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
+    const touch = (o: any) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
     const W = int16(world.field_0x6), H = int16(world.field_0x8);   // map bounds used by isCellInMapBounds
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -301,10 +301,10 @@ function revealMap(on = true) {
 // next world tick: removeEventsFor, then scheduleEvent (as the commands themselves do). "Next due time" = the time
 // of the current bucket's first record, read exactly like the world tick does. The completion handlers still run
 // their own checks (e.g. recruit cost), so nothing is free.
-let buildTimer = 0;
-const rushed = new WeakMap();   // command -> time it was moved to
-const TIMED = new Map([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
-function buildPass(quiet) {
+let buildTimer: any = 0;
+const rushed = new WeakMap<object, number>();   // command -> time it was moved to
+const TIMED = new Map<object, number>([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
+function buildPass(quiet: boolean): number {
     const app = appObj();
     const world = app && app.field_0xd878;
     const local = world && world.getLocalPlayer();
@@ -316,7 +316,7 @@ function buildPass(quiet) {
         const cmd = obj.getCurrentCommand();                                      // running command or 0
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
         const now = world.getGameTimeValue();
-        if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
+        if (rushed.has(cmd) && now < (rushed.get(cmd) as number)) continue;                 // already moved, not yet due
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
@@ -343,7 +343,7 @@ function instantBuild(on = true) {
 // Episode goal objects live in CWorld list 0xe (filled by the episode loader). The episode result check ends the
 // episode at the first goal whose isEpisodeEndMet(world) is non-zero; its isVictoryFor(local player) then picks
 // SUCCESSTEXT (1) or FAILURETEXT (0).
-const GOAL_DESC = new Map([
+const GOAL_DESC = new Map<object, string>([
     [CNetIncomeCondition.prototype, 'first player (list 2) vt+0x64 > value'], [CBusinessCountCondition.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
     [CUnitTypeEliminatedCondition.prototype, 'VCOND 3: no living unit of a type'], [CRecruitUnitTypeCondition.prototype, 'VCOND 4: a unit of a type exists'],
     [CMarketShareCondition.prototype, 'VCOND 5: first player category value > f'], [CCaptureInDistrictCondition.prototype, 'VCOND 6: player owns a business of a kind'],
@@ -353,7 +353,7 @@ const GOAL_DESC = new Map([
 ]);
 function goals() {
     const g = game(false); if (!g) return false;
-    const rows = worldList(g.world, 0xe).map((c) => ({
+    const rows = worldList(g.world, 0xe).map((c: any) => ({
         class: Object.getPrototypeOf(c).constructor.name,
         goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
         reachedNow: c.isEpisodeEndMet(g.world),
@@ -381,19 +381,19 @@ const FACTIONS = [
     { cat: 3, keys: ['politician', 'mayor', 'politics', 'cityhall'], many: 0x47, one: 0x48 },
     { cat: 4, keys: ['police', 'cops'], many: 0x4a, one: 0x4b },
 ];
-function favourRows(cat) {
-    const out = [];
+function favourRows(cat: number): { minLevel: number, points: number }[] {
+    const out: { minLevel: number, points: number }[] = [];
     for (const row of FAVOUR_ACTIONS) {                                 // rows 0..0x35 hold categories 1..4
         if (row.category === cat) out.push({ minLevel: row.minTotal, points: row.points });
     }
     return out;
 }
-function parseFaction(f) {
+function parseFaction(f: unknown): (typeof FACTIONS)[number] | null {
     if (isInt(f)) return FACTIONS.find((x) => x.cat === f) || null;
     if (typeof f === 'string') { const k = f.trim().toLowerCase(); return FACTIONS.find((x) => x.keys.includes(k)) || null; }
     return null;
 }
-function favourLine(fac, points) {
+function favourLine(fac: (typeof FACTIONS)[number], points: number): string {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
     return strings().getString(5, id).replace('%1.0f', String(shown)).replace('%%', '%');
@@ -418,7 +418,7 @@ function influence() {
 // points += amount (float store) and level += amount * FAVOUR_POINT_PRICE[cat] (int32 store).
 // Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
 // minimum-level check, decay is x0.75).
-function addInfluence(faction, amount) {
+function addInfluence(faction: unknown, amount: unknown) {
     const fac = parseFaction(faction);
     if (!fac) return err("addInfluence(faction, amount): faction is 'army' | 'fbi' | 'politician' (mayor) | 'police' or 1..4");
     if (typeof amount !== 'number' || !Number.isFinite(amount)) return err('addInfluence: amount (favour points) must be a number');
@@ -483,7 +483,7 @@ function ownSelected() {
 
 // Raw field keys (field_0xNN) so the same cheat also runs in the reference tree: app.field_0xd450 is the config,
 // config.field_0x3bc the highest episode reached (0-based), which caps the campaign screen's episode selection.
-function unlockEpisodes(highest = 20) {
+function unlockEpisodes(highest: number = 20) {
     const app = appObj(), config = app && app.field_0xd450;
     if (!config) return err('no app config');
     config.field_0x3bc = highest | 0;

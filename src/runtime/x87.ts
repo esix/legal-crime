@@ -44,7 +44,7 @@
 //                   exactly the mask the original tests (e.g. test ah,0x41 -> (sw & 0x4100) === 0).
 //   Exponent range: the 15-bit x87 exponent is not clamped (no x87-format overflow/underflow);
 //   no game value comes near 2^±16383.
-//   pow primitives (used only by pow / crtPowCore in crt.js):
+//   pow primitives (used only by pow / crtPowCore in crt.ts):
 //     fyl2x(y,x)    = y*log2(x)                (one rounding, as the single fyl2x instruction)
 //     log2(a)       = log2(a)                  (correctly rounded to 64-bit significand)
 //     exp2m1(a)     = 2^a - 1                  (f2xm1, correctly rounded to 64-bit significand)
@@ -495,7 +495,7 @@ export const SQRT2 = new X87(0, 0, 0xb504f333f9de6484n, 0);
 // Self-check (reference only — commented out; running has no side effects by design).
 // =====================================================================================
 // import { fromInt32 as I, mul, add, sqrt, toDouble } from './x87.ts';
-// // pow(5,2) via the crt.js crtPowCore pipeline is expected to be 25 - 2^-58 (not exactly 25).
+// // pow(5,2) via the crt.ts crtPowCore pipeline is expected to be 25 - 2^-58 (not exactly 25).
 // // distance(0,5): sqrt(0 + pow(5,2)) truncated by crtFtoUint16 gives 4, and dist < 5 is true.
 // // A direct exact check of the primitives:
 // //   const d = sqrt(add(mul(I(3),I(3)), mul(I(4),I(4))));  // 3-4-5 triangle

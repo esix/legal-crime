@@ -1,6 +1,6 @@
 // Sound effects on WebAudio (DirectSound in the original).
 //
-// All game sounds ship in one Ogg/Opus file, assets/sounds.ogg (an "audio sprite"); ./sound_index.js says where
+// All game sounds ship in one Ogg/Opus file, assets/sounds.ogg (an "audio sprite"); ./sound_index.ts says where
 // each original wave file sits in it. preloadSounds() decodes the file once at startup and cuts it into one
 // AudioBuffer per sound.
 //

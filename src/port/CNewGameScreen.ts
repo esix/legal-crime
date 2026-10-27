@@ -61,7 +61,7 @@ const NG_LAYOUT = {
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen {
-    // Fields in layout order (runtime/layouts.js "CNewGameScreen").
+    // Fields in layout order (runtime/layouts.ts "CNewGameScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

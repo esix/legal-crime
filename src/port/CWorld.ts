@@ -74,7 +74,7 @@ const CATEGORY0_FACTOR = 100;
 
 // vtable 0x48d2f0
 export class CWorld {
-    // Fields in layout order (runtime/layouts.js "CWorld").
+    // Fields in layout order (runtime/layouts.ts "CWorld").
     declare mapWidth: number;
     declare mapHeight: number;
     declare halfMapWidth: number;

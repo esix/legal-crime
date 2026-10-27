@@ -13,7 +13,7 @@ import type { Surface } from "../host/display.ts";
 import type { CTileSet } from "./classes.ts";
 
 export class CHudButton {
-    // Fields in layout order (runtime/layouts.js "CHudButton").
+    // Fields in layout order (runtime/layouts.ts "CHudButton").
     declare buttonId: number;
     declare commandCode: number;
     declare spriteIndex: number;

@@ -19,7 +19,7 @@ import type { CTextWidget } from "./classes.ts";
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
-    // Fields in layout order (runtime/layouts.js "CLicenceScreen").
+    // Fields in layout order (runtime/layouts.ts "CLicenceScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor

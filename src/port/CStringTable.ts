@@ -1,4 +1,4 @@
-// The game's message table: GAME_TEXT (gameText.js) in the language chosen at startup (always Russian, 2).
+// The game's message table: GAME_TEXT (gameText.ts) in the language chosen at startup (always Russian, 2).
 // Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0. The original holds the 37 group table
 // pointers and their message counts; here GAME_TEXT has them.
 // <imports>

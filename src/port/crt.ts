@@ -1,7 +1,7 @@
 // The C runtime of the original game (Symantec C++ 7.x): string, formatting (printf/scanf), heap, x87 float and
 // 64-bit integer routines, each a literal port of the library code. The internal library routines they depend on
 // (_doprnt, _doscan, the float hooks, strtod, ...) are module-local helpers; _doscan is exported for
-// gameFiles.ts, which replaces the library's file streams. Every x87 ST value is an X87 (x87.js).
+// gameFiles.ts, which replaces the library's file streams. Every x87 ST value is an X87 (x87.ts).
 // Callers zero-initialise objects after operator new; delete / free are no-ops; unbounded string copies are
 // ported literally (see crtStrSink). Network threads (_beginthread/_endthread) are not ported.
 // Library state (atexit stack, malloc bins) lives in this module, not in G — except the
@@ -769,7 +769,7 @@ export function atol(s: any): number {
 // ===================================================================================
 // printf family — literal port of _doprnt sub_4695b8 and the float hook sub_46d134
 // (+ digit generator sub_470dac). Varargs are JS values: integers as numbers, %s as a byte
-// operand (typed array / JS string / 0 = NULL), floats as numbers, %n as a mem.js ref.
+// operand (typed array / JS string / 0 = NULL), floats as numbers, %n as a mem.ts ref.
 // ===================================================================================
 
 // sub_469e18(flags, isNeg): sign prefix string.
@@ -1117,7 +1117,7 @@ export function printf(fmt: any, ...args: any[]): number {
 // ===================================================================================
 // scanf family — literal port of _doscan sub_46a428, the scanset routine sub_46ac04,
 // the float hook sub_46d4e8 and strtod sub_472638. Non-suppressed conversions consume one
-// out-arg: a mem.js ref (.set) for numbers, a writable byte operand for %s / %c / %[.
+// out-arg: a mem.ts ref (.set) for numbers, a writable byte operand for %s / %c / %[.
 // ===================================================================================
 
 // strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
@@ -1782,7 +1782,7 @@ export function crtPowCore(baseMagnitude: number, exponent: number, negateResult
 }
 
 // ===================================================================================
-// Heap. operator new is `new X()` (see runtime/layouts.js initLayout); delete / free are no-ops.
+// Heap. operator new is `new X()` (see runtime/layouts.ts initLayout); delete / free are no-ops.
 // malloc is used by the game only for raw byte buffers.
 // ===================================================================================
 
@@ -1855,7 +1855,7 @@ const MONTH_DAYS = [
 ];
 
 // Original: sub_46bfbc at 0x46bfbc
-// gmtime(&t): tPtr is a mem.js ref to the time_t. Returns the per-thread struct tm record
+// gmtime(&t): tPtr is a mem.ts ref to the time_t. Returns the per-thread struct tm record
 // (CRT_tm layout, reused by every call) or NULL (0) for t < 0 or year < 70.
 /** CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid. */
 export function gmtime(timePtr: Ref<number>): CrtTm | 0 {

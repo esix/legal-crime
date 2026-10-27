@@ -48,7 +48,7 @@ const ICON_SLOTS = [
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow {
-    // Fields in layout order (runtime/layouts.js "CAllyWindow").
+    // Fields in layout order (runtime/layouts.ts "CAllyWindow").
     declare surface: Surface | 0;
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor

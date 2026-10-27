@@ -6,7 +6,7 @@
 // absent: RegOpenKeyA returns ERROR_FILE_NOT_FOUND and the video player logs "Couldn't open registry key ..." to
 // lc.err, exactly as with the key absent.
 //
-// Owns the H key `registry` (src/host/state.js).
+// Owns the H key `registry` (src/host/state.ts).
 import { H } from './state.ts';
 import type { RegistryKey } from './state.ts';
 import type { Ref } from '../runtime/mem.ts';
@@ -14,7 +14,7 @@ import type { Ref } from '../runtime/mem.ts';
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
 // { values: { NAME: { type, data: Uint8Array } } }. Empty: video is treated as not installed.
 const HOST_REGISTRY: Record<string, RegistryKey> = {};
-H.registry = HOST_REGISTRY;                            // state.js "registry"
+H.registry = HOST_REGISTRY;                            // state.ts "registry"
 
 const ROOTS: Record<number, string> = {                                        // predefined HKEY values (winreg.h)
     0x80000000: 'HKEY_CLASSES_ROOT',

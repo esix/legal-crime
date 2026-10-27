@@ -61,7 +61,7 @@ const LINE_COLOR_JUMP_TABLE = [
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen {
-    // Fields in layout order (runtime/layouts.js "CGameEndScreen").
+    // Fields in layout order (runtime/layouts.ts "CGameEndScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare animSurface: Surface | 0;

@@ -1,6 +1,6 @@
 // Host bootstrap and the inverted WinMain message loop.
 //
-// The game runs on the browser main thread, so the ported WinMain (winMain in src/port/app.js) is not called;
+// The game runs on the browser main thread, so the ported WinMain (winMain in src/port/app.ts) is not called;
 // this file mirrors it statement for statement, split at the GetMessageA loop:
 //   winMainBegin(s0, s1, s2, s3) = everything up to the first GetMessageA call,
 //   winMainPump()                = one loop iteration: GetMessageA → TranslateMessage → DispatchMessageA,
@@ -211,11 +211,11 @@ export async function boot(canvas: HTMLCanvasElement): Promise<void> {
     H.wake = requestPump;
     try {
         // Step 3: CRT clock base. The other CRT initializers (critical section, setnfile(60), std handles, float
-        // I/O hooks) have their state held statically by crt.js (CRT_FD_HANDLE, direct float-hook calls), so only
+        // I/O hooks) have their state held statically by crt.ts (CRT_FD_HANDLE, direct float-hook calls), so only
         // the clock base runs here.
         sub_46a398();
         // Step 4: game static constructors in table order. The FPU init (control word 0x13BF) precedes them in
-        // the table; the x87 emulation (src/runtime/x87.js) always runs at PC=64, so it has no host counterpart.
+        // the table; the x87 emulation (src/runtime/x87.ts) always runs at PC=64, so it has no host counterpart.
         initPlayerNodePool();
         initGameSessionPool();
         initMapObjectTagTable();

@@ -14,7 +14,7 @@ import type { Surface } from "../host/display.ts";
 import type { CList, CScrollBar, CWorld } from "./classes.ts";
 
 export class CMoneyWindow {
-    // Fields in layout order (runtime/layouts.js "CMoneyWindow").
+    // Fields in layout order (runtime/layouts.ts "CMoneyWindow").
     declare surface: Surface | 0;
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor

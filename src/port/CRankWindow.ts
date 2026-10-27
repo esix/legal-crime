@@ -28,7 +28,7 @@ const RANK_BARS = [
 ];
 
 export class CRankWindow {
-    // Fields in layout order (runtime/layouts.js "CRankWindow").
+    // Fields in layout order (runtime/layouts.ts "CRankWindow").
     declare surface: Surface | 0;
     declare hoveredButton: number;
     declare rankBarLengths: Int32Array;

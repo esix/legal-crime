@@ -79,7 +79,7 @@ const forwardWorldNotify = codePointer((app: CApp, value: any, code: number) => 
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
-    // Fields in layout order (runtime/layouts.js "CApp", 0x10844 bytes in the original).
+    // Fields in layout order (runtime/layouts.ts "CApp", 0x10844 bytes in the original).
     declare display: Display | 0;
     declare primarySurface: Surface | 0;
     declare backBuffer: Surface | 0;

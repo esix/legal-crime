@@ -141,7 +141,7 @@ const KEY_HANDLERS = [
 ];
 
 export class CGameScreen {
-    // Fields in layout order (runtime/layouts.js "CGameScreen").
+    // Fields in layout order (runtime/layouts.ts "CGameScreen").
     declare backSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare minimapSurface: Surface | 0;

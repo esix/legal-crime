@@ -66,7 +66,7 @@ const CHAT_LIST = AREAS[23];
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
-    // Fields in layout order (runtime/layouts.js "CStartNetScreen").
+    // Fields in layout order (runtime/layouts.ts "CStartNetScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonsSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
