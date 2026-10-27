@@ -2,8 +2,8 @@
 // Original: vtable 0x476284, size 0x14.
 // <imports>
 import { CControl, randomBelow, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x476284
 export class CTurnBeginControl extends CControl {

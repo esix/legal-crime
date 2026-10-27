@@ -2,8 +2,8 @@
 // Original: vtable 0x47635c, size 0x18.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x47635c
 export class CAssignPlayerNumberControl extends CControl {

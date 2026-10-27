@@ -2,8 +2,8 @@
 // Original: vtable 0x4762f0, size 0x18, factory id 6.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x4762f0
 export class CJoinRequestControl extends CControl {

@@ -4,8 +4,8 @@
 // <imports>
 import { uint16 } from "../runtime/mem.js";
 import { CAssignPlayerNumberControl, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x485964
 export class CJoinConfirmedControl extends CAssignPlayerNumberControl {

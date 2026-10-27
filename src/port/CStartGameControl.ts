@@ -3,8 +3,8 @@
 // Original: vtable 0x4761ac, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // vtable 0x4761ac
 export class CStartGameControl extends CControl {

@@ -3,8 +3,8 @@
 // Original: vtable 0x476218, size 0x14, factory id 4.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
-import type { CWorld } from "./classes.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 export class CTurnAckControl extends CControl {
     declare senderPlayerNumber: number;
