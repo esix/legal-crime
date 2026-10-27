@@ -1599,8 +1599,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // The vtable slot (+0x1a0) that CCharacter fills with arrest; CCop.arrestTarget calls it through that slot.
-    // The original getDistrictIncomeFactor returns its value through a float* argument; here it is returned.
-    vt1a0(unusedArg: number): number { return this.getDistrictIncomeFactor(); }
+    // Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
+    // CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to
+    // address 0x1b: an access violation. The port throws at the same point, as the reference port did.
+    vt1a0(outFactor: number): never {
+      throw new Error('sub_420e70: store through the float* argument 0x' + outFactor.toString(16) +
+        ' (an access violation in the original)');
+    }
 
 }
 
