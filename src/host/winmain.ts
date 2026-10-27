@@ -2,7 +2,7 @@
 //
 // The game runs on the browser main thread, so the ported WinMain (winMain in src/port/app.ts) is not called;
 // this file mirrors it statement for statement, split at the GetMessageA loop:
-//   winMainBegin(s0, s1, s2, s3) = everything up to the first GetMessageA call,
+//   winMainBegin(hInstance, hPrevInstance, lpCmdLine, nCmdShow) = everything up to the first GetMessageA call,
 //   winMainPump()                = one loop iteration: GetMessageA → TranslateMessage → DispatchMessageA,
 //   winMainEnd(msg)              = after the loop (destroy the app, return MSG.wParam).
 //
@@ -41,14 +41,15 @@ let winMainResult = 0;
 
 // WinMain up to its message loop. Returns { done: true, ret } when WinMain returns before the loop
 // (option errors, allocation failure, window/display init failure), else { done: false }.
-export function winMainBegin(s0: HostModule | 0, s1: number, s2: Uint8Array, s3: number): { done: true, ret: number } | { done: false } {
+// hPrevInstance is always 0 (Win32) and not read.
+export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
     F.clientHost = 0;
-    G.hInstance = s0;                                 // hInstance
+    G.hInstance = hInstance;
     // "-host"
-    if (parseCommandLineOption(s2, "-host", null).status !== 0) {
+    if (parseCommandLineOption(lpCmdLine, "-host", null).status !== 0) {
         // "-client" and its argument
-        const client = parseCommandLineOption(s2, "-client", 0x14);
+        const client = parseCommandLineOption(lpCmdLine, "-client", 0x14);
         switch (client.status) {
             case 0: {
                 const firstChar = csbyte(client.value, 0);
@@ -74,7 +75,7 @@ export function winMainBegin(s0: HostModule | 0, s1: number, s2: Uint8Array, s3:
         G.networkFromCommandLine = 1;
     }
     // "-name" and its argument
-    const name = parseCommandLineOption(s2, "-name", 0x13);
+    const name = parseCommandLineOption(lpCmdLine, "-name", 0x13);
     switch (name.status) {
         case 0:
             G.commandLinePlayerName = name.value;
@@ -92,7 +93,7 @@ export function winMainBegin(s0: HostModule | 0, s1: number, s2: Uint8Array, s3:
     }
     const app = new CApp().initApp();
     G.app = app;                                // the global app object
-    if (app.initWindowAndDisplay(s0, s3, G.networkFromCommandLine, F.clientHost) === 0) {
+    if (app.initWindowAndDisplay(hInstance, nCmdShow, G.networkFromCommandLine, F.clientHost) === 0) {
         MessageBoxA(0, G.stringTable.getString(9, 0x47) as string, "«Чикаго, 1932: Дон Капоне»", 0);
         return { done: true, ret: 0 };
     }
@@ -102,16 +103,17 @@ export function winMainBegin(s0: HostModule | 0, s1: number, s2: Uint8Array, s3:
 // One iteration of WinMain's message loop. Returns PUMP_IDLE (no message: the original blocks in
 // GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
 export function winMainPump(): number {
+    const msg = F.msg as WinMsg;                        // set by winMainBegin
     // GetMessageA, non-blocking host form
-    const r = hostGetMessage(F.msg as WinMsg);
-    if (r < 0) return PUMP_IDLE;
-    if (r === 0) {                                      // WM_QUIT
-        winMainResult = winMainEnd(F.msg as WinMsg);
+    const status = hostGetMessage(msg);
+    if (status < 0) return PUMP_IDLE;
+    if (status === 0) {                                 // WM_QUIT
+        winMainResult = winMainEnd(msg);
         return PUMP_DONE;
     }
-    const message = (F.msg as WinMsg).message;
-    TranslateMessage(F.msg as WinMsg);
-    DispatchMessageA(F.msg as WinMsg);
+    const message = msg.message;
+    TranslateMessage(msg);
+    DispatchMessageA(msg);
     return message;
 }
 
@@ -133,10 +135,10 @@ function sub_46a398(): void {
 }
 
 // ---- scheduler ----
-let stopped = false;
-let scheduled = false;
-let running = false;
-let timerHandle = 0;
+let stopped = false;            // the pump ended (WM_QUIT or an error); nothing runs any more
+let scheduled = false;          // a runPump macrotask is queued on the channel
+let running = false;            // runPump is on the stack (a wake from inside it needs no new task)
+let timerHandle = 0;            // setTimeout id waiting for the earliest timer, 0 = none
 const channel = new MessageChannel();                  // zero-delay macrotask (setTimeout(0) is clamped to 4 ms when nested)
 channel.port1.onmessage = () => {
     scheduled = false;
@@ -169,13 +171,13 @@ function runPump(): void {
     let more = false;
     try {
         while (hostPeekMessage()) {
-            const m = winMainPump();
-            if (m === PUMP_DONE) {
+            const dispatched = winMainPump();
+            if (dispatched === PUMP_DONE) {
                 running = false;
                 crtExit(winMainResult);              // CRT exit (throws HostExit)
                 return;
             }
-            if (m === WM_TIMER) { more = true; break; }
+            if (dispatched === WM_TIMER) { more = true; break; }
         }
     } catch (e) {
         running = false;
@@ -223,9 +225,9 @@ export async function boot(canvas: HTMLCanvasElement): Promise<void> {
         initStringTableAndCountdown();
         // Step 5: WinMain(GetModuleHandleA(0), 0, lpCmdLine, 10) with an empty command line.
         const lpCmdLine = new Uint8Array(1);
-        const b = winMainBegin(H.hInstance, 0, lpCmdLine, 10);
-        if (b.done) {
-            crtExit(b.ret);                          // Step 6: CRT exit
+        const begin = winMainBegin(H.hInstance, 0, lpCmdLine, 10);
+        if (begin.done) {
+            crtExit(begin.ret);                      // Step 6: CRT exit
             return;
         }
     } catch (e) {
