@@ -104,6 +104,8 @@ const NO_MESSAGE_POS = -1;
 const NO_HQ_POS = 0;
 // categoryFactorTable[0] (float32 100).
 const CATEGORY0_FACTOR = 100;
+// Game hours from time 0 after which a demo player's time runs out (CDemoTimeoutCommand).
+const DEMO_TIME_LIMIT_HOURS = 0x384;
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -1070,7 +1072,7 @@ export class CWorld {
                 let print = 1;
                 if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.getGameTimeValue();
-                    const endTime = Math.imul(getBaseTimeInterval(), 0x384);
+                    const endTime = Math.imul(getBaseTimeInterval(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {
                         print = 0;
                     }
@@ -2209,12 +2211,12 @@ export class CWorld {
     }
 
     // Original: sub_43b626 at 0x43b626
-    // The command is scheduled with FACTORY_EVENT.EXECUTE at getBaseTimeInterval() * 0x384 from time 0.
-    /** Schedules a CDemoTimeoutCommand for the player 0x3c*0x384 time units from time 0. */
+    // The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
+    /** Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0. */
     schedulePlayerTimeoutCommand(player: CPlayer) {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
-        const ticks = Math.imul(getBaseTimeInterval(), 0x384);
+        const ticks = Math.imul(getBaseTimeInterval(), DEMO_TIME_LIMIT_HOURS);
         const delay = ticks >>> 0;
         return this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
     }

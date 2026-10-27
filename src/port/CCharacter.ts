@@ -76,6 +76,11 @@ export const ORDER_MODE = {
     FRENZY: 4,
 } as const;
 
+// Game hours (getBaseTimeInterval() each) after its last shot during which a unit counts as having fired recently: a
+// disguised unit (and a hit man, always) can be seen, and a hit man deals fixed damage to units on foot.
+const RECENT_SHOT_HOURS = 0x1e;
+// Game hours a disguise lasts.
+const DISGUISE_HOURS = 0x3c;
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
 // Initial "nearest so far" distance of the target searches (float32).
@@ -920,14 +925,14 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b3c0 at 0x42b3c0
-    // A disguised unit is visible only within 30 base intervals of its last shot; a UNIT_TYPE.HITMAN is always
+    // A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
     // treated that way. observer is unused.
     /** Returns 1 if the unit can be seen. */
     isVisibleTo(observer: CCharacter) {
       if (this.unitType === UNIT_TYPE.HITMAN) {
         const now1 = this.world.getGameTimeValue();
         const interval1 = getBaseTimeInterval();
-        const delay1 = (Math.imul(interval1, 0x1e)) >>> 0;
+        const delay1 = (Math.imul(interval1, RECENT_SHOT_HOURS)) >>> 0;
         const ready1 = addGameTime(this.lastShotTime.value, delay1);
         const readyVal1 = ready1 >>> 0;
         const pending = isUnsignedGreater(readyVal1, now1);
@@ -938,12 +943,12 @@ export class CCharacter extends CMobileObject {
       }
       const now = this.world.getGameTimeValue();
       const interval = getBaseTimeInterval();
-      const disguiseEnd = (Math.imul(interval, 0x3c) + this.disguiseStartTime) | 0;
+      const disguiseEnd = (Math.imul(interval, DISGUISE_HOURS) + this.disguiseStartTime) | 0;
       if ((now | 0) >= disguiseEnd) {
         return 1;
       }
       const interval2 = getBaseTimeInterval();
-      const delay = (Math.imul(interval2, 0x1e)) >>> 0;
+      const delay = (Math.imul(interval2, RECENT_SHOT_HOURS)) >>> 0;
       const ready = addGameTime(this.lastShotTime.value, delay);
       const later = this.world.getGameTimeValue();
       if (uge(ready, later)) {
@@ -1694,9 +1699,9 @@ export class CCharacter extends CMobileObject {
     getMinDamage(target: CMapObject) {
       if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
         if (this.getUnitType() === UNIT_TYPE.HITMAN) {
-          // fired within the last 30 base intervals
+          // fired within the last RECENT_SHOT_HOURS
           const now = this.world.getGameTimeValue();
-          const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
+          const shotWindow = (Math.imul(getBaseTimeInterval(), RECENT_SHOT_HOURS)) >>> 0;
           const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
             return 0x14;
@@ -1715,9 +1720,9 @@ export class CCharacter extends CMobileObject {
     getMaxDamage(target: CMapObject) {
       if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
         if (this.getUnitType() === UNIT_TYPE.HITMAN) {
-          // fired within the last 30 base intervals
+          // fired within the last RECENT_SHOT_HOURS
           const now = this.world.getGameTimeValue();
-          const shotWindow = (Math.imul(getBaseTimeInterval(), 0x1e)) >>> 0;
+          const shotWindow = (Math.imul(getBaseTimeInterval(), RECENT_SHOT_HOURS)) >>> 0;
           const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
             return 0x1e;
@@ -1785,7 +1790,7 @@ export class CCharacter extends CMobileObject {
         if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
-        const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
+        const disguiseEnd = (Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
         if ((now | 0) > disguiseEnd) return 1;
         return 0;
       }
@@ -1829,7 +1834,7 @@ export class CCharacter extends CMobileObject {
         if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
-        const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
+        const disguiseEnd = (Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
         if ((now | 0) > disguiseEnd) return 1;
         return 0;
       }
@@ -2517,14 +2522,14 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ec08 at 0x42ec08
-    /** 1 if disguised within the last 60 hours and not fired in last 30. */
+    /** 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
     isDisguised() {
       const now = this.world.getGameTimeValue();
-      const disguiseEnd = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
+      const disguiseEnd = (Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
       if (now >= disguiseEnd) {
         return 0;
       }
-      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getBaseTimeInterval(), 0x1e) >>> 0);
+      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getBaseTimeInterval(), RECENT_SHOT_HOURS) >>> 0);
       return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
     }
 
@@ -2730,7 +2735,7 @@ export class CCharacter extends CMobileObject {
       this.lastHitTime.setValue(hitInit);
       const shotInit = 0;
       this.lastShotTime.setValue(shotInit);
-      this.disguiseStartTime = (-Math.imul(getBaseTimeInterval(), 0x3c) - 1) | 0;
+      this.disguiseStartTime = (-Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) - 1) | 0;
       this.exposedTime = -62;
       this.isActive = 1;
       this.shotEffectFrame = -1;

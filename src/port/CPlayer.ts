@@ -34,6 +34,10 @@ const CATEGORY_LEVEL_INCOME_FACTOR = [1, 0.75, 0.5, 0.25];
 // (keys ascending, terminated by key -1; tables at 0x4881cc and 0x4881f4).
 const BUILDING_COUNT_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 3, value: 1 }, { key: 10, value: 1 }, { key: 20, value: 1 }, { key: -1, value: -1 }];
 const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.1100000143051147 }, { key: 20, value: 1.149999976158142 }, { key: 30, value: 1.3300000429153442 }, { key: 40, value: 1.3700000047683716 }, { key: 50, value: 1.559999942779541 }, { key: 60, value: 1.6100000143051147 }, { key: 70, value: 1.6399999856948853 }, { key: 80, value: 1.850000023841858 }, { key: 90, value: 1.909999966621399 }, { key: 100, value: 2.25 }, { key: -1, value: -1 }];
+// Game hours an FBI "talk to boss" raid lasts (startFbiRaid).
+const FBI_RAID_HOURS = 0x1e;
+// Game hours an FBI report keeps a revealed gangster exposed (FAVOUR.REVEAL_GANGSTER).
+const GANGSTER_REVEAL_HOURS = 0x1e;
 // Recruit progress reported when no recruit command runs (float32).
 const NO_RECRUIT_PROGRESS = -1;
 // Bribe totals are cut to this fraction (double).
@@ -828,7 +832,7 @@ export class CPlayer extends CGameObject {
                     if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
                       if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
                         playGameSound(SOUND.FBI_INFORMS, 0);
-                        const delayMin = Math.imul(getBaseTimeInterval(), 0x1e);
+                        const delayMin = Math.imul(getBaseTimeInterval(), GANGSTER_REVEAL_HOURS);
                         const delayVal = delayMin >>> 0;
                         const nowVal13 = this.world.getGameTimeValue();
                         const exposeUntil = addGameTime(nowVal13, delayVal);
@@ -1110,17 +1114,17 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432650 at 0x432650
-    // now < fbiRaidStartTime + 30 base time intervals (signed).
-    /** True while the FBI raid period (30 base time intervals, 1800 game minutes) has not expired. */
+    // now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
+    /** True while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired. */
     isFbiRaidActive() {
       const now = this.world.getGameTimeValue();
-      let raidEnd = Math.imul(getBaseTimeInterval(), 0x1e);
+      let raidEnd = Math.imul(getBaseTimeInterval(), FBI_RAID_HOURS);
       raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
       return ((now | 0) < raidEnd) ? 1 : 0;
     }
 
     // Original: sub_432691 at 0x432691
-    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(30 base time intervals), 0, 1).
+    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(FBI_RAID_HOURS), 0, 1).
     /** Returns the fraction (0..1) of the FBI raid period elapsed. */
     getFbiRaidProgress(): number {
       const gameTime = this.world.getGameTimeValue();
@@ -1132,7 +1136,7 @@ export class CPlayer extends CGameObject {
       if (x87Lt(st0, fromInt32(0))) {
         return toDouble(fromInt32(0));
       }
-      const raidDuration = Math.imul(getBaseTimeInterval(), 0x1e);
+      const raidDuration = Math.imul(getBaseTimeInterval(), FBI_RAID_HOURS);
       st0 = crtLoadDouble(crtUint32ToDouble(raidDuration));
       st0 = div(fromDouble(ratio), st0);
       ratio = toDouble(st0);

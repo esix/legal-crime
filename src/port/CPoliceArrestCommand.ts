@@ -15,6 +15,9 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
+// The closing-in phase (arrestPhase 0xb) ends after this many game hours, even if the car has not reached the
+// suspect.
+const CLOSE_IN_HOURS = 0xc;
 // Initial "nearest so far" distance of the police station search (float32).
 const FAR_DISTANCE = 10000;
 // The arrest goes on while the police car is within this distance of the suspect (float32).
@@ -81,7 +84,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           doStop = true;
         } else {
           const now = this.world.getGameTimeValue();
-          const deadline = (Math.imul(getBaseTimeInterval(), 0xc) + this.phaseStartTime) | 0;
+          const deadline = (Math.imul(getBaseTimeInterval(), CLOSE_IN_HOURS) + this.phaseStartTime) | 0;
           if (!ule(now, deadline)) {
             doStop = true;
           }

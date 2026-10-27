@@ -1,6 +1,6 @@
 // A computer-controlled player: periodically recomputes a plan (recruit, open businesses, attack a rival or an
 // intruder near its HQ) and gives orders to its idle units. Base CPlayer.
-// aiParams holds 13 int32 tuning parameters, overwritten per difficulty by applyDifficulty.
+// aiParams holds 13 int32 tuning parameters (AI_PARAM), overwritten per difficulty by applyDifficulty.
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -15,13 +15,40 @@ import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
 
+// Indices of aiParams. Source of truth: the reads in updatePlan, assignUnitOrder, orderIdleUnits and
+// applyBribeAllocation; the defaults are set in initAIPlayer and overwritten per difficulty by applyDifficulty.
+const AI_PARAM = {
+    /** Nonzero: open businesses while the cash is above CASH_RESERVE. */
+    OPEN_BUSINESSES: 0,
+    /** Recruit thugs while the AI has fewer than this many. */
+    THUG_TARGET: 1,
+    /** Nonzero: recruit the best available unit while outgunned by the local player. */
+    RECRUIT_WHEN_OUTGUNNED: 2,
+    /** Recruit while the salaries stay below this percentage of the gross income. */
+    SALARY_PERCENT: 3,
+    /** Units other than cadillacs hunt for businesses while the net income is below this. */
+    BUSINESS_HUNT_INCOME: 4,
+    /** Budget shares in percent (applyBribeAllocation): savings, then the bribes of army, FBI, politician, police. */
+    SAVINGS_SHARE: 5,
+    ARMY_SHARE: 6,
+    FBI_SHARE: 7,
+    POLITICIAN_SHARE: 8,
+    POLICE_SHARE: 9,
+    /** Nonzero: always recruit the best available unit, and attack the local player's HQ when strong enough. */
+    ATTACK_LOCAL_PLAYER: 10,
+    /** Cash the AI keeps: it recruits and opens businesses only above it. */
+    CASH_RESERVE: 11,
+    /** A unit type the AI never gives orders to (the godfather). */
+    UNORDERED_UNIT_TYPE: 12,
+} as const;
+
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
 // Initial "nearest so far" distance of openBusinessNearHq (float32).
 const FAR_DISTANCE = 10000000;
 // Intruder search radius around the HQ (float32).
 const INTRUDER_DISTANCE = 30;
-// aiParams[3] is a percentage (float32 100).
+// AI_PARAM.SALARY_PERCENT is a percentage (float32 100).
 const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
@@ -148,8 +175,9 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4618d0 at 0x4618d0
     // Gives an idle AI unit an order: attack intruderTarget, attack the local player's HQ, attack rivalTarget's HQ
-    // (all ORDER_ACTION.ATTACK), or else, by net income vs aiParams[4], either a business search
-    // (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own HQ when the HQ distance >= 10.0f.
+    // (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME, either a business
+    // search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own HQ when the HQ distance
+    // >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
       let res = unit.isAiControlDisabled();
@@ -193,7 +221,7 @@ export class CAIPlayer extends CPlayer {
             return this.world.issueCommand(cmd);
           }
         }
-        if ((this.getNetIncome() | 0) < (this.aiParams[4] | 0)) {
+        if ((this.getNetIncome() | 0) < (this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] | 0)) {
           if (unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
             toBusinessSearch = true;
           }
@@ -270,7 +298,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461ca8 at 0x461ca8
-    // Skips money collectors, units of type aiParams[12], busy units and units under attack.
+    // Skips money collectors, units of type AI_PARAM.UNORDERED_UNIT_TYPE, busy units and units under attack.
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits() {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -278,7 +306,7 @@ export class CAIPlayer extends CPlayer {
       if (unit !== 0) {
         do {
           if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
-              unit.getUnitType() !== this.aiParams[12] && unit.getOwner() === this &&
+              unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
               unit.getCurrentCommand() === 0 && unit.isUnderAttack() === 0) {
             this.assignUnitOrder(unit);
           }
@@ -479,21 +507,24 @@ export class CAIPlayer extends CPlayer {
       // cash left after the planned recruits
       let budget = this.getCash();
       if (this.chooseRecruitType() !== UNIT_TYPE.THUG) {
-        if ((this.isOutgunned !== 0 && this.aiParams[2] !== 0) || this.aiParams[10] !== 0) {
-          const minCash = this.aiParams[11];
+        if ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
+            this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
+          const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
           if ((minCash | 0) < (budget | 0) || ((budget | 0) > -60000 && this.intruderTarget !== 0)) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
         }
       }
-      if (thugCount < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (budget | 0) && this.wantsRecruitBest === 0) {
+      if (thugCount < (this.aiParams[AI_PARAM.THUG_TARGET] | 0) && (this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0) &&
+          this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
         budget = (budget - UNIT_TYPES[UNIT_TYPE.THUG].cost) | 0;
       }
-      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (budget | 0)) {
-        // Recruit while the salaries stay below aiParams[3] percent of the gross income.
-        const fraction = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
+      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 &&
+          (this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0)) {
+        // Recruit while the salaries stay below AI_PARAM.SALARY_PERCENT percent of the gross income.
+        const fraction = div(fromInt32(this.aiParams[AI_PARAM.SALARY_PERCENT]), fromDouble(PERCENT));
         const salaryBudget = mul(fraction, fromInt32(this.grossIncome));
         if (x87Lt(fromInt32(salaryTotal | 0), salaryBudget)) {
           this.wantsRecruitBest = 1;
@@ -501,14 +532,14 @@ export class CAIPlayer extends CPlayer {
         }
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
-        if ((this.getNetIncome() | 0) > 0x1e8480 && (this.aiParams[11] | 0) < (budget | 0)) {
+        if ((this.getNetIncome() | 0) > 0x1e8480 && (this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0)) {
           if (((incomeGap / 2) | 0) > (salaryTotal | 0)) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
         }
       }
-      if ((this.aiParams[11] | 0) < (budget | 0) && this.aiParams[0] !== 0) {
+      if ((this.aiParams[AI_PARAM.CASH_RESERVE] | 0) < (budget | 0) && this.aiParams[AI_PARAM.OPEN_BUSINESSES] !== 0) {
         this.wantsOpenBusiness = 1;
       }
       if (this.intruderTarget !== 0) {
@@ -516,7 +547,7 @@ export class CAIPlayer extends CPlayer {
       } else if (this.rivalTarget !== 0) {
         this.isAttackingRival = 1;
       }
-      if (this.aiParams[10] !== 0) {
+      if (this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
         const strengthWithoutThugs = (strength - thugCount) | 0;
         if (strengthWithoutThugs >= 0xc) {
           this.isAttackingLocalPlayer = 1;
@@ -528,15 +559,16 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4623e4 at 0x4623e4
-    // Builds a CBribeAllocationCommand from AI params 5..9 (as float[5]) and posts it to the world.
-    /** Post a command setting bribe shares from AI parameters 5..9. */
+    // Builds a CBribeAllocationCommand from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE (as float[5]) and posts it to the
+    // world.
+    /** Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE. */
     applyBribeAllocation() {
       const shares = new Float32Array(5);                 // float[5] stack local
-      shares[0] = toFloat32(fromInt32(this.aiParams[5]));
-      shares[1] = toFloat32(fromInt32(this.aiParams[6]));
-      shares[2] = toFloat32(fromInt32(this.aiParams[7]));
-      shares[3] = toFloat32(fromInt32(this.aiParams[8]));
-      shares[4] = toFloat32(fromInt32(this.aiParams[9]));
+      shares[0] = toFloat32(fromInt32(this.aiParams[AI_PARAM.SAVINGS_SHARE]));
+      shares[1] = toFloat32(fromInt32(this.aiParams[AI_PARAM.ARMY_SHARE]));
+      shares[2] = toFloat32(fromInt32(this.aiParams[AI_PARAM.FBI_SHARE]));
+      shares[3] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
+      shares[4] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
       const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
@@ -544,7 +576,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462460 at 0x462460
-    /** Set an AI tuning parameter (aiParams[index]). */
+    /** Set an AI tuning parameter (aiParams[index], index an AI_PARAM). */
     setAiParam(index: number, value: number) {
       // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past aiParams (all callers use 0..11).
       this.aiParams[index] = value | 0;
@@ -633,55 +665,55 @@ export class CAIPlayer extends CPlayer {
     applyDifficulty(level: number) {
       const difficulty = uint16(level);
       if (difficulty === 1) {
-        this.setAiParam(5, 0x64);
-        this.setAiParam(6, 0);
-        this.setAiParam(7, 0);
-        this.setAiParam(8, 0);
-        this.setAiParam(9, 0);
-        this.setAiParam(0, 0);
-        this.setAiParam(1, 2);
-        this.setAiParam(2, 0);
-        return this.setAiParam(3, 0xa);
+        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x64);
+        this.setAiParam(AI_PARAM.ARMY_SHARE, 0);
+        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
+        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 0);
+        this.setAiParam(AI_PARAM.THUG_TARGET, 2);
+        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0);
+        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0xa);
       }
       if (difficulty === 2) {
-        this.setAiParam(5, 0x46);
-        this.setAiParam(6, 0x1e);
-        this.setAiParam(7, 0);
-        this.setAiParam(8, 0);
-        this.setAiParam(9, 0);
-        this.setAiParam(0, 0);
-        this.setAiParam(1, 2);
-        this.setAiParam(2, 0);
-        return this.setAiParam(3, 0x14);
+        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
+        this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
+        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
+        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 0);
+        this.setAiParam(AI_PARAM.THUG_TARGET, 2);
+        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0);
+        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x14);
       }
       if (difficulty === 3) {
-        this.setAiParam(5, 0x46);
-        this.setAiParam(6, 0x1e);
-        this.setAiParam(7, 0);
-        this.setAiParam(8, 0);
-        this.setAiParam(9, 0);
-        this.setAiParam(0, 1);
-        this.setAiParam(1, 5);
-        this.setAiParam(2, 1);
-        return this.setAiParam(3, 0x19);
+        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
+        this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
+        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
+        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
+        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 1);
+        this.setAiParam(AI_PARAM.THUG_TARGET, 5);
+        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1);
+        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x19);
       }
       if (difficulty === 5) {
-        return this.setAiParam(0xb, -20000);
+        return this.setAiParam(AI_PARAM.CASH_RESERVE, -20000);
       }
       if (difficulty !== 6) {
         return;                                           // the original returns a stale value here
       }
-      this.setAiParam(5, 0x46);
-      this.setAiParam(6, 0x1e);
-      this.setAiParam(7, 0);
-      this.setAiParam(8, 0);
-      this.setAiParam(9, 0);
-      this.setAiParam(0, 1);
-      this.setAiParam(1, 5);
-      this.setAiParam(2, 1);
-      this.setAiParam(3, 0x19);
-      this.setAiParam(0xa, 1);
-      return this.setAiParam(0xb, -20000);
+      this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
+      this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
+      this.setAiParam(AI_PARAM.FBI_SHARE, 0);
+      this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
+      this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
+      this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 1);
+      this.setAiParam(AI_PARAM.THUG_TARGET, 5);
+      this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1);
+      this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x19);
+      this.setAiParam(AI_PARAM.ATTACK_LOCAL_PLAYER, 1);
+      return this.setAiParam(AI_PARAM.CASH_RESERVE, -20000);
     }
 
     // Original: sub_462940 at 0x462940
@@ -723,19 +755,19 @@ export class CAIPlayer extends CPlayer {
         this.aiParams[int16(i)] = 0;
         i = (i + 1) & 0xffff;
       } while (i < 0xd);
-      this.aiParams[0] = 1;
-      this.aiParams[1] = 5;
-      this.aiParams[2] = 1;
-      this.aiParams[3] = 0x19;
-      this.aiParams[4] = 0x61a80;
-      this.aiParams[10] = 0;
-      this.aiParams[11] = 0;
-      this.aiParams[12] = UNIT_TYPE.GODFATHER;      // a unit type orderIdleUnits skips
-      this.aiParams[5] = 0x3c;
-      this.aiParams[6] = 0x1e;
-      this.aiParams[7] = 0;
-      this.aiParams[8] = 0;
-      this.aiParams[9] = 0xa;
+      this.aiParams[AI_PARAM.OPEN_BUSINESSES] = 1;
+      this.aiParams[AI_PARAM.THUG_TARGET] = 5;
+      this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] = 1;
+      this.aiParams[AI_PARAM.SALARY_PERCENT] = 0x19;
+      this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] = 0x61a80;
+      this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] = 0;
+      this.aiParams[AI_PARAM.CASH_RESERVE] = 0;
+      this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] = UNIT_TYPE.GODFATHER;
+      this.aiParams[AI_PARAM.SAVINGS_SHARE] = 0x3c;
+      this.aiParams[AI_PARAM.ARMY_SHARE] = 0x1e;
+      this.aiParams[AI_PARAM.FBI_SHARE] = 0;
+      this.aiParams[AI_PARAM.POLITICIAN_SHARE] = 0;
+      this.aiParams[AI_PARAM.POLICE_SHARE] = 0xa;
       return this;
     }
 
