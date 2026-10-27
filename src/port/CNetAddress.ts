@@ -12,7 +12,7 @@ export class CNetAddress extends CRefItem {
     declare sinFamily: number;
     declare sinPort: number;
     declare sinAddr: number;
-    declare unknown18: number;
+    declare isActive: number;   // set by a 0x65 reply (flag 1, compatible version); cleared before each keep-alive
     // Original: sub_442110 at 0x442110
     // Deleting destructor.
     destroy(flags: number) {
@@ -29,7 +29,7 @@ export class CNetAddress extends CRefItem {
     initNetAddress(): any {
       this.initRefItem(0);
       setClass(this, CNetAddress);
-      this.unknown18 = 0;
+      this.isActive = 0;
       return this;
     }
 

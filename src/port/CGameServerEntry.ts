@@ -16,7 +16,7 @@ export class CGameServerEntry extends CRefItem {
     declare commentText: string;
     declare entryNumber: number;
     declare flagB0: number;
-    declare unknownB4: number;
+    declare selectedFlag: number;
     declare isValid: number;
     declare address: SockAddrIn;
     // Original: sub_45f290 at 0x45f290
@@ -78,7 +78,7 @@ export class CGameServerEntry extends CRefItem {
         }
         // htons; reads the low word
         this.address.sinPort = Ordinal_WSOCK32_9(hostPort.port) & 0xffff;
-        this.unknownB4 = 0;
+        this.selectedFlag = 0;
         return this;
     }
 
@@ -104,7 +104,7 @@ export class CGameServerEntry extends CRefItem {
     // Original: sub_436d10 at 0x436d10
     /** Returns the selected flag (+0xb4) of a server address-book entry. */
     isSelected() {
-        return this.unknownB4;
+        return this.selectedFlag;
     }
 
     // Original: sub_436f20 at 0x436f20
@@ -117,7 +117,7 @@ export class CGameServerEntry extends CRefItem {
     // Original: sub_436f40 at 0x436f40
     /** Sets the selected flag (+0xb4) of a server address-book entry. */
     setSelected(selected: number) {
-        this.unknownB4 = selected | 0;
+        this.selectedFlag = selected | 0;
         return selected;
     }
 

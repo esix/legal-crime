@@ -561,7 +561,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c40 at 0x440c40
-    // Returns the SOCKADDR_IN part (fieldPtr(item, 8)) of the first peer whose unknown18 flag is nonzero, else 0.
+    // Returns the SOCKADDR_IN part (fieldPtr(item, 8)) of the first peer whose isActive flag is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in the peer list, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
@@ -570,7 +570,7 @@ export class CCListCommunication {
         return 0;
       }
       do {
-        if (item.unknown18 !== 0) {
+        if (item.isActive !== 0) {
           return fieldPtr(item, 8);
         }
         item = list.moveNext();
@@ -933,7 +933,7 @@ export class CCListCommunication {
             pc = 0x441a63; break;
           case 0x44176a:
             do {
-              peer.unknown18 = 0;
+              peer.isActive = 0;
               peer = this.peerList.moveNext();
             } while (peer !== 0);
             pc = 0x4414e8; break;
@@ -1409,7 +1409,7 @@ export class CCListCommunication {
     // Original: sub_441040 at 0x441040
     // Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. Message
     // types 0x78..0x7f except 0x7e are acknowledged with a message 0x7e. Type 0x65 updates the matching peer's
-    // unknown18 flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
+    // isActive flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
     // returns 1.)
     /** Receives one UDP datagram as a new CDatagram (acking 0x78-0x7f, updating peers on 0x65); it, or 0. */
     receiveDatagram(): any {
@@ -1456,18 +1456,18 @@ export class CCListCommunication {
       // The flag and level keep 0 and 0x7530 when the message is too short.
       const peerState = datagram.readMsg65Words() ?? { flag: 0, level: 0x7530 };
       if (int16(peerState.level) > highInt16(G.versionAndUnlicensedFlag) || int16(peerState.flag) !== 1) {
-        sender.unknown18 = 0;
+        sender.isActive = 0;
         return datagram;
       }
-      sender.unknown18 = 1;
+      sender.isActive = 1;
       const peers2 = this.peerList;
       peers2.removeCurrent();
       let peer = peers2.moveFirst();
-      if (peer !== 0 && peer.unknown18 !== 0) {
+      if (peer !== 0 && peer.isActive !== 0) {
         do {
           peer = peers2.moveNext();
           if (peer === 0) break;
-        } while (peer.unknown18 !== 0);
+        } while (peer.isActive !== 0);
       }
       if (peer === 0) {
         this.peerList.insertItem(8, sender);

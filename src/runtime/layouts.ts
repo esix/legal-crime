@@ -1226,7 +1226,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.sinFamily = 0;
         o.sinPort = 0;
         o.sinAddr = 0;
-        o.unknown18 = 0;
+        o.isActive = 0;
     }],
     // CGameSetupPlayer — vtable 0x48d8c4, size 0x64, base CRefItem
     "CGameSetupPlayer": ["CRefItem", (o) => {
@@ -1278,7 +1278,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.commentText = "";
         o.entryNumber = 0;
         o.flagB0 = 0;
-        o.unknownB4 = 0;
+        o.selectedFlag = 0;
         o.isValid = 0;
         o.address = zeroInit({}, "SOCKADDR_IN");
     }],
@@ -4547,14 +4547,14 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CCollectorRecord": { field_0x8: "ownerId", field_0xa: "collectorId", field_0xc: "collectorActive", field_0x10: "timeStamp", field_0x14: "unknown14" },
     "CMessageLogEntry": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
     "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameOption", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
-    "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "unknown18" },
+    "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "isActive" },
     "CGameSetupPlayer": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "infoValue20", field_0x24: "infoText", field_0x58: "presentFlag", field_0x5c: "selectedFlag", field_0x60: "infoValue60" },
     "CTcpClientConnection": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },
     "CMapListEntry": { field_0x8: "mapName", field_0x108: "displayText", field_0x208: "selected", field_0x20c: "playerCount" },
     "CAllyWindowIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
     "CTickerText": { field_0x8: "nameText" },
     "CMessageSendIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
-    "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "unknownB4", field_0xb8: "isValid", field_0xbc: "address" },
+    "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "selectedFlag", field_0xb8: "isValid", field_0xbc: "address" },
     "CPendingLobbyMessage": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },
     "CLobbyChatLine": { field_0x8: "text", field_0x108: "lineOffsets", field_0x130: "lineCount", field_0x134: "messageId" },
     "CLobbyPlayer": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "infoValue", field_0x6c: "playerId", field_0x70: "presentMark", field_0x74: "isValid" },
