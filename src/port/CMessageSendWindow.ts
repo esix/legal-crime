@@ -114,7 +114,6 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d330 at 0x45d330
-    // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
     openWindow() {
       const loaded = this.loadSurface();
@@ -142,7 +141,7 @@ export class CMessageSendWindow {
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
-      // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
+      // Win32 RECT {left, top, right, bottom}, passed to drawSurface.
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;

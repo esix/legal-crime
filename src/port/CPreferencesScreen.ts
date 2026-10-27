@@ -130,7 +130,6 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4332f0 at 0x4332f0
-    // unusedHwnd is never read.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const ok = this.loadSurfaces();

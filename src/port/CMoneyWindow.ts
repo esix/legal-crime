@@ -73,7 +73,6 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462b60 at 0x462b60
-    // The argument is never read.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
     openWindow() {
       const loaded = this.loadSurface();

@@ -253,7 +253,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424950 at 0x424950
-    // The argument is never read. If the map list fails to load, logs "Game map list loading failed!".
+    // If the map list fails to load, logs "Game map list loading failed!".
     /** Loads the game map list then the screen bitmaps; returns 1 on success, 0 on failure. */
     loadMapListAndBitmaps() {
       const scanned = this.mapList.scanMapFiles();

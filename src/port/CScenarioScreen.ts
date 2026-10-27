@@ -110,7 +110,6 @@ export class CScenarioScreen {
     }
 
     // Original: sub_4648c5 at 0x4648c5
-    // The argument is never read.
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
@@ -193,7 +192,6 @@ export class CScenarioScreen {
         bar2.setMaxValue(0);
       }
       this.scrollBar.autoRepeatPressedButton();
-      // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0;
@@ -303,7 +301,6 @@ export class CScenarioScreen {
         const r = SCEN_BUTTONS[btnIndex];
         if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
           G.app.playSound(0, 0);
-          // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
           blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;

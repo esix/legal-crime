@@ -423,7 +423,6 @@ export class CStartNetScreen {
         G.serverStatusBlinkCounter = 0;
       }
 
-      // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const rect = new Rect();                         // stack-local SDK struct
       rect.left = 0;
       rect.top = 0;
@@ -1301,7 +1300,6 @@ export class CStartNetScreen {
 }
 
 // Original: sub_434340 at 0x434340
-// The second argument is never read.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
 export function prepareStartNetScreen(screen: CStartNetScreen) {
   const loaded = screen.loadScreenSurfaces();

@@ -75,7 +75,6 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408f60 at 0x408f60
-    // The argument is never read.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const loaded = this.loadSurfaces();

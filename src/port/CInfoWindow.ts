@@ -108,7 +108,6 @@ export class CInfoWindow {
     /** Draws the window, buttons, title and either the body lines or the selected tip text. */
     drawInfoWindow() {
       const backBuffer = G.app.getBackBuffer();
-      // RECT: field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;

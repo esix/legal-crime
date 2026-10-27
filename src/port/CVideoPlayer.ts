@@ -62,7 +62,7 @@ export class CVideoPlayer {
       sprintf(filePath, "%s%s", videoDir, this.fileName);
       const hwnd = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
       this.hwnd = hwnd;
-      // RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom). Uninitialised in the original;
+      // Win32 RECT {left, top, right, bottom}. Uninitialised in the original;
       // filled by GetWindowRect and only read after it succeeded.
       const blitRect = new Rect();
       if (GetWindowRect(hwnd, blitRect) === 0) {

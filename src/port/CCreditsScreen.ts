@@ -57,7 +57,6 @@ export class CCreditsScreen {
     }
 
     // Original: sub_4073f7 at 0x4073f7
-    // The argument is never read.
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const loaded = this.loadSurfaces();

@@ -754,7 +754,6 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417ac0 at 0x417ac0
-    // The argument is never read.
     /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */
     prepareSurfaces() {
       const loaded = this.loadScreenSurfaces();
