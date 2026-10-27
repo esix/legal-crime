@@ -1,7 +1,6 @@
 // A gangster or other unit walking the city: movement, combat, orders, vision, animation and its HUD panel
 // (base CMobileObject). Cell positions are packed: low 16 bits x, high 16 bits y. Per-type stats are read
-// from UNIT_TYPES (gameData.ts); many switches dispatch on the original's jump-table targets (the *_JUMP_TABLE
-// arrays below). The target scan lives in character/perception.ts, the sprite choice in character/sprites.ts and
+// from UNIT_TYPES (gameData.ts); the original's per-type switches are the tables below. The target scan lives in character/perception.ts, the sprite choice in character/sprites.ts and
 // the animation and drawing in character/animation.ts.
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
@@ -103,56 +102,69 @@ const UNIT_SHOT_SOUNDS = [
     SOUND.SHOTGUN, SOUND.HITMAN, SOUND.HITMAN, SOUND.HIT, SOUND.HIT
 ];
 
-// Jump tables of the original's switches (code addresses of the case blocks). Each is indexed as noted; out-of-range
-// indexes are caught by the range check before the lookup.
-// Indexed by unit type 0..12.
-const DEATH_SOUND_JUMP_TABLE = [
-    0x42b94d, 0x42baca, 0x42bb25, 0x42bb14, 0x42badb, 0x42b94d, 0x42b94d, 0x42b94d, 0x42baef, 0x42bb03, 0x42b94d,
-    0x42bb4a, 0x42bb39,
-];
-// Indexed by command 0..12.
-const ISSUE_COMMAND_JUMP_TABLE = [
-    0x42c16b, 0x42c16b, 0x42c16b, 0x42c0f2, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c16b, 0x42c11b,
-    0x42c144, 0x42c144,
-];
-// Indexed by command 0..8.
-const ISSUE_COMMAND_AT_CELL_JUMP_TABLE = [
-    0x42c258, 0x42c357, 0x42c445, 0x42c4a4, 0x42c41a, 0x42c3be, 0x42c3ec, 0x42c4a4, 0x42c470,
-];
-// Indexed by unit type - 1 (unit types 1..12).
-const SELECT_VOICE_OWN_JUMP_TABLE = [
-    0x42d1b5, 0x42d1f3, 0x42d1a7, 0x42d1d4, 0x42d204, 0x42d23a, 0x42d23a, 0x42d1c3, 0x42d1e5, 0x42d23a, 0x42d226,
-    0x42d215,
-];
-// Indexed by unit type 0..12.
-const SELECT_VOICE_JUMP_TABLE = [
-    0x42cfdf, 0x42cf5c, 0x42cf95, 0x42cfa9, 0x42cf81, 0x42cfdf, 0x42cfdf, 0x42cfdf, 0x42cf6d, 0x42cfa9, 0x42cfdf,
-    0x42cfcb, 0x42cfba,
-];
-// Indexed by unit type 0..11.
-const ORDER_VOICE_QUICK_JUMP_TABLE = [
-    0x42d0a8, 0x42d06c, 0x42d058, 0x42d047, 0x42d022, 0x42d0a8, 0x42d0a8, 0x42d0a8, 0x42d080, 0x42d036, 0x42d0a8,
-    0x42d094,
-];
-// Indexed by unit type 0..12.
-const ORDER_VOICE_JUMP_TABLE = [
-    0x42d162, 0x42d0e3, 0x42d124, 0x42d0d2, 0x42d105, 0x42d135, 0x42d162, 0x42d162, 0x42d0f4, 0x42d116, 0x42d162,
-    0x42d151, 0x42d143,
-];
-// Indexed by command 0..8.
-const COMMAND_ENABLED_JUMP_TABLE = [
-    0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3, 0x42d8c3, 0x42d8c3, 0x42d8ba, 0x42d8c3,
-];
-const DRAW_OFFSET_JUMP_TABLE = [0x42e5d1, 0x42e5af, 0x42e590, 0x42e573];   // actionState - 1 (0..3)
-// Indexed by actionState 0..8.
-const ANIMATION_KIND_JUMP_TABLE = [
-    0x42e654, 0x42e626, 0x42e626, 0x42e626, 0x42e626, 0x42e62b, 0x42e62b, 0x42e62b, 0x42e62b,
-];
-// Indexed by unit type 0..12.
-const PORTRAIT_JUMP_TABLE = [
-    0x42eb8d, 0x42ebbf, 0x42ebc9, 0x42eb97, 0x42ebd3, 0x42ebab, 0x42ebfb, 0x42ebe7, 0x42ebb5, 0x42ebdd, 0x42ebfb,
-    0x42eba1, 0x42ebf1,
-];
+// Per-type sounds and sprites, indexed by unit type 0..12 (types outside the table use `other`). Each is a switch on a
+// jump table in the original (the case blocks' addresses noted).
+interface TypeTable {
+    readonly byType: readonly number[];
+    readonly other: number;
+}
+/** The entry of a TypeTable for a unit type. */
+function forType(table: TypeTable, type: number): number {
+    return type >= 0 && type < table.byType.length ? table.byType[type] : table.other;
+}
+// onDestroyed: the death cry of the local player's unit (0x42b94d..0x42bb4a).
+const DEATH_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_DIE, SOUND.PISTOL_DIE, SOUND.THOMPSON_DIE, SOUND.BOMBMAN_DIE, SOUND.SNIPER_DIE, SOUND.THUG_DIE,
+        SOUND.THUG_DIE, SOUND.THUG_DIE, SOUND.SHOTGUN_DIE, SOUND.HITMAN_DIE, SOUND.THUG_DIE, SOUND.THIEF_DIE,
+        SOUND.GODFATHER_DIE,
+    ],
+    other: SOUND.THUG_DIE,
+};
+// playEventSound event 1: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the default).
+const OWN_SELECT_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_CLICK, SOUND.PISTOL_CLICK, SOUND.THOMPSON_CLICK, SOUND.BOMBMAN_CLICK, SOUND.SNIPER_CLICK,
+        SOUND.CAR_CLICK, SOUND.THUG_CLICK, SOUND.THUG_CLICK, SOUND.SHOTGUN_CLICK, SOUND.HITMAN_CLICK, SOUND.THUG_CLICK,
+        SOUND.THIEF_CLICK, SOUND.GODFATHER_CLICK,
+    ],
+    other: SOUND.THUG_CLICK,
+};
+// playEventSound event 1: selecting another player's unit (0x42cf5c..0x42cfdf). The hit man uses the bomb man's sound,
+// as in the original.
+const OTHER_SELECT_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_CLICK_ENEMY, SOUND.PISTOL_CLICK_ENEMY, SOUND.THOMPSON_CLICK_ENEMY, SOUND.BOMBMAN_CLICK_ENEMY,
+        SOUND.SNIPER_CLICK_ENEMY, SOUND.THUG_CLICK_ENEMY, SOUND.THUG_CLICK_ENEMY, SOUND.THUG_CLICK_ENEMY,
+        SOUND.SHOTGUN_CLICK_ENEMY, SOUND.BOMBMAN_CLICK_ENEMY, SOUND.THUG_CLICK_ENEMY, SOUND.THIEF_CLICK_ENEMY,
+        SOUND.GODFATHER_CLICK_ENEMY,
+    ],
+    other: SOUND.THUG_CLICK_ENEMY,
+};
+// playEventSound event 2 within a second of the last order voice (0x42d022..0x42d0a8; the table ends at type 11).
+const QUICK_ORDER_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_ORDER_HURRY, SOUND.PISTOL_ORDER_HURRY, SOUND.THOMPSON_ORDER_HURRY, SOUND.BOMBMAN_ORDER_HURRY,
+        SOUND.SNIPER_ORDER_HURRY, SOUND.THUG_ORDER_HURRY, SOUND.THUG_ORDER_HURRY, SOUND.THUG_ORDER_HURRY,
+        SOUND.SHOTGUN_ORDER_HURRY, SOUND.HITMAN_ORDER_HURRY, SOUND.THUG_ORDER_HURRY, SOUND.THIEF_ORDER_HURRY,
+    ],
+    other: SOUND.THUG_ORDER_HURRY,
+};
+// playEventSound event 2 otherwise (0x42d0d2..0x42d162).
+const ORDER_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_ORDER, SOUND.PISTOL_ORDER, SOUND.THOMPSON_ORDER, SOUND.BOMBMAN_ORDER, SOUND.SNIPER_ORDER,
+        SOUND.CAR_GO, SOUND.THUG_ORDER, SOUND.THUG_ORDER, SOUND.SHOTGUN_ORDER, SOUND.HITMAN_ORDER, SOUND.THUG_ORDER,
+        SOUND.THIEF_ORDER, SOUND.GODFATHER_ORDER,
+    ],
+    other: SOUND.THUG_ORDER,
+};
+// getPortraitSprite (0x42eb8d..0x42ebfb). USE_SPRITE_ID: the unit's current sprite (getSpriteId).
+const USE_SPRITE_ID = -1;
+const PORTRAIT_SPRITES: TypeTable = {
+    byType: [0xdaf, 0xdae, 0xdad, 0xdb0, 0xd93, 0xdb2, USE_SPRITE_ID, 0xdb9, 0xae6, 0xd94, USE_SPRITE_ID, 0xdb1, 0xdbb],
+    other: USE_SPRITE_ID,
+};
 
 export class CCharacter extends CMobileObject {
     declare unitName: string;
@@ -539,23 +551,7 @@ export class CCharacter extends CMobileObject {
         }
         if (visible) {
           if (this.world.getLocalPlayer() === this.owner) {
-            const typeId = this.unitType;
-            let tgt = 0x42b94d;
-            if (ule(typeId, 0xc)) {
-              tgt = DEATH_SOUND_JUMP_TABLE[typeId];
-            }
-            switch (tgt) {
-              case 0x42b94d: playGameSound(SOUND.THUG_DIE, 0); break;
-              case 0x42baca: playGameSound(SOUND.PISTOL_DIE, 0); break;
-              case 0x42badb: playGameSound(SOUND.SNIPER_DIE, 0); break;
-              case 0x42baef: playGameSound(SOUND.SHOTGUN_DIE, 0); break;
-              case 0x42bb03: playGameSound(SOUND.HITMAN_DIE, 0); break;
-              case 0x42bb14: playGameSound(SOUND.BOMBMAN_DIE, 0); break;
-              case 0x42bb25: playGameSound(SOUND.THOMPSON_DIE, 0); break;
-              case 0x42bb39: playGameSound(SOUND.GODFATHER_DIE, 0); break;
-              case 0x42bb4a: playGameSound(SOUND.THIEF_DIE, 0); break;
-              default: throw new Error('sub_42b8a3: unexpected jump-table target 0x' + tgt.toString(16));
-            }
+            playGameSound(forType(DEATH_SOUNDS, this.unitType), 0);
           }
         }
       }
@@ -801,29 +797,24 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
-    // Command request; commandId is a 16-bit value.
+    // Command request; commandId is a 16-bit value. (The original switches on a jump table for commands 0..12.)
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
       const result = this.canExecuteCommand(cmd);
       if (result === 0) {
         return result;
       }
-      if (ugt(cmd, 0xc)) {
-        return result;
-      }
-      const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
-      switch (tgt) {
-        case 0x42c0f2:                        // UNIT_COMMAND.STAND_GROUND
-        case 0x42c11b:                        // DISGUISE
-        case 0x42c144: {                      // ASK_COPS_TO_ARREST, PAY_SNITCH
-          // The three case bodies are identical in the original.
+      // These commands act on the unit itself; the others are given on a cell (issueCommandAtCell).
+      switch (cmd) {
+        case UNIT_COMMAND.STAND_GROUND:
+        case UNIT_COMMAND.DISGUISE:
+        case UNIT_COMMAND.ASK_COPS_TO_ARREST:
+        case UNIT_COMMAND.PAY_SNITCH: {
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
         }
-        case 0x42c16b:                        // commands 0-2, 4-9
-          return result;
         default:
-          throw new Error('sub_42c0c0: unexpected jump-table target 0x' + tgt.toString(16));
+          return result;
       }
     }
 
@@ -876,12 +867,9 @@ export class CCharacter extends CMobileObject {
         return result;
       }
       const cmd = int16(commandId);
-      if (ugt(cmd, 8)) {
-        return result;
-      }
-      const tgt = ISSUE_COMMAND_AT_CELL_JUMP_TABLE[cmd];
-      switch (tgt) {
-        case 0x42c258: {                      // UNIT_COMMAND.GO_TO
+      // (The original switches on a jump table for commands 0..8.)
+      switch (cmd) {
+        case UNIT_COMMAND.GO_TO: {
           let boardCar = false;
           if (targetObj.getKind() === KIND.CHARACTER) {
             if (targetObj.getUnitType() === UNIT_TYPE.CADILLAC) {
@@ -916,7 +904,7 @@ export class CCharacter extends CMobileObject {
           }
           return this.world.issueCommand(orderCommand);
         }
-        case 0x42c357: {                      // ATTACK
+        case UNIT_COMMAND.ATTACK: {
           let command;
           if (this.unitType !== UNIT_TYPE.TERRORIST) {
             command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.ATTACK);
@@ -925,33 +913,31 @@ export class CCharacter extends CMobileObject {
           }
           return this.world.issueCommand(command);
         }
-        case 0x42c3be: {                      // FORCE_GO_TO
+        case UNIT_COMMAND.FORCE_GO_TO: {
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.MOVE);
           return this.world.issueCommand(command);
         }
-        case 0x42c3ec: {                      // FORCE_ATTACK
+        case UNIT_COMMAND.FORCE_ATTACK: {
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.ATTACK_TARGET);
           return this.world.issueCommand(command);
         }
-        case 0x42c41a: {                      // FRENZY
+        case UNIT_COMMAND.FRENZY: {
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, ORDER_ACTION.FRENZY);
           return this.world.issueCommand(command);
         }
-        case 0x42c445: {                      // EXTORT
+        case UNIT_COMMAND.EXTORT: {
           // the original passes the cell object without a kind test
           const command = new CExtortCommand().initExtortCommand(this.world, cellObj as CBusinessBuilding, this);
           return this.world.issueCommand(command);
         }
-        case 0x42c470: {                      // PATROL
+        case UNIT_COMMAND.PATROL: {
           let command = new CPatrolCommand();
           const host = this.getHostObject();
           command = command.initPatrolCommand(this.world, this, host, cellObj);
           return this.world.issueCommand(command);
         }
-        case 0x42c4a4:                        // STAND_GROUND, 7
+        default:                              // STAND_GROUND, 7 and the ids outside 0..8
           return result;
-        default:
-          throw new Error('sub_42c1f6: unexpected jump-table target 0x' + tgt.toString(16));
       }
     }
 
@@ -1244,80 +1230,27 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42cef8 at 0x42cef8..0x42d24d
     // Selection / order acknowledgement voice for 16-bit events 1 and 2; other events go to the base class.
-    // The per-type sounds are dispatched on the original's jump-table targets.
+    // (The per-type sounds are four jump-table switches in the original: the *_SOUNDS tables.)
     playEventSound(eventId: number) {
       const evt = int16(eventId);
-      let typeIdx;
       if (evt === 1) {
         if (this.world.getLocalPlayer() === this.owner && this.unitType !== UNIT_TYPE.COLLECTOR && this.isAlive() !== 0) {
-          typeIdx = (this.unitType - 1) | 0;
-          const tgt = ugt(typeIdx, 0xb) ? 0x42d23a : SELECT_VOICE_OWN_JUMP_TABLE[typeIdx];
-          switch (tgt) {
-            case 0x42d1a7: playGameSound(SOUND.BOMBMAN_CLICK, 0); break;
-            case 0x42d1b5: playGameSound(SOUND.PISTOL_CLICK, 0); break;
-            case 0x42d1c3: playGameSound(SOUND.SHOTGUN_CLICK, 0); break;
-            case 0x42d1d4: playGameSound(SOUND.SNIPER_CLICK, 0); break;
-            case 0x42d1e5: playGameSound(SOUND.HITMAN_CLICK, 0); break;
-            case 0x42d1f3: playGameSound(SOUND.THOMPSON_CLICK, 0); break;
-            case 0x42d204: playGameSound(SOUND.CAR_CLICK, 0); break;
-            case 0x42d215: playGameSound(SOUND.GODFATHER_CLICK, 0); break;
-            case 0x42d226: playGameSound(SOUND.THIEF_CLICK, 0); break;
-            case 0x42d23a: playGameSound(SOUND.THUG_CLICK, 0); break;    // default
-            default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
-          }
+          playGameSound(forType(OWN_SELECT_SOUNDS, this.unitType), 0);
           // UNVERIFIED: the original returns a stale value here (left over from playGameSound).
           return;
         }
         const type = this.unitType;
         if (type === UNIT_TYPE.COLLECTOR) return type;
-        typeIdx = type;
-        const tgt = ugt(typeIdx, 0xc) ? 0x42cfdf : SELECT_VOICE_JUMP_TABLE[typeIdx];
-        switch (tgt) {
-          case 0x42cf5c: playGameSound(SOUND.PISTOL_CLICK_ENEMY, 0); break;
-          case 0x42cf6d: playGameSound(SOUND.SHOTGUN_CLICK_ENEMY, 0); break;
-          case 0x42cf81: playGameSound(SOUND.SNIPER_CLICK_ENEMY, 0); break;
-          case 0x42cf95: playGameSound(SOUND.THOMPSON_CLICK_ENEMY, 0); break;
-          case 0x42cfa9: playGameSound(SOUND.BOMBMAN_CLICK_ENEMY, 0); break;
-          case 0x42cfba: playGameSound(SOUND.GODFATHER_CLICK_ENEMY, 0); break;
-          case 0x42cfcb: playGameSound(SOUND.THIEF_CLICK_ENEMY, 0); break;
-          case 0x42cfdf: playGameSound(SOUND.THUG_CLICK_ENEMY, 0); break;    // default
-          default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
-        }
+        playGameSound(forType(OTHER_SELECT_SOUNDS, type), 0);
         // the original returns a stale value here (left over from playGameSound)
         return;
       }
       if (evt === 2) {
         const t = readTickCount();
         if ((t | 0) < ((this.lastVoiceTick + 0x3e8) | 0)) {
-          typeIdx = this.unitType;
-          const tgt = ugt(typeIdx, 0xb) ? 0x42d0a8 : ORDER_VOICE_QUICK_JUMP_TABLE[typeIdx];
-          switch (tgt) {
-            case 0x42d022: playGameSound(SOUND.SNIPER_ORDER_HURRY, 0); break;
-            case 0x42d036: playGameSound(SOUND.HITMAN_ORDER_HURRY, 0); break;
-            case 0x42d047: playGameSound(SOUND.BOMBMAN_ORDER_HURRY, 0); break;
-            case 0x42d058: playGameSound(SOUND.THOMPSON_ORDER_HURRY, 0); break;
-            case 0x42d06c: playGameSound(SOUND.PISTOL_ORDER_HURRY, 0); break;
-            case 0x42d080: playGameSound(SOUND.SHOTGUN_ORDER_HURRY, 0); break;
-            case 0x42d094: playGameSound(SOUND.THIEF_ORDER_HURRY, 0); break;
-            case 0x42d0a8: playGameSound(SOUND.THUG_ORDER_HURRY, 0); break;    // default
-            default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
-          }
+          playGameSound(forType(QUICK_ORDER_SOUNDS, this.unitType), 0);
         } else {
-          typeIdx = this.unitType;
-          const tgt = ugt(typeIdx, 0xc) ? 0x42d162 : ORDER_VOICE_JUMP_TABLE[typeIdx];
-          switch (tgt) {
-            case 0x42d0d2: playGameSound(SOUND.BOMBMAN_ORDER, 0); break;
-            case 0x42d0e3: playGameSound(SOUND.PISTOL_ORDER, 0); break;
-            case 0x42d0f4: playGameSound(SOUND.SHOTGUN_ORDER, 0); break;
-            case 0x42d105: playGameSound(SOUND.SNIPER_ORDER, 0); break;
-            case 0x42d116: playGameSound(SOUND.HITMAN_ORDER, 0); break;
-            case 0x42d124: playGameSound(SOUND.THOMPSON_ORDER, 0); break;
-            case 0x42d135: playGameSound(SOUND.CAR_GO, 0); break;
-            case 0x42d143: playGameSound(SOUND.GODFATHER_ORDER, 0); break;
-            case 0x42d151: playGameSound(SOUND.THIEF_ORDER, 0); break;
-            case 0x42d162: playGameSound(SOUND.THUG_ORDER, 0); break;    // default
-            default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable
-          }
+          playGameSound(forType(ORDER_SOUNDS, this.unitType), 0);
         }
         const tick = readTickCount();
         this.lastVoiceTick = tick | 0;
@@ -1456,16 +1389,14 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42d890 at 0x42d890
-    // Commands 3 and 7 are never enabled.
+    // Commands 0..8 but STAND_GROUND (3) and 7 can be enabled; the others never are.
     isCommandEnabled(commandId: number) {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = int16(commandId);
-      if (ugt(cmd, 8)) return 0;
-      switch (COMMAND_ENABLED_JUMP_TABLE[cmd]) {
-        case 0x42d8c3: return 1;
-        case 0x42d8ba: return 0;
-        default: throw new Error('sub_42d890: unexpected jump target');   // unreachable
-      }
+      // (A jump table for commands 0..8 in the original.)
+      if (cmd < UNIT_COMMAND.GO_TO || cmd > UNIT_COMMAND.PATROL) return 0;
+      if (cmd === UNIT_COMMAND.STAND_GROUND || cmd === 7) return 0;
+      return 1;
     }
 
     /** Sprite index for the current state (character/sprites.ts). */
@@ -1557,10 +1488,9 @@ export class CCharacter extends CMobileObject {
       // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
       const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42e537);
       const offY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x42e552);
-      const stateIdx = (this.actionState - 1) | 0;
-      const tgt = ugt(stateIdx, 3) ? 0x42e5ee : DRAW_OFFSET_JUMP_TABLE[stateIdx];
-      switch (tgt) {
-        case 0x42e573:
+      // Walking states 1..4 (a jump table in the original); other states have no offset.
+      switch (this.actionState) {
+        case ACTION_STATE.WALK_X_MINUS:
           dx = offX;
           dy = offY;
           if (flag !== 0) break;
@@ -1568,7 +1498,7 @@ export class CCharacter extends CMobileObject {
           dx = (dx + -0x14) | 0;
           dy = (dy + -0xa) | 0;
           break;
-        case 0x42e590:
+        case ACTION_STATE.WALK_Y_PLUS:
           dx = offX;
           dy = (-offY) | 0;
           if (flag !== 0) break;
@@ -1576,7 +1506,7 @@ export class CCharacter extends CMobileObject {
           dx = (dx + -0x14) | 0;
           dy = (dy + 0xa) | 0;
           break;
-        case 0x42e5af:
+        case ACTION_STATE.WALK_X_PLUS:
           dx = (-offX) | 0;
           dy = (-offY) | 0;
           if (flag !== 0) break;
@@ -1584,20 +1514,16 @@ export class CCharacter extends CMobileObject {
           dx = (dx + 0x14) | 0;
           dy = (dy + 0xa) | 0;
           break;
-        case 0x42e5d1:
+        case ACTION_STATE.WALK_Y_MINUS:
           dx = (-offX) | 0;
           dy = offY;
           if (flag !== 0) break;
           if (offX <= 0xa) break;
           dx = (dx + 0x14) | 0;
           dy = (dy + -0xa) | 0;
-          break;
-        case 0x42e5ee:
-          dx = 0;
-          dy = 0;
           break;
         default:
-          throw new Error('sub_42e511: no block at 0x' + (tgt >>> 0).toString(16));
+          break;
       }
       return { dx, dy };
     }
@@ -1608,31 +1534,24 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e610 at 0x42e610
-    // Animation class of the current state: 0 walking/ordered, 1 attacking, 2 idle, 3 dying.
+    // Animation class of the current state: 0 walking (or any other state with a command), 1 attacking, 2 standing
+    // (or any other state without a command), 3 dying.
     getAnimationKind() {
+      // (A jump table for states 0..8 in the original.)
       const state = this.actionState;
-      let tgt = ugt(state, 8) ? 0x42e633 : ANIMATION_KIND_JUMP_TABLE[state];
-      if (tgt === 0x42e633) {
-        const stateVal = this.actionState;
-        if (stateVal >= ACTION_STATE.DYING_FIRST && stateVal < ACTION_STATE.GONE) {
-          return 3;
-        }
-        if (this.currentCommand !== 0) {
-          tgt = 0x42e626;
-        } else {
-          tgt = 0x42e654;
-        }
+      if (state === ACTION_STATE.STANDING) {
+        return 2;
       }
-      switch (tgt) {
-        case 0x42e626:
-          return 0;
-        case 0x42e62b:
-          return 1;
-        case 0x42e654:
-          return 2;
-        default:
-          throw new Error('sub_42e610: no block at 0x' + (tgt >>> 0).toString(16));
+      if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
+        return 0;
       }
+      if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
+        return 1;
+      }
+      if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
+        return 3;
+      }
+      return this.currentCommand !== 0 ? 0 : 2;
     }
 
     /** Animation tick (character/animation.ts). */
@@ -1642,27 +1561,13 @@ export class CCharacter extends CMobileObject {
     drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { return drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42eb70 at 0x42eb70
-    // Portrait sprite per unit type; unknown types fall back to getSpriteId().
+    // Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId().
     getPortraitSprite() {
-      const typeId = this.unitType;
-      const tgt = ugt(typeId, 0xc) ? 0x42ebfb : PORTRAIT_JUMP_TABLE[typeId];
-      switch (tgt) {
-        case 0x42eb8d: return 0xdaf;
-        case 0x42eb97: return 0xdb0;
-        case 0x42eba1: return 0xdb1;
-        case 0x42ebab: return 0xdb2;
-        case 0x42ebb5: return 0xae6;
-        case 0x42ebbf: return 0xdae;
-        case 0x42ebc9: return 0xdad;
-        case 0x42ebd3: return 0xd93;
-        case 0x42ebdd: return 0xd94;
-        case 0x42ebe7: return 0xdb9;
-        case 0x42ebf1: return 0xdbb;
-        case 0x42ebfb:
-          return this.getSpriteId();
-        default:
-          throw new Error('sub_42eb70: no block at 0x' + (tgt >>> 0).toString(16));
+      const portrait = forType(PORTRAIT_SPRITES, this.unitType);
+      if (portrait === USE_SPRITE_ID) {
+        return this.getSpriteId();
       }
+      return portrait;
     }
 
     // Original: sub_42ec08 at 0x42ec08
