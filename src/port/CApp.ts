@@ -16,7 +16,7 @@
 //     (CVoiceMessageCommand), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music volume), Esc, Scroll Lock.
 //   WM_WORLD_NOTIFY (0x3e9): a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification
 //     while isInGame is set.
-// Screens: one field per screen, 0 = not open. The handle*Click and poll methods open the next screen and delete
+// Screens: one field per screen, 0 = not open. The handle*Click and poll functions open the next screen and delete
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.
 // Game start: CApp creates the CWorld (initWorldC for a single-player episode, initWorld / initWorldB for a network
@@ -24,6 +24,10 @@
 // callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The
 // WM_TIMER handler polls for the game's end (started, isGameRunning() 0, no info window open); it then tears the
 // session down and opens the CGameEndScreen.
+// Where the parts live: windowProc stays here and hands the larger messages to application/windowMessages.ts
+// (with retuneFrameTimer); application/sound.ts has the sound slots, gameSession.ts the world callbacks,
+// createGameScreen and teardownGameSession, netSession.ts the network game startup, listServer.ts the lobby
+// connection and menuScreens.ts the handle*Click functions and pollStartNetScreen.
 // <imports>
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
@@ -561,6 +565,7 @@ export class CApp {
     // Original: sub_41adb0 at 0x41adb0
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
     // lParam is a number, except for message 0x3e9 (posted by forwardWorldNotify), where it is a CGameObject.
+    // The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
     windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any) {
         let keyCode = wParam;
         // The mouse y passed to the click handlers: the original pushes a dword whose low 16 bits are hi16(lParam).
@@ -658,7 +663,7 @@ export class CApp {
                 PostQuitMessage(0);
                 break dflt;
             }
-            if (msg === 0x4c8) {                             // app message 0x4c8
+            if (msg === 0x4c8) {                             // MCIWNDM_NOTIFYMODE from the video window
                 onVideoNotifyMessage(this, hwnd, lParam);
                 break dflt;
             }

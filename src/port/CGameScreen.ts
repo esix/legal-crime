@@ -10,15 +10,15 @@
 // G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
 //
-// How it fits in: CApp.createGameScreen creates it (new CGameScreen().initGameScreen(), then startScreen) once the
-// world reports it is loaded; it keeps a pointer to the world but does not own it. The constructor switches the
-// app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc drives it: runFrame on
-// each WM_TIMER while the app is active and the game has not ended (draws the whole frame into the back buffer;
-// CApp flips it), the mouse and key handlers (onLeftButtonDown, onMouseMove, onKeyDown, ...), and
-// handleObjectNotification for world notifications (message 0x3e9). Orders from the HUD go to the selected map
-// objects (issueCommand, issueCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues
-// only the cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow
-// and CMoneyWindow issue their own. The command ids and the HUD sprites are named in hudIds.ts.
+// How it fits in: createGameScreen (application/gameSession.ts) creates it (new CGameScreen().initGameScreen(), then
+// startScreen) once the world reports it is loaded; it keeps a pointer to the world but does not own it. The
+// constructor switches the app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc
+// drives it: runFrame on each WM_TIMER while the app is active and the game has not ended (draws the whole frame into
+// the back buffer; CApp flips it), the mouse and key handlers (onLeftButtonDown, onMouseMove, onKeyDown, ...), and
+// handleObjectNotification for world notifications (message 0x3e9). Orders from the HUD go to the selected map objects
+// (issueCommand, issueCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues only the
+// cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow and
+// CMoneyWindow issue their own. The command ids and the HUD sprites are named in hudIds.ts.
 // <imports>
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";

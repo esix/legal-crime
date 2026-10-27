@@ -21,8 +21,8 @@ import { playSound, shutdownAudio, startAudio } from "./sound.ts";
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
 
-// Shared tail blocks (targets of several jumps in the original, at the address in each comment); each is
-// followed by `break dflt`.
+// Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
+// ends the message (it is followed by `return` in the handlers below, by `break dflt` in windowProc).
 // 0x41b063: WM_CLOSE to hwnd
 function postCloseToHwnd(hwnd: Hwnd) {
     PostMessageA(hwnd, 0x10, 0, 0);
