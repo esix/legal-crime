@@ -217,7 +217,7 @@ export class CMainMenuScreen {
         } while (ult(i, 5));
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(9, 0);   // OverButton.wav
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
       return this;

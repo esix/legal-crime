@@ -342,7 +342,7 @@ export class CLicenceScreen {
         }
       }
       if (hover !== -1 && this.hoveredButton !== hover) {
-        G.app.playSound(9, 0);   // OverButton.wav
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hover;
       return; // the original returns no value

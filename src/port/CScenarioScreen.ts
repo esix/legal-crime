@@ -351,7 +351,7 @@ export class CScenarioScreen {
       const newHover = hovered;
       if (newHover !== -1) {
         if (this.hoveredButton !== newHover) {
-          G.app.playSound(9, 0);   // OverButton.wav
+          G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
         }
       }
       this.hoveredButton = hovered;

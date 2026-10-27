@@ -431,7 +431,7 @@ export class CJoinGameScreen {
         hover = 0;
       }
       if (hover !== -1 && (this.hoveredButton | 0) !== hover) {
-        G.app.playSound(9, 0);   // OverButton.wav
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hover;
       return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);

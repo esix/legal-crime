@@ -1102,7 +1102,7 @@ export class CStartNetScreen {
       }
       const newHover = hovered;
       if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
-        G.app.playSound(9, 0);   // OverButton.wav
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
       this.peerScrollBar.dragThumb(mouseX, mouseY, 0);

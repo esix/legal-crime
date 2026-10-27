@@ -950,7 +950,7 @@ export class CNewGameScreen {
       } while (ult(i, 3));
       if (hit !== -1) {
         if (this.hoveredButton !== hit) {
-          G.app.playSound(9, 0);   // OverButton.wav
+          G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
         }
       }
       this.hoveredButton = hit;
