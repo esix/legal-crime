@@ -8,7 +8,7 @@ import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.ts"
 import { createObjectByTypeId } from "./objectFactory.ts";
 import { measureNextToken } from "./text.ts";
 // </imports>
-import type { CWorld, GameCommunication } from "./classes.ts";
+import type { CFactoryObject, CWorld, GameCommunication } from "./classes.ts";
 
 // vtable 0x476514
 export class CGameInput_Packet extends CGameInput {
@@ -81,15 +81,15 @@ export class CGameInput_Packet extends CGameInput {
                 }
             } while (this.readCursor < 0xff);
         }
-        const cur = this.readCursor;
-        const len = this.packetData[cur];
+        const lengthPos = this.readCursor;
+        const length = this.packetData[lengthPos];
         // UNVERIFIED: a negative length byte is a huge copy count in the original; here it reads nothing.
-        return cString(this.packetData.subarray(cur + 1, cur + 1 + Math.max(len, 0)));
+        return cString(this.packetData.subarray(lengthPos + 1, lengthPos + 1 + Math.max(length, 0)));
     }
 
     // Original: sub_405176 at 0x405176
     /** Constructor (CGameInput_Packet). */
-    initGameInputPacket(world: CWorld, gameComm: GameCommunication): any {
+    initGameInputPacket(world: CWorld, gameComm: GameCommunication): this {
         this.initGameInput(world);
         setClass(this, CGameInput_Packet);
         this.comm = gameComm;
@@ -100,11 +100,12 @@ export class CGameInput_Packet extends CGameInput {
     // Reads a command type byte, creates the command, loads it from the stream, and deletes it again if it fails
     // validation. (The original stores the command through a pointer and returns this.)
     /** Reads a command from the next packet: the command, or 0 when there is none or it is rejected. */
-    readCommand(): any {
+    readCommand(): CFactoryObject | 0 {
         if ((this.beginRead() & 0xffff) === 0) {
             return 0;
         }
-        const command: any = createObjectByTypeId(this.readInt8());
+        // The original does not test the factory result for NULL.
+        const command = createObjectByTypeId(this.readInt8()) as CFactoryObject;
         command.setWorld(this.getWorld());
         command.readFromStream(this);
         this.endRead();

@@ -37,7 +37,7 @@ export class CGameOutput {
 
     // Original: sub_405290 at 0x405290
     /** Writes a length-prefixed string at the cursor. */
-    writeString(text: any) {
+    writeString(text: string) {
         return; // the original returns a stale value here
     }
 
@@ -48,9 +48,8 @@ export class CGameOutput {
     }
 
     // Original: sub_405297 at 0x405297
-    // Returns this.
     /** Constructor (CGameOutput). */
-    initGameOutput(): any {
+    initGameOutput(): this {
         setClass(this, CGameOutput);
         return this;
     }

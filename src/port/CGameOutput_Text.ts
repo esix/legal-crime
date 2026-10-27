@@ -41,7 +41,7 @@ export class CGameOutput_Text extends CGameOutput {
 
     // Original: sub_4054e0 at 0x4054e0
     // Writes a length-prefixed string: the length byte at the cursor, then the text. Returns the new cursor.
-    writeString(text: any) {
+    writeString(text: string) {
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
         this.packetText[this.writeCursor] = int8(strlen(text));
         this.writeCursor = (this.writeCursor + 1) | 0;
@@ -66,11 +66,11 @@ export class CGameOutput_Text extends CGameOutput {
         // zero-extended length byte + 1
         const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
-        let res = gameComm.sendPacket(packet);
-        if (res === 0) {
-            res = packet.destroy(1);
+        let result = gameComm.sendPacket(packet);
+        if (result === 0) {
+            result = packet.destroy(1);
         }
-        return res;
+        return result;
     }
 
     // Original: sub_4055c6 at 0x4055c6
@@ -81,9 +81,8 @@ export class CGameOutput_Text extends CGameOutput {
     }
 
     // Original: sub_4053d4 at 0x4053d4
-    // Returns this.
     /** Constructor (CGameOutput_Text). */
-    initGameOutputText(gameComm: GameCommunication): any {
+    initGameOutputText(gameComm: GameCommunication): this {
         this.initGameOutput();
         setClass(this, CGameOutput_Text);
         this.comm = gameComm;

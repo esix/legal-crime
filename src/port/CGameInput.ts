@@ -35,8 +35,8 @@ export class CGameInput {
     }
 
     // Original: sub_404cd0 at 0x404cd0
-    /** Reads a length-prefixed (or line) string into the destination buffer. */
     // The original reads nothing and returns a stale value; the caller's destination keeps its (empty) text.
+    /** Reads the next string (length-prefixed in a packet). */
     readString(): string {
       return "";
     }
@@ -60,9 +60,8 @@ export class CGameInput {
     }
 
     // Original: sub_404ca0 at 0x404ca0
-    // Returns this.
     /** Constructor (CGameInput). */
-    initGameInput(gameWorld: CWorld): any {
+    initGameInput(gameWorld: CWorld): this {
       setClass(this, CGameInput);
       this.world = gameWorld;
       return this;
