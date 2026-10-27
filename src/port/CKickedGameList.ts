@@ -7,6 +7,7 @@ import { CKickedGameEntry } from "./classes.ts";
 import type { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 // </imports>
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
@@ -51,7 +52,7 @@ export class CKickedGameList {
       entry = entry.initKickedGameEntry(sessionId, hostName, port);
       result = entry;
       if (entry !== 0) {
-        result = this.entries.insertItem(8, entry);
+        result = this.entries.insertItem(LIST_INSERT.BACK, entry);
         if ((result & 0xffff) !== 1) {
           if (entry !== 0) {
             result = entry.destroy(1);

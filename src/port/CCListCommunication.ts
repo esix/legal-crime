@@ -13,6 +13,7 @@ import { CDatagram, CNetAddress, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
@@ -174,7 +175,7 @@ export class CCListCommunication {
             pc = 0x44026d; break;
           }
           case 0x44026d:
-            result = this.serverAddressList.insertItem(8, addrItem);
+            result = this.serverAddressList.insertItem(LIST_INSERT.BACK, addrItem);
             if ((result & 0xffff) === 1) { pc = 0x44023c; break; }
             pc = 0x440284; break;
           case 0x440284:
@@ -239,7 +240,7 @@ export class CCListCommunication {
             pc = 0x440370; break;
           }
           case 0x440370:
-            result = this.peerList.insertItem(8, addrItem);
+            result = this.peerList.insertItem(LIST_INSERT.BACK, addrItem);
             if ((result & 0xffff) === 1) { pc = 0x44033f; break; }
             pc = 0x440387; break;
           case 0x440387:
@@ -384,7 +385,7 @@ export class CCListCommunication {
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x44086f:
-            this.incomingQueue.insertItem(8, msg);
+            this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             result = this.unlockQueues();
             return result;
           case 0x44088d:
@@ -467,7 +468,7 @@ export class CCListCommunication {
             } while (result === 0);
             pc = 0x44086f; break;
           case 0x440a76:
-            inserted = this.incomingQueue.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -493,7 +494,7 @@ export class CCListCommunication {
             }
             pc = 0x440c27; break;
           case 0x440b30:
-            inserted = this.incomingQueue.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -504,7 +505,7 @@ export class CCListCommunication {
             if ((retryCount) >= 0xa) { pc = 0x4407d2; break; }
             pc = 0x4408f5; break;
           case 0x440b68:
-            inserted = this.incomingQueue.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -538,7 +539,7 @@ export class CCListCommunication {
             pc = 0x440a5d; break;
           }
           case 0x440bfe:
-            inserted = this.incomingQueue.insertItem(8, msg);
+            inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             result = inserted;
             if ((inserted & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -683,7 +684,7 @@ export class CCListCommunication {
             if (peerAddr === 0) { pc = 0x440eec; break; }
             result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
             if (result !== 0) {
-              result = this.peerList.insertItem(4, peerAddr);
+              result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
               if ((result & 0xffff) === 1) { pc = 0x440eec; break; }
             }
             if (peerAddr !== 0) {
@@ -795,7 +796,7 @@ export class CCListCommunication {
               result = this.lockQueues();
             } while (result === 0);
             msg.buildMsg100(3);
-            result = this.incomingQueue.insertItem(8, msg);
+            result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
             }
@@ -900,7 +901,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg !== 0) {
               msg.buildMsg101();
-              result = this.incomingQueue.insertItem(8, msg);
+              result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
               if ((result & 0xffff) !== 1 && msg !== 0) {
                 msg.destroy(1);
               }
@@ -919,7 +920,7 @@ export class CCListCommunication {
             }
             pc = 0x441a63; break;
           case 0x44173c:
-            result = this.incomingQueue.insertItem(8, msg);
+            result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x441a63; break; }
             if (msg === 0) { pc = 0x441a63; break; }
             msg.destroy(1);
@@ -986,7 +987,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4415bc; break; }
             msg.buildMsg100(0);
-            result = this.incomingQueue.insertItem(8, msg);
+            result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415bc; break; }
             pc = 0x4419a9; break;
           case 0x44193d: {
@@ -1005,7 +1006,7 @@ export class CCListCommunication {
               this.addServerAddressFromMessage(msg);
               pc = 0x4415bc; break;
             }
-            result = this.incomingQueue.insertItem(8, msg);
+            result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415bc; break; }
             pc = 0x4419a9; break;
           }
@@ -1018,7 +1019,7 @@ export class CCListCommunication {
             if (msg === 0) { pc = 0x4415e5; break; }
             pollCount = 0;
             msg.buildMsg100(0);
-            result = this.incomingQueue.insertItem(8, msg);
+            result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415e5; break; }
             if (msg === 0) { pc = 0x4415e5; break; }
             msg.destroy(1);
@@ -1386,7 +1387,7 @@ export class CCListCommunication {
       if (result === 0) {
         return 0;
       }
-      result = this.outgoingQueue.insertItem(8, message);
+      result = this.outgoingQueue.insertItem(LIST_INSERT.BACK, message);
       if ((result & 0xffff) !== 1) {
         this.unlockQueues();
         return 0;
@@ -1458,10 +1459,10 @@ export class CCListCommunication {
         } while (peer.isActive !== 0);
       }
       if (peer === 0) {
-        this.peerList.insertItem(8, sender);
+        this.peerList.insertItem(LIST_INSERT.BACK, sender);
         return datagram;
       }
-      this.peerList.insertItem(6, sender);
+      this.peerList.insertItem(LIST_INSERT.BEFORE, sender);
       return datagram;
     }
 }

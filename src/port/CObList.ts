@@ -8,6 +8,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.ts";
+import { LIST_OP } from "./ids.ts";
 // </imports>
 import type { CGameObject, CList, CMapObject, CPlayer, CVictoryCondition } from "./classes.ts";
 
@@ -18,7 +19,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
 
     // Original: sub_4169b0 at 0x4169b0
     // unused is never read.
-    /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
+    /** Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return wrapped pointer or 0 */
     seek(op: number, unused: number): T | 0 {
         const node = this.items.navigate(op);
         if (!node) {
@@ -29,7 +30,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
 
     // Original: sub_4169e4 at 0x4169e4
     // Returns the CList insertItem result.
-    /** Wrap pointer in a new list element and insert it with the given mode */
+    /** Wrap pointer in a new list element and insert it with the given LIST_INSERT mode */
     insert(mode: number, item: T) {
         const refItem = new CObjectRef().initObjectRef(item);
         return this.items.insertItem(mode, refItem);
@@ -40,14 +41,14 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Remove every element equal to item; return removed count */
     removeAll(item: T) {
         let removedCount = 0;
-        let entry = this.seek(4, removedCount);
+        let entry = this.seek(LIST_OP.FIRST, removedCount);
         if (entry) {
             do {
                 if (entry === item) {
                     this.removeCurrent();
                     removedCount = (removedCount + 1) & 0xffff;   // 16-bit counter
                 }
-                entry = this.seek(5, 0);
+                entry = this.seek(LIST_OP.NEXT, 0);
             } while (entry);
         }
         return removedCount;
@@ -84,7 +85,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Returns 1 if any element has the given owner and display name, else 0. */
     containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0) {
         let found = 0;
-        let entry = this.seek(4, found);
+        let entry = this.seek(LIST_OP.FIRST, found);
         while (entry) {
             const entryOwner = entry.getOwner();
             if (entryOwner === owner) {
@@ -93,7 +94,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
                     found = 1;
                 }
             }
-            entry = this.seek(5, 0);
+            entry = this.seek(LIST_OP.NEXT, 0);
         }
         return found;
     }
@@ -111,13 +112,13 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Returns 1 if any list element's type name equals typeName, else 0. */
     containsTypeName(this: CObList<CGameObject>, typeName: string | 0) {
         let found = 0;
-        let entry = this.seek(4, found);
+        let entry = this.seek(LIST_OP.FIRST, found);
         while (entry) {
             const entryTypeName = entry.getTypeName();
             if (strcmp(typeName, entryTypeName) === 0) {
                 found = 1;
             }
-            entry = this.seek(5, 0);
+            entry = this.seek(LIST_OP.NEXT, 0);
         }
         return found;
     }

@@ -4,7 +4,7 @@ import { G } from "../../runtime/globals.ts";
 import { cbyte, fieldPtr, int16 } from "../../runtime/mem.ts";
 import { CPacket, CTextWidget } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
-import { WORLD_LIST } from "../ids.ts";
+import { LIST_OP, WORLD_LIST } from "../ids.ts";
 import { HUD } from "./layout.ts";
 // </imports>
 import type { CGameScreen, CPlayer } from "../classes.ts";
@@ -59,7 +59,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
             if (chatPacket !== 0) {
                 chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                 const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let player: CPlayer | 0 = players.seek(4, 0);
+                let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
                 if (player !== 0) {
                     do {
                         let isRecipient = 0;
@@ -119,7 +119,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
                                 return screen;
                             }
                         }
-                        player = players.seek(5, 0);
+                        player = players.seek(LIST_OP.NEXT, 0);
                     } while (player !== 0);
                 }
                 if (packet !== 0 && comm.sendPacket(packet) === 0) {
@@ -178,7 +178,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
 
   // the first live player of the message group
   const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
-  let player = players.seek(4, 0);
+  let player = players.seek(LIST_OP.FIRST, 0);
   retVal = player;
   if (player !== 0) {
     let found = false;
@@ -189,7 +189,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
     }
     if (!found) {
       for (;;) {
-        player = players.seek(5, 0);
+        player = players.seek(LIST_OP.NEXT, 0);
         retVal = player;
         if (player === 0) break;
         retVal = player.getMessageGroup();
@@ -207,7 +207,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
   retVal = screen.world.getLocalPlayer();
   if (retVal === player) {
     for (;;) {
-      player = players.seek(5, 0);
+      player = players.seek(LIST_OP.NEXT, 0);
       retVal = player;
       if (player === 0) break;
       retVal = player.getMessageGroup();

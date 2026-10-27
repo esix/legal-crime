@@ -5,6 +5,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { CGameServerEntry, CList } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { LIST_INSERT } from "./ids.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 
@@ -84,17 +85,17 @@ export class CServerList {
         }
       }
       if (target === 0x45efd7) {
-        result = this.records.insertItem(8, item);
+        result = this.records.insertItem(LIST_INSERT.BACK, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
       } else if (target === 0x45f02d) {
-        result = this.records.insertItem(6, item);
+        result = this.records.insertItem(LIST_INSERT.BEFORE, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
       } else {
-        result = this.records.insertItem(4, item);
+        result = this.records.insertItem(LIST_INSERT.FRONT, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
@@ -168,7 +169,7 @@ export class CServerList {
         if (record !== 0) {
           do {
             this.records.removeCurrent();
-            const status = tmpList.insertItem(8, record);
+            const status = tmpList.insertItem(LIST_INSERT.BACK, record);
             if ((status & 0xffff) !== 1) {
               if (record !== 0) {
                 record.destroy(1);

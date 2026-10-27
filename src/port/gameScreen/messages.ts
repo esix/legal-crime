@@ -8,7 +8,7 @@ import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloor, format } from "../crt.ts";
-import { KIND, RELATION, WORLD_LIST } from "../ids.ts";
+import { KIND, LIST_OP, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -30,10 +30,10 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
   let zero = 0;
   if (int16(position) < 0 || highInt16(position) < 0) {
     const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-    let object = list.seek(4, zero);
+    let object = list.seek(LIST_OP.FIRST, zero);
     if (object !== 0 && object.getKind() !== KIND.HQ) {
       do {
-        object = list.seek(5, 0);
+        object = list.seek(LIST_OP.NEXT, 0);
         if (object === 0) break;
       } while (object.getKind() !== KIND.HQ);
     }
@@ -136,7 +136,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             case RELATION.ENEMY: {
               tail = 0x65;
               const lst = screen.selectionList;
-              const b = lst.seek(4, 0);
+              const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedButtonIndex <= -1) break;
@@ -178,7 +178,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             case RELATION.ALLY: {
               tail = 0x66;
               const lst = screen.selectionList;
-              const b = lst.seek(4, 0);
+              const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedButtonIndex <= -1) break;
@@ -219,7 +219,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             case RELATION.NO_OWNER: {
               tail = 0x67;
               const lst = screen.selectionList;
-              const b = lst.seek(4, 0);
+              const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedButtonIndex <= -1) break;
@@ -293,7 +293,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             case RELATION.ENEMY: {
               const lst = screen.selectionList;
-              const b = lst.seek(4, 0);
+              const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {
                 // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
                 if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
@@ -332,7 +332,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             }
             case RELATION.ALLY: {
               const lst = screen.selectionList;
-              const b = lst.seek(4, 0);
+              const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {
                 // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
                 if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');

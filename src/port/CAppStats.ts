@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { idiv32 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
@@ -121,7 +121,7 @@ export class CAppStats {
         const localPlayer = world.getLocalPlayer() as CLocalPlayer;
         const name0 = localPlayer.getName();
         this.playerNames[0] = cString(name0);
-        playerObj = playerList.seek(4, 0);
+        playerObj = playerList.seek(LIST_OP.FIRST, 0);
         if (playerObj !== 0) {
           do {
             if (this.players[0] !== playerObj) {
@@ -130,7 +130,7 @@ export class CAppStats {
               this.playerNames[this.playerCount] = cString(name);
               this.playerCount = (this.playerCount + 1) | 0;
             }
-            playerObj = playerList.seek(5, 0);
+            playerObj = playerList.seek(LIST_OP.NEXT, 0);
           } while (playerObj !== 0);
         }
       }
@@ -177,24 +177,24 @@ export class CAppStats {
       if (this.playerCount > 0) {
         let row = 0;
         do {
-          playerObj = playerList.seek(4, 0);
+          playerObj = playerList.seek(LIST_OP.FIRST, 0);
           if (playerObj !== 0 && this.players[row] !== playerObj) {
             for (;;) {
-              playerObj = playerList.seek(5, 0);
+              playerObj = playerList.seek(LIST_OP.NEXT, 0);
               if (playerObj === 0) break;
               if (this.players[row] === playerObj) break;
             }
           }
           let unitCount = 0;
           const unitList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-          let unit = unitList.seek(4, 0);
+          let unit = unitList.seek(LIST_OP.FIRST, 0);
           while (unit !== 0) {
             if (unit.getOwner() === playerObj) {
               if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
                 unitCount = (unitCount + 1) | 0;
               }
             }
-            unit = unitList.seek(5, 0);
+            unit = unitList.seek(LIST_OP.NEXT, 0);
           }
           // UNVERIFIED: if the player search above ended with playerObj = 0, the original calls through a NULL
           // object below; ported literally (the JS access throws).

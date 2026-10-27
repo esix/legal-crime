@@ -12,7 +12,7 @@ import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./cla
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
@@ -169,7 +169,7 @@ export class CPlayer extends CGameObject {
     /** True if the player owns any unit that is not a money collector. */
     hasGangsters() {
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = list.seek(4, 0);
+      let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return 0;
       }
@@ -179,7 +179,7 @@ export class CPlayer extends CGameObject {
             return 1;
           }
         }
-        unit = list.seek(5, 0);
+        unit = list.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return 0;
     }
@@ -294,19 +294,19 @@ export class CPlayer extends CGameObject {
       this.salaryExpenses = 0;
       this.grossIncome = 0;
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let character = characters.seek(4, 0);
+      let character = characters.seek(LIST_OP.FIRST, 0);
       if (character !== 0) {
         do {
           if (character.getOwner() === this) {
             net = (net - character.getSalary()) | 0;
             this.salaryExpenses = (this.salaryExpenses + character.getSalary()) | 0;
           }
-          character = characters.seek(5, 0);
+          character = characters.seek(LIST_OP.NEXT, 0);
         } while (character !== 0);
       }
       this.totalPropertyValue = 0;
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let building = buildings.seek(4, 0);
+      let building = buildings.seek(LIST_OP.FIRST, 0);
       if (building !== 0) {
         do {
           if (building.getOwner() === this && building.getKind() === KIND.BUSINESS) {
@@ -328,7 +328,7 @@ export class CPlayer extends CGameObject {
             }
             this.totalPropertyValue = (this.totalPropertyValue + business.getPropertyValue()) | 0;
           }
-          building = buildings.seek(5, 0);
+          building = buildings.seek(LIST_OP.NEXT, 0);
         } while (building !== 0);
       }
       const curCash = this.cash;
@@ -345,7 +345,7 @@ export class CPlayer extends CGameObject {
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = players.seek(4, 0);
+      let player = players.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
         do {
           idx = 0;
@@ -354,7 +354,7 @@ export class CPlayer extends CGameObject {
             totals[cat] = (totals[cat] + player.getCategoryIncome(cat)) | 0;
             idx = (idx + 1) & 0xffff;
           } while (idx < 5);
-          player = players.seek(5, 0);
+          player = players.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
       idx = 0;
@@ -636,9 +636,9 @@ export class CPlayer extends CGameObject {
                 if (skipCount > 0) {
                   do {
                     if (rival === 0) {
-                      rival = players.seek(4, 0);
+                      rival = players.seek(LIST_OP.FIRST, 0);
                     } else {
-                      rival = players.seek(5, 0);
+                      rival = players.seek(LIST_OP.NEXT, 0);
                     }
                     if (rival !== 0 && rival !== this) {
                       count = int16(count + 1);
@@ -646,7 +646,7 @@ export class CPlayer extends CGameObject {
                   } while (count < skipCount);
                 }
                 const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-                let item = buildings.seek(4, 0);
+                let item = buildings.seek(LIST_OP.FIRST, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
@@ -669,7 +669,7 @@ export class CPlayer extends CGameObject {
                       }
                     }
                   }
-                  item = buildings.seek(5, 0);
+                  item = buildings.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -678,7 +678,7 @@ export class CPlayer extends CGameObject {
               case 0x431744: {
                 // ---- code 8: report every rival's cash ----
                 const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(4, 0);
+                let item = players.seek(LIST_OP.FIRST, 0);
                 playGameSound(SOUND.FBI_INFORMS, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
@@ -694,7 +694,7 @@ export class CPlayer extends CGameObject {
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos8, message8, message8, fmt, name, numStr);
                   }
-                  item = players.seek(5, 0);
+                  item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -703,7 +703,7 @@ export class CPlayer extends CGameObject {
               case 0x4317ec: {
                 // ---- code 9: report every rival's net income ----
                 const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(4, 0);
+                let item = players.seek(LIST_OP.FIRST, 0);
                 playGameSound(SOUND.FBI_INFORMS, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
@@ -719,7 +719,7 @@ export class CPlayer extends CGameObject {
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos9, message9, message9, fmt, name, numStr);
                   }
-                  item = players.seek(5, 0);
+                  item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -728,7 +728,7 @@ export class CPlayer extends CGameObject {
               case 0x431894: {
                 // ---- code 10: report every rival's gang size ----
                 const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let rival = playerList.seek(4, 0);
+                let rival = playerList.seek(LIST_OP.FIRST, 0);
                 playGameSound(SOUND.FBI_INFORMS, 0);
                 if (rival === 0) {
                   return;                   // the original returns a stale value here
@@ -738,14 +738,14 @@ export class CPlayer extends CGameObject {
                   if (player !== this && player.isAlive() !== 0) {
                     let gangSize = 0;
                     const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-                    let item = units.seek(4, 0);
+                    let item = units.seek(LIST_OP.FIRST, 0);
                     if (item !== 0) {
                       do {
                         if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
                             item.getOwner() === rival) {
                           gangSize = int16(gangSize + 1);
                         }
-                        item = units.seek(5, 0);
+                        item = units.seek(LIST_OP.NEXT, 0);
                       } while (item !== 0);
                     }
                     // read-only dword 0xffffffff
@@ -757,7 +757,7 @@ export class CPlayer extends CGameObject {
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos10, message10, message10, fmt, name, gangCount);
                   }
-                  rival = playerList.seek(5, 0);
+                  rival = playerList.seek(LIST_OP.NEXT, 0);
                   if (rival === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -766,7 +766,7 @@ export class CPlayer extends CGameObject {
               case 0x431989: {
                 // ---- code 11: report every rival's market share in a random category ----
                 const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(4, 0);
+                let item = players.seek(LIST_OP.FIRST, 0);
                 playGameSound(SOUND.FBI_INFORMS, 0);
                 const category = ((clock() | 0) % 4 + 1) | 0;
                 if (item === 0) {
@@ -787,7 +787,7 @@ export class CPlayer extends CGameObject {
                     // postGameMessage reads only the first three
                     postGameMessage(0, noPos11, message11, message11, fmt, str, name, dbl);
                   }
-                  item = players.seek(5, 0);
+                  item = players.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -806,9 +806,9 @@ export class CPlayer extends CGameObject {
                 if (skip13 > 0) {
                   do {
                     if (rival === 0) {
-                      rival = players.seek(4, 0);
+                      rival = players.seek(LIST_OP.FIRST, 0);
                     } else {
-                      rival = players.seek(5, 0);
+                      rival = players.seek(LIST_OP.NEXT, 0);
                     }
                     if (rival !== 0 && rival !== this) {
                       count13 = int16(count13 + 1);
@@ -816,7 +816,7 @@ export class CPlayer extends CGameObject {
                   } while (count13 < skip13);
                 }
                 const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-                let item = units.seek(4, 0);
+                let item = units.seek(LIST_OP.FIRST, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
@@ -844,7 +844,7 @@ export class CPlayer extends CGameObject {
                       }
                     }
                   }
-                  item = units.seek(5, 0);
+                  item = units.seek(LIST_OP.NEXT, 0);
                   if (item === 0) {
                     return;                 // the original returns a stale value here
                   }
@@ -853,7 +853,7 @@ export class CPlayer extends CGameObject {
               case 0x431b80: {
                 // ---- code 15: update the relation of a rival HQ and report it ----
                 const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-                let item = buildings.seek(4, 0);
+                let item = buildings.seek(LIST_OP.FIRST, 0);
                 while (item !== 0) {
                   if (item.getKind() === KIND.HQ && item.getRelation() !== RELATION.ENEMY &&
                       this.getRelation(item.getOwner()) === RELATION.ENEMY) {
@@ -866,7 +866,7 @@ export class CPlayer extends CGameObject {
                     postGameMessage(0, pos, fmt, SOUND.FBI_INFORMS, 0);
                     return;                 // the original returns a stale value here
                   }
-                  item = buildings.seek(5, 0);
+                  item = buildings.seek(LIST_OP.NEXT, 0);
                 }
                 break;                      // next loop iteration
               }
@@ -888,12 +888,12 @@ export class CPlayer extends CGameObject {
     countBases() {
       let count = 1;
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let entry = list.seek(4, 0);
+      let entry = list.seek(LIST_OP.FIRST, 0);
       while (entry !== 0) {
         if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
           count = setLo16(count, count + 1);      // 16-bit; upper half kept
         }
-        entry = list.seek(5, 0);
+        entry = list.seek(LIST_OP.NEXT, 0);
       }
       return count;
     }
@@ -916,7 +916,7 @@ export class CPlayer extends CGameObject {
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      hq = buildings.seek(4, 0);
+      hq = buildings.seek(LIST_OP.FIRST, 0);
       let found = false;
       while (hq !== 0) {
         if (hq.getOwner() === this && hq.getKind() === KIND.HQ) {
@@ -924,17 +924,17 @@ export class CPlayer extends CGameObject {
           const command = hq.getCurrentCommand();
           if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
         }
-        hq = buildings.seek(5, 0);
+        hq = buildings.seek(LIST_OP.NEXT, 0);
       }
       if (!found) {
-        hq = buildings.seek(4, 0);
+        hq = buildings.seek(LIST_OP.FIRST, 0);
         while (hq !== 0) {
           if (hq.getOwner() === this && hq.getKind() === KIND.BUSINESS && hq.getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
             if (hq.getCurrentCommand() === 0) { found = true; break; }
             const command = hq.getCurrentCommand();
             if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
           }
-          hq = buildings.seek(5, 0);
+          hq = buildings.seek(LIST_OP.NEXT, 0);
         }
         if (!found) {
           return 0;
@@ -1184,7 +1184,7 @@ export class CPlayer extends CGameObject {
       const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let entry = list.seek(4, 0);
+      let entry = list.seek(LIST_OP.FIRST, 0);
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
@@ -1195,7 +1195,7 @@ export class CPlayer extends CGameObject {
               entry.setOwner(0);
             }
           }
-          entry = list.seek(5, 0);
+          entry = list.seek(LIST_OP.NEXT, 0);
         } while (entry !== 0);
       }
       return entry;
@@ -1212,7 +1212,7 @@ export class CPlayer extends CGameObject {
       const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let character = characters.seek(4, 0);
+      let character = characters.seek(LIST_OP.FIRST, 0);
       if (character !== 0) {
         do {
           if (character.isAlive() !== 0 && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
@@ -1223,11 +1223,11 @@ export class CPlayer extends CGameObject {
               character.setOwner(0);
             }
           }
-          character = characters.seek(5, 0);
+          character = characters.seek(LIST_OP.NEXT, 0);
         } while (character !== 0);
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let building = buildings.seek(4, 0);
+      let building = buildings.seek(LIST_OP.FIRST, 0);
       if (building !== 0) {
         do {
           if (building.getKind() === KIND.BUSINESS && building.getOwner() === this) {
@@ -1235,7 +1235,7 @@ export class CPlayer extends CGameObject {
               building.setOwner(0);
             }
           }
-          building = buildings.seek(5, 0);
+          building = buildings.seek(LIST_OP.NEXT, 0);
         } while (building !== 0);
       }
       return building;                      // 0: the last list result

@@ -10,7 +10,7 @@ import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
@@ -43,7 +43,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
       let best: CPoliceStation | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       const list = this.world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
-      let station = list.seek(4, 0);
+      let station = list.seek(LIST_OP.FIRST, 0);
       if (station === 0) {
         return best;
       }
@@ -55,7 +55,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
           bestDist = toFloat32(fromDouble(dist));
           best = station;
         }
-        station = list.seek(5, 0);
+        station = list.seek(LIST_OP.NEXT, 0);
       } while (station !== 0);
       return best;
     }

@@ -3,6 +3,7 @@
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { LIST_INSERT } from "./ids.ts";
 // </imports>
 import type { CDatagram, CList } from "./classes.ts";
 
@@ -51,7 +52,7 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
     if (item === 0) {
         return 1;
     }
-    const r = pendingList.insertItem(8, item);
+    const r = pendingList.insertItem(LIST_INSERT.BACK, item);
     if ((r & 0xffff) === 1) {
         return 0;
     }
@@ -145,7 +146,7 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
     if (item === 0) {
         return 1;
     }
-    const r = chatList.insertItem(8, item);
+    const r = chatList.insertItem(LIST_INSERT.BACK, item);
     if ((r & 0xffff) !== 1) {
         if ((item as CLobbyChatLine | 0) !== 0) {
             item.destroy(1);
@@ -258,17 +259,17 @@ export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLob
         item = result;
     }
     if (!found) {
-        result = playerList.insertItem(8, player as CLobbyPlayer);
+        result = playerList.insertItem(LIST_INSERT.BACK, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }
     } else if (atHead !== 0) {
-        result = playerList.insertItem(4, player as CLobbyPlayer);
+        result = playerList.insertItem(LIST_INSERT.FRONT, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }
     } else {
-        result = playerList.insertItem(6, player as CLobbyPlayer);
+        result = playerList.insertItem(LIST_INSERT.BEFORE, player as CLobbyPlayer);
         if ((result & 0xffff) === 1) {
             return result;
         }

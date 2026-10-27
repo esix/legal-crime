@@ -7,7 +7,7 @@ import { queryCommStatus } from "./app.ts";
 import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { KIND, WORLD_LIST } from "./ids.ts";
+import { KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -96,7 +96,7 @@ export class CTurnSyncTimer extends CGameObject {
         } else {
           // Otherwise delete the first entry of the world's delete queue.
           const list = this.world.getCategoryList(WORLD_LIST.DELETE_QUEUE);
-          const entry = list.seek(4, 0);
+          const entry = list.seek(LIST_OP.FIRST, 0);
           if (entry) {
             list.removeCurrent();             // result unused
             if (entry.canBeDeleted() !== 0) {

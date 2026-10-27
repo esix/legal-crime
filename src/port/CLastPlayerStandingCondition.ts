@@ -4,7 +4,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -15,12 +15,12 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      let playerObj = objList.seek(4, 0);
+      let playerObj = objList.seek(LIST_OP.FIRST, 0);
       while (playerObj !== 0) {
         if (playerObj.isAlive() !== 0) {
           aliveCount = ((aliveCount + 1) << 16) >> 16;
         }
-        playerObj = objList.seek(5, 0);
+        playerObj = objList.seek(LIST_OP.NEXT, 0);
       }
       if (aliveCount !== 0) {
         if (aliveCount !== 1) {

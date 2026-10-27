@@ -28,7 +28,7 @@ import { playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.ts';
-import { KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
+import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
 import { SOUND } from '../port/soundIds.ts';
 import { TEXT_GROUP } from '../port/textGroups.ts';
 import { G } from '../runtime/globals.ts';
@@ -67,7 +67,7 @@ function game(needAliveLocal = true): { app: any, world: any, local: any } | nul
 function worldList(world: any, k: number): any[] {
     const list = world.getCategoryList(k);
     const out: any[] = [];
-    for (let o = list.seek(4, 0); o; o = list.seek(5, 0)) out.push(o);
+    for (let o = list.seek(LIST_OP.FIRST, 0); o; o = list.seek(LIST_OP.NEXT, 0)) out.push(o);
     return out;
 }
 
@@ -151,7 +151,7 @@ function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what:
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
         const sel = scr.field_0x8b8;
-        for (let o = sel.seek(4, 0); o; o = sel.seek(5, 0)) {
+        for (let o = sel.seek(LIST_OP.FIRST, 0); o; o = sel.seek(LIST_OP.NEXT, 0)) {
             if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };
         }
     }

@@ -3,7 +3,7 @@
 // Original: vtable 0x49137c, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -17,7 +17,7 @@ export class CNetIncomeCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       // the original does not check for a null player
-      const playerObj = objList.seek(4, 0) as CPlayer;
+      const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
       const netIncome = playerObj.getNetIncome();
       if ((netIncome | 0) > (this.netIncomeThreshold | 0)) {
         return 1;

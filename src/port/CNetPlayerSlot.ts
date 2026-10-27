@@ -9,6 +9,7 @@ import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 import type { CCUDPGameCommunication, CList, SockAddrIn } from "./classes.ts";
 // </imports>
 
@@ -53,7 +54,7 @@ export class CNetPlayerSlot extends CRefItem {
     sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
       packet.setHeader(this.nextSendSeq, this.localPlayerId, this.lastInOrderSeq);
-      this.outgoingQueue.insertItem(8, packet);
+      this.outgoingQueue.insertItem(LIST_INSERT.BACK, packet);
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;
       let msgType = packet.getControlMessageType();
@@ -180,11 +181,11 @@ export class CNetPlayerSlot extends CRefItem {
           }
         }
         if (item === 0) {
-          this.receivedList.insertItem(8, packet);
+          this.receivedList.insertItem(LIST_INSERT.BACK, packet);
         } else {
           result = item.getSequence();
           if (result === sequence) break deliver;
-          this.receivedList.insertItem(6, packet);
+          this.receivedList.insertItem(LIST_INSERT.BEFORE, packet);
         }
         const runList = this.receivedList;
         item = runList.moveFirst();
@@ -240,7 +241,7 @@ export class CNetPlayerSlot extends CRefItem {
     // End-of-turn packets have payload type 4.
     /** Append to turn packet list, counting end-of-turn packets. */
     queueTurnPacket(packet: CPacketAck) {
-      this.turnPacketList.insertItem(8, packet);
+      this.turnPacketList.insertItem(LIST_INSERT.BACK, packet);
       const turnEnd = packet.isTurnEndMessage();
       if (turnEnd === 0) {
         return turnEnd;
@@ -254,7 +255,7 @@ export class CNetPlayerSlot extends CRefItem {
     archiveTurnPacket(packet: CPacketAck) {
       let copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
-      return this.archivedTurnList.insertItem(8, copy);
+      return this.archivedTurnList.insertItem(LIST_INSERT.BACK, copy);
     }
 
     // Original: sub_45b0f3 at 0x45b0f3
@@ -334,7 +335,7 @@ export class CNetPlayerSlot extends CRefItem {
       const queue = this.outgoingQueue;
       const packet = queue.moveFirst();
       queue.removeCurrent();
-      this.unackedList.insertItem(8, (packet as CPacketAck));
+      this.unackedList.insertItem(LIST_INSERT.BACK, (packet as CPacketAck));
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
       return tick;

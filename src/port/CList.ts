@@ -14,6 +14,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16, ule } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { LIST_INSERT, LIST_OP } from "./ids.ts";
 // </imports>
 import type { CRefItem } from "./classes.ts";
 
@@ -131,21 +132,21 @@ export class CList<T extends CRefItem = any> {
     // Original: sub_41f3c2 at 0x41f3c2
     // Only the low 16 bits of op are used. Callers pass 3..8; the original has no handler for 7 (or anything else)
     // and would call a null pointer.
-    /** Cursor op: 3 current item, 4 first, 5 next, 6 previous, 8 last. */
+    /** Cursor op (LIST_OP): 3 current item, 4 first, 5 next, 6 previous, 8 last. */
     navigate(op: number): T | 0 {
         switch (op & 0xffff) {
-            case 3: return this.getCurrentItem();
-            case 4: return this.moveFirst();
-            case 5: return this.moveNext();
-            case 6: return this.movePrev();
-            case 8: return this.moveLast();
+            case LIST_OP.CURRENT: return this.getCurrentItem();
+            case LIST_OP.FIRST: return this.moveFirst();
+            case LIST_OP.NEXT: return this.moveNext();
+            case LIST_OP.PREV: return this.movePrev();
+            case LIST_OP.LAST: return this.moveLast();
             default: throw new Error('CList.navigate: no handler for op ' + op);
         }
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
     // Only the low 16 bits of mode are used. Returns 0xa if the node allocation fails, else 1.
-    /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
+    /** Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: number, item: T) {
         const newNode = new CListNode();
         const key = item.getSortKey();
@@ -160,7 +161,7 @@ export class CList<T extends CRefItem = any> {
             this.itemCount = 1;
             return 1;
         }
-        const caseIndex = (mode & 0xffff) - 4;
+        const caseIndex = (mode & 0xffff) - LIST_INSERT.FRONT;
         if (ule(caseIndex, 4)) {
             switch (INSERT_JUMP_TABLE[caseIndex]) {
                 case 0x41f446: {            // mode 4: push front
@@ -320,7 +321,7 @@ export class CList<T extends CRefItem = any> {
     // Called on the CList at the start of a CTickerTextList.
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: T) {
-        let result: any = this.insertItem(8, item);
+        let result: any = this.insertItem(LIST_INSERT.BACK, item);
         if ((result & 0xffff) !== 1) {
             if ((item as T | 0) !== 0) {
                 result = item.destroy(1);

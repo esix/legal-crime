@@ -8,6 +8,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
+import { LIST_OP } from "./ids.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
@@ -31,7 +32,7 @@ export class CScheduler {
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
-        return bucket.seekRecord(4, 0);
+        return bucket.seekRecord(LIST_OP.FIRST, 0);
     }
 
     // Original: sub_416b60 at 0x416b60
@@ -127,7 +128,7 @@ export class CScheduler {
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
-        if (bucket.seek(4, 0)) {
+        if (bucket.seek(LIST_OP.FIRST, 0)) {
             bucket.removeCurrent();
         }
         return this.advanceToNextEvent();

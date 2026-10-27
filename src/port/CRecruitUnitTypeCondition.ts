@@ -3,7 +3,7 @@
 // Original: vtable 0x491394, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -16,7 +16,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
     // Walks WORLD_LIST.CHARACTERS; returns 1 as soon as an object's unit type equals this.unitType, else 0.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return 0;
       }
@@ -24,7 +24,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
         if ((unit.getUnitType() | 0) === this.unitType) {
           return 1;
         }
-        unit = objList.seek(5, 0);
+        unit = objList.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return 0;
     }

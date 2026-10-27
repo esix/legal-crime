@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { byteN, int16, ult } from "../../runtime/mem.ts";
-import { UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";
 // </imports>
@@ -14,19 +14,19 @@ import type { CCharacter, CGameScreen, CMapObject } from "../classes.ts";
 /** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
 export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
   const selection = screen.selectionList;
-  let retVal = selection.seek(4, 0);
+  let retVal = selection.seek(LIST_OP.FIRST, 0);
   let selected = retVal;
   if (selected !== 0) {
     do {
       selected.setSelected(0);
       selection.removeCurrent();
-      retVal = selection.seek(4, 0);
+      retVal = selection.seek(LIST_OP.FIRST, 0);
       selected = retVal;
     } while (selected !== 0);
   }
   if (object !== 0) {
     object.setSelected(1);
-    retVal = screen.selectionList.insert(8, object);
+    retVal = screen.selectionList.insert(LIST_INSERT.BACK, object);
   }
   screen.selectedGroupNumber = -1;
   return retVal;
@@ -37,15 +37,15 @@ export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
 /** Adds the object to the selection list or removes it if already selected. */
 export function toggleObjectSelection(screen: CGameScreen, object: CCharacter) {
   const selection = screen.selectionList;
-  let selected = selection.seek(4, 0);
+  let selected = selection.seek(LIST_OP.FIRST, 0);
   if (selected !== 0 && object !== selected) {
     do {
-      selected = selection.seek(5, 0);
+      selected = selection.seek(LIST_OP.NEXT, 0);
     } while (selected !== 0 && object !== selected);
   }
   if (selected === 0) {
     object.setSelected(1);
-    screen.selectionList.insert(8, object);
+    screen.selectionList.insert(LIST_INSERT.BACK, object);
   } else {
     object.setSelected(0);
     screen.selectionList.removeCurrent();
@@ -58,10 +58,10 @@ export function toggleObjectSelection(screen: CGameScreen, object: CCharacter) {
 /** Removes the object from the selection list if present, resetting state when it becomes empty. */
 export function deselectObject(screen: CGameScreen, object: CCharacter) {
   const selList = screen.selectionList;
-  let item = selList.seek(4, 0);
+  let item = selList.seek(LIST_OP.FIRST, 0);
   if (item !== 0 && object !== item) {
     do {
-      item = selList.seek(5, 0);
+      item = selList.seek(LIST_OP.NEXT, 0);
     } while (item !== 0 && object !== item);
   }
   if (item === 0) {
@@ -90,7 +90,7 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
       let groupOffset = 0;                                  // byte offset into unitGroups
       do {
         const group = screen.unitGroups[(groupOffset / 0x14) | 0];
-        let member = group.seek(4, 0);
+        let member = group.seek(LIST_OP.FIRST, 0);
         retVal = member;
         if (member !== 0) {
           do {
@@ -99,7 +99,7 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
               const hitGroup = screen.unitGroups[groupIdx];
               return hitGroup.removeCurrent();
             }
-            member = group.seek(5, 0);
+            member = group.seek(LIST_OP.NEXT, 0);
             retVal = member;
           } while (member !== 0);
         }
@@ -133,7 +133,7 @@ export function selectNextObject(screen: CGameScreen) {
   if (screen.isBannerShown !== 0) {
     return screen;
   }
-  let current = screen.selectionList.seek(4, 0);
+  let current = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (current !== 0) {
     let keep = false;
     if (current.isMobileObject() !== 0) {
@@ -153,16 +153,16 @@ export function selectNextObject(screen: CGameScreen) {
     passedCurrent = 1;
   }
   const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-  let candidate = list.seek(4, 0);
+  let candidate = list.seek(LIST_OP.FIRST, 0);
   if (candidate !== 0 && passedCurrent === 0) {
     for (;;) {
       if (current !== 0 && candidate === current) {
         passedCurrent = 1;
       }
-      candidate = list.seek(5, 0);
+      candidate = list.seek(LIST_OP.NEXT, 0);
       if (candidate === 0 && wrapped === 0) {
         wrapped = 1;
-        candidate = list.seek(4, 0);
+        candidate = list.seek(LIST_OP.FIRST, 0);
       }
       if (candidate === 0) break;
       if (passedCurrent !== 0) break;
@@ -172,21 +172,21 @@ export function selectNextObject(screen: CGameScreen) {
   if (candidate !== 0) {
     for (;;) {
       if (candidate.getUnitType() === UNIT_TYPE.COLLECTOR) {
-        candidate = list.seek(5, 0);
+        candidate = list.seek(LIST_OP.NEXT, 0);
         if (candidate === 0 && wrapped === 0) {
           // 0x477220 = "Next search Courier! Roll over"
           appendErrorLog("Next search Courier! Roll over", 0x13f3);
           wrapped = 1;
-          candidate = list.seek(4, 0);
+          candidate = list.seek(LIST_OP.FIRST, 0);
         }
       } else {
         if (candidate.isAlive() !== 0 && candidate.getOwner() !== 0) {
           found = 1;
         } else {
-          candidate = list.seek(5, 0);
+          candidate = list.seek(LIST_OP.NEXT, 0);
           if (candidate === 0 && wrapped === 0) {
             wrapped = 1;
-            candidate = list.seek(4, 0);
+            candidate = list.seek(LIST_OP.FIRST, 0);
           }
         }
       }

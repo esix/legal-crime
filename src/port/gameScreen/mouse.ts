@@ -9,7 +9,7 @@ import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
-import { KIND, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { rebalanceSliders } from "./budget.ts";
@@ -315,7 +315,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       do {
         const cmdBtn = screen.hudButtons[k];
         if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-          let unit = screen.selectionList.seek(4, 0);
+          let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
           if (!unit) {
             return 0;
           }
@@ -351,7 +351,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
                 // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
                 // the low 16 bits.
                 unit.issueCommand(issueBtn.getCommandCode());
-                unit = selection.seek(5, 0);
+                unit = selection.seek(LIST_OP.NEXT, 0);
               } while (unit);
             }
             screen.armedButtonIndex = -1;
@@ -450,11 +450,11 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       G.app.setCursor(0);
       const selList = screen.selectionList;
-      let unit = selList.seek(4, 0);
+      let unit = selList.seek(LIST_OP.FIRST, 0);
       while (unit) {
         // the original passes armedButtonIndex itself here, not the armed button's command code
         unit.issueCommandAtCell(screen.armedButtonIndex, clickCell);
-        unit = selList.seek(5, 0);
+        unit = selList.seek(LIST_OP.NEXT, 0);
       }
       return markTargetCell(clickCell);
     }
@@ -520,7 +520,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     }
     G.app.setCursor(0);
     const selList = screen.selectionList;
-    let unit = selList.seek(4, 0);
+    let unit = selList.seek(LIST_OP.FIRST, 0);
     if (!unit) {
       return markTargetCell(clickCell);
     }
@@ -532,7 +532,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
       // the low 16 bits.
       unit.issueCommandAtCell(commandCode, clickCell);
-      unit = selList.seek(5, 0);
+      unit = selList.seek(LIST_OP.NEXT, 0);
     } while (unit);
     return markTargetCell(clickCell);
   }
@@ -574,14 +574,14 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   G.app.setCursor(0);
   const clickCell = target.getPosition();
   const selList = screen.selectionList;
-  let unit = selList.seek(4, 0);
+  let unit = selList.seek(LIST_OP.FIRST, 0);
   if (!unit) {
     return markTargetCell(clickCell);
   }
   do {
     // the original passes armedButtonIndex itself here, not the armed button's command code
     unit.issueCommandAtCell(screen.armedButtonIndex, clickCell);
-    unit = selList.seek(5, 0);
+    unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
   return markTargetCell(clickCell);
 }
@@ -656,7 +656,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
     if (clicked !== 0) {
       let canAddToSelection = 0;
-      const firstSel = screen.selectionList.seek(4, 0);
+      const firstSel = screen.selectionList.seek(LIST_OP.FIRST, 0);
       if (firstSel === 0) {
         canAddToSelection = 1;
       } else if (firstSel.isMobileObject() !== 0) {
@@ -729,7 +729,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
   screen.rubberBandStartY = (screen.rubberBandStartY + ((screen.scrollY - screen.mapViewTop) | 0)) | 0;
   screen.rubberBandEndY = (screen.rubberBandEndY + ((screen.scrollY - screen.mapViewTop) | 0)) | 0;
   const units = screen.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-  let unit = units.seek(4, 0);
+  let unit = units.seek(LIST_OP.FIRST, 0);
   if (unit !== 0) {
     do {
       const { x: screenX, y: screenY } = cellToScreen(screen, unit.getPosition());
@@ -745,7 +745,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
           selectOnly(screen, unit);
         }
       }
-      unit = units.seek(5, 0);
+      unit = units.seek(LIST_OP.NEXT, 0);
     } while (unit !== 0);
   }
   screen.rubberBandState = 0;
@@ -1001,7 +1001,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     if (cellY < 0) return;
     if (int16(screen.world.getMapWidth()) <= cellX) return;
     if (int16(screen.world.getMapHeight()) <= cellY) return;
-    let unit = screen.selectionList.seek(4, 0);
+    let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit !== 0) {
       if (unit.isMobileObject() !== 0) {
         const cell = screen.world.getCellObjectId(pack16(cellX, cellY));
@@ -1016,7 +1016,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
       const cell = screen.world.getCellObjectId(pack16(cellX, cellY));
       const target = screen.world.getObjectById(cell);
       unit.issueOrderOnTarget(target, shiftHeld);
-      unit = screen.selectionList.seek(5, 0);
+      unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
     } while (unit !== 0);
     return;
   }
@@ -1031,7 +1031,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   if (clickedObj === 0) {
     return;
   }
-  let unit = screen.selectionList.seek(4, 0);
+  let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (unit !== 0) {
     if (unit.isMobileObject() !== 0) {
       screen.markedObject = clickedObj;
@@ -1043,6 +1043,6 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   }
   do {
     unit.issueOrderOnTarget(clickedObj, shiftHeld);
-    unit = screen.selectionList.seek(5, 0);
+    unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
   } while (unit !== 0);
 }

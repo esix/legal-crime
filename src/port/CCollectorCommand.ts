@@ -8,7 +8,7 @@ import { fromDouble, fromInt32, toFloat32, x87Lt, x87LtOrUnordered } from "../ru
 import { CUnitOrderCommand, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CStaticObject, CWorld } from "./classes.ts";
@@ -213,7 +213,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let best: CBusinessBuilding | CHotelHQ | 0 = 0;
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = list.seek(4, 0);
+      let obj = list.seek(LIST_OP.FIRST, 0);
       if (!obj) {
         return best;
       }
@@ -239,7 +239,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             }
           }
         }
-        obj = list.seek(5, 0);
+        obj = list.seek(LIST_OP.NEXT, 0);
       } while (obj);
       return best;
     }

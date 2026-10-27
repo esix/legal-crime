@@ -6,6 +6,7 @@
 import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
+import { LIST_OP } from "./ids.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
@@ -19,7 +20,7 @@ export class CCoarseScheduler extends CScheduler {
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
         const bucket = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
-        return bucket.seekRecord(4, 0);
+        return bucket.seekRecord(LIST_OP.FIRST, 0);
     }
 
     // Original: sub_416ff3 at 0x416ff3
@@ -118,7 +119,7 @@ export class CCoarseScheduler extends CScheduler {
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
         const bucket = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
-        if (bucket.seek(4, 0)) {
+        if (bucket.seek(LIST_OP.FIRST, 0)) {
             bucket.removeCurrent();
         }
         return this.advanceToNextEvent();

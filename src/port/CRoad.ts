@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { CStaticObject, setClass } from "./classes.ts";
-import { KIND, STRUCTURE_KIND } from "./ids.ts";
+import { KIND, LIST_OP, STRUCTURE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CMobileObject, CWorld } from "./classes.ts";
@@ -45,7 +45,7 @@ export class CRoad extends CStaticObject {
     // Returns 0 if any live occupant is under attack, else 1. The unit is not looked at.
     canBeEnteredBy(mobile: CMobileObject) {
       const list = this.getOccupantList();
-      let occupant: CMobileObject | 0 = list.seek(4, 0);
+      let occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, 0);
       if (!occupant) {
         return 1;
       }
@@ -55,7 +55,7 @@ export class CRoad extends CStaticObject {
             return 0;
           }
         }
-        occupant = list.seek(5, 0);
+        occupant = list.seek(LIST_OP.NEXT, 0);
         if (!occupant) {
           return 1;
         }

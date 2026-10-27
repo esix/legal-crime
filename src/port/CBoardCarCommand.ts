@@ -3,7 +3,7 @@
 // Original: vtable 0x485514, size 0x60.
 // <imports>
 import { CUnitOrderCommand, setClass } from "./classes.ts";
-import { FACTORY_ID, KIND, UNIT_TYPE } from "./ids.ts";
+import { FACTORY_ID, KIND, LIST_OP, UNIT_TYPE } from "./ids.ts";
 import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 // </imports>
 
@@ -20,7 +20,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
             const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
             if (occupants) {
               let boarded = 0;
-              let occupant = occupants.seek(4, boarded);
+              let occupant = occupants.seek(LIST_OP.FIRST, boarded);
               if (occupant) {
                 do {
                   if (occupant.getKind() === KIND.CHARACTER) {
@@ -31,7 +31,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
                       }
                     }
                   }
-                  occupant = occupants.seek(5, 0);
+                  occupant = occupants.seek(LIST_OP.NEXT, 0);
                   if (!occupant) {
                     break;
                   }

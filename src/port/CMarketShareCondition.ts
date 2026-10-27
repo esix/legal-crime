@@ -4,7 +4,7 @@
 // <imports>
 import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -20,7 +20,7 @@ export class CMarketShareCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       // The original does not test for NULL here; an empty player list dereferences NULL, ported literally.
-      const playerObj = objList.seek(4, 0) as CPlayer;
+      const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
       const shareOut = playerObj.getMarketShare(this.marketIndex);
       const shareFp = fromDouble(shareOut);
       const thresholdFp = fromDouble(this.marketShareThreshold);

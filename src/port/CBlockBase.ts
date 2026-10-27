@@ -8,7 +8,7 @@ import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
-import { DISTRICT_CLASS, FAVOUR, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
@@ -78,7 +78,7 @@ export class CBlockBase extends CStaticObject {
       record.collectorActive = 1;
       record.unknown14 = 0;
       record.timeStamp.setValue(0);
-      return records.insert(8, record);
+      return records.insert(LIST_INSERT.BACK, record);
     }
 
     // Original: sub_41fd70 at 0x41fd70
@@ -99,7 +99,7 @@ export class CBlockBase extends CStaticObject {
     onCollectorLost(collector: CCharacter) {
       const records = this.collectorRecords;
       // op 4 = first
-      let record = records.seek(4, 0);
+      let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return record;
       }
@@ -110,7 +110,7 @@ export class CBlockBase extends CStaticObject {
           break;
         }
         // op 5 = next
-        record = records.seek(5, 0);
+        record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return record;
         }
@@ -126,7 +126,7 @@ export class CBlockBase extends CStaticObject {
     onCollectorStarted(collector: CCharacter) {
       const records = this.collectorRecords;
       // op 4 = first
-      let record = records.seek(4, 0);
+      let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return record;
       }
@@ -137,7 +137,7 @@ export class CBlockBase extends CStaticObject {
           break;
         }
         // op 5 = next
-        record = records.seek(5, 0);
+        record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return record;
         }
@@ -155,7 +155,7 @@ export class CBlockBase extends CStaticObject {
       }
       const records = this.collectorRecords;
       // op 4 = first
-      let record = records.seek(4, 0);
+      let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return 1;
       }
@@ -165,7 +165,7 @@ export class CBlockBase extends CStaticObject {
           return record.collectorActive;
         }
         // op 5 = next
-        record = records.seek(5, 0);
+        record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return 1;
         }
@@ -178,7 +178,7 @@ export class CBlockBase extends CStaticObject {
     onTimerEvent(eventCode: number) {
       const records = this.collectorRecords;
       // op 4 = first
-      let record = records.seek(4, 0);
+      let record = records.seek(LIST_OP.FIRST, 0);
       if (record !== 0) {
         do {
           const owner = this.world.getObjectById(record.ownerId) as CPlayer | 0;
@@ -215,7 +215,7 @@ export class CBlockBase extends CStaticObject {
             }
           }
           // op 5 = next
-          record = records.seek(5, 0);
+          record = records.seek(LIST_OP.NEXT, 0);
         } while (record !== 0);
       }
       const nextPeriod = getMinutesPerWeek();
@@ -333,7 +333,7 @@ export class CBlockBase extends CStaticObject {
     /** Returns the first world object of KIND.HQ owned by owner, else 0. */
     findHeadquartersOfOwner(owner: CPlayer | 0): CHotelHQ | 0 {
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let candidate = list.seek(4, 0);   // op 4 = first
+      let candidate = list.seek(LIST_OP.FIRST, 0);   // op 4 = first
       if (candidate === 0) {
         return 0;
       }
@@ -344,7 +344,7 @@ export class CBlockBase extends CStaticObject {
           }
         }
         // op 5 = next
-        candidate = list.seek(5, 0);
+        candidate = list.seek(LIST_OP.NEXT, 0);
         if (candidate === 0) {
           return 0;
         }

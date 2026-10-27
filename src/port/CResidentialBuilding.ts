@@ -12,7 +12,7 @@ import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./cl
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
-import { DISTRICT_CLASS, KIND, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
@@ -69,7 +69,7 @@ export class CResidentialBuilding extends CStaticObject {
       let price = 0;                            // uninitialised in the original
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       // any: the calls below use vtable slots whose names do not match what they do here (see above)
-      let business: any = list.seek(4, 0);
+      let business: any = list.seek(LIST_OP.FIRST, 0);
       if (business !== 0) {
         do {
           if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {
@@ -80,7 +80,7 @@ export class CResidentialBuilding extends CStaticObject {
               found = 1;
             }
           }
-          business = list.seek(5, 0);
+          business = list.seek(LIST_OP.NEXT, 0);
         } while (business !== 0);
       }
       if (found === 0) {

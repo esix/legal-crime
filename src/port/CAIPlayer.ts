@@ -10,7 +10,7 @@ import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUni
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
@@ -274,7 +274,7 @@ export class CAIPlayer extends CPlayer {
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits() {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       if (unit !== 0) {
         do {
           if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
@@ -282,7 +282,7 @@ export class CAIPlayer extends CPlayer {
               unit.getCurrentCommand() === 0 && unit.isUnderAttack() === 0) {
             this.assignUnitOrder(unit);
           }
-          unit = objList.seek(5, 0);
+          unit = objList.seek(LIST_OP.NEXT, 0);
         } while (unit !== 0);
       }
       return unit;
@@ -339,7 +339,7 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let building = objList.seek(4, 0);
+      let building = objList.seek(LIST_OP.FIRST, 0);
       let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
@@ -356,7 +356,7 @@ export class CAIPlayer extends CPlayer {
             }
           }
         }
-        building = objList.seek(5, 0);
+        building = objList.seek(LIST_OP.NEXT, 0);
       }
       if (bestBuilding === 0) {
         return building;
@@ -399,7 +399,7 @@ export class CAIPlayer extends CPlayer {
       let thugCount = 0;
       let salaryTotal = 0;
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() === player) {
           const unitType = unit.getUnitType();
@@ -410,7 +410,7 @@ export class CAIPlayer extends CPlayer {
             thugCount = int16(thugCount + 1);
           }
         }
-        unit = objList.seek(5, 0);
+        unit = objList.seek(LIST_OP.NEXT, 0);
       }
       return { strength, thugCount, salaryTotal };
     }
@@ -420,7 +420,7 @@ export class CAIPlayer extends CPlayer {
     /** Return a rival unit that is not a money collector within 30 cells of the HQ, or 0. */
     findIntruderNearHq(): CCharacter | 0 {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return 0;
@@ -434,7 +434,7 @@ export class CAIPlayer extends CPlayer {
             intruder = unit;
           }
         }
-        unit = objList.seek(5, 0);
+        unit = objList.seek(LIST_OP.NEXT, 0);
       }
       return intruder;
     }
@@ -455,7 +455,7 @@ export class CAIPlayer extends CPlayer {
       const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
       let incomeGap = 0x540be400;
       const objList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = objList.seek(4, 0);
+      let player = objList.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
         const halfStrength = ((strength | 0) / 2) | 0;
         do {
@@ -472,7 +472,7 @@ export class CAIPlayer extends CPlayer {
               incomeGap = (incomeGap - player.getNetIncome()) | 0;
             }
           }
-          player = objList.seek(5, 0);
+          player = objList.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
       this.intruderTarget = this.findIntruderNearHq();

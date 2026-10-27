@@ -12,7 +12,7 @@ import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectAc
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -912,7 +912,7 @@ export class CCharacter extends CMobileObject {
     isCellFreeOfIdleUnits(cell: CStaticObject) {
       let isFree = 1;
       const list = cell.getOccupantList();
-      let unit = list.seek(4, 0);
+      let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return isFree;
       }
@@ -924,7 +924,7 @@ export class CCharacter extends CMobileObject {
             }
           }
         }
-        unit = list.seek(5, 0);
+        unit = list.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return isFree;
     }
@@ -1020,7 +1020,7 @@ export class CCharacter extends CMobileObject {
     /** Returns 1 if another object in the cell is in combat (isUnderAttack). */
     isCombatInCell(cell: CStaticObject) {
       const list = cell.getOccupantList();
-      let unit = list.seek(4, 0);
+      let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return 0;
       }
@@ -1030,7 +1030,7 @@ export class CCharacter extends CMobileObject {
             return 1;
           }
         }
-        unit = list.seek(5, 0);
+        unit = list.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return 0;
     }

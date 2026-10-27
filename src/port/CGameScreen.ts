@@ -41,7 +41,7 @@ import { onLeftButtonDown, onMouseButtonUp, onMouseMove, onRightButtonDown } fro
 import { handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { readTickCount } from "./gameTime.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { drawShadowedText } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -243,11 +243,11 @@ export class CGameScreen {
       let k = 0;                                          // index into unitGroups
       do {
         const group = this.unitGroups[k];
-        let item = group.seek(4, 0);
+        let item = group.seek(LIST_OP.FIRST, 0);
         if (item !== 0) {
           do {
             group.removeCurrent();
-            item = group.seek(4, 0);
+            item = group.seek(LIST_OP.FIRST, 0);
           } while (item !== 0);
         }
         k = k + 1;
@@ -353,10 +353,10 @@ export class CGameScreen {
         return 0;
       }
       let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-      let first = list.seek(4, 0);
+      let first = list.seek(LIST_OP.FIRST, 0);
       if (first === 0) {
         list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-        first = list.seek(4, 0);
+        first = list.seek(LIST_OP.FIRST, 0);
       }
       selectOnly(this, first);
       retVal = (first as CMapObject).getPosition();     // the original assumes one of the lists is not empty
@@ -481,7 +481,7 @@ export class CGameScreen {
       blitRect.bottom = 0xdc;
       backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
       const selection = this.selectionList;
-      let selected = selection.seek(4, 0);
+      let selected = selection.seek(LIST_OP.FIRST, 0);
       if (selected !== 0) {
         for (;;) {
           let removeIt = false;
@@ -494,9 +494,9 @@ export class CGameScreen {
           }
           if (removeIt) {
             selection.removeCurrent();
-            selected = selection.seek(4, 0);
+            selected = selection.seek(LIST_OP.FIRST, 0);
           } else {
-            selected = selection.seek(5, 0);
+            selected = selection.seek(LIST_OP.NEXT, 0);
           }
           if (selected === 0) break;
         }
@@ -505,14 +505,14 @@ export class CGameScreen {
       let groupOfs = 0;
       do {
         const group = groups[groupOfs / 0x14];
-        let member = group.seek(4, 0);
+        let member = group.seek(LIST_OP.FIRST, 0);
         if (member !== 0) {
           do {
             if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
               group.removeCurrent();
-              member = group.seek(4, 0);
+              member = group.seek(LIST_OP.FIRST, 0);
             } else {
-              member = group.seek(5, 0);
+              member = group.seek(LIST_OP.NEXT, 0);
             }
           } while (member !== 0);
         }
@@ -603,13 +603,13 @@ export class CGameScreen {
         }
       }
       const chars = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let character = chars.seek(4, 0);
+      let character = chars.seek(LIST_OP.FIRST, 0);
       if (character !== 0) {
         do {
           // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
           // flag).
           character.advanceAnimation(this.sprites as CTileSet, this.isAnimFrameDue);
-          character = chars.seek(5, 0);
+          character = chars.seek(LIST_OP.NEXT, 0);
         } while (character !== 0);
       }
       G.app.getStats().recordSamples(this.world);

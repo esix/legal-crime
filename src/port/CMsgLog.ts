@@ -7,6 +7,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 // </imports>
 import type { CList } from "./classes.ts";
 import type { CText } from "../host/draw.ts";
@@ -55,7 +56,7 @@ export class CMsgLog {
       if (!msgItem) {
         return 1;
       }
-      if (uint16(this.messages.insertItem(8, msgItem)) !== 1) {
+      if (uint16(this.messages.insertItem(LIST_INSERT.BACK, msgItem)) !== 1) {
         if ((msgItem as CMessageLogEntry | 0) !== 0) {
           msgItem.destroy(1);
         }

@@ -10,6 +10,7 @@ import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/me
 import { CNetPlayerSlot, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 import { storeText } from "./packets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
@@ -428,7 +429,7 @@ export class CPacketAck extends CPacket {
             // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
             newSlot = newSlot.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
               rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
-            slotList.insertItem(5, newSlot);
+            slotList.insertItem(LIST_INSERT.AFTER, newSlot);
             newSlot.setListed(1);
           }
           readPos = (readPos + 0x10) & 0xffff;

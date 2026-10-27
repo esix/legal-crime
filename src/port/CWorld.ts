@@ -31,7 +31,7 @@ import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -765,17 +765,17 @@ export class CWorld {
     addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
         const list = this.categoryLists[listIndex];
         // CObList insert, mode 8 = append
-        return list.insert(8, object);
+        return list.insert(LIST_INSERT.BACK, object);
     }
 
     // Original: sub_43ae84 at 0x43ae84
     /** Finds and removes the object from per-category object list listIndex */
     removeFromCategoryList(object: CGameObject, listIndex: number) {
         const list = this.categoryLists[listIndex];
-        let cur = list.seek(4, 0);
+        let cur = list.seek(LIST_OP.FIRST, 0);
         if (cur !== object && cur !== 0) {
             do {
-                cur = list.seek(5, 0);  // same CObList
+                cur = list.seek(LIST_OP.NEXT, 0);  // same CObList
             } while (cur !== object && cur !== 0);
         }
         if (cur !== 0) {
@@ -1055,13 +1055,13 @@ export class CWorld {
         }
         let n = 0;                         // 16-bit counter
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-        let cand = players.seek(4, 0);
+        let cand = players.seek(LIST_OP.FIRST, 0);
         if (cand !== 0) {
             do {
                 if (cand.isAlive() !== 0) {
                     n = uint16(n + 1);
                 }
-                cand = players.seek(5, 0);
+                cand = players.seek(LIST_OP.NEXT, 0);
             } while (cand !== 0);
         }
         if (uint16(n) < 2) {
@@ -1092,12 +1092,12 @@ export class CWorld {
         let index = 0;                      // 16-bit
         for (;;) {
             index = 0;
-            cand = players.seek(4, 0);
+            cand = players.seek(LIST_OP.FIRST, 0);
             if (cand !== 0) {
                 if (int16(n) > 0 || cand.isAlive() === 0) {
                     for (;;) {
                         index = int16(index + 1);
-                        cand = players.seek(5, 0);
+                        cand = players.seek(LIST_OP.NEXT, 0);
                         if (cand === 0) {
                             break;
                         }
@@ -1112,7 +1112,7 @@ export class CWorld {
                 }
             }
             if (cand !== 0) {
-                let other = players.seek(4, 0);
+                let other = players.seek(LIST_OP.FIRST, 0);
                 while (other !== 0) {
                     if (other.isAlive() !== 0) {
                         if ((other.getRelation(cand) | 0) === RELATION.ENEMY) {
@@ -1121,7 +1121,7 @@ export class CWorld {
                             enemiesFound = 1;
                         }
                     }
-                    other = players.seek(5, 0);
+                    other = players.seek(LIST_OP.NEXT, 0);
                 }
             } else {
                 hasMore = 0;
@@ -1342,7 +1342,7 @@ export class CWorld {
         let hqPos = NO_HQ_POS;
         if (this.getLocalPlayer() !== 0) {
             const list = this.getCategoryList(WORLD_LIST.BUILDINGS);
-            let object = list.seek(4, 0);
+            let object = list.seek(LIST_OP.FIRST, 0);
             while (object !== 0) {
                 if ((object.getKind() | 0) === KIND.HQ) {
                     const owner = object.getOwner();
@@ -1350,7 +1350,7 @@ export class CWorld {
                         hqPos = object.getPosition();
                     }
                 }
-                object = list.seek(5, 0);
+                object = list.seek(LIST_OP.NEXT, 0);
             }
         }
         const localPlayer = this.getLocalPlayer();
@@ -1416,7 +1416,7 @@ export class CWorld {
     checkVictoryConditionsAndEndEpisode() {
         crtChkstk();
         const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
-        let cond = list.seek(4, 0);
+        let cond = list.seek(LIST_OP.FIRST, 0);
         if (cond === 0) {
             return cond;
         }
@@ -1424,7 +1424,7 @@ export class CWorld {
             // The list holds only victory conditions (added by addVictoryCondition).
             const met = cond.isEpisodeEndMet(this);
             if (met !== 0) break;
-            cond = list.seek(5, 0);
+            cond = list.seek(LIST_OP.NEXT, 0);
             if (cond === 0) {
                 return cond;
             }
@@ -1705,7 +1705,7 @@ export class CWorld {
     findPlayerByEpisodeId(episodeId: number) {
       const wantedId = uint16(episodeId);
       const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = players.seek(4, 0);
+      let player = players.seek(LIST_OP.FIRST, 0);
       for (;;) {
         if (player === 0) {
           return 0;
@@ -1713,7 +1713,7 @@ export class CWorld {
         if (uint16(player.getEpisodeId()) === wantedId) {
           return player;
         }
-        player = players.seek(5, 0);
+        player = players.seek(LIST_OP.NEXT, 0);
       }
     }
 
@@ -2224,12 +2224,12 @@ export class CWorld {
     findPlayerById(playerId: number) {
         const wantedId = uint16(playerId);
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-        let player = players.seek(4, 0);
+        let player = players.seek(LIST_OP.FIRST, 0);
         while (player !== 0) {
             if (uint16(player.getPlayerNumber()) === wantedId) {
                 return player;
             }
-            player = players.seek(5, 0);
+            player = players.seek(LIST_OP.NEXT, 0);
         }
         return 0;
     }

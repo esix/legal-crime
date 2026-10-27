@@ -3,7 +3,7 @@
 // Original: vtable 0x491418, size 0x10.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -19,7 +19,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       if (unit !== 0) {
         do {
           if (unit.getUnitType() === this.unitType) {
@@ -27,7 +27,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
               aliveCount = ((aliveCount + 1) << 16) >> 16;
             }
           }
-          unit = objList.seek(5, 0);
+          unit = objList.seek(LIST_OP.NEXT, 0);
         } while (unit !== 0);
       }
       if (this.countLimit > aliveCount) {

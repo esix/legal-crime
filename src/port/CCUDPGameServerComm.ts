@@ -9,6 +9,7 @@ import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WS
 import { CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.ts";
 import { setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -358,7 +359,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       ackPacket.setHeader(this.nextSendSequence, 0, this.receiveSequence);
       this.nextSendSequence = (this.nextSendSequence + 1) | 0;
       this.nextSendSequence = ((this.nextSendSequence >>> 0) % 0xffffffff) | 0;
-      this.sendQueue.insertItem(8, ackPacket);
+      this.sendQueue.insertItem(LIST_INSERT.BACK, ackPacket);
       this.unlock();
       return 1;
     }
@@ -560,7 +561,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         if (newPacket !== 0) {
           result = newPacket.writeControlMessage10();
-          result = this.messagePacketInbox.insertItem(8, newPacket);
+          result = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket);
           if ((result & 0xffff) !== 1 && newPacket !== 0) {
             result = newPacket.destroy(1);
           }
@@ -576,7 +577,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Returns the last callee's result (the only caller ignores it).
     /** Appends a message packet to the message inbox; deletes it if insert fails. */
     enqueueMessagePacket(packet: CPacketAck) {
-      let result: any = this.messagePacketInbox.insertItem(8, packet);
+      let result: any = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet);
       if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
@@ -591,7 +592,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if ((result & 0xffff) !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
-      result = this.gamePacketInbox.insertItem(8, packet);
+      result = this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet);
       if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
@@ -664,13 +665,13 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         let isDuplicate = false;
         if (queued === 0) {
-          result = this.receiveQueue.insertItem(8, packet);
+          result = this.receiveQueue.insertItem(LIST_INSERT.BACK, packet);
         } else {
           result = queued.getSequence();
           if ((result | 0) === (sequence | 0)) {
             isDuplicate = true;
           } else {
-            result = this.receiveQueue.insertItem(6, packet);
+            result = this.receiveQueue.insertItem(LIST_INSERT.BEFORE, packet);
           }
         }
         if (!isDuplicate) {
@@ -728,7 +729,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (packet !== 0) {
         packet.stampSendTimes();
         sendQ.removeCurrent();
-        result = this.awaitingAckList.insertItem(8, packet);
+        result = this.awaitingAckList.insertItem(LIST_INSERT.BACK, packet);
       }
       return result;
     }

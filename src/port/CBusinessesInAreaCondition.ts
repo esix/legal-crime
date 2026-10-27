@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
+import { ILLEGAL_KIND, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
@@ -27,7 +27,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(4, 0);
+      let obj = objList.seek(LIST_OP.FIRST, 0);
       if (obj === 0) {
         return 0;
       }
@@ -61,7 +61,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
             }
           }
         }
-        obj = objList.seek(5, 0);
+        obj = objList.seek(LIST_OP.NEXT, 0);
       } while (obj !== 0);
       return 0;
     }

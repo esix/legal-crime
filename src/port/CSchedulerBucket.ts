@@ -6,6 +6,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
+import { LIST_INSERT, LIST_OP } from "./ids.ts";
 // </imports>
 import type { CGameObject, CList } from "./classes.ts";
 
@@ -38,7 +39,7 @@ export class CSchedulerBucket {
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
         const record = new CScheduledEvent().initScheduledEvent(target, code, time >>> 0);
-        return this.items.insertItem(8, record);
+        return this.items.insertItem(LIST_INSERT.BACK, record);
     }
 
     // Original: sub_416940 at 0x416940
@@ -47,14 +48,14 @@ export class CSchedulerBucket {
     /** Remove every event whose target is item; return removed count */
     removeAll(item: CGameObject) {
         let count = 0;
-        let target = this.seek(4, count);
+        let target = this.seek(LIST_OP.FIRST, count);
         if (target) {
             do {
                 if (target === item) {
                     this.removeCurrent();
                     count = (count + 1) & 0xffff;   // 16-bit counter
                 }
-                target = this.seek(5, 0);
+                target = this.seek(LIST_OP.NEXT, 0);
             } while (target);
         }
         return count;
@@ -64,7 +65,7 @@ export class CSchedulerBucket {
     // Removes the cursor node and deletes its event record. Returns the result of the last call made.
     /** Unlink the cursor event and delete its record */
     removeCurrent() {
-        const record = this.seekRecord(3, 0);
+        const record = this.seekRecord(LIST_OP.CURRENT, 0);
         // UNVERIFIED: if the list is empty, CList.removeCurrent returns nothing (JS: undefined); the original then
         // returns a stale value, the seekRecord() result. Callers using this result must be marked.
         let result: any = this.items.removeCurrent();

@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, setClass } from "./classes.ts";
-import { KIND, STRUCTURE_KIND } from "./ids.ts";
+import { KIND, LIST_INSERT, LIST_OP, STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -37,7 +37,7 @@ export abstract class CStaticObject extends CMapObject {
     /** Returns the first object in the child/occupant list, or 0. */
     getFirstOccupant() {
       const list = this.occupants;
-      return list.seek(4, 0);
+      return list.seek(LIST_OP.FIRST, 0);
     }
 
     // Original: sub_402b90 at 0x402b90
@@ -85,7 +85,7 @@ export abstract class CStaticObject extends CMapObject {
         return result;
       }
       const list = this.occupants;
-      const occupant: CMobileObject | 0 = list.seek(4, 0);
+      const occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, 0);
       const spriteId = this.getSpriteId();
       result = tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       if (occupant === 0) {
@@ -111,7 +111,7 @@ export abstract class CStaticObject extends CMapObject {
       let cellObj: CStaticObject;
       let objectId: number;
       const list = this.occupants;
-      let occupant: CMobileObject | 0 = list.seek(8, 0);
+      let occupant: CMobileObject | 0 = list.seek(LIST_OP.LAST, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
       const parent = this.parentBlock as CCityBlock;
@@ -206,7 +206,7 @@ export abstract class CStaticObject extends CMapObject {
           if (a.dx === b.dx && a.dy === b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
-          result = occupantList.seek(6, 0);
+          result = occupantList.seek(LIST_OP.PREV, 0);
           occupant = result;
         } while (occupant !== 0);
       }
@@ -216,7 +216,7 @@ export abstract class CStaticObject extends CMapObject {
         objectId = this.world.getCellObjectId(neighbourPos);
         cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(8, 0);
+        result = occupantList.seek(LIST_OP.LAST, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -225,7 +225,7 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx < b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occupantList.seek(6, 0);
+            result = occupantList.seek(LIST_OP.PREV, 0);
             occupant = result;
           } while (occupant !== 0);
         }
@@ -236,7 +236,7 @@ export abstract class CStaticObject extends CMapObject {
         objectId = this.world.getCellObjectId(neighbourPos);
         cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(8, 0);
+        result = occupantList.seek(LIST_OP.LAST, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -245,7 +245,7 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx > b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occupantList.seek(6, 0);
+            result = occupantList.seek(LIST_OP.PREV, 0);
             occupant = result;
           } while (occupant !== 0);
         }
@@ -257,7 +257,7 @@ export abstract class CStaticObject extends CMapObject {
         objectId = this.world.getCellObjectId(neighbourPos);
         cellObj = this.world.getObjectById(objectId) as CStaticObject;
         occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(8, 0);
+        result = occupantList.seek(LIST_OP.LAST, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -266,7 +266,7 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx > b.dx && a.dy > b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occupantList.seek(6, 0);
+            result = occupantList.seek(LIST_OP.PREV, 0);
             occupant = result;
           } while (occupant !== 0);
         }
@@ -282,7 +282,7 @@ export abstract class CStaticObject extends CMapObject {
       objectId = this.world.getCellObjectId(neighbourPos);
       cellObj = this.world.getObjectById(objectId) as CStaticObject;
       occupantList = cellObj.getOccupantList();
-      result = occupantList.seek(8, 0);
+      result = occupantList.seek(LIST_OP.LAST, 0);
       occupant = result;
       if (occupant !== 0) {
         do {
@@ -291,7 +291,7 @@ export abstract class CStaticObject extends CMapObject {
           if (a.dx < b.dx && a.dy > b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
-          result = occupantList.seek(6, 0);
+          result = occupantList.seek(LIST_OP.PREV, 0);
           occupant = result;
         } while (occupant !== 0);
       }
@@ -303,7 +303,7 @@ export abstract class CStaticObject extends CMapObject {
     addOccupant(occupant: CMapObject) {
       const list = this.occupants;
       list.removeAll(occupant);
-      return list.insert(4, occupant);
+      return list.insert(LIST_INSERT.FRONT, occupant);
     }
 
     // Original: sub_439320 at 0x439320
@@ -311,7 +311,7 @@ export abstract class CStaticObject extends CMapObject {
     moveOccupantToBack(occupant: CCharacter) {
       const list = this.occupants;
       list.removeAll(occupant);
-      return list.insert(8, occupant);
+      return list.insert(LIST_INSERT.BACK, occupant);
     }
 
     // Original: sub_439350 at 0x439350
@@ -394,7 +394,7 @@ export abstract class CStaticObject extends CMapObject {
     countLiveOccupants() {
       let count = 0;
       const list = this.occupants;
-      let occupant: CMobileObject | 0 = list.seek(4, count);
+      let occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, count);
       if (occupant === 0) {
         return count;
       }
@@ -402,7 +402,7 @@ export abstract class CStaticObject extends CMapObject {
         if (occupant.isAlive() !== 0) {
           count = (count & 0xffff0000) | ((count + 1) & 0xffff);  // 16-bit; the upper half stays 0
         }
-        occupant = list.seek(5, 0);
+        occupant = list.seek(LIST_OP.NEXT, 0);
       } while (occupant !== 0);
       return count;
     }

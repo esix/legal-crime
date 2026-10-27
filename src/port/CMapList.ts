@@ -8,6 +8,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { CMapListEntry } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { LIST_INSERT } from "./ids.ts";
 // </imports>
 import type { CList } from "./classes.ts";
 
@@ -86,14 +87,14 @@ export class CMapList {
         for (let cursor = this.maps.moveFirst(); cursor !== 0 && !inserted; cursor = this.maps.moveNext()) {
           if (strcmp(cursor.getDisplayText(), item.getDisplayText()) > 0) {
             inserted = true;
-            if (uint16(this.maps.insertItem(first ? 4 : 6, item)) !== 1) {
+            if (uint16(this.maps.insertItem(first ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE, item)) !== 1) {
               item.destroy(1);
               return 0;
             }
           }
           first = false;
         }
-        if (!inserted && uint16(this.maps.insertItem(8, item)) !== 1) {
+        if (!inserted && uint16(this.maps.insertItem(LIST_INSERT.BACK, item)) !== 1) {
           item.destroy(1);
           return 0;
         }

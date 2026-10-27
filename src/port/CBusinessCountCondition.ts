@@ -3,7 +3,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { KIND, WORLD_LIST } from "./ids.ts";
+import { KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
@@ -19,7 +19,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(4, 0);
+      let obj = objList.seek(LIST_OP.FIRST, 0);
       if (obj !== 0) {
         do {
           if (obj.getKind() === KIND.BUSINESS) {
@@ -29,7 +29,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
               }
             }
           }
-          obj = objList.seek(5, 0);
+          obj = objList.seek(LIST_OP.NEXT, 0);
         } while (obj !== 0);
       }
       if (int16(this.requiredCount) <= count) {

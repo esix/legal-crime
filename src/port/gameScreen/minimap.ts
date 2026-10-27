@@ -6,7 +6,7 @@ import { rgbaFromRgb565 } from "../../host/colors.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
 import { CTileSet, Rect } from "../classes.ts";
-import { KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { HUD, TILE } from "./layout.ts";
 // </imports>
 import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject, CStaticObject, CWorld } from "../classes.ts";
@@ -211,7 +211,7 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
   const halfSpan = Math.trunc(mapSpan / 2);
   for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
     const objList = screen.world.getCategoryList(list);
-    for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
+    for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
       const pos = mapObject.getPosition();
       const halfCellY = Math.trunc(highInt16(pos) / 2);
       const halfCellX = Math.trunc(int16(pos) / 2);
@@ -244,7 +244,7 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
   const halfSpan = Math.trunc(mapSpan / 2);
   for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
     const objList = screen.world.getCategoryList(list);
-    for (let mapObject = objList.seek(4, 0); mapObject !== 0; mapObject = objList.seek(5, 0)) {
+    for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
       const pos = mapObject.getPosition();
       const cellX = int16(pos);
       const cellY = highInt16(pos);

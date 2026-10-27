@@ -3,7 +3,7 @@
 // Original: vtable 0x491400, size 0x8.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -14,7 +14,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
     // vtable slot +0x0. Returns 0 if some object of WORLD_LIST.CHARACTERS is owned by player, else 1.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return 1;
       }
@@ -22,7 +22,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
         if (unit.getOwner() === this.player) {
           return 0;
         }
-        unit = objList.seek(5, 0);
+        unit = objList.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return 1;
     }

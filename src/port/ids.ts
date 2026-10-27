@@ -359,3 +359,37 @@ export const RELATION = {
      *  hidden and the minimap does not draw it (buildings; unit minimap colours depend on isVisible). */
     UNSEEN: 5,
 } as const;
+
+
+// ---- List cursor ops and insert modes ----
+// Source of truth: CList.navigate and CList.insertItem (the original dispatches both through tables at 0x478f30 and
+// 0x478f5c). The wrappers pass the op or mode through: CObList, CCollectorList and the scheduler buckets (seek,
+// seekRecord, insert). The second argument of seek is never read.
+/** Cursor ops of CList.navigate and the seek wrappers: which item to return. */
+export const LIST_OP = {
+    /** The item at the cursor (the cursor does not move). */
+    CURRENT: 3,
+    /** Move the cursor to the head. */
+    FIRST: 4,
+    /** Step the cursor forward; 0 at the end (the cursor stays). */
+    NEXT: 5,
+    /** Step the cursor back; 0 at the start (the cursor stays). */
+    PREV: 6,
+    /** Move the cursor to the tail. */
+    LAST: 8,
+} as const;
+
+// The same numbers as LIST_OP, with a different meaning. Every mode puts the cursor on the new node.
+/** Insert modes of CList.insertItem and the insert wrappers: where the new item goes. */
+export const LIST_INSERT = {
+    /** Before the head. */
+    FRONT: 4,
+    /** After the cursor. */
+    AFTER: 5,
+    /** Before the cursor. */
+    BEFORE: 6,
+    /** Sorted by the items' sort keys (no caller uses it). */
+    ORDERED: 7,
+    /** After the tail. */
+    BACK: 8,
+} as const;

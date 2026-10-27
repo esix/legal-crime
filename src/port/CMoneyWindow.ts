@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -43,7 +43,7 @@ export class CMoneyWindow {
       slider.setIncButtonSrcRects(0x104, 0x12c, 0x118, 0x140, 0x14);
       slider.setValue(0);
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = playerList.seek(4, 0);
+      let player = playerList.seek(LIST_OP.FIRST, 0);
       if (player === 0) {
         return this;
       }
@@ -52,7 +52,7 @@ export class CMoneyWindow {
         if (player !== localPlayer && player.isAlive() !== 0) {
           let item = new CMoneyRecipient().initMoneyRecipient(player);
           if ((item as CMoneyRecipient | 0) !== 0) {
-            if (uint16(items.insertItem(8, item)) !== 1) {
+            if (uint16(items.insertItem(LIST_INSERT.BACK, item)) !== 1) {
               if ((item as CMoneyRecipient | 0) !== 0) {
                 item.destroy(1);
               }
@@ -60,7 +60,7 @@ export class CMoneyWindow {
             }
           }
         }
-        player = playerList.seek(5, 0);
+        player = playerList.seek(LIST_OP.NEXT, 0);
       } while (player !== 0);
       return this;
     }

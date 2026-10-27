@@ -8,6 +8,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { LIST_INSERT } from "./ids.ts";
 import type { CList } from "./classes.ts";
 // </imports>
 
@@ -87,7 +88,7 @@ export class CListServerLink {
         return 1;
       }
       packet.setPeerAddress(this.serverAddressBlock);
-      const status = this.pendingPackets.insertItem(8, entry);
+      const status = this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
       if ((status & 0xffff) === 1) {
         return 0;
       }

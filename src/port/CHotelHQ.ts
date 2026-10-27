@@ -10,7 +10,7 @@ import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setCl
 import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -645,7 +645,7 @@ export class CHotelHQ extends CStaticObject {
         message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
         postGameMessage(1, messagePos, message);
         const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-        let rival: CPlayer | 0 = players.seek(4, 0);
+        let rival: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
         retVal = rival;
         if (rival === 0) return retVal;
         for (;;) {
@@ -653,7 +653,7 @@ export class CHotelHQ extends CStaticObject {
           if (retVal !== 0) {
             retVal = rival.cutBribeTotals();
           }
-          rival = players.seek(5, 0);
+          rival = players.seek(LIST_OP.NEXT, 0);
           retVal = rival;
           if (rival === 0) return retVal;
         }
@@ -664,7 +664,7 @@ export class CHotelHQ extends CStaticObject {
       retVal = this.world.getLocalPlayer();
       if (retVal !== player) return retVal;
       const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit: CCharacter | 0 = units.seek(4, 0);
+      let unit: CCharacter | 0 = units.seek(LIST_OP.FIRST, 0);
       retVal = unit;
       if (unit === 0) return retVal;
       for (;;) {
@@ -686,7 +686,7 @@ export class CHotelHQ extends CStaticObject {
             }
           }
         }
-        unit = units.seek(5, 0);
+        unit = units.seek(LIST_OP.NEXT, 0);
         retVal = unit;
         if (unit === 0) return retVal;
       }

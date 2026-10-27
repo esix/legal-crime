@@ -7,7 +7,7 @@ import { GetKeyState } from "../../runtime/win32.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
-import { KIND, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { centerViewOnCell } from "./mapView.ts";
 import { toggleObjectSelection } from "./selection.ts";
@@ -79,7 +79,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
   // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
   // sets cursor cursorIndex.
   const armLargeButton = (buttonIndex: number, cursorIndex: number) => {
-    const unit = screen.selectionList.seek(4, 0);
+    const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit === 0) {
       return;
     }
@@ -102,11 +102,11 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     case 0x410f60: {                                    // 'H' / 'h'
       // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
       const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-      let headquarters = list.seek(4, 0);
+      let headquarters = list.seek(LIST_OP.FIRST, 0);
       if (headquarters !== 0) {
         if (headquarters.getKind() !== KIND.HQ) {
           do {
-            headquarters = list.seek(5, 0);
+            headquarters = list.seek(LIST_OP.NEXT, 0);
             if (headquarters === 0) {
               break;
             }
@@ -253,7 +253,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
-      const selected = screen.selectionList.seek(4, 0);
+      const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
       if (selected === 0) {
         return;
       }
@@ -278,7 +278,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       if (uint16(screen.selectionList.items.getCount()) !== 1) {
         return;
       }
-      const selected = screen.selectionList.seek(4, 0);
+      const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
       if (selected === 0) {
         return;
       }
@@ -303,7 +303,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       const groupIdx = (keyCode & 0xffff) + -0x30;
       if (uint16(int16(GetKeyState(0x11)) >>> 16) !== 0) {
         // Ctrl held: assign the selection to group groupIdx.
-        let entry = screen.selectionList.seek(4, 0);
+        let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
         if (entry === 0) {
           return;
         }
@@ -312,30 +312,30 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
             if (entry.getUnitType() !== UNIT_TYPE.COLLECTOR) {
               playGameSound(SOUND.CLICK, 0);
               const grp = screen.unitGroups[groupIdx];
-              if (grp.seek(4, 0) !== 0) {
+              if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
                 do {
                   grp.removeCurrent();
-                } while (grp.seek(4, 0) !== 0);
+                } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
               }
               if (entry !== 0) {
                 const targetGroup = screen.unitGroups[groupIdx];
                 const allGroups = screen.unitGroups;
                 const selList = screen.selectionList;
                 for (;;) {
-                  targetGroup.insert(8, entry);
+                  targetGroup.insert(LIST_INSERT.BACK, entry);
                   let gi = 0;
                   let groupOffset = 0;                       // byte offset gi*0x14
                   do {
                     if (gi !== groupIdx) {
                       const otherGroup = allGroups[(groupOffset / 0x14) | 0];
-                      let member = otherGroup.seek(4, 0);
+                      let member = otherGroup.seek(LIST_OP.FIRST, 0);
                       if (member !== 0) {
                         for (;;) {
                           if (member === entry) {
                             otherGroup.removeCurrent();
                             member = 0;
                           } else {
-                            member = otherGroup.seek(5, 0);
+                            member = otherGroup.seek(LIST_OP.NEXT, 0);
                           }
                           if (member === 0) {
                             break;
@@ -346,7 +346,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
                     groupOffset = (groupOffset + 0x14) | 0;
                     gi = (gi + 1) | 0;
                   } while (ult(gi, 0xa));
-                  entry = selList.seek(5, 0);
+                  entry = selList.seek(LIST_OP.NEXT, 0);
                   if (entry === 0) {
                     break;
                   }
@@ -362,12 +362,12 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         }
         playGameSound(SOUND.CLICK, 0);
         const staticGroup = screen.unitGroups[groupIdx];
-        if (staticGroup.seek(4, 0) !== 0) {
+        if (staticGroup.seek(LIST_OP.FIRST, 0) !== 0) {
           do {
             staticGroup.removeCurrent();
-          } while (staticGroup.seek(4, 0) !== 0);
+          } while (staticGroup.seek(LIST_OP.FIRST, 0) !== 0);
         }
-        screen.unitGroups[groupIdx].insert(8, entry);
+        screen.unitGroups[groupIdx].insert(LIST_INSERT.BACK, entry);
         screen.selectedGroupNumber = -1;
         return;
       }
@@ -377,15 +377,15 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       }
       playGameSound(SOUND.CLICK, 0);
       const curSel = screen.selectionList;
-      let entry = curSel.seek(4, 0);
+      let entry = curSel.seek(LIST_OP.FIRST, 0);
       if (entry !== 0) {
         do {
           entry.setSelected(0);
           curSel.removeCurrent();
-          entry = curSel.seek(4, 0);
+          entry = curSel.seek(LIST_OP.FIRST, 0);
         } while (entry !== 0);
       }
-      entry = screen.unitGroups[groupIdx].seek(4, 0);
+      entry = screen.unitGroups[groupIdx].seek(LIST_OP.FIRST, 0);
       if (entry === 0) {
         return;
       }
@@ -401,7 +401,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         const recallGroup = screen.unitGroups[groupIdx];
         do {
           toggleObjectSelection(screen, entry);
-          entry = recallGroup.seek(5, 0);
+          entry = recallGroup.seek(LIST_OP.NEXT, 0);
         } while (entry !== 0);
       }
       screen.selectedGroupNumber = groupIdx;

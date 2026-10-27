@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
 import { CMessageSendIcon, Rect } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -58,14 +58,14 @@ export class CMessageSendWindow {
         k = k + 1;
       } while (k < 4);
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let otherPlayer = playerList.seek(4, 0);
+      let otherPlayer = playerList.seek(LIST_OP.FIRST, 0);
       if (otherPlayer !== 0) {
         const items = this.playerItems;
         do {
           if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
             let item = new CMessageSendIcon().initMessageSendIcon(otherPlayer, this.world);
             if ((item as CMessageSendIcon | 0) !== 0) {
-              if (uint16(items.insertItem(8, item)) === 1) {
+              if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
                 let group = int16(otherPlayer.getMessageGroup());
                 // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown).
                 let t = zoneCounters[group];
@@ -89,7 +89,7 @@ export class CMessageSendWindow {
               }
             }
           }
-          otherPlayer = playerList.seek(5, 0);
+          otherPlayer = playerList.seek(LIST_OP.NEXT, 0);
         } while (otherPlayer !== 0);
       }
       return this;

@@ -3,6 +3,7 @@
 // Original: vtable 0x47ca98, size 0x14.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
+import { LIST_OP } from "./ids.ts";
 // </imports>
 import type { CCollectorRecord, CList } from "./classes.ts";
 
@@ -13,13 +14,13 @@ export class CCollectorList {
 
     // Original: sub_41f8b0 at 0x41f8b0
     // The second argument is never read.
-    /** Move cursor by CList op (3 current, 4 first, 5 next); return item or 0 */
+    /** Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return item or 0 */
     seek(op: number, unused: number) {
         return this.items.navigate(op);
     }
 
     // Original: sub_41f8d0 at 0x41f8d0
-    /** Insert item into the embedded list with the given mode */
+    /** Insert item into the embedded list with the given LIST_INSERT mode */
     insert(mode: number, item: CCollectorRecord) {
         return this.items.insertItem(mode, item);
     }
@@ -35,7 +36,7 @@ export class CCollectorList {
     /** Return 1 if any element's 16-bit object id equals objectId, else 0 */
     containsObjectId(objectId: number) {
         const key = objectId & 0xffff;
-        let item = this.seek(4, 0);
+        let item = this.seek(LIST_OP.FIRST, 0);
         if (item === 0) {
             return 0;
         }
@@ -43,7 +44,7 @@ export class CCollectorList {
             if ((item.ownerId & 0xffff) === key) {
                 return 1;
             }
-            item = this.seek(5, 0);
+            item = this.seek(LIST_OP.NEXT, 0);
             if (item === 0) {
                 return 0;
             }

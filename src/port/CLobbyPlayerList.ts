@@ -8,6 +8,7 @@ import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
 import { CGameSetupPlayer } from "./classes.ts";
+import { LIST_INSERT } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import type { CList, CPacket } from "./classes.ts";
 // </imports>
@@ -89,7 +90,7 @@ export class CLobbyPlayerList {
     // Returns the result of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
     appendItem(item: CGameSetupPlayer) {
-      let result: any = this.items.insertItem(8, item);
+      let result: any = this.items.insertItem(LIST_INSERT.BACK, item);
       if ((result & 0xffff) !== 1) {
         if ((item as CGameSetupPlayer | 0) !== 0) {
           result = item.destroy(1);
@@ -172,7 +173,7 @@ export class CLobbyPlayerList {
                 res = Beep(0x5dc, 0xfa);
               }
             }
-            res = this.items.insertItem(8, item);
+            res = this.items.insertItem(LIST_INSERT.BACK, item);
             if ((res & 0xffff) === 1) {
               return res;
             }

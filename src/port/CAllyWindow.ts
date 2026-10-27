@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
-import { RELATION, WORLD_LIST } from "./ids.ts";
+import { LIST_INSERT, LIST_OP, RELATION, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -79,7 +79,7 @@ export class CAllyWindow {
         i = i + 1;
       } while (i < 4);
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = playerList.seek(4, 0);
+      let player = playerList.seek(LIST_OP.FIRST, 0);
       if (player === 0) {
         return this;
       }
@@ -89,7 +89,7 @@ export class CAllyWindow {
           if (player.isAlive() !== 0) {
             let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
             if ((item as CAllyWindowIcon | 0) !== 0) {
-              if (uint16(items.insertItem(8, item)) === 1) {
+              if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
                 if (player.getRelation(localPlayer) === RELATION.ENEMY) {
                   if (localPlayer.getRelation(player) === RELATION.ENEMY) {
                     item.setIconPosition(ICON_SLOTS[0][zoneCounters[0]].x, ICON_SLOTS[0][zoneCounters[0]].y);
@@ -115,7 +115,7 @@ export class CAllyWindow {
             }
           }
         }
-        player = playerList.seek(5, 0);
+        player = playerList.seek(LIST_OP.NEXT, 0);
       } while (player !== 0);
       return this;
     }

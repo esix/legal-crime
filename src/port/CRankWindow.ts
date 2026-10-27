@@ -8,7 +8,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { idiv32, uint16, ule, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
-import { KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
@@ -58,7 +58,7 @@ export class CRankWindow {
         slot = slot + 1;
       } while (mmIdx < 11);
       const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = playerList.seek(4, 0);
+      let player = playerList.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
         do {
           if (player.isAlive() !== 0) {
@@ -76,13 +76,13 @@ export class CRankWindow {
             }
             let unitCount = 0;
             const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
-            let unit = units.seek(4, 0);
+            let unit = units.seek(LIST_OP.FIRST, 0);
             if (unit !== 0) {
               do {
                 if (unit.getOwner() === player && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                   unitCount = (unitCount + 1) | 0;
                 }
-                unit = units.seek(5, 0);
+                unit = units.seek(LIST_OP.NEXT, 0);
               } while (unit !== 0);
             }
             if (unitCount > mm[5]) {
@@ -94,7 +94,7 @@ export class CRankWindow {
             let illegalCount = 0;
             let legalCount = 0;
             const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-            let building = buildings.seek(4, 0);
+            let building = buildings.seek(LIST_OP.FIRST, 0);
             if (building !== 0) {
               do {
                 if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
@@ -104,7 +104,7 @@ export class CRankWindow {
                     legalCount = (legalCount + 1) | 0;
                   }
                 }
-                building = buildings.seek(5, 0);
+                building = buildings.seek(LIST_OP.NEXT, 0);
               } while (building !== 0);
             }
             if (illegalCount > mm[9]) {
@@ -120,7 +120,7 @@ export class CRankWindow {
               mm[6] = legalCount;
             }
           }
-          player = playerList.seek(5, 0);
+          player = playerList.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
       const localPlayer = world.getLocalPlayer();
@@ -151,13 +151,13 @@ export class CRankWindow {
             case 2: {
               let tally = 0;
               const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
-              let unit = units.seek(4, 0);
+              let unit = units.seek(LIST_OP.FIRST, 0);
               if (unit !== 0) {
                 do {
                   if (unit.getOwner() === localPlayer && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                     tally = (tally + 1) | 0;
                   }
-                  unit = units.seek(5, 0);
+                  unit = units.seek(LIST_OP.NEXT, 0);
                 } while (unit !== 0);
               }
               // signed, truncating; range > 0 here
@@ -168,13 +168,13 @@ export class CRankWindow {
             case 3: {
               let tally = 0;
               const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-              let building = buildings.seek(4, 0);
+              let building = buildings.seek(LIST_OP.FIRST, 0);
               if (building !== 0) {
                 do {
                   if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() === 0) {
                     tally = (tally + 1) | 0;
                   }
-                  building = buildings.seek(5, 0);
+                  building = buildings.seek(LIST_OP.NEXT, 0);
                 } while (building !== 0);
               }
               const offset = idiv32(Math.imul((tally - mm[6]) | 0, barMax), range, 0x45feeb);
@@ -184,13 +184,13 @@ export class CRankWindow {
             case 4: {
               let tally = 0;
               const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-              let building = buildings.seek(4, 0);
+              let building = buildings.seek(LIST_OP.FIRST, 0);
               if (building !== 0) {
                 do {
                   if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() !== 0) {
                     tally = (tally + 1) | 0;
                   }
-                  building = buildings.seek(5, 0);
+                  building = buildings.seek(LIST_OP.NEXT, 0);
                 } while (building !== 0);
               }
               const offset = idiv32(Math.imul((tally - mm[8]) | 0, barMax), range, 0x45ff28);

@@ -9,7 +9,7 @@ import { fromDouble, fromInt32, toFloat32, x87Ge, x87Le, x87Lt } from "../runtim
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, randomBelow, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
-import { FACTORY_ID, FAVOUR, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, FAVOUR, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
@@ -35,7 +35,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let dist = 0;                          // float32
       const stations = this.world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
-      let station = stations.seek(4, 0);
+      let station = stations.seek(LIST_OP.FIRST, 0);
       if (station === 0) {
         return nearest;
       }
@@ -47,7 +47,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           bestDist = toFloat32(fromDouble(dist));
           nearest = station;
         }
-        station = stations.seek(5, 0);
+        station = stations.seek(LIST_OP.NEXT, 0);
       } while (station !== 0);
       return nearest;
     }

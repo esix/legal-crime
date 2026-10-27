@@ -6,7 +6,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
-import { KIND, RELATION, UNIT_TYPE } from "../ids.ts";
+import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
 import { drawShadowedText } from "../text.ts";
 import { TILE } from "./layout.ts";
 // </imports>
@@ -96,7 +96,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     cellObj = obj;
     if (skipContents === 0) {
         const occupants = obj.getOccupantList();
-        obj = occupants.seek(4, 0);
+        obj = occupants.seek(LIST_OP.FIRST, 0);
         while (obj !== 0) {
             if ((obj.getRelation() | 0) !== RELATION.UNSEEN) {
                 if ((obj.getKind() | 0) === KIND.CHARACTER) {
@@ -106,7 +106,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
                     candidate = obj;
                 }
             }
-            obj = occupants.seek(5, 0);
+            obj = occupants.seek(LIST_OP.NEXT, 0);
         }
     }
     let { x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell);
@@ -139,7 +139,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
             stepCellObj = obj;
             if (skipContents === 0) {
                 const occupants = obj.getOccupantList();
-                obj = occupants.seek(4, 0);
+                obj = occupants.seek(LIST_OP.FIRST, 0);
                 while (obj !== 0) {
                     if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
                         && (obj.getRelation() | 0) !== RELATION.UNSEEN
@@ -152,7 +152,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
                         }
                         candidate = obj;
                     }
-                    obj = occupants.seek(5, 0);
+                    obj = occupants.seek(LIST_OP.NEXT, 0);
                 }
             }
         }
@@ -394,7 +394,7 @@ export function drawMapView(screen: CGameScreen) {
   }
   // seek: 4 = first
   const selList = screen.selectionList;
-  let selected = selList.seek(4, 0);
+  let selected = selList.seek(LIST_OP.FIRST, 0);
   if (selected !== 0) {
     do {
       ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
@@ -411,7 +411,7 @@ export function drawMapView(screen: CGameScreen) {
       selected.drawSelectionMarker(screen.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
         screen.isAnimFrameDue);
       // seek: 5 = next
-      selected = selList.seek(5, 0);
+      selected = selList.seek(LIST_OP.NEXT, 0);
     } while (selected !== 0);
   }
   const marked = screen.markedObject;
@@ -440,7 +440,7 @@ export function drawMapView(screen: CGameScreen) {
   if (!(groupNum < 0)) {
     numText = format("%ld", groupNum);
     const groupList = screen.selectionList;
-    selected = groupList.seek(4, 0);
+    selected = groupList.seek(LIST_OP.FIRST, 0);
     if (selected !== 0) {
       do {
         ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
@@ -461,7 +461,7 @@ export function drawMapView(screen: CGameScreen) {
             drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19, 3, 0x64);
           }
         }
-        selected = groupList.seek(5, 0);
+        selected = groupList.seek(LIST_OP.NEXT, 0);
       } while (selected !== 0);
     }
   }

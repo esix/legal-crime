@@ -3,7 +3,7 @@
 // Original: vtable 0x4913ac, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
+import { ILLEGAL_KIND, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
@@ -16,7 +16,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     // illegal kind is neither LEGAL nor SUPPORT and whose district class matches; else 0.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(4, 0);
+      let obj = objList.seek(LIST_OP.FIRST, 0);
       if (obj === 0) {
         return 0;
       }
@@ -32,7 +32,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
             }
           }
         }
-        obj = objList.seek(5, 0);
+        obj = objList.seek(LIST_OP.NEXT, 0);
       } while (obj !== 0);
       return 0;
     }

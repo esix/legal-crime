@@ -4,7 +4,7 @@
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -31,10 +31,10 @@ export class CMessageSendIcon extends CRefItem {
             return 0;
         }
         const list = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-        let item = list.seek(4, 0);
+        let item = list.seek(LIST_OP.FIRST, 0);
         if (item !== 0 && this.player !== item) {
             do {
-                item = list.seek(5, 0);
+                item = list.seek(LIST_OP.NEXT, 0);
                 if (item === 0) {
                     break;
                 }

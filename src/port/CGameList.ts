@@ -9,6 +9,7 @@ import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
 import { CGameSessionInfo, CList } from "./classes.ts";
 import { strcmp } from "./crt.ts";
+import { LIST_INSERT } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
@@ -148,17 +149,17 @@ export class CGameList {
         }
       }
       if (target === 0x43e139) {
-        result = this.gameRecords.insertItem(8, item);
+        result = this.gameRecords.insertItem(LIST_INSERT.BACK, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
       } else if (target === 0x43e1b3) {
-        result = this.gameRecords.insertItem(6, item);
+        result = this.gameRecords.insertItem(LIST_INSERT.BEFORE, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
       } else {
-        result = this.gameRecords.insertItem(4, item);
+        result = this.gameRecords.insertItem(LIST_INSERT.FRONT, item);
         if ((result & 0xffff) === 1) {
           return result;
         }
@@ -263,7 +264,7 @@ export class CGameList {
         if (record !== 0) {
           do {
             this.gameRecords.removeCurrent();
-            const status = tmpList.insertItem(8, record);
+            const status = tmpList.insertItem(LIST_INSERT.BACK, record);
             if ((status & 0xffff) !== 1) {
               if (record !== 0) {
                 record.destroy(1);

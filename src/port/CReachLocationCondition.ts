@@ -5,7 +5,7 @@
 // <imports>
 import { fromDouble, toFloat32, x87Ge } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CStaticObject, CWorld } from "./classes.ts";
 
@@ -24,7 +24,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     // compare also fails) and whose type matches (ANY_UNIT_TYPE = any type); else 0.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(4, 0);
+      let unit = objList.seek(LIST_OP.FIRST, 0);
       const targetId = world.getCellObjectId(this.targetPosition);
       const target = world.getObjectById(targetId) as CStaticObject;
       if (unit === 0) {
@@ -45,7 +45,7 @@ export class CReachLocationCondition extends CVictoryCondition {
             }
           }
         }
-        unit = objList.seek(5, 0);
+        unit = objList.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
       return 0;
     }
