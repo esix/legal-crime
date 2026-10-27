@@ -3,10 +3,10 @@
 // <imports>
 import { highInt16, int16, pack16, rd16s, ugt, uint16, wr32 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
-import { ACTION_STATE, CMobileObject, CUnitOrderCommand, ORDER_ACTION, ORDER_MODE, randomBelow } from "../classes.ts";
+import { ACTION_STATE, CUnitOrderCommand, ORDER_ACTION, ORDER_MODE, randomBelow } from "../classes.ts";
 import { FACTORY_ID, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 // </imports>
-import type { CCharacter, CMapObject, CStaticObject } from "../classes.ts";
+import type { CCharacter, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 
 // Initial "nearest so far" distance of the target searches (float32).
 const FAR_DISTANCE = 10000;

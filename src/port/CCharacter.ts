@@ -1,7 +1,8 @@
 // A gangster or other unit walking the city: movement, combat, orders, vision, animation and its HUD panel
 // (base CMobileObject). Cell positions are packed: low 16 bits x, high 16 bits y. Per-type stats are read
 // from UNIT_TYPES (gameData.ts); many switches dispatch on the original's jump-table targets (the *_JUMP_TABLE
-// arrays below).
+// arrays below). The target scan lives in character/perception.ts, the sprite choice in character/sprites.ts and
+// the animation and drawing in character/animation.ts.
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
