@@ -14,7 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CLobbyPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -32,11 +32,28 @@ const PACKET_JUMP_TABLE = [0x418828, 0x418853, 0x41883c, 0x418af8, 0x4188b1, 0x4
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
-    [key: string]: any;   // fields are not declared yet
-    declare gameDescription: string;
-    declare mapName: string;
+    // Fields in layout order (runtime/layouts.js "CJoinGameScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare playerListScrollBar: CScrollBar;
+    declare nameInput: CTextWidget;
+    declare playerSlotId: number;
+    declare playerList: CLobbyPlayerList;
+    declare pruneCounter: number;
+    declare mapName: string;
+    declare gameDescription: string;
+    declare maxPlayers: number;
+    declare gameMode: number;
+    declare isReady: number;
+    declare lastPollTick: number;
+    declare pollAttempts: number;
+    declare blinkState: number;
+    declare blinkTick: number;
+    declare startingCash: number;
+    declare hostOptionFlag: number;
+    declare joinRequestSent: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -336,7 +353,7 @@ export class CJoinGameScreen {
     // x and y are read as unsigned 16-bit values; the compares against the RECT table are signed.
     // Returns 0, or 1 after the leave button (JOIN_LAYOUT.leaveButton) was pressed.
     /** Click: focuses chat, scrolls, toggles the ready flag, or leaves (sends notice, returns 1). */
-    handleMouseDown(x: any, y: any) {
+    handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const primary = G.app.getPrimarySurface();
@@ -397,14 +414,14 @@ export class CJoinGameScreen {
 
     // Original: sub_418741 at 0x418741
     /** Mouse release: forwards (x, y, released) to the scroll bar widget. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       return this.playerListScrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_418765 at 0x418765
     // hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (sound 9 on entering).
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       let hover = -1;
       if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && uint16(y) >= JOIN_LAYOUT.leaveButton.top &&
@@ -422,7 +439,7 @@ export class CJoinGameScreen {
     // Dispatches on the control message type through the original's jump table PACKET_JUMP_TABLE (9 entries,
     // index = type - 2). Except for types 4 and 7 (handed to the player list), the packet is deleted at the end.
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
-    handleNetworkPacket(packet: any) {
+    handleNetworkPacket(packet: CPacket) {
       const comm = G.app.getCommObject();
       const kickedGames = G.app.getKickedGames();
       const peers = G.app.getGameList();
@@ -545,7 +562,7 @@ export class CJoinGameScreen {
         default:                                          // types 5, 8, 9 and out-of-range
           break;
       }
-      if (packet !== 0) {
+      if ((packet as CPacket | 0) !== 0) {
         res = packet.destroy(1);
       }
       return res;

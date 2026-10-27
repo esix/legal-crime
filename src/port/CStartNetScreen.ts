@@ -19,7 +19,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication } from "./classes.ts";
+import type { CCListCommunication, CList, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
 
 // Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
@@ -66,15 +66,46 @@ const CHAT_LIST = AREAS[23];
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CStartNetScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonsSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare hasChosenSession: number;
+    declare hasServerReply: number;
+    declare silentTickCount: number;
+    declare isUnreachableWindowShown: number;
+    declare peerScrollBar: CScrollBar;
+    declare tickerX: number;
+    declare tickerCharIndex: number;
+    declare tickerNames: CTickerTextList;
+    declare animFrame: number;
+    declare lastAnimTick: number;
+    declare serverList: CServerList;               // set by the constructor (the app's embedded server list)
+    declare serverScrollBar: CScrollBar;
+    declare isServerListOpen: number;
+    declare onlinePlayerCount: number;
+    declare serverStatus: number;
+    declare lobbyScrollBar: CScrollBar;
+    declare chatInput: CTextWidget;
+    declare joinedSlot: number;
+    declare keepaliveCounter: number;
+    declare pruneCounter: number;
+    declare chatLines: CList;
+    declare hostSockAddr: SockAddrIn;
+    declare lobbyPlayers: CList;
+    declare messageSequence: number;
+    declare pendingMessages: CList;
+    declare lastKeepaliveTick: number;
+    declare leaveState: number;
+    declare chosenButton: number;
+    declare serverSelectTick: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_41f070 at 0x41f070
     /** Stores the server-reported player count shown on the screen; returns it. */
-    setOnlinePlayerCount(playerCount: any) {
+    setOnlinePlayerCount(playerCount: number) {
       this.onlinePlayerCount = playerCount | 0;
       return playerCount;
     }
@@ -870,7 +901,7 @@ export class CStartNetScreen {
     // Original: sub_435f75 at 0x435f75
     // x and y are read as zero-extended words. Every exit returns 0.
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
-    handleMouseDown(x: any, y: any) {
+    handleMouseDown(x: number, y: number) {
       const mouseY = uint16(y);
       const gameList = G.app.getGameList();
       const primary = G.app.getPrimarySurface();
@@ -1031,7 +1062,7 @@ export class CStartNetScreen {
     // Original: sub_436502 at 0x436502
     // x and y are read as words. Returns the last dragThumb result.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
       this.peerScrollBar.dragThumb(mouseX, mouseY, 1);
@@ -1042,7 +1073,7 @@ export class CStartNetScreen {
     // Original: sub_436560 at 0x436560
     // x and y are read as words. Returns nothing.
     /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
       let hovered = -1;
@@ -1080,7 +1111,7 @@ export class CStartNetScreen {
     // Original: sub_4366a5 at 0x4366a5
     // packet is a CDatagram. Returns the result of the last call on the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
-    handleNetworkPacket(packet: any) {
+    handleNetworkPacket(packet: CDatagram) {
       const listComm = G.app.getListCommunication();
       // UNVERIFIED: readMsg3cTo40PlayerId returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
@@ -1099,7 +1130,7 @@ export class CStartNetScreen {
           }
         }
       }
-      let result = packet.getMessageType();
+      let result: any = packet.getMessageType();
       if (result === 0x100) {
         if (this.hasServerReply === 0) {
           this.silentTickCount = 0;
@@ -1126,7 +1157,7 @@ export class CStartNetScreen {
       } else if (result === 0x40) {
         return removeAckedPacket(this.pendingMessages, packet);
       }
-      if (packet !== 0) {
+      if ((packet as CDatagram | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
@@ -1223,7 +1254,7 @@ export class CStartNetScreen {
         this.hasServerReply = 0;
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
-      let result = this.silentTickCount;
+      let result: any = this.silentTickCount;
       if (!((result | 0) > 5 && this.hasServerReply === 0 && this.isUnreachableWindowShown === 0)) {
         result = G.app.hasInfoWindow();
         if (result !== 0 && this.hasServerReply !== 0 && this.isUnreachableWindowShown === 1) {

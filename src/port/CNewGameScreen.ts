@@ -14,7 +14,7 @@ import { readTickCount } from "./gameTime.js";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CLobbyPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The settings file.
@@ -61,10 +61,33 @@ const NG_LAYOUT = {
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen {
-    [key: string]: any;   // fields are not declared yet
-    declare titleText: string;
+    // Fields in layout order (runtime/layouts.js "CNewGameScreen").
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
+    declare palette: number;                       // only zeroed by the constructor
+    declare hoveredButton: number;
+    declare maxPlayersSpinner: CScrollBar;
+    declare newGameOptionSpinner: CScrollBar;
+    declare playerListScrollBar: CScrollBar;
+    declare mapListScrollBar: CScrollBar;
+    declare playerInfoTextInput: CTextWidget;
+    declare startingMoneySpinner: CScrollBar;
+    declare tickBoxState: number;
+    declare titleText: string;
+    declare localPlayerId: number;
+    declare playerEntries: CLobbyPlayerList;
+    declare pruneCounter: number;
+    declare registeredPeerId: number;
+    declare registeredGameKey: number;
+    declare mapList: CMapList;
+    declare isAnnounceDirty: number;
+    declare canStartGame: number;
+    declare hasSelectedPlayer: number;
+    declare lastAnnounceTick: number;
+    declare lastStatusTick: number;
+    declare gameDescriptionInput: CTextWidget;
+    declare lastDescriptionLength: number;
+    declare isJoinRequestSent: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -248,7 +271,7 @@ export class CNewGameScreen {
     // Returns the last getFocusedWidget() result, or setText()'s result when the description input is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput() {
-      let focused = G.app.getFocusedWidget();
+      let focused: any = G.app.getFocusedWidget();
       let input = this.playerInfoTextInput;
       if (focused === input) {
         input.setText("");
@@ -265,7 +288,7 @@ export class CNewGameScreen {
     // Walks the map list to the first selected entry. None → "Panic" (string address). Otherwise returns the entry's
     // display text when wantDisplayText != 0, else its map name.
     /** Returns the selected map's display text or file name, or "Panic" if none is selected. */
-    getSelectedMapName(wantDisplayText: any) {
+    getSelectedMapName(wantDisplayText: number) {
       const maps = this.mapList;
       let entry = maps.iterateMaps(1);
       if (entry !== 0) {
@@ -662,7 +685,7 @@ export class CNewGameScreen {
     // x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
     // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
-    handleClick(x: any, y: any) {
+    handleClick(x: number, y: number) {
       const clickY = uint16(y);
       const comm = G.app.getCommObject();
       const primary = G.app.getPrimarySurface();
@@ -881,7 +904,7 @@ export class CNewGameScreen {
     // Original: sub_4260b8 at 0x4260b8
     // Only the low 16 bits of x and y are used. Returns the last dragThumb() result.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
-    handleMouseUp(x: any, y: any) {
+    handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       const flag = 1;
@@ -900,7 +923,7 @@ export class CNewGameScreen {
     // hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
     // Returns the last dragThumb() result.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
-    handleMouseMove(x: any, y: any) {
+    handleMouseMove(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       let hit = -1;
@@ -940,8 +963,8 @@ export class CNewGameScreen {
     // Network message handler. Type 2 → reads localPlayerId from the message, then the message is deleted.
     // Types 7/4 → the message is added to the player list (not deleted). Other types → the message is deleted.
     /** Handles a control packet: type 2 sets localPlayerId, types 7/4 join the player list. */
-    handleControlMessage(message: any) {
-      let result = message.getControlMessageType();
+    handleControlMessage(message: CPacket) {
+      let result: any = message.getControlMessageType();
       if (result === 2) {
         const playerId = message.readPlayerIdMessage();
         if (playerId !== null) {
@@ -950,7 +973,7 @@ export class CNewGameScreen {
       } else if (result === 7 || result === 4) {
         return this.playerEntries.applyPlayerPacket(message);
       }
-      if (message !== 0) {
+      if ((message as CPacket | 0) !== 0) {
         result = message.destroy(1);
       }
       return result;
