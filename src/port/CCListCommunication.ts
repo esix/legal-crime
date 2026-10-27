@@ -15,12 +15,28 @@ import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.js";
 import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
+import type { CList } from "./classes.ts";
 // </imports>
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
 export class CCListCommunication {
-    [key: string]: any;   // fields are not declared yet
+    declare socket: number;   // SOCKET, -1 when closed
     declare serverHostName: string;
+    declare serverPort: number;
+    declare serverAddress: SockAddrIn;
+    declare queueMutex: number;   // mutex HANDLE, 0 when none
+    declare outgoingQueue: CList;   // of CDatagram
+    declare incomingQueue: CList;   // of CDatagram
+    declare isRunning: number;
+    declare peerList: CList;   // of CNetAddress
+    declare serverAddressList: CList;   // of CNetAddress
+    declare receiveThread: any;   // thread handle from _beginthread
+    declare clientId: number;
+    declare sessionId: number;
+    declare licenceId: number;
+    declare licenceServerAddress: SockAddrIn;
+    declare secondaryServerAddress: SockAddrIn;
+    declare challengeWord: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -39,7 +55,7 @@ export class CCListCommunication {
     // Original: sub_440001 at 0x440001
     // The port is 0x31de at every allocation.
     /** Constructor: inits queues, picks a random server host, stores port, creates the mutex. */
-    initListCommunication(port: any): any {
+    initListCommunication(port: number): any {
       this.outgoingQueue.initList();
       this.incomingQueue.initList();
       this.peerList.initList();
@@ -113,7 +129,7 @@ export class CCListCommunication {
     // (sinAddr) and port (sinPort) is already there. The message is always deleted. Returns the result of the
     // last call (no caller reads it).
     /** Parses a host/port from the message and adds it to the server address list if new; frees message. */
-    addServerAddressFromMessage(message: any) {
+    addServerAddressFromMessage(message: CDatagram) {
       const address = message.readMsg2b();
       let result: any = address !== null ? 1 : 0;
       let addrItem;
@@ -135,7 +151,7 @@ export class CCListCommunication {
             }
             pc = 0x44023c; break;
           case 0x44023c:
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
               result = message.destroy(1);
             }
             return result;
@@ -165,7 +181,7 @@ export class CCListCommunication {
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
             }
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
               result = message.destroy(1);
             }
             return result;
@@ -177,7 +193,7 @@ export class CCListCommunication {
     // Same as addServerAddressFromMessage, but the message carries (name, host, port) and the item goes to the peer
     // list. The message is always deleted. Returns the result of the last call (no caller reads it).
     /** Parses name/host/port from the message and adds it to the peer list if new. */
-    addPeerAddressFromMessage(message: any) {
+    addPeerAddressFromMessage(message: CDatagram) {
       const address = message.readMsg2a();
       let result: any = address !== null ? 1 : 0;
       let addrItem;
@@ -199,7 +215,7 @@ export class CCListCommunication {
             }
             pc = 0x44033f; break;
           case 0x44033f:
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
               result = message.destroy(1);
             }
             return result;
@@ -229,7 +245,7 @@ export class CCListCommunication {
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
             }
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
               result = message.destroy(1);
             }
             return result;
@@ -1049,7 +1065,7 @@ export class CCListCommunication {
     // else to every peer in the peer list (only the first one when firstPeerOnly != 0). Returns 1 when every sendto
     // sent the whole message (or nothing was sent), else 0.
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
-    sendToPeers(message: any, firstPeerOnly: any) {
+    sendToPeers(message: CDatagram, firstPeerOnly: number) {
       const peerAddr = new SockAddrIn();
       let list: any = 0;                                      // the peer list
       let cursor: any = 0;                                      // copy of list
@@ -1139,7 +1155,7 @@ export class CCListCommunication {
     // secondary server address if its port is nonzero. Returns 1 when the whole message was sent (or nothing was
     // sent), else 0.
     /** Sends a message to the secondary server address (or the licence server) by type. */
-    sendToSecondaryServer(message: any, unused1: any) {
+    sendToSecondaryServer(message: CDatagram, unused1: number) {
       const addr = new SockAddrIn();
       let result = message.getMessageType();
       let pc;
@@ -1205,7 +1221,7 @@ export class CCListCommunication {
     // Message types 0x14..0x19 and 0x80..0x86 (signed compares) are sent to the address stored in the message; every
     // other type goes to serverAddress. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address or the message's stored address by type. */
-    sendToServer(message: any) {
+    sendToServer(message: CDatagram) {
       const addr = new SockAddrIn();
       let result;
       let pc;
@@ -1374,7 +1390,7 @@ export class CCListCommunication {
     // Original: sub_4420a5 at 0x4420a5
     // Returns 0 without inserting if the lock could not be taken.
     /** Inserts a message into the outgoing queue under the mutex; returns 1 on success. */
-    queueOutgoingMessage(message: any) {
+    queueOutgoingMessage(message: CDatagram) {
       let result = this.lockQueues();
       if (result === 0) {
         return 0;
