@@ -1,7 +1,14 @@
 // The display and its surfaces (DirectDraw in the original).
-// Each surface is a canvas (RGBA with real transparency); blits are drawImage calls and Flip shows the new front
-// surface on the page canvas immediately; the minimap is drawn pixel by pixel through readPixels. Methods return
-// DirectDraw HRESULTs (0 = DD_OK) because the game checks them.
+//
+// How the DirectDraw pieces map onto the page:
+//   IDirectDraw            Display: the primary surface and the factory for off-screen surfaces.
+//   IDirectDrawSurface     Surface: an OffscreenCanvas (RGBA with real transparency instead of the original's 16-bit
+//                          pixels and colour key).
+//   BltFast / Blt colour   Surface.drawSurface / Surface.fill (drawImage / fillRect).
+//   Flip                   Surface.flip: swaps the primary's canvas with its back buffer's and copies the new front
+//                          image to the page canvas at once.
+//   Lock / Unlock          Surface.readPixels / PixelRect.commit (the minimap is drawn pixel by pixel).
+// Methods return DirectDraw HRESULTs (0 = DD_OK) because the game checks them.
 //
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by createDisplay). H.canvas is read only.
@@ -27,7 +34,7 @@ const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface wi
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
 // UNVERIFIED: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
 // inverted rects; whether it rejects zero-size ones was not verified).
-function rectInside(l: number, t: number, r: number, b: number, w: number, h: number) {
+function rectInside(l: number, t: number, r: number, b: number, w: number, h: number): boolean {
     return l >= 0 && t >= 0 && r <= w && b <= h && l < r && t < b;
 }
 
@@ -58,7 +65,7 @@ export class Surface {
 
     // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour. A rect not inside the surface →
     // DDERR_INVALIDRECT, no change.
-    fill(rect: RectLike | 0, color: number) {
+    fill(rect: RectLike | 0, color: number): number {
         let l = 0, t = 0, r = this.w, b = this.h;
         if (rect !== 0) {
             l = rect.left | 0; t = rect.top | 0; r = rect.right | 0; b = rect.bottom | 0;
@@ -72,7 +79,7 @@ export class Surface {
     // Draws srcRect of src (NULL = whole source) at (x, y); transparent pixels are skipped. No clipping: a dest rect
     // not fully inside this surface or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn (DirectDraw
     // BltFast semantics; the game checks the result).
-    drawSurface(src: Surface | 0, srcRect: RectLike | 0, x: number, y: number) {
+    drawSurface(src: Surface | 0, srcRect: RectLike | 0, x: number, y: number): number {
         if (src === 0) {
             // UNVERIFIED: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
             // (DirectX SDK lists DDERR_INVALIDPARAMS for BltFast); not reached with the complete asset set.
@@ -94,7 +101,8 @@ export class Surface {
 
     // Swaps the canvases of the primary and its back buffer (a true page flip: the back buffer then holds the
     // previous front image) and shows the new front image right away; the browser paints when the task yields.
-    flip(override: Surface | 0, flags: number) {
+    // override is Flip's lpDDSurfaceTargetOverride (always NULL); flags are not read.
+    flip(override: Surface | 0, flags: number): number {
         if (!this.isPrimary || this.back === 0 || override !== 0) {
             throw new Error('Surface.flip: only Flip(primary, NULL, ...) is used by the game');
         }
@@ -107,18 +115,18 @@ export class Surface {
     }
 
     // An RGBA copy of [left, left + width) x [top, top + height) for pixel drawing (see PixelRect).
-    readPixels(left: number, top: number, width: number, height: number) {
+    readPixels(left: number, top: number, width: number, height: number): PixelRect {
         return new PixelRect(this, left, top, width, height);
     }
 
     // Makes the whole surface transparent.
-    clear() {
+    clear(): void {
         this.ctx.clearRect(0, 0, this.w, this.h);
     }
 }
 
 // The page canvas backing store is the surface size (800 x 600).
-function presentPrimary(surf: Surface) {
+function presentPrimary(surf: Surface): void {
     const canvas = H.canvas;
     if (!canvas) throw new Error('display: H.canvas is not set before the first Flip');
     if (canvas.width !== surf.w) canvas.width = surf.w;
@@ -164,12 +172,13 @@ export class PixelRect {
 
     // color: an RGBA word as rgbaFromRgb565 returns it. Pixels outside the rectangle are ignored (e.g. the parts of
     // the minimap viewport frame that stick out).
-    set(x: number, y: number, color: number) {
+    set(x: number, y: number, color: number): void {
         if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
         this.pixels[y * this.width + x] = color;
     }
 
-    commit() {
+    // Writes the pixels back to the surface.
+    commit(): void {
         this.surface.ctx.putImageData(this.image, this.left, this.top);
     }
 }
@@ -195,12 +204,12 @@ export class Display {
     }
 
     // An off-screen surface (opaque black).
-    createSurface(w: number, h: number) {
+    createSurface(w: number, h: number): Surface {
         return new Surface(w, h);
     }
 }
 
 // The game runs at 800 x 600.
-export function createDisplay(w: number, h: number) {
+export function createDisplay(w: number, h: number): Display {
     return new Display(w, h);
 }

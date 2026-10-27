@@ -1,4 +1,5 @@
-// Fonts and the GDI stock objects. Host helpers, not original functions.
+// Fonts and the GDI stock objects. Host helpers, not original functions. No GDI device context is emulated: text
+// and shapes are drawn straight onto a surface's canvas (draw.ts).
 //
 //   font    { gdi: 'font', cellH, weight, italic, face, emPx, ascent, css, adv }
 //   brush   { gdi: 'brush', color }
