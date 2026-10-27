@@ -13,7 +13,7 @@ import type { CList } from "./classes.ts";
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
 export class CListServerLink {
-    declare pendingPackets: CList;   // of CPendingServerPacket
+    declare pendingPackets: CList<CPendingServerPacket>;
     declare sequenceNumber: number;
     declare lastKeepaliveTick: number;
     declare hasServerReply: number;
@@ -41,7 +41,7 @@ export class CListServerLink {
       if (entry !== 0) {
         do {
           this.pendingPackets.removeCurrent();
-          if (entry !== 0) {
+          if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.pendingPackets.moveFirst();
@@ -113,7 +113,7 @@ export class CListServerLink {
               result = packet.destroy(1);
             }
             result = this.pendingPackets.removeCurrent();
-            if (entry !== 0) {
+            if ((entry as CPendingServerPacket | 0) !== 0) {
               result = entry.destroy(1);
             }
             return result;
@@ -152,7 +152,7 @@ export class CListServerLink {
         rc = entry;
         while (entry !== 0) {
           this.pendingPackets.removeCurrent();
-          if (entry !== 0) {
+          if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.pendingPackets.moveFirst();
@@ -163,10 +163,10 @@ export class CListServerLink {
       if (this.hasServerReply !== 0) {
         // The tick count is unsigned but the original compares it as signed 32-bit
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
-          entry = new CDatagram().initDatagram();
-          if (entry !== 0) {
-            entry.buildMsg79(1);
-            rc = this.enqueuePacket(entry);
+          const keepalive = new CDatagram().initDatagram();
+          if (keepalive !== 0) {
+            keepalive.buildMsg79(1);
+            rc = this.enqueuePacket(keepalive);
             if (rc === 0) {
               this.lastKeepaliveTick = readTickCount() | 0;
             }
@@ -187,14 +187,14 @@ export class CListServerLink {
         if (entry.getPendingResendCount() > 5) {
           this.hasServerReply = 0;
           this.pendingPackets.removeCurrent();
-          if (entry !== 0) {
+          if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.pendingPackets.moveFirst();
           rc = entry;
           while (entry !== 0) {
             this.pendingPackets.removeCurrent();
-            if (entry !== 0) {
+            if ((entry as CPendingServerPacket | 0) !== 0) {
               entry.destroy(1);
             }
             entry = this.pendingPackets.moveFirst();
