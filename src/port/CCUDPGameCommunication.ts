@@ -15,7 +15,7 @@ import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, mems
 import { readTickCount } from "./gameTime.js";
 import { setSocketNonBlocking } from "./sockets.js";
 import { appendErrorLog } from "./textLog.js";
-import type { GameCommunication } from "./classes.ts";
+import type { CList, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Jump table of dispatchControlPacket's switch (code addresses of the case blocks), indexed by control type - 10
@@ -33,7 +33,39 @@ export function runUdpCommReceiveThread(comm: any) {
 
 // vtable 0x48dee4
 export class CCUDPGameCommunication extends CGameCommunication implements GameCommunication {
+    declare socket: number;   // SOCKET, -1 when closed
     declare hostName: string;
+    declare port: number;
+    declare mutex: number;   // mutex HANDLE, 0 when none
+    declare threadHandle: any;   // thread handle from _beginthread
+    declare keepAliveInterval: number;
+    declare retryTimeouts: Int32Array;
+    declare sendWindow: number;
+    declare statsStartTick: number;
+    declare bytesReceived: number;
+    declare bytesSent: number;
+    declare packetsSent: number;
+    declare packetsReceived: number;
+    declare resendCount: number;
+    declare turnCount: number;
+    declare maxTurnElapsed: number;
+    declare creationTick: number;
+    declare unusedStat14c: number;
+    declare statsState: number;
+    declare keepAlivesSent: number;
+    declare unusedPacketList: CList;
+    declare gamePacketQueue: CList;   // of CPacketAck
+    declare messagePacketQueue: CList;   // of CPacketAck and CPacket
+    declare playerSlots: CList;   // of CNetPlayerSlot
+    declare nextPlayerId: number;
+    declare playerTableParam: number;
+    declare isThreadRunning: number;
+    declare localPlayerId: number;
+    declare turnSequence: number;
+    declare localAddress: SockAddrIn;
+    declare maxPlayers: number;
+    declare isPingEnabled: number;
+    declare lastPingTick: number;
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
     // the first free local port in [0x2a08, 0x2a09) and stores that port in localAddress.
@@ -116,7 +148,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // hostName 0 means this machine hosts the game. Builds the server address (the local host address when hosting,
     // else inet_addr(hostName)), creates the player slot for the server (id 1) and queues its first packet, makes
     // the socket non-blocking and starts the receive thread. Returns 0 on success, 1..6 at the failure points.
-    start(hostName: any, port: any) {
+    start(hostName: string | 0, port: number) {
       const serverAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
@@ -239,7 +271,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_458b83 at 0x458b83
     // Spins until the mutex is taken, then takes every player slot with this id out of the game. Returns the
     // unlock result.
-    deactivatePlayer(playerId: any) {
+    deactivatePlayer(playerId: number) {
       let result;
       do {
         result = this.lock();
@@ -263,7 +295,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_458bf2 at 0x458bf2
     /** Return player slot whose SOCKADDR_IN address/port match, else 0. */
-    findSlotByAddress(address: any) {
+    findSlotByAddress(address: SockAddrIn) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
       if (slot === 0) {
@@ -284,7 +316,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_458c70 at 0x458c70
     // Only the low byte of the id is compared.
     /** Return player slot with the given id byte, else 0. */
-    findSlotById(playerId: any) {
+    findSlotById(playerId: number) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
       if (slot === 0) {
@@ -490,7 +522,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Marks the slot disconnected with the drop reason; if this player's own slot is in the game, broadcasts a
     // drop notice (slot id, turn sequence, reason). Then deletes every turn packet the slot still holds. Returns 0.
     /** Disconnect slot, broadcast drop notice, discard its pending turn packets. */
-    dropPlayer(slot: any, reason: any) {
+    dropPlayer(slot: CNetPlayerSlot, reason: number) {
       slot.setConnected(0);
       slot.setDropReason(reason);
       const localSlot = this.findSlotById(this.localPlayerId);
@@ -524,7 +556,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459e06 at 0x459e06
     // Under the mutex, wraps the packet in a new CPacketAck and broadcasts it. Returns 1, or 0 if the lock failed.
-    sendPacket(packet: any) {
+    sendPacket(packet: CPacket) {
       if (this.lock() === 0) {
         return 0;
       }
@@ -537,7 +569,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459e60 at 0x459e60
     // Stores ms into retryTimeouts when the int16 index is < 3.
-    setRetryTimeout(index: any, ms: any) {
+    setRetryTimeout(index: number, ms: number) {
       const idx = int16(index);
       if (idx < 3) {
         // UNVERIFIED: a negative index writes before the array in the original; the typed array ignores it.
@@ -552,7 +584,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459e87 at 0x459e87
     // The index is compared as int16.
     /** Return resend timeout for retry index, clamped to entry 2. */
-    getRetryTimeout(index: any) {
+    getRetryTimeout(index: number) {
       const idx = int16(index);
       if (idx < 2) {
         // UNVERIFIED: a negative index reads before the array in the original; the typed array yields no element.
@@ -584,14 +616,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459f20 at 0x459f20
     // Returns ms.
-    setKeepAliveInterval(ms: any) {
+    setKeepAliveInterval(ms: number) {
       this.keepAliveInterval = ms | 0;
       return ms;
     }
 
     // Original: sub_459f40 at 0x459f40
     // Returns count.
-    setSendWindow(count: any) {
+    setSendWindow(count: number) {
       this.sendWindow = count | 0;
       return count;
     }
@@ -604,7 +636,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459fa0 at 0x459fa0
     // Stored under the mutex. Returns 0 if the lock failed, else the unlock result.
-    setMaxPlayers(count: any) {
+    setMaxPlayers(count: number) {
       let result = this.lock();
       if (result !== 0) {
         this.maxPlayers = int16(count);
@@ -615,7 +647,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459fc8 at 0x459fc8
     // Returns the slot's average round-trip time, or 0 if there is no such slot.
-    getPlayerPing(playerId: any) {
+    getPlayerPing(playerId: number) {
       const slot = this.findSlotById(playerId);
       if (slot === 0) {
         return 0;
@@ -625,7 +657,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_45b3a0 at 0x45b3a0
     // Deleting destructor. Returns this.
-    destroy(flags: any) {
+    destroy(flags: number) {
         this.destructCUDPGameCommunication();
         if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
@@ -688,7 +720,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     //   11 join accepted: own id; 12 player table; 13 message queued in messagePacketQueue;
     //   14 player-dropped notice; 15 relayed turn packet for a dropped player.
     /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
-    dispatchControlPacket(packet: any) {
+    dispatchControlPacket(packet: CPacketAck) {
       let result: any = packet.parseControlType();
       const typeIndex = (result - 0xa) | 0;
       if (!ugt(typeIndex, 5)) {
@@ -710,7 +742,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               if (fullReply !== 0) {
                 result = fullReply.destroy(1);
               }
-              if (packet !== 0) {
+              if ((packet as CPacketAck | 0) !== 0) {
                 result = packet.destroy(1);
               }
               return result;
@@ -848,7 +880,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
         }
       }
-      if (packet !== 0) {
+      if ((packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
@@ -859,8 +891,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // two packets to every player slot and drops the packet. Type 7 first drops the player whose address sent it.
     // Otherwise the packet is queued in messagePacketQueue (deleted if the insert fails).
     /** Drops types 11/12, host fans out type 0 acks, else queues the message in +0x178. */
-    routeMessagePacket(packet: any) {
-      let result = packet.getControlMessageType();
+    routeMessagePacket(packet: CPacketAck) {
+      let result: any = packet.getControlMessageType();
       let drop = false;
       if (result === 0xb) {
         drop = true;
@@ -869,7 +901,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         if (result === 0xc) drop = true;
       }
       if (drop) {
-        if (packet !== 0) {
+        if ((packet as CPacketAck | 0) !== 0) {
           result = packet.destroy(1);
         }
         return result;
@@ -929,7 +961,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           return result;
         }
       }
-      if (packet !== 0) {
+      if ((packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
@@ -937,7 +969,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459300 at 0x459300
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
-    routeGamePacket(playerSlot: any, packet: any) {
+    routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck) {
       let result = packet.isImmediateType();
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(8, packet);
@@ -949,7 +981,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_4593c1 at 0x4593c1
     /** Copies the stored SOCKADDR_IN (+0x2ac) into outAddress and returns it. */
-    copyLocalAddress(outAddress: any) {
+    copyLocalAddress(outAddress: SockAddrIn) {
       const addr = this.localAddress;
       outAddress.sinFamily = addr.sinFamily;                      // family
       outAddress.sinPort = addr.sinPort;                      // port
@@ -1028,7 +1060,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource. Returns 1 if
     // sendto returned a positive count, else 0.
     /** Sends packet's payload with a fixed header to addressSource's address; returns 1 on success. */
-    sendUnsequencedReply(packet: any, addressSource: any) {
+    sendUnsequencedReply(packet: CPacketAck, addressSource: CPacketAck) {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);
       wr32(sendBuf, 0, 1);
@@ -1166,7 +1198,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459340 at 0x459340
     // Returns the destructor's result when the packet is not NULL, else 0.
     /** Queues a copy of the packet to every player slot, then deletes the original. */
-    broadcastPacket(packet: any) {
+    broadcastPacket(packet: CPacketAck) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
       let result = slot;
@@ -1179,7 +1211,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           result = slot;
         } while (slot !== 0);
       }
-      if (packet !== 0) {
+      if ((packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
@@ -1189,7 +1221,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Datagram: [dword sequence][byte player id][dword ack number][payload]. Returns 0 if sendto returned <= 0.
     // Traffic to other players adds (length + 0x1d) to bytesSent and counts in packetsSent.
     /** Sends the packet as a datagram to the slot's address and updates byte/packet stats. */
-    transmitPacketToSlot(packet: any, slot: any) {
+    transmitPacketToSlot(packet: CPacketAck, slot: CNetPlayerSlot) {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);
       wr32(sendBuf, 0, packet.getSequence());

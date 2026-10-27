@@ -5,6 +5,7 @@
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
+import type { CPacket } from "./classes.ts";
 // </imports>
 
 /**
@@ -14,34 +15,33 @@ import { crtOperatorDelete } from "./crt.js";
  */
 export interface GameCommunication {
     openSocket(): any;
-    start(host: any, port: any): any;
+    start(host: string | 0, port: number): any;
     stop(): any;
-    destroy(flags: any): any;
-    sendPacket(packet: any): any;
+    destroy(flags: number): any;
+    sendPacket(packet: CPacket): any;
     receiveGamePacket(): any;
     receiveMessagePacket(): any;
-    getPlayerPing(playerId: any): any;
-    setMaxPlayers(count: any): any;
-    deactivatePlayer(playerId: any): any;
+    getPlayerPing(playerId: number): any;
+    setMaxPlayers(count: number): any;
+    deactivatePlayer(playerId: number): any;
     getCommStatus(): any;
     getCommError(): any;
 }
 
 // vtable 0x48d86c
 export class CGameCommunication {
-    [key: string]: any;   // fields are not declared yet
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4447d0 at 0x4447d0
     /** Return average round-trip time of the given player's slot, or 0. */
-    getPlayerPing(playerId: any) {
+    getPlayerPing(playerId: number) {
       return 0;
     }
 
     // Original: sub_4447e0 at 0x4447e0
     /** Store the max-player count under the mutex (base: no-op). */
-    setMaxPlayers(count: any) {
+    setMaxPlayers(count: number) {
       return; // the original returns a stale value here
     }
 
@@ -59,7 +59,7 @@ export class CGameCommunication {
 
     // Original: sub_444810 at 0x444810
     /** Deleting destructor; frees memory when flags bit 0 set. */
-    destroy(flags: any) {
+    destroy(flags: number) {
         this.destructGameCommunication();
         if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
