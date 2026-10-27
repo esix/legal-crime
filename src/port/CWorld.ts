@@ -287,8 +287,8 @@ export class CWorld {
     // Original: sub_414de0 at 0x414de0
     /** Returns the per-category float factor [index]. */
     getCategoryFactor(index: number): number {
-        const st0 = fromDouble(this.categoryFactorTable[int16(index)]);
-        return toFloat32(st0);
+        const value = fromDouble(this.categoryFactorTable[int16(index)]);
+        return toFloat32(value);
     }
 
     // Original: sub_414ed0 at 0x414ed0
@@ -1060,18 +1060,18 @@ export class CWorld {
         if (this.isRelayMode === 0) {
             return this;
         }
-        let n = 0;                         // 16-bit counter
+        let aliveCount = 0;                // 16-bit counter
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
         let cand = players.seek(LIST_OP.FIRST, 0);
         if (cand !== 0) {
             do {
                 if (cand.isAlive() !== 0) {
-                    n = uint16(n + 1);
+                    aliveCount = uint16(aliveCount + 1);
                 }
                 cand = players.seek(LIST_OP.NEXT, 0);
             } while (cand !== 0);
         }
-        if (uint16(n) < 2) {
+        if (uint16(aliveCount) < 2) {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let print = 1;
@@ -1093,22 +1093,24 @@ export class CWorld {
         if (this.isAlliedVictory === 0) {
             return this;
         }
-        n = 0;
+        // Each pass takes the first living player at or after list index firstIndex as the candidate, and tests it
+        // against every living player.
+        let firstIndex = 0;
         let enemiesFound = 0;               // some living player is an ENEMY of another
         let hasMore = 1;
-        let index = 0;                      // 16-bit
+        let index = 0;                      // 16-bit list index of the candidate
         for (;;) {
             index = 0;
             cand = players.seek(LIST_OP.FIRST, 0);
             if (cand !== 0) {
-                if (int16(n) > 0 || cand.isAlive() === 0) {
+                if (int16(firstIndex) > 0 || cand.isAlive() === 0) {
                     for (;;) {
                         index = int16(index + 1);
                         cand = players.seek(LIST_OP.NEXT, 0);
                         if (cand === 0) {
                             break;
                         }
-                        if (index < int16(n)) {
+                        if (index < int16(firstIndex)) {
                             continue;
                         }
                         if (cand.isAlive() === 0) {
@@ -1133,7 +1135,7 @@ export class CWorld {
             } else {
                 hasMore = 0;
             }
-            n = int16(index + 1);
+            firstIndex = int16(index + 1);
             if (hasMore === 0 || enemiesFound !== 0) {
                 break;
             }
@@ -2026,8 +2028,8 @@ export class CWorld {
     // Original: sub_414cb0 at 0x414cb0
     /** Stores a float32 factor into the per-category factor array. */
     setCategoryFactor(category: number, factor: number) {
-        const st0 = fromDouble(factor);       // factor holds a float32 value; exact
-        this.categoryFactorTable[int16(category)] = toFloat32(st0);
+        const value = fromDouble(factor);     // factor holds a float32 value; exact
+        this.categoryFactorTable[int16(category)] = toFloat32(value);
         // no caller uses the result
         return int16(category);
     }

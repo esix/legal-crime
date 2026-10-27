@@ -1102,15 +1102,15 @@ export class CPlayer extends CGameObject {
       let elapsed = gameTime;
       elapsed = (elapsed - this.fbiRaidStartTime) | 0;
       // (double)(uint32)elapsed
-      let st0 = crtLoadDouble(crtUint32ToDouble(elapsed));
-      let ratio = toDouble(st0);
-      if (x87Lt(st0, fromInt32(0))) {
+      const elapsedFp = crtLoadDouble(crtUint32ToDouble(elapsed));
+      let ratio = toDouble(elapsedFp);
+      if (x87Lt(elapsedFp, fromInt32(0))) {
         return toDouble(fromInt32(0));
       }
       const raidDuration = Math.imul(getBaseTimeInterval(), FBI_RAID_HOURS);
-      st0 = crtLoadDouble(crtUint32ToDouble(raidDuration));
-      st0 = div(fromDouble(ratio), st0);
-      ratio = toDouble(st0);
+      const durationFp = crtLoadDouble(crtUint32ToDouble(raidDuration));
+      const quotient = div(fromDouble(ratio), durationFp);
+      ratio = toDouble(quotient);
       if (x87Lt(fromInt32(1), fromDouble(ratio))) {
         return toDouble(fromInt32(1));
       }
@@ -1322,8 +1322,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     /** Returns the player's market share for a business category. */
     getMarketShare(category: number): number {
-      const st0 = fromDouble(this.categoryMarketShare[category]);
-      return toFloat32(st0);
+      const value = fromDouble(this.categoryMarketShare[category]);
+      return toFloat32(value);
     }
 
     // Original: sub_432cc0 at 0x432cc0
@@ -1335,31 +1335,31 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ce0 at 0x432ce0
     /** Returns the income multiplier for a business category. */
     getCategoryMultiplier(category: number): number {
-      const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
-      return toFloat32(st0);
+      const value = fromDouble(this.categoryIncomeMultiplier[category]);
+      return toFloat32(value);
     }
 
     // Original: sub_432d00 at 0x432d00
     /** Set the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
     setBribeShare(body: number, percent: number) {
-      const st0 = fromDouble(percent);           // a float32 value; exact
+      const value = fromDouble(percent);         // a float32 value; exact
       const bodyIdx = int16(body);
-      this.bribeShares[bodyIdx] = toFloat32(st0);
+      this.bribeShares[bodyIdx] = toFloat32(value);
       return bodyIdx;
     }
 
     // Original: sub_432d20 at 0x432d20
     /** Returns the favour points accumulated with a body. */
     getFavourPoints(body: number): number {
-      const st0 = fromDouble(this.favourPoints[body]);
-      return toFloat32(st0);
+      const value = fromDouble(this.favourPoints[body]);
+      return toFloat32(value);
     }
 
     // Original: sub_432d40 at 0x432d40
     /** Set the favour points accumulated with a body. */
     setFavourPoints(body: number, points: number) {
-      const st0 = fromDouble(points);           // a float32 value; exact
-      this.favourPoints[body] = toFloat32(st0);
+      const value = fromDouble(points);         // a float32 value; exact
+      this.favourPoints[body] = toFloat32(value);
       return body;
     }
 

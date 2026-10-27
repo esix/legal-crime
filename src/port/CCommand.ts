@@ -50,8 +50,8 @@ export class CCommand extends CFactoryObject {
     // Original: sub_4242d0 at 0x4242d0
     /** Returns the elapsed fraction (now-start)/(end-start) of the command; the base returns -1.0. */
     getProgress(): number {
-      const st0 = fromDouble(NO_PROGRESS);
-      return toFloat32(st0);
+      const value = fromDouble(NO_PROGRESS);
+      return toFloat32(value);
     }
 
     // Original: sub_4242f0 at 0x4242f0
@@ -189,14 +189,14 @@ export class CCommand extends CFactoryObject {
         const count = this.actorCount;
         if (count > i) {
           do {
-            const obj = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
-            if (!obj) {
+            const actor = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
+            if (!actor) {
               return 0;
             }
-            if (!obj.isAlive()) {
+            if (!actor.isAlive()) {
               return 0;
             }
-            if (obj.getOwner() !== player) {
+            if (actor.getOwner() !== player) {
               return 0;
             }
             i = ((i + 1) << 16) >> 16;
@@ -212,11 +212,11 @@ export class CCommand extends CFactoryObject {
         return 1;
       }
       do {
-        const obj = this.world.getObjectById(this.targetIds[i]);
-        if (!obj) {
+        const target = this.world.getObjectById(this.targetIds[i]);
+        if (!target) {
           return 0;
         }
-        if (!obj.isAlive()) {
+        if (!target.isAlive()) {
           return 0;
         }
         i = ((i + 1) << 16) >> 16;

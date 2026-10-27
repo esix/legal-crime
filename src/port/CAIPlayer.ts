@@ -135,7 +135,7 @@ export class CAIPlayer extends CPlayer {
       let ringMax = 1;
       let ringCount = 0;
       let ringMin = -1;
-      let res = pos;
+      let lastResult = pos;               // returned after the last ring: the last tryTargetBusinessAt result
       let coord;
       for (;;) {
         if (ringMin <= ringMax) {
@@ -145,13 +145,13 @@ export class CAIPlayer extends CPlayer {
           const yTop = int16(ringMin + posY);
           const yBottom = int16(ringMax + posY);
           do {
-            res = this.tryTargetBusinessAt(pack16(coord, yTop), unit);
-            if (res !== 0) {
-              return res;
+            lastResult = this.tryTargetBusinessAt(pack16(coord, yTop), unit);
+            if (lastResult !== 0) {
+              return lastResult;
             }
-            res = this.tryTargetBusinessAt(pack16(coord, yBottom), unit);
-            if (res !== 0) {
-              return res;
+            lastResult = this.tryTargetBusinessAt(pack16(coord, yBottom), unit);
+            if (lastResult !== 0) {
+              return lastResult;
             }
             coord = int16(coord + 1);
           } while (xEnd >= coord);
@@ -163,20 +163,20 @@ export class CAIPlayer extends CPlayer {
           const xLeft = int16(ringMin + posX);
           const xRight = int16(ringMax + posX);
           do {
-            res = this.tryTargetBusinessAt(pack16(xLeft, coord), unit);
-            if (res !== 0) {
-              return res;
+            lastResult = this.tryTargetBusinessAt(pack16(xLeft, coord), unit);
+            if (lastResult !== 0) {
+              return lastResult;
             }
-            res = this.tryTargetBusinessAt(pack16(xRight, coord), unit);
-            if (res !== 0) {
-              return res;
+            lastResult = this.tryTargetBusinessAt(pack16(xRight, coord), unit);
+            if (lastResult !== 0) {
+              return lastResult;
             }
             coord = int16(coord + 1);
           } while (yEnd >= coord);
         }
         ringCount = int16(ringCount + 1);
         if (ringCount > 0x1f4) {
-          return res;
+          return lastResult;
         }
         ringMin = int16(ringMin - 1);
         ringMax = int16(ringMax + 1);
@@ -190,13 +190,13 @@ export class CAIPlayer extends CPlayer {
     // >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
-      let res = unit.isAiControlDisabled();
-      if (uint16(res) !== 0) {
-        return res;
+      const disabled = unit.isAiControlDisabled();
+      if (uint16(disabled) !== 0) {
+        return disabled;
       }
-      res = unit.getUnitType();
+      let unitType = unit.getUnitType();
       let toBusinessSearch = false;
-      if (res === UNIT_TYPE.THUG) {
+      if (unitType === UNIT_TYPE.THUG) {
         toBusinessSearch = true;
       } else {
         if (this.isAttackingIntruder !== 0) {
@@ -234,9 +234,9 @@ export class CAIPlayer extends CPlayer {
       if (toBusinessSearch) {
         return this.searchBusinessTargetNear(unit);
       }
-      res = unit.getUnitType();
-      if (res === UNIT_TYPE.CADILLAC) {
-        return res;
+      unitType = unit.getUnitType();
+      if (unitType === UNIT_TYPE.CADILLAC) {
+        return unitType;
       }
       const hq = this.findRecruitBase();
       if (hq === 0) {
