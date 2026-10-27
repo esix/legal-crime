@@ -3,7 +3,7 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
+import { fieldPtr, highInt16, idiv32, int16 } from "../runtime/mem.ts";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
@@ -11,10 +11,9 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCityBlock, CMapObject, CTileSet, CWorld } from "./classes.ts";
 // </imports>
 
-// Jump tables of the original's switches (code addresses of the case blocks), indexed by direction 0..3.
-const DRAW_OFFSET_JUMP_TABLE = [0x445afa, 0x445aca, 0x445a99, 0x445a6a];
-const SPRITE_JUMP_TABLE = [0x445be2, 0x445bec, 0x445bd8, 0x445bce];
-const STEP_JUMP_TABLE = [0x445c0d, 0x445c1f, 0x445c31, 0x445c43];
+// getSpriteId: the sprite for facing 0..3 (a jump table in the original); other facings use the facing-1 sprite.
+const FACING_SPRITES = [0xacd, 0xacc, 0xacf, 0xace];
+const OTHER_FACING_SPRITE = 0xacc;
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
@@ -30,11 +29,9 @@ export class CPoliceCar extends CMobileObject {
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
       const stepX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x445a3a);
       const stepY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x445a52);
-      const dir = this.facing;
-      // switch on facing through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445b1d : DRAW_OFFSET_JUMP_TABLE[dir];
-      switch (tgt) {
-        case 0x445a6a:
+      // (A jump table for facings 0..3 in the original.)
+      switch (this.facing) {
+        case 3:
           dx = (stepX + -0xc) | 0;
           dy = stepY;
           if (flag !== 0) return { dx, dy };
@@ -42,7 +39,7 @@ export class CPoliceCar extends CMobileObject {
           dx = (dx + -0x14) | 0;
           dy = (dy + -0xa) | 0;
           return { dx, dy };
-        case 0x445a99:
+        case 2:
           dx = (stepX + 0xb) | 0;
           dy = (-stepY) | 0;
           if (flag !== 0) return { dx, dy };
@@ -50,7 +47,7 @@ export class CPoliceCar extends CMobileObject {
           dx = (dx + -0x14) | 0;
           dy = (dy + 0xa) | 0;
           return { dx, dy };
-        case 0x445aca:
+        case 1:
           dx = (-((stepX + 0xc) | 0)) | 0;
           dy = (-stepY) | 0;
           if (flag !== 0) return { dx, dy };
@@ -58,7 +55,7 @@ export class CPoliceCar extends CMobileObject {
           dx = (dx + 0x14) | 0;
           dy = (dy + 0xa) | 0;
           return { dx, dy };
-        case 0x445afa:
+        case 0:
           dx = (0xb - stepX) | 0;
           dy = stepY;
           if (flag !== 0) return { dx, dy };
@@ -66,7 +63,7 @@ export class CPoliceCar extends CMobileObject {
           dx = (dx + 0x14) | 0;
           dy = (dy + -0xa) | 0;
           return { dx, dy };
-        case 0x445b1d: {
+        default: {
           // Facing outside 0..3 (stepInDirection never sets one): the side of the block the car is on picks the offset.
           const parentBlock = this.hostObject.getParentBlock() as CCityBlock;
           // The block rect comes back as two packed dwords: [x0 lo16 / x1 hi16, y0 lo16 / y1 hi16].
@@ -92,61 +89,42 @@ export class CPoliceCar extends CMobileObject {
           dy = 0;
           return { dx, dy };
         }
-        default:
-          throw new Error('sub_445a10: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
       }
-      return { dx, dy };
     }
 
     // Original: sub_445bb4 at 0x445bb4
     // Sprite base for the facing direction.
     getSpriteId() {
       const dir = this.facing;
-      // switch on facing through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445bec : SPRITE_JUMP_TABLE[dir];
-      switch (tgt) {
-        case 0x445bce:
-          return 0xace;
-        case 0x445bd8:
-          return 0xacf;
-        case 0x445be2:
-          return 0xacd;
-        case 0x445bec:
-          return 0xacc;
-        default:
-          throw new Error('sub_445bb4: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
-      }
+      return dir >= 0 && dir < FACING_SPRITES.length ? FACING_SPRITES[dir] : OTHER_FACING_SPRITE;
     }
 
     // Original: sub_445bf6 at 0x445bf6
     // Moves one step in a direction (only the low 16 bits of direction are used, signed).
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
-      // switch on direction through the original jump table
-      const tgt = ugt(dir, 3) ? 0x445c55 : STEP_JUMP_TABLE[dir];
-      switch (tgt) {
-        case 0x445c0d:
+      // (A jump table for directions 0..3 in the original.)
+      switch (dir) {
+        case 0:
           this.facing = 3;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 0x445c1f:
+        case 1:
           this.facing = 2;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 0x445c31:
+        case 2:
           this.facing = 1;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 0x445c43:
+        case 3:
           this.facing = 0;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 0x445c55:
+        default:
           this.facing = 1;
           this.stepCountdown = 0;
           break;
-        default:
-          throw new Error('sub_445bf6: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
       }
       super.stepInDirection(direction, unused);
       return 0x14;

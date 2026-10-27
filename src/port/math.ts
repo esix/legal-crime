@@ -6,9 +6,6 @@ import { pow } from "./crt.ts";
 // </imports>
 import type { X87 } from "../runtime/x87.ts";
 
-// Jump table of stepCellInDirection's switch (code addresses of the case blocks), indexed by direction 0..3.
-const STEP_DIRECTION_JUMP_TABLE = [0x427c3c, 0x427c48, 0x427c42, 0x427c4e];
-
 // Original: sub_420b10 at 0x420b10
 /** Returns 1 if a < b as unsigned 32-bit values, else 0. */
 export function isUnsignedLess(a: number, b: number): number {
@@ -16,28 +13,25 @@ export function isUnsignedLess(a: number, b: number): number {
 }
 
 // Original: sub_427c28 at 0x427c28
-// packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table.
+// packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table; other
+// directions leave the cell unchanged.
 /** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
 export function stepCellInDirection(packedCell: number, direction: number): number {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
-    if (!ugt(dir, 3)) {
-        switch (STEP_DIRECTION_JUMP_TABLE[dir]) {
-            case 0x427c3c:
-                v = setLo16(v, int16(v) - 1);
-                break;
-            case 0x427c42:
-                v = setLo16(v, int16(v) + 1);
-                break;
-            case 0x427c48:
-                v = setHi16(v, highInt16(v) + 1);
-                break;
-            case 0x427c4e:
-                v = setHi16(v, highInt16(v) - 1);
-                break;
-            default:
-                throw new Error('sub_427c28: unexpected jump target in table 0x4837e8');
-        }
+    switch (dir) {
+        case 0:
+            v = setLo16(v, int16(v) - 1);
+            break;
+        case 1:
+            v = setHi16(v, highInt16(v) + 1);
+            break;
+        case 2:
+            v = setLo16(v, int16(v) + 1);
+            break;
+        case 3:
+            v = setHi16(v, highInt16(v) - 1);
+            break;
     }
     return v;
 }

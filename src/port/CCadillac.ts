@@ -1,10 +1,9 @@
 // The Cadillac: a car unit that carries up to four passengers of its owner (base CCharacter). Its only
-// commands are 0 (order at a cell) and 9 (unload). mobileCellPos is packed: low 16 bits x, high 16 bits y. Some
-// switches dispatch on the original's jump-table targets (the *_JUMP_TABLE arrays below).
+// commands are 0 (order at a cell) and 9 (unload). mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16, ugt } from "../runtime/mem.ts";
+import { highInt16, idiv32, int16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
 import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, randomBelow, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
@@ -15,14 +14,6 @@ import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
-
-// Jump tables of the original's switches (code addresses of the case blocks).
-// Indexed by command 0..9.
-const ISSUE_COMMAND_JUMP_TABLE = [
-    0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f131, 0x42f10a,
-];
-const ADVANCE_ANIMATION_JUMP_TABLE = [0x42f4cf, 0x42f4cf, 0x42f4cf, 0x42f4cf];   // animation kind 0..3
-const DRAW_OFFSET_JUMP_TABLE = [0x42f625, 0x42f5f5, 0x42f5c4, 0x42f595];   // actionState - 1 (0..3)
 
 export class CCadillac extends CCharacter {
     declare passengers: (CCharacter | 0)[];
@@ -123,20 +114,12 @@ export class CCadillac extends CCharacter {
       if (result === 0) {
         return result;
       }
-      if (ugt(cmd, 9)) {
-        return result;
+      // (A jump table for commands 0..9 in the original, where only UNLOAD has a case of its own.)
+      if (cmd === UNIT_COMMAND.UNLOAD) {
+        const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
+        return this.world.issueCommand(command);
       }
-      const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
-      switch (tgt) {
-        case 0x42f10a: {                      // table entry 9 (UNLOAD)
-          const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
-          return this.world.issueCommand(command);
-        }
-        case 0x42f131:                        // table entries 0-8
-          return result;
-        default:
-          throw new Error('sub_42f0e0: unexpected jump-table target 0x' + tgt.toString(16));
-      }
+      return result;
     }
 
     // Original: sub_42f138 at 0x42f138..0x42f1ac
@@ -312,17 +295,11 @@ export class CCadillac extends CCharacter {
       }
       const animKind = this.getAnimationKind();
       const kindIdx = int16(animKind);
-      if (ugt(kindIdx, 3)) {
-        return animKind;
+      // (A jump table for kinds 0..3 in the original, all four entries the same block.)
+      if (kindIdx >= 0 && kindIdx <= 3) {
+        this.animFrame = 0;
       }
-      const tgt = ADVANCE_ANIMATION_JUMP_TABLE[kindIdx];
-      switch (tgt) {
-        case 0x42f4cf:                        // table entries 0-3
-          this.animFrame = 0;
-          return animKind;
-        default:
-          throw new Error('sub_42f494: unexpected jump-table target 0x' + tgt.toString(16));
-      }
+      return animKind;
     }
 
     // Original: sub_42f4e0 at 0x42f4e0..0x42f53d
@@ -347,48 +324,43 @@ export class CCadillac extends CCharacter {
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
       const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42f55f);
       const offY = idiv32((this.stepCountdown * 5 * 2) | 0, getAppTicksPerSecond(), 0x42f577);
-      const stateIdx = (this.actionState - 1) | 0;
-      if (!ugt(stateIdx, 3)) {
-        const tgt = DRAW_OFFSET_JUMP_TABLE[stateIdx];
-        switch (tgt) {
-          case 0x42f595: {                    // actionState 4
-            dx = (offX + -0xc) | 0;
-            dy = offY;
-            if (flag === 0 && offX > 0xa) {
-              dx = (dx + -0x14) | 0;
-              dy = (dy + -0xa) | 0;
-            }
-            return { dx, dy };
+      // Walking states 1..4 (a jump table in the original).
+      switch (this.actionState) {
+        case ACTION_STATE.WALK_X_MINUS: {
+          dx = (offX + -0xc) | 0;
+          dy = offY;
+          if (flag === 0 && offX > 0xa) {
+            dx = (dx + -0x14) | 0;
+            dy = (dy + -0xa) | 0;
           }
-          case 0x42f5c4: {                    // actionState 3
-            dx = (offX + 0xb) | 0;
-            dy = (-offY) | 0;
-            if (flag === 0 && offX > 0xa) {
-              dx = (dx + -0x14) | 0;
-              dy = (dy + 0xa) | 0;
-            }
-            return { dx, dy };
+          return { dx, dy };
+        }
+        case ACTION_STATE.WALK_Y_PLUS: {
+          dx = (offX + 0xb) | 0;
+          dy = (-offY) | 0;
+          if (flag === 0 && offX > 0xa) {
+            dx = (dx + -0x14) | 0;
+            dy = (dy + 0xa) | 0;
           }
-          case 0x42f5f5: {                    // actionState 2
-            dx = (-((offX + 0xc) | 0)) | 0;
-            dy = (-offY) | 0;
-            if (flag === 0 && offX > 0xa) {
-              dx = (dx + 0x14) | 0;
-              dy = (dy + 0xa) | 0;
-            }
-            return { dx, dy };
+          return { dx, dy };
+        }
+        case ACTION_STATE.WALK_X_PLUS: {
+          dx = (-((offX + 0xc) | 0)) | 0;
+          dy = (-offY) | 0;
+          if (flag === 0 && offX > 0xa) {
+            dx = (dx + 0x14) | 0;
+            dy = (dy + 0xa) | 0;
           }
-          case 0x42f625: {                    // actionState 1
-            dx = (0xb - offX) | 0;
-            dy = offY;
-            if (flag === 0 && offX > 0xa) {
-              dx = (dx + 0x14) | 0;
-              dy = (dy + -0xa) | 0;
-            }
-            return { dx, dy };
+          return { dx, dy };
+        }
+        case ACTION_STATE.WALK_Y_MINUS: {
+          dx = (0xb - offX) | 0;
+          dy = offY;
+          if (flag === 0 && offX > 0xa) {
+            dx = (dx + 0x14) | 0;
+            dy = (dy + -0xa) | 0;
           }
-          default:
-            throw new Error('sub_42f540: unexpected jump-table target 0x' + tgt.toString(16));
+          return { dx, dy };
         }
       }
       // Not walking (actionState outside 1..4): the side of the block the car is on picks the offset.
