@@ -615,7 +615,7 @@ export class CPlayer extends CGameObject {
                   return;                   // the original returns a stale value here
                 }
                 let count = 0;
-                let rival: any = 0;
+                let rival: CPlayer | 0 = 0;
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
                 const skipCount = int16(rnd);
                 if (skipCount > 0) {
@@ -785,7 +785,7 @@ export class CPlayer extends CGameObject {
                   return;                   // the original returns a stale value here
                 }
                 let count13 = 0;
-                let rival: any = 0;
+                let rival: CPlayer | 0 = 0;
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
                 const skip13 = int16(rnd);
                 if (skip13 > 0) {

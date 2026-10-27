@@ -20,7 +20,7 @@ import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
-import type { CApp, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CCityBlock, CFactoryObject, CGameObject, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPtr, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6.
@@ -513,7 +513,7 @@ export class CWorld {
 
     // Original: sub_43a873 at 0x43a873
     /** Allocates the width x height map grid and fills every cell with the empty id */
-    initMapGrid(width: number, height: number): any {
+    initMapGrid(width: number, height: number): number {
         const h = int16(height);
         const w = int16(width);
         this.mapWidth = w;
@@ -582,7 +582,7 @@ export class CWorld {
         object.onAddedToWorld();
         if (uint16(object.getPlacementKind()) === 1) {
             const placed = object as CStaticObject;     // placement kind 1: a static object
-            let block: any = 0;
+            let block: CCityBlock | 0 = 0;
             const footSize = int16(placed.getFootprintSize());
             const pos = placed.getPosition();
             let cellX = int16(pos);
@@ -613,7 +613,7 @@ export class CWorld {
             }
             placed.setParentBlock(block);
             if (block) {
-                block.addOccupant(object);
+                block.addOccupant(placed);
             }
         }
         return uint16(this.objectCount - 1);
@@ -873,11 +873,11 @@ export class CWorld {
     // Original: sub_43b271 at 0x43b271
     /** Calls the notification callback fn(context, param, code) if one is set */
     invokeNotifyCallback(param: CGameObject | 0, eventCode: number) {
-        let result: any = this.notifyCallback;
-        if (result !== 0) {
-            result = result(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
+        const callback = this.notifyCallback;
+        if (callback === 0) {
+            return callback;
         }
-        return result;
+        return callback(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
     }
 
     // Original: sub_43b297 at 0x43b297
