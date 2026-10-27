@@ -73,17 +73,13 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             app.packetQueue.enqueuePacket(packet);
         }
         if (app.gameScreen) {
-            if (app.gameScreen) {
-                app.gameScreen.destroyGameScreen();
-                crtOperatorDelete(app.gameScreen);
-            }
+            app.gameScreen.destroyGameScreen();
+            crtOperatorDelete(app.gameScreen);
             app.gameScreen = 0;
         }
         if (app.newGameScreen) {
-            if (app.newGameScreen) {
-                app.newGameScreen.destroyNewGameScreen();
-                crtOperatorDelete(app.newGameScreen);
-            }
+            app.newGameScreen.destroyNewGameScreen();
+            crtOperatorDelete(app.newGameScreen);
             app.newGameScreen = 0;
         }
     } else {
@@ -98,25 +94,19 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             app.gameComm = 0;
         }
         if (app.joinGameScreen) {
-            if (app.joinGameScreen) {
-                app.joinGameScreen.destroyJoinGameScreen();
-                crtOperatorDelete(app.joinGameScreen);
-            }
+            app.joinGameScreen.destroyJoinGameScreen();
+            crtOperatorDelete(app.joinGameScreen);
             app.joinGameScreen = 0;
         }
         if (app.gameScreen) {
-            if (app.gameScreen) {
-                app.gameScreen.destroyGameScreen();
-                crtOperatorDelete(app.gameScreen);
-            }
+            app.gameScreen.destroyGameScreen();
+            crtOperatorDelete(app.gameScreen);
             app.gameScreen = 0;
         }
     }
     if (app.world) {
-        if (app.world) {
-            app.world.destroy();
-            crtOperatorDelete(app.world);
-        }
+        app.world.destroy();
+        crtOperatorDelete(app.world);
         app.world = 0;
     }
     const zero = 0;

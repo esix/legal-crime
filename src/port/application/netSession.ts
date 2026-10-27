@@ -378,10 +378,8 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         return 0;
     }
     if (infoWin) {
-        if (infoWin) {
-            infoWin.releaseSurface();
-            crtOperatorDelete(infoWin);
-        }
+        infoWin.releaseSurface();
+        crtOperatorDelete(infoWin);
     }
     return 0;
 }

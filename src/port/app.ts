@@ -121,10 +121,8 @@ export function queryCommError(): number {
 /** Destroys and frees the global app object and clears its pointer. */
 export function destroyGlobalApp(): void {
     if ((G.app as CApp | 0) !== 0) {
-        if ((G.app as CApp | 0) !== 0) {
-            G.app.destroyApp();
-            crtOperatorDelete(G.app);
-        }
+        G.app.destroyApp();
+        crtOperatorDelete(G.app);
         G.app = 0 as unknown as CApp;
     }
     return; // the original returns no value

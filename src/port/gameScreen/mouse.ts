@@ -35,10 +35,8 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   // Shared tail 0x412421: delete the CInfoWindow (or 0) and return 1.
   const discardInfoWindow = (infoWindow: CInfoWindow | 0) => {
     if (infoWindow) {
-      if (infoWindow) {
-        infoWindow.releaseSurface();
-        crtOperatorDelete(infoWindow);
-      }
+      infoWindow.releaseSurface();
+      crtOperatorDelete(infoWindow);
     }
     return 1;
   };

@@ -434,10 +434,8 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
     let handled = 0;                            // set once a screen has taken the click
     const player = app.videoPlayer;
     if (player) {
-        if (player) {
-            player.destroyVideoWindow();
-            crtOperatorDelete(app.videoPlayer);
-        }
+        player.destroyVideoWindow();
+        crtOperatorDelete(app.videoPlayer);
         app.videoPlayer = 0;
         startAudio(app);
         handled = 1;
@@ -589,10 +587,8 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             }
             const netScreen = app.startNetScreen;
             if (netScreen) {
-                if (netScreen) {
-                    netScreen.destroyStartNetScreen();
-                    crtOperatorDelete(app.startNetScreen);
-                }
+                netScreen.destroyStartNetScreen();
+                crtOperatorDelete(app.startNetScreen);
                 app.startNetScreen = 0;
                 const listComm = app.listCommunication;
                 if (listComm) {

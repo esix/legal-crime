@@ -312,10 +312,8 @@ export class CApp {
     /** CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields. */
     destroyApp() {
         if (this.infoWindow) {
-            if (this.infoWindow) {
-                this.infoWindow.releaseSurface();
-                crtOperatorDelete(this.infoWindow);
-            }
+            this.infoWindow.releaseSurface();
+            crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }
         if (this.listCommunication) {
@@ -327,17 +325,13 @@ export class CApp {
             this.listCommunication = 0;
         }
         if (this.gameComm) {
-            if (this.gameComm) {
-                const comm = this.gameComm;
-                comm.destroy(1);
-            }
+            const comm = this.gameComm;
+            comm.destroy(1);
             this.gameComm = 0;
         }
         if (this.world) {
-            if (this.world) {
-                this.world.destroy();
-                crtOperatorDelete(this.world);
-            }
+            this.world.destroy();
+            crtOperatorDelete(this.world);
             this.world = 0;
         }
         this.font14 = 0;
@@ -351,80 +345,58 @@ export class CApp {
         }
         if (this.display !== 0) {
             if (this.scenarioScreen) {
-                if (this.scenarioScreen) {
-                    this.scenarioScreen.destroyScenarioScreen();
-                    crtOperatorDelete(this.scenarioScreen);
-                }
+                this.scenarioScreen.destroyScenarioScreen();
+                crtOperatorDelete(this.scenarioScreen);
                 this.scenarioScreen = 0;
             }
             if (this.licenceScreen) {
-                if (this.licenceScreen) {
-                    this.licenceScreen.destroyLicenceScreen();
-                    crtOperatorDelete(this.licenceScreen);
-                }
+                this.licenceScreen.destroyLicenceScreen();
+                crtOperatorDelete(this.licenceScreen);
                 this.licenceScreen = 0;
             }
             if (this.mainMenu) {
-                if (this.mainMenu) {
-                    this.mainMenu.releaseSurfaces();
-                    crtOperatorDelete(this.mainMenu);
-                }
+                this.mainMenu.releaseSurfaces();
+                crtOperatorDelete(this.mainMenu);
                 this.mainMenu = 0;
             }
             if (this.creditsScreen) {
-                if (this.creditsScreen) {
-                    this.creditsScreen.releaseSurfaces();
-                    crtOperatorDelete(this.creditsScreen);
-                }
+                this.creditsScreen.releaseSurfaces();
+                crtOperatorDelete(this.creditsScreen);
                 this.creditsScreen = 0;
             }
             if (this.preferencesScreen) {
-                if (this.preferencesScreen) {
-                    this.preferencesScreen.destroyPreferencesScreen();
-                    crtOperatorDelete(this.preferencesScreen);
-                }
+                this.preferencesScreen.destroyPreferencesScreen();
+                crtOperatorDelete(this.preferencesScreen);
                 this.preferencesScreen = 0;
             }
             if (this.newGameScreen) {
-                if (this.newGameScreen) {
-                    this.newGameScreen.destroyNewGameScreen();
-                    crtOperatorDelete(this.newGameScreen);
-                }
+                this.newGameScreen.destroyNewGameScreen();
+                crtOperatorDelete(this.newGameScreen);
                 this.newGameScreen = 0;
             }
             if (this.joinGameScreen) {
-                if (this.joinGameScreen) {
-                    this.joinGameScreen.destroyJoinGameScreen();
-                    crtOperatorDelete(this.joinGameScreen);
-                }
+                this.joinGameScreen.destroyJoinGameScreen();
+                crtOperatorDelete(this.joinGameScreen);
                 this.joinGameScreen = 0;
             }
             if (this.startNetScreen) {
-                if (this.startNetScreen) {
-                    this.startNetScreen.destroyStartNetScreen();
-                    crtOperatorDelete(this.startNetScreen);
-                }
+                this.startNetScreen.destroyStartNetScreen();
+                crtOperatorDelete(this.startNetScreen);
                 this.startNetScreen = 0;
             }
             if (this.gameEndScreen) {
-                if (this.gameEndScreen) {
-                    this.gameEndScreen.destroyGameEndScreen();
-                    crtOperatorDelete(this.gameEndScreen);
-                }
+                this.gameEndScreen.destroyGameEndScreen();
+                crtOperatorDelete(this.gameEndScreen);
                 this.gameEndScreen = 0;
             }
             if (this.gameScreen) {
-                if (this.gameScreen) {
-                    this.gameScreen.destroyGameScreen();
-                    crtOperatorDelete(this.gameScreen);
-                }
+                this.gameScreen.destroyGameScreen();
+                crtOperatorDelete(this.gameScreen);
                 this.gameScreen = 0;
             }
             if (this.videoPlayer) {
-                if (this.videoPlayer) {
-                    this.videoPlayer.destroyVideoWindow();
-                    crtOperatorDelete(this.videoPlayer);
-                }
+                this.videoPlayer.destroyVideoWindow();
+                crtOperatorDelete(this.videoPlayer);
                 this.videoPlayer = 0;
             }
             this.primarySurface = 0;
@@ -781,10 +753,8 @@ export class CApp {
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const oldWindow = this.infoWindow;
         if (oldWindow) {
-            if (oldWindow) {
-                oldWindow.releaseSurface();
-                crtOperatorDelete(this.infoWindow);
-            }
+            oldWindow.releaseSurface();
+            crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }
         this.infoWindow = infoWindow;
