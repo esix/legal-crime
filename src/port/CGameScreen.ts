@@ -23,7 +23,7 @@ import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { byteN, cbyte, elemPtr, fieldPtr, highInt16, idiv32, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../runtime/mem.ts";
+import { cbyte, elemPtr, fieldPtr, highInt16, idiv32, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../runtime/mem.ts";
 import { GetCursorPos, GetKeyState } from "../runtime/win32.ts";
 import { fromDouble, mul, toDouble, x87Gt } from "../runtime/x87.ts";
 import { handleRankWindowCloseClick, playGameSound, setCdMusicMode } from "./app.ts";
@@ -34,6 +34,7 @@ import { drawCommandPanel, drawMenuStrip } from "./gameScreen/hudPanels.ts";
 import { HUD, LARGE_BUTTONS, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
 import { cellToScreen, centerViewOnCell, drawMapView, findObjectAtScreen, scrollViewHalfPage, zoomViewByKey } from "./gameScreen/mapView.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
+import { handleObjectNotification, selectNextObject, selectOnly, toggleObjectSelection } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { readTickCount } from "./gameTime.ts";
 import { KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -42,7 +43,7 @@ import { drawShadowedText } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
-import type { CCharacter, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CPlayer, CStaticObject, CWorld } from "./classes.ts";
+import type { CHudButton, CLocalPlayer, CMapObject, CMsgLog, CPlayer, CStaticObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
@@ -250,7 +251,7 @@ export class CGameScreen {
     // Original: sub_409855 at 0x409855
     /** Cleanup before delete: clears selection/groups, deletes dialogs, clears the surface fields, releases the sprite set. */
     destroyGameScreen() {
-      this.selectOnly(0);
+      selectOnly(this, 0);
       let k = 0;                                          // index into unitGroups
       do {
         const group = this.unitGroups[k];
@@ -322,28 +323,6 @@ export class CGameScreen {
       return; // the original returns a stale value here
     }
 
-    // Original: sub_409b84 at 0x409b84
-    // Toggles the object's membership in the selection list.
-    /** Adds the object to the selection list or removes it if already selected. */
-    toggleObjectSelection(object: CCharacter) {
-      const selection = this.selectionList;
-      let selected = selection.seek(4, 0);
-      if (selected !== 0 && object !== selected) {
-        do {
-          selected = selection.seek(5, 0);
-        } while (selected !== 0 && object !== selected);
-      }
-      if (selected === 0) {
-        object.setSelected(1);
-        this.selectionList.insert(8, object);
-      } else {
-        object.setSelected(0);
-        this.selectionList.removeCurrent();
-      }
-      this.selectedGroupNumber = -1;
-      return this;
-    }
-
     // Original: sub_409c23 at 0x409c23
     /** Every 250 ms sets the redraw flag and advances the sprite set's animation counter. */
     tickSpriteAnimation() {
@@ -391,7 +370,7 @@ export class CGameScreen {
         list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
         first = list.seek(4, 0);
       }
-      this.selectOnly(first);
+      selectOnly(this, first);
       retVal = (first as CMapObject).getPosition();     // the original assumes one of the lists is not empty
       centerViewOnCell(this, retVal);
       setCdMusicMode(2, 1);
@@ -1713,7 +1692,7 @@ export class CGameScreen {
         const messageCell = this.messageLog.getMessageCell(row);
         if (!(int16(messageCell) < 0) && !(highInt16(messageCell) < 0)) {
           centerViewOnCell(this, messageCell);
-          this.selectOnly(this.world.getObjectById(this.world.getCellObjectId(messageCell)) as CStaticObject);
+          selectOnly(this, this.world.getObjectById(this.world.getCellObjectId(messageCell)) as CStaticObject);
           return 0;
         }
       }
@@ -1850,9 +1829,9 @@ export class CGameScreen {
             clicked = 0;
           }
           if ((keyFlags & 4) !== 0 && canAddToSelection !== 0) {
-            this.toggleObjectSelection(clicked);
+            toggleObjectSelection(this, clicked);
           } else {
-            this.selectOnly(clicked);
+            selectOnly(this, clicked);
           }
         }
         this.rubberBandState = 0;
@@ -1909,10 +1888,10 @@ export class CGameScreen {
               && ((unit.getPickHeight() + this.rubberBandEndY) | 0) > screenY
               && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
             if (selectedAny !== 0) {
-              this.toggleObjectSelection(unit);
+              toggleObjectSelection(this, unit);
             } else {
               selectedAny = 1;
-              this.selectOnly(unit);
+              selectOnly(this, unit);
             }
           }
           unit = units.seek(5, 0);
@@ -2217,70 +2196,8 @@ export class CGameScreen {
       } while (unit !== 0);
     }
 
-    // Original: sub_4143e8 at 0x4143e8
-    // flags is tested in its low byte and in its second byte.
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-    handleObjectNotification(flags: number, object: any) {
-      let retVal: any = flags;
-      if ((retVal & 0x48) !== 0) {
-        this.deselectObject(object);
-        retVal = flags;
-        if ((retVal & 8) !== 0) {
-          let groupOffset = 0;                                  // byte offset into unitGroups
-          do {
-            const group = this.unitGroups[(groupOffset / 0x14) | 0];
-            let member = group.seek(4, 0);
-            retVal = member;
-            if (member !== 0) {
-              do {
-                if (member === object) {
-                  const groupIdx = (groupOffset / 0x14) | 0;
-                  const hitGroup = this.unitGroups[groupIdx];
-                  return hitGroup.removeCurrent();
-                }
-                member = group.seek(5, 0);
-                retVal = member;
-              } while (member !== 0);
-            }
-            groupOffset = groupOffset + 0x14;
-          } while (ult(groupOffset, 0xc8));
-        }
-      }
-      if ((byteN(flags, 1) & 0x10) !== 0) {
-        this.notifyFlag910 = 1;
-        retVal = G.app.getCommObject();
-        const comm = retVal;
-        if (comm !== 0) {
-          const playerNumber = object.getPlayerNumber();
-          retVal = comm.deactivatePlayer(playerNumber);
-        }
-      }
-      return retVal;
-    }
-
-    // Original: sub_4144e2 at 0x4144e2
-    /** Removes the object from the selection list if present, resetting state when it becomes empty. */
-    deselectObject(object: CCharacter) {
-      const selList = this.selectionList;
-      let item = selList.seek(4, 0);
-      if (item !== 0 && object !== item) {
-        do {
-          item = selList.seek(5, 0);
-        } while (item !== 0 && object !== item);
-      }
-      if (item === 0) {
-        return 0;                                         // the last list call's result
-      }
-      object.setSelected(0);
-      this.selectionList.removeCurrent();
-      // selection count
-      const count = this.selectionList.items.getCount();
-      if (int16(count) >= 1) {
-        return count;
-      }
-      this.armedButtonIndex = -1;
-      return G.app.setCursor(0);
-    }
+    handleObjectNotification(flags: number, object: any) { return handleObjectNotification(this, flags, object); }
 
     // Original: sub_414683 at 0x414683
     // Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
@@ -2296,29 +2213,6 @@ export class CGameScreen {
         this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
       }
       return; // the original returns a stale value here
-    }
-
-    // Original: sub_4146e0 at 0x4146e0
-    // Also resets selectedGroupNumber to -1.
-    /** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
-    selectOnly(object: CMapObject | 0) {
-      const selection = this.selectionList;
-      let retVal = selection.seek(4, 0);
-      let selected = retVal;
-      if (selected !== 0) {
-        do {
-          selected.setSelected(0);
-          selection.removeCurrent();
-          retVal = selection.seek(4, 0);
-          selected = retVal;
-        } while (selected !== 0);
-      }
-      if (object !== 0) {
-        object.setSelected(1);
-        retVal = this.selectionList.insert(8, object);
-      }
-      this.selectedGroupNumber = -1;
-      return retVal;
     }
 
     // Original: sub_414760 at 0x414760
@@ -2981,7 +2875,7 @@ export class CGameScreen {
           if (entry !== 0) {
             const recallGroup = this.unitGroups[groupIdx];
             do {
-              this.toggleObjectSelection(entry);
+              toggleObjectSelection(this, entry);
               entry = recallGroup.seek(5, 0);
             } while (entry !== 0);
           }
@@ -2999,88 +2893,8 @@ export class CGameScreen {
     /** Resizes the map view rectangle for view-size keys 0x21..0x24. */
     zoomViewByKey(keyCode: number) { return zoomViewByKey(this, keyCode); }
 
-    // Original: sub_414855 at 0x414855
-    // Selects the next eligible object of WORLD_LIST.LOCAL_CHARACTERS after the current selection (wrapping around
-    // once), and centres the view on it.
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
-    selectNextObject() {
-      let passedCurrent = 0;
-      let wrapped = 0;
-      let found = 0;
-      if (this.isSyncWindowShown !== 0) {
-        return this;
-      }
-      if (this.isBannerShown !== 0) {
-        return this;
-      }
-      let current = this.selectionList.seek(4, 0);
-      if (current !== 0) {
-        let keep = false;
-        if (current.isMobileObject() !== 0) {
-          const owner = current.getOwner();
-          const localPlayer = this.world.getLocalPlayer();
-          if (owner === localPlayer) {
-            if (current.isAlive() !== 0) {
-              keep = true;
-            }
-          }
-        }
-        if (!keep) {
-          current = 0;
-          passedCurrent = 1;
-        }
-      } else {
-        passedCurrent = 1;
-      }
-      const list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-      let candidate = list.seek(4, 0);
-      if (candidate !== 0 && passedCurrent === 0) {
-        for (;;) {
-          if (current !== 0 && candidate === current) {
-            passedCurrent = 1;
-          }
-          candidate = list.seek(5, 0);
-          if (candidate === 0 && wrapped === 0) {
-            wrapped = 1;
-            candidate = list.seek(4, 0);
-          }
-          if (candidate === 0) break;
-          if (passedCurrent !== 0) break;
-        }
-      }
-      wrapped = 0;
-      if (candidate !== 0) {
-        for (;;) {
-          if (candidate.getUnitType() === UNIT_TYPE.COLLECTOR) {
-            candidate = list.seek(5, 0);
-            if (candidate === 0 && wrapped === 0) {
-              // 0x477220 = "Next search Courier! Roll over"
-              appendErrorLog("Next search Courier! Roll over", 0x13f3);
-              wrapped = 1;
-              candidate = list.seek(4, 0);
-            }
-          } else {
-            if (candidate.isAlive() !== 0 && candidate.getOwner() !== 0) {
-              found = 1;
-            } else {
-              candidate = list.seek(5, 0);
-              if (candidate === 0 && wrapped === 0) {
-                wrapped = 1;
-                candidate = list.seek(4, 0);
-              }
-            }
-          }
-          if (candidate === 0) break;
-          if (found !== 0) break;
-        }
-      }
-      if (candidate === 0) {
-        return 0;
-      }
-      this.selectOnly(candidate);
-      const position = candidate.getPosition();
-      return centerViewOnCell(this, position);
-    }
+    selectNextObject() { return selectNextObject(this); }
 
 }
 
