@@ -474,7 +474,7 @@ export class CJoinGameScreen {
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.app.getDisplay());
+          res = obj.openInfoWindow();
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
@@ -531,7 +531,7 @@ export class CJoinGameScreen {
           res = obj;
           infoWin = obj;
           if (obj === 0) break;
-          res = obj.openInfoWindow(G.app.getDisplay());
+          res = obj.openInfoWindow();
           if (res === 0) {
             res = cleanupInfoWindow_418b10(infoWin, res);
             break;
@@ -581,8 +581,7 @@ export class CJoinGameScreen {
           if (obj === 0) {
             return res;
           }
-          res = G.app.getDisplay();
-          res = obj.openInfoWindow(res);
+          res = obj.openInfoWindow();
           if (res === 0) {
             return cleanupInfoWindow_418eec(self, res);
           }
@@ -702,8 +701,7 @@ export class CJoinGameScreen {
         if (obj === 0) {
           return res;
         }
-        res = G.app.getDisplay();
-        res = obj.openInfoWindow(res);
+        res = obj.openInfoWindow();
         if (res === 0) {
           return cleanupInfoWindow_418eec(self, res);
         }

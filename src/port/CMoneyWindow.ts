@@ -11,11 +11,15 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CList, CScrollBar, CWorld } from "./classes.ts";
 
 export class CMoneyWindow {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CMoneyWindow").
     declare surface: Surface | 0;
+    declare hoveredButton: number;
+    declare world: CWorld;                         // set by the constructor
+    declare amountSlider: CScrollBar;
+    declare recipientItems: CList;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

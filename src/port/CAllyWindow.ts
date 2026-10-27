@@ -12,7 +12,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CList, CLocalPlayer, CWorld } from "./classes.ts";
 
 // The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows): top row = the player allies us, bottom row = it
 // does not; left column = we ally it (OK sends relation 1), right column = we do not (relation 2).
@@ -48,8 +48,12 @@ const ICON_SLOTS = [
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CAllyWindow").
     declare surface: Surface | 0;
+    declare hoveredButton: number;
+    declare world: CWorld;                         // set by the constructor
+    declare draggedItem: CAllyWindowIcon | 0;
+    declare playerItems: CList;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -64,7 +68,7 @@ export class CAllyWindow {
       this.hoveredButton = -1;
       this.world = world;
       this.draggedItem = 0;
-      const localPlayer = this.world.getLocalPlayer();
+      const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
       const zoneCounters = new Int32Array(4);
       let i = 0;
       do {
@@ -338,7 +342,7 @@ export class CAllyWindow {
         if (dropY > ZONES[3].y2) {
           dropY = ZONES[3].y2;
         }
-        if ((this.draggedItem.getIconX() | 0) > splitX) {
+        if (((this.draggedItem as CAllyWindowIcon).getIconX() | 0) > splitX) {
           if (dropX < ZONES[3].x) {
             dropX = ZONES[3].x;
           }
@@ -360,7 +364,7 @@ export class CAllyWindow {
         if (dropY > ZONES[0].y2) {
           dropY = ZONES[0].y2;
         }
-        if ((this.draggedItem.getIconX() | 0) > splitX) {
+        if (((this.draggedItem as CAllyWindowIcon).getIconX() | 0) > splitX) {
           if (dropX < ZONES[1].x) {
             dropX = ZONES[1].x;
           }
@@ -376,7 +380,7 @@ export class CAllyWindow {
           }
         }
       }
-      const retVal = this.draggedItem.setIconPosition(dropX, dropY);
+      const retVal = (this.draggedItem as CAllyWindowIcon).setIconPosition(dropX, dropY);
       this.draggedItem = 0;
       return retVal;
     }
@@ -418,7 +422,7 @@ export class CAllyWindow {
         if (moveX < ZONES[0].x) {
           moveX = ZONES[0].x;
         }
-        return this.draggedItem.setIconPosition(moveX, moveY);
+        return (this.draggedItem as CAllyWindowIcon).setIconPosition(moveX, moveY);
       }
       if (moveY > 0x1f2 && moveY < 0x20b) {
         if (moveX > 0xfa && moveX < 0x15e) {

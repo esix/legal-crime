@@ -1879,7 +1879,7 @@ export class CApp {
             const newWindow = new CInfoWindow();
             const str = G.stringTable.getString(9, 9);
             const infoWin = newWindow.initInfoWindow(str, 1);
-            if (!infoWin || infoWin.openInfoWindow(this.display) === 0) {
+            if (!infoWin || infoWin.openInfoWindow() === 0) {
                 return loc_41c751(infoWin);
             }
             infoWin.setBodyLine(0, G.stringTable.getString(9, 0xa));
@@ -1895,7 +1895,7 @@ export class CApp {
             const newWindow = new CInfoWindow();
             const str = G.stringTable.getString(9, 0xe);
             const infoWin = newWindow.initInfoWindow(str, 1);
-            if (!infoWin || infoWin.openInfoWindow(this.display) === 0) {
+            if (!infoWin || infoWin.openInfoWindow() === 0) {
                 return loc_41c751(infoWin);
             }
             infoWin.setBodyLine(0, G.stringTable.getString(9, 0xf));
@@ -2050,7 +2050,7 @@ export class CApp {
                 this.isJoinPending = 0;
                 this.joinViaServer = 0;
                 const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x15), 1);
-                if (infoWin.openInfoWindow(this.display) !== 0) {
+                if (infoWin.openInfoWindow() !== 0) {
                     textBuf = format(G.stringTable.getString(9, 0x16), this.hostAddress);
                     infoWin.setBodyLine(0, textBuf);
                     infoWin.setBodyLine(2, G.stringTable.getString(9, 0x17));
@@ -2069,7 +2069,7 @@ export class CApp {
         this.isJoinPending = 0;
         this.joinViaServer = 0;
         const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x18), 1);
-        if (infoWin.openInfoWindow(this.display) !== 0) {
+        if (infoWin.openInfoWindow() !== 0) {
             infoWin.setBodyLine(0, G.stringTable.getString(9, 0x19));
             infoWin.setBodyLine(2, G.stringTable.getString(9, 0x1a));
             infoWin.setBodyLine(3, G.stringTable.getString(9, 0x1b));
@@ -2185,7 +2185,7 @@ export class CApp {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(9, 0x22);
         const infoWin = newWindow.initInfoWindow(str, 1);
-        if (infoWin && infoWin.openInfoWindow(this.display) !== 0) {
+        if (infoWin && infoWin.openInfoWindow() !== 0) {
             msgBuf = format(G.stringTable.getString(9, 0x23), this.hostAddress);
             infoWin.setBodyLine(0, msgBuf);
             infoWin.setBodyLine(2, G.stringTable.getString(9, 0x24));
@@ -2323,7 +2323,7 @@ export class CApp {
             const infoWin = newWindow.initInfoWindow(str, 1);
             this.infoWindow = infoWin;
             if (infoWin) {
-                if (infoWin.openInfoWindow(this.display) === 0) {
+                if (infoWin.openInfoWindow() === 0) {
                     const p = this.infoWindow;
                     if (p) {
                         p.releaseSurface();
@@ -2984,7 +2984,7 @@ export class CApp {
                 if (this.isJoinPending !== 0) {
                     const win = newInfoWindow(0x27);             // string 9/0x27
                     infoWin = win;
-                    if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                    if (win && win.openInfoWindow() !== 0) {
                         win.setBodyLine(0, G.stringTable.getString(9, 0x28));
                         win.setBodyLine(2, G.stringTable.getString(9, 0x29));
                         this.replaceInfoWindow(win, 3);
@@ -2995,7 +2995,7 @@ export class CApp {
             } else if (msgType === 9) {
                 if (this.infoWindow === 0) {
                     const win = newInfoWindow(0x2a);             // string 9/0x2a
-                    if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                    if (win && win.openInfoWindow() !== 0) {
                         win.setBodyLine(0, G.stringTable.getString(9, 0x2b));
                         const fmt = G.stringTable.getString(9, 0x2c);
                         textBuf = format(fmt, MSG9_NAME_STRING);
@@ -3018,7 +3018,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x30);             // string 9/0x30
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                if (win && win.openInfoWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x31));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x32));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x33));
@@ -3030,7 +3030,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x34);             // string 9/0x34
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                if (win && win.openInfoWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x35));
                     win.setBodyLine(3, G.stringTable.getString(9, 0x36));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x37));
@@ -3042,7 +3042,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x38);             // string 9/0x38
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                if (win && win.openInfoWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x39));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x3a));
                     win.setBodyLine(4, G.stringTable.getString(9, 0x3b));
@@ -3054,7 +3054,7 @@ export class CApp {
                 deleteInfoWindow();
                 const win = newInfoWindow(0x3c);             // string 9/0x3c
                 infoWin = win;
-                if (win && win.openInfoWindow(this.display as Display) !== 0) {
+                if (win && win.openInfoWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(9, 0x3d));
                     win.setBodyLine(1, G.stringTable.getString(9, 0x3e));
                     win.setBodyLine(2, G.stringTable.getString(9, 0x3f));

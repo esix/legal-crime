@@ -14,7 +14,7 @@ import { drawShadowedTextAligned, textLines } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { Rect } from "./classes.ts";
 // </imports>
-import type { Display, Surface } from "../host/display.ts";
+import type { Surface } from "../host/display.ts";
 
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.
@@ -25,10 +25,13 @@ const EPISODE_FILE_NAME_PTRS = [
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
-    [key: string]: any;   // fields are not declared yet
-    declare bodyLines: string[];
-    declare title: string;
+    // Fields in layout order (runtime/layouts.js "CInfoWindow").
     declare surface: Surface | 0;
+    declare buttonMode: number;
+    declare title: string;
+    declare bodyLines: string[];
+    declare hoveredButton: number;
+    declare tipIndex: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -76,9 +79,8 @@ export class CInfoWindow {
     }
 
     // Original: sub_447c10 at 0x447c10
-    // The argument is not used.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow(unused1: Display) {
+    openInfoWindow() {
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;
       return loaded;

@@ -12,7 +12,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CList, CWorld } from "./classes.ts";
 
 // OK / Cancel button boxes { x, y, x2, y2 } (compared exclusively).
 const OK_BUTTON = { x: 250, y: 468, x2: 350, y2: 493 };
@@ -28,8 +28,12 @@ const ZONES = [
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CMessageSendWindow").
     declare surface: Surface | 0;
+    declare hoveredButton: number;
+    declare world: CWorld;                         // set by the constructor
+    declare draggedItem: CMessageSendIcon | 0;
+    declare playerItems: CList;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

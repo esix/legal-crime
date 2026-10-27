@@ -2909,7 +2909,7 @@ export class CGameScreen {
           if (!confirmWindow) {
             return tail_412421(confirmWindow);
           }
-          if (confirmWindow.openInfoWindow(G.app.getDisplay()) === 0) {
+          if (confirmWindow.openInfoWindow() === 0) {
             return tail_412421(confirmWindow);
           }
           confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
@@ -2925,7 +2925,7 @@ export class CGameScreen {
         if (!confirmWindow) {
           return tail_412421(confirmWindow);
         }
-        if (confirmWindow.openInfoWindow(G.app.getDisplay()) === 0) {
+        if (confirmWindow.openInfoWindow() === 0) {
           return tail_412421(confirmWindow);
         }
         confirmWindow.setBodyLine(0, G.stringTable.getString(5, 0x53));
@@ -3881,7 +3881,7 @@ export class CGameScreen {
         this.infoWindow = wnd;
       }
       // (the original tests the new window for NULL here and below; it always exists)
-      if (this.infoWindow.openInfoWindow(G.app.getDisplay() as Display) !== 0) {
+      if (this.infoWindow.openInfoWindow() !== 0) {
         return; // the original returns a stale value here
       }
       this.infoWindow.releaseSurface();

@@ -982,8 +982,7 @@ export class CNewGameScreen {
         if (infoWin === 0) {
           return 0;                                       // allocation or initInfoWindow failed
         }
-        result = G.app.getDisplay();
-        result = infoWin.openInfoWindow(result);
+        result = infoWin.openInfoWindow();
         if (result === 0) {
           if (infoWin === 0) {
             return result;

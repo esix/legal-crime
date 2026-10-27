@@ -1241,7 +1241,7 @@ export class CStartNetScreen {
       if (infoWindow === 0) {
         return result;
       }
-      result = infoWindow.openInfoWindow(G.app.getDisplay());
+      result = infoWindow.openInfoWindow();
       if (result === 0) {
         if (infoWindow === 0) {
           return result;
