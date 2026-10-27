@@ -223,9 +223,7 @@ export class CGameList {
           }
         }
 
-        record = new CGameSessionInfo();
-        result = record;
-        record = record.initGameSessionInfo(pkt);
+        record = new CGameSessionInfo().initGameSessionInfo(pkt);
         result = record;
         if (record !== 0) {
           return this.insertSorted(record);

@@ -37,7 +37,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     declare hostName: string;
     declare port: number;
     declare mutex: number;   // mutex HANDLE, 0 when none
-    declare threadHandle: any;   // thread handle from _beginthread
+    declare threadHandle: number;   // thread handle from _beginthread, -1 on failure
     declare keepAliveInterval: number;
     declare retryTimeouts: Int32Array;
     declare sendWindow: number;

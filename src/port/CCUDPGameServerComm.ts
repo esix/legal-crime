@@ -22,8 +22,7 @@ import type { CList, GameCommunication } from "./classes.ts";
 export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
   comm.runThreadLoop();
   crtEndThread();
-  return;
-  // not reached: crtEndThread does not return
+  return; // not reached: crtEndThread does not return
 }
 
 // vtable 0x491780
@@ -31,7 +30,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     declare socket: number;   // SOCKET, -1 when closed
     declare serverPort: number;
     declare mutex: number;   // mutex HANDLE, 0 when none
-    declare threadHandle: any;   // thread handle from _beginthread
+    declare threadHandle: number;   // thread handle from _beginthread, -1 on failure
     declare localAddress: SockAddrIn;
     declare serverAddress: SockAddrIn;
     declare serverHostName: string;
@@ -342,8 +341,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           appendErrorLog("CCUDPGameServerComm::Stop wait failed", err);
         }
       }
-      return;
-      // the original returns a stale value here, which no caller reads
+      return; // the original returns a stale value here, which no caller reads
     }
 
     // Original: sub_465e43 at 0x465e43
@@ -901,8 +899,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.gamePacketInbox.destroyList();
       this.sendQueue.destroyList();
       this.receiveQueue.destroyList();
-      return;
-      // the original returns a stale value here
+      return; // the original returns a stale value here
     }
 }
 

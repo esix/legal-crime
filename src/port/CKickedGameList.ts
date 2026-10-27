@@ -43,9 +43,8 @@ export class CKickedGameList {
     // Returns the result of the last call made (0 when the record could not be built).
     /** Records being kicked from the session (id, host name, port). */
     recordKick(session: CGameSessionInfo) {
-      let result;
+      let result: any;
       let entry: any = new CKickedGameEntry();
-      result = entry;
       const port = session.getSessionPort();
       const hostName = session.getSessionHostName();
       const sessionId = session.getSessionId();

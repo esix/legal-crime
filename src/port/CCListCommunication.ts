@@ -30,7 +30,7 @@ export class CCListCommunication {
     declare isRunning: number;
     declare peerList: CList<CNetAddress>;
     declare serverAddressList: CList<CNetAddress>;
-    declare receiveThread: any;   // thread handle from _beginthread
+    declare receiveThread: number;   // thread handle from _beginthread, -1 on failure
     declare clientId: number;
     declare sessionId: number;
     declare licenceId: number;
@@ -120,8 +120,7 @@ export class CCListCommunication {
       this.peerList.destroyList();
       this.incomingQueue.destroyList();
       this.outgoingQueue.destroyList();
-      return;
-      // the original returns a stale, unset value
+      return; // the original returns a stale, unset value
     }
 
     // Original: sub_4401e1 at 0x4401e1

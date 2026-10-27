@@ -79,10 +79,8 @@ export class CPendingServerPacket extends CRefItem {
         if ((rc | 0) <= dueTick) {
             return rc;
         }
-        let outMsg: any = new CDatagram();
+        const outMsg = new CDatagram().initDatagram();
         rc = outMsg;
-        rc = outMsg.initDatagram();
-        outMsg = rc;
         if (outMsg === 0) {
             return rc;
         }

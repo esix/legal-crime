@@ -309,10 +309,8 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CData
     if (msg === 0) {
         return result;
     }
-    item = new CLobbyPlayer();
+    item = new CLobbyPlayer().initLobbyPlayer(msg);
     result = item;
-    result = item.initLobbyPlayer(msg);
-    item = result;
     if (item !== 0) {
         result = insertPlayerSorted(playerList, item);
         return result;
