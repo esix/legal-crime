@@ -11,6 +11,7 @@ import { cString, crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e4bc
 export class CLobbyChatLine extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare lines: string[];
     declare text: string;
     // Original: sub_45f980 at 0x45f980

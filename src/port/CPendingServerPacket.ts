@@ -10,6 +10,7 @@ import { readTickCount } from "./gameTime.js";
 
 // vtable 0x48e7f4
 export class CPendingServerPacket extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_4614c0 at 0x4614c0
     // Deleting destructor.
     destroy(flags: any) {

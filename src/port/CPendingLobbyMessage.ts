@@ -11,6 +11,7 @@ import type { CCListCommunication } from "./classes.ts";
 
 // vtable 0x48e4a4
 export class CPendingLobbyMessage extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_45f570 at 0x45f570
     // Deleting destructor.
     destroy(flags: any) {

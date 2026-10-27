@@ -9,6 +9,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48d6b0
 export class CNetAddress extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_442110 at 0x442110
     // Deleting destructor.
     destroy(flags: any) {

@@ -10,6 +10,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48d620
 export class CGameSessionInfo extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare hostName: string;
     declare description: string;
     declare comment: string;

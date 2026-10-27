@@ -14,6 +14,7 @@ import type { CCUDPGameCommunication } from "./classes.ts";
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
     /** Set last in-order received sequence (+0x5c). */

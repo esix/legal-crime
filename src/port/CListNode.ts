@@ -7,6 +7,10 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x478f70
 export class CListNode extends CRefItem {
+    declare next: CListNode | 0;
+    declare prev: CListNode | 0;
+    declare item: CRefItem;   // set by the constructor and never cleared
+    declare sortKey: number;
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting destructor.
     destroy(flags: number) {

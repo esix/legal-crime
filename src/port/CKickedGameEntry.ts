@@ -8,6 +8,7 @@ import { readTickCount } from "./gameTime.js";
 // </imports>
 
 export class CKickedGameEntry extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare hostName: string;
     // Original: sub_464370 at 0x464370
     // Deleting destructor.

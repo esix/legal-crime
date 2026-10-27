@@ -9,7 +9,8 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x477800
 export class CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare tag: number;        // int16
+    declare refCount: number;   // int16
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

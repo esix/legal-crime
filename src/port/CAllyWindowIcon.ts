@@ -8,6 +8,7 @@ import type { CAIPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e228
 export class CAllyWindowIcon extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_45c210 at 0x45c210
     // Deleting destructor.
     destroy(flags: number) {

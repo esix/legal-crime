@@ -8,6 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e234
 export class CTickerText extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare nameText: string;
     // Original: sub_45c590 at 0x45c590
     // Deleting destructor.

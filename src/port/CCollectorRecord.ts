@@ -8,6 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x47cf20
 export class CCollectorRecord extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
     destroy(flags: any) {

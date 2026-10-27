@@ -12,6 +12,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48d8c4
 export class CGameSetupPlayer extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare infoText: string;
     declare playerName: string;
     // Original: sub_444d20 at 0x444d20

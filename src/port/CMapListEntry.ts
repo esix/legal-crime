@@ -9,6 +9,7 @@ import { cString, crtOperatorDelete, format } from "./crt.js";
 // </imports>
 
 export class CMapListEntry extends CRefItem {
+    [key: string]: any;   // fields are not declared yet
     declare displayText: string;
     declare mapName: string;
     // Original: sub_448610 at 0x448610

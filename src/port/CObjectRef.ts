@@ -4,9 +4,11 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
+import type { CGameObject } from "./classes.ts";
 
 // vtable 0x4777f8
 export class CObjectRef extends CRefItem {
+    declare target: CGameObject;   // set by the constructor and never cleared
     // Original: sub_4176e0 at 0x4176e0
     // Deleting destructor.
     destroy(flags: number) {
@@ -32,7 +34,7 @@ export class CObjectRef extends CRefItem {
 
     // Original: sub_417650 at 0x417650
     /** Constructor (CObjectRef). */
-    initObjectRef(targetObj: any): any {
+    initObjectRef(targetObj: CGameObject): any {
         this.initRefItem(0);
         this.target = targetObj;
         setClass(this, CObjectRef);
