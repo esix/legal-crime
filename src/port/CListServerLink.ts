@@ -8,11 +8,17 @@ import { initLayout } from "../runtime/layouts.js";
 import { CDatagram, CPendingServerPacket } from "./classes.ts";
 import { memset } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
+import type { CList } from "./classes.ts";
 // </imports>
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
 export class CListServerLink {
-    [key: string]: any;   // fields are not declared yet
+    declare pendingPackets: CList;   // of CPendingServerPacket
+    declare sequenceNumber: number;
+    declare lastKeepaliveTick: number;
+    declare hasServerReply: number;
+    declare replyTick: number;
+    declare serverAddressBlock: Uint8Array;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -53,7 +59,7 @@ export class CListServerLink {
 
     // Original: sub_41ee90 at 0x41ee90
     /** Returns the 16-byte server address block. */
-    getServerAddress() {
+    getServerAddress(): any {   // any: CStartNetScreen reads it as a SOCKADDR_IN
       return this.serverAddressBlock;
     }
 
@@ -69,7 +75,7 @@ export class CListServerLink {
     // Original: sub_4611f3 at 0x4611f3
     // Returns 1 (record allocation failed), 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
-    enqueuePacket(packet: any) {
+    enqueuePacket(packet: CDatagram) {
       packet.patchPayloadDwordAt0a(this.sequenceNumber);
       this.sequenceNumber = (this.sequenceNumber + 1) | 0;
       if (this.sequenceNumber < 0) {
@@ -94,15 +100,15 @@ export class CListServerLink {
     // The received packet is deleted here. Returns the result of the last call on the taken path (the original
     // has no constant return value).
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
-    handleServerReply(packet: any) {
-      let result = packet.getMessageType();
+    handleServerReply(packet: CDatagram) {
+      let result: any = packet.getMessageType();
       if (result === 0x7e) {
         let entry = this.pendingPackets.moveFirst();
         result = entry;
         while (entry !== 0) {
           result = entry.matchesPendingPacketSequence(packet);
           if (result !== 0) {
-            if (packet !== 0) {
+            if ((packet as CDatagram | 0) !== 0) {
               result = packet.destroy(1);
             }
             result = this.pendingPackets.removeCurrent();
@@ -128,7 +134,7 @@ export class CListServerLink {
         }
       }
       // any other packet type
-      if (packet !== 0) {
+      if ((packet as CDatagram | 0) !== 0) {
         result = packet.destroy(1);
       }
       return result;
