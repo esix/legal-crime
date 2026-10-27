@@ -1,16 +1,26 @@
-// The C runtime of the original game (Symantec C++ 7.x): string, formatting (printf/scanf), heap, x87 float and
-// 64-bit integer routines, each a literal port of the library code. The internal library routines they depend on
-// (_doprnt, _doscan, the float hooks, strtod, ...) are module-local helpers; _doscan is exported for
-// gameFiles.ts, which replaces the library's file streams. Every x87 ST value is an X87 (x87.ts).
-// Callers zero-initialise objects after operator new; delete / free are no-ops; unbounded string copies are
-// ported literally (see crtStrSink). Network threads (_beginthread/_endthread) are not ported.
-// Library state (atexit stack, malloc bins) lives in this module, not in G — except the
-// rand seed G.crtRandomState, which game-visible ctype reads alias.
-// ===================================================================================
-// Byte operands. A char[] / raw buffer is a typed array; a constant string is a JS string
-// (read-only). Any typed array is accessed through a Uint8Array view of its bytes, so
-// memset/memmove of Int16Array/Int32Array buffers move bytes, exactly as the original does.
-// ===================================================================================
+// The C runtime library of the original game (Symantec C++ 7.x), as the game code calls it: memory and string
+// functions, printf / scanf formatting, the x87 float helpers and pow, 64-bit integer helpers, heap, time, rand and
+// process exit. Each exported function is a literal port of the library routine at the address its "Original:" line
+// gives. The internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are
+// module-local helpers. Every x87 ST value is an X87 (runtime/x87.ts).
+//
+// Simplifications: callers zero-initialise objects after operator new, so delete / free are no-ops; unbounded string
+// copies are ported literally but cannot overwrite neighbouring memory (see crtStrSink); the network threads
+// (_beginthread / _endthread) are not ported. Library state (the atexit stack, the shared struct tm) lives in this
+// module, not in G, except the rand seed G.crtRandomState, which the ctype table reads alias.
+//
+// Operands. The game state has no flat memory, so a C pointer argument takes one of these forms (runtime/mem.ts):
+//   - a typed array: a char[] or raw buffer. Any typed array is accessed through a Uint8Array view of its bytes, so
+//     memset / memmove of an Int16Array or Int32Array move bytes, exactly as the original does;
+//   - a JS string: a constant C string, read-only (its cp1251 bytes and a NUL);
+//   - a struct object (with a layout, obj.__cls) or a FieldPtr into one: the block starting at that byte of the
+//     struct, resolved field by field through LAYOUT_FIELDS (runtime/layouts.ts);
+//   - an ElemPtr: a run of elements of a JS Array, with the C element stride.
+// memmove / memset take any of them; a copy between a struct and a byte buffer serialises the struct's fields to
+// their byte image and back. Whatever has no byte image in JS (a pointer, part of a field) throws with UNVERIFIED.
+//
+// Sections: byte operands; struct / element blocks; struct <-> bytes; byte writes; the ctype table; char / string;
+// printf; scanf; floating point and pow; heap; time; rand; 64-bit integers; process.
 // <imports>
 import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
@@ -20,11 +30,12 @@ import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layout
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import type { LayoutElem, LayoutField, LayoutType } from "../runtime/layouts.ts";
 import type { Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
 // </imports>
 
-// A byte view made from a JS string (crtStringBytes): writes to it throw.
+// A byte view of a char* operand; one made from a JS string (crtStringBytes) is marked readOnly and writes to it throw.
 type CrtBytes = Uint8Array & { readOnly?: boolean };
 // The struct tm record of gmtime (CRT_tm layout).
 export interface CrtTm {
@@ -40,26 +51,31 @@ export interface CrtTm {
 }
 // The state of one _doscan call (shared with the scanset and float-hook routines).
 interface CrtScanState {
-    F: Uint8Array;
-    fi: number;
-    nread: number;
-    nassigned: number;
-    width: number;
-    flags: number;
-    ch: number;
-    dst: any;
-    dstB: any;
+    F: Uint8Array;          // the format
+    fi: number;             // index of the next format byte
+    nread: number;          // characters consumed (%n)
+    nassigned: number;      // fields assigned (the return value)
+    width: number;          // field width left
+    flags: number;          // 1 '-' seen, 2 '*' (suppress), 4 'h', 8 'l', 0x10 'L', 0x20 'll'
+    ch: number;             // the current input character (-1 at the end)
+    dst: any;               // the current out-arg: a Ref for numbers, a byte operand for %s / %c / %[
+    dstB: any;              // the byte view of dst for the text conversions
     getc: () => number;
 }
 
-function crtB(p: any): CrtBytes {
-    const v = crtView(p);
+// ===================================================================================
+// Byte operands
+// ===================================================================================
+
+// char* operand -> a Uint8Array view starting at the pointed-to byte.
+function crtByteView(p: any): CrtBytes {
+    const v = crtTypedView(p);
     if (v instanceof Uint8Array) return v;
     return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
 }
 // char* operand -> a typed array starting at the pointed-to byte. A FieldPtr / struct object resolves to the
 // char[] (or other scalar-array) member it points into.
-function crtView(p: any): ArrayBufferView {
+function crtTypedView(p: any): ArrayBufferView {
     if (typeof p === 'string') return crtStringBytes(p);                   // JS string (read-only)
     if (ArrayBuffer.isView(p)) return p;
     if (p instanceof FieldPtr) return crtStructView(p.obj, crtLayout(p.obj), p.off);
@@ -80,7 +96,7 @@ function crtStringMemberAt(s: string, rel: number): CrtBytes {
 }
 // The byte image of a text field of w bytes: the cp1251 text, the NUL, zero padding.
 // UNVERIFIED: a text that does not fit with its NUL would overflow the member in the original; it throws.
-function crtStringImage(s: string, w: number, what: any): Uint8Array {
+function crtStringImage(s: string, w: number, what: string | number): Uint8Array {
     const b = encodeCp1251(s);
     if (b.length >= w) throw new Error('UNVERIFIED: text field ' + what + ' (' + b.length + ' chars) does not fit ' + w + ' bytes');
     const out = new Uint8Array(w);
@@ -94,35 +110,46 @@ function crtStringFromImage(bytes: Uint8Array): string {
 }
 
 // ===================================================================================
-// Struct / element operands of the block shims. A struct object carries
-// its class in the non-enumerable __cls (zeroInit); LAYOUT_FIELDS gives its fields by byte offset.
-// A block range [off, off+n) is copied/zeroed field by field; a field only partly inside the range
-// has no byte image in JS and throws (UNVERIFIED). An ElemPtr range must hold whole elements.
-// Struct / ElemPtr <-> byte buffer copies (de)serialize the fields (crtSerialize / crtDeserialize below).
+// Struct / element blocks. A struct object carries its layout name in the non-enumerable __cls (zeroInit);
+// LAYOUT_FIELDS gives its fields by byte offset. A block range [off, off+n) is copied / zeroed field by field;
+// a field only partly inside the range has no byte image in JS and throws (UNVERIFIED). An ElemPtr range must
+// hold whole elements. Struct / ElemPtr <-> byte buffer copies (de)serialise the fields (next section).
 // ===================================================================================
+
+// A layout field, or a pseudo-field for element `key` (an index) of a JS Array member (crtElemField / crtElemPseudo).
+type CrtField = Omit<LayoutField, 'key'> & { key: string | number };
+// Bytes [off, ...) of struct obj, whose fields (by byte offset) are `fields`.
+interface CrtStructRange { obj: any; fields: readonly CrtField[]; off: number }
+// Elements arr[i], arr[i+1], ... of C stride `size`; elem is the layout element descriptor when known, else 0.
+interface CrtElemRange { arr: any[]; i: number; size: number; elem: LayoutElem | 0 }
+type CrtBytesBlock = { k: 'bytes', b: CrtBytes };
+type CrtStructBlock = { k: 'struct' } & CrtStructRange;
+type CrtElemsBlock = { k: 'elems' } & CrtElemRange;
+// A block operand of the memory functions, resolved for a range of n bytes (crtBlock).
+type CrtBlock = CrtBytesBlock | CrtStructBlock | CrtElemsBlock;
 
 function crtIsStruct(p: any): boolean {
     return typeof p === 'object' && !Array.isArray(p) && !ArrayBuffer.isView(p) &&       // NULL is 0, never an object
         !(p instanceof ElemPtr) && !(p instanceof FieldPtr);
 }
-function crtLayout(obj: any): readonly any[] {
+function crtLayout(obj: any): readonly LayoutField[] {
     const f = LAYOUT_FIELDS[obj.__cls];
     if (!f) throw new Error('crt: struct operand has no zeroInit layout (__cls ' + obj.__cls + ')');
     return f;
 }
-// byte view of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned)
+// View of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned).
 function crtTypedAt(arr: any, rel: number): any {
     const bpe = arr.BYTES_PER_ELEMENT;
     if (rel % bpe === 0) return arr.subarray(rel / bpe);
     return new Uint8Array(arr.buffer, arr.byteOffset + rel, arr.byteLength - rel);
 }
-// pseudo-field list for the elements of a JS Array member (element k = field at k*width, key k)
-function crtElemField(f: any, k: number): any {
-    const e = f.elem;
+// Pseudo-field for element k of the JS Array member f (element k = a field at k * width, key k).
+function crtElemField(f: CrtField, k: number): CrtField {
+    const e = f.elem as LayoutElem;
     return { off: Math.imul(k, e.width), key: k, width: e.width, type: e.type, count: e.count, elem: e.elem, nested: e.nested };
 }
 // char* into a struct at byte `off`: descend to the scalar-array member that contains it.
-function crtStructView(obj: any, fields: readonly any[], off: number): any {
+function crtStructView(obj: any, fields: readonly CrtField[], off: number): any {
     for (;;) {
         let f: any = 0;
         for (const g of fields) if (g.off <= off && off < g.off + g.width) { f = g; break; }
@@ -139,10 +166,9 @@ function crtStructView(obj: any, fields: readonly any[], off: number): any {
     }
 }
 
-// Block operand for a range of n bytes: { k: 'bytes', b } | { k: 'struct', obj, fields, off } |
-// { k: 'elems', arr, i, size, elem? } (elem = the layout element descriptor when known).
-function crtBlock(p: any, n: number): any {
-    if (ArrayBuffer.isView(p)) return { k: 'bytes', b: crtB(p) };
+// Resolves a memory-function operand for a range of n bytes (see CrtBlock).
+function crtBlock(p: any, n: number): CrtBlock {
+    if (ArrayBuffer.isView(p)) return { k: 'bytes', b: crtByteView(p) };
     if (p instanceof ElemPtr) return { k: 'elems', arr: p.arr, i: p.i, size: p.size, elem: 0 };
     if (Array.isArray(p)) throw new Error('crt: a bare JS Array as a block operand; pass elemPtr(arr, i, size)');
     if (typeof p === 'string') throw new Error('crt: a JS string as a block operand (strings are read-only)');
@@ -151,7 +177,7 @@ function crtBlock(p: any, n: number): any {
     throw new Error('crt: block operand is not a buffer, struct, ElemPtr or FieldPtr');
 }
 // Narrow a struct range to the innermost member that contains all of it.
-function crtDescend(obj: any, fields: readonly any[], off: number, n: number): any {
+function crtDescend(obj: any, fields: readonly CrtField[], off: number, n: number): CrtBlock {
     for (;;) {
         let f: any = 0;
         for (const g of fields) if (g.off <= off && off + n <= g.off + g.width) { f = g; break; }
@@ -172,17 +198,17 @@ function crtDescend(obj: any, fields: readonly any[], off: number, n: number): a
         obj = arr; fields = [crtElemField(f, k)]; off = rel;
     }
 }
-// Fields of a struct block whose offsets fall in [off, off+n); a field cut by either end throws.
-function crtFieldsIn(X: any, n: number): any[] {
-    const out: any[] = [];
-    for (const f of X.fields) {
+// Fields of a struct range whose offsets fall in [off, off+n); a field cut by either end throws.
+function crtFieldsIn(range: CrtStructRange, n: number): CrtField[] {
+    const out: CrtField[] = [];
+    for (const f of range.fields) {
         const end = f.off + f.width;
-        if (f.off < X.off && end > X.off) {
-            throw new Error('UNVERIFIED partial field ' + f.key + ' of ' + X.obj.__cls + ' (range starts inside it at +0x' + X.off.toString(16) + ')');
+        if (f.off < range.off && end > range.off) {
+            throw new Error('UNVERIFIED partial field ' + f.key + ' of ' + range.obj.__cls + ' (range starts inside it at +0x' + range.off.toString(16) + ')');
         }
-        if (f.off >= X.off && f.off < X.off + n) {
-            if (end > X.off + n) {
-                throw new Error('UNVERIFIED partial field ' + f.key + ' of ' + X.obj.__cls + ' (range ends inside it at +0x' + (X.off + n).toString(16) + ')');
+        if (f.off >= range.off && f.off < range.off + n) {
+            if (end > range.off + n) {
+                throw new Error('UNVERIFIED partial field ' + f.key + ' of ' + range.obj.__cls + ' (range ends inside it at +0x' + (range.off + n).toString(16) + ')');
             }
             out.push(f);
         }
@@ -190,8 +216,8 @@ function crtFieldsIn(X: any, n: number): any[] {
     return out;
 }
 const CRT_INT_TYPES: Record<string, number> = { 'i8': 1, 'u8': 1, 'i16': 1, 'u16': 1, 'i32': 1, 'u32': 1 };
-// store an integer bit pattern into a scalar of type t (C truncation)
-function crtTrunc(t: string, v: number): number {
+// Store an integer bit pattern into a scalar of type t (C truncation).
+function crtTrunc(t: LayoutType, v: number): number {
     switch (t) {
         case 'i8': return (v << 24) >> 24;
         case 'u8': return v & 0xff;
@@ -202,24 +228,24 @@ function crtTrunc(t: string, v: number): number {
     }
     throw new Error('crtTrunc: ' + t);
 }
-// copy one member (layout descriptor df <- sf, same width) between holders
-function crtCopyMember(dstObj: any, df: any, sh: any, sf: any): void {
+// Copy one member between holders: field df of dstObj <- field sf of srcObj (same width).
+function crtCopyMember(dstObj: any, df: CrtField, srcObj: any, sf: CrtField): void {
     if (df.width !== sf.width) throw new Error('UNVERIFIED memmove: member width mismatch ' + df.key + '/' + sf.key);
     if (df.key === 'vtable' || sf.key === 'vtable') {          // the vtable pointer is the object's class
         if (df.key !== sf.key) throw new Error('memmove: vtable copied to or from another member');
-        Object.setPrototypeOf(dstObj, Object.getPrototypeOf(sh));
+        Object.setPrototypeOf(dstObj, Object.getPrototypeOf(srcObj));
         return;
     }
     const st = sf.type, dt = df.type;
     if (st === 'struct' || dt === 'struct') {
         if (st !== dt) throw new Error('UNVERIFIED memmove: struct <-> non-struct member ' + df.key);
-        crtStructCopy({ obj: dstObj[slotKey(dstObj, df.key)], fields: LAYOUT_FIELDS[df.nested], off: 0 },
-                      { obj: sh[slotKey(sh, sf.key)], fields: LAYOUT_FIELDS[sf.nested], off: 0 }, df.width);
+        crtStructCopy({ obj: dstObj[slotKey(dstObj, df.key)], fields: LAYOUT_FIELDS[df.nested as string], off: 0 },
+                      { obj: srcObj[slotKey(srcObj, sf.key)], fields: LAYOUT_FIELDS[sf.nested as string], off: 0 }, df.width);
         return;
     }
     if (st === 'array' || dt === 'array') {
         if (st !== dt) throw new Error('UNVERIFIED memmove: array <-> non-array member ' + df.key);
-        const da = dstObj[slotKey(dstObj, df.key)], sa = sh[slotKey(sh, sf.key)];
+        const da = dstObj[slotKey(dstObj, df.key)], sa = srcObj[slotKey(srcObj, sf.key)];
         if (typeof da === 'string' || typeof sa === 'string') {          // text fields
             const text = typeof sa === 'string' ? sa : crtStringFromImage(crtTypedBytes(sa, sf.width, sf.key));
             if (typeof da === 'string') dstObj[slotKey(dstObj, df.key)] = text;
@@ -231,14 +257,15 @@ function crtCopyMember(dstObj: any, df: any, sh: any, sf: any): void {
                 .set(new Uint8Array(sa.buffer, sa.byteOffset, da.byteLength));   // equal widths; set() is overlap-safe
             return;
         }
-        if (df.elem.width !== sf.elem.width || df.count !== sf.count) {
+        const de = df.elem as LayoutElem, se = sf.elem as LayoutElem;
+        if (de.width !== se.width || df.count !== sf.count) {
             throw new Error('UNVERIFIED memmove: array members of different shape ' + df.key);
         }
-        crtElemsCopy({ arr: da, i: 0, size: df.elem.width, elem: df.elem },
-                     { arr: sa, i: 0, size: sf.elem.width, elem: sf.elem }, df.count);
+        crtElemsCopy({ arr: da, i: 0, size: de.width, elem: de },
+                     { arr: sa, i: 0, size: se.width, elem: se }, df.count as number);
         return;
     }
-    const v = sh[slotKey(sh, sf.key)];
+    const v = srcObj[slotKey(srcObj, sf.key)];
     if (st === dt) { dstObj[slotKey(dstObj, df.key)] = v; return; }
     // A reference held in a 4-byte member (a pointer in a field the layout types i32/u32, or a ptr field) is
     // copied as is: memmove copies the pointer's 4 bytes unchanged, and crtTrunc would turn the object into 0.
@@ -248,37 +275,38 @@ function crtCopyMember(dstObj: any, df: any, sh: any, sf: any): void {
     if (CRT_INT_TYPES[st] && CRT_INT_TYPES[dt]) { dstObj[slotKey(dstObj, df.key)] = crtTrunc(dt, v); return; }
     throw new Error('UNVERIFIED memmove: ' + st + ' -> ' + dt + ' member ' + df.key + ' (bit reinterpretation)');
 }
-// struct range copy (memmove semantics: backward when the ranges overlap inside one object)
-function crtStructCopy(D: any, S: any, n: number): void {
-    const df = crtFieldsIn(D, n), sf = crtFieldsIn(S, n);
-    const pairs: any[][] = [];
+// Struct range copy (memmove semantics: backward when the ranges overlap inside one object).
+function crtStructCopy(dst: CrtStructRange, src: CrtStructRange, n: number): void {
+    const df = crtFieldsIn(dst, n), sf = crtFieldsIn(src, n);
+    const pairs: CrtField[][] = [];
     let j = 0;
     for (const f of sf) {
-        const rel = f.off - S.off;
-        if (j >= df.length || df[j].off - D.off !== rel) {
-            throw new Error('UNVERIFIED memmove: no destination field at +0x' + (D.off + rel).toString(16) + ' of ' + D.obj.__cls);
+        const rel = f.off - src.off;
+        if (j >= df.length || df[j].off - dst.off !== rel) {
+            throw new Error('UNVERIFIED memmove: no destination field at +0x' + (dst.off + rel).toString(16) + ' of ' + dst.obj.__cls);
         }
         pairs.push([df[j], f]);
         j++;
     }
     if (j !== df.length) {
-        throw new Error('UNVERIFIED memmove: destination field ' + df[j].key + ' of ' + D.obj.__cls + ' has no source field');
+        throw new Error('UNVERIFIED memmove: destination field ' + df[j].key + ' of ' + dst.obj.__cls + ' has no source field');
     }
-    const backward = D.obj === S.obj && S.off < D.off && D.off < S.off + n;
-    if (backward) { for (let k = pairs.length - 1; k >= 0; k--) crtCopyMember(D.obj, pairs[k][0], S.obj, pairs[k][1]); }
-    else { for (const pr of pairs) crtCopyMember(D.obj, pr[0], S.obj, pr[1]); }
+    const backward = dst.obj === src.obj && src.off < dst.off && dst.off < src.off + n;
+    if (backward) { for (let k = pairs.length - 1; k >= 0; k--) crtCopyMember(dst.obj, pairs[k][0], src.obj, pairs[k][1]); }
+    else { for (const pr of pairs) crtCopyMember(dst.obj, pr[0], src.obj, pr[1]); }
 }
-// Kind of element arr[j] of an ElemPtr block: 'struct' (embedded struct, copied field-wise),
-// 'typed' (embedded scalar array), 'value' (scalar or pointer: copied by value / reference).
-function crtElemKind(B: any, j: number): string {
+// Kind of element arr[j] of an element range: 'struct' (embedded struct, copied field-wise), 'typed' (embedded
+// scalar array), 'text' (embedded char[] held as a JS string), 'array' (embedded array held as a JS Array) or
+// 'value' (scalar or pointer: copied by value / reference).
+function crtElemKind(elems: CrtElemRange, j: number): string {
     // UNVERIFIED: the original would run past the end of the array here; JS has no adjacent memory.
-    if (j < 0 || j >= B.arr.length) throw new Error('crt: ElemPtr range outside the array (index ' + j + ')');
-    if (B.elem) {
-        if (B.elem.type === 'struct') return 'struct';
-        if (B.elem.type === 'array') return typeof B.arr[j] === 'string' ? 'text' : ArrayBuffer.isView(B.arr[j]) ? 'typed' : 'array';
+    if (j < 0 || j >= elems.arr.length) throw new Error('crt: ElemPtr range outside the array (index ' + j + ')');
+    if (elems.elem) {
+        if (elems.elem.type === 'struct') return 'struct';
+        if (elems.elem.type === 'array') return typeof elems.arr[j] === 'string' ? 'text' : ArrayBuffer.isView(elems.arr[j]) ? 'typed' : 'array';
         return 'value';
     }
-    const v = B.arr[j];
+    const v = elems.arr[j];
     if (typeof v === 'string') return 'text';
     if (ArrayBuffer.isView(v)) return 'typed';
     if (typeof v === 'object' && !Array.isArray(v) && ('__cls' in v)) {
@@ -286,100 +314,106 @@ function crtElemKind(B: any, j: number): string {
         const sz = LAYOUT_SIZE[v.__cls];
         // Layout names "<Owner>@0xNN[]" are generated only for inline (embedded) struct arrays,
         // so their elements are embedded structs whatever their size; nothing ever points at them by that class.
-        if (v.__cls.indexOf('@') >= 0 && (sz === B.size || sz === 0)) return 'struct';
-        if (sz === B.size && B.size !== 4) return 'struct';
-        if (B.size === 4 && sz !== 4 && sz !== 0) return 'value';
-        throw new Error('UNVERIFIED: ElemPtr element ' + v.__cls + ' (size ' + sz + ', stride ' + B.size + ') may be an embedded struct or a pointer');
+        if (v.__cls.indexOf('@') >= 0 && (sz === elems.size || sz === 0)) return 'struct';
+        if (sz === elems.size && elems.size !== 4) return 'struct';
+        if (elems.size === 4 && sz !== 4 && sz !== 0) return 'value';
+        throw new Error('UNVERIFIED: ElemPtr element ' + v.__cls + ' (size ' + sz + ', stride ' + elems.size + ') may be an embedded struct or a pointer');
     }
     if (typeof v === 'number') return 'value';
     // An object without __cls cannot be an embedded struct (those come from zeroInit): a pointer.
-    if (B.size === 4 && typeof v === 'object' && !Array.isArray(v)) return 'value';
+    if (elems.size === 4 && typeof v === 'object' && !Array.isArray(v)) return 'value';
     throw new Error('UNVERIFIED: ElemPtr element of unknown kind at index ' + j);
 }
 // A one-element ElemPtr block of an embedded struct is that struct (so it pairs with a FieldPtr /
 // struct operand of the same layout).
-function crtElemAsStruct(B: any, n: number): any {
-    if (B.k !== 'elems' || n !== B.size || crtElemKind(B, B.i) !== 'struct') return B;
-    const obj = B.arr[B.i];
+function crtElemAsStruct(block: CrtBlock, n: number): CrtBlock {
+    if (block.k !== 'elems' || n !== block.size || crtElemKind(block, block.i) !== 'struct') return block;
+    const obj = block.arr[block.i];
     return { k: 'struct', obj, fields: crtLayout(obj), off: 0 };
 }
-function crtElemsCopy(D: any, S: any, count: number): void {
-    const backward = D.arr === S.arr && S.i < D.i && D.i < S.i + count;
+// Element range copy of `count` elements (memmove semantics: backward when the ranges overlap in one array).
+function crtElemsCopy(dst: CrtElemRange, src: CrtElemRange, count: number): void {
+    const backward = dst.arr === src.arr && src.i < dst.i && dst.i < src.i + count;
     const one = (k: number) => {
-        const dj = D.i + k, sj = S.i + k;
-        const kind = crtElemKind(S, sj);
-        if (kind !== crtElemKind(D, dj)) throw new Error('UNVERIFIED memmove: element kinds differ at ' + dj);
-        if (kind === 'value' || kind === 'text') { D.arr[dj] = S.arr[sj]; return; }
+        const dj = dst.i + k, sj = src.i + k;
+        const kind = crtElemKind(src, sj);
+        if (kind !== crtElemKind(dst, dj)) throw new Error('UNVERIFIED memmove: element kinds differ at ' + dj);
+        if (kind === 'value' || kind === 'text') { dst.arr[dj] = src.arr[sj]; return; }
         if (kind === 'typed') {
-            const da = D.arr[dj], sa = S.arr[sj];
+            const da = dst.arr[dj], sa = src.arr[sj];
             if (da.byteLength !== sa.byteLength) throw new Error('UNVERIFIED memmove: element arrays of different sizes at ' + dj);
             new Uint8Array(da.buffer, da.byteOffset, da.byteLength)
                 .set(new Uint8Array(sa.buffer, sa.byteOffset, sa.byteLength));
             return;
         }
         if (kind === 'array') {
-            crtElemsCopy({ arr: D.arr[dj], i: 0, size: D.elem.elem.width, elem: D.elem.elem },
-                         { arr: S.arr[sj], i: 0, size: S.elem.elem.width, elem: S.elem.elem }, D.elem.count);
+            // 'array' elements only come from a known element descriptor (crtElemKind).
+            const de = dst.elem as LayoutElem, se = src.elem as LayoutElem;
+            crtElemsCopy({ arr: dst.arr[dj], i: 0, size: (de.elem as LayoutElem).width, elem: de.elem as LayoutElem },
+                         { arr: src.arr[sj], i: 0, size: (se.elem as LayoutElem).width, elem: se.elem as LayoutElem }, de.count as number);
             return;
         }
-        const dobj = D.arr[dj], sobj = S.arr[sj];
-        crtStructCopy({ obj: dobj, fields: crtLayout(dobj), off: 0 }, { obj: sobj, fields: crtLayout(sobj), off: 0 }, D.size);
+        const dobj = dst.arr[dj], sobj = src.arr[sj];
+        crtStructCopy({ obj: dobj, fields: crtLayout(dobj), off: 0 }, { obj: sobj, fields: crtLayout(sobj), off: 0 }, dst.size);
     };
     if (backward) { for (let k = count - 1; k >= 0; k--) one(k); }
     else { for (let k = 0; k < count; k++) one(k); }
 }
-// zero one member (memset(.., 0, ..) of a whole field)
-function crtZeroMember(h: any, f: any): void {
-    if (f.key === 'vtable') { Object.setPrototypeOf(h, Object.prototype); return; }   // NULL vtable: no class
-    if (f.type === 'struct') { crtStructZero({ obj: h[slotKey(h, f.key)], fields: LAYOUT_FIELDS[f.nested], off: 0 }, f.width); return; }
+// Zero one member (memset(.., 0, ..) of a whole field).
+function crtZeroMember(holder: any, f: CrtField): void {
+    if (f.key === 'vtable') { Object.setPrototypeOf(holder, Object.prototype); return; }   // NULL vtable: no class
+    if (f.type === 'struct') { crtStructZero({ obj: holder[slotKey(holder, f.key)], fields: LAYOUT_FIELDS[f.nested as string], off: 0 }, f.width); return; }
     if (f.type === 'array') {
-        const a = h[slotKey(h, f.key)];
-        if (typeof a === 'string') { h[slotKey(h, f.key)] = ''; return; }
+        const a = holder[slotKey(holder, f.key)];
+        if (typeof a === 'string') { holder[slotKey(holder, f.key)] = ''; return; }
         if (ArrayBuffer.isView(a)) { (a as Uint8Array).fill(0); return; }
-        crtElemsZero({ arr: a, i: 0, size: f.elem.width, elem: f.elem }, f.count);
+        const e = f.elem as LayoutElem;
+        crtElemsZero({ arr: a, i: 0, size: e.width, elem: e }, f.count as number);
         return;
     }
-    h[slotKey(h, f.key)] = 0;                                             // scalar 0 / NULL pointer
+    holder[slotKey(holder, f.key)] = 0;                                   // scalar 0 / NULL pointer
 }
-function crtStructZero(X: any, n: number): void {
-    for (const f of crtFieldsIn(X, n)) crtZeroMember(X.obj, f);
+function crtStructZero(range: CrtStructRange, n: number): void {
+    for (const f of crtFieldsIn(range, n)) crtZeroMember(range.obj, f);
 }
-function crtElemsZero(B: any, count: number): void {
+function crtElemsZero(elems: CrtElemRange, count: number): void {
     for (let k = 0; k < count; k++) {
-        const j = B.i + k;
-        const kind = crtElemKind(B, j);
-        if (kind === 'value') B.arr[j] = 0;
-        else if (kind === 'text') B.arr[j] = '';
-        else if (kind === 'typed') B.arr[j].fill(0);
-        else if (kind === 'array') crtElemsZero({ arr: B.arr[j], i: 0, size: B.elem.elem.width, elem: B.elem.elem }, B.elem.count);
-        else crtStructZero({ obj: B.arr[j], fields: crtLayout(B.arr[j]), off: 0 }, B.size);
+        const j = elems.i + k;
+        const kind = crtElemKind(elems, j);
+        if (kind === 'value') elems.arr[j] = 0;
+        else if (kind === 'text') elems.arr[j] = '';
+        else if (kind === 'typed') elems.arr[j].fill(0);
+        else if (kind === 'array') {
+            const e = elems.elem as LayoutElem;      // 'array' elements only come from a known element descriptor
+            crtElemsZero({ arr: elems.arr[j], i: 0, size: (e.elem as LayoutElem).width, elem: e.elem as LayoutElem }, e.count as number);
+        } else crtStructZero({ obj: elems.arr[j], fields: crtLayout(elems.arr[j]), off: 0 }, elems.size);
     }
 }
 
 // ===================================================================================
-// Struct <-> bytes. A copy between a struct / ElemPtr block and a byte buffer serializes
-// (struct -> bytes) or deserializes (bytes -> struct) the layout fields in [off, off+n) at their
+// Struct <-> bytes. A copy between a struct / ElemPtr block and a byte buffer serialises
+// (struct -> bytes) or deserialises (bytes -> struct) the layout fields in [off, off+n) at their
 // byte offsets, little-endian, by layout width and type: integers as their 1/2/4 two's-complement
 // bytes, f32 / f64 as IEEE binary32 / binary64 bytes, typed-array members byte for byte, nested
-// structs and arrays recursively. Padding serializes as 0 and is skipped when deserializing.
+// structs and arrays recursively. Padding serialises as 0 and is skipped when deserialising.
 // A pointer field has no byte image: NULL (0) <-> 4 zero bytes; anything else throws (UNVERIFIED).
 // A field cut by either end of the range throws (crtFieldsIn); so does a range past the struct end.
 // ===================================================================================
 const CRT_SER_DV = new DataView(new ArrayBuffer(8));
 
-// a struct range [off, off+n) must lie inside the struct (LAYOUT_SIZE; pseudo-field holders: their last field)
-function crtCheckExtent(X: any, n: number): void {
+// A struct range [off, off+n) must lie inside the struct (LAYOUT_SIZE; pseudo-field holders: their last field).
+function crtCheckExtent(range: CrtStructRange, n: number): void {
     let end = 0;
-    for (const f of X.fields) if (f.off + f.width > end) end = f.off + f.width;
-    const sz = LAYOUT_SIZE[X.obj.__cls];
+    for (const f of range.fields) if (f.off + f.width > end) end = f.off + f.width;
+    const sz = LAYOUT_SIZE[range.obj.__cls];
     if (typeof sz === 'number' && sz > end) end = sz;
     // UNVERIFIED: the original would read/write the memory after the struct; JS has no adjacent memory.
-    if (X.off + n > end) {
-        throw new Error('UNVERIFIED: struct<->bytes copy +0x' + X.off.toString(16) + '/' + n + ' runs past the end of ' + X.obj.__cls + ' (size 0x' + end.toString(16) + ')');
+    if (range.off + n > end) {
+        throw new Error('UNVERIFIED: struct<->bytes copy +0x' + range.off.toString(16) + '/' + n + ' runs past the end of ' + range.obj.__cls + ' (size 0x' + end.toString(16) + ')');
     }
 }
-// scalar value v of layout type t, width w -> out[at .. at+w)
-function crtSerScalar(out: Uint8Array, at: number, t: string, w: number, v: any, what: any): void {
+// Scalar value v of layout type t, width w -> out[at .. at+w).
+function crtSerScalar(out: Uint8Array, at: number, t: LayoutType, w: number, v: any, what: string | number): void {
     if (t === 'ptr') {
         if (v !== 0) throw new Error('UNVERIFIED: pointer field in struct<->bytes copy (' + what + ' is non-NULL)');
         return;                                                // NULL: 4 zero bytes (out is zero-filled)
@@ -396,8 +430,8 @@ function crtSerScalar(out: Uint8Array, at: number, t: string, w: number, v: any,
     const x = v | 0;                                           // integer (any signedness): its two's-complement bits
     for (let i = 0; i < w; i++) out[at + i] = (x >>> (i << 3)) & 0xff;
 }
-// in[at .. at+w) -> value of layout type t, width w
-function crtDesScalar(src: Uint8Array, at: number, t: string, w: number, what: any): number {
+// src[at .. at+w) -> value of layout type t, width w.
+function crtDesScalar(src: Uint8Array, at: number, t: LayoutType, w: number, what: string | number): number {
     if (t === 'ptr') {
         for (let i = 0; i < w; i++) {
             if (src[at + i] !== 0) throw new Error('UNVERIFIED: pointer field in struct<->bytes copy (nonzero bytes into ' + what + ')');
@@ -413,110 +447,119 @@ function crtDesScalar(src: Uint8Array, at: number, t: string, w: number, what: a
     for (let i = 0; i < w; i++) x |= src[at + i] << (i << 3);
     return crtTrunc(t, x);
 }
-// byte view of a typed-array member/element of byte width w
-function crtTypedBytes(a: any, w: number, what: any): Uint8Array {
+// Byte view of a typed-array member / element of byte width w.
+function crtTypedBytes(a: any, w: number, what: string | number): Uint8Array {
     if (a.byteLength !== w) throw new Error('crt: struct<->bytes: typed array ' + what + ' has ' + a.byteLength + ' bytes, layout width ' + w);
     return new Uint8Array(a.buffer, a.byteOffset, w);
 }
-// one layout member f of holder h <-> bytes at `at`
-function crtSerMember(out: Uint8Array, at: number, h: any, f: any): void {
+// One layout member f of holder -> bytes at `at`.
+function crtSerMember(out: Uint8Array, at: number, holder: any, f: CrtField): void {
     if (f.type === 'struct') {
-        const o = h[slotKey(h, f.key)];
-        const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
-        for (const g of crtFieldsIn(X, f.width)) crtSerMember(out, at + g.off, o, g);
+        const o = holder[slotKey(holder, f.key)];
+        const range = { obj: o, fields: LAYOUT_FIELDS[f.nested as string], off: 0 };
+        for (const g of crtFieldsIn(range, f.width)) crtSerMember(out, at + g.off, o, g);
         return;
     }
     if (f.type === 'array') {
-        const a = h[slotKey(h, f.key)];
+        const a = holder[slotKey(holder, f.key)];
         if (typeof a === 'string') { out.set(crtStringImage(a, f.width, f.key), at); return; }
         if (ArrayBuffer.isView(a)) { out.set(crtTypedBytes(a, f.width, f.key), at); return; }
-        for (let k = 0; k < f.count; k++) crtSerMember(out, at + Math.imul(k, f.elem.width), a, crtElemField(f, k));
+        for (let k = 0; k < (f.count as number); k++) crtSerMember(out, at + Math.imul(k, (f.elem as LayoutElem).width), a, crtElemField(f, k));
         return;
     }
-    crtSerScalar(out, at, f.type, f.width, h[slotKey(h, f.key)], f.key);
+    crtSerScalar(out, at, f.type, f.width, holder[slotKey(holder, f.key)], f.key);
 }
-function crtDesMember(src: Uint8Array, at: number, h: any, f: any): void {
+// Bytes at `at` -> one layout member f of holder.
+function crtDesMember(src: Uint8Array, at: number, holder: any, f: CrtField): void {
     if (f.type === 'struct') {
-        const o = h[slotKey(h, f.key)];
-        const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
-        for (const g of crtFieldsIn(X, f.width)) crtDesMember(src, at + g.off, o, g);
+        const o = holder[slotKey(holder, f.key)];
+        const range = { obj: o, fields: LAYOUT_FIELDS[f.nested as string], off: 0 };
+        for (const g of crtFieldsIn(range, f.width)) crtDesMember(src, at + g.off, o, g);
         return;
     }
     if (f.type === 'array') {
-        const a = h[slotKey(h, f.key)];
-        if (typeof a === 'string') { h[slotKey(h, f.key)] = crtStringFromImage(src.subarray(at, at + f.width)); return; }
+        const a = holder[slotKey(holder, f.key)];
+        if (typeof a === 'string') { holder[slotKey(holder, f.key)] = crtStringFromImage(src.subarray(at, at + f.width)); return; }
         if (ArrayBuffer.isView(a)) { crtTypedBytes(a, f.width, f.key).set(src.subarray(at, at + f.width)); return; }
-        for (let k = 0; k < f.count; k++) crtDesMember(src, at + Math.imul(k, f.elem.width), a, crtElemField(f, k));
+        for (let k = 0; k < (f.count as number); k++) crtDesMember(src, at + Math.imul(k, (f.elem as LayoutElem).width), a, crtElemField(f, k));
         return;
     }
-    h[slotKey(h, f.key)] = crtDesScalar(src, at, f.type, f.width, f.key);
+    holder[slotKey(holder, f.key)] = crtDesScalar(src, at, f.type, f.width, f.key);
 }
-// pseudo-field for element j of an ElemPtr block whose element descriptor is known
-function crtElemPseudo(B: any, j: number): any {
-    const e = B.elem;
-    return { off: 0, key: j, width: B.size, type: e.type, count: e.count, elem: e.elem, nested: e.nested };
+// Pseudo-field for element j of an element range whose element descriptor is known.
+function crtElemPseudo(elems: CrtElemRange, j: number): CrtField {
+    const e = elems.elem as LayoutElem;
+    return { off: 0, key: j, width: elems.size, type: e.type, count: e.count, elem: e.elem, nested: e.nested };
 }
-// element j of an ElemPtr block <-> bytes at `at`
-function crtSerElem(out: Uint8Array, at: number, B: any, j: number): void {
-    const kind = crtElemKind(B, j);
-    if (B.elem) { crtSerMember(out, at, B.arr, crtElemPseudo(B, j)); return; }
-    if (kind === 'typed') { out.set(crtTypedBytes(B.arr[j], B.size, 'element ' + j), at); return; }
-    if (kind === 'text') { out.set(crtStringImage(B.arr[j], B.size, 'element ' + j), at); return; }
+// Element j of an element range -> bytes at `at`.
+function crtSerElem(out: Uint8Array, at: number, elems: CrtElemRange, j: number): void {
+    const kind = crtElemKind(elems, j);
+    if (elems.elem) { crtSerMember(out, at, elems.arr, crtElemPseudo(elems, j)); return; }
+    if (kind === 'typed') { out.set(crtTypedBytes(elems.arr[j], elems.size, 'element ' + j), at); return; }
+    if (kind === 'text') { out.set(crtStringImage(elems.arr[j], elems.size, 'element ' + j), at); return; }
     if (kind === 'struct') {
-        const o = B.arr[j];
-        for (const g of crtFieldsIn({ obj: o, fields: crtLayout(o), off: 0 }, B.size)) crtSerMember(out, at + g.off, o, g);
+        const o = elems.arr[j];
+        for (const g of crtFieldsIn({ obj: o, fields: crtLayout(o), off: 0 }, elems.size)) crtSerMember(out, at + g.off, o, g);
         return;
     }
     // 'value' with no element descriptor: 0 is 0 / NULL at any width; anything else has an unknown type.
-    if (B.arr[j] !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ElemPtr element ' + j + ' of unknown type (int or pointer)');
+    if (elems.arr[j] !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ElemPtr element ' + j + ' of unknown type (int or pointer)');
 }
-function crtDesElem(src: Uint8Array, at: number, B: any, j: number): void {
-    const kind = crtElemKind(B, j);
-    if (B.elem) { crtDesMember(src, at, B.arr, crtElemPseudo(B, j)); return; }
-    if (kind === 'typed') { crtTypedBytes(B.arr[j], B.size, 'element ' + j).set(src.subarray(at, at + B.size)); return; }
-    if (kind === 'text') { B.arr[j] = crtStringFromImage(src.subarray(at, at + B.size)); return; }
+// Bytes at `at` -> element j of an element range.
+function crtDesElem(src: Uint8Array, at: number, elems: CrtElemRange, j: number): void {
+    const kind = crtElemKind(elems, j);
+    if (elems.elem) { crtDesMember(src, at, elems.arr, crtElemPseudo(elems, j)); return; }
+    if (kind === 'typed') { crtTypedBytes(elems.arr[j], elems.size, 'element ' + j).set(src.subarray(at, at + elems.size)); return; }
+    if (kind === 'text') { elems.arr[j] = crtStringFromImage(src.subarray(at, at + elems.size)); return; }
     if (kind === 'struct') {
-        const o = B.arr[j];
-        for (const g of crtFieldsIn({ obj: o, fields: crtLayout(o), off: 0 }, B.size)) crtDesMember(src, at + g.off, o, g);
+        const o = elems.arr[j];
+        for (const g of crtFieldsIn({ obj: o, fields: crtLayout(o), off: 0 }, elems.size)) crtDesMember(src, at + g.off, o, g);
         return;
     }
-    for (let i = 0; i < B.size; i++) {
+    for (let i = 0; i < elems.size; i++) {
         if (src[at + i] !== 0) throw new Error('UNVERIFIED: struct<->bytes copy into ElemPtr element ' + j + ' of unknown type (int or pointer)');
     }
-    B.arr[j] = 0;
+    elems.arr[j] = 0;
 }
-function crtElemsWhole(B: any, n: number): number {
-    if (n % B.size !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ' + n + ' bytes covers part of an ElemPtr element (stride ' + B.size + ')');
-    return n / B.size;
+// The number of elements in n bytes of an element range; a partial element throws.
+function crtElemsWhole(elems: CrtElemRange, n: number): number {
+    if (n % elems.size !== 0) throw new Error('UNVERIFIED: struct<->bytes copy of ' + n + ' bytes covers part of an ElemPtr element (stride ' + elems.size + ')');
+    return n / elems.size;
 }
-// struct / ElemPtr block -> its n-byte image (a fresh Uint8Array)
-function crtSerialize(B: any, n: number): Uint8Array {
+// Struct / ElemPtr block -> its n-byte image (a fresh Uint8Array).
+function crtSerialize(block: CrtStructBlock | CrtElemsBlock, n: number): Uint8Array {
     const out = new Uint8Array(n);
-    if (B.k === 'struct') {
-        crtCheckExtent(B, n);
-        for (const f of crtFieldsIn(B, n)) crtSerMember(out, f.off - B.off, B.obj, f);
+    if (block.k === 'struct') {
+        crtCheckExtent(block, n);
+        for (const f of crtFieldsIn(block, n)) crtSerMember(out, f.off - block.off, block.obj, f);
     } else {
-        const count = crtElemsWhole(B, n);
-        for (let k = 0; k < count; k++) crtSerElem(out, Math.imul(k, B.size), B, B.i + k);
+        const count = crtElemsWhole(block, n);
+        for (let k = 0; k < count; k++) crtSerElem(out, Math.imul(k, block.size), block, block.i + k);
     }
     return out;
 }
-// n bytes of src -> struct / ElemPtr block
-function crtDeserialize(B: any, src: Uint8Array, n: number): void {
-    if (B.k === 'struct') {
-        crtCheckExtent(B, n);
-        for (const f of crtFieldsIn(B, n)) crtDesMember(src, f.off - B.off, B.obj, f);
+// n bytes of src -> struct / ElemPtr block.
+function crtDeserialize(block: CrtStructBlock | CrtElemsBlock, src: Uint8Array, n: number): void {
+    if (block.k === 'struct') {
+        crtCheckExtent(block, n);
+        for (const f of crtFieldsIn(block, n)) crtDesMember(src, f.off - block.off, block.obj, f);
     } else {
-        const count = crtElemsWhole(B, n);
-        for (let k = 0; k < count; k++) crtDesElem(src, Math.imul(k, B.size), B, B.i + k);
+        const count = crtElemsWhole(block, n);
+        for (let k = 0; k < count; k++) crtDesElem(src, Math.imul(k, block.size), block, block.i + k);
     }
 }
-// n bytes of a byte operand (typed-array view or JS string, read through cbyte) -> snapshot
-function crtLoadBytes(b: any, n: number): Uint8Array {
+// n bytes of a byte operand (typed-array view or JS string, read through cbyte) -> snapshot.
+function crtLoadBytes(b: CrtBytes, n: number): Uint8Array {
     const t = new Uint8Array(n);
     for (let i = 0; i < n; i++) t[i] = cbyte(b, i);
     return t;
 }
+
+// ===================================================================================
+// Byte writes
+// ===================================================================================
+
+// b[i] = v, refusing a read-only string and a write outside the buffer.
 function crtWr(b: CrtBytes, i: number, v: number): void {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
     // UNVERIFIED: the original can overflow the destination here.
@@ -550,11 +593,16 @@ function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void
         },
     };
 }
-function crtStrlenB(b: any): number {                          // byte length up to the NUL (sub_469274 semantics)
+// Byte length up to the NUL (strlen, sub_469274).
+function crtStrlenB(b: CrtBytes): number {
     let n = 0;
     while (cbyte(b, n) !== 0) n++;
     return n;
 }
+
+// ===================================================================================
+// The ctype table
+// ===================================================================================
 
 // The library's character class table (_ctype + 1), indexed by an int c in [-128, 255]. Flags: 1 upper,
 // 2 lower, 4 digit, 8 space, 0x10 punctuation, 0x20 control, 0x40 blank, 0x80 hex digit. Characters
@@ -607,7 +655,7 @@ export function tolower(c: number): number {
 // copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
 /** CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst. */
 export function strncpy(dst: any, src: any, n: number): any {
-    const d = crtB(dst), s = crtB(src);
+    const d = crtByteView(dst), s = crtByteView(src);
     n = n >>> 0;
     const lenp1 = crtStrlenB(s) + 1;
     const copy = (n > lenp1) ? lenp1 : n;
@@ -622,7 +670,7 @@ export function strncpy(dst: any, src: any, n: number): any {
 // Original: sub_4691c0 at 0x4691c0
 /** CRT strcmp: unsigned byte compare returning exactly -1, 0 or +1. */
 export function strcmp(a: any, b: any): number {
-    const x = crtB(a), y = crtB(b);
+    const x = crtByteView(a), y = crtByteView(b);
     for (let i = 0; ; i++) {
         const ca = cbyte(x, i), cb = cbyte(y, i);
         if (ca !== cb) return (ca < cb) ? -1 : 1;
@@ -633,7 +681,7 @@ export function strcmp(a: any, b: any): number {
 // Original: sub_469210 at 0x469210
 /** CRT strcpy: copies the NUL-terminated src into dst; returns dst. */
 export function strcpy(dst: any, src: any): any {
-    const d = crtB(dst), s = crtB(src);
+    const d = crtByteView(dst), s = crtByteView(src);
     const w = crtStrSink(d, 'strcpy');
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
     w.end();
@@ -643,7 +691,7 @@ export function strcpy(dst: any, src: any): any {
 // Original: sub_469274 at 0x469274
 /** CRT strlen: length of a NUL-terminated string. */
 export function strlen(s: any): number {
-    return crtStrlenB(crtB(s));
+    return crtStrlenB(crtByteView(s));
 }
 
 // Original: sub_469380 at 0x469380
@@ -659,16 +707,20 @@ export function strlen(s: any): number {
 export function memmove(dst: any, src: any, n: number): any {
     n = n >>> 0;
     if (n === 0) return dst;
-    const D = crtElemAsStruct(crtBlock(dst, n), n), S = crtElemAsStruct(crtBlock(src, n), n);
-    if (D.k !== 'bytes' || S.k !== 'bytes') {
-        if (D.k !== S.k && S.k === 'bytes') { crtDeserialize(D, crtLoadBytes(S.b, n), n); return dst; }   // bytes -> struct
-        if (D.k !== S.k && D.k === 'bytes') {                                                              // struct -> bytes
-            const t = crtSerialize(S, n);
-            for (let i = 0; i < n; i++) crtWr(D.b, i, t[i]);
+    const dstBlock = crtElemAsStruct(crtBlock(dst, n), n), srcBlock = crtElemAsStruct(crtBlock(src, n), n);
+    if (dstBlock.k !== 'bytes' || srcBlock.k !== 'bytes') {
+        if (dstBlock.k !== srcBlock.k && srcBlock.k === 'bytes') {                      // bytes -> struct
+            crtDeserialize(dstBlock as CrtStructBlock | CrtElemsBlock, crtLoadBytes(srcBlock.b, n), n);
             return dst;
         }
-        if (D.k !== S.k) throw new Error('UNVERIFIED sub_469380: memmove between a ' + S.k + ' and a ' + D.k + ' operand');
-        if (D.k === 'struct') { crtStructCopy(D, S, n); return dst; }
+        if (dstBlock.k !== srcBlock.k && dstBlock.k === 'bytes') {                      // struct -> bytes
+            const t = crtSerialize(srcBlock as CrtStructBlock | CrtElemsBlock, n);
+            for (let i = 0; i < n; i++) crtWr(dstBlock.b, i, t[i]);
+            return dst;
+        }
+        if (dstBlock.k !== srcBlock.k) throw new Error('UNVERIFIED sub_469380: memmove between a ' + srcBlock.k + ' and a ' + dstBlock.k + ' operand');
+        if (dstBlock.k === 'struct') { crtStructCopy(dstBlock, srcBlock as CrtStructBlock, n); return dst; }
+        const D = dstBlock as CrtElemsBlock, S = srcBlock as CrtElemsBlock;           // both element blocks
         if (D.size !== S.size || n % D.size !== 0) {
             throw new Error('UNVERIFIED sub_469380: ElemPtr memmove of ' + n + ' bytes with strides ' + D.size + '/' + S.size);
         }
@@ -676,7 +728,7 @@ export function memmove(dst: any, src: any, n: number): any {
         crtElemsCopy(D, S, n / D.size);
         return dst;
     }
-    const d = D.b, s = S.b;
+    const d = dstBlock.b, s = srcBlock.b;
     let backward = false;
     if (typeof d !== 'number' && typeof s !== 'number' && d.buffer === s.buffer) {
         const da = d.byteOffset, sa = s.byteOffset;
@@ -696,15 +748,15 @@ export function memset(dst: any, c: number, n: number): any {
     n = n >>> 0;
     const v = c & 0xff;
     if (n === 0) return dst;                                  // rep stosd/stosb with ecx = 0: nothing stored
-    const D = crtBlock(dst, n);
-    if (D.k !== 'bytes') {
-        if (v !== 0) throw new Error('UNVERIFIED sub_46b37c: memset of a ' + D.k + ' operand with nonzero byte 0x' + v.toString(16));
-        if (D.k === 'struct') { crtStructZero(D, n); return dst; }
-        if (n % D.size !== 0) throw new Error('UNVERIFIED sub_46b37c: ElemPtr memset of ' + n + ' bytes with stride ' + D.size);
-        crtElemsZero(D, n / D.size);
+    const block = crtBlock(dst, n);
+    if (block.k !== 'bytes') {
+        if (v !== 0) throw new Error('UNVERIFIED sub_46b37c: memset of a ' + block.k + ' operand with nonzero byte 0x' + v.toString(16));
+        if (block.k === 'struct') { crtStructZero(block, n); return dst; }
+        if (n % block.size !== 0) throw new Error('UNVERIFIED sub_46b37c: ElemPtr memset of ' + n + ' bytes with stride ' + block.size);
+        crtElemsZero(block, n / block.size);
         return dst;
     }
-    const d = D.b;
+    const d = block.b;
     for (let i = 0; i < n; i++) crtWr(d, i, v);
     return dst;
 }
@@ -712,7 +764,7 @@ export function memset(dst: any, c: number, n: number): any {
 // Original: sub_46bf80 at 0x46bf80
 /** CRT strcat: appends src to the end of dst; returns dst. */
 export function strcat(dst: any, src: any): any {
-    const d = crtB(dst), s = crtB(src);
+    const d = crtByteView(dst), s = crtByteView(src);
     const len = crtStrlenB(s) + 1;                            // strlen(src)+1 (incl. NUL)
     const at = crtStrlenB(d);                                 // end of dst
     const w = crtStrSink(d, 'strcat');
@@ -727,8 +779,8 @@ export function strcat(dst: any, src: any): any {
 // A match inside a typed array is returned as a subarray view; inside a JS string, as its tail.
 /** CRT strstr: leftmost occurrence of needle in haystack, or NULL (0). */
 export function strstr(haystack: any, needle: any): any {
-    const hv = crtView(haystack);
-    const h = crtB(haystack), nb = crtB(needle);
+    const hv = crtTypedView(haystack);
+    const h = crtByteView(haystack), nb = crtByteView(needle);
     const nlen = crtStrlenB(nb);
     const hlen = crtStrlenB(h);
     if (nlen === 0) return haystack;
@@ -744,7 +796,7 @@ export function strstr(haystack: any, needle: any): any {
 // Original: sub_46c9dc at 0x46c9dc
 /** CRT atoi: parses an optionally signed decimal int after leading whitespace. */
 export function atoi(s: any): number {
-    const b = crtB(s);
+    const b = crtByteView(s);
     let i = 0, c = cbyte(b, i++);
     while (c === 0x20 || (c >= 9 && c <= 0x0d)) c = cbyte(b, i++);
     let sgn = 0;
@@ -769,7 +821,9 @@ export function atol(s: any): number {
 // ===================================================================================
 // printf family — literal port of _doprnt sub_4695b8 and the float hook sub_46d134
 // (+ digit generator sub_470dac). Varargs are JS values: integers as numbers, %s as a byte
-// operand (typed array / JS string / 0 = NULL), floats as numbers, %n as a mem.ts ref.
+// operand (typed array / JS string / 0 = NULL), floats as numbers, %n as a mem.ts Ref.
+// Flag bits: 1 '-', 2 '+', 4 ' ', 8 '#', 0x10 'l', 0x20 'L', 0x40 '0', 0x80 precision given,
+// 0x100 uppercase, 0x800 'h', 0x2000 'N', 0x4000 'F', 0x8000 'll'.
 // ===================================================================================
 
 // sub_469e18(flags, isNeg): sign prefix string.
@@ -881,7 +935,7 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
 function crtFloatHook(conv: number, flags: number, prec: number, x: number): { prefix: string, bytes: number[] } {
     if (!(flags & 0x80)) prec = 6;
     const [lo, hi] = crtDblBits(x);
-    let cls;                                                  // sub_470308
+    let cls: number;                                          // sub_470308
     const e = hi & 0x7ff00000;
     if (e === 0) cls = (((hi & 0xfffff) | lo) === 0) ? 5 : 4;
     else if (e === 0x7ff00000) cls = (hi & 0x80000) ? 1 : ((((hi & 0xfffff) | lo) === 0) ? 2 : 0);
@@ -924,7 +978,7 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
 
 // _doprnt (sub_4695b8): putc(c) returns -1 on error. Returns the character count or -1.
 function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
-    const F = crtB(fmt);
+    const F = crtByteView(fmt);
     let fi = 0, ai = 0, count = 0;
     const next = () => csbyte(F, fi++);                       // signed char, then advance
     let c = next();
@@ -977,12 +1031,12 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             else if (c === 0x46) { flags |= 0x4000; c = next(); }
             else break;
         }
-        let content: any, clen: any;                                    // [esp+0x4c] / [esp+0x50]
+        let content!: number[] | CrtBytes, clen!: number;               // [esp+0x4c] / [esp+0x50]
         let base = 0, val = 0, isInt = false;
         if (c === 0x73) {                                     // 's' 0x469818
             let p = args[ai++];
             if (p === 0 || p === null || p === undefined) p = "(null)";   // a NULL pointer (an empty JS string is not)
-            content = crtB(p);
+            content = crtByteView(p);
             clen = crtStrlenB(content);
             if (flags & 0x80) {
                 if (prec < clen) clen = prec;
@@ -1044,7 +1098,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             content = digs; clen = digs.length;
         }
         // common output 0x469865
-        const pb = crtB(prefix);
+        const pb = crtByteView(prefix);
         let plen = crtStrlenB(pb), pi = 0;
         count = (count + plen + clen) | 0;
         let pad = (width - (plen + clen)) | 0;
@@ -1076,7 +1130,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
 // stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
 /** CRT sprintf: formats into buf with a trailing NUL; returns chars written. */
 export function sprintf(buf: any, format: any, ...args: any[]): number {
-    const b = crtB(buf);
+    const b = crtByteView(buf);
     let k = 0;
     const w = crtStrSink(b, 'sprintf');
     let n = crtDoprnt((c) => { w.put(k++, c); return c & 0xff; }, format, args);
@@ -1100,7 +1154,7 @@ export function format(fmt: any, ...args: any[]): string {
 /** Text of a char* operand. */
 export function cString(p: any): string {
     if (typeof p === 'string') return p;
-    const b = crtB(p);
+    const b = crtByteView(p);
     const end = b.indexOf(0);
     return decodeCp1251(end < 0 ? b : b.subarray(0, end));
 }
@@ -1117,7 +1171,8 @@ export function printf(fmt: any, ...args: any[]): number {
 // ===================================================================================
 // scanf family — literal port of _doscan sub_46a428, the scanset routine sub_46ac04,
 // the float hook sub_46d4e8 and strtod sub_472638. Non-suppressed conversions consume one
-// out-arg: a mem.ts ref (.set) for numbers, a writable byte operand for %s / %c / %[.
+// out-arg: a mem.ts Ref (.set) for numbers, a writable byte operand for %s / %c / %[.
+// The game reads through scanFields (file streams, gameFiles.ts) and scanText (sscanf).
 // ===================================================================================
 
 // strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
@@ -1343,7 +1398,7 @@ function crtScanset(st: CrtScanState): number {
     let matched = 0;
     let k = 0;
     const old = st.width; st.width = (st.width - 1) | 0;
-    if (!(st.flags & 2)) st.dstB = crtB(st.dst);
+    if (!(st.flags & 2)) st.dstB = crtByteView(st.dst);
     if (old !== 0 && inSet(st.ch)) {
         matched = 1;
         for (;;) {
@@ -1360,7 +1415,7 @@ function crtScanset(st: CrtScanState): number {
 
 // _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1.
 function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, args: any[]): number {
-    const st: CrtScanState = { F: crtB(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
+    const st: CrtScanState = { F: crtByteView(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
     let ai = 0;
     const eofRet = () => (st.nassigned ? st.nassigned : -1);
@@ -1464,7 +1519,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
         if (fc === 0x73) {                                    // 's' 0x46a951
             while (ctypeFlags(st.ch) & 8) { st.nread++; st.ch = getc(); }
             if (st.ch === -1) return eofRet();
-            if (!(st.flags & 2)) { st.nassigned++; st.dstB = crtB(st.dst); }
+            if (!(st.flags & 2)) { st.nassigned++; st.dstB = crtByteView(st.dst); }
             let k = 0;
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
@@ -1480,7 +1535,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
         }
         if (fc === 0x63) {                                    // 'c' 0x46ab14
             if (st.width === 0x7fff) st.width = 1;
-            if (!(st.flags & 2)) st.dstB = crtB(st.dst);
+            if (!(st.flags & 2)) st.dstB = crtByteView(st.dst);
             let got = 0, k = 0;
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
@@ -1588,7 +1643,7 @@ export function scanFields(getc: () => number, ungetc: (c: number) => void, form
 // byte that was there, so the text is unchanged.)
 /** sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields. */
 export function scanText(text: any, format: string): { count: number, values: any[] } {
-    const b = crtB(text);
+    const b = crtByteView(text);
     const end = b.indexOf(0);
     const length = end < 0 ? b.length : end;
     let pos = 0;
@@ -1615,7 +1670,7 @@ export function crtUint32ToDouble(value: number): number {
 }
 
 // Original: sub_469ecf at 0x469ecf
-// x is the JS double produced by crtUint32ToDouble. Returns ST0 as an X87.
+// x is the JS double produced by crtUint32ToDouble (the original passes it in a register pair). Returns ST0 as an X87.
 /** CRT helper loading a double onto the x87 stack as an X87 value. */
 export function crtLoadDouble(x: number): X87 {
     return fromDouble(x);
@@ -1789,23 +1844,23 @@ export function crtPowCore(baseMagnitude: number, exponent: number, negateResult
 // Original: sub_46af0c at 0x46af0c
 // No-op. The original returns p - 4; no caller reads it.
 /** CRT operator delete: no-op in the port. */
-export function crtOperatorDelete(unused1: any): void {
+export function crtOperatorDelete(_block: unknown): void {
     return;
 }
 
 // Original: sub_46b5c0 at 0x46b5c0
 // No-op. The original returns p - 4; no caller reads it.
 /** CRT free: no-op in the port. */
-export function free(unused1: any): void {
+export function free(_block: unknown): void {
     return;
 }
 
 // Original: sub_46b8e8 at 0x46b8e8
 // (p, size, count, ctor, dtor): ctor(p[i]) for i = 0..count-1 (unsigned); returns p. ctor is a function (the
-// original's code pointer) or 0.
+// original's code pointer) or 0; the dtor (for unwinding a failed construction) is not used.
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i]).
 /** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
-export function crtVecCtor(array: any, elemSize: number, count: number, ctor: ((elem: any) => any) | 0, unused1: any): any {
+export function crtVecCtor(array: any, elemSize: number, count: number, ctor: ((elem: any) => any) | 0, _dtor: unknown): any {
     if (array !== 0 && ctor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
@@ -1927,7 +1982,7 @@ export function crtLmul(bHigh: number, aHigh: number, aLow: number, bLow: number
 // literally, including two CRT quirks: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects
 // the 32-bit-divisor path, and `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the
 // quotient register. Returns [quot.lo, quot.hi, rem.lo, rem.hi].
-function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): number[] {
+function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): [number, number, number, number] {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;
     if ((divHi & 0xffff) === 0) {                               // jcxz 0x46cb2a
         if (divLo === 0) throw new Error('__LDIV: divide by zero (#DE)');
@@ -1967,7 +2022,7 @@ function crtNeg64(lo: number, hi: number): [number, number] {                   
 // remainder.
 /** CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords. */
 export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: number, divisorLow: number): [number, number, number, number] {
-    let r: number[];
+    let r: [number, number, number, number];
     if (!(dividendHigh & 0x80000000)) {
         if (!(divisorHigh & 0x80000000)) r = crtUDiv64(dividendLow, dividendHigh, divisorHigh, divisorLow);
         else {                                                // negative divisor: negate quotient
@@ -2046,7 +2101,7 @@ export function crtAssert(expr: any, file: any, line: number): never {
 // Original: sub_46cc10 at 0x46cc10
 // Not ported: all five game callers are network thread starters.
 /** CRT _beginthread: unported (network threads deferred); always throws. */
-export function crtBeginThread(unused1: any, unused2: any, unused3: any): never {
+export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _argList: unknown): never {
     throw new Error('sub_46cc10 _beginthread: deferred network (single-threaded host)');
 }
 
