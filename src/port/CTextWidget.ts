@@ -11,10 +11,27 @@ import { cString, crtOperatorDelete, ctypeFlags } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 import type { CApp } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
+import type { Font } from "../host/draw.ts";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
+    // Fields in layout order (runtime/layouts.js "CTextWidget").
     declare text: string | 0;
+    declare capacity: number;
+    declare x: number;
+    declare y: number;
+    declare width: number;
+    declare height: number;
+    declare fontIndex: number;
+    declare caretPos: number;
+    declare scrollOffset: number;
+    declare isAltColor: number;
+    declare isScrollWhenFull: number;
+    declare lastBlinkTick: number;
+    declare isCaretVisible: number;
+    // The focus chain of a text box links text boxes only (or the box itself).
+    declare nextWidget: CTextWidget;
+    declare prevWidget: CTextWidget;
     // Original: sub_406133 at 0x406133
     // Draws the text (shadow + coloured) and the blinking caret rectangle on the back buffer.
     draw() {
@@ -155,7 +172,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Scrolls right until the caret and the character under it (or a 0xa-wide caret at the end) fit the box.
     // (Inlined three times in the original's handleKey.)
-    scrollToCaret(font: any) {
+    scrollToCaret(font: Font) {
         const text = this.text || "";
         let pos = textWidth(font, text.slice(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
         for (;;) {
@@ -300,7 +317,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_418fc0 at 0x418fc0
     // Returns the flag.
     /** Sets isScrollWhenFull: when 1, typing into a full buffer drops the first character. */
-    setScrollWhenFull(enabled: any) {
+    setScrollWhenFull(enabled: number) {
         const flag = enabled | 0;
         this.isScrollWhenFull = flag;
         return flag;
@@ -309,7 +326,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_45d080 at 0x45d080
     // Element destructor of a CTextWidget array (called by the vector destructor with flags 2). Returns this.
     /** Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set. */
-    destroyArrayElement(deleteFlags: any) {
+    destroyArrayElement(deleteFlags: number) {
       this.destructTextBox();
       if ((deleteFlags & 1) !== 0) {
         crtOperatorDelete(this);

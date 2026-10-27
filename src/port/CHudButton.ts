@@ -13,8 +13,18 @@ import type { Surface } from "../host/display.ts";
 import type { CTileSet } from "./classes.ts";
 
 export class CHudButton {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CHudButton").
+    declare buttonId: number;
+    declare commandCode: number;
+    declare spriteIndex: number;
+    declare isPressed: number;
     declare tooltipText: string;
+    declare hotkeyLower: number;
+    declare hotkeyUpper: number;
+    declare x: number;
+    declare y: number;
+    declare width: number;
+    declare height: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

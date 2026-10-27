@@ -7,7 +7,11 @@ import { setClass } from "./classes.ts";
 
 // vtable 0x476648
 export class CTextWidgetBase {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CTextWidgetBase").
+    declare widgetKind: number;
+    declare nextWidget: CTextWidgetBase;           // set by the constructor (a lone widget links to itself)
+    declare prevWidget: CTextWidgetBase;
+    declare isFocused: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -20,7 +24,7 @@ export class CTextWidgetBase {
 
     // Original: sub_4072b0 at 0x4072b0
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
-    handleKey(keyCode: any, keyFlags: any) {
+    handleKey(keyCode: number, keyFlags: number) {
       return 0;
     }
 

@@ -12,7 +12,9 @@ import { Rect } from "./classes.ts";
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
 export class CVideoPlayer {
-    [key: string]: any;   // fields are not declared yet
+    // Fields in layout order (runtime/layouts.js "CVideoPlayer").
+    declare hwnd: any;                             // MCI window handle (MCIWndCreateA)
+    declare fileName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

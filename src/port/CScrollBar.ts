@@ -9,6 +9,7 @@ import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.js";
 // </imports>
 import type { Surface } from "../host/display.ts";
+import type { Rect } from "./classes.ts";
 
 // Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
@@ -20,7 +21,9 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
     obj.barBottom = 0;
     return;
   }
-  const r = obj['field_0x' + off.toString(16)];   // embedded RECT at this+off
+  // embedded RECT at this+off
+  const r = [obj.decButtonSrcRect, obj.incButtonSrcRect, obj.thumbSrcRect, obj.decButtonPressedSrcRect,
+    obj.incButtonPressedSrcRect][(off - 0x40) >> 4];
   r.left = 0;
   r.top = 0;
   r.right = 0;
@@ -29,7 +32,27 @@ function ctorZeroGroup16(obj: CScrollBar, off: number) {
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
+    // Fields in layout order (runtime/layouts.js "CScrollBar").
+    declare minValue: number;
+    declare maxValue: number;
+    declare currentValue: number;
+    declare stepSize: number;
+    declare isVertical: number;
+    declare trackOrigin: number;
+    declare trackLength: number;
+    declare barLeft: number;
+    declare barTop: number;
+    declare barRight: number;
+    declare barBottom: number;
+    declare decButtonSrcRect: Rect;
+    declare incButtonSrcRect: Rect;
+    declare thumbSrcRect: Rect;
+    declare decButtonPressedSrcRect: Rect;
+    declare incButtonPressedSrcRect: Rect;
     declare sourceSurface: Surface | 0;
+    declare lastRepeatTick: number;
+    declare pressedPart: number;
+    declare stepMode: number;
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     // Returns the back buffer on the early exits, otherwise the last drawSurface result.
@@ -611,7 +634,7 @@ export class CScrollBar extends CTextWidgetBase {
     // Original: sub_4268f0 at 0x4268f0
     // Returns the new value.
     /** Sets the slider minimum value (+0x14). */
-    setMinValue(minValue: any) {
+    setMinValue(minValue: number) {
       this.minValue = minValue;
       return minValue;
     }
