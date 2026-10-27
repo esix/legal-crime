@@ -419,7 +419,8 @@ export const NOTIFY = {
 export const MESSAGE_KIND = {
     /** News for everyone or good news ("Beer has been legalized.", FBI reports). */
     INFO: 0,
-    /** Bad news about the local player's own things ("Cops raid your business !", "You're out of funds."). */
+    /** Notices that concern the local player or another player: "Cops raid your business !", "You're out of
+     *  funds.", "%s has quit the game.", "%s has been dropped.", a rival's "%s founds a %s.". */
     WARNING: 1,
     /** The local player has lost: opens the "Game Over!" window. */
     DEFEAT: 2,
@@ -427,7 +428,8 @@ export const MESSAGE_KIND = {
     VICTORY: 3,
     /** A chat line ("sender: text"); plays Message.wav. */
     CHAT: 4,
-    /** Another player was eliminated ("%s has been eliminated."). */
+    /** Another player was eliminated ("%s has been eliminated.") or reached the demo limit ("%s's demo limit is
+     *  up !", CDemoTimeoutCommand). */
     ELIMINATED: 5,
 } as const;
 
