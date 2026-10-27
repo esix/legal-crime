@@ -4,11 +4,13 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CGameObject } from "./classes.ts";
+import type { CGameObject, CVictoryCondition } from "./classes.ts";
 
 // vtable 0x4777f8
 export class CObjectRef extends CRefItem {
-    declare target: CGameObject;   // set by the constructor and never cleared
+    // Set by the constructor and never cleared. The world's list 0xe wraps victory conditions, which are not game
+    // objects.
+    declare target: CGameObject | CVictoryCondition;
     // Original: sub_4176e0 at 0x4176e0
     // Deleting destructor.
     destroy(flags: number) {
@@ -34,7 +36,7 @@ export class CObjectRef extends CRefItem {
 
     // Original: sub_417650 at 0x417650
     /** Constructor (CObjectRef). */
-    initObjectRef(targetObj: CGameObject): any {
+    initObjectRef(targetObj: CGameObject | CVictoryCondition): any {
         this.initRefItem(0);
         this.target = targetObj;
         setClass(this, CObjectRef);

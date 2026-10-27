@@ -83,7 +83,7 @@ export class CWorld {
     declare objectTable: (CGameObject | 0)[] | 0;   // by object id
     declare objectCount: number;
     declare categoryLists: CObList[];
-    // scheduler, timerObject, commandOutput, commandInput: set by every constructor (initWorld*), never cleared
+    // scheduler, timerObject: set by every constructor (initWorld*), never cleared
     declare scheduler: CScheduler;
     declare unknown15e: number;
     declare localPlayer: CLocalPlayer | 0;
@@ -107,8 +107,10 @@ export class CWorld {
     declare startPositions: Uint32Array;
     declare startPositionCount: number;
     declare isRandomStart: number;
-    declare commandOutput: CGameOutput_Text;   // the only output class the constructors create
-    declare commandInput: CGameInput_Packet;   // the only input class the constructors create
+    // commandOutput, commandInput: set by initWorld and initWorldB (the only classes they create); initWorldC
+    // leaves them 0
+    declare commandOutput: CGameOutput_Text | 0;
+    declare commandInput: CGameInput_Packet | 0;
     declare categoryFactorTable: Float32Array;
     declare isAlliedVictory: number;
     declare initError: number;
@@ -682,12 +684,13 @@ export class CWorld {
             G.eventProcessingStart = readTickCount() | 0;
             if ((readTickCount() | 0) < deadline) {
                 for (;;) {
+                    // The code below assumes the scheduler is not empty (the original has no NULL test).
                     const curEvent = this.scheduler.getCurrentEvent() as CScheduledEvent;
                     const eventTime = curEvent.getEventTime();
                     // gameTime = event time
                     this.gameTime.setValue(eventTime);
                     const eventCode = curEvent.getEventCode();
-                    const eventTarget = curEvent.getEventTarget();
+                    const eventTarget = curEvent.getEventTarget() as CGameObject;   // scheduler targets are game objects
                     // The original passes the 16-bit event code with stale upper bits (the high word of the event
                     // pointer). Every onTimerEvent handler reads only the low word, or nothing, except
                     // CNetPlayerSlot, which compares the full dword.
@@ -729,7 +732,7 @@ export class CWorld {
 
     // Original: sub_43ae61 at 0x43ae61
     /** Appends the object to per-category object list listIndex */
-    addToCategoryList(object: any, listIndex: number) {
+    addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
         const list = this.categoryLists[listIndex];
         // CObList insert, mode 8 = append
         return list.insert(8, object);
@@ -887,7 +890,7 @@ export class CWorld {
     issueCommand(command: CFactoryObject) {
         if (this.isRelayMode !== 0) {
             command.onBeforeIssue();
-            this.commandOutput.writeCommand(command);
+            (this.commandOutput as CGameOutput_Text).writeCommand(command);
             command.onAfterIssue();
             // no caller reads the result
             return crtOperatorDelete(command);
@@ -924,7 +927,7 @@ export class CWorld {
         if (this.isRelayMode === 0) {
             return 0;
         }
-        const cmd = this.commandInput.readCommand();
+        const cmd = (this.commandInput as CGameInput_Packet).readCommand();
         if (cmd === 0) {
             return 0;
         }

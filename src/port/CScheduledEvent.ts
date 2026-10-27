@@ -9,6 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 import type { CGameObject, CPtr } from "./classes.ts";
 
 export class CScheduledEvent extends CObjectRef {
+    declare target: CGameObject;   // scheduler targets are always game objects
     declare scheduledTime: CPtr;
     declare eventCode: number;   // int16
     // Original: sub_417680 at 0x417680

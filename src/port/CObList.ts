@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.js";
 import { CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>
-import type { CGameObject, CList, CMapObject, CPlayer } from "./classes.ts";
+import type { CGameObject, CList, CMapObject, CPlayer, CVictoryCondition } from "./classes.ts";
 
 export class CObList {
     declare items: CList<CObjectRef>;
@@ -29,7 +29,7 @@ export class CObList {
     // Original: sub_4169e4 at 0x4169e4
     // Returns the CList insertItem result.
     /** Wrap pointer in a new list element and insert it with the given mode */
-    insert(mode: number, item: CGameObject) {
+    insert(mode: number, item: CGameObject | CVictoryCondition) {
         let refItem = new CObjectRef().initObjectRef(item);
         return this.items.insertItem(mode, refItem);
     }
