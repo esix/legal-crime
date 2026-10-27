@@ -6,18 +6,27 @@ import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
+import type { SockAddrIn } from "./classes.ts";
 // </imports>
 
 // vtable 0x48d620
 export class CGameSessionInfo extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
-    declare hostName: string;
-    declare description: string;
-    declare comment: string;
-    declare hostLocation: string;
-    declare versionText: string;
-    declare gameTitle: string;
+    declare sessionId: number;
+    declare versionCode: number;
     declare hostPlayerName: string;
+    declare playerCount: number;
+    declare maxPlayers: number;
+    declare gameTitle: string;
+    declare versionText: string;
+    declare hostLocation: string;
+    declare gameOption: number;
+    declare comment: string;
+    declare description: string;
+    declare chosenFlag: number;
+    declare isValid: number;
+    declare address: SockAddrIn;
+    declare hostName: string;
+    declare port: number;
     // Original: sub_43e510 at 0x43e510
     // Deleting destructor.
     destroy(flags: any) {

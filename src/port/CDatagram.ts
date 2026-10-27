@@ -22,7 +22,9 @@ const VERSION_STRING = ": Дон Капоне»";
 
 // vtable 0x48d6b8
 export class CDatagram extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare payload: Uint8Array;
+    declare payloadLength: number;
+    declare peerAddress: Int8Array;   // the 16 bytes of a SOCKADDR_IN
     // Original: sub_442140 at 0x442140
     // Deleting destructor.
     destroy(flags: any) {

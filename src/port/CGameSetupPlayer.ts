@@ -12,9 +12,14 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48d8c4
 export class CGameSetupPlayer extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
-    declare infoText: string;
+    declare playerId: number;
+    declare readyFlag: number;
     declare playerName: string;
+    declare infoValue20: number;
+    declare infoText: string;
+    declare presentFlag: number;
+    declare selectedFlag: number;
+    declare infoValue60: number;
     // Original: sub_444d20 at 0x444d20
     // Deleting destructor (vtable slot +0).
     destroy(flags: any) {

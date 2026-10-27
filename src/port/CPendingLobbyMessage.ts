@@ -11,7 +11,9 @@ import type { CCListCommunication } from "./classes.ts";
 
 // vtable 0x48e4a4
 export class CPendingLobbyMessage extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare lastSendTick: number;
+    declare packet: CDatagram | 0;
+    declare ackId: number;
     // Original: sub_45f570 at 0x45f570
     // Deleting destructor.
     destroy(flags: any) {
@@ -76,10 +78,10 @@ export class CPendingLobbyMessage extends CRefItem {
             return outMsg;
         }
 
-        const r_d0 = this.packet.getPayloadLength();
-        const r_f0 = this.packet.getPayloadBytes();
+        const r_d0 = (this.packet as CDatagram).getPayloadLength();
+        const r_f0 = (this.packet as CDatagram).getPayloadBytes();
         outMsg.loadRawPayload(r_f0, r_d0);
-        this.packet.copyPeerAddressTo(peerAddr);
+        (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = (commList as CCListCommunication).queueOutgoingMessage(outMsg);
         if (rc === 0) {

@@ -9,7 +9,11 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48d8d0
 export class CTcpClientConnection extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare errorCode: number;
+    declare socket: number;
+    declare playerNode: any;   // the constructor (not ported) sets it to 0
+    declare server: any;       // the owning TCP server, which is not ported
+    declare state: number;
     // Original: sub_445900 at 0x445900
     // Deleting destructor.
     destroy(flags: any) {

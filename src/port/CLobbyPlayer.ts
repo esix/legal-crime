@@ -9,9 +9,12 @@ import { cString, crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e4c4
 export class CLobbyPlayer extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
-    declare infoText: string;
     declare nameText: string;
+    declare infoText: string;
+    declare infoValue: number;
+    declare playerId: number;
+    declare presentMark: number;
+    declare isValid: number;
     // Original: sub_45fce0 at 0x45fce0
     // Deleting destructor.
     destroy(flags: any) {

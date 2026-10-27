@@ -11,9 +11,13 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48e48c
 export class CGameServerEntry extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
-    declare commentText: string;
     declare nameText: string;
+    declare commentText: string;
+    declare entryNumber: number;
+    declare flagB0: number;
+    declare unknownB4: number;
+    declare isValid: number;
+    declare address: SockAddrIn;
     // Original: sub_45f290 at 0x45f290
     // Deleting destructor.
     destroy(flags: any) {

@@ -10,7 +10,9 @@ import { readTickCount } from "./gameTime.js";
 
 // vtable 0x48e7f4
 export class CPendingServerPacket extends CRefItem {
-    [key: string]: any;   // fields are not declared yet
+    declare lastSendTick: number;
+    declare packet: CDatagram | 0;
+    declare sendCount: number;
     // Original: sub_4614c0 at 0x4614c0
     // Deleting destructor.
     destroy(flags: any) {
@@ -52,7 +54,7 @@ export class CPendingServerPacket extends CRefItem {
     matchesPendingPacketSequence(packet: any) {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
         // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
-        const pendingSeq = this.packet.readMsg78to7fDword() ?? 0;
+        const pendingSeq = (this.packet as CDatagram).readMsg78to7fDword() ?? 0;
         const packetSeq = packet.readMsg78to7fDword();
         if (packetSeq !== null) {
             if (pendingSeq === packetSeq) {
@@ -84,11 +86,11 @@ export class CPendingServerPacket extends CRefItem {
         if (outMsg === 0) {
             return rc;
         }
-        const a = this.packet.getPayloadLength();
-        const b = this.packet.getPayloadBytes();
+        const a = (this.packet as CDatagram).getPayloadLength();
+        const b = (this.packet as CDatagram).getPayloadBytes();
         outMsg.loadRawPayload(b, a);
         const peerAddr = new Int8Array(0x10);
-        this.packet.copyPeerAddressTo(peerAddr);
+        (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = commList.queueOutgoingMessage(outMsg);
         if (rc === 0) {
