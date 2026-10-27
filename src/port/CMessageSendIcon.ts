@@ -5,10 +5,10 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CAIPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CMessageSendIcon extends CRefItem {
-    declare player: CAIPlayer | 0;
+    declare player: CPlayer | 0;
     declare world: CWorld;   // set by the constructor, never cleared
     declare iconX: number;
     declare iconY: number;
@@ -68,7 +68,7 @@ export class CMessageSendIcon extends CRefItem {
 
     // Original: sub_45d0b0 at 0x45d0b0
     /** Constructor (CMessageSendIcon). */
-    initMessageSendIcon(playerObj: CAIPlayer, worldObj: CWorld): any {
+    initMessageSendIcon(playerObj: CPlayer, worldObj: CWorld): any {
         this.initRefItem(0);                 // tag 0
         setClass(this, CMessageSendIcon);
         // player and world are object references, stored as-is (no `| 0`).

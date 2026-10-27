@@ -4,11 +4,11 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CAIPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e228
 export class CAllyWindowIcon extends CRefItem {
-    declare player: CAIPlayer | 0;
+    declare player: CPlayer | 0;
     declare world: CWorld;   // set by the constructor, never cleared
     declare iconX: number;
     declare iconY: number;
@@ -65,7 +65,7 @@ export class CAllyWindowIcon extends CRefItem {
 
     // Original: sub_45b700 at 0x45b700
     /** Constructor (CAllyWindowIcon). */
-    initAllyWindowIcon(playerObj: CAIPlayer, worldObj: CWorld): any {
+    initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): any {
       this.initRefItem(0);
       setClass(this, CAllyWindowIcon);
       this.player = playerObj;

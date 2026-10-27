@@ -4,11 +4,11 @@
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CAIPlayer } from "./classes.ts";
+import type { CPlayer } from "./classes.ts";
 
 // vtable 0x491358
 export class CMoneyRecipient extends CRefItem {
-    declare player: CAIPlayer;   // set by the constructor, never cleared
+    declare player: CPlayer;   // set by the constructor, never cleared
     declare checked: number;
     // Original: sub_463520 at 0x463520
     // Deleting destructor.
@@ -37,7 +37,7 @@ export class CMoneyRecipient extends CRefItem {
     // Original: sub_462960 at 0x462960
     // Returns this.
     /** Constructor (CMoneyRecipient). */
-    initMoneyRecipient(playerObj: CAIPlayer): any {
+    initMoneyRecipient(playerObj: CPlayer): any {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CMoneyRecipient);
         this.player = playerObj;
