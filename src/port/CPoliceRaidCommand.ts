@@ -120,6 +120,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         this.raidTarget = business;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
         this.raidPhase = 1;
+        // The original assumes a station exists (every map has one); with none, the next call throws.
         const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
