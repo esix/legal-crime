@@ -12,8 +12,12 @@ import type { CWorld } from "./classes.ts";
 
 // vtable 0x488cbc
 export class CTurnSyncTimer extends CGameObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    declare world: CWorld;              // set by the constructor, never cleared
+    declare syncStartTick: number;
+    declare isSyncTimedOut: number;
+    declare hasLocalNotice: number;
+    declare lastSyncPhase: number;
+
     // Original: sub_436fa7 at 0x436fa7
     // Starts the first sync period.
     onAddedToWorld() {
