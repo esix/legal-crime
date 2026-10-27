@@ -332,11 +332,16 @@ export function abs(a: X87): X87 {
     return new X87(a.k, 0, a.m, a.e);
 }
 
+// The condition bits of the FPU status word that the fcom family sets (read with fnstsw ax).
+export const FPU_C0 = 0x100;    // a < b (also set when unordered)
+export const FPU_C2 = 0x400;    // unordered: a NaN operand
+export const FPU_C3 = 0x4000;   // a == b (also set when unordered)
+
 // fcom family + fnstsw ax: condition bits C3/C2/C0. +0 and -0 compare equal.
 export function fcomSW(a: X87, b: X87): number {
-    if (a.k === 3 || b.k === 3) return 0x4500;         // unordered: C3=C2=C0=1
+    if (a.k === 3 || b.k === 3) return FPU_C3 | FPU_C2 | FPU_C0;   // unordered
     const c = cmpX87(a, b);
-    return c < 0 ? 0x100 : (c === 0 ? 0x4000 : 0);
+    return c < 0 ? FPU_C0 : (c === 0 ? FPU_C3 : 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -348,7 +353,7 @@ export function fcomSW(a: X87, b: X87): number {
 
 /** a < b, ordered: `(sw & 0x100) !== 0 && (sw & 0x400) === 0`. */
 export function x87Lt(a: X87, b: X87): boolean {
-    return fcomSW(a, b) === 0x100;
+    return fcomSW(a, b) === FPU_C0;
 }
 
 /** a > b, ordered: `(sw & 0x4100) === 0`. */
@@ -358,28 +363,28 @@ export function x87Gt(a: X87, b: X87): boolean {
 
 /** a >= b, ordered: `(sw & 0x100) === 0`. */
 export function x87Ge(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & 0x100) === 0;
+    return (fcomSW(a, b) & FPU_C0) === 0;
 }
 
 /** a <= b, ordered: `(sw & 0x4100) !== 0 && (sw & 0x400) === 0`. */
 export function x87Le(a: X87, b: X87): boolean {
     const sw = fcomSW(a, b);
-    return (sw & 0x4100) !== 0 && (sw & 0x400) === 0;
+    return (sw & (FPU_C3 | FPU_C0)) !== 0 && (sw & FPU_C2) === 0;
 }
 
 /** a == b, ordered: `(sw & 0x4000) !== 0 && (sw & 0x400) === 0`. */
 export function x87Eq(a: X87, b: X87): boolean {
-    return fcomSW(a, b) === 0x4000;
+    return fcomSW(a, b) === FPU_C3;
 }
 
 /** a < b or unordered: `(sw & 0x100) !== 0` alone. */
 export function x87LtOrUnordered(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & 0x100) !== 0;
+    return (fcomSW(a, b) & FPU_C0) !== 0;
 }
 
 /** Unordered (a NaN operand): `(sw & 0x400) !== 0`. */
 export function x87Unordered(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & 0x400) !== 0;
+    return (fcomSW(a, b) & FPU_C2) !== 0;
 }
 
 // signed ordering of two non-NaN X87 values: -1 / 0 / +1.

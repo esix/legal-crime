@@ -29,7 +29,7 @@ import { hostTickMs } from "../runtime/hosttime.ts";
 import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.ts";
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
+import { FPU_C0, FPU_C2, FPU_C3, SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import type { LayoutElem, LayoutField, LayoutType } from "../runtime/layouts.ts";
 import type { Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
@@ -1749,7 +1749,7 @@ export function pow(x: number, exponent: number): X87 {
     const classX = crtFpClass(x), cy = crtFpClass(exponent);
     // ftst of a qword operand + fnstsw/sahf: ja = (sw & 0x4100) === 0, jbe = !ja, jp = (sw & 0x400) !== 0.
     const tst = (v: number) => fcomSW(fromDouble(v), fromInt32(0));
-    const ja = (sw: number) => (sw & 0x4100) === 0;
+    const ja = (sw: number) => (sw & (FPU_C3 | FPU_C0)) === 0;
     if (cy === 1) return fromInt32(1);                        // every row, y = +-0
     switch (classX) {
         case 0:
@@ -1757,13 +1757,13 @@ export function pow(x: number, exponent: number): X87 {
                 // fld qword y; jne / jp 0x46a023
                 if (x87Eq(fromInt32(1), fromDouble(exponent))) return fromDouble(x);
                 let sw = tst(x);                              // fld qword x
-                if (ja(sw) || (sw & 0x400)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
+                if (ja(sw) || (sw & FPU_C2)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
                 // 0x46a034..0x46a055 (x == +-0) cannot be reached in class 0 (normal / denormal x).
                 // fld qword y
                 if (x87LtOrUnordered(fromDouble(exponent), fromDouble(-2147483648))) return crtPowError(0x46a0c8);
                 // fld qword y; ja / jp 0x46a0c8
                 sw = fcomSW(fromDouble(exponent), fromDouble(2147483647));
-                if (ja(sw) || (sw & 0x400)) return crtPowError(0x46a0c8);
+                if (ja(sw) || (sw & FPU_C2)) return crtPowError(0x46a0c8);
                 const iy = crtFtol(fromDouble(exponent));         // fld qword y
                 // fild dword iy; fld qword y; jne / jp 0x46a0c8
                 if (!x87Eq(fromDouble(exponent), fromInt32(iy))) return crtPowError(0x46a0c8); // non-integral y with x < 0
