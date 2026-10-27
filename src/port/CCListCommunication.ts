@@ -144,7 +144,8 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44023c; break; }
-            result = addrItem.resolveAddress(address.host, address.port);
+            // address is not null here: result was 1
+            result = addrItem.resolveAddress(address!.host, address!.port);
             if (result !== 0) { pc = 0x440254; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);
@@ -208,7 +209,8 @@ export class CCListCommunication {
             result = addrItem.initNetAddress();
             addrItem = result;
             if (addrItem === 0) { pc = 0x44033f; break; }
-            result = addrItem.resolveAddress(address.host, address.port);
+            // address is not null here: result was 1
+            result = addrItem.resolveAddress(address!.host, address!.port);
             if (result !== 0) { pc = 0x440357; break; }
             if (addrItem !== 0) {
               result = addrItem.destroy(1);

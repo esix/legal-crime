@@ -13,9 +13,27 @@ import { G } from "../runtime/globals.ts";
 import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
+import type { SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
 import { htonl, htons, ntohl, ntohs } from "./winsock.ts";
 // </imports>
+
+// The fields of a type-0x7a game record, named after the CGameSessionInfo fields they are stored in.
+export interface GameRecord {
+    sessionId: number;
+    versionCode: number;
+    hostName: string;
+    port: number;
+    gameTitle: string;
+    hostPlayerName: string;
+    playerCount: number;
+    maxPlayers: number;
+    hostLocation: string;
+    gameOption: number;
+    versionText: string;
+    description: string;
+    comment: string;
+}
 
 // The version string (char* at 0x47696c): the tail of the game title.
 const VERSION_STRING = ": Дон Капоне»";
@@ -57,7 +75,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_4191e0 at 0x4191e0
     // Returns the memmove result (the destination).
     /** Copies a 16-byte peer address (SOCKADDR_IN) into +0x10c. */
-    setPeerAddress(sockAddr: any) {
+    setPeerAddress(sockAddr: SockAddrIn | Uint8Array | Int8Array) {
       const result = memmove(this.peerAddress, sockAddr, 0x10);
       return result;
     }
@@ -78,7 +96,7 @@ export class CDatagram extends CRefItem {
     // 0x7a: +0x16, type 0x7b: +0x18) compare equal to hostName and ntohs(type 0x7a: +0x26, 0x7b: +0x28) == port (low
     // word, signed); else 0.
     /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
-    matchesGameHostKey(gameId: any, hostName: any, port: any) {
+    matchesGameHostKey(gameId: number, hostName: string, port: number) {
       let value;
       if (this.payloadLength < 0x1e) {
         return 0;
@@ -101,10 +119,10 @@ export class CDatagram extends CRefItem {
         if (this.payloadText(0xe, 0x10) !== cString(hostName)) {
           return 0;
         }
-        const t = int16(port);
+        const expectedPort = int16(port);
         // ntohs of the payload word +0x26
         const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x1e)) & 0xffff;
-        if (t !== msgPort) {
+        if (expectedPort !== msgPort) {
           return 0;
         }
         return 1;
@@ -116,10 +134,10 @@ export class CDatagram extends CRefItem {
       if (this.payloadText(0x10, 0x10) !== cString(hostName)) {
         return 0;
       }
-      const t2 = int16(port);
+      const expectedPort = int16(port);
       // ntohs of the payload word +0x28
-      const msgPort2 = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff;
-      if (t2 === msgPort2) {
+      const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff;
+      if (expectedPort === msgPort) {
         return 1;
       }
       return 0;
@@ -127,7 +145,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43e7a0 at 0x43e7a0
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
-    buildMsg7e(value: any) {
+    buildMsg7e(value: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x7e));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(value));
@@ -139,7 +157,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43e7e0 at 0x43e7e0
     // The three dwords go to +0xe/+0x12/+0x16.
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
-    buildMsg80(value0: any, value1: any, value2: any) {
+    buildMsg80(value0: number, value1: number, value2: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x80));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
@@ -157,7 +175,7 @@ export class CDatagram extends CRefItem {
     // playerId → +0xa, value → +0x12, playerName → +0x16 (terminator forced at +0x29), locationName → +0x2a
     // (terminator forced at +0x33). Length = strlen(+0x2a) + 0x22, also returned.
     /** Builds a type-0x3e message with id, value, player name and location; returns length. */
-    buildMsg3ePlayerInfo(playerId: any, value: any, playerName: any, locationName: any) {
+    buildMsg3ePlayerInfo(playerId: number, value: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3e));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
@@ -187,7 +205,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43eaa0 at 0x43eaa0
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
-    buildMsg40(playerId: any) {
+    buildMsg40(playerId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x40));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
@@ -200,7 +218,7 @@ export class CDatagram extends CRefItem {
     // playerId → +0xa, value → +0x12, playerName → +0x16 (terminator forced at +0x29), locationName → +0x2a
     // (terminator at +0x33), text → +0x34 (terminator at +0x83). Length = strlen(+0x34) + 0x2c, also returned.
     /** Builds a type-0x3f message with id, value, player name, location and text; returns length. */
-    buildMsg3fPlayerInfo(playerId: any, value: any, playerName: any, locationName: any, text: any) {
+    buildMsg3fPlayerInfo(playerId: number, value: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3f));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
@@ -233,7 +251,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ebb0 at 0x43ebb0
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
-    buildMsg18(value0: any, value1: any) {
+    buildMsg18(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x18));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(value0));
@@ -245,7 +263,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ec00 at 0x43ec00
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
-    buildMsg85(value: any) {
+    buildMsg85(value: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x85));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
@@ -259,7 +277,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ec60 at 0x43ec60
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
-    buildMsg66(word: any) {
+    buildMsg66(word: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x66));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
@@ -272,7 +290,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43ed00 at 0x43ed00
     // word → +0xa (htons), value → +0xc (htonl).
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
-    buildMsg17(word: any, value: any) {
+    buildMsg17(word: number, value: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x17));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(word));
@@ -286,7 +304,7 @@ export class CDatagram extends CRefItem {
     // playerId → +0xa, playerName → +0x12 (terminator forced at +0x25), locationName → +0x26 (terminator forced at
     // +0x2f). Length = strlen(+0x26) + 0x1e, also returned.
     /** Builds a type-0x3c message with id, player name and location; returns length. */
-    buildMsg3cPlayerInfo(playerId: any, playerName: any, locationName: any) {
+    buildMsg3cPlayerInfo(playerId: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3c));
       wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
@@ -305,7 +323,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43edc7 at 0x43edc7
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
-    buildMsg01(value0: any, value1: any) {
+    buildMsg01(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(1));
       wr32(this.payload, 2, htonl(value0));
@@ -316,7 +334,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ee10 at 0x43ee10
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
-    buildMsg3d(playerId: any, value: any) {
+    buildMsg3d(playerId: number, value: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x3d));
       wr32(this.payload, 2, htonl(playerId));
@@ -331,7 +349,8 @@ export class CDatagram extends CRefItem {
     // playerName, htons word0/word1, locationName, htons word2, the version string, longText (max 0x36 chars) and
     // shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xa5.
     /** Builds a type-0x7d game announcement (ids, names, version, texts); returns length. */
-    buildMsg7dGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any) {
+    buildMsg7dGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
+        word2: number, longText: string, shortText: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x7d));
       wr32(this.payload, 2, htonl(0));
@@ -377,7 +396,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43efd4 at 0x43efd4
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
-    buildMsg79(word: any) {
+    buildMsg79(word: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x79));
       wr32(this.payload, 2, htonl(0));
@@ -391,7 +410,8 @@ export class CDatagram extends CRefItem {
     // string-table string (0xb, 0), playerName, htons word0/word1, locationName, htons word2, the version string,
     // longText (max 0x36 chars) and shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xb7.
     /** Builds a type-0x7f game announcement (0x7d fields plus extra string/word); returns length. */
-    buildMsg7fGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any, extraText: any, extraWord: any) {
+    buildMsg7fGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
+        word2: number, longText: string, shortText: string, extraText: string, extraWord: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x7f));
       wr32(this.payload, 2, htonl(0));
@@ -402,8 +422,8 @@ export class CDatagram extends CRefItem {
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
       // UNVERIFIED: the stale upper bits are not reproduced.
-      const cx = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
-      wr16(this.payload, 0x14, htons(cx));
+      const versionWord = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
+      wr16(this.payload, 0x14, htons(versionWord));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), extraText);
       wr16(this.payload, 0x26, htons(extraWord));
@@ -453,7 +473,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f328 at 0x43f328
     // Layout: htonl 0, htons 0, htonl value0/value1.
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
-    buildMsg7b(value0: any, value1: any) {
+    buildMsg7b(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x7b));
       wr32(this.payload, 2, htonl(0));
@@ -467,7 +487,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f386 at 0x43f386
     // Layout: htonl 0, htons version word, htonl value0/value1, htons 0, playerName, locationName, htons 1.
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
-    buildMsg78(value0: any, value1: any, playerName: any, locationName: any) {
+    buildMsg78(value0: number, value1: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x78));
       wr32(this.payload, 2, htonl(0));
@@ -499,7 +519,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43f460 at 0x43f460
     /** Builds a type-0x100 message holding one htons word; length 4. */
-    buildMsg100(word: any) {
+    buildMsg100(word: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(0x100));
       wr16(this.payload, 2, htons(word));
@@ -531,7 +551,7 @@ export class CDatagram extends CRefItem {
     // Copies min(length, 0x100) bytes (signed compare) and stores length unclamped as the payload length.
     // Returns the memmove result (the destination).
     /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
-    loadRawPayload(srcBytes: any, length: any) {
+    loadRawPayload(srcBytes: Uint8Array, length: number) {
       const dst = this.payload;
       memset(dst, 0, 0x100);
       let copyLen = 0x100;
@@ -564,7 +584,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 0xa: two ntohl dwords, a 0x14-byte block (terminated at [0x13]) and the remaining
     // length-0x1e bytes (terminated).
     /** Reads a type-0x3e message: two dwords, a 20-byte name and trailing text, or null. */
-    readMsg3ePlayerInfo(): any {
+    readMsg3ePlayerInfo(): { playerId: number; value: number; name: string; text: string } | null {
       if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
         return null;
       }
@@ -579,7 +599,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f6c6 at 0x43f6c6
     // Requires length >= 0xb.
     /** Reads a type-0x15 message: one word and two dwords, or null. */
-    readMsg15(): any {
+    readMsg15(): { status: number; clientId: number; sessionId: number } | null {
       if (this.payloadLength < 0xb || this.getMessageType() !== 0x15) {
         return null;
       }
@@ -593,7 +613,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f720 at 0x43f720
     // Requires length >= 8.
     /** Reads a type-0x86 message: one word and one dword, or null. */
-    readMsg86(): any {
+    readMsg86(): { status: number; challenge: number } | null {
       if (this.payloadLength < 8 || this.getMessageType() !== 0x86) {
         return null;
       }
@@ -617,7 +637,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f7b0 at 0x43f7b0
     // Requires length >= 0x1e. The three strings are terminated at [0x13], [9] and [0x4f].
     /** Reads a type-0x3f message: two dwords and three strings, or null. */
-    readMsg3fPlayerInfo(): any {
+    readMsg3fPlayerInfo(): { playerId: number; value: number; name: string; location: string; text: string } | null {
       if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
         return null;
       }
@@ -631,20 +651,20 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43f833 at 0x43f833
     /** Reads two strings and a word from a type-0x7a message with sub-word 1, or null. */
-    readMsg7aTexts(): any {
+    readMsg7aTexts(): { name: string; port: number; comment: string } | null {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
-      const text26 = this.payloadText(0x28 - 8, 0x25);
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8)));
-      const text50 = this.payloadText(0x52 - 8, 0x4f);
-      return { name: text26, port: word, comment: text50 };
+      const name = this.payloadText(0x28 - 8, 0x25);
+      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8)));
+      const comment = this.payloadText(0x52 - 8, 0x4f);
+      return { name, port, comment };
     }
 
     // Original: sub_43f8b0 at 0x43f8b0
     /** Reads port and 16-byte host name from a type-0x7a message with sub-word 1, or null. */
-    readMsg7aHostPort(): any {
+    readMsg7aHostPort(): { port: number; hostName: string } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
@@ -666,79 +686,77 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fab0 at 0x43fab0
     /** Reads a type-6 message's string and optional word (default 0x2a08), or null. */
-    readMsg06TextAndPort(): any {
-      let port: any;
+    readMsg06TextAndPort(): { host: string; port: number } | null {
+      let port: number;
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== 6) return null;
-      const text = this.payloadText(0xa - 8);
+      const host = this.payloadText(0xa - 8);
       port = 0x2a08;
       if (this.payloadLength > 0x14) {
         port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)));
       }
-      return { host: text, port };
+      return { host, port };
     }
 
     // Original: sub_43fb12 at 0x43fb12
     /** Reads a type-0x2b message: 16-char string and a word, or null. */
-    readMsg2b(): any {
+    readMsg2b(): { host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return null;
       if ((this.getMessageType() | 0) !== 0x2b) return null;
-      const text = this.payloadText(0xa - 8, 0x10);
-      const word = Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff;
-      return { host: text, port: word };
+      const host = this.payloadText(0xa - 8, 0x10);
+      const port = Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff;
+      return { host, port };
     }
 
     // Original: sub_43fb68 at 0x43fb68
     /** Reads a type-0x2a message: two strings (49 and 16 chars) and a word, or null. */
-    readMsg2a(): any {
+    readMsg2a(): { name: string; host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return null;
       if ((this.getMessageType() | 0) !== 0x2a) return null;
-      const text49 = this.payloadText(0xa - 8, 0x31);
-      const text16 = this.payloadText(0x3c - 8, 0x10);
-      const word = Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff;
-      return { name: text49, host: text16, port: word };
+      const name = this.payloadText(0xa - 8, 0x31);
+      const host = this.payloadText(0x3c - 8, 0x10);
+      const port = Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff;
+      return { name, host, port };
     }
 
     // Original: sub_43fbd4 at 0x43fbd4
     /** Reads a type-0x79 message: one word and one dword, or null. */
-    readMsg79(): any {
+    readMsg79(): { status: number; count: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
       if ((this.getMessageType() | 0) !== 0x79) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
-      const value = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
-      return { status: word, count: value };
+      const status = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
+      const count = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      return { status, count };
     }
 
     // Original: sub_43fc66 at 0x43fc66
     /** Reads a full type-0x7a game record, or null. */
-    readMsg7aGameRecord(): any {
-      let text40: any;
-      let comment: any;
+    readMsg7aGameRecord(): GameRecord | null {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
-      const gameId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
-      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8)));
+      const sessionId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const versionCode = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8)));
       const hostName = this.payloadText(0x16 - 8, 0xf);
       const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
-      text40 = this.payloadText(0x28 - 8, 0x27);
-      const playerName = this.payloadText(0x50 - 8, 0x13);
-      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8)));
-      const word2 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8)));
-      const location = this.payloadText(0x68 - 8, 9);
-      const word3 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8)));
-      const text10 = this.payloadText(0x74 - 8, 9);
+      const gameTitle = this.payloadText(0x28 - 8, 0x27);
+      const hostPlayerName = this.payloadText(0x50 - 8, 0x13);
+      const playerCount = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8)));
+      const maxPlayers = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8)));
+      const hostLocation = this.payloadText(0x68 - 8, 9);
+      const gameOption = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8)));
+      const versionText = this.payloadText(0x74 - 8, 9);
       const description = this.payloadText(0x7e - 8, 0x35);
-      comment = this.payloadText(0xb5 - 8, 0x27);
+      let comment = this.payloadText(0xb5 - 8, 0x27);
       if (comment === "") {
-        comment = text40;
+        comment = gameTitle;
       }
-      return { sessionId: gameId, versionCode: word0, hostName, port, gameTitle: text40, hostPlayerName: playerName, playerCount: word1,
-        maxPlayers: word2, hostLocation: location, gameOption: word3, versionText: text10, description, comment };
+      return { sessionId, versionCode, hostName, port, gameTitle, hostPlayerName, playerCount, maxPlayers, hostLocation, gameOption,
+        versionText, description, comment };
     }
 
     // Original: sub_43fd95 at 0x43fd95
@@ -753,7 +771,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fde0 at 0x43fde0
     /** Reads game id, 16-byte host name and port from a type-0x7b message, or null. */
-    readMsg7bHostKey(): any {
+    readMsg7bHostKey(): { gameId: number; hostName: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
       if ((this.getMessageType() | 0) !== 0x7b) return null;
@@ -776,24 +794,24 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fe85 at 0x43fe85
     /** Reads a type-0x7c message's two dwords, or null. */
-    readMsg7c(): any {
+    readMsg7c(): { peerId: number; gameKey: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
       if ((this.getMessageType() | 0) !== 0x7c) return null;
-      const value0 = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
-      const value1 = Ordinal_WSOCK32_14(rd32(buf, 0x14 - 8)) | 0;
-      return { peerId: value0, gameKey: value1 };
+      const peerId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const gameKey = Ordinal_WSOCK32_14(rd32(buf, 0x14 - 8)) | 0;
+      return { peerId, gameKey };
     }
 
     // Original: sub_43fed0 at 0x43fed0
     /** Reads a type-0x65 message's two words, or null. */
-    readMsg65Words(): any {
+    readMsg65Words(): { flag: number; level: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== 0x65) return null;
-      const word0 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
-      const word1 = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8)));
-      return { flag: word0, level: word1 };
+      const flag = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      const level = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8)));
+      return { flag, level };
     }
 
     // Original: sub_43ff18 at 0x43ff18
@@ -829,7 +847,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43ffa0 at 0x43ffa0
     // Requires length >= 0xa. Stores ntohl(+0xa) and ntohl(+0xe).
     /** Reads a type-0x29 message's two dwords, or null. */
-    readMsg29(): any {
+    readMsg29(): { peerCount: number; serverCount: number } | null {
       if (this.payloadLength < 0xa) {
         return null;
       }
@@ -838,15 +856,15 @@ export class CDatagram extends CRefItem {
         return null;
       }
       value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
-      const value0 = value;
+      const peerCount = value;
       value = Ordinal_WSOCK32_14(rd32(this.payload, 6));
-      const value1 = value;
-      return { peerCount: value0, serverCount: value1 };
+      const serverCount = value;
+      return { peerCount, serverCount };
     }
 
     // Original: sub_43ffe6 at 0x43ffe6
     /** Overwrites the payload dword at +0xa with htonl(value). */
-    patchPayloadDwordAt0a(value: any) {
+    patchPayloadDwordAt0a(value: number) {
       const netValue = Ordinal_WSOCK32_8(value);
       wr32(this.payload, 2, netValue);
       return;                                             // the original returns no value
@@ -868,7 +886,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_41f0b0 at 0x41f0b0
     // Returns the memmove result (the destination).
     /** Copies the packet's 16-byte peer socket address into the given buffer. */
-    copyPeerAddressTo(outAddress: any) {
+    copyPeerAddressTo(outAddress: SockAddrIn | Uint8Array | Int8Array) {
         return memmove(outAddress, this.peerAddress, 0x10);
     }
 
