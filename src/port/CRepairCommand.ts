@@ -15,7 +15,7 @@ export class CRepairCommand extends CCommand {
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself (event
     // 0x3eb) until the building is at full health. Event code 1 marks the start of the repair.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const building = this.world.getObjectById(this.actorId(0));
       const player = this.getIssuingPlayer();
       if (!building || !player) {
@@ -78,7 +78,7 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_4289a0 at 0x4289a0
     /** Constructor (CRepairCommand). */
-    initRepairCommand(world: CWorld, obj: CStaticObject): any {
+    initRepairCommand(world: CWorld, obj: CStaticObject): this {
       this.initCommand(world);                  // CCommand ctor
       this.repairStartTime.clearValue();             // CPtr init
       this.repairEndTime.clearValue();             // CPtr init
@@ -91,7 +91,7 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_4303a0 at 0x4303a0
     /** Default constructor (CRepairCommand). */
-    initRepairCommandDefault(): any {
+    initRepairCommandDefault(): this {
       this.initCommand(0);                     // CCommand ctor, world = 0
       this.repairStartTime.clearValue();             // CPtr init
       this.repairEndTime.clearValue();             // CPtr init

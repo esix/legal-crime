@@ -17,7 +17,7 @@ const NO_MESSAGE_POS = 0xffffffff;
 export class CGiveMoneyCommand extends CCommand {
     // Original: sub_4294b0 at 0x4294b0
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const payer = this.getIssuingPlayer();
       const payee = this.world.getObjectById(this.targetId(0));
       const amount = this.param(0) | 0;
@@ -70,7 +70,7 @@ export class CGiveMoneyCommand extends CCommand {
 
     // Original: sub_429470 at 0x429470
     /** Constructor (CGiveMoneyCommand). */
-    initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): any {
+    initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): this {
       this.initCommand(world);
       setClass(this, CGiveMoneyCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, 1 target, 1 param
@@ -83,7 +83,7 @@ export class CGiveMoneyCommand extends CCommand {
     // Original: sub_430490 at 0x430490
     // Default constructor used by the command factory.
     /** Default constructor (CGiveMoneyCommand). */
-    initGiveMoneyCommandDefault(): any {
+    initGiveMoneyCommandDefault(): this {
       this.initCommand(0);                    // no world
       setClass(this, CGiveMoneyCommand);
       return this;

@@ -48,7 +48,7 @@ export class CLocalPlayer extends CPlayer {
 
     // Original: sub_4383e0 at 0x4383e0
     /** Constructor (CLocalPlayer). */
-    initLocalPlayer(cash: number, world: CWorld, index: number): any {
+    initLocalPlayer(cash: number, world: CWorld, index: number): this {
       // CPlayer ctor
       this.initPlayer(cash, world, index);
       setClass(this, CLocalPlayer);

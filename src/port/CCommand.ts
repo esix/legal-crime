@@ -7,7 +7,7 @@ import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
-import type { CLocalPlayer, CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CLocalPlayer, CWorld } from "./classes.ts";
 
 // Progress reported by commands without a duration (float32).
 const NO_PROGRESS = -1;
@@ -69,7 +69,7 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426b50 at 0x426b50
     // Returns the result of the last stream call.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       let result;
       result = stream.writeInt32(this.issuingPlayerId & 0xffff);
       if (this.actorIds !== 0) {
@@ -132,7 +132,7 @@ export class CCommand extends CFactoryObject {
     // UNVERIFIED: a negative count makes the original request a huge size. Its operator new returns NULL on failure
     // instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a small block; the
     // fill loop is skipped either way. `new Int16Array(negative)` throws RangeError here.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.issuingPlayerId = stream.readInt32() & 0xffff;
       this.actorCount = stream.readInt16();
       if (this.actorCount !== 0) {
@@ -288,7 +288,7 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426a90 at 0x426a90
     /** Constructor (CCommand). */
-    initCommand(world: CWorld | 0): any {
+    initCommand(world: CWorld | 0): this {
       this.initFactoryObject();                       // base constructor
       setClass(this, CCommand);
       this.world = world as CWorld;                   // 0 only until setWorld (see above)

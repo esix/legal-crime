@@ -10,7 +10,7 @@ import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl
 import { clock, memmove, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 /** One block of the map: the block type placed with its top-left corner at cell (x, y). */
 export interface MapBlockRecord {
@@ -250,7 +250,7 @@ export class CMapSetupControl extends CControl {
 
     // Original: sub_403c20 at 0x403c20
     // Write.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.randomSeed);
       stream.writeInt16(this.mapWidth);
       stream.writeInt16(this.mapHeight);
@@ -264,7 +264,7 @@ export class CMapSetupControl extends CControl {
 
     // Original: sub_403c80 at 0x403c80
     // Read.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.randomSeed = stream.readInt16();
       this.mapWidth = stream.readInt16();
       this.mapHeight = stream.readInt16();
@@ -295,7 +295,7 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403cf0 at 0x403cf0
     // Default constructor, used by the object factory.
     /** Default constructor (CMapSetupControl). */
-    initMapSetupControlDefault(): any {
+    initMapSetupControlDefault(): this {
       this.initFactoryObject();                // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CMapSetupControl);
@@ -313,7 +313,7 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403d46 at 0x403d46
     // x7874 = starting money, x7870 = allied victory mode.
     /** Constructor (CMapSetupControl). */
-    initMapSetupControl(world: CWorld, x7874: number, x7870: number): any {
+    initMapSetupControl(world: CWorld, x7874: number, x7870: number): this {
       this.initFactoryObject();                // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CMapSetupControl);

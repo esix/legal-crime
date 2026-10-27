@@ -11,7 +11,7 @@ export class CCopMoveCommand extends CMovementCommand {
     declare destination: CMapObject;        // set by the constructor, never changed
     // Original: sub_423ee0 at 0x423ee0
     // Execute.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (((eventCode << 16) >> 16) === 1) {
         // replace the actor's current command
         if (this.actor.getCurrentCommand()) {
@@ -42,7 +42,7 @@ export class CCopMoveCommand extends CMovementCommand {
 
     // Original: sub_423eb0 at 0x423eb0
     /** Constructor (CCopMoveCommand). */
-    initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): any {
+    initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): this {
       this.initMovementCommand(world);                 // CMovementCommand ctor
       setClass(this, CCopMoveCommand);
       this.actor = actor;

@@ -3,7 +3,7 @@
 // <imports>
 import { CControl, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x47635c
 export class CAssignPlayerNumberControl extends CControl {
@@ -24,14 +24,14 @@ export class CAssignPlayerNumberControl extends CControl {
 
     // Original: sub_404950 at 0x404950
     // Serializes the control.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       stream.writeInt32(this.sessionId);
       return stream.writeInt16(this.playerNumber);
     }
 
     // Original: sub_404980 at 0x404980
     // Deserializes the control.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.sessionId = stream.readInt32();
       this.playerNumber = stream.readInt16();
     }
@@ -39,7 +39,7 @@ export class CAssignPlayerNumberControl extends CControl {
     // Original: sub_4049b0 at 0x4049b0
     // Default constructor used by the control factory.
     /** Default constructor (CAssignPlayerNumberControl). */
-    initAssignPlayerNumberControlDefault(): any {
+    initAssignPlayerNumberControlDefault(): this {
       this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CAssignPlayerNumberControl);
@@ -50,7 +50,7 @@ export class CAssignPlayerNumberControl extends CControl {
 
     // Original: sub_4049e0 at 0x4049e0
     /** Constructor (CAssignPlayerNumberControl). */
-    initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): any {
+    initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): this {
       this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CAssignPlayerNumberControl);

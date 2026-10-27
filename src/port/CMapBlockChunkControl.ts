@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
-import type { CMapSetupControl, MapBlockRecord } from "./classes.ts";
+import type { CGameInput, CGameOutput, CMapSetupControl, MapBlockRecord } from "./classes.ts";
 // </imports>
 
 // vtable 0x475ff8
@@ -16,7 +16,7 @@ export class CMapBlockChunkControl extends CControl {
 
     // Original: sub_403e10 at 0x403e10
     // Returns the result of the last stream call.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
         this.blockRecordCount = stream.readInt16();
         // UNVERIFIED: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
         // clamp; element 20 aliases blockRecordCount itself, later ones lie past the object).
@@ -30,7 +30,7 @@ export class CMapBlockChunkControl extends CControl {
 
     // Original: sub_403e86 at 0x403e86
     // Returns the result of the last stream call.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
         let lastResult = stream.writeInt16(this.blockRecordCount);
         let idx = 0;
         if (int16(this.blockRecordCount) > idx) {
@@ -64,7 +64,7 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403da1 at 0x403da1
     // Copies count records. Returns this.
     /** Constructor (CMapBlockChunkControl). */
-    initMapBlockChunkControl(records: any, count: number): any {
+    initMapBlockChunkControl(records: any, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CMapBlockChunkControl);
@@ -80,7 +80,7 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403de5 at 0x403de5
     // Returns this. blockRecords is not initialised.
     /** Default constructor (CMapBlockChunkControl). */
-    initMapBlockChunkControlDefault(): any {
+    initMapBlockChunkControlDefault(): this {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CMapBlockChunkControl);

@@ -3,7 +3,7 @@
 // <imports>
 import { CControl, randomBelow, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x476284
 export class CTurnBeginControl extends CControl {
@@ -25,20 +25,20 @@ export class CTurnBeginControl extends CControl {
 
     // Original: sub_404788 at 0x404788
     // Write.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       return stream.writeInt8(this.lockstepTurn);
     }
 
     // Original: sub_4047a3 at 0x4047a3
     // Read.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.lockstepTurn = stream.readInt8();
     }
 
     // Original: sub_4047c0 at 0x4047c0
     // Default constructor used by the control factory.
     /** Default constructor (CTurnBeginControl). */
-    initTurnBeginControlDefault(): any {
+    initTurnBeginControlDefault(): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CTurnBeginControl);
@@ -48,7 +48,7 @@ export class CTurnBeginControl extends CControl {
 
     // Original: sub_4047e2 at 0x4047e2
     /** Constructor (CTurnBeginControl). */
-    initTurnBeginControl(turn: number): any {
+    initTurnBeginControl(turn: number): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CTurnBeginControl);

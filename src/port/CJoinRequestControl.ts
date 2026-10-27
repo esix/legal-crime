@@ -3,7 +3,7 @@
 // <imports>
 import { CControl, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x4762f0
 export class CJoinRequestControl extends CControl {
@@ -24,14 +24,14 @@ export class CJoinRequestControl extends CControl {
 
     // Original: sub_404830 at 0x404830
     // Write.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.unused10);
       return stream.writeInt32(this.sessionId);
     }
 
     // Original: sub_404860 at 0x404860
     // Read.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.unused10 = stream.readInt16();
       this.sessionId = stream.readInt32();
     }
@@ -39,7 +39,7 @@ export class CJoinRequestControl extends CControl {
     // Original: sub_404890 at 0x404890
     // Default constructor, used by the object factory (id 6).
     /** Default constructor (CJoinRequestControl). */
-    initJoinRequestControlDefault(): any {
+    initJoinRequestControlDefault(): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);
       setClass(this, CJoinRequestControl);

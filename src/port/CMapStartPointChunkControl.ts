@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
-import type { CMapSetupControl, MapStartPoint } from "./classes.ts";
+import type { CGameInput, CGameOutput, CMapSetupControl, MapStartPoint } from "./classes.ts";
 // </imports>
 
 // vtable 0x476064
@@ -17,7 +17,7 @@ export class CMapStartPointChunkControl extends CControl {
 
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream. Returns the result of the last stream call.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
         this.startPointCount = stream.readInt16();
         // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30 (the count comes
         // from the stream, unclamped; element 30 aliases startPointCount itself, later ones lie past the 0x8c-byte
@@ -31,7 +31,7 @@ export class CMapStartPointChunkControl extends CControl {
 
     // Original: sub_404004 at 0x404004
     // Writes the control to a stream. Returns the result of the last stream call.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
         let lastResult = stream.writeInt16(this.startPointCount);
         let idx = 0;
         if (int16(this.startPointCount) > idx) {
@@ -63,7 +63,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_403f30 at 0x403f30
     // Copies `count` start points from srcPoints.
     /** Constructor (CMapStartPointChunkControl). */
-    initMapStartPointChunkControl(srcPoints: any, count: number): any {
+    initMapStartPointChunkControl(srcPoints: any, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CMapStartPointChunkControl);
@@ -79,7 +79,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_403f72 at 0x403f72
     // startPoints is not initialised.
     /** Default constructor (CMapStartPointChunkControl). */
-    initMapStartPointChunkControlDefault(): any {
+    initMapStartPointChunkControlDefault(): this {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CMapStartPointChunkControl);

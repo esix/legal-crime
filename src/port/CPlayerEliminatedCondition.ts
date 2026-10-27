@@ -37,7 +37,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
 
     // Original: sub_463ee0 at 0x463ee0
     /** Constructor (CPlayerEliminatedCondition). */
-    initPlayerEliminatedCondition(ownerPlayer: CPlayer): any {
+    initPlayerEliminatedCondition(ownerPlayer: CPlayer): this {
       this.initVictoryCondition();
       setClass(this, CPlayerEliminatedCondition);
       this.player = ownerPlayer;

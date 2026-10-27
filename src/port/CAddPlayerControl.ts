@@ -7,7 +7,7 @@ import { isNetPlayerStatusNegative } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 export class CAddPlayerControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
@@ -97,7 +97,7 @@ export class CAddPlayerControl extends CControl {
 
     // Original: sub_4042c6 at 0x4042c6
     // Serializes the control: player id (int16), kind (int8), name.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.createdPlayerId);
       stream.writeInt8(this.createdPlayerKind);
       return stream.writeString(this.createdPlayerName);
@@ -105,7 +105,7 @@ export class CAddPlayerControl extends CControl {
 
     // Original: sub_4042f5 at 0x4042f5
     // Deserializes the control (see writeToStream).
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       this.createdPlayerId = stream.readInt16();
       this.createdPlayerKind = stream.readInt8();
       this.createdPlayerName = stream.readString();
@@ -113,7 +113,7 @@ export class CAddPlayerControl extends CControl {
 
     // Original: sub_404326 at 0x404326
     /** Default constructor (CAddPlayerControl). */
-    initAddPlayerControlDefault(): any {
+    initAddPlayerControlDefault(): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);
@@ -126,7 +126,7 @@ export class CAddPlayerControl extends CControl {
 
     // Original: sub_404352 at 0x404352
     /** Constructor (CAddPlayerControl). */
-    initAddPlayerControl(id: number, kind: number, name: string): any {
+    initAddPlayerControl(id: number, kind: number, name: string): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);

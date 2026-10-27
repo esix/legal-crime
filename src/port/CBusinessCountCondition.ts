@@ -49,7 +49,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
     // Original: sub_463a13 at 0x463a13
     // Constructor. Stores the player, the required count (low 16 bits) and the illegal kind. Returns this.
     /** Constructor (CBusinessCountCondition). */
-    initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): any {
+    initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): this {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CBusinessCountCondition);
       this.player = ownerPlayer;

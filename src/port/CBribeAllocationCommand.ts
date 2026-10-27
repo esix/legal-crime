@@ -41,7 +41,7 @@ export class CBribeAllocationCommand extends CCommand {
     // Original: sub_4287f0 at 0x4287f0
     // values is a float[5].
     /** Constructor (CBribeAllocationCommand). */
-    initBribeAllocationCommand(world: CWorld, values: Float32Array): any {
+    initBribeAllocationCommand(world: CWorld, values: Float32Array): this {
       this.initCommand(world);                 // CCommand ctor(world)
       setClass(this, CBribeAllocationCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // no actors or targets, 5 params
@@ -58,7 +58,7 @@ export class CBribeAllocationCommand extends CCommand {
 
     // Original: sub_430360 at 0x430360
     /** Default constructor (CBribeAllocationCommand). */
-    initBribeAllocationCommandDefault(): any {
+    initBribeAllocationCommandDefault(): this {
       this.initCommand(0);                    // CCommand ctor(world = 0)
       setClass(this, CBribeAllocationCommand);
       return this;

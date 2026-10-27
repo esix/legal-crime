@@ -74,7 +74,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     // Original: sub_463ca0 at 0x463ca0
     // Only the low word of required is kept.
     /** Constructor (CBusinessesInAreaCondition). */
-    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: number, maxCorner: number, kind: number, required: number): any {
+    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: number, maxCorner: number, kind: number, required: number): this {
       this.initVictoryCondition();
       setClass(this, CBusinessesInAreaCondition);
       this.player = ownerPlayer;

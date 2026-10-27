@@ -1409,7 +1409,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4305a0 at 0x4305a0
     // index is read as int16.
     /** Constructor (CPlayer). */
-    initPlayer(cash: number, world: CWorld, index: number): any {
+    initPlayer(cash: number, world: CWorld, index: number): this {
       this.initGameObjectDefault();                                    // CGameObject ctor
       this.cash = cash | 0;
       this.netIncome = 0;

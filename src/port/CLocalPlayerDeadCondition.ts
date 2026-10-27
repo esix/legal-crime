@@ -30,7 +30,7 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
 
     // Original: sub_4640f0 at 0x4640f0
     /** Constructor (CLocalPlayerDeadCondition). */
-    initLocalPlayerDeadCondition(): any {
+    initLocalPlayerDeadCondition(): this {
       this.initVictoryCondition();
       setClass(this, CLocalPlayerDeadCondition);
       return this;

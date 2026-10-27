@@ -52,7 +52,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
     }
 
     // Original: sub_4461a4 at 0x4461a4
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       // Only the low 16 bits of the event are used, also when passed on to the base class.
       const evt = int16(eventCode);
       if (evt === 1) {
@@ -207,7 +207,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
 
     // Original: sub_4460c5 at 0x4460c5
     /** Constructor (CPoliceArrestCommand). */
-    initPoliceArrestCommand(world: CWorld, obj: CCharacter, a3: number): any {
+    initPoliceArrestCommand(world: CWorld, obj: CCharacter, a3: number): this {
       this.initMovementCommand(world);
       setClass(this, CPoliceArrestCommand);
       let cell: any = obj.getPosition();

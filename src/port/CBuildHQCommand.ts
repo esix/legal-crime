@@ -10,7 +10,7 @@ import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 export class CBuildHQCommand extends CCommand {
     // Original: sub_428901 at 0x428901
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (this.param(0) === 1) {
         const player = this.getIssuingPlayer();
         const building = this.world.getObjectById(this.targetId(0));
@@ -34,7 +34,7 @@ export class CBuildHQCommand extends CCommand {
     // Original: sub_430380 at 0x430380
     // Default constructor used by the command factory.
     /** Default constructor (CBuildHQCommand). */
-    initBuildHQCommandDefault(): any {
+    initBuildHQCommandDefault(): this {
       this.initCommand(0);                     // no world
       setClass(this, CBuildHQCommand);
       return this;

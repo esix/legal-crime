@@ -111,7 +111,7 @@ export class CTurnSyncTimer extends CGameObject {
 
     // Original: sub_436f80 at 0x436f80
     /** Constructor (CTurnSyncTimer). */
-    initTurnSyncTimer(gameWorld: CWorld): any {
+    initTurnSyncTimer(gameWorld: CWorld): this {
       this.initGameObjectDefault();
       setClass(this, CTurnSyncTimer);
       this.world = gameWorld;

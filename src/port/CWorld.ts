@@ -1728,7 +1728,7 @@ export class CWorld {
             return fail("Map label missing.", 0x40);
         }
         const mapControl = new CMapSetupControl().initMapSetupControl(this, funds, 0);
-        if (mapControl === 0 || mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
+        if ((mapControl as CMapSetupControl | 0) === 0 || mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
             return fail("World creation failed! Episode map!", 0x49);
         }
         this.issueCommand(mapControl);
@@ -1750,7 +1750,7 @@ export class CWorld {
             const [episodeId, aiLevel, startsWithHq, name] = player.values;
             const kind = int16(aiLevel) === 0 ? 0 : 1;
             const control = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, kind, name, int16(startsWithHq), aiLevel, episodeId);
-            if (control === 0) {
+            if ((control as CAddEpisodePlayerControl | 0) === 0) {
                 appendErrorLog("Add player failed!", 0x6d);
                 return 0;
             }
@@ -1913,7 +1913,7 @@ export class CWorld {
 
     // Original: sub_43a100 at 0x43a100
     /** Constructor (CWorld). */
-    initWorld(comm: any): any {
+    initWorld(comm: any): this {
         // 16 CObLists, constructor at 0x414bc0
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
@@ -1982,7 +1982,7 @@ export class CWorld {
     // Original: sub_43a365 at 0x43a365
     // The second argument is never read (the only caller passes 0).
     /** Constructor (CWorld). */
-    initWorldB(comm: any, unused: any): any {
+    initWorldB(comm: any, unused: any): this {
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
@@ -2050,7 +2050,7 @@ export class CWorld {
     // Original: sub_43a5a7 at 0x43a5a7
     // The second argument is never read.
     /** Constructor (CWorld). */
-    initWorldC(hostFlag: number, unused: number, relayFlag: number): any {
+    initWorldC(hostFlag: number, unused: number, relayFlag: number): this {
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: any) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);

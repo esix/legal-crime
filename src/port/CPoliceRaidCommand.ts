@@ -57,7 +57,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_445d72 at 0x445d72
     // Execute. Event 1 starts the raid, 3 = the car arrived at the business, 4 = reroll the business type
     // and drive back to the police station.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const code = (eventCode << 16) >> 16;
       if (code === 1) {
         const target = this.world.getObjectById(this.targetId(0));
@@ -179,7 +179,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_4303d0 at 0x4303d0
     // Default constructor, used by the object factory.
     /** Default constructor (CPoliceRaidCommand). */
-    initPoliceRaidCommandDefault(): any {
+    initPoliceRaidCommandDefault(): this {
       this.initMovementCommandDefault();                        // CMovementCommand default ctor
       setClass(this, CPoliceRaidCommand);
       return this;
@@ -187,7 +187,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
 
     // Original: sub_445ca4 at 0x445ca4
     /** Constructor (CPoliceRaidCommand). */
-    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, a3: number): any {
+    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, a3: number): this {
       this.initMovementCommand(world);                  // CMovementCommand ctor
       setClass(this, CPoliceRaidCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // one target id, one param

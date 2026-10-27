@@ -21,7 +21,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Only the low 16 bits of eventCode are read. Business type table (stride 0x30, base 0x4817f4) columns used:
     // +0x8 (0x4817fc) int32, +0x14 (0x481808) int32 duration, +0x1c (0x481810) int32 class,
     // +0x24 (0x481818) 16-bit flag.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if ((eventCode & 0xffff) === 1) {
         const player = this.getIssuingPlayer();
         this.targetBuilding = this.world.getObjectById(this.actorId(0));
@@ -151,7 +151,7 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_427000 at 0x427000
     /** Constructor (CUpgradeBusinessCommand). */
-    initUpgradeBusinessCommand(world: CWorld, obj: CBusinessBuilding, index: number): any {
+    initUpgradeBusinessCommand(world: CWorld, obj: CBusinessBuilding, index: number): this {
       this.initCommand(world);
       this.startTime.clearValue();
       this.endTime.clearValue();
@@ -166,7 +166,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_4302e0 at 0x4302e0
     // Used by the command factory.
     /** Default constructor (CUpgradeBusinessCommand). */
-    initUpgradeBusinessCommandDefault(): any {
+    initUpgradeBusinessCommandDefault(): this {
       this.initCommand(0);                    // world = 0
       this.startTime.clearValue();
       this.endTime.clearValue();

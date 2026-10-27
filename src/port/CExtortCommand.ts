@@ -73,7 +73,7 @@ export class CExtortCommand extends CUnitOrderCommand {
 
     // Original: sub_428bc8 at 0x428bc8
     /** Constructor (CExtortCommand). */
-    initExtortCommand(world: CWorld, target: CBusinessBuilding, actor: CCharacter): any {
+    initExtortCommand(world: CWorld, target: CBusinessBuilding, actor: CCharacter): this {
       this.initUnitOrderCommand(world, target, actor, 2);
       setClass(this, CExtortCommand);
       this.attemptCount = 0;
@@ -83,7 +83,7 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Original: sub_428bf3 at 0x428bf3
     // Default constructor used by the command factory.
     /** Default constructor (CExtortCommand). */
-    initExtortCommandDefault(): any {
+    initExtortCommandDefault(): this {
       this.initUnitOrderCommandDefault();
       setClass(this, CExtortCommand);
       this.attemptCount = 0;

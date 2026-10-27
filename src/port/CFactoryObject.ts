@@ -39,7 +39,7 @@ export class CFactoryObject extends CGameObject {
 
     // Original: sub_404ba0 at 0x404ba0
     /** Constructor (CFactoryObject). */
-    initFactoryObject(): any {
+    initFactoryObject(): this {
       this.initGameObjectDefault();                       // base constructor
       setClass(this, CFactoryObject);
       return this;

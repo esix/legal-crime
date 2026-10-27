@@ -51,7 +51,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
 
     // Original: sub_42fc30 at 0x42fc30
     /** Constructor (CBoardCarCommand). */
-    initBoardCarCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): any {
+    initBoardCarCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
       this.initUnitOrderCommand(world, target, actor, mode);
       setClass(this, CBoardCarCommand);
       return this;
@@ -60,7 +60,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
     // Original: sub_430430 at 0x430430
     // Default constructor used by the command factory.
     /** Default constructor (CBoardCarCommand). */
-    initBoardCarCommandDefault(): any {
+    initBoardCarCommandDefault(): this {
       this.initUnitOrderCommandDefault();
       setClass(this, CBoardCarCommand);
       return this;

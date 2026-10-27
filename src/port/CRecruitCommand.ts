@@ -161,7 +161,7 @@ export class CRecruitCommand extends CCommand {
 
     // Original: sub_4274b5 at 0x4274b5
     /** Constructor (CRecruitCommand). */
-    initRecruitCommand(world: CWorld, obj: CHotelHQ, type: any): any {
+    initRecruitCommand(world: CWorld, obj: CHotelHQ, type: any): this {
       this.initCommand(world);                 // CCommand ctor(world)
       this.startTime.clearValue();            // CPtr init
       this.endTime.clearValue();            // CPtr init
@@ -176,7 +176,7 @@ export class CRecruitCommand extends CCommand {
     // Original: sub_430310 at 0x430310
     // Used by the object factory.
     /** Default constructor (CRecruitCommand). */
-    initRecruitCommandDefault(): any {
+    initRecruitCommandDefault(): this {
       this.initCommand(0);                    // CCommand ctor(world = 0)
       this.startTime.clearValue();
       this.endTime.clearValue();

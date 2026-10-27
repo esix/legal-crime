@@ -9,7 +9,7 @@ import { CCommand, setClass } from "./classes.ts";
 export class CBuyBusinessCommand extends CCommand {
     // Original: sub_426f98 at 0x426f98
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
       const building = this.world.getObjectById(this.targetId(0));
       const price = building.getBusinessPrice();
@@ -30,7 +30,7 @@ export class CBuyBusinessCommand extends CCommand {
     // Original: sub_4302c0 at 0x4302c0
     // Default constructor used by the command factory.
     /** Default constructor (CBuyBusinessCommand). */
-    initBuyBusinessCommandDefault(): any {
+    initBuyBusinessCommandDefault(): this {
       this.initCommand(0);                    // no world
       setClass(this, CBuyBusinessCommand);
       return this;

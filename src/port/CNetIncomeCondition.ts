@@ -32,7 +32,7 @@ export class CNetIncomeCondition extends CVictoryCondition {
 
     // Original: sub_4635e7 at 0x4635e7
     /** Constructor (CNetIncomeCondition). */
-    initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): any {
+    initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): this {
       this.initVictoryCondition();
       setClass(this, CNetIncomeCondition);
       this.player = ownerPlayer;

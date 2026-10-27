@@ -175,7 +175,7 @@ export class CMovementCommand extends CCommand {
     // Original: sub_4278b5 at 0x4278b5
     // Constructor with no world.
     /** Constructor (CMovementCommand). */
-    initMovementCommandDefault(): any {
+    initMovementCommandDefault(): this {
       this.initCommand(0);
       this.moveStartTime.clearValue();
       setClass(this, CMovementCommand);
@@ -185,7 +185,7 @@ export class CMovementCommand extends CCommand {
 
     // Original: sub_4278e0 at 0x4278e0
     /** Constructor (CMovementCommand). */
-    initMovementCommand(world: CWorld): any {
+    initMovementCommand(world: CWorld): this {
       this.initCommand(world);
       this.moveStartTime.clearValue();
       setClass(this, CMovementCommand);

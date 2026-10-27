@@ -56,7 +56,7 @@ export class CMapListEntry extends CRefItem {
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo() {
       let mapCtl = new CMapSetupControl().initMapSetupControlDefault();
-      if (mapCtl === 0) {
+      if ((mapCtl as CMapSetupControl | 0) === 0) {
         return 0;
       }
       this.displayText = format("Maps\\%s.map", this.mapName);

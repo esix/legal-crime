@@ -43,7 +43,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
 
     // Original: sub_463f81 at 0x463f81
     /** Constructor (CLastPlayerStandingCondition). */
-    initLastPlayerStandingCondition(): any {
+    initLastPlayerStandingCondition(): this {
       this.initVictoryCondition();
       setClass(this, CLastPlayerStandingCondition);
       return this;

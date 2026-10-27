@@ -4,7 +4,7 @@
 // <imports>
 import { CControl, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
 // vtable 0x4761ac
 export class CStartGameControl extends CControl {
@@ -23,19 +23,19 @@ export class CStartGameControl extends CControl {
 
     // Original: sub_404650 at 0x404650
     // Write: empty.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_404657 at 0x404657
     // Read: empty.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_404660 at 0x404660
     /** Constructor (CStartGameControl). */
-    initStartGameControl(): any {
+    initStartGameControl(): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CStartGameControl);

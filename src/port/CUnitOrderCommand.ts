@@ -129,7 +129,7 @@ export class CUnitOrderCommand extends CMovementCommand {
 
     // Original: sub_4284b0 at 0x4284b0
     /** Constructor (CUnitOrderCommand). */
-    initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): any {
+    initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
       this.initMovementCommand(world);
       setClass(this, CUnitOrderCommand);
       CCommand.prototype.allocArgLists.call(this, 1, 1, 1);               // 1 actor, 1 target, 1 param
@@ -144,7 +144,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_429ae0 at 0x429ae0
     // Default constructor used by the command factory.
     /** Default constructor (CUnitOrderCommand). */
-    initUnitOrderCommandDefault(): any {
+    initUnitOrderCommandDefault(): this {
       this.initMovementCommandDefault();
       setClass(this, CUnitOrderCommand);
       return this;

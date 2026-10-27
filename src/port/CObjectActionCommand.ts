@@ -10,7 +10,7 @@ import type { CGameObject, CWorld } from "./classes.ts";
 export class CObjectActionCommand extends CCommand {
     // Original: sub_428793 at 0x428793
     // Execute. The event code is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const object = this.world.getObjectById(this.targetId(0));
       if (!object) {
         return 1;
@@ -34,7 +34,7 @@ export class CObjectActionCommand extends CCommand {
 
     // Original: sub_428752 at 0x428752
     /** Constructor (CObjectActionCommand). */
-    initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): any {
+    initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): this {
       this.initCommand(world);                 // base constructor
       setClass(this, CObjectActionCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, one target id, one param
@@ -47,7 +47,7 @@ export class CObjectActionCommand extends CCommand {
     // Original: sub_430340 at 0x430340
     // Used by the command factory.
     /** Default constructor (CObjectActionCommand). */
-    initObjectActionCommandDefault(): any {
+    initObjectActionCommandDefault(): this {
       this.initCommand(0);                    // base constructor, no world
       setClass(this, CObjectActionCommand);
       return this;

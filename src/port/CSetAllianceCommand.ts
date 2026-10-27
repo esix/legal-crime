@@ -16,7 +16,7 @@ export class CSetAllianceCommand extends CCommand {
 
     // Original: sub_432ae0 at 0x432ae0
     // Execute. eventCode is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
       const target = this.world.getObjectById(this.targetId(0));
       if (!player || !target || !player.isAlive() || !target.isAlive()) {
@@ -29,7 +29,7 @@ export class CSetAllianceCommand extends CCommand {
     // Original: sub_430410 at 0x430410
     // Default constructor used by the command factory.
     /** Default constructor (CSetAllianceCommand). */
-    initSetAllianceCommandDefault(): any {
+    initSetAllianceCommandDefault(): this {
       this.initCommand(0);                     // CCommand ctor(world = 0)
       setClass(this, CSetAllianceCommand);
       return this;
@@ -37,7 +37,7 @@ export class CSetAllianceCommand extends CCommand {
 
     // Original: sub_432aa0 at 0x432aa0
     /** Constructor (CSetAllianceCommand). */
-    initSetAllianceCommand(world: CWorld, object: CPlayer, relation: number): any {
+    initSetAllianceCommand(world: CWorld, object: CPlayer, relation: number): this {
       this.initCommand(world);                  // CCommand ctor(world)
       setClass(this, CSetAllianceCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // n14=0, n18=1, n1c=1

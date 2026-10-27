@@ -16,7 +16,7 @@ const NO_MESSAGE_POS = 0xffffffff;
 export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_429658 at 0x429658
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const loser = this.world.getObjectById(this.targetId(0));
       if (loser) {
         const msgPos = NO_MESSAGE_POS;
@@ -52,7 +52,7 @@ export class CDemoTimeoutCommand extends CCommand {
 
     // Original: sub_429620 at 0x429620
     /** Constructor (CDemoTimeoutCommand). */
-    initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): any {
+    initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): this {
       this.initCommand(world);
       setClass(this, CDemoTimeoutCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // one target id
@@ -64,7 +64,7 @@ export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_4304b0 at 0x4304b0
     // Default constructor used by the command factory.
     /** Default constructor (CDemoTimeoutCommand). */
-    initDemoTimeoutCommandDefault(): any {
+    initDemoTimeoutCommandDefault(): this {
       this.initCommand(0);                    // no world
       setClass(this, CDemoTimeoutCommand);
       return this;

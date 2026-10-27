@@ -2,6 +2,7 @@
 // Original: vtable 0x4763c8, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import type { CGameInput, CGameOutput } from "./classes.ts";
 // </imports>
 
 // vtable 0x4763c8
@@ -19,19 +20,19 @@ export class CNoOpControl extends CControl {
 
     // Original: sub_404a70 at 0x404a70
     // Writes nothing.
-    writeToStream(stream: any) {
+    writeToStream(stream: CGameOutput) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_404a77 at 0x404a77
     // Reads nothing.
-    readFromStream(stream: any) {
+    readFromStream(stream: CGameInput) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_404a80 at 0x404a80
     /** Constructor (CNoOpControl). */
-    initNoOpControl(): any {
+    initNoOpControl(): this {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CNoOpControl);

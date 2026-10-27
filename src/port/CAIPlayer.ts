@@ -693,7 +693,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461510 at 0x461510
     // The arguments are forwarded to the CPlayer constructor.
     /** Constructor (CAIPlayer). */
-    initAIPlayer(cash: number, world: CWorld, playerId: number): any {
+    initAIPlayer(cash: number, world: CWorld, playerId: number): this {
       this.initPlayer(cash, world, playerId);
       setClass(this, CAIPlayer);
       this.wantsRecruitThug = 0;

@@ -41,7 +41,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     // Original: sub_463ae0 at 0x463ae0
     // Returns this.
     /** Constructor (CUnitTypeEliminatedCondition). */
-    initUnitTypeEliminatedCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): any {
+    initUnitTypeEliminatedCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): this {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CUnitTypeEliminatedCondition);
       this.player = ownerPlayer;

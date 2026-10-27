@@ -131,7 +131,7 @@ export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42fc60 at 0x42fc60
     // The fourth argument is never read.
     /** Constructor (CStealCommand). */
-    initStealCommand(world: CWorld, target: CRoad_S, actor: CCharacter, arg5: number): any {
+    initStealCommand(world: CWorld, target: CRoad_S, actor: CCharacter, arg5: number): this {
       // mode 0
       this.initUnitOrderCommand(world, target, actor, 0);
       setClass(this, CStealCommand);
@@ -141,7 +141,7 @@ export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_430470 at 0x430470
     // Default constructor used by the command factory.
     /** Default constructor (CStealCommand). */
-    initStealCommandDefault(): any {
+    initStealCommandDefault(): this {
       this.initUnitOrderCommandDefault();
       setClass(this, CStealCommand);
       return this;

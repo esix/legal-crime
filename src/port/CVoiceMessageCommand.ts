@@ -20,7 +20,7 @@ export class CVoiceMessageCommand extends CCommand {
 
     // Original: sub_447962
     // Execute. The event code is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const soundIndex = this.param(0);
       if (!((soundIndex >>> 0) > 7)) {
         // The original dispatches through an 8-entry jump table.
@@ -60,7 +60,7 @@ export class CVoiceMessageCommand extends CCommand {
     // Original: sub_4303f0 at 0x4303f0
     // Factory default constructor.
     /** Default constructor (CVoiceMessageCommand). */
-    initVoiceMessageCommandDefault(): any {
+    initVoiceMessageCommandDefault(): this {
       this.initCommand(0);                     // CCommand ctor(world = 0)
       setClass(this, CVoiceMessageCommand);
       return this;
@@ -68,7 +68,7 @@ export class CVoiceMessageCommand extends CCommand {
 
     // Original: sub_447930 at 0x447930
     /** Constructor (CVoiceMessageCommand). */
-    initVoiceMessageCommand(world: CWorld, soundIndex: number): any {
+    initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
       this.initCommand(world);                  // CCommand ctor(world)
       setClass(this, CVoiceMessageCommand);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // n14=0, n18=0, n1c=1
