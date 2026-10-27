@@ -7,39 +7,39 @@ import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runti
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.ts";
 // </imports>
+import type { CStaticObject, CWorld } from "./classes.ts";
 
 // Original: sub_420312 at 0x420312
 // Constructor. packedPos = {int16 x (lo), int16 y (hi)}. Builds the CBlockBase part, sets the bounds, then
 // creates one static object per cell from the block's character grid (BLOCK_TYPES[type].rows)
 // and registers it with the world.
+// The only caller passes the map setup's world, which is always set by then.
 /** Constructs a city block and creates a static object for every cell of its grid. */
-export function initCityBlock(block: any, world: any, packedPos: any, blockType: any) {
-    block.initBlockBase(world, packedPos);
+export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: number, blockType: number) {
+    block.initBlockBase(world as CWorld, packedPos);
     setClass(block, CCityBlock);
     block.blockType = int16(blockType);
     block.favourCooldownUntil.setValue(0);
     // only the low 16 bits of the following sums are stored
     const posX = int16(packedPos);
-    let blk = block;
-    blk.cellRangeX = setLo16(blk.cellRangeX, posX);   // first x
+    block.cellRangeX = setLo16(block.cellRangeX, posX);   // first x
     const posY = highInt16(packedPos);
-    blk.cellRangeY = setLo16(blk.cellRangeY, posY);   // first y
+    block.cellRangeY = setLo16(block.cellRangeY, posY);   // first y
     const blockDef = BLOCK_TYPES[int16(blockType)];
     let rowIdx = 0;
     let colIdx = 0;
     // low 16 = w + x - 1
     const lastX = blockDef.width + posX + 0xffff;
-    blk.cellRangeX = setHi16(blk.cellRangeX, lastX);  // last x
+    block.cellRangeX = setHi16(block.cellRangeX, lastX);  // last x
     // low 16 = h + y - 1
     const lastY = blockDef.height + posY + 0xffff;
-    blk.cellRangeY = setHi16(blk.cellRangeY, lastY);  // last y
-    let newObj: any;
-    blk.reserved66 = 0;
-    blk.owner = 0;
+    block.cellRangeY = setHi16(block.cellRangeY, lastY);  // last y
+    block.reserved66 = 0;
+    block.owner = 0;
     let col = 0;                     // int16 column counter
     // The original leaves this uninitialised, but it is never read uninitialised: every cell of all 38 block
     // grids is one of R/S/F/B/C/P/M/H/D/G/I, so each pass stores it before use. 0 is only a placeholder.
-    let cellObj: any = 0;
+    let cellObj: CStaticObject | 0 = 0;
     // signed: width <= 0 → no cells
     if (blockDef.width > 0) {
         do {
@@ -52,64 +52,51 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                     const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
                     const cellChar = blockDef.rows[int16(rowIdx)].charCodeAt(colIdx);
                     if (cellChar === 0x52) {
-                        newObj = new CRoad().initRoad(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CRoad().initRoad(block.world, cellPos);
                     } else if (cellChar === 0x53) {
-                        newObj = new CRoad_S().initRoadS(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CRoad_S().initRoadS(block.world, cellPos);
                     } else if (cellChar === 0x46) {
-                        newObj = new CEmptyLot().initEmptyLot(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CEmptyLot().initEmptyLot(block.world, cellPos);
                     } else if (cellChar === 0x42) {
                         if ((randomBelow(4) & 0xffff) !== 0) {
-                            newObj = new CBusinessBuilding();
+                            const business = new CBusinessBuilding();
                             const district = CCityBlock.prototype.getDistrictClass.call(block);
                             const bizType = block.pickRandomBusinessType(district, 1);
-                            newObj = newObj.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                            cellObj = newObj;
+                            cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
                         } else {
-                            newObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
-                            cellObj = newObj;
+                            cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
                         }
                     } else if (cellChar === 0x43) {
                         if ((randomBelow(4) & 0xffff) !== 0) {
-                            newObj = new CBusinessBuilding();
+                            const business = new CBusinessBuilding();
                             const district = CCityBlock.prototype.getDistrictClass.call(block);
                             const bizType = block.pickRandomBusinessType(district, 2);
-                            newObj = newObj.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                            cellObj = newObj;
+                            cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
                         } else {
-                            newObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
-                            cellObj = newObj;
+                            cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
                         }
                     } else if (cellChar === 0x50) {
-                        newObj = new CPoliceStation().initPoliceStation(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CPoliceStation().initPoliceStation(block.world, cellPos);
                     } else if (cellChar === 0x4d) {
-                        newObj = new CBusinessBuilding();
+                        const business = new CBusinessBuilding();
                         const district = CCityBlock.prototype.getDistrictClass.call(block);
                         const bizType = block.pickRandomBusinessType(district, 3);
-                        newObj = newObj.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                        cellObj = newObj;
+                        cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
                     } else if (cellChar === 0x48) {
-                        newObj = new CBusinessBuilding();
+                        const business = new CBusinessBuilding();
                         const district = CCityBlock.prototype.getDistrictClass.call(block);
                         const bizType = block.pickRandomBusinessType(district, 3);
-                        newObj = newObj.initBusinessBuilding(block.world, cellPos, 0, bizType);
-                        cellObj = newObj;
+                        cellObj = business.initBusinessBuilding(block.world, cellPos, 0, bizType);
                     } else if (cellChar === 0x44) {
-                        newObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
-                        cellObj = newObj;
+                        cellObj = new CResidentialBuilding2().initResidentialBuilding2(block.world, cellPos, 3);
                     } else if (cellChar === 0x47) {
-                        newObj = new CEmptyLot_G().initEmptyLotG(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CEmptyLot_G().initEmptyLotG(block.world, cellPos);
                     } else if (cellChar === 0x49) {
-                        newObj = new CEmptyLot_I().initEmptyLotI(block.world, cellPos);
-                        cellObj = newObj;
+                        cellObj = new CEmptyLot_I().initEmptyLotI(block.world, cellPos);
                     }
                     // (any other character: cellObj keeps its previous value)
-                    block.world.registerObject(cellObj);
-                    cellObj.setParentBlock(block);
+                    block.world.registerObject(cellObj as CStaticObject);
+                    (cellObj as CStaticObject).setParentBlock(block);
                     rowIdx = int16(rowIdx + 1);
                 } while (blockDef.height > rowIdx);
             }
@@ -156,16 +143,16 @@ export class CCityBlock extends CBlockBase {
     /** Draws random business types until one matches the district/size keys and is legal. */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
         let found = 0;
-        let result;                            // always written before the loop exits
+        let result = 0;                        // always written before the loop exits
         do {
             const pick = randomBelow(0xa1);
-            const bizType = BUSINESS_TYPES[(pick << 16) >> 16];
+            const bizType = BUSINESS_TYPES[int16(pick)];
             let key = bizType.districtClass;
             if (key === 3 || key === (districtKey | 0)) {
                 key = bizType.tier;
                 if (key === 0 || key === (sizeKey | 0)) {
                     if (bizType.illegalKind === 0) {
-                        result = (pick << 16) >> 16;
+                        result = int16(pick);
                         found = 1;
                     }
                 }

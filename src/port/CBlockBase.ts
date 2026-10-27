@@ -10,14 +10,14 @@ import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
-import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
 
 // Favour cooldown after favour action 0x15, in days (double 3.5).
 const FAVOUR_15_COOLDOWN_DAYS = 3.5;
 
 // The two dwords [lo, hi] of a double, as the original reloads a stored qword.
 const qwordView = new DataView(new ArrayBuffer(8));
-function qwordHalves(x: any) {
+function qwordHalves(x: number) {
   qwordView.setFloat64(0, x, true);
   return [qwordView.getUint32(0, true) >>> 0, qwordView.getUint32(4, true) >>> 0];
 }
@@ -66,7 +66,7 @@ export class CBlockBase extends CStaticObject {
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
       collector = collector.initCharacter(this.world, spawnCell, 7, owner);
       this.world.registerObject(collector);
-      let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
+      const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const gameTime = this.world.getGameTimeValue();
       this.world.scheduleEvent(command, 1, gameTime);
       record.ownerId = ownerId;
@@ -79,10 +79,11 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_41fd70 at 0x41fd70
     /** Removes the player's collector record from the block's list. */
-    removeCollectorEntry(player: any) {
-      let result = player.getObjectId();
+    // The player is the collector's owner; the original reads it without a NULL test.
+    removeCollectorEntry(player: CPlayer | 0) {
+      const playerId = (player as CPlayer).getObjectId();
       const records = this.collectorRecords;
-      result = records.containsObjectId(result);
+      let result: number | CListNode | undefined = records.containsObjectId(playerId);
       if (result !== 0) {
         result = records.removeCurrent();       // remove cursor item
       }
@@ -188,22 +189,22 @@ export class CBlockBase extends CStaticObject {
               }
             }
             if (!skip) {
-              const t1 = this.world.getGameTimeValue();
+              const now = this.world.getGameTimeValue();
               const minutesPerWeek = getMinutesPerWeek();
-              const u1 = minutesPerWeek >>> 0;
-              const u0 = record.timeStamp.value;
-              const dueTime = addGameTime(u0, u1);
-              const t0 = dueTime >>> 0;
-              // unsigned t0 < t1
-              if (isUnsignedLess(t0, t1)) {
+              const week = minutesPerWeek >>> 0;
+              const lostTime = record.timeStamp.value;
+              const dueTime = addGameTime(lostTime, week);
+              const due = dueTime >>> 0;
+              // unsigned due < now
+              if (isUnsignedLess(due, now)) {
                 collector = new CCharacter();
                 const hq = this.findHeadquartersOfOwner(owner);
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
                 collector = collector.initCharacter(this.world, spawnCell, 7, owner);
                 this.world.registerObject(collector);
-                let command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
-                const now = this.world.getGameTimeValue();
-                this.world.scheduleEvent(command, 1, now);
+                const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
+                const startTime = this.world.getGameTimeValue();
+                this.world.scheduleEvent(command, 1, startTime);
                 const collectorId = collector.getObjectId();
                 record.collectorId = int16(collectorId);
               }
@@ -217,8 +218,8 @@ export class CBlockBase extends CStaticObject {
       const nextDelay = nextPeriod >>> 0;
       const nextNow = this.world.getGameTimeValue();
       const nextWake = addGameTime(nextNow, nextDelay);
-      const s2b = nextWake >>> 0;
-      this.world.scheduleEvent(this, 1, s2b);
+      const nextWakeValue = nextWake >>> 0;
+      this.world.scheduleEvent(this, 1, nextWakeValue);
       return 1;
     }
 
@@ -237,7 +238,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_420150 at 0x420150
     // On event 1, once the cooldown has expired, the sender tries to spend favours 0x1c, 0x19, then 0x15; the first
     // that succeeds sets a cooldown of two weeks, one week or 3.5 days. Returns nothing.
-    handleNotification(eventCode: any, sender: any) {
+    handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) !== 1) {
         return;                               // the original returns a stale value
       }
@@ -267,8 +268,8 @@ export class CBlockBase extends CStaticObject {
       if (sender.spendFavoursFor(0x15)) {
         const dayMinutes = getMinutesPerDay();
         // (double)(uint32) dayMinutes, loaded as an X87 value
-        const st0 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
-        const scaled = toDouble(mul(st0, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
+        const dayMinutesX87 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
+        const scaled = toDouble(mul(dayMinutesX87, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
         const [lo, hi] = qwordHalves(scaled);
         const duration = crtDoubleToUint32(hi, lo) >>> 0;
         const now = this.world.getGameTimeValue();
@@ -300,7 +301,7 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_4209a0 at 0x4209a0
-    setOwner(owner: any) {
+    setOwner(owner: CPlayer | 0) {
       this.owner = owner;
       return owner;
     }
@@ -319,7 +320,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_4209f0 at 0x4209f0
     /** Ground sprite index for a cell of this block from the block-type table. */
-    getCellSpriteIndex(packedCell: any) {
+    getCellSpriteIndex(packedCell: number) {
       return 0;
     }
 
