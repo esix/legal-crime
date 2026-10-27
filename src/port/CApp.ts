@@ -28,14 +28,14 @@
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
-import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, ugt, uint16, ule } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
+import { createGameScreen, onWorldLoadNotify, teardownGameSession } from "./application/gameSession.ts";
 import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
-import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartGameControl, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
+import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -49,7 +49,7 @@ import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CursorHandle, Hwnd } from "../host/state.ts";
 // </imports>
-import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CLocalPlayer, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
 // Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
 const WM_WORLD_NOTIFY = 0x3e9;
@@ -57,11 +57,6 @@ const WM_WORLD_NOTIFY = 0x3e9;
 const CONFIG_FILE_PATH = "Capone.config";
 // Read-only string used in the message-9 info window (the tail of the game title).
 const MSG9_NAME_STRING = ": Дон Капоне»";
-
-// The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback (the original
-// registers the code addresses of the two CApp methods).
-const onWorldLoadNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
-const forwardWorldNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.forwardWorldNotify(value, code), 0x419310);
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
@@ -215,7 +210,7 @@ export class CApp {
     /** World callback: on NOTIFY.WORLD_LOADED creates the game screen. */
     onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
         if ((code & 0xffff) === NOTIFY.WORLD_LOADED) {
-            this.createGameScreen();
+            createGameScreen(this);
         }
         return; // the original returns no value here
     }
@@ -548,88 +543,6 @@ export class CApp {
             return res;
         }
         return Sleep(0x3e8);
-    }
-
-    // Original: sub_419d00 at 0x419d00
-    // Returns 0, or 1 when the CDatagram allocation fails.
-    /** Deletes game/net screens and the world (and the comm object unless keepComm). */
-    teardownGameSession(keepComm: number) {
-        let gameKey = -1;
-        let peerId = gameKey;
-        if (this.isHost !== 0) {
-            this.clearScreen(1, 0, 0);
-            if (this.gameComm && keepComm === 0) {
-                const hostComm = this.gameComm;
-                hostComm.stop();
-                const hostComm2 = this.gameComm;
-                if (hostComm2) {
-                    hostComm2.destroy(1);
-                }
-                this.gameComm = 0;
-            }
-            if (this.newGameScreen) {
-                gameKey = this.newGameScreen.getRegisteredGameKey();
-                peerId = this.newGameScreen.getRegisteredPeerId();
-            }
-            if (gameKey !== -1 && peerId !== -1 && this.hasServerReply() !== 0) {
-                let packet = new CDatagram().initDatagram();
-                if (!packet) {
-                    return 1;
-                }
-                packet.buildMsg7b(peerId, gameKey);
-                this.packetQueue.enqueuePacket(packet);
-            }
-            if (this.gameScreen) {
-                if (this.gameScreen) {
-                    this.gameScreen.destroyGameScreen();
-                    crtOperatorDelete(this.gameScreen);
-                }
-                this.gameScreen = 0;
-            }
-            if (this.newGameScreen) {
-                if (this.newGameScreen) {
-                    this.newGameScreen.destroyNewGameScreen();
-                    crtOperatorDelete(this.newGameScreen);
-                }
-                this.newGameScreen = 0;
-            }
-        } else {
-            this.clearScreen(1, 0, 0);
-            if (this.gameComm && keepComm === 0) {
-                const joinComm = this.gameComm;
-                joinComm.stop();
-                const joinComm2 = this.gameComm;
-                if (joinComm2) {
-                    joinComm2.destroy(1);
-                }
-                this.gameComm = 0;
-            }
-            if (this.joinGameScreen) {
-                if (this.joinGameScreen) {
-                    this.joinGameScreen.destroyJoinGameScreen();
-                    crtOperatorDelete(this.joinGameScreen);
-                }
-                this.joinGameScreen = 0;
-            }
-            if (this.gameScreen) {
-                if (this.gameScreen) {
-                    this.gameScreen.destroyGameScreen();
-                    crtOperatorDelete(this.gameScreen);
-                }
-                this.gameScreen = 0;
-            }
-        }
-        if (this.world) {
-            if (this.world) {
-                this.world.destroy();
-                crtOperatorDelete(this.world);
-            }
-            this.world = 0;
-        }
-        const zero = 0;
-        this.hasGameStarted = zero;
-        this.isInGame = zero;
-        return zero;
     }
 
     // Original: sub_419f10 at 0x419f10
@@ -1112,9 +1025,9 @@ export class CApp {
                         const str = G.stringTable.getString(TEXT_GROUP.APP, 1);   // "Unsolved!!"
                         this.gameEndMessage = cString(str);
                         if (this.gameComm !== 0) {
-                            this.teardownGameSession(1);
+                            teardownGameSession(this, 1);
                         } else {
-                            this.teardownGameSession(0);
+                            teardownGameSession(this, 0);
                         }
                         const endScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
                         this.gameEndScreen = endScreen;
@@ -1415,7 +1328,7 @@ export class CApp {
                             break dflt;
                         }
                         case 1:
-                            if (this.teardownGameSession(0) !== 0) {
+                            if (teardownGameSession(this, 0) !== 0) {
                                 postCloseToHwnd();
                                 break dflt;
                             }
@@ -1423,7 +1336,7 @@ export class CApp {
                             openStartNetScreen();
                             break dflt;
                         case 2:
-                            if (this.teardownGameSession(0) !== 0) {
+                            if (teardownGameSession(this, 0) !== 0) {
                                 postCloseToMainWindow();
                                 break dflt;
                             }
@@ -1451,7 +1364,7 @@ export class CApp {
                                     Sleep(0x3e8);
                                 }
                             }
-                            this.teardownGameSession(0);
+                            teardownGameSession(this, 0);
                             const menu = new CMainMenuScreen().initMainMenu();
                             this.mainMenu = menu;
                             if (menu && menu.openScreen() !== 0) {
@@ -1462,7 +1375,7 @@ export class CApp {
                         }
                         case 5: {
                             const startingMoney = (this.world as CWorld).getStartingMoney();
-                            this.teardownGameSession(1);
+                            teardownGameSession(this, 1);
                             const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
                             this.gameEndScreen = newEndScreen;
                             if (newEndScreen && newEndScreen.openScreen() !== 0) {
@@ -1472,7 +1385,7 @@ export class CApp {
                             break dflt;
                         }
                         case 6: {
-                            if (this.teardownGameSession(0) !== 0) {
+                            if (teardownGameSession(this, 0) !== 0) {
                                 postCloseToHwnd();
                                 break dflt;
                             }
@@ -1506,7 +1419,7 @@ export class CApp {
                             if (clickResult !== 1) {
                                 break dflt;
                             }
-                            if (this.teardownGameSession(0) !== 0) {
+                            if (teardownGameSession(this, 0) !== 0) {
                                 postCloseToHwnd();
                                 break dflt;
                             }
@@ -1544,7 +1457,7 @@ export class CApp {
                             break dflt;
                         case 11: {
                             (this.world as CWorld).getStartingMoney();
-                            this.teardownGameSession(1);
+                            teardownGameSession(this, 1);
                             shutdownAudio(this);
                             Sleep(0x3e8);
                             const player = new CVideoPlayer().initVideoPlayer("Final.avi");
@@ -1925,33 +1838,6 @@ export class CApp {
         return 0;
     }
 
-    // Original: sub_41c843 at 0x41c843
-    // Called from onWorldLoadNotify. Also issues a CStartGameControl when hosting, and sets isInGame; on failure
-    // posts WM_CLOSE. Returns the result of the last call (the caller ignores it).
-    /** Sets the player name, installs the world callback and creates the CGameScreen. */
-    createGameScreen() {
-        const localPlayer = (this.world as CWorld).getLocalPlayer();
-        const name = this.config.getPlayerName();
-        (localPlayer as CLocalPlayer).setName(name);
-        this.clearScreen(1, 0, 0);
-        // forwardWorldNotify, as a code address
-        (this.world as CWorld).setNotifyCallback(forwardWorldNotify, this);
-        const screen = new CGameScreen().initGameScreen();
-        this.gameScreen = screen;
-        let res: any = screen;
-        if (screen) {
-            res = screen.startScreen(this.display as Display);   // the display exists from initWindowAndDisplay on
-            if (res !== 0) {
-                if (this.isHost !== 0) {
-                    res = (this.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
-                }
-                this.isInGame = 1;
-                return res;
-            }
-        }
-        return PostMessageA(G.mainWindow, 0x10, 0, 0);
-    }
-
     // Original: sub_41c951 at 0x41c951
     // On failure posts WM_CLOSE to hwnd. Returns the result of the last call.
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
@@ -1960,7 +1846,7 @@ export class CApp {
         if (res !== 1) {
             return res;
         }
-        res = this.teardownGameSession(0);
+        res = teardownGameSession(this, 0);
         if (res === 0) {
             let screen = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = screen;
@@ -2295,7 +2181,7 @@ export class CApp {
         if (res !== 3) {
             return res;
         }
-        if (this.teardownGameSession(0) !== 0) {
+        if (teardownGameSession(this, 0) !== 0) {
             PostMessageA(hwnd, 0x10, 0, 0);
         }
         let screen = new CStartNetScreen().initStartNetScreen();
