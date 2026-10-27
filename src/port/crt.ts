@@ -29,7 +29,7 @@ import { hostTickMs } from "../runtime/hosttime.ts";
 import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.ts";
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import type { LayoutElem, LayoutField, LayoutType } from "../runtime/layouts.ts";
 import type { Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
@@ -151,17 +151,17 @@ function crtElemField(f: CrtField, k: number): CrtField {
 // char* into a struct at byte `off`: descend to the scalar-array member that contains it.
 function crtStructView(obj: any, fields: readonly CrtField[], off: number): any {
     for (;;) {
-        let f: any = 0;
-        for (const g of fields) if (g.off <= off && off < g.off + g.width) { f = g; break; }
+        const f = fields.find((g) => g.off <= off && off < g.off + g.width);
         if (!f) throw new Error('crt: char* into struct ' + obj.__cls + ' +0x' + off.toString(16) + ' hits no layout field');
         const rel = off - f.off;
-        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
+        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested as string]; off = rel; continue; }
         if (f.type !== 'array') throw new Error('crt: char* into scalar field ' + f.key + ' (UNVERIFIED: no byte image)');
         const arr = obj[slotKey(obj, f.key)];
         if (typeof arr === 'string') return crtStringMemberAt(arr, rel);
         if (ArrayBuffer.isView(arr)) return crtTypedAt(arr, rel);
-        const k = Math.floor(rel / f.elem.width);
-        if (f.elem.type === 'ptr') throw new Error('crt: char* into a pointer array ' + f.key + ' (UNVERIFIED)');
+        const e = f.elem as LayoutElem;
+        const k = Math.floor(rel / e.width);
+        if (e.type === 'ptr') throw new Error('crt: char* into a pointer array ' + f.key + ' (UNVERIFIED)');
         obj = arr; fields = [crtElemField(f, k)]; off = rel;
     }
 }
@@ -179,18 +179,17 @@ function crtBlock(p: any, n: number): CrtBlock {
 // Narrow a struct range to the innermost member that contains all of it.
 function crtDescend(obj: any, fields: readonly CrtField[], off: number, n: number): CrtBlock {
     for (;;) {
-        let f: any = 0;
-        for (const g of fields) if (g.off <= off && off + n <= g.off + g.width) { f = g; break; }
+        const f = fields.find((g) => g.off <= off && off + n <= g.off + g.width);
         if (!f || (f.type !== 'struct' && f.type !== 'array')) return { k: 'struct', obj, fields, off };
         const rel = off - f.off;
-        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
+        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested as string]; off = rel; continue; }
         const arr = obj[slotKey(obj, f.key)];
         if (typeof arr === 'string') return { k: 'bytes', b: crtStringMemberAt(arr, rel) };
         if (ArrayBuffer.isView(arr)) {
             return { k: 'bytes', b: new Uint8Array(arr.buffer, arr.byteOffset + rel, arr.byteLength - rel) };
         }
-        const ew = f.elem.width;
-        if (rel % ew === 0 && n % ew === 0 && n !== 0) return { k: 'elems', arr, i: rel / ew, size: ew, elem: f.elem };
+        const ew = (f.elem as LayoutElem).width;
+        if (rel % ew === 0 && n % ew === 0 && n !== 0) return { k: 'elems', arr, i: rel / ew, size: ew, elem: f.elem as LayoutElem };
         const k = Math.floor(rel / ew);
         if (rel - Math.imul(k, ew) + n > ew) {
             throw new Error('crt: UNVERIFIED partial field: range +0x' + off.toString(16) + '/' + n + ' covers part of an element of ' + f.key);
@@ -730,7 +729,7 @@ export function memmove(dst: any, src: any, n: number): any {
     }
     const d = dstBlock.b, s = srcBlock.b;
     let backward = false;
-    if (typeof d !== 'number' && typeof s !== 'number' && d.buffer === s.buffer) {
+    if (d.buffer === s.buffer) {
         const da = d.byteOffset, sa = s.byteOffset;
         if (da === sa) return dst;
         if (sa < da && da < sa + n) backward = true;
@@ -860,8 +859,7 @@ function crtBitsDbl(lo: number, hi: number): number {
 function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: number[], decpt: number, sign: number } {
     let sign = 0;
     // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
-    const sw0 = fcomSW(fromDouble(x), fromInt32(0));
-    if ((sw0 & 0x100) !== 0 && (sw0 & 0x400) === 0) { x = -x; sign = 1; }
+    if (x87Lt(fromDouble(x), fromInt32(0))) { x = -x; sign = 1; }
     let nd = (ndigits < 0) ? 0 : ((ndigits >= 0x1e) ? 0x1e : ndigits);
     const buf: number[] = [];
     const [lo, hi] = crtDblBits(x);
@@ -871,35 +869,33 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
     }
     let decExp = 1, step = 0x100;
     // fld qword x
-    if ((fcomSW(fromInt32(1), fromDouble(x)) & 0x4100) === 0) {
+    if (x87Gt(fromInt32(1), fromDouble(x))) {
         let cmpTab = 1, mulTab = 10;                               // 1e-128.. compare, 1e256.. multiply
         do {
             // fcomp qword x
-            if ((fcomSW(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x)) & 0x4100) === 0) {
+            if (x87Gt(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))) {
                 do {
                     x = crtMulD(POWERS_OF_TEN[mulTab], x);
                     decExp = (decExp - step) | 0;
-                } while ((fcomSW(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x)) & 0x4100) === 0);
+                } while (x87Gt(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x)));
             }
             step >>= 1; cmpTab++; mulTab++;
-        } while ((fcomSW(fromInt32(1), fromDouble(x)) & 0x4100) === 0);
+        } while (x87Gt(fromInt32(1), fromDouble(x)));
     }
     step = 0x100;
     // fld qword x
-    if ((fcomSW(fromDouble(x), fromDouble(10)) & 0x100) === 0) {
+    if (x87Ge(fromDouble(x), fromDouble(10))) {
         let cmpTab = 10, mulTab = 0;                               // 1e256.. compare, 1e-256.. multiply
         do {
             // fcomp qword x; ja / jp 0x470eb2
-            let sw = fcomSW(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x));
-            if ((sw & 0x4100) !== 0 && (sw & 0x400) === 0) {
+            if (x87Le(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))) {
                 do {
                     x = crtMulD(POWERS_OF_TEN[mulTab], x);
                     decExp = (decExp + step) | 0;
-                    sw = fcomSW(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x));
-                } while ((sw & 0x400) === 0 && (sw & 0x4100) !== 0); // jp out; 0x470eb0: jbe loop
+                } while (x87Le(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))); // jp out; 0x470eb0: jbe loop
             }
             step >>= 1; cmpTab++; mulTab++;
-        } while ((fcomSW(fromDouble(x), fromDouble(10)) & 0x100) === 0);
+        } while (x87Ge(fromDouble(x), fromDouble(10)));
     }
     if (mode === 1) {                                         // f-format
         nd = (nd + decExp) | 0;
@@ -1733,12 +1729,10 @@ function crtIsOddInt(y: number): number {
     // The chopped value of a binary32 is itself a binary32, so both roundings are exact.
     const T = fromDouble(Math.trunc(f));
     const t = toDouble(T);
-    let sw = fcomSW(fromDouble(y), T);                        // fld qword y
-    if ((sw & 0x4400) !== 0x4000) return 0;                   // jne / jp -> 0
+    if (!x87Eq(fromDouble(y), T)) return 0;                   // fld qword y; jne / jp -> 0
     // sub_46baec(t, 2.0) = fmod (0x46bd60), ported as the exact JS %.
     const r = fromDouble(t % 2);
-    sw = fcomSW(fromInt32(1), abs(r));
-    return ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) ? 1 : 0; // jp -> 0; 0x469fac: je -> 1
+    return x87Eq(fromInt32(1), abs(r)) ? 1 : 0;               // jp -> 0; 0x469fac: je -> 1
 }
 
 function crtPowError(addr: number): never {
@@ -1761,32 +1755,31 @@ export function pow(x: number, exponent: number): X87 {
         case 0:
             if (cy === 0) {
                 // fld qword y; jne / jp 0x46a023
-                if ((fcomSW(fromInt32(1), fromDouble(exponent)) & 0x4400) === 0x4000) return fromDouble(x);
+                if (x87Eq(fromInt32(1), fromDouble(exponent))) return fromDouble(x);
                 let sw = tst(x);                              // fld qword x
                 if (ja(sw) || (sw & 0x400)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
                 // 0x46a034..0x46a055 (x == +-0) cannot be reached in class 0 (normal / denormal x).
                 // fld qword y
-                if (fcomSW(fromDouble(exponent), fromDouble(-2147483648)) & 0x100) return crtPowError(0x46a0c8);
+                if (x87LtOrUnordered(fromDouble(exponent), fromDouble(-2147483648))) return crtPowError(0x46a0c8);
                 // fld qword y; ja / jp 0x46a0c8
                 sw = fcomSW(fromDouble(exponent), fromDouble(2147483647));
                 if (ja(sw) || (sw & 0x400)) return crtPowError(0x46a0c8);
                 const iy = crtFtol(fromDouble(exponent));         // fld qword y
                 // fild dword iy; fld qword y; jne / jp 0x46a0c8
-                if ((fcomSW(fromDouble(exponent), fromInt32(iy)) & 0x4400) !== 0x4000) return crtPowError(0x46a0c8); // non-integral y with x < 0
+                if (!x87Eq(fromDouble(exponent), fromInt32(iy))) return crtPowError(0x46a0c8); // non-integral y with x < 0
                 // 0x46a099..0x46a0a4: fld qword y
                 const oddExp = crtFtol(fromDouble(exponent)) & 1;
                 return crtPowCore(-x, exponent, oddExp);
             }
             if (cy === 2) {
                 // fld qword x; jne / jp 0x46a140
-                if ((fcomSW(fromInt32(1), abs(fromDouble(x))) & 0x4400) === 0x4000) return crtPowError(0x46a133);
+                if (x87Eq(fromInt32(1), abs(fromDouble(x)))) return crtPowError(0x46a133);
                 if (ja(tst(exponent))) {                             // ftst y
                     // fld qword x; jae / jp -> fldz
-                    const sw = fcomSW(fromInt32(1), abs(fromDouble(x)));
-                    return ((sw & 0x100) !== 0 && (sw & 0x400) === 0) ? fromDouble(Infinity) : fromInt32(0);
+                    return x87Lt(fromInt32(1), abs(fromDouble(x))) ? fromDouble(Infinity) : fromInt32(0);
                 }
                 // fld qword x; jbe -> fldz
-                return ja(fcomSW(fromInt32(1), abs(fromDouble(x)))) ? fromDouble(Infinity) : fromInt32(0);
+                return x87Gt(fromInt32(1), abs(fromDouble(x))) ? fromDouble(Infinity) : fromInt32(0);
             }
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
