@@ -1,5 +1,5 @@
 // A player of the game (base CGameObject): cash, income and expenses, bribe shares and totals and favour
-// points per body (army/FBI/senate/police), scheduled economy events, relations to other players, the recruit
+// points per bribed body (army/FBI/politician/police), scheduled economy events, relations to other players, the recruit
 // menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
@@ -75,13 +75,22 @@ export interface PlayerRelation {
     relation: number;
 }
 
-// Timer events of the player.
-// Recompute the economy, every base interval.
-const ECONOMY_EVENT = 0x64;
-// Pay off a tenth of a negative balance, every tenth of a week.
-const DEBT_PAYMENT_EVENT = 0x66;
-// Run the timed favour effects (local player only), every day.
-const TIMED_EFFECTS_EVENT = 0x67;
+// Indices of the bribed bodies in bribeShares, bribeTotals and favourPoints (index 0 is the kept share; army, FBI and
+// politician are 1..3).
+const POLITICIAN_BODY = 3;
+const POLICE_BODY = 4;
+// A timedEffectTimes value meaning "never fired".
+const NEVER_FIRED = 0xffffffff;
+
+/** Timer event codes of CPlayer. */
+const PLAYER_EVENT = {
+    /** Recompute the economy, every game hour. */
+    ECONOMY: 0x64,
+    /** Pay off a tenth of a negative balance, every tenth of a week. */
+    DEBT_PAYMENT: 0x66,
+    /** Run the timed favour effects (local player only), every day. */
+    TIMED_EFFECTS: 0x67,
+} as const;
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
@@ -118,18 +127,18 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430790 at 0x430790
     // Returns the adjusted amount.
-    /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
+    /** Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points. */
     addIncome(amount: number) {
       let adjusted = amount | 0;
       const net = this.netIncome;
       if (net > 0) {
         const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
         let remaining = bribePool;
-        let category = 1;                                      // the loop starts at category 1
+        let body = 1;                                          // the bribed bodies 1..4 (body 0 is the kept share)
         const poolF32 = toFloat32(fromInt32(bribePool));
         let leftover;
         do {
-          const i = int16(category);
+          const i = int16(body);
           this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
             fromDouble(PERCENT)), fromInt32(this.bribeTotals[i])));
           this.favourPoints[i] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
@@ -137,8 +146,8 @@ export class CPlayer extends CGameObject {
           leftover = crtFtol(sub(fromInt32(remaining), div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
             fromDouble(PERCENT))));
           remaining = leftover;
-          category = (category + 1) & 0xffff;
-        } while (category < 5);
+          body = (body + 1) & 0xffff;
+        } while (body < 5);
         adjusted = (adjusted - bribePool) | 0;
         adjusted = (adjusted + leftover) | 0;
       }
@@ -154,13 +163,13 @@ export class CPlayer extends CGameObject {
       const msgPos = BANKRUPTCY_MESSAGE_POS;
       let doSub;
       if (this.canAfford(amount) !== 0) {
-        doSub = 1;
+        doSub = true;
       } else if (this.isAlive() === 0) {
-        doSub = 0;
+        doSub = false;
       } else if (this.netIncome >= 0) {
-        doSub = 1;
+        doSub = true;
       } else if (this.hasGangsters() !== 0) {
-        doSub = 1;
+        doSub = true;
       } else {
         if (this.isLocalPlayer()) {
           playGameSound(SOUND.OUT_OF_FUNDS, 0);
@@ -168,7 +177,7 @@ export class CPlayer extends CGameObject {
           postGameMessage(MESSAGE_KIND.WARNING, msgPos, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
-        doSub = 0;
+        doSub = false;
       }
       if (doSub) {
         this.cash = (this.cash - amount) | 0;
@@ -210,22 +219,22 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430980 at 0x430980
-    // Schedules ECONOMY_EVENT, DEBT_PAYMENT_EVENT and TIMED_EFFECTS_EVENT.
+    // Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS.
     onAddedToWorld() {
       this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
       const time1 = this.world.getGameTimeValue();
       const due1 = ((time1 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, ECONOMY_EVENT, due1);
+      this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, due1);
       const time2 = this.world.getGameTimeValue();
       const due2 = ((time2 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, DEBT_PAYMENT_EVENT, due2);
+      this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, due2);
       const now = this.world.getGameTimeValue();
       const tick = readTickCount();
       const weekMinutes = getMinutesPerWeek();
       const jitter = urem32(tick, weekMinutes, 0x430a1b);
       const dueTime = (now + jitter) | 0;
       const due3 = dueTime >>> 0;
-      return this.world.scheduleEvent(this, TIMED_EFFECTS_EVENT, due3);
+      return this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, due3);
     }
 
     // Original: sub_430a40 at 0x430a40
@@ -238,7 +247,7 @@ export class CPlayer extends CGameObject {
     // Scheduled-event handler (event code read as a 16-bit value). Returns 1.
     onTimerEvent(eventCode: number) {
       const code = uint16(eventCode);
-      if (code === DEBT_PAYMENT_EVENT) {
+      if (code === PLAYER_EVENT.DEBT_PAYMENT) {
         let debt = this.cash;
         if (debt < 0) {
           debt = (-debt) | 0;
@@ -251,10 +260,10 @@ export class CPlayer extends CGameObject {
         const now = this.world.getGameTimeValue();
         const due = addGameTime(now, interval);
         const dueRef = due >>> 0;
-        this.world.scheduleEvent(this, DEBT_PAYMENT_EVENT, dueRef);
+        this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, dueRef);
         return 1;
       }
-      if (code === ECONOMY_EVENT) {
+      if (code === PLAYER_EVENT.ECONOMY) {
         this.recomputeEconomy();
         if (this.isLocalPlayer()) {
           if (this.isFbiRaidActive() !== 0) {
@@ -268,18 +277,18 @@ export class CPlayer extends CGameObject {
         const now2 = this.world.getGameTimeValue();
         const due2 = addGameTime(now2, interval);
         const dueRef2 = due2 >>> 0;
-        this.world.scheduleEvent(this, ECONOMY_EVENT, dueRef2);
+        this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, dueRef2);
         return 1;
       }
-      if (code === TIMED_EFFECTS_EVENT) {
+      if (code === PLAYER_EVENT.TIMED_EFFECTS) {
         if (this.isLocalPlayer()) {
-          this.runTimedFavourEffects();                          // timed tech events
+          this.runTimedFavourEffects();
           const minutesPerDay = getMinutesPerDay();
           const interval = minutesPerDay >>> 0;
           const now3 = this.world.getGameTimeValue();
           const due3 = addGameTime(now3, interval);
           const dueRef3 = due3 >>> 0;
-          this.world.scheduleEvent(this, TIMED_EFFECTS_EVENT, dueRef3);
+          this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, dueRef3);
         }
       }
       return 1;
@@ -296,12 +305,10 @@ export class CPlayer extends CGameObject {
     /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
     recomputeEconomy() {
       let net = 0;
-      let idx = 0;
-      do {
-        this.categoryIncome[int16(idx)] = 0;
-        this.categoryBuildingCount[int16(idx)] = 0;
-        idx = (idx + 1) & 0xffff;
-      } while (idx < 5);
+      for (let cat = 0; cat < 5; cat++) {
+        this.categoryIncome[cat] = 0;
+        this.categoryBuildingCount[cat] = 0;
+      }
       this.salaryExpenses = 0;
       this.grossIncome = 0;
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -349,28 +356,18 @@ export class CPlayer extends CGameObject {
         this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(curCash)));
       }
       this.netIncome = net;
-      const totals = new Int32Array(5);                   // local int32[5]
-      idx = 0;
-      do {
-        totals[int16(idx)] = 0;
-        idx = (idx + 1) & 0xffff;
-      } while (idx < 5);
+      const totals = new Int32Array(5);                   // local int32[5], zeroed (the original zeroes it in a loop)
       const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = players.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
         do {
-          idx = 0;
-          do {
-            const cat = int16(idx);
+          for (let cat = 0; cat < 5; cat++) {
             totals[cat] = (totals[cat] + player.getCategoryIncome(cat)) | 0;
-            idx = (idx + 1) & 0xffff;
-          } while (idx < 5);
+          }
           player = players.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
-      idx = 0;
-      do {
-        const i = int16(idx);
+      for (let i = 0; i < 5; i++) {
         if (totals[i] < MIN_MARKET_TOTAL) {
           totals[i] = MIN_MARKET_TOTAL;
         }
@@ -378,36 +375,32 @@ export class CPlayer extends CGameObject {
         if (total !== 0) {
           this.categoryMarketShare[i] = toFloat32(div(fromInt32(this.categoryIncome[i]), fromInt32(total)));
         } else {
-          this.categoryMarketShare[int16(idx)] = toFloat32(fromInt32(0));
+          this.categoryMarketShare[i] = toFloat32(fromInt32(0));
         }
         const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, this.categoryBuildingCount[i]);
         const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(PERCENT)));
         // countFactor is kept at full x87 precision
         const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
         this.categoryIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
-        idx = (idx + 1) & 0xffff;
-      } while (idx < 5);
+      }
       this.categoryIncomeMultiplier[ILLEGAL_KIND.LEGAL] = toFloat32(fromInt32(1));
       this.categoryIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = toFloat32(fromInt32(1));
-      idx = 1;
       let level = 0;
-      do {
+      for (let cat = 1; cat < 5; cat++) {
         if (this.isRumourActive() !== 0) {
-          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
+          this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[cat])));
         }
         if (this.isInvestigationActive() !== 0) {
-          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
+          this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[cat])));
         }
-        const catIdx = int16(idx);
-        level = int16(this.world.getCategoryLevel(catIdx));
-        this.categoryIncomeMultiplier[catIdx] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(this.categoryIncomeMultiplier[catIdx])));
-        idx = (idx + 1) & 0xffff;
-      } while (idx < 5);
+        level = int16(this.world.getCategoryLevel(cat));
+        this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(this.categoryIncomeMultiplier[cat])));
+      }
       return level;
     }
 
     // Original: sub_430fc6 at 0x430fc6
-    // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on bribeTotals[4]. Both
+    // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on the police bribe total. Both
     // results are float32; tierBase is the last table base value (which the original returns, storing the other two
     // through pointers). No caller.
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
@@ -428,15 +421,15 @@ export class CPlayer extends CGameObject {
       value = add(value, fromDouble(INCOME_HEAT_CURVE[tier].value));
       const incomeHeat = toFloat32(value);
       tier = 0;
-      key = this.bribeTotals[4];
+      key = this.bribeTotals[POLICE_BODY];
       if (key > POLICE_RELIEF_CURVE[1].key) {
         do {
           tier = int16(tier + 1);
           key = POLICE_RELIEF_CURVE[tier + 1].key;
-        } while (key < this.bribeTotals[4]);
+        } while (key < this.bribeTotals[POLICE_BODY]);
       }
       tierBase = POLICE_RELIEF_CURVE[tier].key;
-      diff = (this.bribeTotals[4] - tierBase) | 0;
+      diff = (this.bribeTotals[POLICE_BODY] - tierBase) | 0;
       value = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
       diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
       value = div(value, fromInt32(diff));
@@ -449,14 +442,14 @@ export class CPlayer extends CGameObject {
     /** True if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
     hasFavoursFor(actionId: number) {
       const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
-      const category = FAVOUR_ACTIONS[actionId].category;
-      // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold category 1..4, inside the
+      const body = FAVOUR_ACTIONS[actionId].category;     // the bribed body, 1..4
+      // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the
       // 5-element arrays; only an actionId > 0x35 (the bytes after the table are other data) would index past
       // bribeTotals / favourPoints.
       let result;
-      if (minTotal > this.bribeTotals[category]) {
+      if (minTotal > this.bribeTotals[body]) {
         result = 0;
-      } else if (x87Ge(fromDouble(this.favourPoints[category]), fromDouble(FAVOUR_ACTIONS[actionId].points))) {
+      } else if (x87Ge(fromDouble(this.favourPoints[body]), fromDouble(FAVOUR_ACTIONS[actionId].points))) {
         result = 1;
       } else {
         result = 0;
@@ -469,10 +462,10 @@ export class CPlayer extends CGameObject {
     spendFavoursFor(actionId: number) {
       if (this.hasFavoursFor(actionId) !== 0) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
-        const catIdx = FAVOUR_ACTIONS[actionId].category;
-        // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold category
+        const body = FAVOUR_ACTIONS[actionId].category;   // the bribed body, 1..4
+        // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body
         // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
-        this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), cost));
+        this.favourPoints[body] = toFloat32(sub(fromDouble(this.favourPoints[body]), cost));
         return 1;
       }
       return 0;
@@ -617,9 +610,8 @@ export class CPlayer extends CGameObject {
         const slotIdx = slot;
         if (this.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
           let fire;
-          const never = (-1) >>> 0;
           const lastTime = this.timedEffectTimes[slotIdx];
-          if (isGameTimeEqual(lastTime.value, never) !== 0) {
+          if (isGameTimeEqual(lastTime.value, NEVER_FIRED) !== 0) {
             fire = true;
           } else {
             const now = this.world.getGameTimeValue();
@@ -1266,20 +1258,20 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432a61 at 0x432a61
-    // bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for i = 0..4, i != 3.
-    /** Reduce cumulative bribe totals by 25% for every body except the senate. */
+    // bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for i = 0..4, i != POLITICIAN_BODY.
+    /** Reduce the cumulative bribe totals by 25%, for every body except the politician. */
     cutBribeTotals() {
-      let category = 0;
+      let body = 0;
       const totals = this.bribeTotals;
       let result;
       do {
-        if (int16(category) !== 3) {
-          const idx = int16(category);
+        if (int16(body) !== POLITICIAN_BODY) {
+          const idx = int16(body);
           result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(BRIBE_CUT_FACTOR)));
           totals[idx] = result;
         }
-        category = (category + 1) & 0xffff;
-      } while (category < 5);
+        body = (body + 1) & 0xffff;
+      } while (body < 5);
       // the original returns the last crtFtol result (i = 4)
       return result;
     }
@@ -1380,7 +1372,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d00 at 0x432d00
-    /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
+    /** Set the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
     setBribeShare(body: number, percent: number) {
       const st0 = fromDouble(percent);           // a float32 value; exact
       const bodyIdx = int16(body);
@@ -1436,7 +1428,7 @@ export class CPlayer extends CGameObject {
       this.grossIncome = 0;
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
-      // construct the 8 CPtr skill-effect timestamps
+      // construct the 8 CPtr timed-effect timestamps
       crtVecCtor(this.timedEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
@@ -1451,27 +1443,20 @@ export class CPlayer extends CGameObject {
       this.auxFlag = 1;
       this.alive = 1;
       this.playerIndex = int16(index);
-      let i = 0;
-      do {
-        this.bribeShares[int16(i)] = toFloat32(fromInt32(0));
-        this.bribeTotals[int16(i)] = 0;
-        this.favourPoints[int16(i)] = toFloat32(fromInt32(0));
-        i = (i + 1) & 0xffff;
-      } while (i < 5);
+      for (let body = 0; body < 5; body++) {
+        this.bribeShares[body] = toFloat32(fromInt32(0));
+        this.bribeTotals[body] = 0;
+        this.favourPoints[body] = toFloat32(fromInt32(0));
+      }
       this.bribeShares[0] = toFloat32(fromDouble(PERCENT));
-      i = 0;
-      do {
-        this.relationTable[int16(i)].playerId = 0;
-        i = (i + 1) & 0xffff;
-      } while (i < 0x10);
-      i = 0;
-      do {
-        const minusOne = (-1) >>> 0;
-        this.timedEffectTimes[int16(i)].setValue(minusOne);
-        i = (i + 1) & 0xffff;
-      } while (i < 8);
+      for (let i = 0; i < 0x10; i++) {
+        this.relationTable[i].playerId = 0;
+      }
+      for (let slot = 0; slot < 8; slot++) {
+        this.timedEffectTimes[slot].setValue(NEVER_FIRED);
+      }
       const baseInterval = getBaseTimeInterval();
-      this.fbiRaidStartTime = ((-Math.imul(baseInterval, 0x1e)) - 1) | 0;
+      this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
       const weekMinutes = getMinutesPerWeek();
       this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
       const weekMinutes2 = getMinutesPerWeek();
@@ -1479,14 +1464,12 @@ export class CPlayer extends CGameObject {
       this.messageGroup = 0;
       this.grossIncome = 0;                                 // second store (the original sets it twice)
       this.recruitBaseId = NO_RECRUIT_BASE_ID;
-      i = 0;
-      do {
-        this.categoryMarketShare[int16(i)] = toFloat32(fromInt32(0));
-        this.categoryBuildingCount[int16(i)] = 0;
-        this.categoryIncome[int16(i)] = 0;
-        this.categoryIncomeMultiplier[int16(i)] = toFloat32(fromInt32(0));
-        i = (i + 1) & 0xffff;
-      } while (i < 5);
+      for (let cat = 0; cat < 5; cat++) {
+        this.categoryMarketShare[cat] = toFloat32(fromInt32(0));
+        this.categoryBuildingCount[cat] = 0;
+        this.categoryIncome[cat] = 0;
+        this.categoryIncomeMultiplier[cat] = toFloat32(fromInt32(0));
+      }
       this.bribePanelEnabled = 1;
       return this;
     }
