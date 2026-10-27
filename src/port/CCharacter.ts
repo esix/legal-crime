@@ -210,7 +210,7 @@ export class CCharacter extends CMobileObject {
     declare currentCommand: CUnitOrderCommand | 0;
     declare monthsServed: number;
     declare unitType: number;           // index into UNIT_TYPES
-    declare commandFlagB4: number;
+    declare commandFlagB4: number;      // only ever set to 0, never read
     declare orderTarget: CMapObject | 0;
     declare actionState: number;
     declare orderMode: number;

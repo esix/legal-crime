@@ -17,7 +17,7 @@ export abstract class CMobileObject extends CMapObject {
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
     declare hostObject: CMapObject;
     declare mobileCellPos: number;      // packed x | y << 16
-    declare auxValue: number;
+    declare auxValue: number;           // only ever set to 0, never read
     declare stepCountdown: number;
     declare animFrame: number;
 
