@@ -31,9 +31,10 @@ import { createFont, textWidth } from "../host/draw.ts";
 import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
+import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, pack16, setByteN, ugt, uint16, ule } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystemMetrics, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
+import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
 import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CMapSetupControl, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartGameControl, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen, WndClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
@@ -56,49 +57,6 @@ const WM_WORLD_NOTIFY = 0x3e9;
 const CONFIG_FILE_PATH = "Capone.config";
 // Read-only string used in the message-9 info window (the tail of the game title).
 const MSG9_NAME_STRING = ": Дон Капоне»";
-
-// Sound file names (0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
-// 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
-const GAME_SOUND_FILES: (string | 0)[] = [
-    "Click.wav", "Crash.wav", 0, "Bang.wav", "Business.wav", "Gun.wav", "Hit.wav", "Machgun.wav",
-    "Police_s.wav", "select.wav", "Message7.wav", "Message1.wav", "Message2.wav", "Message3.wav", "Message4.wav", "Message5.wav",
-    "Message6.wav", 0, 0, 0, 0, "FBIInforms.wav", "Message8.wav", 0,
-    "OutOfFunds.wav", 0, "PoliceRaid.wav", "PoliceArrest1.wav", "PoliceArrest2.wav", 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    "BusinessRefuse1.wav", "BusinessRefuse2.wav", "BusinessRefuse3.wav", "BusinessRefuse4.wav", "BusinessRefuse5.wav", "ThiefSteal.wav", "CarClick.wav", "CarGo.wav",
-    "NewCar.wav", "Bootlegging.wav", "CollectionCenter.wav", "Entertainment.wav", "Gambling.wav", "TroubleShooting.wav", "Shotgun.wav", "Hitman.wav",
-    "Rifle.wav", "Permit.wav", "Message.wav", "HQ.wav", "TraningCenter.wav", "BusinessPay1.wav", "BusinessPay2.wav", "BusinessPay3.wav",
-    "BusinessPay4.wav", "BusinessPay5.wav", "BusinessPay6.wav", 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, "BombmanArrive.wav", "BombmanClick.wav", "BombmanClickEnemy.wav", "BombmanDie.wav",
-    "BombmanIdle1.wav", "BombmanIdle2.wav", "BombmanIdle3.wav", "BombmanIdle4.wav", "BombmanIdle5.wav", "BombmanOrder.wav", "BombmanOrder.wav", "BombmanOrderHurry.wav",
-    "BombmanResign.wav", "CollectorHit1.wav", "CollectorHit2.wav", "CollectorHit3.wav", "GodfatherClick.wav", "GodfatherClickEnemy.wav", "GodfatherDie.wav", "GodfatherOrder.wav",
-    "HitmanArrive.wav", "HitmanClick.wav", "HitmanClickEnemy.wav", "HitmanDie.wav", "HitmanIdle1.wav", "HitmanIdle2.wav", "HitmanIdle3.wav", "HitmanIdle4.wav",
-    "HitmanIdle5.wav", "HitmanOrder.wav", "HitmanOrderHurry.wav", "HitmanResign.wav", "PistolArrive.wav", "PistolClick.wav", "PistolClickEnemy.wav", "PistolDie.wav",
-    "PistolIdle1.wav", "PistolIdle2.wav", "PistolIdle3.wav", 0, 0, 0, 0, 0,
-    0, 0, 0, 0, "PistolIdle4.wav", "PistolIdle5.wav", "PistolOrder.wav", "PistolOrderHurry.wav",
-    "PistolResign.wav", "ShotgunArrive.wav", "ShotgunClick.wav", "ShotgunClickEnemy.wav", "ShotgunDie.wav", "ShotgunIdle1.wav", "ShotgunIdle2.wav", "ShotgunIdle3.wav",
-    "ShotgunIdle4.wav", "ShotgunIdle5.wav", "ShotgunOrder.wav", "ShotgunOrderHurry.wav", "ShotgunResign.wav", "SniperArrive.wav", "SniperClick.wav", "SniperClickEnemy.wav",
-    "SniperDie.wav", "SniperIdle1.wav", "SniperIdle2.wav", "SniperIdle3.wav", "SniperIdle4.wav", "SniperIdle5.wav", "SniperOrder.wav", "SniperOrderHurry.wav",
-    "SniperResign.wav", "ThiefArrive.wav", "ThiefClick.wav", "ThiefClickEnemy.wav", "ThiefDie.wav", "ThiefIdle1.wav", "ThiefIdle2.wav", "ThiefIdle3.wav",
-    "ThiefIdle4.wav", "ThiefIdle5.wav", "ThiefOrder.wav", "ThiefOrderHurry.wav", "ThiefResign.wav", "ThompsonArrive.wav", "ThompsonClick.wav", "ThompsonClickEnemy.wav",
-    "ThompsonDie.wav", "ThompsonIdle1.wav", "ThompsonIdle2.wav", "ThompsonIdle3.wav", "ThompsonIdle4.wav", "ThompsonIdle5.wav", "ThompsonOrder.wav", "ThompsonOrderHurry.wav",
-    "ThompsonResign.wav", "ThugArrive.wav", "ThugClick.wav", "ThugClickEnemy.wav", "ThugDie.wav", "ThugIdle1.wav", "ThugIdle2.wav", "ThugIdle3.wav",
-    "ThugIdle4.wav", "ThugIdle5.wav", "ThugOrder.wav", "ThugOrderHurry.wav", "ThugResign.wav",
-];
-// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (any mode other than 1/2); only 7 slots used.
-const MENU_SOUND_FILES = (() => {
-    const t = new Array(0xcd).fill(0);
-    t[0] = "ButtonClick.wav";
-    t[9] = "OverButton.wav";
-    t[10] = "Welcome.wav";
-    t[22] = "NewGame.wav";
-    t[23] = "NewGamer.wav";
-    t[24] = "WinEffect.wav";
-    t[25] = "LoseEffect.wav";
-    return t;
-})();
 
 // The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback (the original
 // registers the code addresses of the two CApp methods).
@@ -753,25 +711,6 @@ export class CApp {
         return 1;
     }
 
-    // Original: sub_41a4d0 at 0x41a4d0
-    // No null test.
-    /** Shuts the sound system down. */
-    shutdownAudio() {
-        (this.audio as AudioSystem).shutdown();
-        this.audio = 0;
-        return 0;
-    }
-
-    // Original: sub_41a4f0 at 0x41a4f0
-    // The original also created the DirectSound primary buffer (22050 Hz stereo 16-bit) here.
-    /** Starts the sound system, loads the sound slots and sets full master volume. */
-    startAudio() {
-        this.audio = new AudioSystem();
-        this.loadSoundSlots(0);
-        this.audio.setMasterVolume(0);
-        return 0;
-    }
-
     // Original: sub_41a7d6 at 0x41a7d6
     // Acts on the menu's choice 1..5. Each return keeps the original's return value; the caller ignores it.
     /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
@@ -1041,7 +980,7 @@ export class CApp {
         const applyMusicVolumeAndWelcome = () => {
             const r = this.config.getMusicVolume();
             G.cdAudio.setMusicLevel(r);
-            this.playSound(MENU_SOUND.WELCOME, 0);
+            playSound(this, MENU_SOUND.WELCOME, 0);
         };
         // 0x41b174: tail of the WM_TIMER handler
         const finishTimerTick = () => {
@@ -1263,7 +1202,7 @@ export class CApp {
                     }
                     this.videoPlayer = 0;
                     this.clearScreen(1, 0, 0);
-                    this.startAudio();
+                    startAudio(this);
                     openMainMenu();
                     break dflt;
                 }
@@ -1606,7 +1545,7 @@ export class CApp {
                         case 11: {
                             (this.world as CWorld).getStartingMoney();
                             this.teardownGameSession(1);
-                            this.shutdownAudio();
+                            shutdownAudio(this);
                             Sleep(0x3e8);
                             const player = new CVideoPlayer().initVideoPlayer("Final.avi");
                             this.videoPlayer = player;
@@ -1637,7 +1576,7 @@ export class CApp {
                         crtOperatorDelete(this.videoPlayer);
                     }
                     this.videoPlayer = 0;
-                    this.startAudio();
+                    startAudio(this);
                     handled = 1;
                     this.clearScreen(1, 0, 0);
                     const menuScreen = new CMainMenuScreen().initMainMenu();
@@ -1647,7 +1586,7 @@ export class CApp {
                     }
                     const r = this.config.getMusicVolume();
                     G.cdAudio.setMusicLevel(r);
-                    this.playSound(MENU_SOUND.WELCOME, 0);
+                    playSound(this, MENU_SOUND.WELCOME, 0);
                 }
                 // offer the click to the open screen; handled is already 1 after the movie branch above
                 if (this.licenceScreen !== 0) {               // no handled test
@@ -1783,7 +1722,7 @@ export class CApp {
             if (msg === 2) {                               // WM_DESTROY
                 G.mainWindow = 0;
                 CCDAudio.prototype.stop.call(G.cdAudio);
-                this.loadSoundSlots(2);
+                loadSoundSlots(this, 2);
                 PostQuitMessage(0);
                 break dflt;
             }
@@ -1797,7 +1736,7 @@ export class CApp {
                     crtOperatorDelete(this.videoPlayer);
                 }
                 this.videoPlayer = 0;
-                this.startAudio();
+                startAudio(this);
                 this.clearScreen(1, 0, 0);
                 openMainMenu();
                 break dflt;
@@ -2272,71 +2211,8 @@ export class CApp {
         return PostMessageA(hwnd, 0x10, 0, 0);
     }
 
-    // Original: sub_41d255 at 0x41d255
-    // mode is read as a signed 16-bit value. Mode 1: (re)load every slot from GAME_SOUND_FILES; mode 2:
-    // release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are
-    // released instead).
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
-    loadSoundSlots(mode: number) {
-        let msgBuf = "";
-        if (this.audio === 0) {
-            return; // the original returns no value here
-        }
-        const kind = int16(mode);
-        if (kind === 1) {
-            let i = 0;
-            for (;;) {
-                const slot = this.soundSlots[i];
-                slot.unloadSound();
-                const name = GAME_SOUND_FILES[i];
-                if (name !== 0) {
-                    if (slot.loadSound(name) !== 0) {
-                        // "%s (%ld) sound effect loading failed!"
-                        msgBuf = format("%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
-                        appendErrorLog(msgBuf, 0xba6);
-                    }
-                    const vol = this.config.getSoundVolume();
-                    this.soundSlots[i].setVolumeLevel(vol);
-                }
-                i = i + 1;
-                if (uge(i, 0xcd)) {
-                    break;
-                }
-            }
-            return;                                              // the original returns no value here
-        }
-        if (kind === 2) {
-            let i = 0;
-            for (;;) {
-                this.soundSlots[i].unloadSound();
-                i = i + 1;
-                // stops after the last of the 0xcd slots (stride 0x108)
-                if (ule(0xd450, 0xe8 + Math.imul(i, 0x108))) {
-                    break;
-                }
-            }
-            return;                                              // the original returns no value here
-        }
-        // every other mode
-        let i = 0;
-        for (;;) {
-            if (MENU_SOUND_FILES[i] !== 0) {
-                if (this.soundSlots[i].loadSound(MENU_SOUND_FILES[i]) !== 0) {
-                    msgBuf = format("%s (%ld) sound effect loading failed!", MENU_SOUND_FILES[i], i);
-                    appendErrorLog(msgBuf, 0xbba);
-                }
-                const vol = this.config.getSoundVolume();
-                this.soundSlots[i].setVolumeLevel(vol);
-            } else {                                             // the branch above rejoins after the release
-                this.soundSlots[i].unloadSound();
-            }
-            i = i + 1;
-            if (!ult(i, 0xcd)) {
-                break;
-            }
-        }
-        return;                                                  // the original returns no value here
-    }
+    loadSoundSlots(mode: number) { return loadSoundSlots(this, mode); }
 
     // Original: sub_41d3e0 at 0x41d3e0
     // Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.
@@ -2433,25 +2309,8 @@ export class CApp {
         return PostMessageA(G.mainWindow, 0x10, 0, 0);
     }
 
-    // Original: sub_41d670 at 0x41d670
-    // An index >= 0xcd plays slot 0.
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
-    playSound(slotIndex: number, loop: number) {
-        let slotIdx = slotIndex;
-        let res: any = this;
-        if (this.audio === 0) {
-            return res;
-        }
-        res = this.config.getSoundVolume();
-        if (res === 0) {
-            return res;
-        }
-        if (!(slotIdx < 0xcd)) {
-            slotIdx = 0;
-        }
-        // slotIdx is never negative: every caller passes a non-negative index.
-        return this.soundSlots[slotIdx].playSound(loop);
-    }
+    playSound(slotIndex: number, loop: number) { return playSound(this, slotIndex, loop); }
 
     // Original: sub_41d700 at 0x41d700
     /** Drains received packets from the comm object and dispatches them by packet type. */
@@ -2715,10 +2574,10 @@ export class CApp {
         const musicVolume = cfg.getMusicVolume();
         G.cdAudio.setMusicLevel(musicVolume);
         const soundVolume = cfg.getSoundVolume();
-        this.setSoundVolume(soundVolume);
+        setSoundVolume(this, soundVolume);
         this.musicVolume = cfg.getMusicVolume();
         this.soundVolume = cfg.getSoundVolume();
-        this.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        playSound(this, MENU_SOUND.BUTTON_CLICK, 0);
         this.clearScreen(1, 0, 0);
         const prefs = this.preferencesScreen;
         if (prefs) {
@@ -2798,17 +2657,8 @@ export class CApp {
         }
     }
 
-    // Original: sub_41e9c0 at 0x41e9c0
     /** Applies a volume level to every sound slot. */
-    setSoundVolume(level: number) {
-        let i = 0;
-        do {
-            this.soundSlots[i].setVolumeLevel(level);
-            i = i + 1;
-            // stops after the last of the 0xcd slots (stride 0x108)
-        } while (ugt(0xd450, 0xe8 + Math.imul(i, 0x108)));
-        return; // the original returns no value here
-    }
+    setSoundVolume(level: number) { return setSoundVolume(this, level); }
 
     // Original: sub_41ea00 at 0x41ea00
     /** Deletes the current info window and stores the new one and its mode; returns mode. */
@@ -2838,22 +2688,8 @@ export class CApp {
         return hr;
     }
 
-    // Original: sub_41eaa0 at 0x41eaa0
     /** Stops a sound slot and rewinds it to position 0. */
-    stopSound(slotIndex: number) {
-        let idx = slotIndex;
-        if (this.audio !== 0) {
-            if (!((idx | 0) < 0xcd)) {
-                idx = 0;
-            }
-            // UNVERIFIED: a negative index passes the signed bound check and indexes before the start of the
-            // soundSlots array in the original; ported literally.
-            const slot = this.soundSlots[idx];
-            slot.stopSound();
-            slot.rewind();
-        }
-        return; // the original returns no value here
-    }
+    stopSound(slotIndex: number) { return stopSound(this, slotIndex); }
 
     // Original: sub_43dd70 at 0x43dd70
     /** Returns the game-won flag. */
