@@ -41,7 +41,7 @@ import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, Load
 import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
-import { loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
+import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage } from "./application/windowMessages.ts";
 import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
@@ -234,8 +234,7 @@ export class CApp {
     // Original: sub_414e70 at 0x414e70
     /** Returns 1 if an info window is open, else 0. */
     hasInfoWindow() {
-        const cf = (this.infoWindow === 0) ? 1 : 0;
-        return ((-cf) + 1) | 0;
+        return this.infoWindow !== 0 ? 1 : 0;
     }
 
     // Original: sub_419020 at 0x419020
@@ -274,8 +273,8 @@ export class CApp {
     /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
     initApp(): this {
         this.gameList.initSortedList();
-        // 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
-        crtVecCtor(this.soundSlots, 0x108, 0xcd, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
+        // SOUND_SLOT_COUNT CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
+        crtVecCtor(this.soundSlots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
         this.packetQueue.initPacketQueue();
@@ -285,34 +284,33 @@ export class CApp {
         this.display = 0;
         this.primarySurface = 0;
         this.backBuffer = 0;
-        const zeroVal = 0;
-        this.isActive = zeroVal;
-        this.arrowCursor = zeroVal;
-        this.gotoCursor = zeroVal;
-        this.attackCursor = zeroVal;
-        this.protectCursor = zeroVal;
-        this.mainMenu = zeroVal;
-        this.creditsScreen = zeroVal;
-        this.preferencesScreen = zeroVal;
-        this.newGameScreen = zeroVal;
-        this.joinGameScreen = zeroVal;
-        this.startNetScreen = zeroVal;
-        this.gameEndScreen = zeroVal;
-        this.scenarioScreen = zeroVal;
-        this.isInGame = zeroVal;
-        this.gameScreen = zeroVal;
-        this.videoPlayer = zeroVal;
-        this.font14 = zeroVal;
-        this.font16 = zeroVal;
-        this.font24Bold = zeroVal;
-        this.font16Bold = zeroVal;
-        this.font28Bold = zeroVal;
-        this.listCommunication = zeroVal;
-        this.world = zeroVal;
-        this.cursorIndex = zeroVal;
-        this.audio = zeroVal;
-        this.focusedWidget = zeroVal;
-        this.hasGameStarted = zeroVal;
+        this.isActive = 0;
+        this.arrowCursor = 0;
+        this.gotoCursor = 0;
+        this.attackCursor = 0;
+        this.protectCursor = 0;
+        this.mainMenu = 0;
+        this.creditsScreen = 0;
+        this.preferencesScreen = 0;
+        this.newGameScreen = 0;
+        this.joinGameScreen = 0;
+        this.startNetScreen = 0;
+        this.gameEndScreen = 0;
+        this.scenarioScreen = 0;
+        this.isInGame = 0;
+        this.gameScreen = 0;
+        this.videoPlayer = 0;
+        this.font14 = 0;
+        this.font16 = 0;
+        this.font24Bold = 0;
+        this.font16Bold = 0;
+        this.font28Bold = 0;
+        this.listCommunication = 0;
+        this.world = 0;
+        this.cursorIndex = 0;
+        this.audio = 0;
+        this.focusedWidget = 0;
+        this.hasGameStarted = 0;
         this.lastHousekeepingTick = readTickCount() | 0;
         this.isJoinPending = 0;
         this.joinViaServer = 0;
@@ -585,9 +583,6 @@ export class CApp {
         dflt: {
             if (msg === WM_ACTIVATEAPP) {
                 this.isActive = keyCode;
-                if (keyCode !== 0) {
-                    break dflt;
-                }
                 break dflt;
             }
             if (msg === WM_CREATE) {

@@ -2,13 +2,16 @@
 // starting / stopping the audio system.
 // <imports>
 import { AudioSystem } from "../../host/audio.ts";
-import { int16, uge, ugt, ule, ult } from "../../runtime/mem.ts";
+import { int16, uge, ult } from "../../runtime/mem.ts";
 import { format } from "../crt.ts";
 import { appendErrorLog } from "../textLog.ts";
 // </imports>
 import type { CApp } from "../classes.ts";
 
-// Sound file names (0 = no sound) for the 0xcd sound slots. GAME_SOUND_FILES (pointer table at
+// The number of CApp sound slots (CApp.soundSlots).
+export const SOUND_SLOT_COUNT = 0xcd;
+
+// Sound file names (0 = no sound) for the SOUND_SLOT_COUNT sound slots. GAME_SOUND_FILES (pointer table at
 // 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
 const GAME_SOUND_FILES: (string | 0)[] = [
     "Click.wav", "Crash.wav", 0, "Bang.wav", "Business.wav", "Gun.wav", "Hit.wav", "Machgun.wav",
@@ -78,7 +81,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
                 app.soundSlots[i].setVolumeLevel(vol);
             }
             i = i + 1;
-            if (uge(i, 0xcd)) {
+            if (uge(i, SOUND_SLOT_COUNT)) {
                 break;
             }
         }
@@ -89,8 +92,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
         for (;;) {
             app.soundSlots[i].unloadSound();
             i = i + 1;
-            // stops after the last of the 0xcd slots (stride 0x108)
-            if (ule(0xd450, 0xe8 + Math.imul(i, 0x108))) {
+            if (uge(i, SOUND_SLOT_COUNT)) {
                 break;
             }
         }
@@ -110,7 +112,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
             app.soundSlots[i].unloadSound();
         }
         i = i + 1;
-        if (!ult(i, 0xcd)) {
+        if (!ult(i, SOUND_SLOT_COUNT)) {
             break;
         }
     }
@@ -137,7 +139,7 @@ export function shutdownAudio(app: CApp) {
 }
 
 // Original: sub_41d670 at 0x41d670
-// An index >= 0xcd plays slot 0.
+// An index >= SOUND_SLOT_COUNT plays slot 0.
 /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
 export function playSound(app: CApp, slotIndex: number, loop: number) {
     let slotIdx = slotIndex;
@@ -149,7 +151,7 @@ export function playSound(app: CApp, slotIndex: number, loop: number) {
     if (res === 0) {
         return res;
     }
-    if (!(slotIdx < 0xcd)) {
+    if (!(slotIdx < SOUND_SLOT_COUNT)) {
         slotIdx = 0;
     }
     // slotIdx is never negative: every caller passes a non-negative index.
@@ -161,7 +163,7 @@ export function playSound(app: CApp, slotIndex: number, loop: number) {
 export function stopSound(app: CApp, slotIndex: number) {
     let idx = slotIndex;
     if (app.audio !== 0) {
-        if (!((idx | 0) < 0xcd)) {
+        if (!((idx | 0) < SOUND_SLOT_COUNT)) {
             idx = 0;
         }
         // UNVERIFIED: a negative index passes the signed bound check and indexes before the start of the
@@ -180,7 +182,6 @@ export function setSoundVolume(app: CApp, level: number) {
     do {
         app.soundSlots[i].setVolumeLevel(level);
         i = i + 1;
-        // stops after the last of the 0xcd slots (stride 0x108)
-    } while (ugt(0xd450, 0xe8 + Math.imul(i, 0x108)));
+    } while (ult(i, SOUND_SLOT_COUNT));
     return; // the original returns no value here
 }

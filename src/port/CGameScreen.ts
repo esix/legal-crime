@@ -27,6 +27,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
+import { SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
@@ -258,7 +259,7 @@ export class CGameScreen {
       do {
         G.app.stopSound(soundId);
         soundId = soundId + 1;
-      } while (ult(soundId, 0xcd));
+      } while (ult(soundId, SOUND_SLOT_COUNT));
       G.app.setFocusedWidget(0);
       if (this.infoWindow !== 0) {
         this.infoWindow.releaseSurface();

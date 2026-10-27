@@ -4,7 +4,7 @@
 import { MCI_MODE_STOP } from "../../host/mm.ts";
 import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
-import { byteN, idiv32, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
+import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
@@ -19,7 +19,7 @@ import { onWorldLoadNotify, teardownGameSession } from "./gameSession.ts";
 import { dispatchListCommPackets } from "./listServer.ts";
 import { handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, pollStartNetScreen } from "./menuScreens.ts";
 import { processCommPackets, tryJoinByAddress } from "./netSession.ts";
-import { playSound, shutdownAudio, startAudio } from "./sound.ts";
+import { SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.ts";
 // </imports>
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
@@ -64,8 +64,7 @@ function applySoundVolume(app: CApp) {
     for (;;) {
         app.soundSlots[i].setVolumeLevel(app.soundVolume);
         i = i + 1;
-        // stops after the last of the 0xcd slots (stride 0x108)
-        if (ule(0xd450, 0xe8 + Math.imul(i, 0x108))) {
+        if (uge(i, SOUND_SLOT_COUNT)) {
             break;
         }
     }
@@ -491,8 +490,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
 
 /** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
 function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
-    let clickResult = 0;
-    clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
+    let clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
     if (clickResult === 0) {
         return;
     }

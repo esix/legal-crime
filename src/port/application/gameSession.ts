@@ -48,15 +48,15 @@ export function createGameScreen(app: CApp) {
 /** Deletes game/net screens and the world (and the comm object unless keepComm). */
 export function teardownGameSession(app: CApp, keepComm: number) {
     let gameKey = -1;
-    let peerId = gameKey;
+    let peerId = -1;
     if (app.isHost !== 0) {
         app.clearScreen(1, 0, 0);
         if (app.gameComm && keepComm === 0) {
             const hostComm = app.gameComm;
             hostComm.stop();
-            const hostComm2 = app.gameComm;
-            if (hostComm2) {
-                hostComm2.destroy(1);
+            const stoppedComm = app.gameComm;      // re-read after stop()
+            if (stoppedComm) {
+                stoppedComm.destroy(1);
             }
             app.gameComm = 0;
         }
@@ -65,7 +65,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             peerId = app.newGameScreen.getRegisteredPeerId();
         }
         if (gameKey !== -1 && peerId !== -1 && app.hasServerReply() !== 0) {
-            let packet = new CDatagram().initDatagram();
+            const packet = new CDatagram().initDatagram();
             if (!packet) {
                 return 1;
             }
@@ -87,9 +87,9 @@ export function teardownGameSession(app: CApp, keepComm: number) {
         if (app.gameComm && keepComm === 0) {
             const joinComm = app.gameComm;
             joinComm.stop();
-            const joinComm2 = app.gameComm;
-            if (joinComm2) {
-                joinComm2.destroy(1);
+            const stoppedComm = app.gameComm;      // re-read after stop()
+            if (stoppedComm) {
+                stoppedComm.destroy(1);
             }
             app.gameComm = 0;
         }
@@ -109,8 +109,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
         crtOperatorDelete(app.world);
         app.world = 0;
     }
-    const zero = 0;
-    app.hasGameStarted = zero;
-    app.isInGame = zero;
-    return zero;
+    app.hasGameStarted = 0;
+    app.isInGame = 0;
+    return 0;
 }
