@@ -19,6 +19,11 @@ import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 // Initial "nearest so far" distance of the police station search (float32).
 const FAR_DISTANCE = 10000;
 
+// The favour a raid paid with favours costs, by business value tier (getBusinessValueTier), for a business in the
+// slums and in the middle-class district. Other districts and tiers cost nothing.
+const RAID_FAVOURS_SLUM = [FAVOUR.RAID_SLUM_TIER0, FAVOUR.RAID_SLUM_TIER1, FAVOUR.RAID_SLUM_TIER2];
+const RAID_FAVOURS_MIDDLE_CLASS = [FAVOUR.RAID_MIDDLE_TIER0, FAVOUR.RAID_MIDDLE_TIER1];
+
 /** Timer event codes of CPoliceRaidCommand (besides FACTORY_EVENT.EXECUTE and MOVEMENT_EVENT.STEP). */
 const POLICE_RAID_EVENT = {
     /** The car has arrived at the business: announce the raid and wait. */
@@ -86,39 +91,16 @@ export class CPoliceRaidCommand extends CMovementCommand {
             return 1;
           }
           const isLowDistrict = ult(district, DISTRICT_CLASS.MIDDLE_CLASS) ? 1 : 0;   // SLUM
+          // (The original tests each district and tier in turn; at most one of the tests matches.)
+          let favour: number | undefined;
           if (isLowDistrict !== 0) {
-            if (tier === 0) {
-              if (!player.spendFavoursFor(FAVOUR.RAID_SLUM_TIER0)) {
-                return 1;
-              }
-            }
+            favour = RAID_FAVOURS_SLUM[tier];
+          } else if (district === DISTRICT_CLASS.MIDDLE_CLASS) {
+            favour = RAID_FAVOURS_MIDDLE_CLASS[tier];
           }
-          if (isLowDistrict !== 0) {
-            if (tier === 1) {
-              if (!player.spendFavoursFor(FAVOUR.RAID_SLUM_TIER1)) {
-                return 1;
-              }
-            }
-          }
-          if (isLowDistrict !== 0) {
-            if (tier === 2) {
-              if (!player.spendFavoursFor(FAVOUR.RAID_SLUM_TIER2)) {
-                return 1;
-              }
-            }
-          }
-          if (district === DISTRICT_CLASS.MIDDLE_CLASS) {
-            if (tier === 0) {
-              if (!player.spendFavoursFor(FAVOUR.RAID_MIDDLE_TIER0)) {
-                return 1;
-              }
-            }
-          }
-          if (district === DISTRICT_CLASS.MIDDLE_CLASS) {
-            if (tier === 1) {
-              if (!player.spendFavoursFor(FAVOUR.RAID_MIDDLE_TIER1)) {
-                return 1;
-              }
+          if (favour !== undefined) {
+            if (!player.spendFavoursFor(favour)) {
+              return 1;
             }
           }
         }
