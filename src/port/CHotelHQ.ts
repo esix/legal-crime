@@ -277,7 +277,7 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);   // 'r'
           }
         }
-        if (this.owner.findHeadquarters() !== this) {
+        if (this.owner.findRecruitBase() !== this) {
           let showMsg = false;
           if (!this.getCurrentCommand()) {
             showMsg = true;
@@ -503,7 +503,7 @@ export class CHotelHQ extends CStaticObject {
       if (code === BUILDING_COMMAND.SET_TRAINING_CENTER) {
         retVal = this.owner;
         if (retVal !== 0) {
-          retVal = retVal.setHeadquarters(this);
+          retVal = retVal.setRecruitBase(this);
         }
         return retVal;
       }

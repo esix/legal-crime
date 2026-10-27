@@ -19,7 +19,7 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCityBlock, CHotelHQ, CMapObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCityBlock, CCommand, CHotelHQ, CMapObject, CTileSet, CWorld } from "./classes.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 const PERCENT = 100;
@@ -42,8 +42,8 @@ const GANGSTER_REVEAL_HOURS = 0x1e;
 const CREDIT_LIMIT = 0x30d40;
 // Market shares are computed against a category total of at least this much income.
 const MIN_MARKET_TOTAL = 0x4c4b40;
-// cachedHqId until an HQ is found: an id past the object table, for which getObjectById returns 0.
-const NO_HQ_ID = 0xea61;
+// recruitBaseId until a recruit base is found: an id past the object table, for which getObjectById returns 0.
+const NO_RECRUIT_BASE_ID = 0xea61;
 // Recruit progress reported when no recruit command runs (float32).
 const NO_RECRUIT_PROGRESS = -1;
 // Bribe totals are cut to this fraction (double).
@@ -97,7 +97,7 @@ export class CPlayer extends CGameObject {
     declare bribeTotals: Int32Array;
     declare favourPoints: Float32Array;
     declare playerIndex: number;
-    declare cachedHqId: number;
+    declare recruitBaseId: number;
     declare categoryIncome: Int32Array;
     declare categoryBuildingCount: Int32Array;
     declare categoryMarketShare: Float32Array;
@@ -107,7 +107,7 @@ export class CPlayer extends CGameObject {
     declare rumourStartTime: number;
     declare episodePlayerId: number;
     declare relationTable: PlayerRelation[];
-    declare skillEffectTimes: CPtr[];
+    declare timedEffectTimes: CPtr[];
     declare messageGroup: number;
     declare bribePanelEnabled: number;
     // The original compares the world's local player with this inline.
@@ -273,7 +273,7 @@ export class CPlayer extends CGameObject {
       }
       if (code === TIMED_EFFECTS_EVENT) {
         if (this.isLocalPlayer()) {
-          this.runTimedSkillEffects();                          // timed tech events
+          this.runTimedFavourEffects();                          // timed tech events
           const minutesPerDay = getMinutesPerDay();
           const interval = minutesPerDay >>> 0;
           const now3 = this.world.getGameTimeValue();
@@ -496,9 +496,9 @@ export class CPlayer extends CGameObject {
           }
           idx = (idx + 1) & 0xffff;
           // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
-          // skillEffectTimes[0], which follows it. Both outcomes of that compare lead to the same place, so only
+          // timedEffectTimes[0], which follows it. Both outcomes of that compare lead to the same place, so only
           // the read itself is modelled.
-          const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
+          const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
           if (w === 0) break;
           if (!(idx < 0x10)) break;
         }
@@ -531,9 +531,9 @@ export class CPlayer extends CGameObject {
         }
         idx = (idx + 1) & 0xffff;
         // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
-        // skillEffectTimes[0], which follows it. Both outcomes of that compare return 1, so only the read itself
+        // timedEffectTimes[0], which follows it. Both outcomes of that compare return 1, so only the read itself
         // is modelled.
-        const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
+        const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
         if (w === 0) {
           return RELATION.ENEMY;
         }
@@ -567,8 +567,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4313c6 at 0x4313c6
-    /** Return the favour-point constant required for a business type and level. */
-    getBusinessPolicePoints(businessType: number) {
+    // Only slum tier 0 needs no favour (0). The favours are the PERMIT_* actions: police favours, except
+    // PERMIT_CENTER_TIER2, a politician favour.
+    /** Return the favour points that the permit for a business type costs (its district and value tier). */
+    getPermitFavourCost(businessType: number) {
       if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 1) {
         return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_SLUM_TIER1].points));
       }
@@ -600,7 +602,7 @@ export class CPlayer extends CGameObject {
     // Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
     // for it. The case bodies of the original's jump table (indexed by code - REVEAL_BUSINESS) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
-    runTimedSkillEffects() {
+    runTimedFavourEffects() {
       // char[0x100] stack buffers
       // UNVERIFIED: the original can overflow these 0x100-byte buffers (unbounded sprintf with names).
       let message7 = "";
@@ -616,7 +618,7 @@ export class CPlayer extends CGameObject {
         if (this.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
           let fire;
           const never = (-1) >>> 0;
-          const lastTime = this.skillEffectTimes[slotIdx];
+          const lastTime = this.timedEffectTimes[slotIdx];
           if (isGameTimeEqual(lastTime.value, never) !== 0) {
             fire = true;
           } else {
@@ -627,7 +629,7 @@ export class CPlayer extends CGameObject {
           }
           if (fire) {
             const nowVal = this.world.getGameTimeValue();
-            this.skillEffectTimes[slotIdx].setValue(nowVal);
+            this.timedEffectTimes[slotIdx].setValue(nowVal);
             const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - FAVOUR.REVEAL_BUSINESS) | 0;
             if (ugt(caseIdx, 8)) {
               return;                       // the original returns a stale value here
@@ -894,9 +896,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431df3 at 0x431df3
-    // The count is incremented as a 16-bit value.
-    /** Return 1 plus the number of owned training centres. */
-    countBases() {
+    // The count is incremented as a 16-bit value. CRecruitCommand divides the recruit time by it.
+    /** Return the number of recruit slots: 1 plus the number of owned training centres. */
+    countRecruitSlots() {
       let count = 1;
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let entry = list.seek(LIST_OP.FIRST, 0);
@@ -910,29 +912,31 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431e63 at 0x431e63
-    /** Return the player's HQ building, using and refreshing the cached HQ id. */
-    findHeadquarters() {
+    // The recruit base is where the player recruits: the building of recruitBaseId (set by setRecruitBase, "Set as
+    // primary training center") while it is alive, owned and idle or recruiting; else the first such HQ, else the
+    // first such training centre, whose id is then cached. Returns 0 when there is none.
+    /** Return the player's recruit base (an HQ or a training centre), or 0. */
+    findRecruitBase(): CHotelHQ | CBusinessBuilding | 0 {
       // getObjectById reads only the low 16 bits of the id
       const world = this.world;
-      // any: typing it CHotelHQ | CBusinessBuilding | 0 would make the return type that too, which many callers
-      // use without the NULL test
-      let hq: any = world.getObjectById(this.cachedHqId);
-      if (hq !== 0 && hq.isAlive() !== 0 && hq.getOwner() === this) {
-        if (hq.getCurrentCommand() === 0) {
-          return hq;
+      // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
+      const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
+      if (cached !== 0 && cached.isAlive() !== 0 && cached.getOwner() === this) {
+        if (cached.getCurrentCommand() === 0) {
+          return cached;
         }
-        const command = hq.getCurrentCommand();
+        const command = cached.getCurrentCommand() as CCommand;
         if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
-          return hq;
+          return cached;
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      hq = buildings.seek(LIST_OP.FIRST, 0);
+      let hq = buildings.seek(LIST_OP.FIRST, 0);
       let found = false;
       while (hq !== 0) {
         if (hq.getOwner() === this && hq.getKind() === KIND.HQ) {
           if (hq.getCurrentCommand() === 0) { found = true; break; }
-          const command = hq.getCurrentCommand();
+          const command = hq.getCurrentCommand() as CCommand;
           if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
         }
         hq = buildings.seek(LIST_OP.NEXT, 0);
@@ -940,9 +944,9 @@ export class CPlayer extends CGameObject {
       if (!found) {
         hq = buildings.seek(LIST_OP.FIRST, 0);
         while (hq !== 0) {
-          if (hq.getOwner() === this && hq.getKind() === KIND.BUSINESS && hq.getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
+          if (hq.getOwner() === this && hq.getKind() === KIND.BUSINESS && (hq as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
             if (hq.getCurrentCommand() === 0) { found = true; break; }
-            const command = hq.getCurrentCommand();
+            const command = hq.getCurrentCommand() as CCommand;
             if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
           }
           hq = buildings.seek(LIST_OP.NEXT, 0);
@@ -951,22 +955,23 @@ export class CPlayer extends CGameObject {
           return 0;
         }
       }
-      this.cachedHqId = hq.getObjectId() & 0xffff;
-      return hq;
+      const base = hq as CHotelHQ | CBusinessBuilding;   // found: the loop stopped on it
+      this.recruitBaseId = base.getObjectId() & 0xffff;
+      return base;
     }
 
     // Original: sub_431fb4 at 0x431fb4
     // Returns the building's object id.
-    /** Cache the given building's id as the player's HQ. */
-    setHeadquarters(building: CHotelHQ | CBusinessBuilding) {
-      const hqId = building.getObjectId();
-      this.cachedHqId = hqId & 0xffff;
-      return hqId;
+    /** Make the given building (an HQ or a training centre) the player's recruit base. */
+    setRecruitBase(building: CHotelHQ | CBusinessBuilding) {
+      const baseId = building.getObjectId();
+      this.recruitBaseId = baseId & 0xffff;
+      return baseId;
     }
 
     // Original: sub_431fd3 at 0x431fd3
     // menu and reserved are not read.
-    /** Populate HQ recruit buttons with affordable unit types and price labels. */
+    /** Populate the recruit buttons with the unit types the player has the favours for, and their prices. */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
       // UNVERIFIED: the original can overflow this 0x98-byte stack buffer (unbounded sprintf).
       let message = "";
@@ -975,7 +980,7 @@ export class CPlayer extends CGameObject {
         clearGameHudButton(button);
         button = (button + 1) | 0;
       } while (ult(button, 0x12));
-      if (this.findHeadquarters() === 0) {
+      if (this.findRecruitBase() === 0) {
         return;                             // the original returns a stale value here
       }
       // Only while no recruit command runs (progress -1).
@@ -1047,9 +1052,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432384 at 0x432384
-    /** Returns the HQ's current recruit command progress, or -1 if there is none. */
+    /** Returns the recruit base's current recruit command progress, or -1 if there is none. */
     getRecruitProgress(): number {
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq !== 0) {
         const command = hq.getCurrentCommand();
         if (command !== 0) {
@@ -1064,17 +1069,17 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4323f0
     // slot is read as int16. The case bodies of the original's jump table are ported inline.
-    /** Post a recruit command on the HQ for the unit type of a RECRUIT_SLOT (0..8). */
+    /** Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8). */
     orderRecruit(slot: number) {
-      let res = this.isAlive();
-      if (res === 0) {
-        return res;
+      const alive = this.isAlive();
+      if (alive === 0) {
+        return alive;
       }
-      res = this.findHeadquarters();
-      if (res === 0) {
-        return res;
+      const base = this.findRecruitBase();
+      if (base === 0) {
+        return base;
       }
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
       const slotIdx = int16(slot);
       if (ugt(slotIdx, 8)) {
         return hq;
@@ -1432,7 +1437,7 @@ export class CPlayer extends CGameObject {
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
       // construct the 8 CPtr skill-effect timestamps
-      crtVecCtor(this.skillEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
+      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
       G.businessCategoryNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
@@ -1462,7 +1467,7 @@ export class CPlayer extends CGameObject {
       i = 0;
       do {
         const minusOne = (-1) >>> 0;
-        this.skillEffectTimes[int16(i)].setValue(minusOne);
+        this.timedEffectTimes[int16(i)].setValue(minusOne);
         i = (i + 1) & 0xffff;
       } while (i < 8);
       const baseInterval = getBaseTimeInterval();
@@ -1473,7 +1478,7 @@ export class CPlayer extends CGameObject {
       this.rumourStartTime = ((-((weekMinutes2 + weekMinutes2) | 0)) - 1) | 0;
       this.messageGroup = 0;
       this.grossIncome = 0;                                 // second store (the original sets it twice)
-      this.cachedHqId = NO_HQ_ID;
+      this.recruitBaseId = NO_RECRUIT_BASE_ID;
       i = 0;
       do {
         this.categoryMarketShare[int16(i)] = toFloat32(fromInt32(0));

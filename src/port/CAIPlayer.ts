@@ -207,7 +207,7 @@ export class CAIPlayer extends CPlayer {
           const localPlayer = this.world.getLocalPlayer();
           if (this.getRelation(localPlayer) !== RELATION.ALLY) {
             const localPlayerAgain = this.world.getLocalPlayer() as CLocalPlayer;
-            const localHq = localPlayerAgain.findHeadquarters();
+            const localHq = localPlayerAgain.findRecruitBase();
             if (localHq === 0) {
               return localHq;
             }
@@ -219,7 +219,7 @@ export class CAIPlayer extends CPlayer {
         }
         if (this.isAttackingRival !== 0) {
           if (this.getRelation(this.rivalTarget) !== RELATION.ALLY) {
-            const rivalHq = (this.rivalTarget as CPlayer).findHeadquarters();   // set whenever isAttackingRival is
+            const rivalHq = (this.rivalTarget as CPlayer).findRecruitBase();   // set whenever isAttackingRival is
             if (rivalHq === 0) {
               return rivalHq;
             }
@@ -242,7 +242,7 @@ export class CAIPlayer extends CPlayer {
       if (res === UNIT_TYPE.CADILLAC) {
         return res;
       }
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq === 0) {
         return hq;
       }
@@ -264,7 +264,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461b80 at 0x461b80
     /** Post a recruit command for a thug on the HQ. */
     recruitThug() {
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq === 0) {
         return hq;
       }
@@ -294,7 +294,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461c40 at 0x461c40
     /** Post a recruit command on the HQ for the type chosen by chooseRecruitType. */
     recruitBestUnit() {
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq === 0) {
         return hq;
       }
@@ -370,7 +370,7 @@ export class CAIPlayer extends CPlayer {
       let bestBuilding: CBusinessBuilding | 0 = 0;
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
       let bestType = 0;
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq === 0) {
         return hq;
       }
@@ -407,7 +407,8 @@ export class CAIPlayer extends CPlayer {
     // Executes the plan flags set by updatePlan.
     /** Carry out plan flags: recruit best/thug if HQ idle, then open a business. */
     executePlan() {
-      let res = this.findHeadquarters();
+      // any: like the original's return register, it holds the result of the last call (the caller ignores it)
+      let res: any = this.findRecruitBase();
       const hq = res;
       if (hq !== 0) {
         res = hq.getCurrentCommand();
@@ -457,7 +458,7 @@ export class CAIPlayer extends CPlayer {
     findIntruderNearHq(): CCharacter | 0 {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
-      const hq = this.findHeadquarters();
+      const hq = this.findRecruitBase();
       if (hq === 0) {
         return 0;
       }

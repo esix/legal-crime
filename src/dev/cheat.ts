@@ -155,7 +155,7 @@ function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what:
             if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };
         }
     }
-    const hq = g.local.findHeadquarters();
+    const hq = g.local.findRecruitBase();
     return hq ? { obj: hq, what: 'HQ' } : null;
 }
 
@@ -200,7 +200,7 @@ function win() {
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
     const rivals = worldList(world, WORLD_LIST.PLAYERS).filter((p) => p !== local && p.isAlive());
     for (const p of rivals) {
-        const hq = p.findHeadquarters();
+        const hq = p.findRecruitBase();
         if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.isAlive()) {
             // adjustHitPoints adds an int16 delta, clamped; at 0 HP the HQ is destroyed (messages, then the owner is
             // eliminated).

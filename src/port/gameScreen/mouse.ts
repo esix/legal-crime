@@ -18,7 +18,7 @@ import { HUD, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
-import type { CGameScreen, CLocalPlayer, CStaticObject } from "../classes.ts";
+import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
 
 // Mouse click on a large button: cursor by command id - 1 (0..5), table at 0x4771e8.
 const CURSOR_BY_COMMAND = [0x412acd, 0x412adc, 0x412a7d, 0x412acd, 0x412a7d, 0x412acd];
@@ -251,12 +251,12 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
           if (!localPlayer) {
             return 0;
           }
-          if (localPlayer.findHeadquarters() === 0) {
+          if (localPlayer.findRecruitBase() === 0) {
             return 0;
           }
           screen.recruitButtonSlot = -1;
           screen.recruitIconSprite = -1;
-          const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findHeadquarters(),
+          const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
             BUILDING_COMMAND.CANCEL_RECRUIT);
           screen.world.issueCommand(command);
           playGameSound(SOUND.CLICK, 0);

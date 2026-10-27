@@ -1120,7 +1120,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.bribeTotals = new Int32Array(5);
         o.favourPoints = new Float32Array(5);
         o.playerIndex = 0;
-        o.cachedHqId = 0;
+        o.recruitBaseId = 0;
         o.categoryIncome = new Int32Array(5);
         o.categoryBuildingCount = new Int32Array(5);
         o.categoryMarketShare = new Float32Array(5);
@@ -1130,7 +1130,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.rumourStartTime = 0;
         o.episodePlayerId = 0;
         o.relationTable = Array.from({ length: 16 }, () => zeroInit({}, "CPlayer@0x130[]"));
-        o.skillEffectTimes = Array.from({ length: 8 }, () => zeroInit({}, "CPtr"));
+        o.timedEffectTimes = Array.from({ length: 8 }, () => zeroInit({}, "CPtr"));
         o.messageGroup = 0;
         o.bribePanelEnabled = 0;
     }],
@@ -4537,7 +4537,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CLobbyPlayerList": { field_0x0: "items" },
     "CPacket": { field_0x8: "payload", field_0x108: "payloadLength" },
     "CPacketAck": { field_0x10c: "sequence", field_0x110: "playerId", field_0x114: "ackNumber", field_0x118: "resendCount", field_0x11c: "peerAddress", field_0x12c: "lastSendTick", field_0x130: "firstSendTick" },
-    "CPlayer": { field_0x10: "cash", field_0x14: "netIncome", field_0x18: "grossIncome", field_0x1c: "salaryExpenses", field_0x20: "playerName", field_0x88: "alive", field_0x8c: "totalPropertyValue", field_0x90: "bribeShares", field_0xa4: "bribeTotals", field_0xb8: "favourPoints", field_0xcc: "playerIndex", field_0xce: "cachedHqId", field_0xd0: "categoryIncome", field_0xe4: "categoryBuildingCount", field_0xf8: "categoryMarketShare", field_0x10c: "categoryIncomeMultiplier", field_0x120: "fbiRaidStartTime", field_0x124: "investigationStartTime", field_0x128: "rumourStartTime", field_0x12c: "episodePlayerId", field_0x130: "relationTable", field_0x1b0: "skillEffectTimes", field_0x1d0: "messageGroup", field_0x1d2: "bribePanelEnabled" },
+    "CPlayer": { field_0x10: "cash", field_0x14: "netIncome", field_0x18: "grossIncome", field_0x1c: "salaryExpenses", field_0x20: "playerName", field_0x88: "alive", field_0x8c: "totalPropertyValue", field_0x90: "bribeShares", field_0xa4: "bribeTotals", field_0xb8: "favourPoints", field_0xcc: "playerIndex", field_0xce: "recruitBaseId", field_0xd0: "categoryIncome", field_0xe4: "categoryBuildingCount", field_0xf8: "categoryMarketShare", field_0x10c: "categoryIncomeMultiplier", field_0x120: "fbiRaidStartTime", field_0x124: "investigationStartTime", field_0x128: "rumourStartTime", field_0x12c: "episodePlayerId", field_0x130: "relationTable", field_0x1b0: "timedEffectTimes", field_0x1d0: "messageGroup", field_0x1d2: "bribePanelEnabled" },
     "CPoliceStation": { field_0x44: "isCancellingOrder" },
     "CPreferencesScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "playerNameInput", field_0x58: "locationNameInput", field_0xa0: "viewInsetSlider", field_0x140: "soundVolumeSlider", field_0x1e0: "musicVolumeSlider", field_0x280: "lastSoundVolume", field_0x284: "lastMusicVolume" },
     "CPtr": { field_0x0: "value" },

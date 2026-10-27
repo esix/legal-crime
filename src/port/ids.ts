@@ -148,7 +148,7 @@ export const FAVOUR = {
     RECRUIT_CADILLAC: 0x5,
     /** Recruit a thompson man. */
     RECRUIT_THOMPSON_MAN: 0x6,
-    // FBI: 7..0xf are timed reports (CPlayer runTimedSkillEffects: every 28 days for 7, weekly for the others)
+    // FBI: 7..0xf are timed reports (CPlayer runTimedFavourEffects: every 28 days for 7, weekly for the others)
     /** Report: "%s has a business at ..." (a rival's racket is revealed). */
     REVEAL_BUSINESS: 0x7,
     /** Report: "%s's funds are %s". */

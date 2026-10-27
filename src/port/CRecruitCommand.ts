@@ -67,7 +67,7 @@ export class CRecruitCommand extends CCommand {
         const now = this.world.getGameTimeValue();
         const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
         const player2 = this.getIssuingPlayer() as CPlayer;
-        const baseCount = player2.countBases();
+        const baseCount = player2.countRecruitSlots();
         const bases = int16(baseCount);
         // signed 32-bit division, truncates toward zero
         const scaledDuration = idiv32(duration, bases, 0x42776b);

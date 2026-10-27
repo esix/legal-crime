@@ -247,7 +247,7 @@ export class CBusinessBuilding extends CStaticObject {
                 }
                 if (row < 5) {
                   const own2 = this.owner as CPlayer;
-                  const policePoints = own2.getBusinessPolicePoints(int16(bizType));
+                  const policePoints = own2.getPermitFavourCost(int16(bizType));
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 9);   // "Upgrade to %s ($%s)"
@@ -310,7 +310,7 @@ export class CBusinessBuilding extends CStaticObject {
             break tail;
           }
           const own3 = this.owner as CPlayer;
-          if (own3.findHeadquarters() === this) {
+          if (own3.findRecruitBase() === this) {
             break tail;
           }
           if (this.getCurrentCommand() !== 0) {
@@ -605,7 +605,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;
           }
           const own = this.owner;
-          own.setHeadquarters(this);
+          own.setRecruitBase(this);
           return;
         }
         case 2: {                           // CANCEL_RECRUIT
