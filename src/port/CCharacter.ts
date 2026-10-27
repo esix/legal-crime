@@ -2698,7 +2698,7 @@ export class CCharacter extends CMobileObject {
       const animKind = int16(this.getAnimationKind());
       let L = ugt(animKind, 3) ? 0x42e7bf : ADVANCE_ANIMATION_JUMP_TABLE[animKind];
       let value;
-      let tmp;
+      let tmp: any;
       for (;;) {
         switch (L) {
           case 0x42e6a1:

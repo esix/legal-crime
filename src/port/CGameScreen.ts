@@ -270,7 +270,7 @@ export class CGameScreen {
       this.colorTable[8] = 0xfb;
       this.colorTable[9] = 0xfd;
       this.isMinimapTerrainReady = 0;
-      let value = G.app.getConfig().getViewInset();
+      let value: any = G.app.getConfig().getViewInset();
       this.mapViewLeft = value | 0;
       this.mapViewTop = ((value | 0) / 2) | 0;
       this.mapViewWidth = (0x320 - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;

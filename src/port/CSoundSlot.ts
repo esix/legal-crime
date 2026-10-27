@@ -13,8 +13,8 @@ import type { Sound } from "../host/audio.ts";
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
 export class CSoundSlot {
-    [key: string]: any;   // fields are not declared yet
     declare wavePath: string;
+    declare waveFormat: Uint8Array | 0;   // WAVEFORMATEX bytes
     declare soundBuffer: Sound | 0;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }

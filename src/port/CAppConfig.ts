@@ -12,12 +12,22 @@ import { TextFile, writeTextFile } from "./gameFiles.ts";
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
-    [key: string]: any;   // fields are not declared yet
-    declare serverAddresses: string[];
-    declare hostAddress: string;
-    declare localAddress: string;
-    declare locationName: string;
     declare playerName: string;
+    declare newGameOption: number;
+    declare viewInset: number;
+    declare serverAddresses: string[];
+    declare serverAddressCount: number;
+    declare locationName: string;
+    declare soundVolume: number;
+    declare musicVolume: number;
+    declare commSettings: Int32Array;    // network tuning values
+    declare localAddress: string;
+    declare currentEpisode: number;
+    declare highestEpisode: number;
+    declare hostAddress: string;
+    declare serverPort: number;
+    declare usageCounters: Int16Array;
+    declare usageFlags: Int16Array;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

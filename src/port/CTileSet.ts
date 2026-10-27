@@ -17,8 +17,17 @@ import type { Surface } from "../host/display.ts";
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
 export class CTileSet {
-    [key: string]: any;   // fields are not declared yet
     declare imageSurfaces: (Surface | 0)[] | 0;
+    declare imageCount: number;
+    declare tiles: (CTile | 0)[] | 0;
+    declare tileCount: number;
+    declare globalFrame: number;
+    declare maxFrameCount: number;
+    declare clipLeft: number;
+    declare clipTop: number;
+    declare clipRight: number;
+    declare clipBottom: number;
+    declare colorKey: number;   // palette index byte
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -76,13 +85,13 @@ export class CTileSet {
     // pointers stay in the object.
     /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
     destroyTileSet() {
-      let res = this.tiles;
+      let res: any = this.tiles;
       if (res !== 0) {
-        const tiles = res;
+        const tiles = res as (CTile | 0)[];
         for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
           const tileObj = tiles[i];
           if (tileObj !== 0) {
-            if (tileObj !== 0) {            // redundant second test
+            if ((tileObj as CTile | 0) !== 0) {            // redundant second test
               tileObj.destroyTile();
               res = crtOperatorDelete(tiles[i]);
             }
@@ -106,7 +115,7 @@ export class CTileSet {
       // source RECT: left, top, right, bottom
       const rect = new Rect();               // every field is written before drawSurface reads it
       const backBuffer = G.app.getBackBuffer() as Surface;
-      const tileObj = this.tiles[tileIndex];
+      const tileObj = (this.tiles as (CTile | 0)[])[tileIndex] as CTile;
       const srcSurface = (this.imageSurfaces as (Surface | 0)[])[tileObj.getImageIndex()];
       if (frameIndex === -1) {
         rect.left = tileObj.getFrameX(this.globalFrame);
@@ -177,7 +186,7 @@ export class CTileSet {
         appendErrorLog("Max icon number", this.tileCount);
         index = 0;
       }
-      return this.tiles[index].getFrameCount();
+      return ((this.tiles as (CTile | 0)[])[index] as CTile).getFrameCount();
     }
 
     // Original: sub_437950 at 0x437950

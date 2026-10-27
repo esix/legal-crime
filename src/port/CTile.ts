@@ -9,7 +9,12 @@ import { nextToken } from "./text.js";
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
 export class CTile {
-    [key: string]: any;   // fields are not declared yet
+    declare width: number;
+    declare height: number;
+    declare frameCount: number;
+    declare imageIndex: number;
+    declare frameX: Int32Array | 0;   // per-frame source X
+    declare frameY: Int32Array | 0;   // per-frame source Y
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -31,7 +36,7 @@ export class CTile {
     // the original).
     /** Frees the per-frame X and Y offset arrays. */
     destroyTile() {
-      let ptr = this.frameX;
+      let ptr: any = this.frameX;
       if (ptr !== 0) {
         ptr = crtOperatorDelete(ptr);
       }
@@ -73,7 +78,7 @@ export class CTile {
       // signed remainder
       // (parseTileLine rejects frame counts < 1.)
       const index = irem32(frame, this.frameCount, 0x437361);
-      const frames = this.frameX;
+      const frames = this.frameX as Int32Array;
       return frames[index];
     }
 
@@ -82,7 +87,7 @@ export class CTile {
     getFrameY(frame: number) {
       // signed remainder
       const index = irem32(frame, this.frameCount, 0x43737e);
-      const frames = this.frameY;
+      const frames = this.frameY as Int32Array;
       return frames[index];
     }
 

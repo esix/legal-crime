@@ -19,7 +19,12 @@ const MUSIC_LEVEL_JUMP_TABLE = [
 ];
 
 export class CCDAudio {
-    [key: string]: any;   // fields are not declared yet
+    declare musicMode: number;
+    declare musicLevel: number;
+    declare deviceId: number;       // MCI device id
+    declare isDeviceOpen: number;
+    declare currentTrack: number;
+    declare trackCount: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 

@@ -8,10 +8,19 @@ import { idiv32 } from "../runtime/mem.js";
 import { cString } from "./crt.js";
 import { readTickCount } from "./gameTime.js";
 // </imports>
+import type { CPlayer } from "./classes.ts";
 
 export class CAppStats {
-    [key: string]: any;   // fields are not declared yet
     declare playerNames: string[];
+    declare players: (CPlayer | 0 | -1)[];   // -1 marks a cleared slot
+    declare cashHistory: Int32Array[];
+    declare incomeHistory: Int32Array[];
+    declare unitCountHistory: Int32Array[];
+    declare playerCount: number;
+    declare sampleColumn: number;
+    declare samplesPerColumn: number;
+    declare columnSamples: number;
+    declare lastSampleTick: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -235,7 +244,7 @@ export class CAppStats {
 
     // Original: sub_43dec0 at 0x43dec0
     /** Returns the player pointer at slot index of the players array. */
-    getPlayer(index: any) {
+    getPlayer(index: number) {
       return this.players[index];
     }
 }

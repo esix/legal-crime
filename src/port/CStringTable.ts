@@ -9,7 +9,7 @@ import { GAME_TEXT } from "./gameText.js";
 const NO_TEXT = "** Error: No text defined! **";
 
 export class CStringTable {
-    [key: string]: any;   // fields are not declared yet
+    declare language: number;   // 0 English, 1 Spanish, 2 Russian
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
