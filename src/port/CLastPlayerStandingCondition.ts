@@ -4,16 +4,17 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CLastPlayerStandingCondition extends CVictoryCondition {
     // Original: sub_463f97 at 0x463f97
-    // Counts the alive players (world list 2) as a 16-bit value. Returns 1 if none are alive, or if exactly one
+    // Counts the alive players (WORLD_LIST.PLAYERS) as a 16-bit value. Returns 1 if none are alive, or if exactly one
     // is alive and the list holds more than one player; else 0.
     isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
-      const objList = world.getCategoryList(2);
+      const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       let playerObj = objList.seek(4, 0);
       while (playerObj !== 0) {
         if (playerObj.isAlive() !== 0) {

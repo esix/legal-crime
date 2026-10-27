@@ -3,6 +3,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -13,15 +14,15 @@ export class CBusinessCountCondition extends CVictoryCondition {
     declare illegalKind: number;
 
     // Original: sub_463a40 at 0x463a40
-    // Counts (16-bit) the objects of world list 0 of kind 0 owned by this player with this illegal kind;
-    // returns 1 if the required count (signed 16-bit) <= count, else 0.
+    // Counts (16-bit) the businesses (KIND.BUSINESS) of WORLD_LIST.BUILDINGS owned by this player with this
+    // illegal kind; returns 1 if the required count (signed 16-bit) <= count, else 0.
     isEpisodeEndMet(world: CWorld) {
       let count = 0;
-      const objList = world.getCategoryList(0);
+      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = objList.seek(4, 0);
       if (obj !== 0) {
         do {
-          if (obj.getKind() === 0) {
+          if (obj.getKind() === KIND.BUSINESS) {
             if (obj.getOwner() === this.player) {   // owner object identity compare
               if ((obj.getIllegalKind() | 0) === this.illegalKind) {
                 count = ((count + 1) << 16) >> 16;

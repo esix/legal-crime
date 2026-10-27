@@ -5,21 +5,25 @@
 // <imports>
 import { fromDouble, toFloat32, x87Ge } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
+
+// The unitType value that matches any unit type (it is not a UNIT_TYPE).
+const ANY_UNIT_TYPE = 0xd;
 
 export class CReachLocationCondition extends CVictoryCondition {
     declare player: CPlayer | 0;        // 0 when the episode file names no such player
     declare targetPosition: number;     // packed x/y
     declare maxDistance: number;        // float32
-    declare unitType: number;           // 0xd = any type
+    declare unitType: number;           // ANY_UNIT_TYPE = any type
 
     // Original: sub_463bc3 at 0x463bc3
     // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
     // first living unit of this player whose distance to the target is not above maxDistance (an unordered
-    // compare also fails) and whose type matches (0xd = any type); else 0.
+    // compare also fails) and whose type matches (ANY_UNIT_TYPE = any type); else 0.
     isEpisodeEndMet(world: CWorld) {
-      const objList = world.getCategoryList(1);
+      const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       const targetId = world.getCellObjectId(this.targetPosition);
       const target = world.getObjectById(targetId);
@@ -35,7 +39,7 @@ export class CReachLocationCondition extends CVictoryCondition {
             if (x87Ge(maxDistanceFp, distanceFp)) {                        // maxDistance >= distance
               const foundType = unit.getUnitType() | 0;
               const wantedType = this.unitType;
-              if (foundType === wantedType || wantedType === 0xd) {
+              if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {
                 return 1;
               }
             }

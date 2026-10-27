@@ -3,6 +3,7 @@
 // Original: vtable 0x4913ac, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -11,19 +12,19 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     declare districtClass: number;
 
     // Original: sub_4638d0 at 0x4638d0
-    // Walks the world's building list; returns 1 for the first building of kind 0 owned by this player whose
-    // illegal kind is neither 0 nor 5 and whose district class matches; else 0.
+    // Walks the world's building list; returns 1 for the first business (KIND.BUSINESS) owned by this player whose
+    // illegal kind is neither LEGAL nor SUPPORT and whose district class matches; else 0.
     isEpisodeEndMet(world: CWorld) {
-      const objList = world.getCategoryList(0);
+      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = objList.seek(4, 0);
       if (obj === 0) {
         return 0;
       }
       do {
-        if (obj.getKind() === 0) {
+        if (obj.getKind() === KIND.BUSINESS) {
           if (obj.getOwner() === this.player) {
-            if (obj.getIllegalKind() !== 0) {
-              if ((obj.getIllegalKind() | 0) !== 5) {
+            if (obj.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+              if ((obj.getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT) {
                 if ((obj.getDistrictClass() | 0) === this.districtClass) {
                   return 1;
                 }

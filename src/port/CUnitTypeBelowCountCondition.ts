@@ -3,6 +3,7 @@
 // Original: vtable 0x491418, size 0x10.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -13,11 +14,11 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     declare countLimit: number;
 
     // Original: sub_464051 at 0x464051
-    // Counts (as int16) the living objects of world list 1 whose unit type matches; returns 1 if the limit is
+    // Counts (as int16) the living objects of WORLD_LIST.CHARACTERS whose unit type matches; returns 1 if the limit is
     // greater than that count, else 0.
     isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
-      const objList = world.getCategoryList(1);
+      const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       if (unit !== 0) {
         do {

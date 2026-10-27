@@ -3,6 +3,7 @@
 // Original: vtable 0x49137c, size 0xc.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -12,9 +13,9 @@ export class CNetIncomeCondition extends CVictoryCondition {
     declare netIncomeThreshold: number;
 
     // Original: sub_463610 at 0x463610
-    // Returns 1 if the first player in world list 2 has net income above the threshold (signed), else 0.
+    // Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.
     isEpisodeEndMet(world: CWorld) {
-      const objList = world.getCategoryList(2);
+      const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       const playerObj = objList.seek(4, 0);
       // the original does not check for a null player
       const netIncome = playerObj.getNetIncome();

@@ -1,12 +1,16 @@
-// Episode victory condition: a player owns at least N businesses of a given illegal kind (6 = any) inside a
+// Episode victory condition: a player owns at least N businesses of a given illegal kind (or any) inside a
 // rectangle of the map. Built by the episode loader. Extends CVictoryCondition.
 // boxMin / boxMax are packed cell positions (low 16 bits x, high 16 bits y, signed).
 // Original: vtable 0x4913e8, size 0x18.
 // <imports>
 import { highInt16, int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
+import { ILLEGAL_KIND, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
+
+// The illegalKind value that matches any illegal business (it is not an ILLEGAL_KIND).
+const ANY_ILLEGAL_KIND = 6;
 
 export class CBusinessesInAreaCondition extends CVictoryCondition {
     declare player: CPlayer | 0;        // 0 when the episode file names no such player
@@ -16,27 +20,27 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     declare requiredCount: number;
 
     // Original: sub_463cd8 at 0x463cd8
-    // vtable slot +0x0. Walks world list 0; counts objects of kind 0 owned by player whose illegal kind equals
-    // illegalKind (or is nonzero when illegalKind == 6) and whose position lies inside the box
+    // vtable slot +0x0. Walks WORLD_LIST.BUILDINGS; counts businesses owned by player whose illegal kind equals
+    // illegalKind (or is not LEGAL when illegalKind == ANY_ILLEGAL_KIND) and whose position lies inside the box
     // [x(boxMin)..x(boxMax)] x [y(boxMin)..y(boxMax)] (signed words). Returns 1 once the count reaches
     // requiredCount, else 0.
     isEpisodeEndMet(world: CWorld) {
       let count = 0;
-      const objList = world.getCategoryList(0);
+      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = objList.seek(4, 0);
       if (obj === 0) {
         return 0;
       }
       do {
         const pos = obj.getPosition();
-        if (obj.getKind() === 0) {
+        if (obj.getKind() === KIND.BUSINESS) {
           if (obj.getOwner() === this.player) {
             let pass = 0;
             if (obj.getIllegalKind() === this.illegalKind) {
               pass = 1;
             } else {
-              if (obj.getIllegalKind() !== 0) {
-                if (this.illegalKind === 6) {
+              if (obj.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+                if (this.illegalKind === ANY_ILLEGAL_KIND) {
                   pass = 1;
                 }
               }
