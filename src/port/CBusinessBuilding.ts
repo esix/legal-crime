@@ -14,7 +14,7 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.js";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -1048,7 +1048,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422e57 at 0x422e57
-    canBeEnteredBy(mobile: CCharacter) {
+    canBeEnteredBy(mobile: CMobileObject) {
       return 0;
     }
 

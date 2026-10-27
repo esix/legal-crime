@@ -4,7 +4,7 @@
 import { G } from "../runtime/globals.ts";
 import { CStaticObject, setClass } from "./classes.ts";
 // </imports>
-import type { CCharacter, CWorld } from "./classes.ts";
+import type { CMobileObject, CWorld } from "./classes.ts";
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
@@ -41,7 +41,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_432e13 at 0x432e13
     // Returns 0 if any live occupant is under attack, else 1. The unit is not looked at.
-    canBeEnteredBy(mobile: CCharacter) {
+    canBeEnteredBy(mobile: CMobileObject) {
       const list = this.getOccupantList();
       let occupant = list.seek(4, 0);
       if (!occupant) {

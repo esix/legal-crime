@@ -3,7 +3,7 @@
 // <imports>
 import { CRoad, setClass } from "./classes.ts";
 // </imports>
-import type { CCharacter, CWorld } from "./classes.ts";
+import type { CCharacter, CMobileObject, CWorld } from "./classes.ts";
 
 // vtable 0x47d230
 export class CRoad_S extends CRoad {
@@ -13,9 +13,9 @@ export class CRoad_S extends CRoad {
     }
 
     // Original: sub_432e80 at 0x432e80
-    canBeEnteredBy(mobile: CCharacter) {
+    canBeEnteredBy(mobile: CMobileObject) {
       if (mobile.getKind() === 5) {
-        if (mobile.getUnitType() === 5) {
+        if ((mobile as CCharacter).getUnitType() === 5) {   // kind 5 is a CCharacter
           return 0;
         }
       }

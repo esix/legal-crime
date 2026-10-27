@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
-import type { CTileSet, CCharacter, CCityBlock, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
 export abstract class CStaticObject extends CMapObject {
     declare cellPos: number;            // packed x | y << 16
@@ -54,7 +54,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_402c10 at 0x402c10
     /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
-    canBeEnteredBy(mobile: CCharacter) {
+    canBeEnteredBy(mobile: CMobileObject) {
       return 0;
     }
 

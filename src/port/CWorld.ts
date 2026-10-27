@@ -220,7 +220,7 @@ export class CWorld {
 
     // Original: sub_427be3 at 0x427be3
     /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
-    canObjectEnterCell(mover: CCharacter, packedCell: number) {
+    canObjectEnterCell(mover: CMobileObject, packedCell: number) {
         if (this.isCellInMapBounds(packedCell) !== 0) {
             const eax1 = this.getCellObjectId(packedCell);
             const blk = this.getObjectById(eax1);
@@ -233,7 +233,7 @@ export class CWorld {
 
     // Original: sub_427c58 at 0x427c58
     /** Returns whether mover can enter the cell one step from its position in direction. */
-    canObjectStepInDirection(mover: CCharacter, direction: number) {
+    canObjectStepInDirection(mover: CMobileObject, direction: number) {
         const pos = mover.getPosition();
         const nextCell = stepCellInDirection(pos, direction);
         return this.canObjectEnterCell(mover, nextCell);
@@ -241,7 +241,7 @@ export class CWorld {
 
     // Original: sub_427cc0 at 0x427cc0
     /** Classifies a path cell: 0 blocked, 1..5 occupancy classes, 6 when the cell is the goal. */
-    classifyPathCellForMover(mover: CCharacter, packedCell: number, packedGoal: number) {
+    classifyPathCellForMover(mover: CMobileObject, packedCell: number, packedGoal: number) {
         if (this.isCellInMapBounds(packedCell) === 0) {
             return 0;
         }
@@ -283,7 +283,7 @@ export class CWorld {
     // Returns the first perpendicular direction whose step is passable and whose further step in the original
     // direction is valid, else 5.
     /** Tries both perpendicular directions (random order) to get around; returns one, or 5 if none. */
-    findSidestepDirection(mover: CCharacter, packedCell: number, packedGoal: number, direction: number) {
+    findSidestepDirection(mover: CMobileObject, packedCell: number, packedGoal: number, direction: number) {
         const dir = int16(direction);
         let turn = randomBelow(2);
         turn = (turn + turn) | 0;
@@ -315,7 +315,7 @@ export class CWorld {
     // Some paths of the original return only a 16-bit value with stale upper bits; they are returned as the
     // 16-bit value here.
     /** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line. */
-    chooseStepDirectionTowardGoal(mover: CCharacter, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
+    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
         let dirCount = 0;                                          // 16-bit counter
         const w = new Int16Array(4);
         if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
@@ -408,7 +408,7 @@ export class CWorld {
     // (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
     // or 0 when there is none.)
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
-    findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, historyOwner: any): number | null {
+    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: any): number | null {
       const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
       const stopped = [0, 0, 0, 0];                         // per probe
       const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
@@ -1146,7 +1146,7 @@ export class CWorld {
     // Original: sub_43ba34 at 0x43ba34
     // Same spiral search as findFreeRoadCellNearObject, also skipping restricted roads.
     /** Spiral search from the object's cell for an unoccupied, unrestricted road cell; returns it. */
-    findFreeUnrestrictedRoadCellNearObject(object: CCharacter) {
+    findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
         let radius = 1;
         let negRadius = -1;
